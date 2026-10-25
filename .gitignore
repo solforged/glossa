@@ -1,0 +1,10 @@
+.cache/
+node_modules/
+dist/
+.astro/
+.direnv/
+result
+.DS_Store
+
+# Written by each reader's data build (scripts/core/outputs.ts)
+generated/
