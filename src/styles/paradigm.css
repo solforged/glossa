@@ -68,11 +68,24 @@
 .para-cell.is-empty {
   color: var(--faint);
 }
+.para-cell.is-respelled > [lang="non"] {
+  text-decoration: underline dotted var(--faint);
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
 .para-cell.is-current {
   color: var(--fg);
   background: color-mix(in srgb, var(--accent) 13%, transparent);
   box-shadow: inset 0 -2px var(--accent);
   border-radius: 3px 3px 0 0;
+}
+.para-here {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.64rem;
+  font-weight: 400;
 }
 .para-attested {
   display: inline-block;
@@ -103,21 +116,37 @@
   overflow: hidden;
   opacity: 0;
 }
-.para-tab span {
+.para-tab > .para-tab-chip {
   display: block;
   padding: 0.15rem 0.4rem;
   border: 1px solid var(--border);
   border-radius: 4px;
   color: var(--muted);
 }
-.para-tab:has(input:checked) span {
+.para-tab:has(input:checked) > .para-tab-chip {
   color: var(--accent);
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 7%, transparent);
 }
-.para-tab:has(input:focus-visible) span {
+.para-tab:has(input:focus-visible) > .para-tab-chip {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+/* A filled dot on a tab whose table holds another clicked reading. */
+.para-tab-reading {
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-left: 0.35rem;
+  vertical-align: 0.1em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.para-tab-reading > [aria-hidden] {
+  display: none;
+}
+.para-tab:has(input:checked) .para-tab-reading {
+  display: none;
 }
 .para-variant {
   flex-basis: 100%;
@@ -128,6 +157,8 @@
   display: none;
 }
 .para-article > summary,
+.para-block > summary,
+.para-participle > summary,
 .word-panel .paradigm-details > summary {
   cursor: pointer;
   font-family: var(--sans);
@@ -152,8 +183,7 @@
   min-width: 0;
 }
 .para-principal dt,
-.para-extra dt,
-.para-extra h5 {
+.para-extra dt {
   font-family: var(--sans);
   font-size: 0.62rem;
   color: var(--muted);
@@ -163,11 +193,6 @@
 .para-principal dd,
 .para-extra dd {
   margin: 0;
-}
-.para-extra h5 {
-  font-weight: 600;
-  font-size: 0.7rem;
-  margin-top: 0.65rem;
 }
 .para-extra dl {
   margin-top: 0.3rem;

@@ -1,0 +1,887 @@
+// Binary and layout codecs shared by the SQLite pack builder (scripts/core/pack.ts) and the offline-first reader.
+// Zero Node/Bun dependencies so the exact same module runs in browsers, Web Workers and native JS runtimes.
+import type { Analysis, Piece, Row, SourceUnit, TextUnit, UnitKind } from "../../scripts/core/types";
+import type { CitationLevel, CollectionInfo, ReaderSite, SideSpec, WorkInfo } from "../sites/types";
+
+export const PACK_SCHEMA_VERSION = 1;
+
+/**
+ * SQLite DDL for the local learner database (`user.db`, in OPFS on web or app data dir on native).
+ * Joins against any installed corpus/language pack by stable natural keys `(lang, lemma, homograph)`
+ * and `(corpus_id, work_slug, cite)`. Idempotent so the app shell can run it safely on every boot.
+ */
+export const USER_DB_SCHEMA = `
+CREATE TABLE IF NOT EXISTS meta (
+  k TEXT PRIMARY KEY,
+  v TEXT NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS installed_packs (
+  file TEXT PRIMARY KEY,
+  kind TEXT NOT NULL,
+  pack_id TEXT NOT NULL,
+  sha256 TEXT NOT NULL,
+  bytes INTEGER NOT NULL,
+  installed_at INTEGER NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS vocab (
+  lang TEXT NOT NULL,
+  lemma TEXT NOT NULL,
+  homograph TEXT NOT NULL DEFAULT '',
+  status INTEGER NOT NULL DEFAULT 0,
+  lookups INTEGER NOT NULL DEFAULT 0,
+  due_at INTEGER,
+  stability REAL,
+  difficulty REAL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (lang, lemma, homograph)
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS cards (
+  id INTEGER PRIMARY KEY,
+  lang TEXT NOT NULL,
+  lemma TEXT NOT NULL,
+  homograph TEXT NOT NULL DEFAULT '',
+  corpus_id TEXT NOT NULL,
+  work_slug TEXT NOT NULL,
+  cite TEXT NOT NULL,
+  tok_idx INTEGER NOT NULL,
+  morph_ud TEXT,
+  user_note TEXT,
+  due_at INTEGER,
+  stability REAL,
+  difficulty REAL,
+  reviewed_at INTEGER,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_cards_lemma ON cards(lang, lemma, homograph);
+
+CREATE TABLE IF NOT EXISTS progress (
+  corpus_id TEXT NOT NULL,
+  work_slug TEXT NOT NULL,
+  last_cite TEXT NOT NULL,
+  furthest_ord INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (corpus_id, work_slug)
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS bookmarks (
+  corpus_id TEXT NOT NULL,
+  work_slug TEXT NOT NULL,
+  cite TEXT NOT NULL,
+  label TEXT,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (corpus_id, work_slug, cite)
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS lookup_log (
+  ts INTEGER NOT NULL,
+  lang TEXT NOT NULL,
+  lemma TEXT NOT NULL,
+  corpus_id TEXT NOT NULL,
+  work_slug TEXT NOT NULL,
+  cite TEXT NOT NULL,
+  tok_idx INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_lookup_log_lang_lemma ON lookup_log(lang, lemma);
+CREATE INDEX IF NOT EXISTS idx_lookup_log_corpus_ts ON lookup_log(corpus_id, ts DESC);
+`;
+
+export interface UserDbSqlAdapter {
+  exec: (sql: string, bind?: unknown[]) => void;
+  tableColumns: (table: string) => readonly string[];
+}
+
+/**
+ * Re-keys user progress, bookmarks, saved cards, and lookup logs when a standalone reader merges
+ * into a multi-collection reader (e.g. `homer`/`pindar` -> `greek`). Idempotent and safe when both
+ * old and new `corpus_id` rows already exist.
+ */
+export function migrateMovedCorpora(
+  adapter: Pick<UserDbSqlAdapter, "exec">,
+  moved: Readonly<Record<string, { reader: string }>>,
+): void {
+  const entries = Object.entries(moved);
+  if (!entries.length) return;
+  adapter.exec("BEGIN");
+  try {
+    for (const [oldId, { reader: newId }] of entries) {
+      if (!oldId || !newId || oldId === newId) continue;
+      adapter.exec("UPDATE cards SET corpus_id = ? WHERE corpus_id = ?", [newId, oldId]);
+      adapter.exec("UPDATE lookup_log SET corpus_id = ? WHERE corpus_id = ?", [newId, oldId]);
+      adapter.exec(
+        "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at) "
+        + "SELECT ?, work_slug, last_cite, furthest_ord, updated_at FROM progress WHERE corpus_id = ? "
+        + "ON CONFLICT(corpus_id, work_slug) DO UPDATE SET "
+        + "furthest_ord = MAX(progress.furthest_ord, excluded.furthest_ord), "
+        + "last_cite = CASE WHEN excluded.updated_at > progress.updated_at THEN excluded.last_cite ELSE progress.last_cite END, "
+        + "updated_at = MAX(progress.updated_at, excluded.updated_at)",
+        [newId, oldId],
+      );
+      adapter.exec("DELETE FROM progress WHERE corpus_id = ?", [oldId]);
+      adapter.exec(
+        "INSERT OR IGNORE INTO bookmarks (corpus_id, work_slug, cite, label, created_at) "
+        + "SELECT ?, work_slug, cite, label, created_at FROM bookmarks WHERE corpus_id = ?",
+        [newId, oldId],
+      );
+      adapter.exec("DELETE FROM bookmarks WHERE corpus_id = ?", [oldId]);
+    }
+    adapter.exec("COMMIT");
+  } catch (err) {
+    adapter.exec("ROLLBACK");
+    throw err;
+  }
+}
+
+/**
+ * Applies `USER_DB_SCHEMA`, idempotently migrates legacy `user.db` databases whose `cards` table
+ * predates per-card FSRS columns (`due_at`, `stability`, `difficulty`, `reviewed_at`), and
+ * optionally migrates `corpus_id` references for moved readers.
+ */
+export function ensureUserDbSchema(
+  adapter: UserDbSqlAdapter,
+  moved?: Readonly<Record<string, { reader: string }>>,
+): void {
+  adapter.exec(USER_DB_SCHEMA);
+  const cardCols = new Set(adapter.tableColumns("cards"));
+  const addedDueAt = !cardCols.has("due_at");
+  if (addedDueAt) adapter.exec("ALTER TABLE cards ADD COLUMN due_at INTEGER");
+  if (!cardCols.has("stability")) adapter.exec("ALTER TABLE cards ADD COLUMN stability REAL");
+  if (!cardCols.has("difficulty")) adapter.exec("ALTER TABLE cards ADD COLUMN difficulty REAL");
+  if (!cardCols.has("reviewed_at")) adapter.exec("ALTER TABLE cards ADD COLUMN reviewed_at INTEGER");
+  if (addedDueAt) {
+    adapter.exec(
+      "UPDATE cards SET "
+      + "due_at = COALESCE((SELECT v.due_at FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph), cards.created_at), "
+      + "stability = (SELECT v.stability FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph), "
+      + "difficulty = (SELECT v.difficulty FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph), "
+      + "reviewed_at = CASE WHEN (SELECT v.stability FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph) IS NOT NULL "
+      + "THEN (SELECT v.updated_at FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph) ELSE NULL END "
+      + "WHERE due_at IS NULL",
+    );
+  }
+  if (moved) migrateMovedCorpora(adapter, moved);
+}
+
+export interface CompressedPackInfo {
+  file: string;
+  zstFile: string;
+  bytes: number;
+  zstBytes: number;
+  sha256: string;
+  zstSha256: string;
+}
+
+export interface CatalogLanguage extends CompressedPackInfo {
+  id: string;
+  code: string;
+  name: string;
+  dir?: "rtl";
+  dictEntries: number;
+  paradigmKeys: number;
+}
+
+export interface CatalogWork {
+  slug: string;
+  abbr: string;
+  title: string;
+  english: string;
+  levels: readonly CitationLevel[];
+}
+
+export interface CatalogReader extends CompressedPackInfo {
+  id: string;
+  pack: string;
+  name: string;
+  shortName: string;
+  language: string;
+  eyebrow: string;
+  ftsIncluded: boolean;
+  rows: number;
+  tokens: number;
+  lemmas: number;
+  works: CatalogWork[];
+}
+
+export interface PackCatalog {
+  schemaVersion: number;
+  languages: Record<string, CatalogLanguage>;
+  readers: CatalogReader[];
+}
+
+/** Site metadata stored in `corpus-<id>.db`'s `meta['site_json']`. */
+export interface PackedSiteMeta {
+  id: string;
+  name: string;
+  shortName: string;
+  eyebrow: string;
+  lede: string;
+  credits: string;
+  corpus: string;
+  searchHint: string;
+  searchPlaceholder: string;
+  countNote: string;
+  sides: readonly SideSpec[];
+  collections: readonly CollectionInfo[];
+  groups: readonly string[];
+  sourceNotes: Readonly<Record<string, string>>;
+  notes?: ReaderSite["notes"];
+}
+
+/** Work metadata stored in `corpus-<id>.db`'s `works.meta_json`. */
+export interface PackedWorkMeta extends WorkInfo {
+  intro?: readonly string[];
+}
+
+/** ASCII record separator between units within a row's plain text. */
+export const UNIT_SEP = "\x1e";
+/** ASCII group separator between multiple translation sides in Row.tr_text. */
+export const SIDE_SEP = "\x1d";
+
+const KIND_TO_CODE: Readonly<Record<UnitKind, number>> = { prose: 0, stanza: 1, head: 2 };
+const CODE_TO_KIND: readonly UnitKind[] = ["prose", "stanza", "head"];
+
+// ---------------------------------------------------------------------------------------------------------------
+// UTF-8 / Unicode code-point order (matches SQLite BINARY collation across the entire Unicode range)
+
+/** Compares two strings by Unicode code point (identical to UTF-8 byte order and SQLite BINARY collation). */
+export function compareCodePoints(a: string, b: string): number {
+  let ia = 0;
+  let ib = 0;
+  while (ia < a.length && ib < b.length) {
+    const ca = a.codePointAt(ia)!;
+    const cb = b.codePointAt(ib)!;
+    if (ca !== cb) return ca < cb ? -1 : 1;
+    ia += ca > 0xffff ? 2 : 1;
+    ib += cb > 0xffff ? 2 : 1;
+  }
+  return a.length - b.length;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// ULEB128 varints (safe up to Number.MAX_SAFE_INTEGER)
+
+export function pushVarint(out: number[], value: number): void {
+  if (!Number.isInteger(value) || value < 0) throw new RangeError(`varint requires a non-negative integer, got ${value}`);
+  let n = value;
+  while (n >= 0x80) {
+    out.push((n % 0x80) | 0x80);
+    n = Math.floor(n / 0x80);
+  }
+  out.push(n);
+}
+
+export function readVarint(data: Uint8Array, offset: number): [value: number, next: number] {
+  let value = 0;
+  let mul = 1;
+  let pos = offset;
+  while (true) {
+    if (pos >= data.length) throw new RangeError("truncated varint");
+    const byte = data[pos++]!;
+    value += (byte & 0x7f) * mul;
+    if ((byte & 0x80) === 0) return [value, pos];
+    mul *= 128;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Token spans (rows.tok_blob)
+
+/** One clickable word span over a row's plain source text. */
+export interface TokenSpan {
+  /** UTF-16 start offset in `rows.src_text`. */
+  start: number;
+  /** UTF-16 length in `rows.src_text`. */
+  length: number;
+  /** Corpus-wide analysis ids (into `analyses.id`), in display order. */
+  analyses: number[];
+  /** Bit flags matching WordPiece[2] (1 = editorially supplied text). */
+  flags: number;
+}
+
+/**
+ * Encodes non-overlapping, ascending token spans as ULEB128 varints:
+ *   count, then per token: deltaStart (= start - prevEnd), length, tag.
+ * Common case (flags === 0, single analysis): tag = analysisId * 2 (even).
+ * General case (multi-word clitic/sandhi, candidates, empty, or flags !== 0):
+ *   tag = flags * 2 + 1 (odd), analysisCount, analysisId...
+ */
+export function encodeTokenStream(tokens: readonly TokenSpan[]): Uint8Array {
+  const out: number[] = [];
+  pushVarint(out, tokens.length);
+  let prevEnd = 0;
+  for (const tok of tokens) {
+    if (tok.start < prevEnd) throw new RangeError(`overlapping token at ${tok.start} < ${prevEnd}`);
+    pushVarint(out, tok.start - prevEnd);
+    pushVarint(out, tok.length);
+    if (tok.flags === 0 && tok.analyses.length === 1) {
+      pushVarint(out, tok.analyses[0]! * 2);
+    } else {
+      pushVarint(out, tok.flags * 2 + 1);
+      pushVarint(out, tok.analyses.length);
+      for (const id of tok.analyses) pushVarint(out, id);
+    }
+    prevEnd = tok.start + tok.length;
+  }
+  return Uint8Array.from(out);
+}
+
+export function decodeTokenStream(blob: Uint8Array): TokenSpan[] {
+  if (!blob.length) return [];
+  const [count, startPos] = readVarint(blob, 0);
+  const tokens: TokenSpan[] = [];
+  let pos = startPos;
+  let prevEnd = 0;
+  for (let i = 0; i < count; i++) {
+    let delta: number;
+    let length: number;
+    let tag: number;
+    [delta, pos] = readVarint(blob, pos);
+    [length, pos] = readVarint(blob, pos);
+    [tag, pos] = readVarint(blob, pos);
+    const start = prevEnd + delta;
+    let flags: number;
+    let analyses: number[];
+    if (tag % 2 === 0) {
+      flags = 0;
+      analyses = [Math.floor(tag / 2)];
+    } else {
+      flags = Math.floor(tag / 2);
+      let k: number;
+      [k, pos] = readVarint(blob, pos);
+      analyses = [];
+      for (let j = 0; j < k; j++) {
+        let aid: number;
+        [aid, pos] = readVarint(blob, pos);
+        analyses.push(aid);
+      }
+    }
+    tokens.push({ start, length, analyses, flags });
+    prevEnd = start + length;
+  }
+  return tokens;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Concordance postings (lemma_postings.postings) and per-row lemma sets (rows.lemmas_blob)
+
+export interface Posting {
+  rowId: number;
+  tokIdx: number;
+  probable: boolean;
+}
+
+/** Encodes postings ordered by non-decreasing `rowId` as delta-varints. */
+export function encodePostings(postings: readonly Posting[]): Uint8Array {
+  const out: number[] = [];
+  let prevRow = 0;
+  for (const p of postings) {
+    if (p.rowId < prevRow) throw new RangeError(`unsorted postings: ${p.rowId} < ${prevRow}`);
+    pushVarint(out, p.rowId - prevRow);
+    pushVarint(out, p.tokIdx * 2 + (p.probable ? 1 : 0));
+    prevRow = p.rowId;
+  }
+  return Uint8Array.from(out);
+}
+
+export function decodePostings(blob: Uint8Array, limit = Infinity): Posting[] {
+  const out: Posting[] = [];
+  let pos = 0;
+  let rowId = 0;
+  while (pos < blob.length && out.length < limit) {
+    let dRow: number;
+    let packed: number;
+    [dRow, pos] = readVarint(blob, pos);
+    [packed, pos] = readVarint(blob, pos);
+    rowId += dRow;
+    out.push({ rowId, tokIdx: Math.floor(packed / 2), probable: (packed & 1) === 1 });
+  }
+  return out;
+}
+
+/** Encodes a strictly ascending list of non-negative integer ids (e.g. unique lemma_ids in a row). */
+export function encodeIdList(sortedIds: readonly number[]): Uint8Array {
+  const out: number[] = [];
+  let prev = 0;
+  for (const id of sortedIds) {
+    if (id < prev) throw new RangeError(`unsorted id list: ${id} < ${prev}`);
+    pushVarint(out, id - prev);
+    prev = id;
+  }
+  return Uint8Array.from(out);
+}
+
+export function decodeIdList(blob: Uint8Array): number[] {
+  const out: number[] = [];
+  let pos = 0;
+  let cur = 0;
+  while (pos < blob.length) {
+    let delta: number;
+    [delta, pos] = readVarint(blob, pos);
+    cur += delta;
+    out.push(cur);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Row source & translation layouts (lossless round-trip of SourceUnit[] / TextUnit[])
+
+/**
+ * Compact unit descriptor stored in `rows.layout_json` only when a row departs from the default
+ * (a single plain prose unit with lines split on "\n").
+ *
+ * Tuple shape: [kindCode, lineCount, label?, firstLine?, speaker?, flags?]
+ *   kindCode: 0=prose, 1=stanza, 2=head
+ *   flags: bit 0 = hemistichs (source)
+ */
+export type SourceUnitLayout = [
+  kind: number,
+  lineCount: number,
+  label?: string,
+  firstLine?: number,
+  speaker?: string,
+  flags?: number,
+];
+
+/**
+ * Compact translation unit descriptor stored in `rows.tr_layout_json` only when non-default.
+ *
+ * Tuple shape: [kindCode, lineCount, label?, speaker?, flags?, notes?]
+ *   kindCode: 0=prose, 1=stanza, 2=head
+ *   flags: bit 0 = stichic
+ */
+export type TextUnitLayout = [
+  kind: number,
+  lineCount: number,
+  label?: string,
+  speaker?: string,
+  flags?: number,
+  notes?: string[],
+];
+
+function trimTuple<T extends unknown[]>(tuple: T): T {
+  while (tuple.length > 2 && tuple.at(-1) === undefined) tuple.pop();
+  return tuple;
+}
+
+export interface EncodedSourceRow {
+  text: string;
+  /** Compact JSON array of SourceUnitLayout, or null when the row is a single plain prose unit. */
+  layoutJson: string | null;
+  tokens: TokenSpan[];
+  tokBlob: Uint8Array;
+}
+
+/**
+ * Encodes a row's source units into plain text + token spans + optional layout JSON.
+ * `mapAnalysisId` translates work-local analysis indices (Piece[1]) into corpus-wide `analyses.id`.
+ */
+export function encodeRowSource(
+  units: readonly SourceUnit[],
+  mapAnalysisId: (workLocalId: number) => number,
+): EncodedSourceRow {
+  const unitTexts: string[] = [];
+  const layouts: SourceUnitLayout[] = [];
+  const tokens: TokenSpan[] = [];
+  let offset = 0;
+
+  for (let u = 0; u < units.length; u++) {
+    if (u > 0) offset += 1; // UNIT_SEP
+    const unit = units[u]!;
+    const lineTexts: string[] = [];
+    for (let l = 0; l < unit.lines.length; l++) {
+      if (l > 0) offset += 1; // "\n"
+      const pieces = unit.lines[l]!;
+      let line = "";
+      for (const piece of pieces) {
+        if (typeof piece === "string") {
+          if (piece.includes("\n") || piece.includes(UNIT_SEP)) {
+            throw new Error(`source text contains reserved separator in unit ${unit.key}`);
+          }
+          line += piece;
+          offset += piece.length;
+        } else {
+          const surface = piece[0];
+          if (surface.includes("\n") || surface.includes(UNIT_SEP)) {
+            throw new Error(`source token contains reserved separator in unit ${unit.key}`);
+          }
+          tokens.push({
+            start: offset,
+            length: surface.length,
+            analyses: piece[1].map(mapAnalysisId),
+            flags: piece[2] ?? 0,
+          });
+          line += surface;
+          offset += surface.length;
+        }
+      }
+      lineTexts.push(line);
+    }
+    unitTexts.push(lineTexts.join("\n"));
+    const flags = unit.hemistichs ? 1 : undefined;
+    layouts.push(trimTuple([
+      KIND_TO_CODE[unit.kind],
+      unit.lines.length,
+      unit.label,
+      unit.firstLine,
+      unit.speaker,
+      flags,
+    ] as SourceUnitLayout));
+  }
+
+  const text = unitTexts.join(UNIT_SEP);
+  const isDefault = units.length === 1
+    && layouts[0]!.length === 2
+    && layouts[0]![0] === 0
+    && layouts[0]![1] > 0;
+
+  return {
+    text,
+    layoutJson: isDefault ? null : JSON.stringify(layouts),
+    tokens,
+    tokBlob: encodeTokenStream(tokens),
+  };
+}
+
+/** Reconstructs `SourceUnit[]` (without build-only `key`) from stored row columns. */
+export function decodeRowSource(
+  text: string,
+  tokBlob: Uint8Array,
+  layoutJson: string | null,
+): Omit<SourceUnit, "key">[] {
+  const layouts: SourceUnitLayout[] = layoutJson === null
+    ? [[0, text.split("\n").length]]
+    : (JSON.parse(layoutJson) as SourceUnitLayout[]);
+  if (!layouts.length) return [];
+
+  const tokens = decodeTokenStream(tokBlob);
+  const unitStrings = text.split(UNIT_SEP);
+  const units: Omit<SourceUnit, "key">[] = [];
+  let tokCursor = 0;
+  let offset = 0;
+
+  for (let u = 0; u < layouts.length; u++) {
+    if (u > 0) offset += 1; // UNIT_SEP
+    const [kindCode, lineCount, label, firstLine, speaker, flags] = layouts[u]!;
+    const unitStr = unitStrings[u] ?? "";
+    const rawLines = lineCount === 0 ? [] : unitStr.split("\n");
+    const lines: Piece[][] = [];
+    for (let l = 0; l < rawLines.length; l++) {
+      if (l > 0) offset += 1; // "\n"
+      const lineStr = rawLines[l]!;
+      const lineStart = offset;
+      const lineEnd = lineStart + lineStr.length;
+      const pieces: Piece[] = [];
+      let cur = lineStart;
+      while (tokCursor < tokens.length && tokens[tokCursor]!.start < lineEnd) {
+        const tok = tokens[tokCursor++]!;
+        if (tok.start > cur) pieces.push(text.slice(cur, tok.start));
+        const surface = text.slice(tok.start, tok.start + tok.length);
+        pieces.push(tok.flags ? [surface, tok.analyses, tok.flags] : [surface, tok.analyses]);
+        cur = tok.start + tok.length;
+      }
+      if (cur < lineEnd) pieces.push(text.slice(cur, lineEnd));
+      lines.push(pieces);
+      offset = lineEnd;
+    }
+    const unit: Omit<SourceUnit, "key"> = { kind: CODE_TO_KIND[kindCode]!, lines };
+    if (label != null) unit.label = label;
+    if (firstLine != null) unit.firstLine = firstLine;
+    if (speaker != null) unit.speaker = speaker;
+    if (flags && (flags & 1)) unit.hemistichs = true;
+    units.push(unit);
+  }
+  return units;
+}
+
+export interface EncodedTranslationSides {
+  /** Plain UTF-8 text (single side) or SIDE_SEP-joined sides; null when no translation side has units. */
+  trText: string | null;
+  /** Compact JSON (array of TextUnitLayout for 1 side, or array of arrays for >1 sides); null when default. */
+  trLayoutJson: string | null;
+}
+
+function encodeOneTranslationSide(units: readonly TextUnit[]): { text: string; layouts: TextUnitLayout[]; isDefault: boolean } {
+  const unitTexts: string[] = [];
+  const layouts: TextUnitLayout[] = [];
+  for (const unit of units) {
+    const cleanLines = unit.lines.map((line) => {
+      if (line.includes(UNIT_SEP) || line.includes(SIDE_SEP)) {
+        throw new Error(`translation text contains reserved separator in unit ${unit.key}`);
+      }
+      // HTML collapses intra-line newlines to spaces (e.g. Brodeur's Prose Edda stanzas).
+      return line.includes("\n") || line.includes("\r") ? line.replace(/\r?\n/g, " ") : line;
+    });
+    unitTexts.push(cleanLines.join("\n"));
+    const flags = unit.stichic ? 1 : undefined;
+    layouts.push(trimTuple([
+      KIND_TO_CODE[unit.kind],
+      unit.lines.length,
+      unit.label,
+      unit.speaker,
+      flags,
+      unit.notes?.length ? unit.notes : undefined,
+    ] as TextUnitLayout));
+  }
+  const isDefault = units.length === 1
+    && layouts[0]!.length === 2
+    && layouts[0]![0] === 0
+    && layouts[0]![1] > 0;
+  return { text: unitTexts.join(UNIT_SEP), layouts, isDefault };
+}
+
+/** Encodes `0..N` translation sides of a row into `tr_text` and sparse `tr_layout_json`. */
+export function encodeRowTranslations(sides: readonly (readonly TextUnit[])[]): EncodedTranslationSides {
+  if (!sides.length || sides.every((units) => !units.length)) {
+    return { trText: null, trLayoutJson: null };
+  }
+  if (sides.length === 1) {
+    const one = encodeOneTranslationSide(sides[0]!);
+    return { trText: one.text, trLayoutJson: one.isDefault ? null : JSON.stringify(one.layouts) };
+  }
+  const encoded = sides.map(encodeOneTranslationSide);
+  const allDefault = encoded.every((side) => side.isDefault);
+  return {
+    trText: encoded.map((side) => side.text).join(SIDE_SEP),
+    trLayoutJson: allDefault ? null : JSON.stringify(encoded.map((side) => side.layouts)),
+  };
+}
+
+function decodeOneTranslationSide(text: string, layouts: TextUnitLayout[] | null): Omit<TextUnit, "key">[] {
+  const list: TextUnitLayout[] = layouts ?? [[0, text.split("\n").length]];
+  if (!list.length) return [];
+  const unitStrings = text.split(UNIT_SEP);
+  return list.map(([kindCode, lineCount, label, speaker, flags, notes], u) => {
+    const raw = unitStrings[u] ?? "";
+    const unit: Omit<TextUnit, "key"> = {
+      kind: CODE_TO_KIND[kindCode]!,
+      lines: lineCount === 0 ? [] : raw.split("\n"),
+    };
+    if (label != null) unit.label = label;
+    if (speaker != null) unit.speaker = speaker;
+    if (flags && (flags & 1)) unit.stichic = true;
+    if (notes?.length) unit.notes = notes;
+    return unit;
+  });
+}
+
+/** Reconstructs translation `TextUnit[]` per translation side (`sideCount` from `site.sides`). */
+export function decodeRowTranslations(
+  trText: string | null,
+  trLayoutJson: string | null,
+  sideCount: number,
+): Omit<TextUnit, "key">[][] {
+  if (sideCount === 0) return [];
+  if (trText === null) return Array.from({ length: sideCount }, () => []);
+  if (sideCount === 1) {
+    const layouts = trLayoutJson === null ? null : (JSON.parse(trLayoutJson) as TextUnitLayout[]);
+    return [decodeOneTranslationSide(trText, layouts)];
+  }
+  const parts = trText.split(SIDE_SEP);
+  const allLayouts = trLayoutJson === null ? null : (JSON.parse(trLayoutJson) as TextUnitLayout[][]);
+  return Array.from({ length: sideCount }, (_, i) => decodeOneTranslationSide(parts[i] ?? "", allLayouts?.[i] ?? null));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Concordance helpers (line citations + highlighted excerpts computed directly from rows.src_text + tok_blob)
+
+export interface TokenExcerpt {
+  /** Citation for this occurrence (line number in numbered stichic verse, else row.cite). */
+  cite: string;
+  /** Text before the matched word (possibly prefixed with "… "). */
+  before: string;
+  /** The exact surface token as printed. */
+  match: string;
+  /** Text after the matched word (possibly suffixed with " …"). */
+  after: string;
+}
+
+/**
+ * Computes the citation and highlighted excerpt for token `tokIdx` inside a row without storing
+ * duplicated concordance strings. Matches `scripts/core/outputs.ts` line-citation and context rules.
+ */
+export function extractTokenExcerpt(
+  rowCite: string,
+  srcText: string,
+  layoutJson: string | null,
+  tok: Pick<TokenSpan, "start" | "length">,
+  contextChars?: number,
+): TokenExcerpt {
+  // Locate the enclosing unit and line around tok.start.
+  let unitIdx = 0;
+  let lineInUnit = 0;
+  let lineStart = 0;
+  for (let i = 0; i < tok.start; i++) {
+    const ch = srcText[i];
+    if (ch === UNIT_SEP) {
+      unitIdx++;
+      lineInUnit = 0;
+      lineStart = i + 1;
+    } else if (ch === "\n") {
+      lineInUnit++;
+      lineStart = i + 1;
+    }
+  }
+  let lineEnd = srcText.length;
+  for (let i = tok.start + tok.length; i < srcText.length; i++) {
+    const ch = srcText[i];
+    if (ch === "\n" || ch === UNIT_SEP) {
+      lineEnd = i;
+      break;
+    }
+  }
+
+  let cite = rowCite;
+  if (layoutJson !== null) {
+    const layouts = JSON.parse(layoutJson) as SourceUnitLayout[];
+    const firstLine = layouts[unitIdx]?.[3];
+    if (firstLine != null) {
+      const prefix = rowCite.split(".").slice(0, -1);
+      cite = [...prefix, String(firstLine + lineInUnit)].join(".");
+    }
+  }
+
+  const line = srcText.slice(lineStart, lineEnd);
+  const relStart = tok.start - lineStart;
+  const relEnd = relStart + tok.length;
+  const match = line.slice(relStart, relEnd);
+
+  if (contextChars === undefined) {
+    return { cite, before: line.slice(0, relStart), match, after: line.slice(relEnd) };
+  }
+  let before = line.slice(Math.max(0, relStart - contextChars), relStart);
+  if (relStart > contextChars) {
+    const space = before.indexOf(" ");
+    before = `… ${space >= 0 ? before.slice(space + 1) : before}`;
+  }
+  let after = line.slice(relEnd, relEnd + contextChars);
+  if (relEnd + contextChars < line.length) {
+    const cut = after.lastIndexOf(" ");
+    after = `${cut > 0 ? after.slice(0, cut) : after} …`;
+  }
+  return { cite, before, match, after };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Sorted compressed dictionary / paradigm blocks (dict_blocks & para_blocks)
+
+export interface CompressedBlock {
+  firstFold: string;
+  body: Uint8Array;
+  entryCount: number;
+  rawBytes: number;
+}
+
+const textEncoder = new TextEncoder();
+const textDecoder = new TextDecoder();
+
+/**
+ * Packs `[foldKey, value]` records into sorted blocks compressed with `compress` (typically raw deflate,
+ * which browsers decompress natively via `DecompressionStream("deflate-raw")`).
+ * Sorted in UTF-8 / Unicode code-point order so SQLite `WHERE first_fold <= ? ORDER BY first_fold DESC LIMIT 1`
+ * always finds the exact block containing `foldKey`.
+ */
+export function buildCompressedBlocks<T>(
+  records: Iterable<readonly [string, T]>,
+  compress: (raw: Uint8Array) => Uint8Array,
+  targetRawBytes = 16_384,
+): CompressedBlock[] {
+  const sorted = [...records].sort(([a], [b]) => compareCodePoints(a, b));
+  const blocks: CompressedBlock[] = [];
+  let firstFold = "";
+  let chunk: Record<string, T> = {};
+  let entryCount = 0;
+  let approxBytes = 2; // "{}"
+
+  const flush = () => {
+    if (!entryCount) return;
+    const raw = textEncoder.encode(JSON.stringify(chunk));
+    blocks.push({ firstFold, body: compress(raw), entryCount, rawBytes: raw.length });
+    firstFold = "";
+    chunk = {};
+    entryCount = 0;
+    approxBytes = 2;
+  };
+
+  for (const [key, value] of sorted) {
+    const entrySize = textEncoder.encode(JSON.stringify(key)).length + textEncoder.encode(JSON.stringify(value)).length + 2;
+    if (entryCount > 0 && approxBytes + entrySize > targetRawBytes) flush();
+    if (entryCount === 0) firstFold = key;
+    chunk[key] = value;
+    entryCount++;
+    approxBytes += entrySize;
+  }
+  flush();
+  return blocks;
+}
+
+/** Decodes a block produced by `buildCompressedBlocks` using a matching `decompress` function. */
+export function decodeCompressedBlock<T>(
+  body: Uint8Array,
+  decompress: (compressed: Uint8Array) => Uint8Array,
+): Record<string, T> {
+  return JSON.parse(textDecoder.decode(decompress(body))) as Record<string, T>;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Search-text helpers (used by pack builder for FTS5 and reusable by client-side FTS5 hydration)
+
+/** True when text uses CJK characters without spaces (e.g. Classical Chinese), where FTS5 unicode61 needs char breaks. */
+const CJK_RUN = /\p{Script=Han}/gu;
+
+/**
+ * Produces the folded search string for a row's source text plus any segmented/unsandhied forms
+ * (matching `scripts/core/outputs.ts` `sourceSearchText`).
+ */
+export function rowSearchSource(
+  row: Row,
+  sourceSideIds: readonly string[],
+  analyses: readonly Analysis[],
+  searchKey: (text: string) => string,
+  searchContext?: (key: string) => string,
+): string {
+  const applyKey = (s: string) => {
+    const k = searchKey(s);
+    const out = searchContext ? searchContext(k) : k;
+    return out.replace(CJK_RUN, " $& ").replace(/\s+/gu, " ").trim();
+  };
+  const parts: string[] = [];
+  for (const sideId of sourceSideIds) {
+    const units = (row.sides[sideId] ?? []) as SourceUnit[];
+    for (const unit of units) {
+      for (const line of unit.lines) {
+        let surfaceLine = "";
+        let segLine = "";
+        let hasUsefulSeg = false;
+        for (const piece of line) {
+          if (typeof piece === "string") {
+            surfaceLine += piece;
+            segLine += piece;
+            continue;
+          }
+          surfaceLine += piece[0];
+          const words = piece[1]
+            .map((id) => analyses[id]!)
+            .filter((a) => a[2] === "e" && a[3])
+            .map((a) => a[3]!)
+            .join(" ");
+          if (words && words !== piece[0] && applyKey(words) !== applyKey(piece[0])) {
+            segLine += words;
+            hasUsefulSeg = true;
+          } else {
+            segLine += piece[0];
+          }
+        }
+        const surfKey = surfaceLine ? applyKey(surfaceLine) : "";
+        if (surfKey) parts.push(surfKey);
+        if (hasUsefulSeg) {
+          const segKey = applyKey(segLine);
+          if (segKey && segKey !== surfKey) parts.push(segKey);
+        }
+      }
+    }
+  }
+  return parts.join(" ").replace(/\s+/gu, " ").trim();
+}

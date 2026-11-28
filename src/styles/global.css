@@ -70,11 +70,43 @@ button { font: inherit; color: inherit; }
 }
 .topbar .crumbs { display: flex; gap: 0.45rem; align-items: center; min-width: 0; }
 .topbar .crumbs a { text-decoration: none; font-weight: 600; white-space: nowrap; }
-.topbar .crumbs span { color: var(--faint); }
+.topbar .crumbs .sep { color: var(--faint); }
+.topbar .crumb { display: inline-flex; align-items: center; gap: 0.1rem; min-width: 0; }
 .topbar .crumbs .here { color: var(--fg); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.topbar nav { margin-left: auto; display: flex; gap: 1rem; align-items: center; }
-.topbar nav a { color: var(--fg); text-decoration: none; }
-.topbar nav a:hover { color: var(--accent); }
+.crumb-more {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  padding: 0 0.2rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+.crumb-more:hover { color: var(--accent); }
+/* The menu hangs below its crumb where anchor positioning works, and sits near the top-left corner elsewhere. */
+.crumb-menu {
+  margin: 0;
+  inset: 3rem auto auto 1rem;
+  max-height: min(28rem, 70vh);
+  overflow-y: auto;
+  min-width: 12rem;
+  padding: 0.35rem 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  font-family: var(--sans);
+  font-size: 0.85rem;
+}
+@supports (position-area: bottom) {
+  .crumb-menu { inset: auto; position-area: bottom span-right; position-try-fallbacks: flip-inline; margin-top: 0.3rem; }
+}
+.topbar .crumb-menu a { display: block; padding: 0.3rem 0.9rem; color: var(--fg); font-weight: 400; text-decoration: none; white-space: nowrap; }
+.topbar .crumb-menu a:hover { background: var(--accent-soft); }
+.topbar .crumb-menu a[aria-current] { color: var(--accent); font-weight: 600; }
+.topbar > nav { margin-left: auto; display: flex; gap: 1rem; align-items: center; }
+.topbar > nav a { color: var(--fg); text-decoration: none; }
+.topbar > nav a:hover { color: var(--accent); }
 
 .icon-btn {
   display: inline-grid;
@@ -87,6 +119,79 @@ button { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .icon-btn:hover { border-color: var(--accent); }
+.script-toggle {
+  height: 2rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.script-toggle:hover { border-color: var(--accent); }
+
+/* Devanagari display (src/scripts/script.ts). EB Garamond has no Devanagari, so name serif Devanagari faces. */
+:lang(sa-Deva) {
+  font-family: "Noto Serif Devanagari", "Devanagari Sangam MN", "Kohinoor Devanagari", "Mangal", var(--serif);
+}
+
+/* EB Garamond's Latin localized forms print every u as V-shaped (virvmqve); editions here spell u and v as given. */
+:lang(la) {
+  font-feature-settings: "locl" 0;
+}
+
+/* Classical Chinese (packs/lzh). Traditional-form Han faces before EB Garamond, whose Latin typography does not apply:
+   no italic, small caps, letter-spacing or hyphenation, and strict line breaking (no line starts with a closing mark). */
+:lang(lzh) {
+  font-family: "Noto Serif TC", "Source Han Serif TC", "Noto Serif CJK TC", "Songti TC", "STSongti-TC-Regular", "PMingLiU", "MingLiU",
+    "AR PL UMing TW", var(--serif);
+  font-style: normal;
+  font-variant: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  hyphens: manual;
+  line-break: strict;
+}
+.col.source:lang(lzh) { font-size: 1.18em; line-height: 1.95; }
+/* The sentences of a chapter are lines of one passage, not verse: no alternate indent. */
+.col.source:lang(lzh) .stanza .l:nth-child(even of .l) { padding-left: 1.2em; }
+
+/* Biblical Hebrew (packs/hbo). Faces that place vowel points and accents correctly come before EB Garamond, which has no
+   Hebrew; pointed Hebrew is set larger than Latin, and the text taller still. Matched by attribute so labels inside the
+   text keep their own faces. Elements marked hbo do not nest, so the sizes do not compound. */
+[lang="hbo"] {
+  font-size: 1.15em;
+  font-family: "SBL Hebrew", "Ezra SIL", "Noto Serif Hebrew", "Frank Ruehl CLM", "David CLM", "Cardo", "Times New Roman",
+    "Arial Hebrew", var(--serif);
+  font-style: normal;
+  font-variant: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  hyphens: manual;
+}
+.col.source[lang="hbo"] { font-size: 1.3em; line-height: 2.1; }
+
+/* Classical Arabic (packs/ara). EB Garamond has no Arabic. Naskh faces that set the vowel signs and the shadda properly
+   come first (Amiri is the usual choice for classical text with vowels, Noto Naskh Arabic its common stand-in), then the
+   faces the systems ship; none is downloaded. Arabic is set larger than Latin, and the text taller still for the signs
+   above and below the line. Latin typography does not apply to it: no italic, small caps, case change, hyphenation, and
+   above all no letter-spacing, which would break the joins between letters. Matched by attribute like Hebrew, and
+   marked elements do not nest, so the sizes do not compound. */
+[lang="ar"] {
+  font-size: 1.2em;
+  font-family: "Amiri", "Noto Naskh Arabic", "Scheherazade New", "Geeza Pro", "Al Bayan", "Damascus", "Sakkal Majalla",
+    "Traditional Arabic", "Simplified Arabic", var(--serif);
+  font-style: normal;
+  font-variant: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  hyphens: manual;
+}
+.col.source[lang="ar"] { font-size: 1.4em; line-height: 2.1; }
+/* A span of Lane's Arabic whose transliteration has a typing error in the source and could not be converted. */
+.lane-raw { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85em; color: var(--muted); }
 
 .page { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
 .page.wide { max-width: 72rem; }
@@ -147,11 +252,14 @@ mark { background: var(--hit); color: inherit; padding: 0 1px; border-radius: 2p
 
 @media (max-width: 640px) {
   .topbar { gap: 0.6rem; padding: 0.5rem 0.75rem; }
-  .topbar nav { gap: 0.7rem; }
-  .topbar nav .wide-only { display: none; }
+  .topbar > nav { gap: 0.7rem; }
+  .topbar > nav .wide-only { display: none; }
   .topbar .crumbs .here { max-width: 9rem; }
-  /* Keep only the home link and the current page on phones. */
-  .topbar .crumbs > :not(.home-link):not(.here):not(:nth-last-child(2)) { display: none; }
+  /* Keep only the home link and the last crumb (with its separator) on phones. On the combined site the reader's
+     crumb is the home link; below the reader's home page the library's link and its separator give way to it. */
+  .topbar .crumbs > :not(.home-link):not(:nth-last-child(-n + 2)) { display: none; }
+  .topbar .crumbs > .library-link:has(+ .sep + .home-link + .sep),
+  .topbar .crumbs > .library-link + .sep:has(+ .home-link + .sep) { display: none; }
 }
 
 .toast {

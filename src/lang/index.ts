@@ -1,11 +1,13 @@
-// The language pack of the reader being built (READER, see astro.config.mjs). Shared code (src/lib, src/pages,
-// src/scripts) reaches language-specific behaviour only through `lang`. Browser bundles import this module rather than
-// src/sites, and the reader id is a build-time constant, so each site ships only its own pack.
-import { shardFile } from "../lib/shard";
-import { oldNorse } from "./non";
+// The language pack of the reader being built: astro.config.mjs aliases @reader/pack to packs/<pack>/index.ts
+// (src/sites/registry.ts). Shared code (src/lib, src/pages, src/scripts) reaches language-specific behaviour only
+// through `lang`, and each site's bundles contain only its own pack.
+import { pack } from "@reader/pack";
+import { shardFile, type ShardKind, type ShardRoutes } from "../lib/shard";
 import type { LanguagePack } from "./types";
 
-export const lang: LanguagePack = oldNorse;
+export const lang: LanguagePack = pack;
 
-/** Shard file name for a lemma; dictionary and table shards share it. */
-export const shardOf = (lemma: string) => shardFile(lang.fold(lemma));
+/** Shard file name for an already folded lemma in the active static reader. */
+export const shardOf = (key: string, kind: ShardKind) => shardFile(key, (kind === "lex"
+  ? import.meta.env.LEX_SHARD_ROUTES
+  : import.meta.env.PARA_SHARD_ROUTES) as ShardRoutes | undefined);

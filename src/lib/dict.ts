@@ -1,4 +1,4 @@
-// Dictionary shard records (public/lex/<shard>.json), written by scripts/build-data.ts and read by the word panel and
+// Dictionary shard records (public/lex/<shard>.json), written by corpora/edda/build.ts and read by the word panel and
 // the lemma pages. Each shard maps the pack's fold(lemma) to a DictHit. Entries are structured at build time by the
 // pack's parser for each dictionary, so src/lib/entry.ts renders every language the same way.
 
@@ -18,6 +18,12 @@ export interface ArticleSection {
   senses?: Sense[];
   /** Section text that the parser could not split into senses (HTML); rendered as is. */
   text?: string;
+  /**
+   * UPOS classes of the readings this section describes, when the build knows them (Latin: LASLA files each reading
+   * under one Frieze entry). The panel then opens the sections whose classes include the reading's, in place of the
+   * dictionary's `fits` test.
+   */
+  classes?: string[];
 }
 
 /** A structured dictionary entry. */
@@ -36,6 +42,10 @@ export interface DictHit {
   via?: string;
   /** Compound parts when no dictionary has the whole word; each part has its own record under fold(part). */
   parts?: string[];
+  /** How the lemma is read, shown beside it in the word panel and on its lemma page (Chinese: pinyin and Middle Chinese). */
+  reading?: string;
+  /** A line of plain text under a dictionary's title, above its entries, by dictionary id (Arabic: Lane's entries are the word's root's). */
+  notes?: Record<string, string>;
 }
 
 /** A dictionary article as digitized: headword and definition chunks (sanitized HTML). Input to the parsers. */

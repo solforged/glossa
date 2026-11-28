@@ -1,10 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
 import { lang } from "../lang";
-import { site, WORKS } from "../lib/site";
+import { COLLECTIONS, site, WORKS } from "../lib/site";
 
 const meta = Object.fromEntries(WORKS.map((w) => [w.slug, { title: w.title, abbr: w.abbr, c: w.collection }]));
-const collections = [...new Set(WORKS.map((w) => w.collection))];
+// Side order matches each search row's texts (scripts/core/outputs.ts).
+const sides = site.sides.map((side) => ({ id: side.id, role: side.role, lang: side.role === "source" ? lang.code : side.lang ?? "" }));
+const searched = new Intl.ListFormat("en", { type: "conjunction" }).format(site.sides.map((side) => `the ${side.label}`));
 ---
 
 <Base title={`Search · ${site.name}`} crumbs={[{ label: "Search" }]}>
@@ -12,22 +14,21 @@ const collections = [...new Set(WORKS.map((w) => w.collection))];
     <p class="eyebrow">Search</p>
     <h1>Search {site.corpus}</h1>
     <p class="prose-note">
-      Searches the {lang.name} and the {site.translation} of every work. <Fragment set:html={site.searchHint} /> All
+      Searches {searched} of every work. <Fragment set:html={site.searchHint} /> All
       words must occur in the passage; put a phrase in quotes.
     </p>
     <form id="search-form" role="search">
       <input type="search" id="q" name="q" placeholder={site.searchPlaceholder} autocomplete="off" />
       <div class="filters">
         <div class="segmented" role="group" aria-label="Language">
-          <button type="button" data-side="all" aria-pressed="true">Both</button>
-          <button type="button" data-side="on" aria-pressed="false">{lang.name}</button>
-          <button type="button" data-side="en" aria-pressed="false">{site.translation}</button>
+          <button type="button" data-side="all" aria-pressed="true">{site.sides.length === 2 ? "Both" : "All"}</button>
+          {site.sides.map((side) => <button type="button" data-side={side.id} aria-pressed="false">{side.label}</button>)}
         </div>
         {
-          collections.length > 1 && (
+          COLLECTIONS.length > 1 && (
             <div class="segmented" role="group" aria-label="Collection">
               <button type="button" data-coll="all" aria-pressed="true">All works</button>
-              {collections.map((c) => <button type="button" data-coll={c} aria-pressed="false">{c}</button>)}
+              {COLLECTIONS.map((c) => <button type="button" data-coll={c.id} aria-pressed="false">{c.title}</button>)}
             </div>
           )
         }
@@ -37,46 +38,62 @@ const collections = [...new Set(WORKS.map((w) => w.collection))];
     <ol id="results"></ol>
   </main>
   <script type="application/json" id="meta" set:html={JSON.stringify(meta)} />
+  <script type="application/json" id="sides" set:html={JSON.stringify(sides)} />
 </Base>
 
 <script>
   import { lang } from "../lang";
+  import { applySegments, flatSearchKey, renderHighlightedSnippet } from "../lib/search-highlight";
+  import { activeScript, applyScript } from "../scripts/script";
 
-  type Row = [slug: string, id: string, on: string, en: string];
+  /** [slug, row id, text per side] (scripts/core/outputs.ts). A source text may carry segments [start, end, words]:
+   *  the separate words of a written form joined by sandhi, compounding or an enclitic. */
+  type SearchText = string | [string, [number, number, string][]];
+  type Row = [slug: string, id: string, texts: SearchText[]];
+  /** One side of a row: its text, optional segments, and flat folded search keys (character maps build lazily on hits). */
+  interface IndexedSide {
+    text: string;
+    segments?: [number, number, string][];
+    flatKeys: string[];
+  }
   interface Indexed {
     row: Row;
-    on: { key: string; map: number[] };
-    en: { key: string; map: number[] };
+    sides: IndexedSide[];
+  }
+  interface Side {
+    id: string;
+    role: "source" | "translation";
+    lang: string;
   }
   const BASE = import.meta.env.BASE_URL.replace(/\/?$/, "/");
   const meta = JSON.parse(document.getElementById("meta")!.textContent!) as Record<
     string,
     { title: string; abbr: string; c: string }
   >;
+  const sides = JSON.parse(document.getElementById("sides")!.textContent!) as Side[];
   const input = document.getElementById("q") as HTMLInputElement;
   const status = document.getElementById("status")!;
   const results = document.getElementById("results")!;
   let side = "all";
   let coll = "all";
 
-  /** Search key plus, for each key character, the index of the source character it came from. */
-  function keyed(s: string) {
-    let key = "";
-    const map: number[] = [];
-    for (let i = 0; i < s.length; i++) {
-      const c = s[i]!;
-      const k = /\s/.test(c) ? " " : lang.searchKey(c);
-      for (let j = 0; j < k.length; j++) map.push(i);
-      key += k;
-    }
-    return { key, map };
-  }
+  const flatKey = (text: string): string => flatSearchKey(text, lang.searchKey, lang.searchContext);
 
   let index: Promise<Indexed[]> | undefined;
   const load = () =>
     (index ??= fetch(`${BASE}search.json`)
       .then((r) => r.json() as Promise<Row[]>)
-      .then((rows) => rows.map((row) => ({ row, on: keyed(row[2]), en: keyed(row[3]) }))));
+      .then((rows) => rows.map((row) => ({
+        row,
+        sides: row[2].map((entry): IndexedSide => {
+          const [text, segments] = typeof entry === "string" ? [entry, undefined] : entry;
+          return {
+            text,
+            segments,
+            flatKeys: [flatKey(text), ...(segments ? [flatKey(applySegments(text, segments))] : [])],
+          };
+        }),
+      }))));
 
   function terms(q: string): string[] {
     const out: string[] = [];
@@ -89,31 +106,24 @@ const collections = [...new Set(WORKS.map((w) => w.collection))];
 
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-  function snippet(text: string, k: { key: string; map: number[] }, ts: string[]): string | undefined {
-    const spans: [number, number][] = [];
-    for (const t of ts) {
-      let from = 0;
-      let found = false;
-      for (let at = k.key.indexOf(t, from); at >= 0; at = k.key.indexOf(t, from)) {
-        spans.push([k.map[at]!, k.map[at + t.length - 1]! + 1]);
-        found = true;
-        from = at + t.length;
-      }
-      if (!found) return undefined;
-    }
-    spans.sort((a, b) => a[0] - b[0]);
-    const first = spans[0]![0];
-    const start = Math.max(0, text.lastIndexOf(" ", Math.max(0, first - 90)));
-    const end = Math.min(text.length, first + 260);
-    let out = start > 0 ? "… " : "";
-    let pos = start;
-    for (const [a, b] of spans) {
-      if (a < pos || a >= end) continue;
-      out += esc(text.slice(pos, a)) + `<mark>${esc(text.slice(a, b))}</mark>`;
-      pos = b;
-    }
-    out += esc(text.slice(pos, end)) + (end < text.length ? " …" : "");
-    return out;
+  const sideMatches = (entry: IndexedSide, ts: readonly string[]): boolean =>
+    ts.every((t) => entry.flatKeys.some((k) => k.includes(t)));
+
+  /** Snippet with the matches marked; builds character offset maps lazily only for matched rows. `whole` widens
+   *  marks to whole words, so text shown in another script (src/scripts/script.ts) is converted word by word. */
+  function snippet(entry: IndexedSide, ts: string[], whole = false): string | undefined {
+    if (!sideMatches(entry, ts)) return undefined;
+    // A row that opens with a unit without lines (a chapter heading's number) starts with the separator " / ".
+    return renderHighlightedSnippet(entry.text, ts, {
+      foldFn: lang.searchKey,
+      contextFn: lang.searchContext,
+      segments: entry.segments,
+      wholeWords: whole,
+      requireAllTerms: true,
+      leadContext: 90,
+      tailContext: 260,
+      leadOffset: entry.text.startsWith(" / ") ? 3 : 0,
+    });
   }
 
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -136,16 +146,27 @@ const collections = [...new Set(WORKS.map((w) => w.collection))];
     for (const r of rows) {
       const m = meta[r.row[0]];
       if (!m || (coll !== "all" && m.c !== coll)) continue;
-      const on = side !== "en" ? snippet(r.row[2], r.on, ts) : undefined;
-      const en = side !== "on" ? snippet(r.row[3], r.en, ts) : undefined;
-      if (!on && !en) continue;
+      const matchedSides = sides.some((s, i) => (side === "all" || side === s.id) && r.sides[i] && sideMatches(r.sides[i]!, ts));
+      if (!matchedSides) continue;
       total++;
       if (hits.length >= 300) continue;
+      // Source text shown in another script is marked word by word (see snippet).
+      const shown = sides.flatMap((s, i) => {
+        if (side !== "all" && side !== s.id) return [];
+        const entry = r.sides[i];
+        const html = entry && snippet(entry, ts, s.role === "source" && Boolean(activeScript()));
+        return html ? [`<p class="${s.role}" lang="${s.lang}">${html}</p>`] : [];
+      });
+      if (!shown.length) {
+        total--;
+        continue;
+      }
       const href = `${BASE}${r.row[0]}/#${encodeURIComponent(r.row[1])}`;
       hits.push(`<li><a class="ref" href="${href}">${esc(m.title)} <span>${esc(r.row[1])}</span></a>
-        ${on ? `<p class="on" lang="${lang.code}">${on}</p>` : ""}${en ? `<p class="en">${en}</p>` : ""}</li>`);
+        ${shown.join("")}</li>`);
     }
     results.innerHTML = hits.join("");
+    applyScript(results);
     status.textContent = total
       ? `${total.toLocaleString("en")} passage${total === 1 ? "" : "s"}${total > hits.length ? `; showing the first ${hits.length}` : ""}.`
       : "No passages found.";
@@ -214,7 +235,7 @@ const collections = [...new Set(WORKS.map((w) => w.collection))];
     margin: 0.25rem 0 0;
     line-height: 1.45;
   }
-  #results :global(p.en) {
+  #results :global(p.translation) {
     color: var(--muted);
   }
 </style>

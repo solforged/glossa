@@ -1,9 +1,11 @@
 .cache/
+.direnv/
+/result
+/result-*
 node_modules/
 dist/
 .astro/
-.direnv/
-result
+.vercel/
 .DS_Store
 
 # Written by each reader's data build (scripts/core/outputs.ts)

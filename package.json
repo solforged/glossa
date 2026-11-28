@@ -3,14 +3,15 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "typecheck": "astro sync && tsc --noEmit -p .",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "bun test",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "fetch": "bun scripts/fetch-sources.ts",
-    "data": "bun scripts/build-data.ts",
-    "all": "bun scripts/fetch-sources.ts && bun scripts/build-data.ts && astro build",
-    "align": "bun scripts/check-alignment.ts"
+    "fetch": "bun scripts/run.ts fetch",
+    "data": "bun scripts/run.ts build",
+    "all": "bun scripts/run.ts fetch && bun scripts/run.ts build && astro build",
+    "align": "bun corpora/edda/check-alignment.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",
@@ -22,6 +23,10 @@
   },
   "dependencies": {
     "@fontsource-variable/eb-garamond": "^5.3.0",
-    "astro": "7.4.2"
+    "@fontsource/im-fell-english": "^5.3.0",
+    "@fontsource/uncial-antiqua": "^5.3.0",
+    "@sqlite.org/sqlite-wasm": "^3.54.1-build1",
+    "astro": "7.4.2",
+    "fzstd": "^0.1.1"
   }
 }

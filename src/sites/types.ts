@@ -1,6 +1,28 @@
 // A reader site: one corpus in one language, built from the shared pages. The build for site `id` writes its data to
-// generated/<id>/ (see scripts/core/outputs.ts); `READER=<id> astro build` builds it into dist/<id>/. The site's
-// language pack is registered in src/lang/index.ts.
+// generated/<id>/ (see scripts/core/outputs.ts); `READER=<id> astro build` builds it into dist/<id>/. The site and
+// its language pack are listed in src/sites/registry.ts.
+
+/** One level of a work's citations, outermost first: a row id joins one value per level with ".". */
+export interface CitationLevel {
+  /** What a value of this level is called, e.g. "Book", "Chapter", "Stanza", "Verse". */
+  name: string;
+  /** List this level's divisions above the text and number their headings, e.g. the chapters of a prose work. */
+  list?: boolean;
+  /** A listed level's outline entry shows the division's opening words when it has no heading text (chapters without titles). */
+  opening?: boolean;
+}
+
+/** One column of the reader: a source text in the site's language or a translation. */
+export interface SideSpec {
+  /** Key under Row.sides and WorkInfo.sources, and the column's view value, e.g. "non", "en". */
+  id: string;
+  /** Source sides hold words with analyses, in the pack's language; translation sides hold plain text and notes. */
+  role: "source" | "translation";
+  /** Column toggle, search filter and edition label, e.g. "Old Norse", "English". */
+  label: string;
+  /** BCP 47 tag of a translation side, e.g. "en"; source sides use the pack's code. */
+  lang?: string;
+}
 
 export interface WorkInfo {
   slug: string;
@@ -11,16 +33,57 @@ export interface WorkInfo {
   /** English rendering of the title. */
   english: string;
   summary: string;
-  /** Collection shown above the title, e.g. "Poetic Edda". */
+  /** Id of the work's collection, one of the site's `collections`. */
   collection: string;
   /** Home-page group, one of the site's `groups`. */
   group: string;
-  /** Prose works number their rows by chapter; verse works by stanza or verse. */
-  prose: boolean;
-  /** What a row is called in the go-to box, e.g. "Stanza", "Chapter", "Verse". */
-  unit: string;
-  /** Editions of the two sides, shown above the text. */
-  sources: { on: string; en: string };
+  /** How rows are cited, outermost level first; ["Stanza"] for a poem, ["Book", "Line"] for a long epic. */
+  levels: readonly CitationLevel[];
+  /** Edition of each side (by side id), shown above the text. */
+  sources: Readonly<Record<string, string>>;
+  /**
+   * The rows are cut from longer paragraphs of the edition, and a row with `Row.continues` carries on the paragraph of the
+   * row before it. The reader then opens each prose row that does not carry on with ¶, so the edition's paragraphs show.
+   */
+  paragraphMarks?: true;
+}
+
+/**
+ * A body of works with its own title, e.g. the Poetic Edda. A site with several collections gives each a page at
+ * `<id>/`, so an id must not be a work slug; a site with one collection uses its home page instead.
+ */
+export interface CollectionInfo {
+  /** URL slug, e.g. "poetic-edda". */
+  id: string;
+  /** Title as the reader shows it, e.g. "Poetic Edda"; also the eyebrow above each work's title. */
+  title: string;
+  /** Line under the title on the collection page, e.g. "Eddukvæði". */
+  subtitle?: string;
+  /** Collection-page introduction (HTML). */
+  intro?: string;
+  /** Translator's notes of this collection's English, in place of the site's (ReaderSite.notes). */
+  notes?: NotesInfo;
+}
+
+/** How a translation's notes and work introductions are labelled. */
+export interface NotesInfo {
+  /** Line under a note in the word panel, naming its author. */
+  credit: string;
+  /** Summary of a work's introduction. */
+  introLabel: string;
+}
+
+/**
+ * One collection of a reader made of several (corpora/<reader>/<collection>/site.ts): its works, its home-page groups
+ * and its credits. The reader's site.ts lists them in order and joins their parts.
+ */
+export interface Collection {
+  info: CollectionInfo;
+  /** Home-page groups in order; the collection's works name them. */
+  groups: readonly string[];
+  works: readonly WorkInfo[];
+  /** Home-page footer credits for the collection's texts and annotation (HTML). */
+  credits: string;
 }
 
 export interface ReaderSite {
@@ -42,19 +105,21 @@ export interface ReaderSite {
   credits: string;
   /** The corpus in running text, e.g. "the Eddas": "Search the Eddas", "12 occurrences in the Eddas". */
   corpus: string;
-  /** Search-page help after "Searches the <lang> and the <translation> of every work." (HTML). */
+  /** Search-page help after "Searches the <sides> of every work." (HTML). */
   searchHint: string;
   /** Search box placeholder, e.g. "e.g. Yggdrasill, “ask veit ek”, hammer". */
   searchPlaceholder: string;
   /** Lexicon-page note on what the counts include (HTML). */
   countNote: string;
-  /** Name of the translation side, e.g. "English". */
-  translation: string;
-  /** Home-page groups in order. */
+  /** The reader's columns in display order; at least one source side. */
+  sides: readonly SideSpec[];
+  /** Collections in order; works name theirs by id. */
+  collections: readonly CollectionInfo[];
+  /** Home-page groups in order; each group's works belong to one collection. */
   groups: readonly string[];
   works: readonly WorkInfo[];
   /** Badge (HTML) after the lemma of an analysis from each non-edition source (src/scripts/reader.ts). */
   sourceNotes: Readonly<Record<string, string>>;
-  /** Translator's notes and introductions, when the translation has them. */
-  notes?: { credit: string; introLabel: string };
+  /** Translator's notes and introductions, when the translation has them; a collection may name its own. */
+  notes?: NotesInfo;
 }

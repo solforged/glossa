@@ -1,11 +1,20 @@
 ---
+import { lang } from "../lang";
 import { site } from "../sites";
 import "../styles/global.css";
+import { library, LIBRARY_NAME } from "../lib/library";
+
+/** A breadcrumb; `siblings` (the other items at its level, the crumb's own marked current) open as a menu. */
+export interface Crumb {
+  href?: string;
+  label: string;
+  siblings?: { href: string; label: string; current?: boolean }[];
+}
 
 interface Props {
   title: string;
   description?: string;
-  crumbs?: { href?: string; label: string }[];
+  crumbs?: Crumb[];
   bodyClass?: string;
 }
 
@@ -16,7 +25,29 @@ const {
   bodyClass = "",
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const themeKey = `${site.id}-theme`;
+// The theme is shared by every reader on the site; a choice stored under the reader's old key carries over.
+const oldThemeKey = `${site.id}-theme`;
+// Script toggle (src/scripts/script.ts): the stored spelling first, then the pack's other scripts.
+const scripts = lang.scripts?.length
+  ? [{ id: "", label: lang.scriptLabel ?? lang.code }, ...lang.scripts.map((s) => ({ id: s.id, label: s.label }))]
+  : [];
+const scriptKey = `${site.id}-script`;
+const scriptIds = scripts.map((s) => s.id).filter(Boolean);
+const hideUnconverted = `html[data-script]:not([data-script=""]) [lang="${lang.code}"] { visibility: hidden; }`;
+// A right-to-left source language (LanguagePack.dir) sets every element marked with its code, from the work's columns to
+// a lemma in the word panel, in that direction, isolated from the left-to-right text around it. A page heading stays
+// at the left with the labels around it.
+const direction = lang.dir
+  ? `[lang="${lang.code}"] { direction: ${lang.dir}; unicode-bidi: isolate; } h1[lang="${lang.code}"] { text-align: left; }`
+  : "";
+// On the combined site the library comes first and the reader's own crumb lists the other readers.
+const trail: Crumb[] = library
+  ? [{
+    href: base,
+    label: site.shortName,
+    siblings: library.index.readers.map((r) => ({ href: `${library.root}${r.id}/`, label: r.shortName, current: r.id === site.id })),
+  }, ...crumbs]
+  : crumbs;
 ---
 
 <!doctype html>
@@ -27,23 +58,56 @@ const themeKey = `${site.id}-theme`;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
-    <script is:inline define:vars={{ themeKey }}>
+    <script is:inline define:vars={{ oldThemeKey }}>
       (function () {
-        var t = localStorage.getItem(themeKey);
+        var t = localStorage.getItem("theme");
+        if (!t) {
+          t = localStorage.getItem(oldThemeKey);
+          if (t) localStorage.setItem("theme", t);
+        }
         if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.dataset.theme = t;
       })();
     </script>
+    {
+      scripts.length > 0 && (
+        <>
+          <script is:inline define:vars={{ scriptKey, scriptIds }}>
+            var s = localStorage.getItem(scriptKey);
+            if (s && scriptIds.indexOf(s) >= 0) document.documentElement.dataset.script = s;
+          </script>
+          <style set:html={hideUnconverted} />
+        </>
+      )
+    }
+    {direction && <style set:html={direction} />}
   </head>
   <body class={bodyClass}>
     <header class="topbar">
       <div class="crumbs">
-        <a class="home-link" href={base}>{site.shortName}</a>
+        <a class={library ? "home-link library-link" : "home-link"} href={library ? library.root : base}>{LIBRARY_NAME}</a>
         {
-          crumbs.map((c) => (
+          trail.map((c, i) => (
             <>
-              <span>›</span>
-              {c.href ? <a href={c.href}>{c.label}</a> : <span class="here">{c.label}</span>}
+              <span class="sep">›</span>
+              {/* On phones the reader's crumb, not the library's, stands first (global.css). */}
+              <span class={library && i === 0 ? "crumb home-link" : "crumb"}>
+                {c.href ? <a href={c.href}>{c.label}</a> : <span class="here">{c.label}</span>}
+                {
+                  c.siblings && c.siblings.length > 1 && (
+                    <>
+                      <button class="crumb-more" type="button" popovertarget={`crumb-menu-${i}`}
+                        style={`anchor-name: --crumb-${i}`} aria-label={`Other choices for ${c.label}`}>▾</button>
+                      <nav class="crumb-menu" id={`crumb-menu-${i}`} popover style={`position-anchor: --crumb-${i}`}
+                        aria-label={`Other choices for ${c.label}`}>
+                        {c.siblings.map((s) => (
+                          <a href={s.href} aria-current={s.current ? "page" : undefined}>{s.label}</a>
+                        ))}
+                      </nav>
+                    </>
+                  )
+                }
+              </span>
             </>
           ))
         }
@@ -53,16 +117,41 @@ const themeKey = `${site.id}-theme`;
         <a href={`${base}lexicon/`}>Lexicon</a>
         <a href={`${base}search/`}>Search</a>
         <a class="wide-only" href={`${base}sources/`}>Sources</a>
+        {
+          scripts.length > 0 && (
+            <button class="script-toggle" type="button" data-scripts={JSON.stringify(scripts)}
+              title={`Show ${lang.name} in another script`}>{scripts[1]!.label}</button>
+          )
+        }
         <button class="icon-btn theme-toggle" type="button" aria-label="Toggle night mode" title="Toggle night mode">◐</button>
       </nav>
     </header>
     <slot />
     <script>
+      import { activeScript, applyScript, setScript } from "../scripts/script";
+
       document.querySelector(".theme-toggle")?.addEventListener("click", () => {
         const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
         document.documentElement.dataset.theme = next;
-        localStorage.setItem(`${import.meta.env.PUBLIC_READER}-theme`, next);
+        localStorage.setItem("theme", next);
       });
+
+      // The button names the script it switches to; it cycles through the stored spelling and the pack's scripts.
+      const toggle = document.querySelector<HTMLButtonElement>(".script-toggle");
+      if (toggle) {
+        const scripts = JSON.parse(toggle.dataset.scripts!) as { id: string; label: string }[];
+        const label = () => {
+          const current = scripts.findIndex((s) => s.id === (activeScript()?.id ?? ""));
+          toggle.textContent = scripts[(current + 1) % scripts.length]!.label;
+        };
+        toggle.addEventListener("click", () => {
+          const current = scripts.findIndex((s) => s.id === (activeScript()?.id ?? ""));
+          setScript(scripts[(current + 1) % scripts.length]!.id);
+          label();
+        });
+        applyScript();
+        label();
+      }
     </script>
   </body>
 </html>

@@ -2,6 +2,7 @@
 // its build writes into the lexicon shards. Build-side parsers (sources, tagset conversion, dictionary structuring)
 // live with the pack's build scripts.
 import type { Paradigm } from "../lib/paradigm";
+import type { DictHit } from "../lib/dict";
 
 export interface MorphLabel {
   /** Word class, e.g. "noun", "personal pronoun". */
@@ -31,7 +32,7 @@ export interface Dictionary {
   /** Heading on lemma pages. */
   fullTitle: string;
   style: DictionaryStyle;
-  /** Rendered inside a closed <details> whose summary is the title. */
+  /** Rendered inside a closed <details> whose summary is the title, when an earlier dictionary defines the word. */
   collapsed?: boolean;
   /** Shown only when the dictionary with this id has no entries. */
   fallbackFor?: string;
@@ -53,6 +54,8 @@ export interface TableOptions {
   id: string;
   /** Cells of the clicked reading. */
   highlight?: readonly string[];
+  /** Written form of this word, excluding any other words joined to it. */
+  form?: string;
 }
 
 /** Inflection tables (src/lib/paradigm.ts shards) for packs whose build writes them. */
@@ -66,19 +69,44 @@ export interface Tables {
   html(paradigm: Paradigm, options: TableOptions): string;
 }
 
+/** Another writing system the reader can show source-language text in (src/scripts/script.ts). */
+export interface DisplayScript {
+  /** Storage value, e.g. "deva". */
+  id: string;
+  /** Toggle label, written in the script itself, e.g. "देवनागरी". */
+  label: string;
+  /** BCP 47 tag for converted text, e.g. "sa-Deva". */
+  tag: string;
+  /** Converts text from the stored spelling (the pack's `code`). */
+  convert(text: string): string;
+}
+
 export interface LanguagePack {
   /** BCP 47 tag for lang attributes on source-language text, e.g. "non", "sa-Latn". */
   code: string;
   /** English name, e.g. "Old Norse". */
   name: string;
+  /** Direction of the source language's script. Absent: left to right. */
+  dir?: "rtl";
   /** Lookup key for lemmas and forms; dictionary and table shards are keyed by it. */
   fold(text: string): string;
   /** Search key: fold() reduced further so a query typed without diacritics matches. */
   searchKey(text: string): string;
+  /**
+   * Rewrites a search key using neighbouring characters, without changing its length; searchKey() applies it. The
+   * search page builds keys a character at a time (to map matches back to the text) and applies it afterwards.
+   */
+  searchContext?(key: string): string;
   /** English labels for a UD morphology string (src/lib/morph.ts). */
-  describeMorph(morph: string): MorphLabel;
+  describeMorph(morph: string, options?: { tableLabel?: string }): MorphLabel;
   /** Dictionaries in display order. */
   dictionaries: readonly Dictionary[];
+  /** Exact-lemma entries for senses that spelling-folded dictionary shards cannot distinguish. */
+  dictionaryEntry?(lemma: string): DictHit | undefined;
   /** Inflection tables; absent when the pack has none. */
   tables?: Tables;
+  /** Label of the stored spelling in the script toggle, e.g. "IAST"; set together with `scripts`. */
+  scriptLabel?: string;
+  /** Other scripts the reader can display; absent when text is shown only as stored. */
+  scripts?: readonly DisplayScript[];
 }
