@@ -1,0 +1,126 @@
+import { describe, expect, test } from "bun:test";
+import type { Analysis } from "../../scripts/core/types";
+import { extract, ParadigmBuilder } from "./build/paradigms";
+import { dialectOf, trimEntry, type WiktEntry } from "./build/wiktionary";
+import { morphCells, paradigmKind, sameForm } from "./paradigm";
+import { paradigmHtml } from "./tables";
+
+const table = (label: string, ...forms: [string, string][]) => [
+  { form: label, tags: ["table-tags"] },
+  ...forms.map(([form, tags]) => ({ form, tags: tags.split(" ") })),
+];
+
+const odysseus: WiktEntry = {
+  word: "Ὀδυσσεύς", pos: "name", tags: [], forms: [
+    ...table("Attic declension-3", ["Ὀδῠσσέως", "genitive singular"], ["Ὀδῠσσεύς", "nominative singular"]),
+    ...table("Epic declension-3", ["Ὀδῠσσῆος", "genitive singular"], ["Ὀδῠσσεύς", "nominative singular"]),
+  ],
+};
+
+describe("morphCells", () => {
+  test("maps AGDT's tense and aspect to the Greek tenses", () => {
+    expect(morphCells("VERB Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act")).toEqual(["act|impf_ind_3sg"]);
+    expect(morphCells("VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act")).toEqual(["act|aor_ind_3sg"]);
+    expect(morphCells("VERB Mood=Opt|Number=Dual|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act")).toEqual(["act|pres_opt_3du"]);
+  });
+
+  test("gives a middle or passive form the table's middle–passive cell too", () => {
+    expect(morphCells("VERB Tense=Pres|VerbForm=Inf|Voice=Mid,Pass")).toEqual(["mid|pres_inf", "mp|pres_inf", "pass|pres_inf"]);
+  });
+
+  test("puts a participle in its declension and on its citation row", () => {
+    expect(morphCells("VERB Case=Gen|Gender=Masc|Number=Sing|Tense=Pres|VerbForm=Part|Voice=Act"))
+      .toEqual(["p_act_pres|gsm", "act|pres_part_m"]);
+  });
+
+  test("declines personal pronouns without gender", () => {
+    expect(paradigmKind("PRON Case=Dat|Number=Sing|PronType=Prs", "ἐγώ")).toBe("noun");
+    expect(morphCells("PRON Case=Dat|Number=Sing|PronType=Prs", "ἐγώ")).toEqual(["|ds"]);
+    expect(paradigmKind("PRON Case=Nom|Gender=Masc|Number=Sing|PronType=Dem", "οὗτος")).toBe("adj");
+  });
+});
+
+describe("sameForm", () => {
+  test("ignores accents and the movable nu, and reads elided forms", () => {
+    expect(sameForm("ἐστί", "ἐστιν")).toBe(true);
+    expect(sameForm("δέ", "δʼ")).toBe(true);
+    expect(sameForm("ναῦν", "νῆα")).toBe(false);
+  });
+});
+
+describe("wiktionary extract", () => {
+  test("keeps the Epic and Attic tables and drops other dialects and romanizations", () => {
+    expect(dialectOf("Epic declension-2")).toBe("epic");
+    expect(dialectOf("contracted present")).toBe("attic");
+    expect(dialectOf("Attic Ionic imperfect")).toBe("attic");
+    expect(dialectOf("Ionic declension-1")).toBeUndefined();
+    const entry = trimEntry({
+      word: "θεά", pos: "noun", senses: [{ tags: [] }], forms: [
+        { form: "Ionic declension-1", tags: ["table-tags"], source: "declension" },
+        { form: "θεή", tags: ["nominative", "singular"], source: "declension" },
+        { form: "Attic declension-1", tags: ["table-tags"], source: "declension" },
+        { form: "θεᾱ́", tags: ["nominative", "singular"], source: "declension" },
+        { form: "theā́", tags: ["romanization"], source: "declension" },
+      ],
+    });
+    expect(entry?.forms.map(({ form }) => form)).toEqual(["Attic declension-1", "θεᾱ́"]);
+  });
+});
+
+describe("extract", () => {
+  test("fills an Epic table's cells under its prefix", () => {
+    expect(extract(odysseus)?.cells).toEqual({ "|gs": ["Ὀδῠσσέως"], "|ns": ["Ὀδῠσσεύς"], "epic:|gs": ["Ὀδῠσσῆος"], "epic:|ns": ["Ὀδῠσσεύς"] });
+  });
+
+  test("files a deponent's voiceless forms as middle–passive and splits a movable nu", () => {
+    const cells = extract({
+      word: "χώομαι", pos: "verb", tags: [], forms: [
+        ...table("Epic present", ["χώομαι", "first-person indicative singular"], ["χώεσθαι", "infinitive"]),
+        ...table("Attic present", ["ἐστῐ́(ν)", "active third-person indicative singular"]),
+      ],
+    })!.cells;
+    expect(cells["epic:mp|pres_ind_1sg"]).toEqual(["χώομαι"]);
+    expect(cells["epic:mp|pres_inf"]).toEqual(["χώεσθαι"]);
+    expect(cells["act|pres_ind_3sg"]).toEqual(["ἐστῐ́", "ἐστῐ́ν"]);
+  });
+});
+
+describe("ParadigmBuilder", () => {
+  test("declines a verb's participle from its own entry", () => {
+    const verb: WiktEntry = {
+      word: "λύω", pos: "verb", tags: [],
+      forms: table("Attic present", ["λύων", "active masculine participle"], ["λύει", "active third-person indicative singular"]),
+    };
+    const participle: WiktEntry = {
+      word: "λύων", pos: "verb", tags: ["participle"],
+      forms: table("Attic declension-3", ["λύοντος", "genitive masculine singular"]),
+    };
+    const morph = "VERB Case=Gen|Gender=Masc|Number=Sing|Tense=Pres|VerbForm=Part|Voice=Act";
+    const builder = new ParadigmBuilder();
+    builder.use(["λύω", morph, "e"]);
+    builder.attest("λύοντος", [["λύω", morph, "e"]]);
+    const [paradigm] = builder.build([verb, participle]);
+    expect(paradigm?.cells["p_act_pres|gsm"]).toEqual(["λύοντος"]);
+    expect(paradigm?.attested["p_act_pres|gsm"]).toEqual({ "λύοντος": 1 });
+  });
+});
+
+describe("paradigmHtml", () => {
+  const analysis: Analysis = ["Ὀδυσσεύς", "PROPN Case=Gen|Gender=Masc|Number=Sing", "e"];
+  const builder = new ParadigmBuilder();
+  builder.use(analysis);
+  builder.attest("Ὀδυσσῆος", [analysis]);
+  const [paradigm] = builder.build([odysseus]);
+  const html = (form: string) => paradigmHtml(paradigm!, { id: "t", highlight: morphCells(analysis[1]), form });
+
+  test("opens the dialect whose table has the clicked form", () => {
+    expect(html("Ὀδυσσῆος")).toMatch(/id="t-dialect-epic" name="t-dialect" value="epic:" checked/u);
+    expect(html("Ὀδυσσέως")).toMatch(/id="t-dialect-attic" name="t-dialect" value="" checked/u);
+  });
+
+  test("shows the text's form beside a table that lacks it", () => {
+    expect(html("Ὀδυσσῆος")).toContain('Ὀδῠσσέως / <i class="para-alt">Ὀδυσσῆος</i>');
+    expect(html("Ὀδυσσῆος")).toContain('<span lang="grc">Ὀδῠσσῆος</span>');
+    expect(html("Ὀδυσσῆος")).not.toContain("para-here");
+  });
+});
