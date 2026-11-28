@@ -1,12 +1,13 @@
 // Joins a printed Latin text's words to LASLA's annotated tokens. LASLA follows its own edition: a word may be spelled
-// differently (ruont for ruunt, omnis for omnes), written as two (quod si for quodsi), or be another word altogether
-// (adorat for adoret). Spellings and joined words keep LASLA's annotation; different words get candidate analyses
-// instead (annotate.ts). Verse is paired line by line, word for word, and the reader lists its different words
-// (alignWords); prose is paired a section at a time by the alignment that keeps the most words (alignProse).
+// differently (ruont for ruunt, omnis for omnes), written as two (quod si for quodsi) or two words as one (cupidost for
+// cupido est), or be another word altogether (adorat for adoret). Spellings, joined and split words keep LASLA's
+// annotation; different words get candidate analyses instead (annotate.ts). Verse is paired line by line, word for
+// word, and the reader lists its different words (alignWords); prose is paired a section at a time by the alignment
+// that keeps the most words (alignProse).
 import type { LaslaToken } from "./lasla";
 import { fold } from "../spelling";
 
-/** A printed word and the citation its reading is listed under ("48", "1.12.31"). */
+/** A printed word and the citation its reading is listed under ("1.48", "1.12.31"). */
 export interface PrintedWord {
   surface: string;
   cite: string;
@@ -26,26 +27,35 @@ export type AlignedWord = {
 };
 
 /**
- * LASLA's tokens with each pair the text prints as one word joined (quod + si as quodsi). Up to such joins the words
- * and tokens run in step, so a word is compared with the token at its own place.
+ * LASLA's tokens fitted to the printed words: each pair the text prints as one word joined (quod + si as quodsi), and
+ * each token of several words the text prints apart split into them (cupidost as cupido est). Up to such joins and
+ * splits the words and tokens run in step, so a word is compared with the token at its own place; a join and a split
+ * on one line (siqua for si qua, tanto est for tantost) leave the counts equal.
  */
-function joinTokens(words: readonly PrintedWord[], tokens: readonly LaslaToken[]): LaslaToken[] {
-  if (words.length >= tokens.length) return [...tokens];
-  const joined: LaslaToken[] = [];
+function fitTokens(words: readonly PrintedWord[], tokens: readonly LaslaToken[]): LaslaToken[] {
+  const fitted: LaslaToken[] = [];
+  let i = 0;
   let j = 0;
-  for (const [i, { surface }] of words.entries()) {
-    const token = tokens[j];
+  while (i < words.length && j < tokens.length) {
+    const token = tokens[j]!;
     const next = tokens[j + 1];
-    const behind = tokens.length - j > words.length - i;
-    if (token && next && behind && fold(surface) !== fold(token.form) && fold(surface) === fold(token.form + next.form)) {
-      joined.push({ form: token.form + next.form, words: [...token.words, ...next.words] });
+    const surface = fold(words[i]!.surface);
+    const differs = surface !== fold(token.form);
+    if (differs && next && surface === fold(token.form + next.form)) {
+      fitted.push({ form: token.form + next.form, words: [...token.words, ...next.words] });
+      i++;
       j += 2;
-    } else if (token) {
-      joined.push(token);
+    } else if (differs && token.words.length > 1 && token.words.every((word, k) => fold(words[i + k]?.surface ?? "") === fold(word.form))) {
+      fitted.push(...token.words.map((word) => ({ form: word.form, words: [word] })));
+      i += token.words.length;
+      j++;
+    } else {
+      fitted.push(token);
+      i++;
       j++;
     }
   }
-  return [...joined, ...tokens.slice(j)];
+  return [...fitted, ...tokens.slice(j)];
 }
 
 /**
@@ -60,24 +70,27 @@ export function alignWords(
   readings: Readonly<Record<string, string>>,
   used: Set<string>,
 ): AlignedWord[] {
-  const tokens = joinTokens(words, laslaTokens);
+  const tokens = fitTokens(words, laslaTokens);
   if (words.length !== tokens.length) {
     throw new Error(`${passage}: the text has ${words.length} words, LASLA ${tokens.length} tokens`);
   }
-  // Pair equal spellings first, in order, so that two swapped words still find each other.
+  // Pair equal spellings first, at the same place and then anywhere, so that words in another order still find each
+  // other; the rest pair in order.
   const pairs = new Array<LaslaToken | undefined>(words.length);
   const free = new Set(tokens.keys());
-  words.forEach(({ surface }, i) => {
-    if (fold(surface) === fold(tokens[i]!.form)) {
-      pairs[i] = tokens[i];
-      free.delete(i);
-    }
-  });
-  words.forEach(({ surface }, i) => {
-    if (pairs[i]) return;
-    const j = [...free].find((k) => fold(tokens[k]!.form) === fold(surface)) ?? [...free][0]!;
+  const pair = (i: number, j: number) => {
     pairs[i] = tokens[j];
     free.delete(j);
+  };
+  words.forEach(({ surface }, i) => {
+    if (fold(surface) === fold(tokens[i]!.form)) pair(i, i);
+  });
+  words.forEach(({ surface }, i) => {
+    const j = pairs[i] ? undefined : [...free].find((k) => fold(tokens[k]!.form) === fold(surface));
+    if (j !== undefined) pair(i, j);
+  });
+  words.forEach((_, i) => {
+    if (!pairs[i]) pair(i, free.values().next().value!);
   });
   return words.map(({ surface, cite }, i) => {
     const token = pairs[i]!;

@@ -2,7 +2,8 @@
 // Range rows join a written token's words (virumque = uirum + que); MISC cites each word's line
 // (CitationHierarchy=Liber_1,Versus_12, or Liber_1,Carmen_9,Versus_5 in a book of poems; a trailing * marks lines
 // outside the edition's numbering, such as the spurious proem before Aeneid 1.1) or, in prose, its section
-// (Paragraphus_12, or Liber_1,Paragraphus_12,Linea_3 by the line of LASLA's edition, which is not kept) and LASLAVariant numbers LASLA's homographs (ut 1–4, N for a name).
+// (Paragraphus_12, or Liber_1,Paragraphus_12,Linea_3 by the line of LASLA's edition, which is not kept; in letters,
+// Capitulum_47,Paragraphus_12, the letter read as the book) and LASLAVariant numbers LASLA's homographs (ut 1–4, N for a name).
 
 export interface LaslaWord {
   form: string;
@@ -44,15 +45,16 @@ function misc(text: string): Record<string, string> {
 /**
  * LASLA's CoNLL-U with its damaged token ranges repaired. In some files a joined form (nonne, etsi, quonam) holds its
  * second word twice in place of both words: the range 1-2 nonne is followed by two rows 2 ne. The first copy becomes
- * the missing word (the form less the second word: non), analysed as the file most often analyses that form on its
- * own. Returns the text and the forms repaired.
+ * the missing word (the form less the second word: non), analysed as `reference` (the file itself, or a work of
+ * several files whose one file never has the form alone: quando of quandoquidem in Aeneid 7) most often analyses
+ * that form on its own. Returns the text and the forms repaired.
  */
-export function repairLasla(source: string): { source: string; repaired: string[] } {
+export function repairLasla(source: string, reference = source): { source: string; repaired: string[] } {
   const damaged = /^(\d+)-(\d+)\t([^\t]+)\t[^\n]*\n(\2\t([^\t]+)\t[^\n]*)\n(?=\2\t\5\t)/gmu;
   if (!damaged.test(source)) return { source, repaired: [] };
   // The analyses of each form standing alone: [lemma, UPOS, XPOS, FEATS, LASLA variant] by frequency.
   const readings = new Map<string, Map<string, number>>();
-  for (const row of source.split(/\r?\n/u)) {
+  for (const row of reference.split(/\r?\n/u)) {
     const cols = row.split("\t");
     if (cols.length < 10 || !/^\d+$/u.test(cols[0]!)) continue;
     const key = [cols[2], cols[3], cols[4], cols[5], misc(cols[9]!).LASLAVariant ?? ""].join("\t");
@@ -85,20 +87,27 @@ export function laslaWords(source: string): LaslaWord[] {
   for (const row of source.split(/\r?\n/u)) {
     if (!row || row.startsWith("#")) continue;
     const [id, form, lemma, upos, , feats, , , , extra] = row.split("\t");
-    if (!id || id.includes("-") || !form || !lemma || !upos || feats === undefined) continue;
+    if (!id || id.includes("-") || !form || !lemma || !upos || feats === undefined || unanalysed(lemma, upos)) continue;
     words.push({ form, lemma, upos, feats, variant: misc(extra ?? "_").LASLAVariant ?? "" });
   }
   return words;
 }
 
-/** Lines in text order, each with its written tokens. Throws on a malformed row or a token split across lines. */
+/** A word LASLA leaves unanalysed (lemma _, UPOS X), as it does some sixty words of Seneca's letters. */
+const unanalysed = (lemma: string, upos: string): boolean => lemma === "_" && upos === "X";
+
+/**
+ * Lines in text order, each with its written tokens. A token stands on the line of its first word: LASLA cites the
+ * que of patrique (Aeneid 11.178) at the next line. A token with an unanalysed word is left out, so the printed word
+ * is one LASLA lacks. Throws on a malformed row.
+ */
 export function readLasla(source: string): LaslaLine[] {
   const lines: LaslaLine[] = [];
   const byLabel = new Map<string, LaslaLine>();
   for (const block of source.trim().split(/\r?\n\s*\r?\n/u)) {
     let sentence = "";
     let expected = 1;
-    let range: { end: number; token: LaslaToken; line?: LaslaLine } | undefined;
+    let range: { end: number; token: LaslaToken; line?: LaslaLine; unanalysed?: true } | undefined;
     for (const row of block.split(/\r?\n/u)) {
       if (row.startsWith("#")) {
         sentence = /^# sent_id = (.+)$/u.exec(row)?.[1] ?? sentence;
@@ -115,12 +124,18 @@ export function readLasla(source: string): LaslaLine[] {
       }
       if (Number(id) !== expected) throw new Error(`Nonconsecutive LASLA word ${id} in ${sentence}`);
       expected++;
+      if (unanalysed(lemma, upos)) {
+        if (!range) continue;
+        range.unanalysed = true;
+        if (Number(id) === range.end) range = undefined;
+        continue;
+      }
       if (!form || form === "_" || !lemma || lemma === "_" || !upos || upos === "_") {
         throw new Error(`Unanalysed LASLA word ${id} in ${sentence}`);
       }
       const fields = misc(extra);
       const cited = /^Liber_(\d+),(?:Carmen_(\d+),)?Versus_(\d+\*?)$/u.exec(fields.CitationHierarchy ?? "") ??
-        /^(?:Liber_(\d+),)?()Paragraphus_(\d+)(?:,Linea_\d+)?$/u.exec(fields.CitationHierarchy ?? "");
+        /^(?:(?:Liber|Capitulum)_(\d+),)?()Paragraphus_(\d+)(?:,Linea_\d+)?$/u.exec(fields.CitationHierarchy ?? "");
       if (!cited) throw new Error(`LASLA word ${id} in ${sentence} has no line citation`);
       const label = cited.slice(1).filter(Boolean).join(".");
       let line = byLabel.get(label);
@@ -135,11 +150,10 @@ export function readLasla(source: string): LaslaLine[] {
         line.tokens.push({ form, words: [word] });
         continue;
       }
-      if (range.line && range.line !== line) throw new Error(`LASLA token ${range.token.form} spans two lines (${sentence})`);
-      range.line = line;
+      range.line ??= line;
       range.token.words.push(word);
       if (Number(id) === range.end) {
-        line.tokens.push(range.token);
+        if (!range.unanalysed) range.line.tokens.push(range.token);
         range = undefined;
       }
     }

@@ -1,0 +1,1685 @@
+// Browser-safe Wire v2 columnar pack container (`CRPK`), compact lossless paradigm codec,
+// and local SQLite hydrators shared by the pack builder (scripts/core/pack.ts) and the PWA worker (app/src/db.worker.ts).
+// Zero Node/Bun dependencies.
+import type { Analysis } from "../../scripts/core/types";
+import type { DictHit } from "./dict";
+import { parseMorph } from "./morph";
+import {
+  chunkSortedBlocks,
+  compareCodePoints,
+  CORPUS_DB_SCHEMA,
+  decodeTokenStream,
+  encodeIdList,
+  encodePostings,
+  encodeTokenStream,
+  LANG_DB_SCHEMA,
+  PACK_SCHEMA_VERSION,
+  pushVarint,
+  readVarint,
+  rowSearchSourceFromSpans,
+  SIDE_SEP,
+  UNIT_SEP,
+  type PackedSiteMeta,
+  type PackedWorkMeta,
+  type Posting,
+} from "./pack-codec";
+import type { Paradigm } from "./paradigm";
+
+const textEncoder = new TextEncoder();
+const textDecoder = new TextDecoder();
+
+/** 4-byte ASCII magic header ("CRPK") for Wire v2 columnar packs. */
+export const WIRE_MAGIC = new Uint8Array([0x43, 0x52, 0x50, 0x4b]);
+export const WIRE_VERSION = 2;
+export const WIRE_KIND_CORPUS = 1;
+export const WIRE_KIND_LANG = 2;
+
+const SRC_TO_CODE: Readonly<Record<Analysis[2], number>> = { e: 0, a: 1, w: 2, n: 3 };
+const CODE_TO_SRC: readonly Analysis[2][] = ["e", "a", "w", "n"];
+
+/** Returns true when `bytes` begins with a `CRPK` Wire v2 header. */
+export function isWirePack(bytes: Uint8Array): boolean {
+  return bytes.length >= 6
+    && bytes[0] === WIRE_MAGIC[0]
+    && bytes[1] === WIRE_MAGIC[1]
+    && bytes[2] === WIRE_MAGIC[2]
+    && bytes[3] === WIRE_MAGIC[3];
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Named-section binary container (`CRPK`)
+
+export interface WireSection {
+  name: string;
+  body: Uint8Array;
+}
+
+export interface DecodedWireContainer {
+  version: number;
+  kind: number;
+  sections: Map<string, Uint8Array>;
+}
+
+/** Encodes named raw byte sections into a self-describing `CRPK` binary container (for outer zstd compression). */
+export function encodeWireContainer(kind: number, sections: readonly WireSection[]): Uint8Array {
+  const header: number[] = [...WIRE_MAGIC, WIRE_VERSION, kind];
+  pushVarint(header, sections.length);
+  const encodedNames = sections.map((s) => textEncoder.encode(s.name));
+  let total = header.length;
+  const metaChunks: Uint8Array[] = [];
+  for (let i = 0; i < sections.length; i++) {
+    const nameBytes = encodedNames[i]!;
+    const body = sections[i]!.body;
+    const prefix: number[] = [];
+    pushVarint(prefix, nameBytes.byteLength);
+    const suffix: number[] = [];
+    pushVarint(suffix, body.byteLength);
+    const entry = new Uint8Array(prefix.length + nameBytes.byteLength + suffix.length);
+    entry.set(prefix, 0);
+    entry.set(nameBytes, prefix.length);
+    entry.set(suffix, prefix.length + nameBytes.byteLength);
+    metaChunks.push(entry);
+    total += entry.byteLength + body.byteLength;
+  }
+
+  const out = new Uint8Array(total);
+  out.set(header, 0);
+  let pos = header.length;
+  for (let i = 0; i < sections.length; i++) {
+    const meta = metaChunks[i]!;
+    const body = sections[i]!.body;
+    out.set(meta, pos);
+    pos += meta.byteLength;
+    out.set(body, pos);
+    pos += body.byteLength;
+  }
+  return out;
+}
+
+/** Zero-copy view over a `CRPK` container's named sections. */
+export function decodeWireContainer(bytes: Uint8Array): DecodedWireContainer {
+  if (!isWirePack(bytes)) throw new Error("Invalid wire pack magic (expected CRPK)");
+  const version = bytes[4]!;
+  if (version !== WIRE_VERSION) throw new Error(`Unsupported wire pack version ${version} (expected ${WIRE_VERSION})`);
+  const kind = bytes[5]!;
+  let [count, pos] = readVarint(bytes, 6);
+  const sections = new Map<string, Uint8Array>();
+  for (let i = 0; i < count; i++) {
+    let nameLen: number;
+    [nameLen, pos] = readVarint(bytes, pos);
+    const name = textDecoder.decode(bytes.subarray(pos, pos + nameLen));
+    pos += nameLen;
+    let bodyLen: number;
+    [bodyLen, pos] = readVarint(bytes, pos);
+    if (pos + bodyLen > bytes.length) throw new RangeError(`Truncated wire section "${name}"`);
+    sections.set(name, bytes.subarray(pos, pos + bodyLen));
+    pos += bodyLen;
+  }
+  return { version, kind, sections };
+}
+
+function concatBytes(chunks: readonly Uint8Array[]): Uint8Array {
+  let total = 0;
+  for (const c of chunks) total += c.byteLength;
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const c of chunks) {
+    out.set(c, pos);
+    pos += c.byteLength;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Compact lossless paradigm codec (cell-key interning + stem front-coding)
+
+export type CompactForm = string | [prefixLen: number, suffix: string];
+
+/** Compact lossless tuple encoding of `Paradigm`: [lemma, kind, source, cellsFlat, attestedFlat, label?, note?]. */
+export type CompactParadigm = [
+  lemma: string,
+  kind: string,
+  source: 0 | 1 | 2 | string,
+  cells: (number | CompactForm | CompactForm[])[],
+  attested: (number | Record<string, number>)[],
+  label?: string | null,
+  note?: string | null,
+];
+
+export interface CompactParadigmTable {
+  cellKeys: string[];
+  entries: [fold: string, paradigms: CompactParadigm[]][];
+}
+
+function commonPrefixLen(a: string, b: string): number {
+  const lim = Math.min(a.length, b.length);
+  let i = 0;
+  while (i < lim && a.charCodeAt(i) === b.charCodeAt(i)) i++;
+  return i;
+}
+
+/** Encodes a sorted map of `fold -> Paradigm[]` using frequency-ordered cell-key IDs and stem front-coding. */
+export function encodeCompactParadigms(records: Iterable<readonly [string, Paradigm[]]>): CompactParadigmTable {
+  const sorted = [...records].sort(([a], [b]) => compareCodePoints(a, b));
+  const freq = new Map<string, number>();
+  for (const [, list] of sorted) {
+    for (const p of list) {
+      for (const ck of Object.keys(p.cells)) freq.set(ck, (freq.get(ck) ?? 0) + 1);
+      for (const ck of Object.keys(p.attested)) freq.set(ck, (freq.get(ck) ?? 0) + 1);
+    }
+  }
+  const cellKeys = [...freq.entries()]
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+    .map(([k]) => k);
+  const keyId = new Map(cellKeys.map((k, i) => [k, i]));
+
+  const entries: [string, CompactParadigm[]][] = sorted.map(([fold, list]) => [
+    fold,
+    list.map((p): CompactParadigm => {
+      const cellsFlat: (number | CompactForm | CompactForm[])[] = [];
+      let prev = p.lemma;
+      for (const [ck, forms] of Object.entries(p.cells)) {
+        const encForms: CompactForm[] = forms.map((form) => {
+          const pfx = commonPrefixLen(prev, form);
+          const out: CompactForm = pfx >= 2 ? [pfx, form.slice(pfx)] : form;
+          prev = form;
+          return out;
+        });
+        cellsFlat.push(keyId.get(ck)!, encForms.length === 1 ? encForms[0]! : encForms);
+      }
+      const attestedFlat: (number | Record<string, number>)[] = [];
+      for (const [ck, counts] of Object.entries(p.attested)) {
+        attestedFlat.push(keyId.get(ck)!, counts);
+      }
+      const src: 0 | 1 | 2 | string =
+        p.source === "wiktionary" ? 0 : p.source === "edition" ? 1 : p.source === "attested" ? 2 : p.source;
+      if (p.note !== undefined) return [p.lemma, p.kind, src, cellsFlat, attestedFlat, p.label ?? null, p.note];
+      if (p.label !== undefined) return [p.lemma, p.kind, src, cellsFlat, attestedFlat, p.label];
+      return [p.lemma, p.kind, src, cellsFlat, attestedFlat];
+    }),
+  ]);
+
+  return { cellKeys, entries };
+}
+
+/** Losslessly decodes one lemma's `CompactParadigm[]` back into `Paradigm[]`. */
+export function decodeCompactParadigmList(
+  compact: readonly CompactParadigm[],
+  cellKeys: readonly string[],
+): Paradigm[] {
+  return compact.map((t) => {
+    const [lemma, kind, src, cellsFlat, attestedFlat, label, note] = t;
+    const cells: Record<string, string[]> = {};
+    let prev = lemma;
+    for (let i = 0; i < cellsFlat.length; i += 2) {
+      const ck = cellKeys[cellsFlat[i] as number]!;
+      const rawVal = cellsFlat[i + 1] as CompactForm | CompactForm[];
+      const decodeOne = (item: CompactForm): string => {
+        const form = typeof item === "string" ? item : prev.slice(0, item[0]) + item[1];
+        prev = form;
+        return form;
+      };
+      if (typeof rawVal === "string") {
+        cells[ck] = [decodeOne(rawVal)];
+      } else if (rawVal.length === 2 && typeof rawVal[0] === "number" && typeof rawVal[1] === "string") {
+        cells[ck] = [decodeOne(rawVal as [number, string])];
+      } else {
+        cells[ck] = (rawVal as CompactForm[]).map(decodeOne);
+      }
+    }
+    const attested: Record<string, Record<string, number>> = {};
+    for (let i = 0; i < (attestedFlat?.length ?? 0); i += 2) {
+      attested[cellKeys[attestedFlat[i] as number]!] = attestedFlat[i + 1] as Record<string, number>;
+    }
+    const source = src === 0 ? "wiktionary" : src === 1 ? "edition" : src === 2 ? "attested" : src;
+    const out: Paradigm = { lemma, kind, cells, attested, source };
+    if (label != null) out.label = label;
+    if (note != null) out.note = note;
+    return out;
+  });
+}
+
+/**
+ * Merges canonical language paradigms (from `lang-*.db`) with corpus-local attestations and
+ * edition-only paradigms (from `corpus-*.db`). Preserves legacy v1/v2 `lang` records unchanged
+ * when `corpusList` is empty.
+ */
+export function mergeParadigmLists(
+  langList: readonly Paradigm[],
+  corpusList: readonly Paradigm[],
+): Paradigm[] {
+  if (!corpusList.length) return [...langList];
+  const out: Paradigm[] = langList.map((p) => ({
+    ...p,
+    attested: Object.fromEntries(Object.entries(p.attested).map(([k, v]) => [k, { ...v }])),
+  }));
+  for (const cp of corpusList) {
+    const match = out.find((p) => p.lemma === cp.lemma && p.kind === cp.kind);
+    if (match) {
+      for (const [cell, forms] of Object.entries(cp.attested)) {
+        const dst = (match.attested[cell] ??= {});
+        for (const [form, count] of Object.entries(forms)) {
+          dst[form] = (dst[form] ?? 0) + count;
+        }
+      }
+    } else if (cp.source === "edition" && Object.keys(cp.attested).length >= 2) {
+      out.push({
+        ...cp,
+        cells: { ...cp.cells },
+        attested: Object.fromEntries(Object.entries(cp.attested).map(([k, v]) => [k, { ...v }])),
+      });
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// SQLite target adapter & language spelling contract for local hydration
+
+export interface PackSqlStatement {
+  run: (...params: unknown[]) => void;
+  finalize?: () => void;
+}
+
+export interface PackSqlTarget {
+  exec: (sql: string) => void;
+  prepare: (sql: string) => PackSqlStatement;
+}
+
+export interface PackSqlQueryTarget extends PackSqlTarget {
+  queryAll: <T extends Record<string, unknown>>(sql: string, bind?: unknown[]) => T[];
+}
+
+export interface HydrationSpelling {
+  fold: (text: string) => string;
+  searchKey: (text: string) => string;
+  searchContext?: (key: string) => string;
+}
+
+export type BlockCompressor = (raw: Uint8Array) => Uint8Array | Promise<Uint8Array>;
+export type BlockDecompressor = (compressed: Uint8Array) => Uint8Array | Promise<Uint8Array>;
+
+// ---------------------------------------------------------------------------------------------------------------
+// Corpus wire pack encoder & local SQLite hydrator
+
+export interface CorpusWireMeta {
+  readerId: string;
+  packId: string;
+  /** Set when this wire pack represents a single collection of a multi-collection reader. */
+  collectionId?: string;
+  langCode: string;
+  langName: string;
+  langDir?: "rtl";
+  site: PackedSiteMeta;
+}
+
+export type CorpusWireLemmaTuple = [
+  lemma: string,
+  homograph: string,
+  classes: string,
+  morphId: number,
+  gloss: string,
+];
+
+export interface CorpusWireAnalysis {
+  lemmaId: number;
+  morphId: number;
+  src: Analysis[2];
+  seg: string | null;
+}
+
+export interface CorpusWireRow {
+  workId: number;
+  cite: string;
+  continues: number;
+  srcText: string;
+  trText: string | null;
+  layoutJson: string | null;
+  trLayoutJson: string | null;
+  tokBlob: Uint8Array;
+}
+
+export interface CorpusWireInput {
+  meta: CorpusWireMeta;
+  works: readonly PackedWorkMeta[];
+  /** 1-based list (`morphs[0]` -> `morph_id = 1`). */
+  morphs: readonly string[];
+  /** 1-based list (`lemmas[0]` -> `lemma_id = 1`). */
+  lemmas: readonly CorpusWireLemmaTuple[];
+  /** 1-based list (`analyses[0]` -> `analysis_id = 1`). */
+  analyses: readonly CorpusWireAnalysis[];
+  rows: readonly CorpusWireRow[];
+  notes: readonly [workId: number, key: string, html: string][];
+  corpusDict?: ReadonlyMap<string, DictHit>;
+  /** Corpus-local paradigm attestations & edition-only paradigms, keyed by `fold(lemma)`. */
+  corpusPara?: ReadonlyMap<string, Paradigm[]>;
+}
+
+/** Encodes a corpus's irreducible data as a columnar `CRPK` v2 wire payload (ready for outer `zstd`). */
+export function encodeCorpusWirePack(input: CorpusWireInput): Uint8Array {
+  const { meta, works, morphs, lemmas, analyses, rows, notes, corpusDict, corpusPara } = input;
+
+  // Binary-encode analyses: count, then (lemmaId, morphId, srcCode, segByteLen, segUtf8)
+  const analysisHeader: number[] = [];
+  pushVarint(analysisHeader, analyses.length);
+  const analysisChunks: Uint8Array[] = [Uint8Array.from(analysisHeader)];
+  for (const a of analyses) {
+    const segBytes = a.seg ? textEncoder.encode(a.seg) : null;
+    const rec: number[] = [];
+    pushVarint(rec, a.lemmaId);
+    pushVarint(rec, a.morphId);
+    rec.push(SRC_TO_CODE[a.src]);
+    pushVarint(rec, segBytes ? segBytes.byteLength : 0);
+    analysisChunks.push(Uint8Array.from(rec));
+    if (segBytes) analysisChunks.push(segBytes);
+  }
+  const analysesBuf = concatBytes(analysisChunks);
+
+  // Columnar row streams: pure UTF-8 bytes with binary length arrays (sentinel-free & 100% lossless)
+  const workRowCounts = new Array<number>(works.length).fill(0);
+  const citeChunks: Uint8Array[] = [];
+  const srcChunks: Uint8Array[] = [];
+  const trChunks: Uint8Array[] = [];
+  const tokChunks: Uint8Array[] = [];
+  const rowLens: number[] = [];
+  pushVarint(rowLens, rows.length);
+  const contBits = new Uint8Array(Math.ceil(rows.length / 8));
+  const sparseLayouts: [delta: number, json: string][] = [];
+  const sparseTrLayouts: [delta: number, json: string][] = [];
+  let prevLayoutIdx = 0;
+  let prevTrLayoutIdx = 0;
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i]!;
+    workRowCounts[r.workId - 1]!++;
+    const citeB = textEncoder.encode(r.cite);
+    const srcB = textEncoder.encode(r.srcText);
+    const trB = r.trText !== null ? textEncoder.encode(r.trText) : null;
+    citeChunks.push(citeB);
+    srcChunks.push(srcB);
+    if (trB) trChunks.push(trB);
+    tokChunks.push(r.tokBlob);
+    pushVarint(rowLens, citeB.byteLength);
+    pushVarint(rowLens, srcB.byteLength);
+    pushVarint(rowLens, trB !== null ? trB.byteLength + 1 : 0);
+    pushVarint(rowLens, r.tokBlob.byteLength);
+    if (r.continues) contBits[i >> 3]! |= 1 << (i & 7);
+    if (r.layoutJson !== null) {
+      sparseLayouts.push([i - prevLayoutIdx, r.layoutJson]);
+      prevLayoutIdx = i;
+    }
+    if (r.trLayoutJson !== null) {
+      sparseTrLayouts.push([i - prevTrLayoutIdx, r.trLayoutJson]);
+      prevTrLayoutIdx = i;
+    }
+  }
+
+  const sections: WireSection[] = [
+    { name: "meta", body: textEncoder.encode(JSON.stringify(meta)) },
+    { name: "works", body: textEncoder.encode(JSON.stringify(works)) },
+    { name: "morphs", body: textEncoder.encode(morphs.join("\n")) },
+    { name: "lemmas", body: textEncoder.encode(JSON.stringify(lemmas)) },
+    { name: "analyses", body: analysesBuf },
+    {
+      name: "rows_meta",
+      body: textEncoder.encode(JSON.stringify({
+        workRowCounts,
+        layouts: sparseLayouts,
+        trLayouts: sparseTrLayouts,
+      })),
+    },
+    { name: "row_lens", body: Uint8Array.from(rowLens) },
+    { name: "continues", body: contBits },
+    { name: "cites", body: concatBytes(citeChunks) },
+    { name: "src_text", body: concatBytes(srcChunks) },
+    { name: "tr_text", body: concatBytes(trChunks) },
+    { name: "tok_blobs", body: concatBytes(tokChunks) },
+  ];
+
+  if (notes.length) {
+    sections.push({ name: "notes", body: textEncoder.encode(JSON.stringify(notes)) });
+  }
+  if (corpusDict?.size) {
+    const sorted = [...corpusDict.entries()].sort(([a], [b]) => compareCodePoints(a, b));
+    sections.push({ name: "corpus_dict", body: textEncoder.encode(JSON.stringify(sorted)) });
+  }
+  if (corpusPara?.size) {
+    const compact = encodeCompactParadigms(corpusPara.entries());
+    sections.push({ name: "para_keys", body: textEncoder.encode(JSON.stringify(compact.cellKeys)) });
+    sections.push({ name: "para", body: textEncoder.encode(JSON.stringify(compact.entries)) });
+  }
+
+  return encodeWireContainer(WIRE_KIND_CORPUS, sections);
+}
+
+export interface HydrateCorpusOptions {
+  /** Build FTS5 index locally during hydration (default true). */
+  includeFts?: boolean;
+  /** Target uncompressed block size for corpus `dict_blocks` / `para_blocks` (default 65_536). */
+  targetBlockBytes?: number;
+  /** SQLite page size (default 16_384 for >= 2000 rows, else 4096). */
+  pageSize?: number;
+  /** Uncompressed wire SHA-256 recorded under `meta['installed_collections']` when hydrating a collection pack. */
+  collectionSha256?: string;
+}
+
+export interface HydrateCorpusStats {
+  works: number;
+  rows: number;
+  tokens: number;
+  morphs: number;
+  lemmas: number;
+  analyses: number;
+  postings: number;
+  dictBlocks: number;
+  paraBlocks?: number;
+}
+
+/** Compresses sorted `[fold, value]` entries into blocks using an async or sync compressor (e.g. deflate-raw). */
+async function buildBlocksAsync<T>(
+  sorted: readonly (readonly [string, T])[],
+  compress: BlockCompressor,
+  targetRawBytes: number,
+  concurrency = 8,
+): Promise<{ firstFold: string; body: Uint8Array }[]> {
+  if (!sorted.length) return [];
+  const rawBlocks = chunkSortedBlocks(sorted, targetRawBytes);
+  const out = new Array<{ firstFold: string; body: Uint8Array }>(rawBlocks.length);
+  for (let i = 0; i < rawBlocks.length; i += concurrency) {
+    const slice = rawBlocks.slice(i, i + concurrency);
+    const compressed = await Promise.all(slice.map((b) => compress(b.raw)));
+    for (let j = 0; j < slice.length; j++) {
+      out[i + j] = { firstFold: slice[j]!.firstFold, body: compressed[j]! };
+    }
+  }
+  return out;
+}
+
+interface DecodedCorpusWire {
+  meta: CorpusWireMeta;
+  works: PackedWorkMeta[];
+  morphs: string[];
+  lemmaTuples: CorpusWireLemmaTuple[];
+  rowsMeta: {
+    workRowCounts: number[];
+    layouts: [number, string][];
+    trLayouts: [number, string][];
+  };
+  notes: [number, string, string][];
+  corpusDictEntries: [string, DictHit][];
+  paraKeysJson: string | null;
+  sortedPara: [string, CompactParadigm[]][];
+  analysisCount: number;
+  aLemmaId: Int32Array;
+  aMorphId: Int32Array;
+  aSrc: string[];
+  aSeg: (string | null)[];
+  rowCount: number;
+  rowLensBuf: Uint8Array;
+  rowLensStart: number;
+  contBits: Uint8Array;
+  citesBuf: Uint8Array;
+  srcBuf: Uint8Array;
+  trBuf: Uint8Array;
+  tokBuf: Uint8Array;
+  layoutMap: Map<number, string>;
+  trLayoutMap: Map<number, string>;
+}
+
+function decodeCorpusWire(wireBytes: Uint8Array): DecodedCorpusWire {
+  const container = decodeWireContainer(wireBytes);
+  if (container.kind !== WIRE_KIND_CORPUS) {
+    throw new Error(`Expected corpus wire pack (kind=${WIRE_KIND_CORPUS}), got ${container.kind}`);
+  }
+  const req = (name: string): Uint8Array => {
+    const s = container.sections.get(name);
+    if (!s) throw new Error(`Missing required corpus wire section "${name}"`);
+    return s;
+  };
+
+  const meta = JSON.parse(textDecoder.decode(req("meta"))) as CorpusWireMeta;
+  const works = JSON.parse(textDecoder.decode(req("works"))) as PackedWorkMeta[];
+  const morphsRaw = textDecoder.decode(req("morphs"));
+  const morphs = morphsRaw ? morphsRaw.split("\n") : [];
+  const lemmaTuples = JSON.parse(textDecoder.decode(req("lemmas"))) as CorpusWireLemmaTuple[];
+  const rowsMeta = JSON.parse(textDecoder.decode(req("rows_meta"))) as DecodedCorpusWire["rowsMeta"];
+  const notesBuf = container.sections.get("notes");
+  const notes = notesBuf ? (JSON.parse(textDecoder.decode(notesBuf)) as [number, string, string][]) : [];
+  const dictBuf = container.sections.get("corpus_dict");
+  const corpusDictEntries = dictBuf ? (JSON.parse(textDecoder.decode(dictBuf)) as [string, DictHit][]) : [];
+  const paraKeysBuf = container.sections.get("para_keys");
+  const paraBuf = container.sections.get("para");
+  const paraKeysJson = paraKeysBuf ? textDecoder.decode(paraKeysBuf) : null;
+  const sortedPara = paraBuf ? (JSON.parse(textDecoder.decode(paraBuf)) as [string, CompactParadigm[]][]) : [];
+
+  const analysesBuf = req("analyses");
+  let [analysisCount, aPos] = readVarint(analysesBuf, 0);
+  const aLemmaId = new Int32Array(analysisCount + 1);
+  const aMorphId = new Int32Array(analysisCount + 1);
+  const aSrc: string[] = new Array(analysisCount + 1);
+  const aSeg: (string | null)[] = new Array(analysisCount + 1);
+  for (let id = 1; id <= analysisCount; id++) {
+    let lid: number;
+    let mid: number;
+    let segLen: number;
+    [lid, aPos] = readVarint(analysesBuf, aPos);
+    [mid, aPos] = readVarint(analysesBuf, aPos);
+    const srcCode = analysesBuf[aPos++]!;
+    [segLen, aPos] = readVarint(analysesBuf, aPos);
+    aLemmaId[id] = lid;
+    aMorphId[id] = mid;
+    aSrc[id] = CODE_TO_SRC[srcCode]!;
+    aSeg[id] = segLen > 0 ? textDecoder.decode(analysesBuf.subarray(aPos, aPos + segLen)) : null;
+    aPos += segLen;
+  }
+
+  const layoutMap = new Map<number, string>();
+  let accIdx = 0;
+  for (const [delta, json] of rowsMeta.layouts) {
+    accIdx += delta;
+    layoutMap.set(accIdx, json);
+  }
+  const trLayoutMap = new Map<number, string>();
+  accIdx = 0;
+  for (const [delta, json] of rowsMeta.trLayouts) {
+    accIdx += delta;
+    trLayoutMap.set(accIdx, json);
+  }
+
+  const rowLensBuf = req("row_lens");
+  const [rowCount, rowLensStart] = readVarint(rowLensBuf, 0);
+  return {
+    meta,
+    works,
+    morphs,
+    lemmaTuples,
+    rowsMeta,
+    notes,
+    corpusDictEntries,
+    paraKeysJson,
+    sortedPara,
+    analysisCount,
+    aLemmaId,
+    aMorphId,
+    aSrc,
+    aSeg,
+    rowCount,
+    rowLensBuf,
+    rowLensStart,
+    contBits: req("continues"),
+    citesBuf: req("cites"),
+    srcBuf: req("src_text"),
+    trBuf: req("tr_text"),
+    tokBuf: req("tok_blobs"),
+    layoutMap,
+    trLayoutMap,
+  };
+}
+
+interface LemmaLookup {
+  id: number;
+  classes: string[];
+}
+
+function makeConcordanceResolver(
+  lemmasByText: ReadonlyMap<string, LemmaLookup[]>,
+  uposOfAnalysis: (aid: number) => string,
+): (lemma: string, readingAids: readonly number[]) => number {
+  return (lemma, readingAids) => {
+    const list = lemmasByText.get(lemma);
+    if (!list?.length) return 0;
+    if (list.length === 1 && !list[0]!.classes.length) return list[0]!.id;
+    let matchedId = 0;
+    for (let i = 0; i < readingAids.length; i++) {
+      const upos = uposOfAnalysis(readingAids[i]!);
+      let foundId = 0;
+      for (let j = 0; j < list.length; j++) {
+        if (list[j]!.classes.includes(upos)) {
+          foundId = list[j]!.id;
+          break;
+        }
+      }
+      if (!foundId) return 0;
+      if (matchedId === 0) matchedId = foundId;
+      else if (matchedId !== foundId) return 0;
+    }
+    return matchedId;
+  };
+}
+
+function asBlobBytes(value: unknown): Uint8Array {
+  if (value instanceof Uint8Array) return value;
+  if (value instanceof ArrayBuffer) return new Uint8Array(value);
+  return new Uint8Array(0);
+}
+
+/** Shared row-streaming core used by both fresh hydration and incremental collection ingest. */
+function streamRowsIntoDb(
+  wire: DecodedCorpusWire,
+  insertRow: PackSqlStatement,
+  insertFts: PackSqlStatement | null,
+  spelling: HydrationSpelling,
+  workIdOffset: number,
+  rowIdOffset: number,
+  analysisIdMap: Int32Array | null,
+  lemmaTextByLocalId: readonly string[],
+  resolveConcordanceLemmaId: (lemma: string, localMatchingAids: readonly number[]) => number,
+  onLemmaHit: (globalLemmaId: number) => void,
+): { totalTokens: number; totalPostings: number; postingsByKey: Map<string, { lemmaId: number; workId: number; list: Posting[] }> } {
+  const { rowCount, rowLensBuf, contBits, citesBuf, srcBuf, trBuf, tokBuf, rowsMeta, layoutMap, trLayoutMap, aLemmaId, aSrc, aSeg } = wire;
+  let lPos = wire.rowLensStart;
+  let citePos = 0;
+  let srcPos = 0;
+  let trPos = 0;
+  let tokPos = 0;
+  let workIdx = 0;
+  let ordInWork = 0;
+  while (workIdx < rowsMeta.workRowCounts.length && rowsMeta.workRowCounts[workIdx] === 0) workIdx++;
+
+  let totalTokens = 0;
+  let totalPostings = 0;
+  const postingsByKey = new Map<string, { lemmaId: number; workId: number; list: Posting[] }>();
+
+  for (let i = 0; i < rowCount; i++) {
+    let citeLen: number;
+    let srcLen: number;
+    let trLenPlusOne: number;
+    let tokLen: number;
+    [citeLen, lPos] = readVarint(rowLensBuf, lPos);
+    [srcLen, lPos] = readVarint(rowLensBuf, lPos);
+    [trLenPlusOne, lPos] = readVarint(rowLensBuf, lPos);
+    [tokLen, lPos] = readVarint(rowLensBuf, lPos);
+
+    const cite = textDecoder.decode(citesBuf.subarray(citePos, citePos + citeLen));
+    citePos += citeLen;
+    const srcText = textDecoder.decode(srcBuf.subarray(srcPos, srcPos + srcLen));
+    srcPos += srcLen;
+    let trText: string | null = null;
+    if (trLenPlusOne > 0) {
+      const trLen = trLenPlusOne - 1;
+      trText = textDecoder.decode(trBuf.subarray(trPos, trPos + trLen));
+      trPos += trLen;
+    }
+    const rawTokBlob = tokBuf.subarray(tokPos, tokPos + tokLen);
+    tokPos += tokLen;
+
+    const rowId = rowIdOffset + i + 1;
+    const workId = workIdOffset + workIdx + 1;
+    const ord = ordInWork++;
+    if (ordInWork >= rowsMeta.workRowCounts[workIdx]!) {
+      workIdx++;
+      ordInWork = 0;
+      while (workIdx < rowsMeta.workRowCounts.length && rowsMeta.workRowCounts[workIdx] === 0) workIdx++;
+    }
+
+    const continues = (contBits[i >> 3]! & (1 << (i & 7))) !== 0 ? 1 : 0;
+    const layoutJson = layoutMap.get(i) ?? null;
+    const trLayoutJson = trLayoutMap.get(i) ?? null;
+
+    const tokens = decodeTokenStream(rawTokBlob);
+    totalTokens += tokens.length;
+
+    const rowLemmaIds = new Set<number>();
+    for (let tokIdx = 0; tokIdx < tokens.length; tokIdx++) {
+      const aids = tokens[tokIdx]!.analyses;
+      if (!aids.length) continue;
+
+      let hasEdition = false;
+      for (let j = 0; j < aids.length; j++) {
+        if (aSrc[aids[j]!] === "e") {
+          hasEdition = true;
+          break;
+        }
+      }
+
+      const lemmaNames = new Set<string>();
+      let probable = false;
+      if (hasEdition) {
+        for (let j = 0; j < aids.length; j++) {
+          const aid = aids[j]!;
+          if (aSrc[aid] === "e") lemmaNames.add(lemmaTextByLocalId[aLemmaId[aid]!]!);
+        }
+      } else {
+        for (let j = 0; j < aids.length; j++) lemmaNames.add(lemmaTextByLocalId[aLemmaId[aids[j]!]!]!);
+        if (lemmaNames.size === 1) probable = true;
+        else lemmaNames.clear();
+      }
+
+      for (const lname of lemmaNames) {
+        const matchingAids: number[] = [];
+        for (let j = 0; j < aids.length; j++) {
+          const aid = aids[j]!;
+          if (lemmaTextByLocalId[aLemmaId[aid]!] === lname && (!hasEdition || aSrc[aid] === "e")) {
+            matchingAids.push(aid);
+          }
+        }
+        const resolvedId = resolveConcordanceLemmaId(lname, matchingAids);
+        if (!resolvedId) continue;
+        onLemmaHit(resolvedId);
+        rowLemmaIds.add(resolvedId);
+        const pKey = `${resolvedId}:${workId}`;
+        let bucket = postingsByKey.get(pKey);
+        if (!bucket) {
+          bucket = { lemmaId: resolvedId, workId, list: [] };
+          postingsByKey.set(pKey, bucket);
+        }
+        bucket.list.push({ rowId, tokIdx, probable });
+        totalPostings++;
+      }
+    }
+
+    if (insertFts) {
+      const ftsSrc = rowSearchSourceFromSpans(srcText, tokens, aSrc, aSeg, spelling.searchKey, spelling.searchContext);
+      const ftsTr = trText
+        ? trText.replaceAll(SIDE_SEP, " ").replaceAll(UNIT_SEP, " ").replace(/\n+/g, " ")
+        : "";
+      insertFts.run(rowId, ftsSrc, ftsTr);
+    }
+
+    let storedTokBlob = rawTokBlob;
+    if (analysisIdMap) {
+      for (let t = 0; t < tokens.length; t++) {
+        const aids = tokens[t]!.analyses;
+        for (let j = 0; j < aids.length; j++) aids[j] = analysisIdMap[aids[j]!]!;
+      }
+      storedTokBlob = encodeTokenStream(tokens);
+    }
+
+    const lemmasBlob = encodeIdList([...rowLemmaIds].sort((a, b) => a - b));
+    insertRow.run(rowId, workId, ord, cite, continues, srcText, trText, layoutJson, trLayoutJson, storedTokBlob, lemmasBlob);
+  }
+
+  return { totalTokens, totalPostings, postingsByKey };
+}
+
+/** Merges multiple sorted `[fold, DictHit][]` tables (e.g. from installed collections). */
+function mergeDictEntryLists(lists: readonly (readonly [string, DictHit][])[]): [string, DictHit][] {
+  const merged = new Map<string, DictHit>();
+  for (const list of lists) {
+    for (const [key, hit] of list) {
+      const existing = merged.get(key);
+      if (!existing) {
+        merged.set(key, {
+          entries: Object.fromEntries(Object.entries(hit.entries).map(([id, arts]) => [id, [...arts]])),
+          ...(hit.via ? { via: hit.via } : {}),
+          ...(hit.parts?.length ? { parts: [...hit.parts] } : {}),
+          ...(hit.reading ? { reading: hit.reading } : {}),
+          ...(hit.notes ? { notes: { ...hit.notes } } : {}),
+        });
+        continue;
+      }
+      for (const [dictId, arts] of Object.entries(hit.entries)) {
+        const cur = existing.entries[dictId];
+        if (!cur) {
+          existing.entries[dictId] = [...arts];
+          continue;
+        }
+        const seen = new Set(cur.map((a) => JSON.stringify(a)));
+        for (const a of arts) {
+          const s = JSON.stringify(a);
+          if (!seen.has(s)) {
+            seen.add(s);
+            cur.push(a);
+          }
+        }
+      }
+      if (!existing.via && hit.via) existing.via = hit.via;
+      if (!existing.parts && hit.parts?.length) existing.parts = [...hit.parts];
+      if (!existing.reading && hit.reading) existing.reading = hit.reading;
+      if (hit.notes) existing.notes = { ...hit.notes, ...existing.notes };
+    }
+  }
+  return [...merged.entries()].sort(([a], [b]) => compareCodePoints(a, b));
+}
+
+/** Merges multiple compact corpus-paradigm tables, summing attested counts across collections. */
+function mergeCompactCorpusParas(
+  tables: readonly { cellKeys: string[]; entries: [string, CompactParadigm[]][] }[],
+): CompactParadigmTable | null {
+  const merged = new Map<string, Paradigm[]>();
+  for (const tbl of tables) {
+    for (const [fold, compactList] of tbl.entries) {
+      const expanded = decodeCompactParadigmList(compactList, tbl.cellKeys);
+      let dstList = merged.get(fold);
+      if (!dstList) {
+        dstList = [];
+        merged.set(fold, dstList);
+      }
+      for (const p of expanded) {
+        const match = dstList.find((x) => x.lemma === p.lemma && x.kind === p.kind);
+        if (!match) {
+          dstList.push({
+            ...p,
+            cells: { ...p.cells },
+            attested: Object.fromEntries(Object.entries(p.attested).map(([k, v]) => [k, { ...v }])),
+          });
+        } else {
+          if (match.source !== "edition" && p.source === "edition") match.source = "edition";
+          if (!match.label && p.label) match.label = p.label;
+          if (!match.note && p.note) match.note = p.note;
+          for (const [cell, forms] of Object.entries(p.attested)) {
+            const dst = (match.attested[cell] ??= {});
+            for (const [form, count] of Object.entries(forms)) dst[form] = (dst[form] ?? 0) + count;
+          }
+        }
+      }
+    }
+  }
+  return merged.size ? encodeCompactParadigms(merged.entries()) : null;
+}
+
+/**
+ * Hydrates a local SQLite corpus DB from an uncompressed `CRPK` v2 wire payload, rebuilding
+ * `lemmas.count`, `lemmas.fold`, `lemmas.search_key`, `rows.lemmas_blob`, `lemma_postings`,
+ * `rows_fts` (`columnsize=0`), `dict_blocks`, `para_blocks`, and indexes locally.
+ */
+export async function hydrateCorpusPack(
+  db: PackSqlTarget,
+  wireBytes: Uint8Array,
+  spelling: HydrationSpelling,
+  compressBlock: BlockCompressor,
+  options: HydrateCorpusOptions = {},
+): Promise<HydrateCorpusStats> {
+  const { includeFts = true, targetBlockBytes = 65_536, collectionSha256 } = options;
+  const wire = decodeCorpusWire(wireBytes);
+  const { meta, works, morphs, lemmaTuples, notes, corpusDictEntries, paraKeysJson, sortedPara, analysisCount, aLemmaId, aMorphId, aSrc, aSeg, rowCount } = wire;
+
+  const morphUpos: string[] = new Array(morphs.length + 1);
+  for (let i = 0; i < morphs.length; i++) morphUpos[i + 1] = parseMorph(morphs[i]!).upos;
+
+  const lemmaCount = lemmaTuples.length;
+  const lemmaText: string[] = new Array(lemmaCount + 1);
+  const lemmaCounts = new Int32Array(lemmaCount + 1);
+  const lemmasByText = new Map<string, LemmaLookup[]>();
+  for (let i = 0; i < lemmaCount; i++) {
+    const id = i + 1;
+    const [text, , classesStr] = lemmaTuples[i]!;
+    lemmaText[id] = text;
+    const classes = classesStr ? classesStr.split(",") : [];
+    const list = lemmasByText.get(text);
+    if (list) list.push({ id, classes });
+    else lemmasByText.set(text, [{ id, classes }]);
+  }
+  const resolveConcordanceLemmaId = makeConcordanceResolver(lemmasByText, (aid) => morphUpos[aMorphId[aid]!]!);
+
+  // Pre-compress dict/para blocks & optional collection_extras before opening the SQLite transaction.
+  const [dictBlocks, paraBlocks, extraDictBlob, extraParaBlob] = await Promise.all([
+    corpusDictEntries.length ? buildBlocksAsync(corpusDictEntries, compressBlock, targetBlockBytes) : Promise.resolve([]),
+    sortedPara.length ? buildBlocksAsync(sortedPara, compressBlock, targetBlockBytes) : Promise.resolve([]),
+    meta.collectionId && corpusDictEntries.length
+      ? compressBlock(textEncoder.encode(JSON.stringify(corpusDictEntries)))
+      : Promise.resolve(null),
+    meta.collectionId && sortedPara.length && paraKeysJson
+      ? compressBlock(textEncoder.encode(JSON.stringify({ cellKeys: JSON.parse(paraKeysJson), entries: sortedPara })))
+      : Promise.resolve(null),
+  ]);
+
+  const pageSize = options.pageSize ?? (rowCount >= 2000 ? 16_384 : 4096);
+
+  db.exec(`PRAGMA page_size = ${pageSize}`);
+  if (meta.collectionId) db.exec("PRAGMA auto_vacuum = INCREMENTAL");
+  db.exec("PRAGMA journal_mode = OFF");
+  db.exec("PRAGMA synchronous = OFF");
+  db.exec("PRAGMA temp_store = MEMORY");
+  db.exec(CORPUS_DB_SCHEMA);
+  if (includeFts) {
+    db.exec("CREATE VIRTUAL TABLE rows_fts USING fts5(src, tr, content='', columnsize=0, tokenize='unicode61')");
+  }
+
+  const insertMeta = db.prepare("INSERT INTO meta (k, v) VALUES (?, ?)");
+  const insertWork = db.prepare("INSERT INTO works (id, slug, meta_json) VALUES (?, ?, ?)");
+  const insertMorph = db.prepare("INSERT INTO morphs (id, ud) VALUES (?, ?)");
+  const insertLemma = db.prepare(
+    "INSERT INTO lemmas (id, lemma, fold, search_key, homograph, classes, upos, morph_id, gloss, count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  );
+  const insertAnalysis = db.prepare("INSERT INTO analyses (id, lemma_id, morph_id, src, seg) VALUES (?, ?, ?, ?, ?)");
+  const insertRow = db.prepare(
+    "INSERT INTO rows (id, work_id, ord, cite, continues, src_text, tr_text, layout_json, tr_layout_json, tok_blob, lemmas_blob) "
+    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  );
+  const insertPosting = db.prepare("INSERT INTO lemma_postings (lemma_id, work_id, count, postings) VALUES (?, ?, ?, ?)");
+  const insertNote = db.prepare("INSERT INTO notes (work_id, key, html) VALUES (?, ?, ?)");
+  const insertDictBlock = db.prepare("INSERT INTO dict_blocks (first_fold, body) VALUES (?, ?)");
+  const insertParaBlock = db.prepare("INSERT INTO para_blocks (first_fold, body) VALUES (?, ?)");
+  const insertExtra = db.prepare("INSERT INTO collection_extras (collection_id, kind, body) VALUES (?, ?, ?)");
+  const insertFts = includeFts ? db.prepare("INSERT INTO rows_fts(rowid, src, tr) VALUES (?, ?, ?)") : null;
+
+  let totalTokens = 0;
+  let totalPostings = 0;
+
+  db.exec("BEGIN");
+  try {
+    insertMeta.run("schema_version", String(PACK_SCHEMA_VERSION));
+    insertMeta.run("kind", "corpus");
+    insertMeta.run("reader_id", meta.readerId);
+    insertMeta.run("lang_code", meta.langCode);
+    insertMeta.run("lang_name", meta.langName);
+    if (meta.langDir) insertMeta.run("lang_dir", meta.langDir);
+    insertMeta.run("fts_included", includeFts ? "1" : "0");
+    insertMeta.run("dict_compression", "deflate-raw");
+    insertMeta.run("site_json", JSON.stringify(meta.site));
+    if (meta.collectionId) {
+      insertMeta.run("installed_collections", JSON.stringify({ [meta.collectionId]: collectionSha256 ?? "" }));
+    }
+    if (paraKeysJson !== null && paraBlocks.length) {
+      insertMeta.run("para_codec", "compact-v1");
+      insertMeta.run("para_cell_keys", paraKeysJson);
+    }
+
+    for (let i = 0; i < works.length; i++) {
+      const w = works[i]!;
+      insertWork.run(i + 1, w.slug, JSON.stringify(w));
+    }
+    for (let i = 0; i < morphs.length; i++) insertMorph.run(i + 1, morphs[i]!);
+    for (let id = 1; id <= analysisCount; id++) {
+      insertAnalysis.run(id, aLemmaId[id]!, aMorphId[id]!, aSrc[id]!, aSeg[id]!);
+    }
+    for (const [workId, key, html] of notes) insertNote.run(workId, key, html);
+    for (const b of dictBlocks) insertDictBlock.run(b.firstFold, b.body);
+    for (const b of paraBlocks) insertParaBlock.run(b.firstFold, b.body);
+    if (meta.collectionId && extraDictBlob) insertExtra.run(meta.collectionId, "dict", extraDictBlob);
+    if (meta.collectionId && extraParaBlob) insertExtra.run(meta.collectionId, "para", extraParaBlob);
+
+    const streamed = streamRowsIntoDb(
+      wire,
+      insertRow,
+      insertFts,
+      spelling,
+      0,
+      0,
+      null,
+      lemmaText,
+      resolveConcordanceLemmaId,
+      (gid) => { lemmaCounts[gid]!++; },
+    );
+    totalTokens = streamed.totalTokens;
+    totalPostings = streamed.totalPostings;
+
+    for (let i = 0; i < lemmaCount; i++) {
+      const id = i + 1;
+      const [lemma, homograph, classes, morphId, gloss] = lemmaTuples[i]!;
+      insertLemma.run(
+        id,
+        lemma,
+        spelling.fold(lemma),
+        spelling.searchKey(lemma),
+        homograph,
+        classes,
+        morphUpos[morphId]!,
+        morphId,
+        gloss,
+        lemmaCounts[id]!,
+      );
+    }
+
+    for (const bucket of streamed.postingsByKey.values()) {
+      insertPosting.run(bucket.lemmaId, bucket.workId, bucket.list.length, encodePostings(bucket.list));
+    }
+
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  } finally {
+    insertMeta.finalize?.();
+    insertWork.finalize?.();
+    insertMorph.finalize?.();
+    insertLemma.finalize?.();
+    insertAnalysis.finalize?.();
+    insertRow.finalize?.();
+    insertPosting.finalize?.();
+    insertNote.finalize?.();
+    insertDictBlock.finalize?.();
+    insertParaBlock.finalize?.();
+    insertExtra.finalize?.();
+    insertFts?.finalize?.();
+  }
+
+  db.exec("CREATE INDEX idx_rows_work ON rows(work_id, ord)");
+  db.exec("CREATE INDEX idx_rows_work_cite ON rows(work_id, cite)");
+  db.exec("CREATE INDEX idx_lemmas_fold ON lemmas(fold)");
+  db.exec("CREATE INDEX idx_lemmas_lemma ON lemmas(lemma, homograph)");
+  db.exec("PRAGMA optimize");
+
+  return {
+    works: works.length,
+    rows: rowCount,
+    tokens: totalTokens,
+    morphs: morphs.length,
+    lemmas: lemmaCount,
+    analyses: analysisCount,
+    postings: totalPostings,
+    dictBlocks: dictBlocks.length,
+    paraBlocks: paraBlocks.length,
+  };
+}
+
+/** Deletes all rows, FTS5 entries, postings, notes, and works for `workIds` inside an active transaction. */
+function deleteWorkRowsInTx(
+  db: PackSqlQueryTarget,
+  workIds: readonly number[],
+  includeFts: boolean,
+  spelling: HydrationSpelling,
+): void {
+  if (!workIds.length) return;
+  const placeholders = workIds.map(() => "?").join(",");
+
+  if (includeFts) {
+    const aRows = db.queryAll<{ id: number; src: string; seg: string | null }>("SELECT id, src, seg FROM analyses");
+    let maxAid = 0;
+    for (const a of aRows) if (a.id > maxAid) maxAid = a.id;
+    const aSrc: string[] = new Array(maxAid + 1);
+    const aSeg: (string | null)[] = new Array(maxAid + 1);
+    for (const a of aRows) {
+      aSrc[a.id] = a.src;
+      aSeg[a.id] = a.seg;
+    }
+    const oldRows = db.queryAll<{ id: number; src_text: string; tr_text: string | null; tok_blob: Uint8Array }>(
+      `SELECT id, src_text, tr_text, tok_blob FROM rows WHERE work_id IN (${placeholders})`,
+      [...workIds],
+    );
+    const delFts = db.prepare("INSERT INTO rows_fts(rows_fts, rowid, src, tr) VALUES ('delete', ?, ?, ?)");
+    try {
+      for (const r of oldRows) {
+        const tokens = decodeTokenStream(asBlobBytes(r.tok_blob));
+        const ftsSrc = rowSearchSourceFromSpans(r.src_text, tokens, aSrc, aSeg, spelling.searchKey, spelling.searchContext);
+        const ftsTr = r.tr_text
+          ? r.tr_text.replaceAll(SIDE_SEP, " ").replaceAll(UNIT_SEP, " ").replace(/\n+/g, " ")
+          : "";
+        delFts.run(r.id, ftsSrc, ftsTr);
+      }
+    } finally {
+      delFts.finalize?.();
+    }
+  }
+
+  for (const sql of [
+    `DELETE FROM rows WHERE work_id IN (${placeholders})`,
+    `DELETE FROM lemma_postings WHERE work_id IN (${placeholders})`,
+    `DELETE FROM notes WHERE work_id IN (${placeholders})`,
+    `DELETE FROM works WHERE id IN (${placeholders})`,
+  ]) {
+    const stmt = db.prepare(sql);
+    try {
+      stmt.run(...workIds);
+    } finally {
+      stmt.finalize?.();
+    }
+  }
+  db.exec("UPDATE lemmas SET count = COALESCE((SELECT SUM(count) FROM lemma_postings WHERE lemma_id = lemmas.id), 0)");
+}
+
+async function prepareMergedExtras(
+  db: PackSqlQueryTarget,
+  excludeCollectionId: string,
+  incomingDict: readonly [string, DictHit][],
+  incomingPara: { cellKeys: string[]; entries: [string, CompactParadigm[]][] } | null,
+  compressBlock: BlockCompressor,
+  decompressBlock: BlockDecompressor,
+  targetBlockBytes: number,
+): Promise<{
+  hasAnyDict: boolean;
+  dictBlocks: { firstFold: string; body: Uint8Array }[];
+  hasAnyPara: boolean;
+  paraKeysJson: string | null;
+  paraBlocks: { firstFold: string; body: Uint8Array }[];
+  extraDictBlob: Uint8Array | null;
+  extraParaBlob: Uint8Array | null;
+}> {
+  const existingExtras = db.queryAll<{ collection_id: string; kind: string; body: Uint8Array }>(
+    "SELECT collection_id, kind, body FROM collection_extras WHERE collection_id != ?",
+    [excludeCollectionId],
+  );
+  const dictLists: [string, DictHit][][] = [];
+  const paraTables: { cellKeys: string[]; entries: [string, CompactParadigm[]][] }[] = [];
+  for (const row of existingExtras) {
+    const raw = await decompressBlock(asBlobBytes(row.body));
+    const parsed = JSON.parse(textDecoder.decode(raw));
+    if (row.kind === "dict") dictLists.push(parsed as [string, DictHit][]);
+    else if (row.kind === "para") paraTables.push(parsed as { cellKeys: string[]; entries: [string, CompactParadigm[]][] });
+  }
+  if (incomingDict.length) dictLists.push([...incomingDict]);
+  if (incomingPara && incomingPara.entries.length) paraTables.push(incomingPara);
+
+  const mergedDict = dictLists.length ? mergeDictEntryLists(dictLists) : [];
+  const mergedPara = paraTables.length ? mergeCompactCorpusParas(paraTables) : null;
+
+  const [dictBlocks, paraBlocks, extraDictBlob, extraParaBlob] = await Promise.all([
+    mergedDict.length ? buildBlocksAsync(mergedDict, compressBlock, targetBlockBytes) : Promise.resolve([]),
+    mergedPara ? buildBlocksAsync(mergedPara.entries, compressBlock, targetBlockBytes) : Promise.resolve([]),
+    incomingDict.length ? compressBlock(textEncoder.encode(JSON.stringify(incomingDict))) : Promise.resolve(null),
+    incomingPara && incomingPara.entries.length
+      ? compressBlock(textEncoder.encode(JSON.stringify(incomingPara)))
+      : Promise.resolve(null),
+  ]);
+
+  return {
+    hasAnyDict: dictLists.length > 0,
+    dictBlocks,
+    hasAnyPara: paraTables.length > 0,
+    paraKeysJson: mergedPara ? JSON.stringify(mergedPara.cellKeys) : null,
+    paraBlocks,
+    extraDictBlob,
+    extraParaBlob,
+  };
+}
+
+function readInstalledCollections(db: PackSqlQueryTarget): Record<string, string> {
+  const row = db.queryAll<{ v: string }>("SELECT v FROM meta WHERE k = 'installed_collections'")[0];
+  if (row?.v) return JSON.parse(row.v) as Record<string, string>;
+  // Legacy monolithic corpus DB without installed_collections: infer present collections from works.
+  const inferred: Record<string, string> = {};
+  for (const w of db.queryAll<{ meta_json: string }>("SELECT meta_json FROM works")) {
+    const col = (JSON.parse(w.meta_json) as PackedWorkMeta).collection;
+    if (col) inferred[col] = "";
+  }
+  return inferred;
+}
+
+/**
+ * Ingests (installs or replaces) a single collection `CRPK` v2 wire pack inside a reader's local
+ * SQLite DB (`corpus-<reader>.db`). If the DB is empty, hydrates it fresh; otherwise atomically
+ * replaces any prior copy of that collection and merges morphs, lemmas, analyses, rows, FTS5,
+ * postings, notes, and `dict_blocks`/`para_blocks`.
+ */
+export async function ingestCorpusCollection(
+  db: PackSqlQueryTarget,
+  wireBytes: Uint8Array,
+  collectionSha256: string,
+  spelling: HydrationSpelling,
+  compressBlock: BlockCompressor,
+  decompressBlock: BlockDecompressor,
+  options: HydrateCorpusOptions = {},
+): Promise<{ stats: HydrateCorpusStats; installedCollections: Record<string, string> }> {
+  const hasMeta = db.queryAll<{ name: string }>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'meta'",
+  ).length > 0;
+  if (!hasMeta) {
+    const stats = await hydrateCorpusPack(db, wireBytes, spelling, compressBlock, {
+      ...options,
+      collectionSha256,
+    });
+    return { stats, installedCollections: readInstalledCollections(db) };
+  }
+
+  const { targetBlockBytes = 65_536 } = options;
+  const wire = decodeCorpusWire(wireBytes);
+  const { meta, works, morphs, lemmaTuples, notes, corpusDictEntries, paraKeysJson, sortedPara, analysisCount, aLemmaId, aMorphId, aSrc, aSeg, rowCount } = wire;
+  const collectionId = meta.collectionId ?? works[0]?.collection;
+  if (!collectionId) throw new Error("Collection wire pack is missing collectionId");
+
+  // Ensure upgrade tables exist on legacy v1/v2 corpus DBs.
+  db.exec("CREATE TABLE IF NOT EXISTS para_blocks (first_fold TEXT PRIMARY KEY, body BLOB NOT NULL)");
+  db.exec(
+    "CREATE TABLE IF NOT EXISTS collection_extras ("
+    + "collection_id TEXT NOT NULL, kind TEXT NOT NULL, body BLOB NOT NULL, PRIMARY KEY (collection_id, kind)) WITHOUT ROWID",
+  );
+
+  const includeFts = (db.queryAll<{ v: string }>("SELECT v FROM meta WHERE k = 'fts_included'")[0]?.v ?? "1") === "1";
+  const incomingPara = sortedPara.length && paraKeysJson
+    ? { cellKeys: JSON.parse(paraKeysJson) as string[], entries: sortedPara }
+    : null;
+  const prepared = await prepareMergedExtras(
+    db,
+    collectionId,
+    corpusDictEntries,
+    incomingPara,
+    compressBlock,
+    decompressBlock,
+    targetBlockBytes,
+  );
+
+  // Identify existing works belonging to this collection (or colliding slugs) to replace cleanly.
+  const incomingSlugs = new Set(works.map((w) => w.slug));
+  const replaceWorkIds = db.queryAll<{ id: number; slug: string; meta_json: string }>("SELECT id, slug, meta_json FROM works")
+    .filter((w) => incomingSlugs.has(w.slug) || (JSON.parse(w.meta_json) as PackedWorkMeta).collection === collectionId)
+    .map((w) => w.id);
+
+  const prevCollections = readInstalledCollections(db);
+  const nextCollections: Record<string, string> = { ...prevCollections, [collectionId]: collectionSha256 };
+
+  const upsertMeta = db.prepare("INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v");
+  const deleteMeta = db.prepare("DELETE FROM meta WHERE k = ?");
+  const insertWork = db.prepare("INSERT INTO works (id, slug, meta_json) VALUES (?, ?, ?)");
+  const insertMorph = db.prepare("INSERT INTO morphs (id, ud) VALUES (?, ?)");
+  const insertLemma = db.prepare(
+    "INSERT INTO lemmas (id, lemma, fold, search_key, homograph, classes, upos, morph_id, gloss, count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)",
+  );
+  const updateLemmaGloss = db.prepare("UPDATE lemmas SET gloss = ? WHERE id = ?");
+  const updateLemmaCount = db.prepare("UPDATE lemmas SET count = count + ? WHERE id = ?");
+  const insertAnalysis = db.prepare("INSERT INTO analyses (id, lemma_id, morph_id, src, seg) VALUES (?, ?, ?, ?, ?)");
+  const insertRow = db.prepare(
+    "INSERT INTO rows (id, work_id, ord, cite, continues, src_text, tr_text, layout_json, tr_layout_json, tok_blob, lemmas_blob) "
+    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  );
+  const insertPosting = db.prepare("INSERT INTO lemma_postings (lemma_id, work_id, count, postings) VALUES (?, ?, ?, ?)");
+  const insertNote = db.prepare("INSERT INTO notes (work_id, key, html) VALUES (?, ?, ?)");
+  const insertDictBlock = db.prepare("INSERT INTO dict_blocks (first_fold, body) VALUES (?, ?)");
+  const insertParaBlock = db.prepare("INSERT INTO para_blocks (first_fold, body) VALUES (?, ?)");
+  const delExtra = db.prepare("DELETE FROM collection_extras WHERE collection_id = ?");
+  const insertExtra = db.prepare("INSERT INTO collection_extras (collection_id, kind, body) VALUES (?, ?, ?)");
+  const insertFts = includeFts ? db.prepare("INSERT INTO rows_fts(rowid, src, tr) VALUES (?, ?, ?)") : null;
+
+  let totalTokens = 0;
+  let totalPostings = 0;
+
+  db.exec("BEGIN");
+  try {
+    if (replaceWorkIds.length) deleteWorkRowsInTx(db, replaceWorkIds, includeFts, spelling);
+
+    const maxWorkId = Number(db.queryAll<{ m: number }>("SELECT COALESCE(MAX(id), 0) AS m FROM works")[0]?.m ?? 0);
+    const maxRowId = Number(db.queryAll<{ m: number }>("SELECT COALESCE(MAX(id), 0) AS m FROM rows")[0]?.m ?? 0);
+
+    // 1. Merge morphs
+    const morphByUd = new Map<string, number>();
+    const morphUposByGlobalId = new Map<number, string>();
+    let maxMorphId = 0;
+    for (const m of db.queryAll<{ id: number; ud: string }>("SELECT id, ud FROM morphs")) {
+      morphByUd.set(m.ud, m.id);
+      morphUposByGlobalId.set(m.id, parseMorph(m.ud).upos);
+      if (m.id > maxMorphId) maxMorphId = m.id;
+    }
+    const morphIdMap = new Int32Array(morphs.length + 1);
+    for (let i = 0; i < morphs.length; i++) {
+      const ud = morphs[i]!;
+      let gid = morphByUd.get(ud);
+      if (gid === undefined) {
+        gid = ++maxMorphId;
+        insertMorph.run(gid, ud);
+        morphByUd.set(ud, gid);
+        morphUposByGlobalId.set(gid, parseMorph(ud).upos);
+      }
+      morphIdMap[i + 1] = gid;
+    }
+
+    // 2. Merge lemmas by stable (lemma, homograph) natural key
+    const lemmaByKey = new Map<string, { id: number; gloss: string }>();
+    const lemmasByText = new Map<string, LemmaLookup[]>();
+    let maxLemmaId = 0;
+    for (const l of db.queryAll<{ id: number; lemma: string; homograph: string; classes: string; gloss: string }>(
+      "SELECT id, lemma, homograph, classes, gloss FROM lemmas",
+    )) {
+      lemmaByKey.set(`${l.lemma}\0${l.homograph}`, { id: l.id, gloss: l.gloss });
+      const classes = l.classes ? l.classes.split(",") : [];
+      const list = lemmasByText.get(l.lemma);
+      if (list) list.push({ id: l.id, classes });
+      else lemmasByText.set(l.lemma, [{ id: l.id, classes }]);
+      if (l.id > maxLemmaId) maxLemmaId = l.id;
+    }
+    const lemmaIdMap = new Int32Array(lemmaTuples.length + 1);
+    const lemmaTextByLocalId: string[] = new Array(lemmaTuples.length + 1);
+    for (let i = 0; i < lemmaTuples.length; i++) {
+      const [lemma, homograph, classesStr, localMorphId, gloss] = lemmaTuples[i]!;
+      lemmaTextByLocalId[i + 1] = lemma;
+      const key = `${lemma}\0${homograph}`;
+      const existing = lemmaByKey.get(key);
+      if (existing) {
+        lemmaIdMap[i + 1] = existing.id;
+        if (!existing.gloss && gloss) {
+          updateLemmaGloss.run(gloss, existing.id);
+          existing.gloss = gloss;
+        }
+      } else {
+        const gid = ++maxLemmaId;
+        const globalMorphId = morphIdMap[localMorphId]!;
+        insertLemma.run(
+          gid,
+          lemma,
+          spelling.fold(lemma),
+          spelling.searchKey(lemma),
+          homograph,
+          classesStr,
+          morphUposByGlobalId.get(globalMorphId)!,
+          globalMorphId,
+          gloss,
+        );
+        lemmaIdMap[i + 1] = gid;
+        lemmaByKey.set(key, { id: gid, gloss });
+        const classes = classesStr ? classesStr.split(",") : [];
+        const list = lemmasByText.get(lemma);
+        if (list) list.push({ id: gid, classes });
+        else lemmasByText.set(lemma, [{ id: gid, classes }]);
+      }
+    }
+
+    // 3. Merge analyses by (globalLemmaId, globalMorphId, src, seg)
+    const analysisByKey = new Map<string, number>();
+    let maxAnalysisId = 0;
+    for (const a of db.queryAll<{ id: number; lemma_id: number; morph_id: number; src: string; seg: string | null }>(
+      "SELECT id, lemma_id, morph_id, src, seg FROM analyses",
+    )) {
+      analysisByKey.set(`${a.lemma_id}\t${a.morph_id}\t${a.src}\t${a.seg ?? ""}`, a.id);
+      if (a.id > maxAnalysisId) maxAnalysisId = a.id;
+    }
+    const analysisIdMap = new Int32Array(analysisCount + 1);
+    for (let localAid = 1; localAid <= analysisCount; localAid++) {
+      const glid = lemmaIdMap[aLemmaId[localAid]!]!;
+      const gmid = morphIdMap[aMorphId[localAid]!]!;
+      const src = aSrc[localAid]!;
+      const seg = aSeg[localAid]!;
+      const key = `${glid}\t${gmid}\t${src}\t${seg ?? ""}`;
+      let gaid = analysisByKey.get(key);
+      if (gaid === undefined) {
+        gaid = ++maxAnalysisId;
+        insertAnalysis.run(gaid, glid, gmid, src, seg);
+        analysisByKey.set(key, gaid);
+      }
+      analysisIdMap[localAid] = gaid;
+    }
+
+    // 4. Insert works and notes
+    for (let i = 0; i < works.length; i++) {
+      const w = works[i]!;
+      insertWork.run(maxWorkId + i + 1, w.slug, JSON.stringify(w));
+    }
+    for (const [localWorkId, key, html] of notes) {
+      insertNote.run(maxWorkId + localWorkId, key, html);
+    }
+
+    // 5. Stream rows, remap tok_blob analysis IDs, derive lemmas_blob + postings + FTS5
+    const resolveConcordanceLemmaId = makeConcordanceResolver(
+      lemmasByText,
+      (localAid) => morphUposByGlobalId.get(morphIdMap[aMorphId[localAid]!]!)!,
+    );
+    const lemmaDeltas = new Map<number, number>();
+    const streamed = streamRowsIntoDb(
+      wire,
+      insertRow,
+      insertFts,
+      spelling,
+      maxWorkId,
+      maxRowId,
+      analysisIdMap,
+      lemmaTextByLocalId,
+      resolveConcordanceLemmaId,
+      (gid) => { lemmaDeltas.set(gid, (lemmaDeltas.get(gid) ?? 0) + 1); },
+    );
+    totalTokens = streamed.totalTokens;
+    totalPostings = streamed.totalPostings;
+
+    for (const [gid, delta] of lemmaDeltas) updateLemmaCount.run(delta, gid);
+    for (const bucket of streamed.postingsByKey.values()) {
+      insertPosting.run(bucket.lemmaId, bucket.workId, bucket.list.length, encodePostings(bucket.list));
+    }
+
+    // 6. Update collection_extras + merged dict_blocks / para_blocks + meta
+    delExtra.run(collectionId);
+    if (prepared.extraDictBlob) insertExtra.run(collectionId, "dict", prepared.extraDictBlob);
+    if (prepared.extraParaBlob) insertExtra.run(collectionId, "para", prepared.extraParaBlob);
+    if (prepared.hasAnyDict || corpusDictEntries.length) {
+      db.exec("DELETE FROM dict_blocks");
+      for (const b of prepared.dictBlocks) insertDictBlock.run(b.firstFold, b.body);
+    }
+    if (prepared.hasAnyPara || sortedPara.length) {
+      db.exec("DELETE FROM para_blocks");
+      for (const b of prepared.paraBlocks) insertParaBlock.run(b.firstFold, b.body);
+      if (prepared.paraKeysJson !== null) {
+        upsertMeta.run("para_codec", "compact-v1");
+        upsertMeta.run("para_cell_keys", prepared.paraKeysJson);
+      } else {
+        deleteMeta.run("para_codec");
+        deleteMeta.run("para_cell_keys");
+      }
+    }
+    upsertMeta.run("site_json", JSON.stringify(meta.site));
+    upsertMeta.run("installed_collections", JSON.stringify(nextCollections));
+
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  } finally {
+    upsertMeta.finalize?.();
+    deleteMeta.finalize?.();
+    insertWork.finalize?.();
+    insertMorph.finalize?.();
+    insertLemma.finalize?.();
+    updateLemmaGloss.finalize?.();
+    updateLemmaCount.finalize?.();
+    insertAnalysis.finalize?.();
+    insertRow.finalize?.();
+    insertPosting.finalize?.();
+    insertNote.finalize?.();
+    insertDictBlock.finalize?.();
+    insertParaBlock.finalize?.();
+    delExtra.finalize?.();
+    insertExtra.finalize?.();
+    insertFts?.finalize?.();
+  }
+
+  if (replaceWorkIds.length) db.exec("PRAGMA incremental_vacuum");
+  db.exec("PRAGMA optimize");
+  return {
+    stats: {
+      works: works.length,
+      rows: rowCount,
+      tokens: totalTokens,
+      morphs: morphs.length,
+      lemmas: lemmaTuples.length,
+      analyses: analysisCount,
+      postings: totalPostings,
+      dictBlocks: prepared.dictBlocks.length,
+      paraBlocks: prepared.paraBlocks.length,
+    },
+    installedCollections: nextCollections,
+  };
+}
+
+/**
+ * Atomically removes one collection's works, rows, FTS5 entries, postings, notes, and extras from a
+ * reader's local SQLite DB, returning remaining work count and `installed_collections` map.
+ */
+export async function removeCorpusCollection(
+  db: PackSqlQueryTarget,
+  collectionId: string,
+  spelling: HydrationSpelling,
+  compressBlock: BlockCompressor,
+  decompressBlock: BlockDecompressor,
+  options: { targetBlockBytes?: number } = {},
+): Promise<{ remainingWorks: number; installedCollections: Record<string, string> }> {
+  const { targetBlockBytes = 65_536 } = options;
+  const includeFts = (db.queryAll<{ v: string }>("SELECT v FROM meta WHERE k = 'fts_included'")[0]?.v ?? "1") === "1";
+  const hasExtras = db.queryAll<{ name: string }>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'collection_extras'",
+  ).length > 0;
+  const hasParaBlocks = db.queryAll<{ name: string }>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'para_blocks'",
+  ).length > 0;
+
+  const removeWorkIds = db.queryAll<{ id: number; meta_json: string }>("SELECT id, meta_json FROM works")
+    .filter((w) => (JSON.parse(w.meta_json) as PackedWorkMeta).collection === collectionId)
+    .map((w) => w.id);
+
+  const prepared = hasExtras
+    ? await prepareMergedExtras(db, collectionId, [], null, compressBlock, decompressBlock, targetBlockBytes)
+    : null;
+
+  const nextCollections = { ...readInstalledCollections(db) };
+  delete nextCollections[collectionId];
+
+  const upsertMeta = db.prepare("INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v");
+  const deleteMeta = db.prepare("DELETE FROM meta WHERE k = ?");
+  const delExtra = hasExtras ? db.prepare("DELETE FROM collection_extras WHERE collection_id = ?") : null;
+  const insertDictBlock = db.prepare("INSERT INTO dict_blocks (first_fold, body) VALUES (?, ?)");
+  const insertParaBlock = hasParaBlocks ? db.prepare("INSERT INTO para_blocks (first_fold, body) VALUES (?, ?)") : null;
+
+  db.exec("BEGIN");
+  try {
+    if (removeWorkIds.length) deleteWorkRowsInTx(db, removeWorkIds, includeFts, spelling);
+    if (hasExtras && prepared) {
+      delExtra!.run(collectionId);
+      db.exec("DELETE FROM dict_blocks");
+      for (const b of prepared.dictBlocks) insertDictBlock.run(b.firstFold, b.body);
+      if (hasParaBlocks && insertParaBlock) {
+        db.exec("DELETE FROM para_blocks");
+        for (const b of prepared.paraBlocks) insertParaBlock.run(b.firstFold, b.body);
+        if (prepared.paraKeysJson !== null) {
+          upsertMeta.run("para_codec", "compact-v1");
+          upsertMeta.run("para_cell_keys", prepared.paraKeysJson);
+        } else {
+          deleteMeta.run("para_codec");
+          deleteMeta.run("para_cell_keys");
+        }
+      }
+    }
+    upsertMeta.run("installed_collections", JSON.stringify(nextCollections));
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  } finally {
+    upsertMeta.finalize?.();
+    deleteMeta.finalize?.();
+    delExtra?.finalize?.();
+    insertDictBlock.finalize?.();
+    insertParaBlock?.finalize?.();
+  }
+
+  const remainingWorks = Number(db.queryAll<{ n: number }>("SELECT COUNT(*) AS n FROM works")[0]?.n ?? 0);
+  if (remainingWorks > 0) {
+    db.exec("PRAGMA incremental_vacuum");
+    db.exec("PRAGMA optimize");
+  }
+  return { remainingWorks, installedCollections: nextCollections };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Language wire pack encoder & local SQLite hydrator
+
+export interface LangWireDictionaryMeta {
+  id: string;
+  title: string;
+  fullTitle: string;
+  style?: string;
+  collapsed?: boolean;
+  fallbackFor?: string;
+}
+
+export interface LangWireMeta {
+  packId: string;
+  code: string;
+  name: string;
+  dir?: "rtl";
+  dictionaries: readonly LangWireDictionaryMeta[];
+  dictEntries: number;
+  paradigmKeys: number;
+}
+
+export interface LangWireInput {
+  meta: LangWireMeta;
+  dictRecords: ReadonlyMap<string, DictHit>;
+  paradigms?: ReadonlyMap<string, Paradigm[]>;
+}
+
+/**
+ * Encodes a language's dictionaries and compact lossless paradigms into a single-stream `CRPK` v2 wire payload
+ * (no inner deflate blocks, so outer `zstd -19` deduplicates across all entries).
+ */
+export function encodeLangWirePack(input: LangWireInput): Uint8Array {
+  const { meta, dictRecords, paradigms } = input;
+  const sortedDict = [...dictRecords.entries()].sort(([a], [b]) => compareCodePoints(a, b));
+  const sections: WireSection[] = [
+    { name: "meta", body: textEncoder.encode(JSON.stringify(meta)) },
+    { name: "dict", body: textEncoder.encode(JSON.stringify(sortedDict)) },
+  ];
+  if (paradigms?.size) {
+    const compact = encodeCompactParadigms(paradigms.entries());
+    sections.push({ name: "para_keys", body: textEncoder.encode(JSON.stringify(compact.cellKeys)) });
+    sections.push({ name: "para", body: textEncoder.encode(JSON.stringify(compact.entries)) });
+  }
+  return encodeWireContainer(WIRE_KIND_LANG, sections);
+}
+
+export interface HydrateLangOptions {
+  /** Target uncompressed block size for local `dict_blocks` / `para_blocks` (default 65_536). */
+  targetBlockBytes?: number;
+  /** SQLite page size (default 16_384). */
+  pageSize?: number;
+}
+
+export interface HydrateLangStats {
+  dictEntries: number;
+  dictBlocks: number;
+  paradigmKeys: number;
+  paradigmBlocks: number;
+}
+
+/**
+ * Hydrates a local SQLite language DB from an uncompressed `CRPK` v2 wire payload into compact,
+ * rowid-table 64 KB deflated blocks (with compact interned paradigm blocks decoded lazily on lookup).
+ */
+export async function hydrateLangPack(
+  db: PackSqlTarget,
+  wireBytes: Uint8Array,
+  compressBlock: BlockCompressor,
+  options: HydrateLangOptions = {},
+): Promise<HydrateLangStats> {
+  const { targetBlockBytes = 65_536 } = options;
+  const container = decodeWireContainer(wireBytes);
+  if (container.kind !== WIRE_KIND_LANG) {
+    throw new Error(`Expected lang wire pack (kind=${WIRE_KIND_LANG}), got ${container.kind}`);
+  }
+  const metaBuf = container.sections.get("meta");
+  const dictBuf = container.sections.get("dict");
+  if (!metaBuf || !dictBuf) throw new Error("Missing required lang wire sections (meta/dict)");
+
+  const meta = JSON.parse(textDecoder.decode(metaBuf)) as LangWireMeta;
+  const sortedDict = JSON.parse(textDecoder.decode(dictBuf)) as [string, DictHit][];
+  const paraKeysBuf = container.sections.get("para_keys");
+  const paraBuf = container.sections.get("para");
+  const paraKeysJson = paraKeysBuf ? textDecoder.decode(paraKeysBuf) : null;
+  const sortedPara = paraBuf ? (JSON.parse(textDecoder.decode(paraBuf)) as [string, CompactParadigm[]][]) : [];
+  const pageSize = options.pageSize ?? (sortedDict.length + sortedPara.length >= 2000 ? 16_384 : 4096);
+
+  const [dictBlocks, paraBlocks] = await Promise.all([
+    buildBlocksAsync(sortedDict, compressBlock, targetBlockBytes),
+    sortedPara.length ? buildBlocksAsync(sortedPara, compressBlock, targetBlockBytes) : Promise.resolve([]),
+  ]);
+
+  db.exec(`PRAGMA page_size = ${pageSize}`);
+  db.exec("PRAGMA journal_mode = OFF");
+  db.exec("PRAGMA synchronous = OFF");
+  db.exec("PRAGMA temp_store = MEMORY");
+  db.exec(LANG_DB_SCHEMA);
+
+  const insertMeta = db.prepare("INSERT INTO meta (k, v) VALUES (?, ?)");
+  const insertDict = db.prepare("INSERT INTO dict_blocks (first_fold, body) VALUES (?, ?)");
+  const insertPara = db.prepare("INSERT INTO para_blocks (first_fold, body) VALUES (?, ?)");
+
+  db.exec("BEGIN");
+  try {
+    insertMeta.run("schema_version", String(PACK_SCHEMA_VERSION));
+    insertMeta.run("kind", "lang");
+    insertMeta.run("pack_id", meta.packId);
+    insertMeta.run("code", meta.code);
+    insertMeta.run("name", meta.name);
+    if (meta.dir) insertMeta.run("dir", meta.dir);
+    insertMeta.run("dict_compression", "deflate-raw");
+    insertMeta.run("dict_entries", String(sortedDict.length));
+    insertMeta.run("paradigm_keys", String(sortedPara.length));
+    insertMeta.run("dictionaries_json", JSON.stringify(meta.dictionaries));
+    if (paraKeysJson !== null) {
+      insertMeta.run("para_codec", "compact-v1");
+      insertMeta.run("para_cell_keys", paraKeysJson);
+    }
+    for (const b of dictBlocks) insertDict.run(b.firstFold, b.body);
+    for (const b of paraBlocks) insertPara.run(b.firstFold, b.body);
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  } finally {
+    insertMeta.finalize?.();
+    insertDict.finalize?.();
+    insertPara.finalize?.();
+  }
+
+  db.exec("PRAGMA optimize");
+
+  return {
+    dictEntries: sortedDict.length,
+    dictBlocks: dictBlocks.length,
+    paradigmKeys: sortedPara.length,
+    paradigmBlocks: paraBlocks.length,
+  };
+}

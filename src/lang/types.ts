@@ -13,7 +13,7 @@ export interface MorphLabel {
   props: string[];
 }
 
-/** How a dictionary's entries render (see src/lib/entry.ts). */
+/** How a dictionary's entries render (see src/lib/entry-html.ts). */
 export type DictionaryStyle =
   /** Headword, homograph sections with grammar notes, numbered senses with glosses and examples. */
   | "article"
@@ -69,7 +69,7 @@ export interface Tables {
   html(paradigm: Paradigm, options: TableOptions): string;
 }
 
-/** Another writing system the reader can show source-language text in (src/scripts/script.ts). */
+/** Another writing system the reader can show source-language text in (app/src/packs.ts). */
 export interface DisplayScript {
   /** Storage value, e.g. "deva". */
   id: string;

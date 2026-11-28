@@ -1,9 +1,8 @@
-// Builds offline-first SQLite packs from reader data (scripts/core/outputs.ts):
-//   corpus-<id>.db   one reader's works, compact token spans, uncapped concordance postings, FTS5, corpus names dict
-//   lang-<pack>.db   shared language dictionaries and inflection tables merged across all readers of that language
-//   catalog.json     manifest of every language and corpus pack (hashes, sizes, works and citation abbreviations)
+// Builds offline-first Wire v2 columnar packs (`.pack.zst`) and hydrated local SQLite packs from reader data:
+//   corpus-<id>.pack.zst   irreducible columnar wire pack hydrated into local OPFS `corpus-<id>.db` on install
+//   lang-<pack>.pack.zst   single-stream dictionaries & compact paradigms hydrated into local OPFS `lang-<pack>.db`
+//   catalog.json           manifest of every language and corpus pack (hashes, sizes, works and citation abbreviations)
 //
-// Also exports USER_DB_SCHEMA for the local learner database (known vocabulary, FSRS cards, progress, bookmarks).
 // Inside a corpus pack, rows/tokens/postings use compact local integer IDs (ordered by frequency for 1-byte varints);
 // across packs, joins use stable natural keys (`fold` for dictionaries, `(lang, lemma, homograph)` for user state)
 // so rebuilding or adding a reader never renumbers another pack or invalidates user data.
@@ -13,34 +12,49 @@ import { basename, dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import type { LanguagePack } from "../../src/lang/types";
+import { EPIC as GRC_EPIC, sameForm as grcSameForm } from "../../packs/grc/paradigm";
+import { sameForm as itaSameForm } from "../../packs/ita/paradigm";
 import type { DictHit } from "../../src/lib/dict";
 import { parseMorph } from "../../src/lib/morph";
+import { buildWorkOutline } from "../../src/lib/outline";
 import {
-  buildCompressedBlocks,
+  CORPUS_DB_SCHEMA,
   decodeCompressedBlock,
-  encodeIdList,
-  encodePostings,
   encodeRowSource,
   encodeRowTranslations,
+  LANG_DB_SCHEMA,
   PACK_SCHEMA_VERSION,
-  rowSearchSource,
   SIDE_SEP,
   UNIT_SEP,
   USER_DB_SCHEMA,
+  type CatalogCollection,
   type CatalogLanguage,
   type CatalogReader,
   type CatalogWork,
   type CompressedPackInfo,
   type PackCatalog,
-  type Posting,
+  type PackedWorkMeta,
 } from "../../src/lib/pack-codec";
+import {
+  encodeCorpusWirePack,
+  encodeLangWirePack,
+  hydrateCorpusPack,
+  hydrateLangPack,
+  type CorpusWireAnalysis,
+  type CorpusWireLemmaTuple,
+  type CorpusWireRow,
+  type PackSqlQueryTarget,
+} from "../../src/lib/pack-wire";
 import type { Paradigm } from "../../src/lib/paradigm";
 import type { ReaderSite } from "../../src/sites/types";
 import { sourceUnits, textUnits, type Analysis, type LemmaStat, type Work } from "./types";
 
 export {
+  CORPUS_DB_SCHEMA,
+  LANG_DB_SCHEMA,
   PACK_SCHEMA_VERSION,
   USER_DB_SCHEMA,
+  type CatalogCollection,
   type CatalogLanguage,
   type CatalogReader,
   type CatalogWork,
@@ -48,101 +62,33 @@ export {
   type PackCatalog,
 };
 
-/** SQLite DDL for a corpus pack (`corpus-<reader>.db`). */
-export const CORPUS_DB_SCHEMA = `
-CREATE TABLE meta (
-  k TEXT PRIMARY KEY,
-  v TEXT NOT NULL
-) WITHOUT ROWID;
-
-CREATE TABLE works (
-  id INTEGER PRIMARY KEY,
-  slug TEXT UNIQUE NOT NULL,
-  meta_json TEXT NOT NULL
-);
-
-CREATE TABLE morphs (
-  id INTEGER PRIMARY KEY,
-  ud TEXT UNIQUE NOT NULL
-);
-
-CREATE TABLE lemmas (
-  id INTEGER PRIMARY KEY,
-  lemma TEXT NOT NULL,
-  fold TEXT NOT NULL,
-  search_key TEXT NOT NULL DEFAULT '',
-  homograph TEXT NOT NULL DEFAULT '',
-  classes TEXT NOT NULL DEFAULT '',
-  upos TEXT NOT NULL,
-  morph_id INTEGER NOT NULL,
-  gloss TEXT NOT NULL,
-  count INTEGER NOT NULL
-);
-
-CREATE TABLE analyses (
-  id INTEGER PRIMARY KEY,
-  lemma_id INTEGER NOT NULL,
-  morph_id INTEGER NOT NULL,
-  src TEXT NOT NULL,
-  seg TEXT
-);
-
-CREATE TABLE rows (
-  id INTEGER PRIMARY KEY,
-  work_id INTEGER NOT NULL,
-  ord INTEGER NOT NULL,
-  cite TEXT NOT NULL,
-  continues INTEGER NOT NULL DEFAULT 0,
-  src_text TEXT NOT NULL,
-  tr_text TEXT,
-  layout_json TEXT,
-  tr_layout_json TEXT,
-  tok_blob BLOB NOT NULL,
-  lemmas_blob BLOB NOT NULL
-);
-
-CREATE TABLE lemma_postings (
-  lemma_id INTEGER NOT NULL,
-  work_id INTEGER NOT NULL,
-  count INTEGER NOT NULL,
-  postings BLOB NOT NULL,
-  PRIMARY KEY (lemma_id, work_id)
-) WITHOUT ROWID;
-
-CREATE TABLE notes (
-  work_id INTEGER NOT NULL,
-  key TEXT NOT NULL,
-  html TEXT NOT NULL,
-  PRIMARY KEY (work_id, key)
-) WITHOUT ROWID;
-
-CREATE TABLE dict_blocks (
-  first_fold TEXT PRIMARY KEY,
-  body BLOB NOT NULL
-) WITHOUT ROWID;
-`;
-
-/** SQLite DDL for a shared language pack (`lang-<pack>.db`). */
-export const LANG_DB_SCHEMA = `
-CREATE TABLE meta (
-  k TEXT PRIMARY KEY,
-  v TEXT NOT NULL
-) WITHOUT ROWID;
-
-CREATE TABLE dict_blocks (
-  first_fold TEXT PRIMARY KEY,
-  body BLOB NOT NULL
-) WITHOUT ROWID;
-
-CREATE TABLE para_blocks (
-  first_fold TEXT PRIMARY KEY,
-  body BLOB NOT NULL
-) WITHOUT ROWID;
-`;
-
-const deflate = (raw: Uint8Array): Uint8Array => deflateRawSync(raw, { level: 9 });
+const deflateFast = (raw: Uint8Array): Uint8Array => deflateRawSync(raw, { level: 6 });
 export const inflateBlock = <T>(body: Uint8Array): Record<string, T> =>
   decodeCompressedBlock<T>(body, (buf) => inflateRawSync(buf));
+
+/** Wraps a `bun:sqlite` `Database` as a `PackSqlQueryTarget` for shared wire hydration & collection ingest. */
+export function bunSqlTarget(db: Database): PackSqlQueryTarget {
+  return {
+    exec: (sql) => {
+      db.exec(sql);
+    },
+    prepare: (sql) => {
+      const stmt = db.prepare(sql);
+      return {
+        run: (...params) => {
+          stmt.run(...(params as never[]));
+        },
+        finalize: () => {
+          stmt.finalize();
+        },
+      };
+    },
+    queryAll: <T extends Record<string, unknown>>(sql: string, bind?: unknown[]): T[] => {
+      const stmt = db.query<T, never[]>(sql);
+      return bind?.length ? stmt.all(...(bind as never[])) : stmt.all();
+    },
+  };
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Splitting & merging language-shared vs corpus-specific dictionaries and paradigms
@@ -270,22 +216,319 @@ export function mergeParadigmRecords(target: Map<string, Paradigm[]>, incoming: 
   }
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// Corpus pack builder (`corpus-<id>.db`)
+/**
+ * Splits a reader's paradigm records into:
+ * - `langRecords`: corpus-independent canonical inflection tables (`source !== "edition"`, `attested: {}`),
+ *   so adding or editing books never mutates shared `lang-<pack>.pack.zst` hashes.
+ * - `corpusRecords`: corpus-specific attested counts (`source: "attested"`) and edition-only tables (`source: "edition"`),
+ *   shipped with the corpus/collection pack and merged locally on lookup.
+ */
+export function splitParadigmRecords(
+  records: ReadonlyMap<string, Paradigm[]>,
+): { langRecords: Map<string, Paradigm[]>; corpusRecords: Map<string, Paradigm[]> } {
+  const langRecords = new Map<string, Paradigm[]>();
+  const corpusRecords = new Map<string, Paradigm[]>();
+  for (const [key, list] of records) {
+    const langList: Paradigm[] = [];
+    const corpusList: Paradigm[] = [];
+    for (const p of list) {
+      if (p.source !== "edition") {
+        langList.push({
+          lemma: p.lemma,
+          kind: p.kind,
+          ...(p.label !== undefined ? { label: p.label } : {}),
+          cells: structuredClone(p.cells),
+          attested: {},
+          source: p.source,
+          ...(p.note !== undefined ? { note: p.note } : {}),
+        });
+      }
+      if (Object.keys(p.attested).length > 0) {
+        corpusList.push({
+          lemma: p.lemma,
+          kind: p.kind,
+          ...(p.source === "edition" && p.label !== undefined ? { label: p.label } : {}),
+          cells: {},
+          attested: structuredClone(p.attested),
+          source: p.source === "edition" ? "edition" : "attested",
+          ...(p.source === "edition" && p.note !== undefined ? { note: p.note } : {}),
+        });
+      }
+    }
+    if (langList.length) langRecords.set(key, langList);
+    if (corpusList.length) corpusRecords.set(key, corpusList);
+  }
+  return { langRecords, corpusRecords };
+}
 
-export interface CorpusPackInput {
+/**
+ * Computes corpus-local paradigm attestations and edition-only records for a subset of a reader's works
+ * (e.g., one collection of `greek` or `latin`), guided by the reader's prebuilt `readerPara` for exact
+ * multi-cell disambiguation and canonical-vs-edition classification.
+ */
+export function collectCollectionParadigmAttestations(
+  site: ReaderSite,
+  pack: LanguagePack,
+  works: readonly Work[],
+  readerPara: ReadonlyMap<string, Paradigm[]>,
+): Map<string, Paradigm[]> {
+  const out = new Map<string, Paradigm[]>();
+  if (!pack.tables || !readerPara.size) return out;
+  const sourceSideIds = site.sides.filter((s) => s.role === "source").map((s) => s.id);
+  if (!sourceSideIds.length) return out;
+
+  // Map (fold -> lemma -> kind -> attested)
+  const byFold = new Map<string, Map<string, Paradigm["attested"]>>();
+  const personalAttested: Paradigm["attested"] = {};
+  const usedPersonalLemmas = new Set<string>();
+
+  const refOf = (lemma: string, kind: string): Paradigm | undefined =>
+    readerPara.get(pack.fold(lemma))?.find((p) => p.lemma === lemma && p.kind === kind);
+
+  const disambiguateCells = (cells: string[], form: string, ref: Paradigm | undefined): string[] => {
+    if (!ref || cells.length <= 1 || !Object.keys(ref.cells).length) return cells;
+    if (pack.code === "grc") {
+      const formsOf = (c: string) => [...(ref.cells[c] ?? []), ...(ref.cells[GRC_EPIC + c] ?? [])];
+      const filled = cells.filter((c) => formsOf(c).length > 0);
+      const listed = filled.filter((c) => formsOf(c).some((f) => grcSameForm(f, form)));
+      return listed.length ? listed : filled.length ? filled : cells;
+    }
+    if (pack.code === "it") {
+      const filled = cells.filter((c) => (ref.cells[c]?.length ?? 0) > 0);
+      const listed = filled.filter((c) => ref.cells[c]!.some((f) => itaSameForm(form, f)));
+      return listed.length ? listed : filled.length ? filled : cells;
+    }
+    if (pack.code === "ang") {
+      const filled = cells.filter((c) => (ref.cells[c]?.length ?? 0) > 0);
+      const listed = filled.filter((c) => ref.cells[c]!.some((f) => pack.fold(f) === pack.fold(form)));
+      return listed.length ? listed : filled.length ? filled : cells;
+    }
+    return cells;
+  };
+
+  const normalizeForm = (lemma: string, kind: string, surface: string, seg?: string): string | null => {
+    const own = seg ?? surface;
+    if (pack.code === "it") {
+      const form = own.toLowerCase().replace(/[\u2019\u2018\u02bc]/gu, "'");
+      if (!/\p{L}/u.test(form)) return null;
+      if (seg !== undefined && !pack.searchKey(surface).includes(pack.searchKey(seg))) return null;
+      return form;
+    }
+    if (pack.code === "ang") {
+      return /^\p{Lu}/u.test(lemma) && kind === "noun" ? own : own.toLowerCase();
+    }
+    return /^\p{Lu}/u.test(lemma) ? own : own.toLowerCase();
+  };
+
+  const attestToken = (surface: string, work: Work, ids: readonly number[]): void => {
+    const seen = pack.code === "non" ? new Set<string>() : null;
+    for (const localId of ids) {
+      const an = work.analyses[localId];
+      if (!an || an[2] !== "e") continue;
+      const [lemma, morph, , seg] = an;
+      if (pack.code === "non" && (seg === "" || (seg === undefined && morph.includes("Clitic=Yes")))) continue;
+      const kind = pack.tables!.kind(morph, lemma);
+      if (!kind) continue;
+      let cells = [...new Set(pack.tables!.cells(morph, lemma))];
+      if (!cells.length) continue;
+      const form = normalizeForm(lemma, kind, surface, seg);
+      if (!form) continue;
+      // Old Norse proper names map definite tags onto plain indefinite cells.
+      if (pack.code === "non" && kind === "noun" && /^\p{Lu}/u.test(lemma)) {
+        cells = [...new Set(cells.map((c) => (/^\|[nadg][sp]d$/.test(c) ? `${c.slice(0, -1)}i` : c)))];
+      }
+      const ref = refOf(lemma, kind);
+      cells = disambiguateCells(cells, form, ref);
+      if (pack.code === "non" && kind === "personal") {
+        usedPersonalLemmas.add(lemma);
+        for (const cell of cells) {
+          if (seen) {
+            const pk = `personal\t${cell}`;
+            if (seen.has(pk)) continue;
+            seen.add(pk);
+          }
+          const counts = (personalAttested[cell] ??= {});
+          counts[form] = (counts[form] ?? 0) + 1;
+        }
+        continue;
+      }
+      const foldKey = pack.fold(lemma);
+      let map = byFold.get(foldKey);
+      if (!map) {
+        map = new Map();
+        byFold.set(foldKey, map);
+      }
+      const entryKey = `${lemma}\0${kind}`;
+      let attested = map.get(entryKey);
+      if (!attested) {
+        attested = {};
+        map.set(entryKey, attested);
+      }
+      for (const cell of cells) {
+        if (seen) {
+          const sk = `${lemma}\t${kind}\t${cell}`;
+          if (seen.has(sk)) continue;
+          seen.add(sk);
+        }
+        const counts = (attested[cell] ??= {});
+        counts[form] = (counts[form] ?? 0) + 1;
+      }
+    }
+  };
+
+  const sameIds = (a: readonly number[], b: readonly number[]) =>
+    a.length === b.length && a.every((v, i) => v === b[i]);
+
+  for (const work of works) {
+    let pendingSurface = "";
+    let pendingIds: readonly number[] | null = null;
+    let pendingHyphen = false;
+    const flushPending = () => {
+      if (pendingIds) {
+        attestToken(pendingSurface, work, pendingIds);
+        pendingIds = null;
+        pendingSurface = "";
+        pendingHyphen = false;
+      }
+    };
+    for (const row of work.rows) {
+      for (const sideId of sourceSideIds) {
+        for (const unit of sourceUnits(row, sideId)) {
+          for (const line of unit.lines) {
+            for (let pIdx = 0; pIdx < line.length; pIdx++) {
+              const piece = line[pIdx]!;
+              if (typeof piece === "string") {
+                if (pendingIds && piece === "-" && pIdx === line.length - 1) pendingHyphen = true;
+                else flushPending();
+                continue;
+              }
+              const [part, ids] = piece;
+              if (pendingIds && pendingHyphen && sameIds(pendingIds, ids)) {
+                pendingSurface += part;
+                pendingHyphen = false;
+              } else {
+                flushPending();
+                pendingSurface = part;
+                pendingIds = ids;
+                pendingHyphen = false;
+              }
+            }
+          }
+        }
+      }
+    }
+    flushPending();
+  }
+
+  for (const lemma of usedPersonalLemmas) {
+    const foldKey = pack.fold(lemma);
+    let map = byFold.get(foldKey);
+    if (!map) {
+      map = new Map();
+      byFold.set(foldKey, map);
+    }
+    map.set(`${lemma}\0personal`, structuredClone(personalAttested));
+  }
+
+  for (const [foldKey, map] of byFold) {
+    const list: Paradigm[] = [];
+    for (const [entryKey, attested] of map) {
+      if (!Object.keys(attested).length) continue;
+      const [lemma, kind] = entryKey.split("\0") as [string, string];
+      const ref = refOf(lemma, kind);
+      const isEdition = !ref || ref.source === "edition";
+      list.push({
+        lemma,
+        kind,
+        ...(isEdition && ref?.label !== undefined ? { label: ref.label } : {}),
+        cells: {},
+        attested,
+        source: isEdition ? "edition" : "attested",
+        ...(isEdition && ref?.note !== undefined ? { note: ref.note } : {}),
+      });
+    }
+    if (list.length) out.set(foldKey, list);
+  }
+  return out;
+}
+
+/**
+ * Slices reader-wide `lexicon`, `corpusDict`, and `readerPara` down to one collection's `works`,
+ * preserving homograph split definitions and exact per-collection posting counts.
+ */
+export function sliceCollectionData(
+  site: ReaderSite,
+  pack: LanguagePack,
+  works: readonly Work[],
+  lexicon: readonly LemmaStat[],
+  corpusDict: ReadonlyMap<string, DictHit>,
+  readerPara: ReadonlyMap<string, Paradigm[]>,
+): {
+  lexicon: LemmaStat[];
+  corpusDict: Map<string, DictHit>;
+  corpusPara: Map<string, Paradigm[]>;
+} {
+  const workSlugs = new Set(works.map((w) => w.slug));
+  const usedLemmas = new Set<string>();
+  const usedFolds = new Set<string>();
+  for (const w of works) {
+    for (const a of w.analyses) {
+      usedLemmas.add(a[0]);
+      usedFolds.add(pack.fold(a[0]));
+    }
+  }
+
+  const slicedLex: LemmaStat[] = [];
+  for (const stat of lexicon) {
+    let count = 0;
+    const subWorks: Record<string, number> = {};
+    for (const [slug, n] of Object.entries(stat.works)) {
+      if (workSlugs.has(slug)) {
+        count += n;
+        subWorks[slug] = n;
+      }
+    }
+    if (count > 0 || usedLemmas.has(stat.lemma)) {
+      slicedLex.push({ ...stat, count, works: subWorks, occ: [] });
+    }
+  }
+  slicedLex.sort((a, b) => b.count - a.count || (a.lemma < b.lemma ? -1 : a.lemma > b.lemma ? 1 : 0));
+
+  const slicedDict = new Map<string, DictHit>();
+  if (corpusDict.size) {
+    for (const [key, hit] of corpusDict) {
+      if (usedFolds.has(key)) slicedDict.set(key, hit);
+    }
+  }
+
+  const corpusPara = collectCollectionParadigmAttestations(site, pack, works, readerPara);
+  return { lexicon: slicedLex, corpusDict: slicedDict, corpusPara };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Corpus wire pack builder + local SQLite pack builder
+
+export interface CorpusWireBuildInput {
   site: ReaderSite;
   pack: LanguagePack;
+  packId?: string;
+  /** Optional collection id when building a per-collection pack for a multi-collection reader. */
+  collectionId?: string;
   works: readonly Work[];
   /** Lexicon metadata from `generated/<id>/data/lexicon.json` (glosses, homographs, expected counts). */
   lexicon: readonly LemmaStat[];
   /** Corpus-specific dictionary entries (style === "names"), keyed by `pack.fold(lemma)`. */
   corpusDict?: ReadonlyMap<string, DictHit>;
+  /** Corpus-specific paradigm attestations & edition-only paradigms, keyed by `pack.fold(lemma)`. */
+  corpusPara?: ReadonlyMap<string, Paradigm[]>;
+}
+
+export interface CorpusPackInput extends CorpusWireBuildInput {
   /** Output path for the `.db` file (written via temp file and atomically renamed). */
   outPath: string;
-  /** Build FTS5 index into the DB (default true). Pass false to let clients build FTS5 locally on install. */
+  /** Build FTS5 index into the DB (default true). */
   includeFts?: boolean;
-  /** Target uncompressed block size for corpus `dict_blocks` (default 16 KB). */
+  /** Target uncompressed block size for corpus `dict_blocks` (default 65_536). */
   targetBlockBytes?: number;
 }
 
@@ -304,26 +547,27 @@ export interface CorpusPackStats {
 interface LemmaEntry {
   id: number;
   lemma: string;
-  fold: string;
-  searchKey: string;
   homograph: string;
   classes: string[];
-  upos: string;
   morphId: number;
   gloss: string;
   expectedCount?: number;
   count: number;
 }
 
-/** Builds a self-contained `corpus-<id>.db` SQLite pack. */
-export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPackStats> {
-  const { site, pack, works, lexicon, corpusDict, outPath, includeFts = true, targetBlockBytes = 16_384 } = input;
+/** Builds a lossless columnar `CRPK` v2 wire payload for one corpus, verifying posting counts against `lexicon.json`. */
+export function buildCorpusWirePack(input: CorpusWireBuildInput): {
+  wireBytes: Uint8Array;
+  stats: Omit<CorpusPackStats, "dictBlocks" | "bytes"> & { wireBytes: number };
+} {
+  const { site, pack, packId = pack.code, collectionId, works, lexicon, corpusDict, corpusPara } = input;
   const sourceSides = site.sides.filter((s) => s.role === "source");
   if (sourceSides.length !== 1) {
     throw new Error(`${site.id}: pack builder expects exactly 1 source side, got ${sourceSides.length}`);
   }
   const sourceSideId = sourceSides[0]!.id;
-  const translationSideIds = site.sides.filter((s) => s.role === "translation").map((s) => s.id);
+  const translationSides = site.sides.filter((s) => s.role === "translation");
+  const translationSideIds = translationSides.map((s) => s.id);
 
   const workInfoBySlug = new Map(site.works.map((w) => [w.slug, w]));
   for (const work of works) {
@@ -331,17 +575,19 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
   }
 
   // 1. Intern morph strings across the corpus.
+  const morphList: string[] = [];
   const morphIds = new Map<string, number>();
   const getMorphId = (ud: string): number => {
     let id = morphIds.get(ud);
     if (id === undefined) {
-      id = morphIds.size + 1;
+      id = morphList.length + 1;
+      morphList.push(ud);
       morphIds.set(ud, id);
     }
     return id;
   };
 
-  // 2. Register lexicon lemmas first (already sorted by descending frequency → top 127 lemmas get 1-byte varints!).
+  // 2. Register lexicon lemmas first (already sorted by descending frequency -> top 127 get 1-byte varints).
   const lemmas: LemmaEntry[] = [];
   const lemmasByText = new Map<string, LemmaEntry[]>();
   const registerLemma = (entry: Omit<LemmaEntry, "id">): LemmaEntry => {
@@ -354,14 +600,10 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
   };
 
   for (const stat of lexicon) {
-    const upos = parseMorph(stat.morph).upos;
     registerLemma({
       lemma: stat.lemma,
-      fold: pack.fold(stat.lemma),
-      searchKey: pack.searchKey(stat.lemma),
       homograph: stat.homograph ?? "",
       classes: stat.classes ? [...stat.classes] : [],
-      upos,
       morphId: getMorphId(stat.morph),
       gloss: stat.gloss,
       expectedCount: stat.count,
@@ -369,7 +611,6 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
     });
   }
 
-  /** Resolves a single analysis (lemma + UPOS) to its `lemmas.id`, creating a count=0 entry for candidate-only lemmas. */
   const resolveAnalysisLemma = (lemma: string, morph: string): LemmaEntry => {
     const upos = parseMorph(morph).upos;
     const list = lemmasByText.get(lemma);
@@ -379,21 +620,14 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
     }
     return registerLemma({
       lemma,
-      fold: pack.fold(lemma),
-      searchKey: pack.searchKey(lemma),
       homograph: "",
       classes: [],
-      upos,
       morphId: getMorphId(morph),
       gloss: "",
       count: 0,
     });
   };
 
-  /**
-   * Resolves a token's readings for one lemma to a single concordance entry, matching `scripts/core/outputs.ts`:
-   * when a lemma is split into homographs, all readings of the token must agree on one homograph entry.
-   */
   const resolveConcordanceLemma = (lemma: string, readings: readonly Analysis[]): LemmaEntry | undefined => {
     const list = lemmasByText.get(lemma);
     if (!list?.length) return undefined;
@@ -407,9 +641,8 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
     return [...matched][0]!;
   };
 
-  // 3. Pass 1: count corpus-wide analysis frequencies so the most frequent analyses get the lowest IDs (1-byte varints!).
+  // 3. Pass 1: count corpus-wide analysis frequencies so top analyses get 1-byte varint IDs.
   interface UniqueAnalysis {
-    key: string;
     lemmaId: number;
     morphId: number;
     src: Analysis[2];
@@ -421,7 +654,6 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
   const analysisKey = (lemmaId: number, morphId: number, src: string, seg: string | null) =>
     `${lemmaId}\t${morphId}\t${src}\t${seg ?? ""}`;
 
-  // Cache work-local analysis id -> UniqueAnalysis per work.
   const workAnalysisLookup = new Map<string, UniqueAnalysis[]>();
   for (const work of works) {
     const mapped: UniqueAnalysis[] = work.analyses.map((a) => {
@@ -431,7 +663,7 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
       const key = analysisKey(lemmaEntry.id, morphId, a[2], seg);
       let rec = analysisByKey.get(key);
       if (!rec) {
-        rec = { key, lemmaId: lemmaEntry.id, morphId, src: a[2], seg, freq: 0, id: 0 };
+        rec = { lemmaId: lemmaEntry.id, morphId, src: a[2], seg, freq: 0, id: 0 };
         analysisByKey.set(key, rec);
       }
       return rec;
@@ -448,6 +680,7 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
       }
     }
   }
+
   const sortedAnalyses = [...analysisByKey.values()].sort(
     (a, b) =>
       b.freq - a.freq
@@ -458,53 +691,72 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
   );
   sortedAnalyses.forEach((a, i) => { a.id = i + 1; });
 
-  // 4. Pass 2: encode rows, postings, and per-row unique lemma sets.
-  const postingsByKey = new Map<string, { lemmaId: number; workId: number; list: Posting[] }>();
-  const addPosting = (lemmaId: number, workId: number, posting: Posting) => {
-    const key = `${lemmaId}:${workId}`;
-    let bucket = postingsByKey.get(key);
-    if (!bucket) {
-      bucket = { lemmaId, workId, list: [] };
-      postingsByKey.set(key, bucket);
-    }
-    bucket.list.push(posting);
-  };
-
-  interface PackedRow {
-    id: number;
-    workId: number;
-    ord: number;
-    cite: string;
-    continues: number;
-    srcText: string;
-    trText: string | null;
-    layoutJson: string | null;
-    trLayoutJson: string | null;
-    tokBlob: Uint8Array;
-    lemmasBlob: Uint8Array;
-    ftsSrc: string;
-    ftsTr: string;
-  }
-  const packedRows: PackedRow[] = [];
+  // 4. Pass 2: encode rows, precompute per-work outlines & activeSideIds, and verify lexicon counts.
+  const wireRows: CorpusWireRow[] = [];
+  const packedWorks: PackedWorkMeta[] = [];
+  const notes: [number, string, string][] = [];
   let totalTokens = 0;
   let totalPostings = 0;
-  let nextRowId = 1;
 
   for (let wIdx = 0; wIdx < works.length; wIdx++) {
     const work = works[wIdx]!;
     const workId = wIdx + 1;
     const mapped = workAnalysisLookup.get(work.slug)!;
+    const info = workInfoBySlug.get(work.slug)!;
+
+    for (const [key, html] of Object.entries(work.notes)) notes.push([workId, key, html]);
+
+    let hasSourceText = false;
+    const hasTrSide = translationSides.map(() => false);
+    const outlineRows: {
+      id: string;
+      ord: number;
+      headText?: string;
+      firstBodyLine?: string;
+      firstLine?: number;
+      lineCount?: number;
+    }[] = [];
 
     for (let ord = 0; ord < work.rows.length; ord++) {
       const row = work.rows[ord]!;
-      const rowId = nextRowId++;
       const srcUnits = sourceUnits(row, sourceSideId);
       const encodedSrc = encodeRowSource(srcUnits, (localId) => mapped[localId]!.id);
       const trSides = translationSideIds.map((sideId) => textUnits(row, sideId));
       const encodedTr = encodeRowTranslations(trSides);
 
-      // Walk source tokens in exact same order as `encodeRowSource` to collect postings and row lemma IDs.
-      const rowLemmaIds = new Set<number>();
+      if (encodedSrc.text.length > 0) hasSourceText = true;
+      if (encodedTr.trText !== null && encodedTr.trText.length > 0) {
+        if (translationSides.length === 1) {
+          hasTrSide[0] = true;
+        } else if (translationSides.length > 1) {
+          const parts = encodedTr.trText.split(SIDE_SEP);
+          for (let s = 0; s < translationSides.length; s++) {
+            if ((parts[s]?.length ?? 0) > 0) hasTrSide[s] = true;
+          }
+        }
+      }
+
+      // Collect outline input matching app/src/db.worker.ts buildOutline().
+      const unitTexts = encodedSrc.text.split(UNIT_SEP);
+      const layouts = encodedSrc.layoutJson
+        ? (JSON.parse(encodedSrc.layoutJson) as [number, number, string?, number?][])
+        : [[0, 1] as [number, number]];
+      const headIdx = layouts.findIndex((l) => l[0] === 2);
+      const bodyIdx = layouts.findIndex((l) => l[0] !== 2 && l[1] > 0);
+      const verseIdx = layouts.findIndex((l) => l[3] != null);
+      outlineRows.push({
+        id: row.id,
+        ord,
+        headText: headIdx >= 0 ? (unitTexts[headIdx] ?? "").replace(/\n+/g, " ").trim() : undefined,
+        firstBodyLine: verseIdx >= 0
+          ? (unitTexts[verseIdx] ?? "").split("\n")[0] ?? ""
+          : bodyIdx >= 0
+            ? (unitTexts[bodyIdx] ?? "").split("\n")[0] ?? ""
+            : undefined,
+        firstLine: verseIdx >= 0 ? layouts[verseIdx]![3]! : undefined,
+        lineCount: verseIdx >= 0 ? layouts[verseIdx]![1] : undefined,
+      });
+
       let tokIdx = 0;
       for (const unit of srcUnits) {
         for (const line of unit.lines) {
@@ -513,21 +765,15 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
             const as = piece[1].map((id) => work.analyses[id]!);
             const hasEdition = as.some((a) => a[2] === "e");
             const lemmaNames = new Set(as.filter((a) => a[2] === "e").map((a) => a[0]));
-            let probable = false;
             if (!lemmaNames.size) {
               const cands = new Set(as.map((a) => a[0]));
-              if (cands.size === 1) {
-                lemmaNames.add([...cands][0]!);
-                probable = true;
-              }
+              if (cands.size === 1) lemmaNames.add([...cands][0]!);
             }
             for (const lemmaName of lemmaNames) {
               const readings = as.filter((a) => a[0] === lemmaName && (!hasEdition || a[2] === "e"));
               const entry = resolveConcordanceLemma(lemmaName, readings);
               if (!entry) continue;
               entry.count++;
-              rowLemmaIds.add(entry.id);
-              addPosting(entry.id, workId, { rowId, tokIdx, probable });
               totalPostings++;
             }
             tokIdx++;
@@ -539,17 +785,8 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
       }
       totalTokens += tokIdx;
 
-      const ftsSrc = includeFts
-        ? rowSearchSource(row, [sourceSideId], work.analyses, pack.searchKey, pack.searchContext)
-        : "";
-      const ftsTr = includeFts && encodedTr.trText
-        ? encodedTr.trText.replaceAll(SIDE_SEP, " ").replaceAll(UNIT_SEP, " ").replace(/\n+/g, " ")
-        : "";
-
-      packedRows.push({
-        id: rowId,
+      wireRows.push({
         workId,
-        ord,
         cite: row.id,
         continues: row.continues ? 1 : 0,
         srcText: encodedSrc.text,
@@ -557,14 +794,30 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
         layoutJson: encodedSrc.layoutJson,
         trLayoutJson: encodedTr.trLayoutJson,
         tokBlob: encodedSrc.tokBlob,
-        lemmasBlob: encodeIdList([...rowLemmaIds].sort((a, b) => a - b)),
-        ftsSrc,
-        ftsTr,
       });
     }
+
+    const activeSideIds: string[] = [];
+    if (hasSourceText) activeSideIds.push(sourceSideId);
+    translationSides.forEach((side, idx) => {
+      if (hasTrSide[idx]) activeSideIds.push(side.id);
+    });
+    const outline = buildWorkOutline(info.levels, outlineRows).map((e) => ({
+      cite: e.id,
+      ord: e.ord,
+      num: e.num,
+      text: e.text,
+    }));
+
+    packedWorks.push({
+      ...info,
+      ...(work.intro?.length ? { intro: work.intro } : {}),
+      outline,
+      activeSideIds,
+    });
   }
 
-  // Exactness invariant: our uncapped posting totals must equal lexicon.json counts for every lexicon entry.
+  // Exactness invariant: posting totals must equal lexicon.json counts for every lexicon entry.
   for (const entry of lemmas) {
     if (entry.expectedCount !== undefined && entry.count !== entry.expectedCount) {
       throw new Error(
@@ -573,105 +826,92 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
     }
   }
 
-  // 5. Write SQLite database atomically.
+  const siteMeta = {
+    id: site.id,
+    name: site.name,
+    shortName: site.shortName,
+    eyebrow: site.eyebrow,
+    lede: site.lede,
+    credits: site.credits,
+    corpus: site.corpus,
+    searchHint: site.searchHint,
+    searchPlaceholder: site.searchPlaceholder,
+    countNote: site.countNote,
+    sides: site.sides,
+    collections: site.collections,
+    groups: site.groups,
+    sourceNotes: site.sourceNotes,
+    ...(site.notes ? { notes: site.notes } : {}),
+  };
+
+  const lemmaTuples: CorpusWireLemmaTuple[] = lemmas.map((l) => [
+    l.lemma,
+    l.homograph,
+    l.classes.join(","),
+    l.morphId,
+    l.gloss,
+  ]);
+  const wireAnalyses: CorpusWireAnalysis[] = sortedAnalyses.map((a) => ({
+    lemmaId: a.lemmaId,
+    morphId: a.morphId,
+    src: a.src,
+    seg: a.seg,
+  }));
+
+  const wireBytes = encodeCorpusWirePack({
+    meta: {
+      readerId: site.id,
+      packId,
+      ...(collectionId ? { collectionId } : {}),
+      langCode: pack.code,
+      langName: pack.name,
+      ...(pack.dir ? { langDir: pack.dir } : {}),
+      site: siteMeta,
+    },
+    works: packedWorks,
+    morphs: morphList,
+    lemmas: lemmaTuples,
+    analyses: wireAnalyses,
+    rows: wireRows,
+    notes,
+    corpusDict,
+    corpusPara,
+  });
+
+  return {
+    wireBytes,
+    stats: {
+      works: works.length,
+      rows: wireRows.length,
+      tokens: totalTokens,
+      morphs: morphList.length,
+      lemmas: lemmas.length,
+      analyses: sortedAnalyses.length,
+      postings: totalPostings,
+      wireBytes: wireBytes.byteLength,
+    },
+  };
+}
+
+/** Builds a self-contained `corpus-<id>.db` SQLite pack by encoding Wire v2 and hydrating it locally. */
+export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPackStats> {
+  const { pack, outPath, includeFts = true, targetBlockBytes = 65_536 } = input;
+  const { wireBytes } = buildCorpusWirePack(input);
+
   await mkdir(dirname(outPath), { recursive: true });
   const tmpPath = `${outPath}.tmp-${process.pid}-${Date.now()}`;
   await rm(tmpPath, { force: true });
 
   const db = new Database(tmpPath, { create: true });
-  let dictBlockCount = 0;
+  let stats: Awaited<ReturnType<typeof hydrateCorpusPack>>;
   try {
-    db.run("PRAGMA page_size = 4096");
-    db.run("PRAGMA journal_mode = OFF");
-    db.run("PRAGMA synchronous = OFF");
-    db.exec(CORPUS_DB_SCHEMA);
-
-    const siteMeta = {
-      id: site.id,
-      name: site.name,
-      shortName: site.shortName,
-      eyebrow: site.eyebrow,
-      lede: site.lede,
-      credits: site.credits,
-      corpus: site.corpus,
-      searchHint: site.searchHint,
-      searchPlaceholder: site.searchPlaceholder,
-      countNote: site.countNote,
-      sides: site.sides,
-      collections: site.collections,
-      groups: site.groups,
-      sourceNotes: site.sourceNotes,
-      ...(site.notes ? { notes: site.notes } : {}),
-    };
-
-    const insertMeta = db.prepare("INSERT INTO meta (k, v) VALUES (?, ?)");
-    const insertWork = db.prepare("INSERT INTO works (id, slug, meta_json) VALUES (?, ?, ?)");
-    const insertMorph = db.prepare("INSERT INTO morphs (id, ud) VALUES (?, ?)");
-    const insertLemma = db.prepare(
-      "INSERT INTO lemmas (id, lemma, fold, search_key, homograph, classes, upos, morph_id, gloss, count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    stats = await hydrateCorpusPack(
+      bunSqlTarget(db),
+      wireBytes,
+      { fold: pack.fold, searchKey: pack.searchKey, searchContext: pack.searchContext },
+      deflateFast,
+      { includeFts, targetBlockBytes },
     );
-    const insertAnalysis = db.prepare("INSERT INTO analyses (id, lemma_id, morph_id, src, seg) VALUES (?, ?, ?, ?, ?)");
-    const insertRow = db.prepare(
-      "INSERT INTO rows (id, work_id, ord, cite, continues, src_text, tr_text, layout_json, tr_layout_json, tok_blob, lemmas_blob) "
-      + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-    );
-    const insertPosting = db.prepare("INSERT INTO lemma_postings (lemma_id, work_id, count, postings) VALUES (?, ?, ?, ?)");
-    const insertNote = db.prepare("INSERT INTO notes (work_id, key, html) VALUES (?, ?, ?)");
-    const insertDictBlock = db.prepare("INSERT INTO dict_blocks (first_fold, body) VALUES (?, ?)");
-
-    db.transaction(() => {
-      insertMeta.run("schema_version", String(PACK_SCHEMA_VERSION));
-      insertMeta.run("kind", "corpus");
-      insertMeta.run("reader_id", site.id);
-      insertMeta.run("lang_code", pack.code);
-      insertMeta.run("lang_name", pack.name);
-      if (pack.dir) insertMeta.run("lang_dir", pack.dir);
-      insertMeta.run("fts_included", includeFts ? "1" : "0");
-      insertMeta.run("dict_compression", "deflate-raw");
-      insertMeta.run("site_json", JSON.stringify(siteMeta));
-
-      works.forEach((work, i) => {
-        const info = workInfoBySlug.get(work.slug)!;
-        const meta = work.intro?.length ? { ...info, intro: work.intro } : info;
-        insertWork.run(i + 1, work.slug, JSON.stringify(meta));
-        for (const [key, html] of Object.entries(work.notes)) {
-          insertNote.run(i + 1, key, html);
-        }
-      });
-
-      for (const [ud, id] of morphIds) insertMorph.run(id, ud);
-      for (const l of lemmas) {
-        insertLemma.run(l.id, l.lemma, l.fold, l.searchKey, l.homograph, l.classes.join(","), l.upos, l.morphId, l.gloss, l.count);
-      }
-      for (const a of sortedAnalyses) insertAnalysis.run(a.id, a.lemmaId, a.morphId, a.src, a.seg);
-      for (const r of packedRows) {
-        insertRow.run(
-          r.id, r.workId, r.ord, r.cite, r.continues, r.srcText, r.trText, r.layoutJson, r.trLayoutJson, r.tokBlob, r.lemmasBlob,
-        );
-      }
-      for (const bucket of postingsByKey.values()) {
-        insertPosting.run(bucket.lemmaId, bucket.workId, bucket.list.length, encodePostings(bucket.list));
-      }
-      if (corpusDict?.size) {
-        const blocks = buildCompressedBlocks(corpusDict.entries(), deflate, targetBlockBytes);
-        dictBlockCount = blocks.length;
-        for (const block of blocks) insertDictBlock.run(block.firstFold, block.body);
-      }
-    })();
-
-    db.run("CREATE INDEX idx_rows_work ON rows(work_id, ord)");
-    db.run("CREATE INDEX idx_rows_work_cite ON rows(work_id, cite)");
-    db.run("CREATE INDEX idx_lemmas_fold ON lemmas(fold)");
-    db.run("CREATE INDEX idx_lemmas_lemma ON lemmas(lemma, homograph)");
-
-    if (includeFts) {
-      db.run("CREATE VIRTUAL TABLE rows_fts USING fts5(src, tr, content='', tokenize='unicode61')");
-      const insertFts = db.prepare("INSERT INTO rows_fts(rowid, src, tr) VALUES (?, ?, ?)");
-      db.transaction(() => {
-        for (const r of packedRows) insertFts.run(r.id, r.ftsSrc, r.ftsTr);
-      })();
-    }
-
     db.run("VACUUM");
     db.run("PRAGMA optimize");
   } finally {
@@ -679,28 +919,20 @@ export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPac
   }
 
   await rename(tmpPath, outPath);
-  const bytes = Bun.file(outPath).size;
-  return {
-    works: works.length,
-    rows: packedRows.length,
-    tokens: totalTokens,
-    morphs: morphIds.size,
-    lemmas: lemmas.length,
-    analyses: sortedAnalyses.length,
-    postings: totalPostings,
-    dictBlocks: dictBlockCount,
-    bytes,
-  };
+  return { ...stats, bytes: Bun.file(outPath).size };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Language pack builder (`lang-<pack>.db`)
+// Language wire pack builder + local SQLite pack builder
 
-export interface LangPackInput {
+export interface LangWireBuildInput {
   packId: string;
   pack: LanguagePack;
   dictRecords: ReadonlyMap<string, DictHit>;
   paradigms?: ReadonlyMap<string, Paradigm[]>;
+}
+
+export interface LangPackInput extends LangWireBuildInput {
   outPath: string;
   targetBlockBytes?: number;
 }
@@ -713,48 +945,55 @@ export interface LangPackStats {
   bytes: number;
 }
 
-/** Builds a shared `lang-<pack>.db` SQLite pack with sorted 16 KB raw-deflate blocks. */
+/** Builds a single-stream `CRPK` v2 wire payload for a shared language pack. */
+export function buildLangWirePack(input: LangWireBuildInput): {
+  wireBytes: Uint8Array;
+  stats: { dictEntries: number; paradigmKeys: number; wireBytes: number };
+} {
+  const { packId, pack, dictRecords, paradigms } = input;
+  const wireBytes = encodeLangWirePack({
+    meta: {
+      packId,
+      code: pack.code,
+      name: pack.name,
+      ...(pack.dir ? { dir: pack.dir } : {}),
+      dictEntries: dictRecords.size,
+      paradigmKeys: paradigms?.size ?? 0,
+      dictionaries: pack.dictionaries.map(({ id, title, fullTitle, style, collapsed, fallbackFor }) => ({
+        id,
+        title,
+        fullTitle,
+        style,
+        ...(collapsed ? { collapsed } : {}),
+        ...(fallbackFor ? { fallbackFor } : {}),
+      })),
+    },
+    dictRecords,
+    paradigms,
+  });
+  return {
+    wireBytes,
+    stats: {
+      dictEntries: dictRecords.size,
+      paradigmKeys: paradigms?.size ?? 0,
+      wireBytes: wireBytes.byteLength,
+    },
+  };
+}
+
+/** Builds a local `lang-<pack>.db` SQLite pack by encoding Wire v2 and hydrating it locally. */
 export async function buildLangPack(input: LangPackInput): Promise<LangPackStats> {
-  const { packId, pack, dictRecords, paradigms, outPath, targetBlockBytes = 16_384 } = input;
+  const { outPath, targetBlockBytes = 65_536 } = input;
+  const { wireBytes } = buildLangWirePack(input);
+
   await mkdir(dirname(outPath), { recursive: true });
   const tmpPath = `${outPath}.tmp-${process.pid}-${Date.now()}`;
   await rm(tmpPath, { force: true });
 
-  const dictBlocks = buildCompressedBlocks(dictRecords.entries(), deflate, targetBlockBytes);
-  const paraBlocks = paradigms?.size ? buildCompressedBlocks(paradigms.entries(), deflate, targetBlockBytes) : [];
-
   const db = new Database(tmpPath, { create: true });
+  let stats: Awaited<ReturnType<typeof hydrateLangPack>>;
   try {
-    db.run("PRAGMA page_size = 4096");
-    db.run("PRAGMA journal_mode = OFF");
-    db.run("PRAGMA synchronous = OFF");
-    db.exec(LANG_DB_SCHEMA);
-
-    const insertMeta = db.prepare("INSERT INTO meta (k, v) VALUES (?, ?)");
-    const insertDict = db.prepare("INSERT INTO dict_blocks (first_fold, body) VALUES (?, ?)");
-    const insertPara = db.prepare("INSERT INTO para_blocks (first_fold, body) VALUES (?, ?)");
-
-    db.transaction(() => {
-      insertMeta.run("schema_version", String(PACK_SCHEMA_VERSION));
-      insertMeta.run("kind", "lang");
-      insertMeta.run("pack_id", packId);
-      insertMeta.run("code", pack.code);
-      insertMeta.run("name", pack.name);
-      if (pack.dir) insertMeta.run("dir", pack.dir);
-      insertMeta.run("dict_compression", "deflate-raw");
-      insertMeta.run("dict_entries", String(dictRecords.size));
-      insertMeta.run("paradigm_keys", String(paradigms?.size ?? 0));
-      insertMeta.run("dictionaries_json", JSON.stringify(
-        pack.dictionaries.map(({ id, title, fullTitle, style, collapsed, fallbackFor }) => ({
-          id, title, fullTitle, style,
-          ...(collapsed ? { collapsed } : {}),
-          ...(fallbackFor ? { fallbackFor } : {}),
-        })),
-      ));
-      for (const block of dictBlocks) insertDict.run(block.firstFold, block.body);
-      for (const block of paraBlocks) insertPara.run(block.firstFold, block.body);
-    })();
-
+    stats = await hydrateLangPack(bunSqlTarget(db), wireBytes, deflateFast, { targetBlockBytes });
     db.run("VACUUM");
     db.run("PRAGMA optimize");
   } finally {
@@ -762,23 +1001,46 @@ export async function buildLangPack(input: LangPackInput): Promise<LangPackStats
   }
 
   await rename(tmpPath, outPath);
-  return {
-    dictEntries: dictRecords.size,
-    dictBlocks: dictBlocks.length,
-    paradigmKeys: paradigms?.size ?? 0,
-    paradigmBlocks: paraBlocks.length,
-    bytes: Bun.file(outPath).size,
-  };
+  return { ...stats, bytes: Bun.file(outPath).size };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Wire compression (.db.zst) & pack catalog (catalog.json)
+// Wire compression (.pack.zst / .db.zst) & pack catalog (catalog.json)
 
 const sha256Hex = (data: Uint8Array): string => {
   const hasher = new Bun.CryptoHasher("sha256");
   hasher.update(data);
   return hasher.digest("hex");
 };
+
+/**
+ * Writes `<stem>.<hash12>.pack.zst` (or `<stem>.pack.zst` when `contentAddressed` is false) at zstd level 19
+ * from an uncompressed `CRPK` v2 wire payload and returns exact sizes & digests.
+ */
+export async function writeWirePackFile(
+  wireBytes: Uint8Array,
+  dbFileName: string,
+  outDir: string,
+  options: { level?: number; wireStem?: string; contentAddressed?: boolean } | number = 19,
+): Promise<CompressedPackInfo> {
+  const opts = typeof options === "number" ? { level: options } : options;
+  const level = opts.level ?? 19;
+  const stem = opts.wireStem ?? dbFileName.replace(/\.db$/, "");
+  const contentAddressed = opts.contentAddressed ?? true;
+  await mkdir(outDir, { recursive: true });
+  const compressed = new Uint8Array(await Bun.zstdCompress(wireBytes, { level }));
+  const zstSha256 = sha256Hex(compressed);
+  const zstFile = contentAddressed ? `${stem}.${zstSha256.slice(0, 12)}.pack.zst` : `${stem}.pack.zst`;
+  await Bun.write(join(outDir, zstFile), compressed);
+  return {
+    file: dbFileName,
+    zstFile,
+    bytes: wireBytes.byteLength,
+    zstBytes: compressed.byteLength,
+    sha256: sha256Hex(wireBytes),
+    zstSha256,
+  };
+}
 
 /** Writes `<dbPath>.zst` (level 19) alongside `<dbPath>` and returns exact byte sizes and SHA-256 digests. */
 export async function compressPackFile(dbPath: string, level = 19): Promise<CompressedPackInfo> {
@@ -798,7 +1060,7 @@ export async function compressPackFile(dbPath: string, level = 19): Promise<Comp
 
 /** Writes `catalog.json` into `packsDir`. */
 export async function writePackCatalog(packsDir: string, catalog: PackCatalog): Promise<string> {
-  const outPath = join(packsDir, "catalog.json");
-  await Bun.write(outPath, JSON.stringify(catalog, null, 2) + "\n");
-  return outPath;
+  const path = join(packsDir, "catalog.json");
+  await Bun.write(path, JSON.stringify(catalog, null, 2) + "\n");
+  return path;
 }

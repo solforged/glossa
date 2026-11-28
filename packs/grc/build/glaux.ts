@@ -2,7 +2,10 @@
 // tagset and layout, one <word .../> per token in <sentence>s, each word citing its line ("2.76": poem 2, line 76) or,
 // in prose, its section (div_section "1.12.3": book 1, chapter 12, section 3).
 // The forms are in NFD; a word the editor supplied keeps its brackets in form_original ("<μέ>γας"), and one he deleted
-// has an empty form. Ellipsis nodes (artificial="elliptic") stand for words the text does not print.
+// has an empty form. Ellipsis nodes (artificial="elliptic") stand for words the text does not print. Lemma "G" marks
+// what is not a word: a lacuna ("…") and, where GLAUx's conversion kept Perseus's page breaks (Thucydides, Plutarch),
+// a marker ("G", "G?", "G2") standing alone or fused with the word the break fell in ("τGῆς"), whose analysis is then
+// of the marker.
 import type { AgdtWord } from "./agdt";
 
 export interface GlauxWord extends AgdtWord {
@@ -23,8 +26,9 @@ const attributes = (text: string): Record<string, string> => {
 };
 
 /**
- * Every printed token of the file in document order, punctuation included, in NFC; ellipsis nodes and deleted words
- * are left out. Throws when a word lies outside a sentence or lacks a form, tag or line.
+ * Every printed token of the file in document order, punctuation included, in NFC; ellipsis nodes, deleted words and
+ * page-break markers are left out, and a word a marker fell in keeps its letters but no lemma or tag. Throws when a
+ * word lies outside a sentence or lacks a form, tag or line.
  */
 export function readGlaux(xml: string): GlauxWord[] {
   const words: GlauxWord[] = [];
@@ -44,6 +48,11 @@ export function readGlaux(xml: string): GlauxWord[] {
       if (a.form === "" && a.form_original?.startsWith("{")) continue; // deleted by the editor: "{καὶ}"
       const line = a.line ?? a.div_section;
       if (!a.form || a.postag === undefined || !line) throw new Error(`GLAUx word without form, postag or line: ${token}`);
+      if (a.lemma === "G") { // a page break
+        const form = a.form.replace(/G[?\d]*/gu, "");
+        if (/\p{L}/u.test(form)) words.push({ at: `${sentence}.${a.id}`, form: form.normalize("NFC"), lemma: "", postag: "---------", relation: a.relation ?? "", line });
+        continue;
+      }
       words.push({
         at: `${sentence}.${a.id}`, form: a.form.normalize("NFC"), lemma: (a.lemma ?? "").normalize("NFC"),
         postag: a.postag, relation: a.relation ?? "", line,

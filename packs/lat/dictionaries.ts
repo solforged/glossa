@@ -11,4 +11,26 @@ export const DICTIONARIES: readonly Dictionary[] = [{
   fullTitle: "Lewis and Short, A Latin Dictionary (1879; Perseus Digital Library)",
   style: "article",
   collapsed: true,
+}, {
+  // The Vulgate edition's dictionaries (corpora/vulgate/).
+  id: "wikt",
+  title: "Wiktionary",
+  fullTitle: "Wiktionary, Latin entries (via kaikki.org)",
+  style: "article",
+  collapsed: true,
+}, {
+  id: "greek",
+  title: "Greek New Testament",
+  fullTitle: "The Greek it translates: PROIEL’s alignment of the Vulgate with the Greek New Testament, glossed from Dodson’s lexicon",
+  style: "article",
+}, {
+  id: "hebrew",
+  title: "Hebrew",
+  fullTitle: "The Hebrew word in the same place, which Jerome translated but in the Psalms: an automatic alignment of the Old Testament with the Westminster Leningrad Codex, glossed from Brown–Driver–Briggs",
+  style: "article",
+}, {
+  id: "lxx",
+  title: "Septuagint",
+  fullTitle: "The Septuagint’s word in the same place: an automatic alignment of the Old Testament with Rahlfs’s Septuagint, glossed from the Middle Liddell or the LSJ",
+  style: "article",
 }];

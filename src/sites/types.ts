@@ -1,6 +1,6 @@
-// A reader site: one corpus in one language, built from the shared pages. The build for site `id` writes its data to
-// generated/<id>/ (see scripts/core/outputs.ts); `READER=<id> astro build` builds it into dist/<id>/. The site and
-// its language pack are listed in src/sites/registry.ts.
+// A reader site: one corpus in one language. The data build writes generated/<id>/ (scripts/core/outputs.ts);
+// `bun run pack` packages it for the offline app (scripts/pack.ts). The site and its language pack are listed
+// in src/sites/registry.ts.
 
 /** One level of a work's citations, outermost first: a row id joins one value per level with ".". */
 export interface CitationLevel {
@@ -10,6 +10,8 @@ export interface CitationLevel {
   list?: boolean;
   /** A listed level's outline entry shows the division's opening words when it has no heading text (chapters without titles). */
   opening?: boolean;
+  /** A sample value for the go-to box where values are not plain numbers, e.g. "m1" for a meter of Boethius. */
+  example?: string;
 }
 
 /** One column of the reader: a source text in the site's language or a translation. */
@@ -69,7 +71,7 @@ export interface CollectionInfo {
 export interface NotesInfo {
   /** Line under a note in the word panel, naming its author. */
   credit: string;
-  /** Summary of a work's introduction. */
+  /** Summary of a work's introduction; a reader without notes labels it "Introduction". */
   introLabel: string;
 }
 
@@ -89,14 +91,10 @@ export interface Collection {
 export interface ReaderSite {
   /** Directory and storage key, e.g. "edda". */
   id: string;
-  /** Full name, e.g. "The Edda Reader". */
+  /** Full name, e.g. "Dante, Commedia". */
   name: string;
-  /** Top-bar link text, e.g. "Edda Reader". */
+  /** Top-bar link text, e.g. "Dante". */
   shortName: string;
-  /** Home-page <title>. */
-  homeTitle: string;
-  /** Default meta description. */
-  description: string;
   /** Home-page line above the name, e.g. "Eddukvæði · Snorra Edda". */
   eyebrow: string;
   /** Home-page introduction (HTML). */
@@ -118,7 +116,7 @@ export interface ReaderSite {
   /** Home-page groups in order; each group's works belong to one collection. */
   groups: readonly string[];
   works: readonly WorkInfo[];
-  /** Badge (HTML) after the lemma of an analysis from each non-edition source (src/scripts/reader.ts). */
+  /** Badge (HTML) after the lemma of an analysis from each non-edition source (app/src/render.ts). */
   sourceNotes: Readonly<Record<string, string>>;
   /** Translator's notes and introductions, when the translation has them; a collection may name its own. */
   notes?: NotesInfo;

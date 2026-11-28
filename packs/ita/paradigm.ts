@@ -1,5 +1,5 @@
-// Italian inflection tables: table kinds and the cells a treebank analysis (UD_Italian-Old for Dante, the Machiavelli
-// Reader's own annotation) occupies. The build (build/paradigms.ts) fills the same cells from Wiktionary; tables.ts
+// Italian inflection tables: table kinds and the cells a treebank analysis (UD_Italian-Old for Dante, the Machiavelli edition’s
+// own annotation) occupies. The build (build/paradigms.ts) fills the same cells from Wiktionary; tables.ts
 // draws them.
 //
 // Cell keys are `${mode}|${code}`:

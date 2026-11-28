@@ -182,6 +182,8 @@ export function parseLiddell(xml: string, wanted: (key: string) => boolean): Lex
     // note (ἐποράω "ionic for ἐφοράω").
     const crossNote = !senses.length && !etymology && note;
     if (!senses.length) senses = etymology ? [{ gloss: etymology }] : note ? [{ gloss: tidy(note) }] : [];
+    // An entry of nothing but its headword (ὀξέως, whose text the file leaves in a comment) is no entry.
+    if (!senses.length && elements(root).every((el) => el.localName === "form")) continue;
     if (!senses.length) throw new Error(`${what}: no senses`);
     const grammar = crossNote ? "" : tidy(`${note} ${senses[0]!.gloss === etymology || !etymology ? "" : `[${etymology}]`}`);
     out.push({ keys, article: { head: orths[0] ?? "", sections: [{ ...(grammar ? { grammar } : {}), senses }] } });

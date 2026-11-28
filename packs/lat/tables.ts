@@ -12,7 +12,6 @@ const PERSONS = [["1sg", "1st sg"], ["2sg", "2nd sg"], ["3sg", "3rd sg"], ["1pl"
   ["3pl", "3rd pl"]] as const;
 const MOODS = [["ind", "indicative"], ["sub", "subjunctive"], ["imp", "imperative"]] as const;
 const NONFINITE = /^(?:part|ppres|pperf|pfut|gdv|ger|sup)\|/u;
-// The Latin pack serves the Aeneid and the Horace Readers, so the tables name neither.
 const TEXT = "these texts";
 const esc = (value: string): string => value.replace(/&/g, "&amp;").replace(/</g, "&lt;")
   .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");

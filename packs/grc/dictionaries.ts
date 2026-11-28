@@ -1,11 +1,17 @@
 import type { Dictionary } from "../../src/lang/types";
 
-/** Homeric first, then the Middle Liddell, then the LSJ closed: the LSJ's entries are long. */
+/** Homeric first, then Dodson's lexicon of the New Testament, the Middle Liddell, and the LSJ closed: its entries are long. */
 export const DICTIONARIES: readonly Dictionary[] = [
   {
     id: "autenrieth",
     title: "Autenrieth",
     fullTitle: "Autenrieth’s Homeric Dictionary (1891, Perseus Digital Library)",
+    style: "article",
+  },
+  {
+    id: "dodson",
+    title: "Dodson",
+    fullTitle: "Jeffrey Dodson, Greek Lexicon of the New Testament (public domain, Biblical Humanities)",
     style: "article",
   },
   {

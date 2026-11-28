@@ -3,7 +3,112 @@
 import type { Analysis, Piece, Row, SourceUnit, TextUnit, UnitKind } from "../../scripts/core/types";
 import type { CitationLevel, CollectionInfo, ReaderSite, SideSpec, WorkInfo } from "../sites/types";
 
-export const PACK_SCHEMA_VERSION = 1;
+export const PACK_SCHEMA_VERSION = 2;
+
+/** SQLite DDL for a local corpus database (`corpus-<reader>.db`). */
+export const CORPUS_DB_SCHEMA = `
+CREATE TABLE meta (
+  k TEXT PRIMARY KEY,
+  v TEXT NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE works (
+  id INTEGER PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  meta_json TEXT NOT NULL
+);
+
+CREATE TABLE morphs (
+  id INTEGER PRIMARY KEY,
+  ud TEXT NOT NULL
+);
+
+CREATE TABLE lemmas (
+  id INTEGER PRIMARY KEY,
+  lemma TEXT NOT NULL,
+  fold TEXT NOT NULL,
+  search_key TEXT NOT NULL DEFAULT '',
+  homograph TEXT NOT NULL DEFAULT '',
+  classes TEXT NOT NULL DEFAULT '',
+  upos TEXT NOT NULL,
+  morph_id INTEGER NOT NULL,
+  gloss TEXT NOT NULL,
+  count INTEGER NOT NULL
+);
+
+CREATE TABLE analyses (
+  id INTEGER PRIMARY KEY,
+  lemma_id INTEGER NOT NULL,
+  morph_id INTEGER NOT NULL,
+  src TEXT NOT NULL,
+  seg TEXT
+);
+
+CREATE TABLE rows (
+  id INTEGER PRIMARY KEY,
+  work_id INTEGER NOT NULL,
+  ord INTEGER NOT NULL,
+  cite TEXT NOT NULL,
+  continues INTEGER NOT NULL DEFAULT 0,
+  src_text TEXT NOT NULL,
+  tr_text TEXT,
+  layout_json TEXT,
+  tr_layout_json TEXT,
+  tok_blob BLOB NOT NULL,
+  lemmas_blob BLOB NOT NULL
+);
+
+CREATE TABLE lemma_postings (
+  lemma_id INTEGER NOT NULL,
+  work_id INTEGER NOT NULL,
+  count INTEGER NOT NULL,
+  postings BLOB NOT NULL,
+  PRIMARY KEY (lemma_id, work_id)
+) WITHOUT ROWID;
+
+CREATE TABLE notes (
+  work_id INTEGER NOT NULL,
+  key TEXT NOT NULL,
+  html TEXT NOT NULL,
+  PRIMARY KEY (work_id, key)
+) WITHOUT ROWID;
+
+CREATE TABLE dict_blocks (
+  first_fold TEXT PRIMARY KEY,
+  body BLOB NOT NULL
+);
+
+CREATE TABLE para_blocks (
+  first_fold TEXT PRIMARY KEY,
+  body BLOB NOT NULL
+);
+
+CREATE TABLE collection_extras (
+  collection_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  body BLOB NOT NULL,
+  PRIMARY KEY (collection_id, kind)
+) WITHOUT ROWID;
+`;
+
+/** SQLite DDL for a local shared language database (`lang-<pack>.db`).
+ *  Uses rowid tables for dict_blocks/para_blocks to avoid WITHOUT ROWID 4 KB overflow-page slack. */
+export const LANG_DB_SCHEMA = `
+CREATE TABLE meta (
+  k TEXT PRIMARY KEY,
+  v TEXT NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE dict_blocks (
+  first_fold TEXT PRIMARY KEY,
+  body BLOB NOT NULL
+);
+
+CREATE TABLE para_blocks (
+  first_fold TEXT PRIMARY KEY,
+  body BLOB NOT NULL
+);
+`;
 
 /**
  * SQLite DDL for the local learner database (`user.db`, in OPFS on web or app data dir on native).
@@ -190,9 +295,26 @@ export interface CatalogWork {
   levels: readonly CitationLevel[];
 }
 
+export interface CatalogSection {
+  id: string;
+  title: string;
+  subtitle?: string;
+}
+
+export interface CatalogCollection extends CompressedPackInfo {
+  id: string;
+  title: string;
+  subtitle?: string;
+  rows: number;
+  tokens: number;
+  lemmas: number;
+  works: CatalogWork[];
+}
+
 export interface CatalogReader extends CompressedPackInfo {
   id: string;
   pack: string;
+  section?: string;
   name: string;
   shortName: string;
   language: string;
@@ -202,10 +324,13 @@ export interface CatalogReader extends CompressedPackInfo {
   tokens: number;
   lemmas: number;
   works: CatalogWork[];
+  /** Present when this reader is split into per-collection wire packs instead of one monolithic pack. */
+  collections?: CatalogCollection[];
 }
 
 export interface PackCatalog {
   schemaVersion: number;
+  sections?: CatalogSection[];
   languages: Record<string, CatalogLanguage>;
   readers: CatalogReader[];
 }
@@ -229,9 +354,19 @@ export interface PackedSiteMeta {
   notes?: ReaderSite["notes"];
 }
 
+/** Precomputed work outline entry stored in `works.meta_json` so opening a work needs zero row scans. */
+export interface PackedOutlineEntry {
+  cite: string;
+  ord: number;
+  num: string;
+  text: string;
+}
+
 /** Work metadata stored in `corpus-<id>.db`'s `works.meta_json`. */
 export interface PackedWorkMeta extends WorkInfo {
   intro?: readonly string[];
+  outline?: readonly PackedOutlineEntry[];
+  activeSideIds?: readonly string[];
 }
 
 /** ASCII record separator between units within a row's plain text. */
@@ -257,6 +392,26 @@ export function compareCodePoints(a: string, b: string): number {
     ib += cb > 0xffff ? 2 : 1;
   }
   return a.length - b.length;
+}
+
+/**
+ * Binary-searches a code-point-sorted `first_fold[]` boundary list for the block containing `foldKey`
+ * (identical to SQLite `WHERE first_fold <= ? ORDER BY first_fold DESC LIMIT 1`).
+ */
+export function findBlockKey(firstFolds: readonly string[], foldKey: string): string | null {
+  let lo = 0;
+  let hi = firstFolds.length - 1;
+  let found = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    if (compareCodePoints(firstFolds[mid]!, foldKey) <= 0) {
+      found = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return found >= 0 ? firstFolds[found]! : null;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -432,9 +587,10 @@ export function decodeIdList(blob: Uint8Array): number[] {
  * Compact unit descriptor stored in `rows.layout_json` only when a row departs from the default
  * (a single plain prose unit with lines split on "\n").
  *
- * Tuple shape: [kindCode, lineCount, label?, firstLine?, speaker?, flags?]
+ * Tuple shape: [kindCode, lineCount, label?, firstLine?, speaker?, flags?, glosses?]
  *   kindCode: 0=prose, 1=stanza, 2=head
  *   flags: bit 0 = hemistichs (source)
+ *   glosses: sparse [0-based unit-local token index, English gloss] pairs
  */
 export type SourceUnitLayout = [
   kind: number,
@@ -443,6 +599,7 @@ export type SourceUnitLayout = [
   firstLine?: number,
   speaker?: string,
   flags?: number,
+  glosses?: [number, string][],
 ];
 
 /**
@@ -490,6 +647,8 @@ export function encodeRowSource(
   for (let u = 0; u < units.length; u++) {
     if (u > 0) offset += 1; // UNIT_SEP
     const unit = units[u]!;
+    const unitStart = tokens.length;
+    let glosses: SourceUnitLayout[6];
     const lineTexts: string[] = [];
     for (let l = 0; l < unit.lines.length; l++) {
       if (l > 0) offset += 1; // "\n"
@@ -507,6 +666,7 @@ export function encodeRowSource(
           if (surface.includes("\n") || surface.includes(UNIT_SEP)) {
             throw new Error(`source token contains reserved separator in unit ${unit.key}`);
           }
+          if (piece[3] !== undefined) (glosses ??= []).push([tokens.length - unitStart, piece[3]]);
           tokens.push({
             start: offset,
             length: surface.length,
@@ -528,6 +688,7 @@ export function encodeRowSource(
       unit.firstLine,
       unit.speaker,
       flags,
+      glosses,
     ] as SourceUnitLayout));
   }
 
@@ -564,7 +725,9 @@ export function decodeRowSource(
 
   for (let u = 0; u < layouts.length; u++) {
     if (u > 0) offset += 1; // UNIT_SEP
-    const [kindCode, lineCount, label, firstLine, speaker, flags] = layouts[u]!;
+    const [kindCode, lineCount, label, firstLine, speaker, flags, glosses] = layouts[u]!;
+    const unitStart = tokCursor;
+    const glossByToken = glosses && new Map(glosses);
     const unitStr = unitStrings[u] ?? "";
     const rawLines = lineCount === 0 ? [] : unitStr.split("\n");
     const lines: Piece[][] = [];
@@ -576,10 +739,14 @@ export function decodeRowSource(
       const pieces: Piece[] = [];
       let cur = lineStart;
       while (tokCursor < tokens.length && tokens[tokCursor]!.start < lineEnd) {
+        const gloss = glossByToken?.get(tokCursor - unitStart);
         const tok = tokens[tokCursor++]!;
         if (tok.start > cur) pieces.push(text.slice(cur, tok.start));
         const surface = text.slice(tok.start, tok.start + tok.length);
-        pieces.push(tok.flags ? [surface, tok.analyses, tok.flags] : [surface, tok.analyses]);
+        const piece: Piece = [surface, tok.analyses];
+        if (tok.flags || gloss !== undefined) piece[2] = tok.flags;
+        if (gloss !== undefined) piece[3] = gloss;
+        pieces.push(piece);
         cur = tok.start + tok.length;
       }
       if (cur < lineEnd) pieces.push(text.slice(cur, lineEnd));
@@ -777,30 +944,29 @@ export interface CompressedBlock {
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
 
-/**
- * Packs `[foldKey, value]` records into sorted blocks compressed with `compress` (typically raw deflate,
- * which browsers decompress natively via `DecompressionStream("deflate-raw")`).
- * Sorted in UTF-8 / Unicode code-point order so SQLite `WHERE first_fold <= ? ORDER BY first_fold DESC LIMIT 1`
- * always finds the exact block containing `foldKey`.
- */
-export function buildCompressedBlocks<T>(
-  records: Iterable<readonly [string, T]>,
-  compress: (raw: Uint8Array) => Uint8Array,
+export interface RawBlockChunk {
+  firstFold: string;
+  raw: Uint8Array;
+  entryCount: number;
+}
+
+/** Groups pre-sorted `[foldKey, value]` pairs (in UTF-8 code-point order) into raw JSON blocks near `targetRawBytes`. */
+export function chunkSortedBlocks<T>(
+  sorted: readonly (readonly [string, T])[],
   targetRawBytes = 16_384,
-): CompressedBlock[] {
-  const sorted = [...records].sort(([a], [b]) => compareCodePoints(a, b));
-  const blocks: CompressedBlock[] = [];
+): RawBlockChunk[] {
+  const blocks: RawBlockChunk[] = [];
   let firstFold = "";
-  let chunk: Record<string, T> = {};
+  let chunk: Record<string, T> = Object.create(null) as Record<string, T>;
   let entryCount = 0;
   let approxBytes = 2; // "{}"
 
   const flush = () => {
     if (!entryCount) return;
     const raw = textEncoder.encode(JSON.stringify(chunk));
-    blocks.push({ firstFold, body: compress(raw), entryCount, rawBytes: raw.length });
+    blocks.push({ firstFold, raw, entryCount });
     firstFold = "";
-    chunk = {};
+    chunk = Object.create(null) as Record<string, T>;
     entryCount = 0;
     approxBytes = 2;
   };
@@ -815,6 +981,26 @@ export function buildCompressedBlocks<T>(
   }
   flush();
   return blocks;
+}
+
+/**
+ * Packs `[foldKey, value]` records into sorted blocks compressed with `compress` (typically raw deflate,
+ * which browsers decompress natively via `DecompressionStream("deflate-raw")`).
+ * Sorted in UTF-8 / Unicode code-point order so SQLite `WHERE first_fold <= ? ORDER BY first_fold DESC LIMIT 1`
+ * always finds the exact block containing `foldKey`.
+ */
+export function buildCompressedBlocks<T>(
+  records: Iterable<readonly [string, T]>,
+  compress: (raw: Uint8Array) => Uint8Array,
+  targetRawBytes = 16_384,
+): CompressedBlock[] {
+  const sorted = [...records].sort(([a], [b]) => compareCodePoints(a, b));
+  return chunkSortedBlocks(sorted, targetRawBytes).map(({ firstFold, raw, entryCount }) => ({
+    firstFold,
+    body: compress(raw),
+    entryCount,
+    rawBytes: raw.length,
+  }));
 }
 
 /** Decodes a block produced by `buildCompressedBlocks` using a matching `decompress` function. */
@@ -842,46 +1028,107 @@ export function rowSearchSource(
   searchKey: (text: string) => string,
   searchContext?: (key: string) => string,
 ): string {
+  const aSrc = analyses.map((a) => a[2]);
+  const aSeg = analyses.map((a) => a[3] ?? null);
+  const parts: string[] = [];
+  for (const sideId of sourceSideIds) {
+    const units = (row.sides[sideId] ?? []) as SourceUnit[];
+    if (!units.length) continue;
+    const enc = encodeRowSource(units, (id) => id);
+    const fts = rowSearchSourceFromSpans(enc.text, enc.tokens, aSrc, aSeg, searchKey, searchContext);
+    if (fts) parts.push(fts);
+  }
+  return parts.join(" ").replace(/\s+/gu, " ").trim();
+}
+
+/**
+ * Computes the exact same folded FTS5 source string as `rowSearchSource`, directly from a row's
+ * stored `src_text`, decoded `TokenSpan[]`, and parallel analysis arrays (without allocating `SourceUnit[]`).
+ */
+export function rowSearchSourceFromSpans(
+  srcText: string,
+  tokens: readonly TokenSpan[],
+  analysisSrc: readonly string[],
+  analysisSeg: readonly (string | null)[],
+  searchKey: (text: string) => string,
+  searchContext?: (key: string) => string,
+): string {
+  if (!srcText) return "";
   const applyKey = (s: string) => {
     const k = searchKey(s);
     const out = searchContext ? searchContext(k) : k;
     return out.replace(CJK_RUN, " $& ").replace(/\s+/gu, " ").trim();
   };
   const parts: string[] = [];
-  for (const sideId of sourceSideIds) {
-    const units = (row.sides[sideId] ?? []) as SourceUnit[];
-    for (const unit of units) {
-      for (const line of unit.lines) {
-        let surfaceLine = "";
-        let segLine = "";
-        let hasUsefulSeg = false;
-        for (const piece of line) {
-          if (typeof piece === "string") {
-            surfaceLine += piece;
-            segLine += piece;
-            continue;
+  let tokCursor = 0;
+  let lineStart = 0;
+  const n = srcText.length;
+
+  while (lineStart <= n) {
+    let lineEnd = lineStart;
+    while (lineEnd < n) {
+      const ch = srcText[lineEnd];
+      if (ch === "\n" || ch === UNIT_SEP) break;
+      lineEnd++;
+    }
+
+    // Collect tokens belonging to this line [lineStart, lineEnd).
+    const firstTok = tokCursor;
+    let lineHasSeg = false;
+    while (tokCursor < tokens.length && tokens[tokCursor]!.start < lineEnd) {
+      const aids = tokens[tokCursor]!.analyses;
+      if (!lineHasSeg) {
+        for (let j = 0; j < aids.length; j++) {
+          const aid = aids[j]!;
+          if (analysisSrc[aid] === "e" && analysisSeg[aid]) {
+            lineHasSeg = true;
+            break;
           }
-          surfaceLine += piece[0];
-          const words = piece[1]
-            .map((id) => analyses[id]!)
-            .filter((a) => a[2] === "e" && a[3])
-            .map((a) => a[3]!)
-            .join(" ");
-          if (words && words !== piece[0] && applyKey(words) !== applyKey(piece[0])) {
+        }
+      }
+      tokCursor++;
+    }
+
+    if (lineEnd > lineStart) {
+      const surfaceLine = srcText.slice(lineStart, lineEnd);
+      const surfKey = applyKey(surfaceLine);
+      if (surfKey) parts.push(surfKey);
+
+      if (lineHasSeg) {
+        let segLine = "";
+        let cur = lineStart;
+        let hasUsefulSeg = false;
+        for (let t = firstTok; t < tokCursor; t++) {
+          const tok = tokens[t]!;
+          if (tok.start > cur) segLine += srcText.slice(cur, tok.start);
+          const surface = srcText.slice(tok.start, tok.start + tok.length);
+          let words = "";
+          for (let j = 0; j < tok.analyses.length; j++) {
+            const aid = tok.analyses[j]!;
+            if (analysisSrc[aid] === "e") {
+              const seg = analysisSeg[aid];
+              if (seg) words = words ? `${words} ${seg}` : seg;
+            }
+          }
+          if (words && words !== surface && applyKey(words) !== applyKey(surface)) {
             segLine += words;
             hasUsefulSeg = true;
           } else {
-            segLine += piece[0];
+            segLine += surface;
           }
+          cur = tok.start + tok.length;
         }
-        const surfKey = surfaceLine ? applyKey(surfaceLine) : "";
-        if (surfKey) parts.push(surfKey);
+        if (cur < lineEnd) segLine += srcText.slice(cur, lineEnd);
         if (hasUsefulSeg) {
           const segKey = applyKey(segLine);
           if (segKey && segKey !== surfKey) parts.push(segKey);
         }
       }
     }
+
+    if (lineEnd >= n) break;
+    lineStart = lineEnd + 1;
   }
+
   return parts.join(" ").replace(/\s+/gu, " ").trim();
 }

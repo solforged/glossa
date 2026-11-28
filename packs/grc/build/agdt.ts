@@ -102,6 +102,10 @@ const PRONOUN_TYPE: Readonly<Record<string, string>> = {
   // GLAUx (Herodotus, Thucydides)
   "ἑαυτοῦ": "Prs", "σεαυτοῦ": "Prs", "ἐμαυτοῦ": "Prs", "τοσοῦτος": "Dem", "μηδείς": "Ind", "ὁπότερος": "Rel",
   "οὐδαμός": "Ind", "οὐδέτερος": "Ind", "μηδέτερος": "Ind", "ὁστισοῦν": "Ind",
+  // GLAUx (Plutarch)
+  "τηλικοῦτος": "Dem", "ἡλίκος": "Rel", "πηλίκος": "Int", "πότερος": "Int",
+  // GLAUx (Epictetus)
+  "δεῖνα": "Ind", "ποσός": "Ind",
 };
 /** Subordinating conjunctions; any conjunction AGDT attaches as AuxC is one too. */
 const SUBORDINATORS: Readonly<Record<string, true>> = Object.fromEntries([

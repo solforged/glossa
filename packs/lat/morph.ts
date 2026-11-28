@@ -1,5 +1,6 @@
-// English labels for Latin morphology: LASLA's UD features as packs/lat/build/morph.ts keeps them. Tense and aspect
-// combine into the Latin tense names (Aspect=Perf|Tense=Past is the perfect, Aspect=Imp|Tense=Past the imperfect).
+// English labels for Latin morphology: LASLA's UD features as packs/lat/build/morph.ts keeps them, and PROIEL's tags as
+// the Vulgate edition restates them in LASLA's terms (corpora/vulgate/build.ts). Tense and aspect combine into the Latin
+// tense names (Aspect=Perf|Tense=Past is the perfect, Aspect=Imp|Tense=Past the imperfect).
 import { parseMorph } from "../../src/lib/morph";
 import type { MorphLabel } from "../../src/lang/types";
 
@@ -21,7 +22,7 @@ const VALUE: Record<string, Record<string, string>> = {
   NumType: { Card: "cardinal", Ord: "ordinal", Dist: "distributive", Mult: "multiplicative" },
   PronType: {
     Prs: "personal", Rel: "relative", Dem: "demonstrative", Int: "interrogative", Ind: "indefinite",
-    Emp: "intensive", Tot: "quantifying", Neg: "negative", Con: "contrastive",
+    Emp: "intensive", Tot: "quantifying", Neg: "negative", Con: "contrastive", Rcp: "reciprocal",
   },
   Poss: { Yes: "possessive" },
   Reflex: { Yes: "reflexive" },
@@ -33,6 +34,8 @@ const VALUE: Record<string, Record<string, string>> = {
   Abbr: { Yes: "abbreviation" },
   NumForm: { Roman: "Roman numeral" },
   Deponent: { Yes: "deponent" },
+  // A Hebrew or Aramaic word of the Vulgate (eloi, corban), tagged X.
+  Foreign: { Yes: "" },
   "Person[psor]": { "1": "1st person", "2": "2nd person", "3": "3rd person" },
   "Number[psor]": { Sing: "singular", Plur: "plural" },
   InflClass: {
@@ -47,7 +50,7 @@ const VALUE: Record<string, Record<string, string>> = {
 const POS: Record<string, string> = {
   NOUN: "noun", PROPN: "proper noun", ADJ: "adjective", ADV: "adverb", PRON: "pronoun", DET: "determiner",
   NUM: "numeral", VERB: "verb", AUX: "auxiliary verb", ADP: "preposition", CCONJ: "coordinating conjunction",
-  SCONJ: "subordinating conjunction", PART: "particle", INTJ: "interjection",
+  SCONJ: "subordinating conjunction", PART: "particle", INTJ: "interjection", X: "foreign word",
 };
 
 /** Latin tense name from UD Tense and Aspect: finite verbs have six tenses, participles and infinitives three. */

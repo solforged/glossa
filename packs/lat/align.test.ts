@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { alignProse } from "./build/align";
+import { alignProse, alignWords } from "./build/align";
 import { readLasla, repairLasla, type LaslaToken } from "./build/lasla";
 
 const token = (form: string, ...words: string[]): LaslaToken => ({
@@ -8,6 +8,34 @@ const token = (form: string, ...words: string[]): LaslaToken => ({
 });
 const printed = (text: string) => text.split(" ").map((surface) => ({ surface, cite: "1" }));
 const never = () => false;
+
+describe("alignWords", () => {
+  test("joins and splits LASLA's tokens on one line without changing the count", () => {
+    const tokens = [token("si"), token("qua"), token("fidem"), token("tantost", "tanto", "est"), token("operi")];
+    const aligned = alignWords("10.792", printed("siqua fidem tanto est operi"), tokens, {}, new Set());
+    expect(aligned.map((w) => [w.surface, w.match, w.token?.words.map((word) => word.form).join("+")])).toEqual([
+      ["siqua", "same", "si+qua"],
+      ["fidem", "same", "fidem"],
+      ["tanto", "same", "tanto"],
+      ["est", "same", "est"],
+      ["operi", "same", "operi"],
+    ]);
+  });
+
+  test("pairs words in another order by spelling before pairing the rest", () => {
+    const used = new Set<string>();
+    const aligned = alignWords("2.572", printed("et poenas Danaum et iras"), [token("et"), token("Danaum"), token("poenam"),
+      token("et"), token("iras")], { "1 poenas": "poenam" }, used);
+    expect(aligned.map((w) => [w.surface, w.match, w.token?.form])).toEqual([
+      ["et", "same", "et"],
+      ["poenas", "reading", "poenam"],
+      ["Danaum", "same", "Danaum"],
+      ["et", "same", "et"],
+      ["iras", "same", "iras"],
+    ]);
+    expect([...used]).toEqual(["1 poenas"]);
+  });
+});
 
 describe("alignProse", () => {
   test("pairs spellings, joins and splits, and leaves other words over", () => {

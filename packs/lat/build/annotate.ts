@@ -1,8 +1,6 @@
 // Annotates a Latin reader's printed words from LASLA and looks up their lemmas in Frieze's Aeneid vocabulary and in
-// Lewis and Short. Each
-// word aligned to LASLA's token (align.ts) takes LASLA's analysis of that token; a word LASLA's edition replaces
-// takes the readings LASLA gives the same written form elsewhere in the reader's text. Every Latin reader builds with
-// it.
+// Lewis and Short. A word aligned to LASLA's token (align.ts) takes its analysis; a word LASLA's edition replaces
+// takes the readings LASLA gives the same written form elsewhere in the corpus.
 import type { Article, ArticleSection, DictHit } from "../../../src/lib/dict";
 import { abridge } from "../../../scripts/core/abridge";
 import { parseMorph } from "../../../src/lib/morph";
@@ -21,7 +19,7 @@ export interface AnnotatorOptions {
    * homographs (ut 1–4) find their entries by these counts.
    */
   aeneid: readonly LaslaWord[];
-  /** LASLA's words of the reader's own text: a word LASLA's edition replaces takes their readings of its form. */
+  /** LASLA's words of the Latin texts: a word LASLA's edition replaces takes their readings of its form. */
   corpus: readonly LaslaWord[];
   frieze: readonly FriezeEntry[];
 }
@@ -71,7 +69,7 @@ export class LatinAnnotator {
       h.count++;
       h.classes.add(word.upos);
     }
-    // The readings of every written form of the reader's text, for the words its edition does not have.
+    // The readings of every written form in the corpus, for the words its edition does not have.
     for (const word of corpus) {
       const readings = this.attested.get(latin.fold(word.form)) ?? new Map();
       const reading = `${homographKey(word)}\t${word.upos}\t${word.feats}`;
@@ -129,26 +127,13 @@ export class LatinAnnotator {
     return segment === undefined ? [lemma, morph, source] : [lemma, morph, source, segment];
   }
 
-  /** LASLA's readings of a written form elsewhere in the reader's text, most frequent first. */
+  /** LASLA's readings of a written form elsewhere in the corpus, most frequent first. */
   private candidates(form: string): LaslaWord[] {
     return [...(this.attested.get(latin.fold(form))?.values() ?? [])].sort((a, b) => b.count - a.count).map((r) => r.word);
   }
 
-  /**
-   * Is a printed word that LASLA spells nearly alike another form than LASLA's word (sunt, LASLA sint; spem, LASLA spe)?
-   * It is when LASLA writes the printed form elsewhere in the reader's text, never with that analysis; a form LASLA
-   * never writes (maxime, LASLA maxume) is a spelling.
-   */
-  isOtherWord(surface: string, token: LaslaToken): boolean {
-    const readings = this.attested.get(latin.fold(surface));
-    if (!readings || token.words.length !== 1) return false;
-    const [word] = token.words;
-    return ![...readings.values()].some(({ word: other }) =>
-      other.lemma === word!.lemma && other.variant === word!.variant && other.upos === word!.upos && other.feats === word!.feats);
-  }
-
-  /** A printed word's analysis ids in `table`: LASLA's of its token, or candidates for a reading. */
-  wordIds(aligned: AlignedWord, table: AnalysisTable): number[] {
+  /** A token's annotation, or candidate readings, preferring the collection's local form index if supplied. */
+  wordIds(aligned: AlignedWord, table: AnalysisTable, local?: (form: string) => readonly LaslaWord[]): number[] {
     const { surface, token, match } = aligned;
     this.counts[match]++;
     this.counts.words += token?.words.length ?? 0;
@@ -157,11 +142,16 @@ export class LatinAnnotator {
       return token.words.map((word, i) => table.add(this.analysis(word, "e", parts[i])));
     }
     // A different word: its readings elsewhere, or those of its stem plus the enclitic (arvaque = arva + que).
-    let ids = this.candidates(surface).map((word) => table.add(this.analysis(word, "a")));
+    const candidates = (form: string) => {
+      const own = local?.(form);
+      return own?.length ? own : this.candidates(form);
+    };
+    let ids = candidates(surface).map((word) => table.add(this.analysis(word, "a")));
+    if (local) ids = [...new Set(ids)];
     const enclitic = /^(.+?)(que|ne|ve)$/iu.exec(surface);
     if (!ids.length && enclitic) {
-      const [stem] = this.candidates(enclitic[1]!);
-      const [clitic] = this.candidates(enclitic[2]!);
+      const [stem] = candidates(enclitic[1]!);
+      const [clitic] = candidates(enclitic[2]!);
       if (stem && clitic) ids = [table.add(this.analysis(stem, "a", enclitic[1]!)), table.add(this.analysis(clitic, "a", enclitic[2]!))];
     }
     if (ids.length) this.counts.candidates++;

@@ -22,6 +22,8 @@ const VALUE: Record<string, Record<string, string>> = {
     Rcp: "reciprocal",
   },
   Polarity: { Neg: "negative" },
+  // The Hebrew and Aramaic words of the New Testament (ἀμήν, ῥακά), which its annotation gives no Greek word class.
+  Foreign: { Yes: "" },
 };
 
 const POS: Record<string, string> = {
@@ -70,7 +72,8 @@ export function describeMorph(morph: string): MorphLabel {
   if (!verb && feats.Person) form.unshift(v("Person"));
 
   const pronoun = upos === "PRON";
-  const pos = pronoun && v("PronType") ? `${v("PronType")} ${POS[upos]}` : POS[upos]!;
+  const pos = pronoun && v("PronType") ? `${v("PronType")} ${POS[upos]}`
+    : upos === "X" && feats.Foreign ? "foreign word" : POS[upos]!;
   const props = [noun ? v("Gender") : "", v("Polarity")];
   return { pos, form: form.filter(Boolean).join(" "), props: props.filter(Boolean) };
 }
