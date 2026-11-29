@@ -1,5 +1,5 @@
-// Shared work-outline builder for both the static site (src/components/WorkPage.astro)
-// and the offline-first PWA worker (app/src/db.worker.ts). Zero DOM or SQLite dependencies.
+// Work-outline builder for the offline app's worker (app/src/db.worker.ts) and the pack build. Zero DOM or SQLite
+// dependencies.
 import type { CitationLevel } from "../sites/types";
 
 export interface OutlineRowInput {
@@ -42,7 +42,8 @@ export function buildWorkOutline(
   rows: readonly OutlineRowInput[],
 ): OutlineItem[] {
   const listedDepth = levels.findIndex((level) => level.list);
-  const citation = new RegExp(`^${levels.map(() => "\\d+[a-z]?").join("\\.")}$`);
+  // A level's value is a number, with a letter after it (Isthmian 4's 17b) or before it (Boethius's meter m1, prose p1).
+  const citation = new RegExp(`^${levels.map(() => "[a-z]?\\d+[a-z]?").join("\\.")}$`);
   const outline: OutlineItem[] = [];
 
   if (listedDepth >= 0) {
@@ -58,7 +59,7 @@ export function buildWorkOutline(
         text = openingOf(r.firstBodyLine);
       }
       // The tagged rubric keeps its printed numeral in the reading view; navigation already shows it as .onum.
-      const leadingNum = /^(\d+[a-z]?)[.)]?\s+/u.exec(text);
+      const leadingNum = /^([a-z]?\d+[a-z]?)[.)]?\s+/u.exec(text);
       if (leadingNum && leadingNum[1] === parts[listedDepth]) text = text.slice(leadingNum[0].length);
       outline.push({ id: r.id, ord: r.ord, num: parts[listedDepth]!, text });
     }

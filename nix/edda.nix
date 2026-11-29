@@ -26,23 +26,23 @@ stdenvNoCC.mkDerivation {
   src = lib.fileset.toSource {
     root = ../.;
     fileset = lib.fileset.unions [
-      ../astro.config.mjs
+      ../app
       ../bun.lock
       ../corpora/edda
       ../package.json
-      ../packs/non
+      ../packs
       ../scripts/core
+      ../scripts/pack.ts
       ../src
       ../static
       ../tsconfig.json
+      ../vite.app.config.ts
     ];
   };
   nativeBuildInputs = [ bun nodejs_26 ];
   passthru = { inherit bunDeps sources; };
   dontConfigure = true;
   dontFixup = true;
-  ASTRO_TELEMETRY_DISABLED = "1";
-  READER = "edda";
 
   buildPhase = ''
     runHook preBuild
@@ -53,13 +53,15 @@ stdenvNoCC.mkDerivation {
     cp -R ${bunDeps} node_modules
     chmod u+w node_modules
     bun --no-install corpora/edda/build.ts
-    node node_modules/.bin/astro build
+    bun --no-install scripts/pack.ts edda
+    node node_modules/.bin/vite build --config vite.app.config.ts
     runHook postBuild
   '';
 
   installPhase = ''
     runHook preInstall
-    mv dist/edda "$out"
+    mv dist/app "$out"
+    mv dist/packs "$out/packs"
     runHook postInstall
   '';
 }

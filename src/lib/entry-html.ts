@@ -1,5 +1,5 @@
-// Pure dictionary-entry HTML renderer shared by the Astro build (src/lib/entry.ts) and the offline-first web shell.
-// Accepts the active LanguagePack explicitly so the multi-language web shell never depends on @reader/pack.
+// Pure dictionary-entry HTML renderer for the offline-first web shell. Takes the active LanguagePack explicitly,
+// since the shell switches between languages.
 import type { Dictionary, LanguagePack } from "../lang/types";
 import type { Article, ArticleSection, DictHit, Sense } from "./dict";
 import { parseMorph } from "./morph";
@@ -95,7 +95,7 @@ function articleHtml(pack: LanguagePack, dict: Dictionary, article: Article, mor
     }
     return `<section class="entry-section">${source}</section>`;
   }).join("");
-  // A right-to-left language's headword carries its code, which sets its direction and font (Base.astro, global.css).
+  // A right-to-left language's headword carries its code, which sets its direction and font (app/src/app.css).
   const attrs = pack.dir ? ` lang="${pack.code}"` : "";
   return `<article class="dict-article"><b class="entry-headword"${attrs} data-entry-ui>${esc(article.head)}</b>${blocks}</article>`;
 }
@@ -165,8 +165,10 @@ export interface DictionaryOptions {
   properNoun?: boolean;
   parts?: ReadonlyMap<string, DictHit | undefined>;
   fullTitles?: boolean;
-  /** Turns a normalized passage citation into an href for the current shell (Astro or PWA). */
+  /** Turns a normalized passage citation into an href in the app. */
   citeHref?: (workSlug: string, cite: string) => string;
+  /** Optional link target for a compound part's own lemma page. */
+  lemmaHref?: (lemma: string) => string | undefined;
 }
 
 /** Renders dictionary source blocks for a given language pack. */
@@ -215,13 +217,28 @@ export function dictionaryHtmlFor(pack: LanguagePack, hit: DictHit | undefined, 
   const defined = pack.dictionaries.some((dict) => dict.style !== "names" && hit.entries[dict.id]?.length);
   const glossary = pack.dictionaries.find((dict) => dict.style === "article");
   if (hit.parts?.length && !defined && glossary) {
-    blocks.push(`<p class="compound">Compound: ${hit.parts.map((part) => `<b>${esc(part)}</b>`).join(" + ")}</p>`);
+    const partHead = (part: string) => {
+      const href = options.lemmaHref?.(part);
+      return href ? `<a href="${esc(href)}"><b>${esc(part)}</b></a>` : `<b>${esc(part)}</b>`;
+    };
+    // A right-to-left pack's line runs from the right edge; the English label is isolated so its colon stays with it.
+    const line = pack.dir
+      ? `<p class="compound" dir="${pack.dir}"><bdi dir="ltr">Compound:</bdi> `
+      : `<p class="compound">Compound: `;
+    blocks.push(`${line}${hit.parts.map(partHead).join(" + ")}</p>`);
     for (const part of hit.parts) {
-      const article = options.parts?.get(part)?.entries[glossary.id]?.[0];
-      const gloss = article
-        ? firstGlossHtml(pack.code, glossary, article)
+      const articles = options.parts?.get(part)?.entries[glossary.id] ?? [];
+      // A running text (Steingass) holds several senses, and its first homograph is often not the compound's: the
+      // part's entries are shown whole, folded, where a sense-structured entry (Zoëga) gives its first gloss.
+      if (articles[0] && !articles[0].sections[0]?.senses) {
+        blocks.push(`<details class="compound-part"><summary>${partHead(part)}</summary>` +
+          `${entriesHtml(pack, glossary, articles)}</details>`);
+        continue;
+      }
+      const gloss = articles[0]
+        ? firstGlossHtml(pack.code, glossary, articles[0])
         : `<span class="wp-empty">No ${esc(glossary.title)} entry found.</span>`;
-      blocks.push(`<p class="compound-part"><b>${esc(part)}</b> — ${gloss}</p>`);
+      blocks.push(`<p class="compound-part">${partHead(part)} — ${gloss}</p>`);
     }
   }
   return blocks.join("") || `<p class="wp-empty">No dictionary entry found.</p>`;

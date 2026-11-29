@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Glossa</title>
+    <meta name="description" content="Read original texts beside their translations, with the dictionary entry and grammar of every word. Works offline." />
+    <meta name="theme-color" content="#26466d" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/classics-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/icons/classics-192.png" />
+    <script>
+      (() => {
+        const stored = localStorage.getItem("theme");
+        const dark = stored === "dark" || (!stored && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.dataset.theme = "dark";
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <div class="boot-splash">
+        <p class="boot-title">Glossa</p>
+        <p class="muted">Opening local library…</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

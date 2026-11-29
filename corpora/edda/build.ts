@@ -1,4 +1,4 @@
-// Builds the Edda Reader's data from the cached sources (`READER=edda bun run fetch` first) into generated/edda/
+// Builds data for the Eddas from the cached sources (`READER=edda bun run fetch` first) into generated/edda/
 // (scripts/core/outputs.ts), plus .cache/raw/<slug>.json, the unaligned units used for alignment review.
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";

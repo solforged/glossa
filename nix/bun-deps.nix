@@ -9,9 +9,9 @@ let
   # invalidate the store path even before the corresponding hashes are updated.
   lockId = builtins.substring 0 12 (builtins.hashFile "sha256" ../bun.lock);
   hashes = {
-    aarch64-darwin = "sha256-w2x3D4uAoOcP/uTkWVK8LP3bcxp6c+4lb0HQlVbcdkE=";
-    x86_64-linux = "sha256-sjEqsWhZD2xu2wCq57d0n2yDHxbaRFqgEl0TfPZFi8g=";
-    aarch64-linux = "sha256-KN8ph3dv7gAZUTnrShaOsa0HdEivCFvi2JzMZ5yHrqc=";
+    aarch64-darwin = "sha256-/JmAMjzaA5fZhfvacggTXmLDZE4axvfQUg/qC34gchI=";
+    x86_64-linux = "sha256-C/tIjkgA33BMY7ChfulgRwkTq9TvKkzli+8SceeUssU=";
+    aarch64-linux = "sha256-Xotkd0AuN0CKxs5VwI1Qfn29wO6iKj57okWfQ8dBnrY=";
   };
 in
 runCommand "glossa-bun-${lockId}"

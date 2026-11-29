@@ -1,4 +1,4 @@
-// The Poetic and Prose Eddas in Old Norse with Bellows's and Brodeur's English.
+// Eddas: the Poetic and Prose Eddas in Old Norse with Bellows's and Brodeur's English.
 import { GROUPS, WORKS, type WorkDef } from "./catalog";
 import type { ReaderSite } from "../../src/sites/types";
 
@@ -22,9 +22,6 @@ export const site: ReaderSite = {
   id: "edda",
   name: "Eddas",
   shortName: "Eddas",
-  homeTitle: "Glossa: the Poetic and Prose Eddas in Old Norse and English",
-  description: "The Poetic and Prose Eddas in Old Norse with facing English translations, click-to-parse words, " +
-    "a Zoëga glossary, stanza citation and full-text search.",
   eyebrow: "Eddukvæði · Snorra Edda",
   lede: "The Poetic and Prose Eddas in Old Norse with a facing English translation, stanza by stanza. Click any " +
     "Old Norse word for its lemma, grammar and dictionary entry.",

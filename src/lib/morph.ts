@@ -54,7 +54,7 @@ const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").re
 /**
  * Formats a lemma card's morphological readings as HTML paragraphs, collapsing readings that differ in only one
  * feature ("accusative or dative") and folding secondary readings under `<details class="other-readings">`.
- * Shared by the static reader (src/scripts/reader.ts) and the offline PWA (app/src/render.ts).
+ * Used by the offline app's word panel (app/src/render.ts).
  */
 export function renderReadingsHtml(
   morphs: readonly string[],

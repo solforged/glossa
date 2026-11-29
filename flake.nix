@@ -37,7 +37,7 @@
           type = "app";
           program = toString (pkgs.writeShellScript "glossa" ''
             exec ${pkgs.python3}/bin/python3 -I -m http.server --bind 127.0.0.1 \
-              --directory ${self.packages.${pkgs.stdenv.hostPlatform.system}.default} "''${PORT:-4321}"
+              --directory ${self.packages.${pkgs.stdenv.hostPlatform.system}.default} "''${PORT:-4323}"
           '');
           meta.description = "Serve Glossa on localhost";
         };

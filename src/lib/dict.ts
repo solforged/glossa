@@ -1,6 +1,6 @@
-// Dictionary shard records (public/lex/<shard>.json), written by corpora/edda/build.ts and read by the word panel and
-// the lemma pages. Each shard maps the pack's fold(lemma) to a DictHit. Entries are structured at build time by the
-// pack's parser for each dictionary, so src/lib/entry.ts renders every language the same way.
+// Dictionary shard records (generated/<id>/public/lex/<shard>.json), written by each reader's data build and packed
+// by scripts/pack.ts for the word panel. Each shard maps the pack's fold(lemma) to a DictHit. Entries are structured at
+// build time by the pack's parser for each dictionary, so src/lib/entry-html.ts renders every language the same way.
 
 /** One sense: its number as printed ("1)", or "" for an unnumbered sense), gloss and examples (HTML). */
 export interface Sense {

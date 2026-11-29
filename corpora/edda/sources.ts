@@ -1,4 +1,4 @@
-// Pinned sources for the Edda Reader. Both fetch and build check these SHA-256s.
+// Pinned sources for the Eddas. Both fetch and build check these SHA-256s.
 //
 // Poetic Edda (Old Norse): Eddukvæði electronic edition (EAE, 2024), CC BY-SA 4.0, plus Sophus Bugge's 1867
 // transcriptions (etext.old.no) for poems outside Codex Regius.

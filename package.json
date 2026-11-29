@@ -5,18 +5,19 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
     "test": "bun test",
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
+    "dev": "vite --config vite.app.config.ts",
+    "build": "vite build --config vite.app.config.ts",
+    "preview": "vite preview --config vite.app.config.ts",
     "fetch": "bun scripts/run.ts fetch",
     "data": "bun scripts/run.ts build",
-    "all": "bun scripts/run.ts fetch && bun scripts/run.ts build && astro build",
+    "pack": "bun scripts/pack.ts",
     "align": "bun corpora/edda/check-alignment.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",
     "@xmldom/xmldom": "^0.9.12",
-    "cheerio": "^1.2.0"
+    "cheerio": "^1.2.0",
+    "vite": "8.3.5"
   },
   "peerDependencies": {
     "typescript": "^7"
@@ -26,7 +27,6 @@
     "@fontsource/im-fell-english": "^5.3.0",
     "@fontsource/uncial-antiqua": "^5.3.0",
     "@sqlite.org/sqlite-wasm": "^3.54.1-build1",
-    "astro": "7.4.2",
     "fzstd": "^0.1.1"
   }
 }
