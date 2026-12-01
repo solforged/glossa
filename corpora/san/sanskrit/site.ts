@@ -331,7 +331,45 @@ const asvaghosa: Collection = {
   }],
 };
 
-const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, bhartrhari];
+const nagarjuna: Collection = {
+  info: {
+    id: "nagarjuna",
+    title: "Nāgārjuna",
+    subtitle: "Mūlamadhyamakakārikā · the root verses on the middle way",
+    group: "Philosophy",
+    notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
+  },
+  groups: ["Mūlamadhyamakakārikā"],
+  credits: "",
+  works: [{
+    slug: "mulamadhyamakakarika-24",
+    abbr: "MMK 24",
+    title: "Mūlamadhyamakakārikā, chapter 24",
+    english: "The examination of the noble truths",
+    summary: "An opponent objects that if everything is empty, the four noble truths, the path, the Saṅgha, the " +
+      "Dharma and the Buddha are all impossible. Nāgārjuna answers with the two truths and turns the charge around: " +
+      "emptiness is dependent origination, the middle way, and only because things are empty can there be suffering, " +
+      "its end and the path to it.",
+    collection: "nagarjuna",
+    group: "Mūlamadhyamakakārikā",
+    levels: [{ name: "Chapter" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "mulamadhyamakakarika-25",
+    abbr: "MMK 25",
+    title: "Mūlamadhyamakakārikā, chapter 25",
+    english: "The examination of nirvāṇa",
+    summary: "Nirvāṇa is neither abandoned nor attained, neither an existent nor a non-existent, neither both nor " +
+      "neither. Nāgārjuna concludes that there is not the slightest difference between nirvāṇa and saṃsāra, and that " +
+      "the Buddha taught no doctrine to anyone anywhere: peace is the stilling of all proliferation.",
+    collection: "nagarjuna",
+    group: "Mūlamadhyamakakārikā",
+    levels: [{ name: "Chapter" }, { name: "Verse" }],
+    sources: SOURCES,
+  }],
+};
+
+const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, nagarjuna, bhartrhari];
 
 /** The works of the classical collections, which build.ts reads from the Digital Corpus of Sanskrit. */
 export const CLASSICAL_WORKS: readonly WorkInfo[] = COLLECTIONS.flatMap((c) => c.works);
