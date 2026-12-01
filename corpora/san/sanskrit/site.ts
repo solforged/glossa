@@ -259,7 +259,79 @@ const bhartrhari: Collection = {
   }],
 };
 
-const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, bhartrhari];
+const asvaghosa: Collection = {
+  info: {
+    id: "asvaghosa",
+    title: "Aśvaghoṣa",
+    subtitle: "Buddhacarita · Saundarananda",
+    group: "Court Poetry",
+    notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
+  },
+  groups: ["Buddhacarita", "Saundarananda"],
+  credits: "",
+  works: [{
+    slug: "buddhacarita-3",
+    abbr: "BCar. 3",
+    title: "Buddhacarita, canto 3",
+    english: "The prince is shaken",
+    summary: "Prince Siddhārtha, kept from all sorrow in his father’s palace, rides out to the city park. The women of " +
+      "the city crowd the windows to see him, and on the road the gods show him an old man, then a sick man, then a " +
+      "corpse carried out by mourners. Each time his charioteer tells him that this awaits everyone. After the old " +
+      "and the sick man he turns home; after the corpse he is driven on to the park, where nothing can please him.",
+    collection: "asvaghosa",
+    group: "Buddhacarita",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "buddhacarita-13",
+    abbr: "BCar. 13",
+    title: "Buddhacarita, canto 13",
+    english: "The defeat of Māra",
+    summary: "The Bodhisattva sits beneath the tree resolved on liberation. Māra, the god of love and death, sends his " +
+      "sons and daughters, shoots his arrows, and hurls a monstrous army at him; the Bodhisattva does not move, a " +
+      "being in the sky rebukes Māra, and his army scatters.",
+    collection: "asvaghosa",
+    group: "Buddhacarita",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "saundarananda-4",
+    abbr: "Saund. 4",
+    title: "Saundarananda, canto 4",
+    english: "The wife’s entreaty",
+    summary: "Nanda, the Buddha’s half-brother, and his wife Sundarī delight in each other in the palace. The Buddha comes " +
+      "to the house for alms and leaves unnoticed; Nanda, told of it, begs leave to go after him, and Sundarī lets him go " +
+      "if he returns before the paint on her face is dry.",
+    collection: "asvaghosa",
+    group: "Saundarananda",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "saundarananda-5",
+    abbr: "Saund. 5",
+    title: "Saundarananda, canto 5",
+    english: "Nanda is ordained",
+    summary: "Nanda overtakes the Buddha on the road and is led, against his will, to the monastery. The Buddha preaches " +
+      "to him on the dangers of desire and has his head shaved; Nanda, in the robe, weeps for Sundarī.",
+    collection: "asvaghosa",
+    group: "Saundarananda",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "saundarananda-6",
+    abbr: "Saund. 6",
+    title: "Saundarananda, canto 6",
+    english: "Sundarī’s lament",
+    summary: "Sundarī waits on the palace roof for Nanda’s return. When she learns that he has been ordained, she grieves " +
+      "and rails against him and against fate, and her women try to console her.",
+    collection: "asvaghosa",
+    group: "Saundarananda",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }],
+};
+
+const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, bhartrhari];
 
 /** The works of the classical collections, which build.ts reads from the Digital Corpus of Sanskrit. */
 export const CLASSICAL_WORKS: readonly WorkInfo[] = COLLECTIONS.flatMap((c) => c.works);
