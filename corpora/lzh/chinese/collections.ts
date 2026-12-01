@@ -17,6 +17,8 @@ import { hanfeizi as hanfeiziSite } from "./hanfeizi/site";
 import { SOURCES as HANFEIZI } from "./hanfeizi/sources";
 import * as mencius from "./mencius/build";
 import { KYOTO as MENCIUS_KYOTO, SOURCES as MENCIUS } from "./mencius/sources";
+import * as zhanguoce from "./zhanguoce/build";
+import { KYOTO as ZHANGUOCE_KYOTO } from "./zhanguoce/sources";
 import * as zhongyong from "./zhongyong/build";
 import { KYOTO as ZHONGYONG_KYOTO, SOURCES as ZHONGYONG } from "./zhongyong/sources";
 import * as zhuangzi from "./zhuangzi/build";
@@ -47,4 +49,5 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "daodejing", sources: DAODEJING, conllu: tagged("daodejing", daodejingSite), build: daodejing.build },
   { id: "zhuangzi", sources: ZHUANGZI, conllu: tagged("zhuangzi", zhuangziSite), build: zhuangzi.build },
   { id: "hanfeizi", sources: HANFEIZI, conllu: tagged("hanfeizi", hanfeiziSite), build: hanfeizi.build },
+  { id: "zhanguoce", sources: {}, kyoto: ZHANGUOCE_KYOTO, conllu: treebank("zhanguoce"), build: zhanguoce.build },
 ];
