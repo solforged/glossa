@@ -1,0 +1,17 @@
+# Termbase for the English of Rohde's Der griechische Roman und seine Vorläufer: one fixed rendering per German term
+# whose English could otherwise drift. Columns: German lemma (as UDPipe gives it) <TAB> English rendering(s), "|"
+# between allowed variants <TAB> note. Roman is always "novel" and is not listed: French and English titles in the
+# footnotes (Histoire du roman) keep their own word. The audit (corpora/altertum/audit.test.ts) checks that wherever a
+# German term occurs in a paragraph, one of its renderings occurs in the English of that paragraph.
+Novelle	novella|novellas	the short realistic tale (Boccaccio's kind), which Rohde sets against the novel
+Novellistik	novella literature
+Novellenlitteratur	novella literature
+Vorläufer	forerunner|forerunners	as in the title: Der griechische Roman und seine Vorläufer
+Romanschreiber	novelist|novelists
+Liebesroman	love novel|love novels
+Mythos	myth|myths
+Mythus	myth|myths
+Sage	legend|legends	the inherited stories of gods and heroes; Mythus is "myth"
+Liebessage	love legend|love legends|legends of love
+Erotiker	erotic poet|erotic poets|authors on love	the Hellenistic love poets; the philosophers' treatises on love (Part One, section 8) are by "authors on love"
+Elegie	elegy|elegies
