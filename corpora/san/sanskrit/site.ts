@@ -369,7 +369,44 @@ const nagarjuna: Collection = {
   }],
 };
 
-const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, nagarjuna, bhartrhari];
+const bharavi: Collection = {
+  info: {
+    id: "bharavi",
+    title: "Bhāravi",
+    subtitle: "Kirātārjunīya · Arjuna and the mountain man",
+    group: "Court Poetry",
+    notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
+  },
+  groups: ["Kirātārjunīya"],
+  credits: "",
+  works: [{
+    slug: "kiratarjuniya-1",
+    abbr: "Kir. 1",
+    title: "Kirātārjunīya, canto 1",
+    english: "Draupadī’s rebuke",
+    summary: "In exile in the forest, Yudhiṣṭhira hears from his spy that his enemy Duryodhana rules wisely and well " +
+      "and fears only the Pāṇḍavas. Draupadī, unable to bear it, recalls the brothers’ lost splendour, shames her " +
+      "husband for his patience, and urges him to win back the kingdom by force.",
+    collection: "bharavi",
+    group: "Kirātārjunīya",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "kiratarjuniya-2",
+    abbr: "Kir. 2",
+    title: "Kirātārjunīya, canto 2",
+    english: "Bhīma and Yudhiṣṭhira",
+    summary: "Bhīma takes Draupadī’s side: a king who endures insult and lets his enemy grow loses everything, so they " +
+      "should fight at once. Yudhiṣṭhira answers that action born of anger ruins, and that the wise wait for the right " +
+      "time and keep their word. Then the sage Vyāsa arrives in the forest.",
+    collection: "bharavi",
+    group: "Kirātārjunīya",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }],
+};
+
+const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, nagarjuna, bharavi, bhartrhari];
 
 /** The works of the classical collections, which build.ts reads from the Digital Corpus of Sanskrit. */
 export const CLASSICAL_WORKS: readonly WorkInfo[] = COLLECTIONS.flatMap((c) => c.works);
