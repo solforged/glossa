@@ -406,7 +406,32 @@ const bharavi: Collection = {
   }],
 };
 
-const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, nagarjuna, bharavi, bhartrhari];
+const amaru: Collection = {
+  info: {
+    id: "amaru",
+    title: "Amaru",
+    subtitle: "Amaruśataka · the hundred verses of Amaru",
+    group: "Lyric & Gnomic Verse",
+    notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
+  },
+  groups: ["Amaruśataka"],
+  credits: "",
+  works: [{
+    slug: "amarusataka",
+    abbr: "Amar.",
+    title: "Amaruśataka",
+    english: "The hundred verses of Amaru",
+    summary: "Single-stanza love poems of the seventh or eighth century: lovers’ quarrels and reconciliations, a " +
+      "woman’s pride and her friends’ advice, the husband about to leave on a journey, nights together and the " +
+      "morning after, each a whole scene caught in four lines.",
+    collection: "amaru",
+    group: "Amaruśataka",
+    levels: [{ name: "Verse" }],
+    sources: SOURCES,
+  }],
+};
+
+const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, nagarjuna, bharavi, bhartrhari, amaru];
 
 /** The works of the classical collections, which build.ts reads from the Digital Corpus of Sanskrit. */
 export const CLASSICAL_WORKS: readonly WorkInfo[] = COLLECTIONS.flatMap((c) => c.works);
