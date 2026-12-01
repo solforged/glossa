@@ -235,7 +235,31 @@ const kalidasa: Collection = {
   }))],
 };
 
-const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa];
+const bhartrhari: Collection = {
+  info: {
+    id: "bhartrhari",
+    title: "Bhartṛhari",
+    subtitle: "Nītiśataka · the hundred verses on conduct",
+    group: "Lyric & Gnomic Verse",
+    notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
+  },
+  groups: ["Śatakatraya"],
+  credits: "",
+  works: [{
+    slug: "nitisataka",
+    abbr: "Nīti.",
+    title: "Nītiśataka",
+    english: "The hundred verses on conduct",
+    summary: "The first of Bhartṛhari’s three centuries: single-stanza poems on fools and the learned, pride and " +
+      "honour, wealth and its servants, friends and villains, fate and effort, and the conduct of the good.",
+    collection: "bhartrhari",
+    group: "Śatakatraya",
+    levels: [{ name: "Verse" }],
+    sources: SOURCES,
+  }],
+};
+
+const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, bhartrhari];
 
 /** The works of the classical collections, which build.ts reads from the Digital Corpus of Sanskrit. */
 export const CLASSICAL_WORKS: readonly WorkInfo[] = COLLECTIONS.flatMap((c) => c.works);
