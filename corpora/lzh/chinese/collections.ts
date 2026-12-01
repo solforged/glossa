@@ -7,6 +7,9 @@ import type { LemmaState } from "../../../packs/lzh/build/state";
 import * as analects from "./analects/build";
 import { KYOTO as ANALECTS_KYOTO, SOURCES as ANALECTS } from "./analects/sources";
 import { CACHE, type CollectionBuild, KYOTO_FILE } from "./common";
+import * as daodejing from "./daodejing/build";
+import { daodejing as daodejingSite } from "./daodejing/site";
+import { SOURCES as DAODEJING } from "./daodejing/sources";
 import * as daxue from "./daxue/build";
 import { KYOTO as DAXUE_KYOTO, SOURCES as DAXUE } from "./daxue/sources";
 import * as mencius from "./mencius/build";
@@ -35,4 +38,5 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "daxue", sources: DAXUE, kyoto: DAXUE_KYOTO, conllu: treebank("daxue"), build: daxue.build },
   { id: "zhongyong", sources: ZHONGYONG, kyoto: ZHONGYONG_KYOTO, conllu: treebank("zhongyong"), build: zhongyong.build },
   { id: "mencius", sources: MENCIUS, kyoto: MENCIUS_KYOTO, conllu: treebank("mencius"), build: mencius.build },
+  { id: "daodejing", sources: DAODEJING, conllu: tagged("daodejing", daodejingSite), build: daodejing.build },
 ];
