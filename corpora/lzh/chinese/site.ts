@@ -3,8 +3,9 @@
 // (corpora/lzh/chinese/build.ts).
 import type { Collection, ReaderSite } from "../../../src/sites/types";
 import { analects } from "./analects/site";
+import { daxue } from "./daxue/site";
 
-const COLLECTIONS: readonly Collection[] = [analects];
+const COLLECTIONS: readonly Collection[] = [analects, daxue];
 const BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 const lzh = (text: string) => `<span lang="lzh-Hant">${text}</span>`;
 
