@@ -5,11 +5,12 @@ import type { Collection, ReaderSite } from "../../../src/sites/types";
 import { analects } from "./analects/site";
 import { daodejing } from "./daodejing/site";
 import { daxue } from "./daxue/site";
+import { hanfeizi } from "./hanfeizi/site";
 import { mencius } from "./mencius/site";
 import { zhongyong } from "./zhongyong/site";
 import { zhuangzi } from "./zhuangzi/site";
 
-const COLLECTIONS: readonly Collection[] = [analects, daxue, zhongyong, mencius, daodejing, zhuangzi];
+const COLLECTIONS: readonly Collection[] = [analects, daxue, zhongyong, mencius, daodejing, zhuangzi, hanfeizi];
 const BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 const lzh = (text: string) => `<span lang="lzh-Hant">${text}</span>`;
 

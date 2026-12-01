@@ -1,0 +1,1467 @@
+# generator = Stanza 1.15.1, Classical Chinese (lzh, kyoto_nocharlm)
+
+# sent_id = shuonan-1.1
+# row = 1
+# text = 凡說之難，非吾知之有以說之之難也，又非吾辯之能明吾意之難也，又非吾敢横失而能盡之難也。
+1	凡	凡	ADV	v,動詞,描写,形質	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+2	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+3	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+4	難	難	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+5	非	非	ADV	v,副詞,否定,体言否定	Polarity=Neg	_	_	_	SpaceAfter=No
+6	吾	吾	PRON	n,代名詞,人称,起格	Person=1|PronType=Prs	_	_	_	SpaceAfter=No
+7	知	知	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+8	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+9	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+10	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+11	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+12	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+13	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+14	難	難	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+15	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+16	又	又	ADV	v,副詞,頻度,重複	_	_	_	_	SpaceAfter=No
+17	非	非	ADV	v,副詞,否定,体言否定	Polarity=Neg	_	_	_	SpaceAfter=No
+18	吾	吾	PRON	n,代名詞,人称,起格	Person=1|PronType=Prs	_	_	_	SpaceAfter=No
+19	辯	辯	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+20	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+21	能	能	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+22	明	明	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+23	吾	吾	PRON	n,代名詞,人称,起格	Person=1|PronType=Prs	_	_	_	SpaceAfter=No
+24	意	意	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+25	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+26	難	難	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+27	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+28	又	又	ADV	v,副詞,頻度,重複	_	_	_	_	SpaceAfter=No
+29	非	非	ADV	v,副詞,否定,体言否定	Polarity=Neg	_	_	_	SpaceAfter=No
+30	吾	吾	PRON	n,代名詞,人称,起格	Person=1|PronType=Prs	_	_	_	SpaceAfter=No
+31	敢	敢	AUX	v,助動詞,願望,*	Mood=Des	_	_	_	SpaceAfter=No
+32	横	横	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+33	失	失	VERB	v,動詞,行為,得失	_	_	_	_	SpaceAfter=No
+34	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+35	能	能	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+36	盡	盡	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+37	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+38	難	難	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+39	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-1.2
+# row = 1
+# text = 凡說之難，在知所說之心，可以吾說當之。
+1	凡	凡	ADV	v,動詞,描写,形質	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+2	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+3	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+4	難	難	ADV	v,動詞,描写,形質	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+5	在	在	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+6	知	知	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+7	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+8	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+9	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+10	心	心	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+11	可	可	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+12	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+13	吾	吾	PRON	n,代名詞,人称,起格	Person=1|PronType=Prs	_	_	_	SpaceAfter=No
+14	說	說	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+15	當	當	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+16	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-1.3
+# row = 1
+# text = 所說出於爲名高者也，而說之以厚利，則見下節而遇卑賤，必弃遠矣。
+1	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+2	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+3	出	出	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+4	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+5	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+6	名	名	NOUN	n,名詞,不可譲,属性	_	_	_	_	SpaceAfter=No
+7	高	高	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+8	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+9	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+10	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+11	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+12	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+13	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+14	厚	厚	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+15	利	利	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+16	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+17	見	見	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+18	下	下	NOUN	n,名詞,固定物,関係	Case=Loc	_	_	_	SpaceAfter=No
+19	節	節	NOUN	n,名詞,制度,儀礼	_	_	_	_	SpaceAfter=No
+20	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+21	遇	遇	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+22	卑	卑	VERB	v,動詞,描写,境遇	Degree=Pos	_	_	_	SpaceAfter=No
+23	賤	賤	VERB	v,動詞,描写,境遇	Degree=Pos	_	_	_	SpaceAfter=No
+24	必	必	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+25	弃	弃	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+26	遠	遠	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+27	矣	矣	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-1.4
+# row = 1
+# text = 所說出於厚利者也，而說之以名高，則見無心而遠事情，必不收矣。
+1	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+2	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+3	出	出	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+4	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+5	厚	厚	VERB	v,動詞,描写,量	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+6	利	利	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+7	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+8	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+9	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+10	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+11	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+12	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+13	名	名	NOUN	n,名詞,不可譲,属性	_	_	_	_	SpaceAfter=No
+14	高	高	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+15	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+16	見	見	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+17	無	無	VERB	v,動詞,存在,存在	Polarity=Neg	_	_	_	SpaceAfter=No
+18	心	心	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+19	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+20	遠	遠	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+21	事	事	NOUN	n,名詞,可搬,成果物	_	_	_	_	SpaceAfter=No
+22	情	情	NOUN	n,名詞,描写,態度	_	_	_	_	SpaceAfter=No
+23	必	必	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+24	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+25	收	收	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+26	矣	矣	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-1.5
+# row = 1
+# text = 所說陰爲厚利而顯爲名高者也，而說之以名高，則陽收其身而實䟽之；說之以厚利，則陰用其言顯弃其身矣。
+1	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+2	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+3	陰	陰	ADV	v,動詞,描写,形質	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+4	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+5	厚	厚	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+6	利	利	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+7	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+8	顯	顯	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+9	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+10	名	名	NOUN	n,名詞,不可譲,属性	_	_	_	_	SpaceAfter=No
+11	高	高	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+12	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+13	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+14	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+15	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+16	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+17	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+18	名	名	NOUN	n,名詞,不可譲,属性	_	_	_	_	SpaceAfter=No
+19	高	高	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+20	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+21	陽	陽	NOUN	n,名詞,天象,気象	_	_	_	_	SpaceAfter=No
+22	收	收	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+23	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+24	身	身	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+25	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+26	實	實	ADV	v,副詞,程度,極度	AdvType=Deg|Degree=Sup	_	_	_	SpaceAfter=No
+27	䟽	䟽	VERB	v,動詞,描写,態度	Degree=Pos	_	_	_	SpaceAfter=No
+28	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+29	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+30	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+31	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+32	厚	厚	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+33	利	利	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+34	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+35	陰	陰	ADV	v,動詞,描写,形質	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+36	用	用	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+37	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+38	言	言	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+39	顯	顯	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+40	弃	弃	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+41	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+42	身	身	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+43	矣	矣	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-1.6
+# row = 1
+# text = 此不可不察也。
+1	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+2	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+3	可	可	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+4	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+5	察	察	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+6	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-2.1
+# row = 2
+# text = 夫事以密成，語以泄敗。
+1	夫	夫	PART	p,助詞,句頭,*	_	_	_	_	SpaceAfter=No
+2	事	事	NOUN	n,名詞,可搬,成果物	_	_	_	_	SpaceAfter=No
+3	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+4	密	密	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+5	成	成	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+6	語	語	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+7	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+8	泄	泄	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+9	敗	敗	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-2.2
+# row = 2
+# text = 未必其身泄之也，而語及所匿之事，如此者身危。
+1	未	未	ADV	v,副詞,否定,有界	Polarity=Neg	_	_	_	SpaceAfter=No
+2	必	必	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+3	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+4	身	身	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+5	泄	泄	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+6	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+7	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+8	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+9	語	語	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+10	及	及	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+11	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+12	匿	匿	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+13	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+14	事	事	NOUN	n,名詞,可搬,成果物	_	_	_	_	SpaceAfter=No
+15	如	如	VERB	v,動詞,行為,分類	Degree=Equ	_	_	_	SpaceAfter=No
+16	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+17	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+18	身	身	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+19	危	危	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-2.3
+# row = 2
+# text = 彼顯有所出事，而乃以成他故，說者不徒知所出而已矣，又知其所以爲，如此者身危。
+1	彼	彼	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+2	顯	顯	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+3	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+4	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+5	出	出	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+6	事	事	NOUN	n,名詞,可搬,成果物	_	_	_	_	SpaceAfter=No
+7	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+8	乃	乃	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+9	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+10	成	成	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+11	他	他	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+12	故	故	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+13	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+14	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+15	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+16	徒	徒	ADV	v,副詞,範囲,限定	_	_	_	_	SpaceAfter=No
+17	知	知	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+18	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+19	出	出	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+20	而	而	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+21	已	已	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+22	矣	矣	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+23	又	又	ADV	v,副詞,頻度,重複	_	_	_	_	SpaceAfter=No
+24	知	知	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+25	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+26	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+27	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+28	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+29	如	如	VERB	v,動詞,行為,分類	Degree=Equ	_	_	_	SpaceAfter=No
+30	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+31	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+32	身	身	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+33	危	危	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-2.4
+# row = 2
+# text = 規異事而當，知者揣之外而得之，事泄於外，必以爲己也，如此者身危。
+1	規	規	NOUN	n,名詞,可搬,道具	_	_	_	_	SpaceAfter=No
+2	異	異	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+3	事	事	NOUN	n,名詞,可搬,成果物	_	_	_	_	SpaceAfter=No
+4	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+5	當	當	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+6	知	知	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+7	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+8	揣	揣	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+9	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+10	外	外	NOUN	n,名詞,固定物,関係	Case=Loc	_	_	_	SpaceAfter=No
+11	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+12	得	得	VERB	v,動詞,行為,得失	_	_	_	_	SpaceAfter=No
+13	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+14	事	事	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+15	泄	泄	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+16	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+17	外	外	NOUN	n,名詞,固定物,関係	Case=Loc	_	_	_	SpaceAfter=No
+18	必	必	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+19	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+20	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+21	己	己	PRON	n,代名詞,人称,他	PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+22	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+23	如	如	VERB	v,動詞,行為,分類	Degree=Equ	_	_	_	SpaceAfter=No
+24	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+25	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+26	身	身	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+27	危	危	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-2.5
+# row = 2
+# text = 周澤未渥也，而語極知，說行而有功，則德忘；說不行而有敗，則見疑，如此者身危。
+1	周	周	PROPN	n,名詞,主体,国名	NameType=Nat	_	_	_	SpaceAfter=No
+2	澤	澤	PROPN	n,名詞,人,名	NameType=Giv	_	_	_	SpaceAfter=No
+3	未	未	ADV	v,副詞,否定,有界	Polarity=Neg	_	_	_	SpaceAfter=No
+4	渥	渥	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+5	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+6	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+7	語	語	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+8	極	極	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+9	知	知	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+10	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+11	行	行	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+12	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+13	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+14	功	功	NOUN	n,名詞,可搬,成果物	_	_	_	_	SpaceAfter=No
+15	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+16	德	德	NOUN	n,名詞,描写,態度	_	_	_	_	SpaceAfter=No
+17	忘	忘	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+18	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+19	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+20	行	行	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+21	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+22	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+23	敗	敗	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+24	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+25	見	見	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+26	疑	疑	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+27	如	如	VERB	v,動詞,行為,分類	Degree=Equ	_	_	_	SpaceAfter=No
+28	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+29	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+30	身	身	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+31	危	危	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-2.6
+# row = 2
+# text = 貴人有過端，而說者明言礼義以挑其惡，如此者身危。
+1	貴	貴	VERB	v,動詞,描写,態度	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+2	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+3	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+4	過	過	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+5	端	端	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+6	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+7	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+8	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+9	明	明	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+10	言	言	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+11	礼	礼	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+12	義	義	NOUN	n,名詞,描写,態度	_	_	_	_	SpaceAfter=No
+13	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+14	挑	挑	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+15	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+16	惡	惡	NOUN	n,名詞,描写,態度	_	_	_	_	SpaceAfter=No
+17	如	如	VERB	v,動詞,行為,分類	Degree=Equ	_	_	_	SpaceAfter=No
+18	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+19	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+20	身	身	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+21	危	危	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-3.1
+# row = 3
+# continues = true
+# text = 貴人或得計而欲自以爲功，說者与知焉，如此者身危。
+1	貴	貴	VERB	v,動詞,描写,態度	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+2	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+3	或	或	PRON	n,代名詞,人称,起格	PronType=Prs	_	_	_	SpaceAfter=No
+4	得	得	VERB	v,動詞,行為,得失	_	_	_	_	SpaceAfter=No
+5	計	計	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+6	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+7	欲	欲	AUX	v,助動詞,願望,*	Mood=Des	_	_	_	SpaceAfter=No
+8	自	自	PRON	n,代名詞,人称,他	PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+9	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+10	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+11	功	功	NOUN	n,名詞,可搬,成果物	_	_	_	_	SpaceAfter=No
+12	說	說	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+13	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+14	与	与	ADV	v,副詞,否定,無界	_	_	_	_	SpaceAfter=No
+15	知	知	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+16	焉	焉	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+17	如	如	VERB	v,動詞,行為,分類	Degree=Equ	_	_	_	SpaceAfter=No
+18	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+19	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+20	身	身	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+21	危	危	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-3.2
+# row = 3
+# continues = true
+# text = 彊以其所不能爲，止以其所不能已，如此者身危。
+1	彊	彊	ADV	v,動詞,描写,形質	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+2	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+3	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+4	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+5	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+6	能	能	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+7	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+8	止	止	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+9	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+10	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+11	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+12	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+13	能	能	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+14	已	已	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+15	如	如	VERB	v,動詞,行為,分類	Degree=Equ	_	_	_	SpaceAfter=No
+16	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+17	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+18	身	身	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+19	危	危	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-3.3
+# row = 3
+# continues = true
+# text = 故与之論大人，則以爲間己矣；与之論細人，則以爲賣重。
+1	故	故	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+2	与	与	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+3	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+4	論	論	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+5	大	大	VERB	v,動詞,描写,量	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+6	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+7	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+8	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+9	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+10	間	間	NOUN	n,名詞,固定物,関係	Case=Loc	_	_	_	SpaceAfter=No
+11	己	己	PRON	n,代名詞,人称,他	PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+12	矣	矣	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+13	与	与	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+14	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+15	論	論	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+16	細	細	VERB	v,動詞,描写,形質	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+17	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+18	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+19	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+20	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+21	賣	賣	VERB	v,動詞,行為,得失	_	_	_	_	SpaceAfter=No
+22	重	重	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-3.4
+# row = 3
+# continues = true
+# text = 論其所愛，則以爲藉資；論其所憎，則以爲嘗己也。
+1	論	論	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+2	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+3	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+4	愛	愛	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+5	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+6	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+7	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+8	藉	藉	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+9	資	資	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+10	論	論	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+11	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+12	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+13	憎	憎	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+14	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+15	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+16	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+17	嘗	嘗	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+18	己	己	PRON	n,代名詞,人称,他	PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+19	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-3.5
+# row = 3
+# continues = true
+# text = 徑省其說，則以爲不智而拙之；米鹽博辯，則以爲多而久之。
+1	徑	徑	NOUN	n,名詞,固定物,関係	Case=Loc	_	_	_	SpaceAfter=No
+2	省	省	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+3	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+4	說	說	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+5	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+6	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+7	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+8	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+9	智	智	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+10	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+11	拙	拙	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+12	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+13	米	米	NOUN	n,名詞,可搬,糧食	_	_	_	_	SpaceAfter=No
+14	鹽	鹽	NOUN	n,名詞,可搬,糧食	_	_	_	_	SpaceAfter=No
+15	博	博	ADV	v,動詞,描写,形質	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+16	辯	辯	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+17	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+18	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+19	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+20	多	多	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+21	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+22	久	久	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+23	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-3.6
+# row = 3
+# continues = true
+# text = 略事陳意，則曰怯懦而不尽；慮事廣肆，則曰草野而倨侮。
+1	略	略	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+2	事	事	NOUN	n,名詞,可搬,成果物	_	_	_	_	SpaceAfter=No
+3	陳	陳	PROPN	n,名詞,人,姓氏	NameType=Sur	_	_	_	SpaceAfter=No
+4	意	意	NOUN	n,名詞,思考,思考	_	_	_	_	SpaceAfter=No
+5	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+6	曰	曰	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+7	怯	怯	VERB	v,動詞,描写,態度	Degree=Pos	_	_	_	SpaceAfter=No
+8	懦	懦	VERB	v,動詞,描写,態度	Degree=Pos	_	_	_	SpaceAfter=No
+9	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+10	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+11	尽	尽	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+12	慮	慮	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+13	事	事	NOUN	n,名詞,可搬,成果物	_	_	_	_	SpaceAfter=No
+14	廣	廣	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+15	肆	肆	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+16	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+17	曰	曰	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+18	草	草	NOUN	n,名詞,固定物,樹木	_	_	_	_	SpaceAfter=No
+19	野	野	NOUN	n,名詞,固定物,地形	Case=Loc	_	_	_	SpaceAfter=No
+20	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+21	倨	倨	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+22	侮	侮	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-3.7
+# row = 3
+# continues = true
+# text = 此說之難，不可不知也。
+1	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+2	說	說	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+3	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+4	難	難	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+5	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+6	可	可	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+7	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+8	知	知	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+9	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-4.1
+# row = 4
+# text = 凡說之務，在知飾所說之所矜而滅其所恥。
+1	凡	凡	ADV	v,動詞,描写,形質	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+2	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+3	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+4	務	務	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+5	在	在	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+6	知	知	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+7	飾	飾	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+8	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+9	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+10	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+11	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+12	矜	矜	VERB	v,動詞,描写,態度	Degree=Pos	_	_	_	SpaceAfter=No
+13	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+14	滅	滅	VERB	v,動詞,変化,制度	_	_	_	_	SpaceAfter=No
+15	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+16	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+17	恥	恥	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-4.2
+# row = 4
+# text = 彼有私急也，必以公義示而强之。
+1	彼	彼	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+2	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+3	私	私	VERB	v,動詞,描写,態度	Degree=Pos	_	_	_	SpaceAfter=No
+4	急	急	VERB	v,動詞,描写,態度	Degree=Pos	_	_	_	SpaceAfter=No
+5	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+6	必	必	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+7	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+8	公	公	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+9	義	義	NOUN	n,名詞,描写,態度	_	_	_	_	SpaceAfter=No
+10	示	示	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+11	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+12	强	强	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+13	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-4.3
+# row = 4
+# text = 其意有下也，然而不能已，說者因爲之飾其美而少其不爲也。
+1	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+2	意	意	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+3	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+4	下	下	NOUN	n,名詞,固定物,関係	Case=Loc	_	_	_	SpaceAfter=No
+5	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+6	然	然	ADV	v,動詞,描写,態度	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+7	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+8	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+9	能	能	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+10	已	已	ADV	v,副詞,時相,完了	AdvType=Tim|Aspect=Perf	_	_	_	SpaceAfter=No
+11	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+12	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+13	因	因	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+14	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+15	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+16	飾	飾	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+17	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+18	美	美	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+19	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+20	少	少	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+21	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+22	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+23	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+24	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-4.4
+# row = 4
+# text = 其心有高也，而實不能及，說者爲之㪯其過而見其惡，而多其不行也。
+1	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+2	心	心	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+3	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+4	高	高	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+5	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+6	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+7	實	實	ADV	v,副詞,程度,極度	AdvType=Deg|Degree=Sup	_	_	_	SpaceAfter=No
+8	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+9	能	能	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+10	及	及	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+11	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+12	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+13	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+14	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+15	㪯	㪯	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+16	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+17	過	過	NOUN	n,名詞,行為,*	_	_	_	_	SpaceAfter=No
+18	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+19	見	見	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+20	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+21	惡	惡	NOUN	n,名詞,描写,態度	_	_	_	_	SpaceAfter=No
+22	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+23	多	多	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+24	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+25	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+26	行	行	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+27	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-4.5
+# row = 4
+# text = 有欲矜以智能，則爲之㪯異事之同類者，多爲之地，使之資說於我，而佯不知也以資其智。
+1	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+2	欲	欲	AUX	v,助動詞,願望,*	Mood=Des	_	_	_	SpaceAfter=No
+3	矜	矜	VERB	v,動詞,描写,態度	Degree=Pos	_	_	_	SpaceAfter=No
+4	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+5	智	智	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+6	能	能	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+7	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+8	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+9	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+10	㪯	㪯	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+11	異	異	VERB	v,動詞,描写,形質	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+12	事	事	NOUN	n,名詞,可搬,成果物	_	_	_	_	SpaceAfter=No
+13	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+14	同	同	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+15	類	類	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+16	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+17	多	多	ADV	v,動詞,描写,量	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+18	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+19	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+20	地	地	NOUN	n,名詞,固定物,地形	Case=Loc	_	_	_	SpaceAfter=No
+21	使	使	VERB	v,動詞,行為,使役	_	_	_	_	SpaceAfter=No
+22	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+23	資	資	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+24	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+25	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+26	我	我	PRON	n,代名詞,人称,止格	Person=1|PronType=Prs	_	_	_	SpaceAfter=No
+27	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+28	佯	佯	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+29	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+30	知	知	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+31	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+32	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+33	資	資	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+34	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+35	智	智	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-4.6
+# row = 4
+# text = 欲内相存之言，則必以美名明之，而微見其合於私利也。
+1	欲	欲	AUX	v,助動詞,願望,*	Mood=Des	_	_	_	SpaceAfter=No
+2	内	内	NOUN	n,名詞,固定物,関係	Case=Loc	_	_	_	SpaceAfter=No
+3	相	相	ADV	v,副詞,範囲,共同	_	_	_	_	SpaceAfter=No
+4	存	存	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+5	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+6	言	言	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+7	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+8	必	必	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+9	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+10	美	美	VERB	v,動詞,描写,形質	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+11	名	名	NOUN	n,名詞,不可譲,属性	_	_	_	_	SpaceAfter=No
+12	明	明	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+13	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+14	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+15	微	微	VERB	v,動詞,存在,存在	Polarity=Neg	_	_	_	SpaceAfter=No
+16	見	見	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+17	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+18	合	合	VERB	v,動詞,行為,設置	_	_	_	_	SpaceAfter=No
+19	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+20	私	私	VERB	v,動詞,描写,態度	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+21	利	利	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+22	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-4.7
+# row = 4
+# text = 欲陳危害之事，則顯其毁誹而微見其合於私患也。
+1	欲	欲	AUX	v,助動詞,願望,*	Mood=Des	_	_	_	SpaceAfter=No
+2	陳	陳	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+3	危	危	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+4	害	害	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+5	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+6	事	事	NOUN	n,名詞,可搬,成果物	_	_	_	_	SpaceAfter=No
+7	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+8	顯	顯	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+9	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+10	毁	毁	NOUN	n,名詞,可搬,道具	_	_	_	_	SpaceAfter=No
+11	誹	誹	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+12	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+13	微	微	VERB	v,動詞,存在,存在	Polarity=Neg	_	_	_	SpaceAfter=No
+14	見	見	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+15	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+16	合	合	VERB	v,動詞,行為,設置	_	_	_	_	SpaceAfter=No
+17	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+18	私	私	VERB	v,動詞,描写,態度	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+19	患	患	NOUN	n,名詞,描写,態度	_	_	_	_	SpaceAfter=No
+20	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-4.8
+# row = 4
+# text = 譽異人與同行者，規異事與同計者。
+1	譽	譽	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+2	異	異	VERB	v,動詞,描写,形質	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+3	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+4	與	與	ADP	v,前置詞,関係,*	_	_	_	_	SpaceAfter=No
+5	同	同	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+6	行	行	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+7	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+8	規	規	NOUN	n,名詞,可搬,道具	_	_	_	_	SpaceAfter=No
+9	異	異	VERB	v,動詞,描写,形質	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+10	事	事	NOUN	n,名詞,可搬,成果物	_	_	_	_	SpaceAfter=No
+11	與	與	ADP	v,前置詞,関係,*	_	_	_	_	SpaceAfter=No
+12	同	同	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+13	計	計	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+14	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-4.9
+# row = 4
+# text = 有與同汙者，則必以大飾其無傷也；有與同敗者，則必以明飾其無失也。
+1	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+2	與	與	ADP	v,前置詞,関係,*	_	_	_	_	SpaceAfter=No
+3	同	同	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+4	汙	汙	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+5	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+6	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+7	必	必	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+8	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+9	大	大	ADV	v,動詞,描写,量	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+10	飾	飾	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+11	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+12	無	無	VERB	v,動詞,存在,存在	Polarity=Neg	_	_	_	SpaceAfter=No
+13	傷	傷	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+14	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+15	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+16	與	與	ADP	v,前置詞,関係,*	_	_	_	_	SpaceAfter=No
+17	同	同	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+18	敗	敗	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+19	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+20	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+21	必	必	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+22	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+23	明	明	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+24	飾	飾	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+25	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+26	無	無	VERB	v,動詞,存在,存在	Polarity=Neg	_	_	_	SpaceAfter=No
+27	失	失	VERB	v,動詞,行為,得失	_	_	_	_	SpaceAfter=No
+28	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-5.1
+# row = 5
+# continues = true
+# text = 彼自多其力，則毋以其難概之也；自勇其断，則無以其謫怒之；自智其計，則毋以其敗窮之。
+1	彼	彼	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+2	自	自	PRON	n,代名詞,人称,他	PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+3	多	多	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+4	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+5	力	力	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+6	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+7	毋	毋	ADV	v,副詞,否定,禁止	Polarity=Neg	_	_	_	SpaceAfter=No
+8	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+9	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+10	難	難	ADV	v,動詞,描写,形質	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+11	概	概	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+12	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+13	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+14	自	自	PRON	n,代名詞,人称,他	PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+15	勇	勇	VERB	v,動詞,描写,態度	Degree=Pos	_	_	_	SpaceAfter=No
+16	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+17	断	断	NOUN	n,名詞,可搬,道具	_	_	_	_	SpaceAfter=No
+18	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+19	無	無	VERB	v,動詞,存在,存在	Polarity=Neg	_	_	_	SpaceAfter=No
+20	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+21	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+22	謫	謫	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+23	怒	怒	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+24	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+25	自	自	PRON	n,代名詞,人称,他	PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+26	智	智	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+27	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+28	計	計	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+29	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+30	毋	毋	ADV	v,副詞,否定,禁止	Polarity=Neg	_	_	_	SpaceAfter=No
+31	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+32	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+33	敗	敗	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+34	窮	窮	VERB	v,動詞,描写,境遇	Degree=Pos	_	_	_	SpaceAfter=No
+35	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-5.2
+# row = 5
+# continues = true
+# text = 大意無所拂悟，辭言無所繫縻，然後極騁智辯焉。
+1	大	大	VERB	v,動詞,描写,量	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+2	意	意	NOUN	n,名詞,思考,思考	_	_	_	_	SpaceAfter=No
+3	無	無	VERB	v,動詞,存在,存在	Polarity=Neg	_	_	_	SpaceAfter=No
+4	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+5	拂	拂	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+6	悟	悟	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+7	辭	辭	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+8	言	言	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+9	無	無	VERB	v,動詞,存在,存在	Polarity=Neg	_	_	_	SpaceAfter=No
+10	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+11	繫	繫	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+12	縻	縻	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+13	然	然	ADV	v,動詞,描写,態度	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+14	後	後	NOUN	n,名詞,時,*	Case=Tem	_	_	_	SpaceAfter=No
+15	極	極	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+16	騁	騁	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+17	智	智	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+18	辯	辯	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+19	焉	焉	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-5.3
+# row = 5
+# continues = true
+# text = 此道所得，親近不疑而得盡辭也。
+1	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+2	道	道	NOUN	n,名詞,制度,儀礼	_	_	_	_	SpaceAfter=No
+3	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+4	得	得	VERB	v,動詞,行為,得失	_	_	_	_	SpaceAfter=No
+5	親	親	ADV	v,動詞,行為,態度	VerbForm=Conv	_	_	_	SpaceAfter=No
+6	近	近	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+7	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+8	疑	疑	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+9	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+10	得	得	VERB	v,動詞,行為,得失	_	_	_	_	SpaceAfter=No
+11	盡	盡	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+12	辭	辭	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+13	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-5.4
+# row = 5
+# continues = true
+# text = 伊尹爲宰，百里奚爲虜，皆所以干其上也。
+1	伊	伊	PROPN	n,名詞,人,姓氏	NameType=Sur	_	_	_	SpaceAfter=No
+2	尹	尹	PROPN	n,名詞,人,名	NameType=Giv	_	_	_	SpaceAfter=No
+3	爲	爲	AUX	v,動詞,存在,存在	VerbType=Cop	_	_	_	SpaceAfter=No
+4	宰	宰	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+5	百	百	NUM	n,数詞,数字,*	_	_	_	_	SpaceAfter=No
+6	里	里	NOUN	n,名詞,度量衡,*	NounType=Clf	_	_	_	SpaceAfter=No
+7	奚	奚	PRON	n,代名詞,疑問,*	PronType=Int	_	_	_	SpaceAfter=No
+8	爲	爲	AUX	v,動詞,存在,存在	VerbType=Cop	_	_	_	SpaceAfter=No
+9	虜	虜	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+10	皆	皆	ADV	v,副詞,範囲,総括	_	_	_	_	SpaceAfter=No
+11	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+12	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+13	干	干	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+14	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+15	上	上	NOUN	n,名詞,固定物,関係	Case=Loc	_	_	_	SpaceAfter=No
+16	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-5.5
+# row = 5
+# continues = true
+# text = 此二人者，皆聖人也；然猶不能無役身以進，如此其汙也！
+1	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+2	二	二	NUM	n,数詞,数字,*	_	_	_	_	SpaceAfter=No
+3	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+4	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+5	皆	皆	ADV	v,副詞,範囲,総括	_	_	_	_	SpaceAfter=No
+6	聖	聖	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+7	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+8	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+9	然	然	ADV	v,動詞,描写,態度	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+10	猶	猶	ADV	v,副詞,頻度,重複	_	_	_	_	SpaceAfter=No
+11	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+12	能	能	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+13	無	無	VERB	v,動詞,存在,存在	Polarity=Neg	_	_	_	SpaceAfter=No
+14	役	役	NOUN	n,名詞,制度,儀礼	_	_	_	_	SpaceAfter=No
+15	身	身	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+16	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+17	進	進	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+18	如	如	VERB	v,動詞,行為,分類	Degree=Equ	_	_	_	SpaceAfter=No
+19	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+20	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+21	汙	汙	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+22	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-5.6
+# row = 5
+# continues = true
+# text = 今以吾言爲宰虜，而可以聽用而振世，此非能仕之所恥也。
+1	今	今	NOUN	n,名詞,時,*	Case=Tem	_	_	_	SpaceAfter=No
+2	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+3	吾	吾	PRON	n,代名詞,人称,起格	Person=1|PronType=Prs	_	_	_	SpaceAfter=No
+4	言	言	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+5	爲	爲	AUX	v,動詞,存在,存在	VerbType=Cop	_	_	_	SpaceAfter=No
+6	宰	宰	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+7	虜	虜	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+8	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+9	可	可	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+10	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+11	聽	聽	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+12	用	用	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+13	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+14	振	振	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+15	世	世	NOUN	n,名詞,制度,場	Case=Loc	_	_	_	SpaceAfter=No
+16	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+17	非	非	ADV	v,副詞,否定,体言否定	Polarity=Neg	_	_	_	SpaceAfter=No
+18	能	能	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+19	仕	仕	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+20	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+21	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+22	恥	恥	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+23	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-5.7
+# row = 5
+# continues = true
+# text = 夫曠日離久，而周澤既渥，深計而不疑，引爭而不罪，則明割利害以致其功，直指是非以飾其身，以此相持，此說之成也。
+1	夫	夫	PART	p,助詞,句頭,*	_	_	_	_	SpaceAfter=No
+2	曠	曠	VERB	v,動詞,描写,形質	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+3	日	日	NOUN	n,名詞,時,*	Case=Tem	_	_	_	SpaceAfter=No
+4	離	離	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+5	久	久	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+6	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+7	周	周	PROPN	n,名詞,人,姓氏	NameType=Sur	_	_	_	SpaceAfter=No
+8	澤	澤	PROPN	n,名詞,人,名	NameType=Giv	_	_	_	SpaceAfter=No
+9	既	既	ADV	v,副詞,時相,完了	AdvType=Tim|Aspect=Perf	_	_	_	SpaceAfter=No
+10	渥	渥	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+11	深	深	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+12	計	計	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+13	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+14	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+15	疑	疑	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+16	引	引	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+17	爭	爭	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+18	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+19	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+20	罪	罪	VERB	v,動詞,行為,儀礼	_	_	_	_	SpaceAfter=No
+21	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+22	明	明	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+23	割	割	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+24	利	利	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+25	害	害	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+26	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+27	致	致	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+28	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+29	功	功	NOUN	n,名詞,可搬,成果物	_	_	_	_	SpaceAfter=No
+30	直	直	ADV	v,動詞,描写,形質	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+31	指	指	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+32	是	是	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+33	非	非	ADV	v,副詞,否定,体言否定	Polarity=Neg	_	_	_	SpaceAfter=No
+34	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+35	飾	飾	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+36	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+37	身	身	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+38	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+39	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+40	相	相	ADV	v,副詞,範囲,共同	_	_	_	_	SpaceAfter=No
+41	持	持	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+42	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+43	說	說	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+44	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+45	成	成	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+46	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-6.1
+# row = 6
+# text = 昔者鄭武公欲伐胡，故先以其女妻胡君以娛其意。
+1	昔	昔	NOUN	n,名詞,時,*	Case=Tem	_	_	_	SpaceAfter=No
+2	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+3	鄭	鄭	PROPN	n,名詞,主体,国名	Case=Loc|NameType=Nat	_	_	_	SpaceAfter=No
+4	武	武	PROPN	n,名詞,人,その他の人名	NameType=Prs	_	_	_	SpaceAfter=No
+5	公	公	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+6	欲	欲	AUX	v,助動詞,願望,*	Mood=Des	_	_	_	SpaceAfter=No
+7	伐	伐	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+8	胡	胡	NOUN	n,名詞,主体,集団	_	_	_	_	SpaceAfter=No
+9	故	故	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+10	先	先	NOUN	n,名詞,固定物,関係	Case=Loc	_	_	_	SpaceAfter=No
+11	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+12	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+13	女	女	NOUN	n,名詞,人,関係	_	_	_	_	SpaceAfter=No
+14	妻	妻	NOUN	n,名詞,人,関係	_	_	_	_	SpaceAfter=No
+15	胡	胡	NOUN	n,名詞,主体,集団	_	_	_	_	SpaceAfter=No
+16	君	君	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+17	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+18	娛	娛	VERB	v,動詞,描写,態度	Degree=Pos	_	_	_	SpaceAfter=No
+19	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+20	意	意	NOUN	n,名詞,思考,思考	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-6.2
+# row = 6
+# text = 因問於群臣：「吾欲用兵，誰可伐者？」
+1	因	因	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+2	問	問	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+3	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+4	群	群	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+5	臣	臣	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+6	吾	吾	PRON	n,代名詞,人称,起格	Person=1|PronType=Prs	_	_	_	SpaceAfter=No
+7	欲	欲	AUX	v,助動詞,願望,*	Mood=Des	_	_	_	SpaceAfter=No
+8	用	用	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+9	兵	兵	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+10	誰	誰	PRON	n,代名詞,疑問,*	PronType=Int	_	_	_	SpaceAfter=No
+11	可	可	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+12	伐	伐	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+13	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-6.3
+# row = 6
+# text = 大夫關其思對曰：「胡可伐。」
+1	大	大	VERB	v,動詞,描写,量	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+2	夫	夫	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+3	關	關	NOUN	n,名詞,固定物,建造物	Case=Loc	_	_	_	SpaceAfter=No
+4	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+5	思	思	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+6	對	對	ADV	v,動詞,行為,伝達	VerbForm=Conv	_	_	_	SpaceAfter=No
+7	曰	曰	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+8	胡	胡	ADV	v,副詞,疑問,原因	AdvType=Cau	_	_	_	SpaceAfter=No
+9	可	可	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+10	伐	伐	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-6.4
+# row = 6
+# text = 武公怒而戮之，曰：「胡，兄弟之國也。子言伐之，何也？」
+1	武	武	PROPN	n,名詞,人,その他の人名	NameType=Prs	_	_	_	SpaceAfter=No
+2	公	公	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+3	怒	怒	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+4	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+5	戮	戮	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+6	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+7	曰	曰	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+8	胡	胡	NOUN	n,名詞,主体,集団	_	_	_	_	SpaceAfter=No
+9	兄	兄	NOUN	n,名詞,人,関係	_	_	_	_	SpaceAfter=No
+10	弟	弟	NOUN	n,名詞,人,関係	_	_	_	_	SpaceAfter=No
+11	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+12	國	國	NOUN	n,名詞,主体,集団	_	_	_	_	SpaceAfter=No
+13	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+14	子	子	PRON	n,代名詞,人称,他	Person=2|PronType=Prs	_	_	_	SpaceAfter=No
+15	言	言	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+16	伐	伐	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+17	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+18	何	何	PRON	n,代名詞,疑問,*	PronType=Int	_	_	_	SpaceAfter=No
+19	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-6.5
+# row = 6
+# text = 胡君聞之，以鄭爲親己，遂不備鄭。
+1	胡	胡	NOUN	n,名詞,主体,集団	_	_	_	_	SpaceAfter=No
+2	君	君	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+3	聞	聞	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+4	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+5	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+6	鄭	鄭	PROPN	n,名詞,主体,国名	Case=Loc|NameType=Nat	_	_	_	SpaceAfter=No
+7	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+8	親	親	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+9	己	己	PRON	n,代名詞,人称,他	PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+10	遂	遂	ADV	v,副詞,時相,終局	AdvType=Tim	_	_	_	SpaceAfter=No
+11	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+12	備	備	VERB	v,動詞,行為,設置	_	_	_	_	SpaceAfter=No
+13	鄭	鄭	PROPN	n,名詞,主体,国名	Case=Loc|NameType=Nat	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-6.6
+# row = 6
+# text = 鄭人襲胡，取之。
+1	鄭	鄭	PROPN	n,名詞,主体,国名	Case=Loc|NameType=Nat	_	_	_	SpaceAfter=No
+2	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+3	襲	襲	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+4	胡	胡	NOUN	n,名詞,主体,集団	_	_	_	_	SpaceAfter=No
+5	取	取	VERB	v,動詞,行為,得失	_	_	_	_	SpaceAfter=No
+6	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-6.7
+# row = 6
+# text = 宋有富人，天雨墻壞。
+1	宋	宋	PROPN	n,名詞,主体,国名	Case=Loc|NameType=Nat	_	_	_	SpaceAfter=No
+2	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+3	富	富	VERB	v,動詞,描写,境遇	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+4	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+5	天	天	NOUN	n,名詞,制度,場	Case=Loc	_	_	_	SpaceAfter=No
+6	雨	雨	NOUN	n,名詞,天象,気象	_	_	_	_	SpaceAfter=No
+7	墻	墻	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+8	壞	壞	VERB	v,動詞,変化,性質	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-6.8
+# row = 6
+# text = 其子曰：「不築，必將有盜。」
+1	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+2	子	子	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+3	曰	曰	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+4	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+5	築	築	VERB	v,動詞,行為,設置	_	_	_	_	SpaceAfter=No
+6	必	必	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+7	將	將	ADV	v,副詞,時相,将来	AdvType=Tim|Tense=Fut	_	_	_	SpaceAfter=No
+8	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+9	盜	盜	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-6.9
+# row = 6
+# text = 其鄰人之父亦云。
+1	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+2	鄰	鄰	NOUN	n,名詞,固定物,関係	Case=Loc	_	_	_	SpaceAfter=No
+3	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+4	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+5	父	父	NOUN	n,名詞,人,関係	_	_	_	_	SpaceAfter=No
+6	亦	亦	ADV	v,副詞,頻度,重複	_	_	_	_	SpaceAfter=No
+7	云	云	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-6.10
+# row = 6
+# text = 暮而果大亡其財。
+1	暮	暮	NOUN	n,名詞,時,*	Case=Tem	_	_	_	SpaceAfter=No
+2	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+3	果	果	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+4	大	大	ADV	v,動詞,描写,量	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+5	亡	亡	VERB	v,動詞,変化,生物	_	_	_	_	SpaceAfter=No
+6	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+7	財	財	NOUN	n,名詞,可搬,道具	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-6.11
+# row = 6
+# text = 其家甚智其子，而疑鄰人之父。
+1	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+2	家	家	NOUN	n,名詞,主体,集団	_	_	_	_	SpaceAfter=No
+3	甚	甚	ADV	v,動詞,描写,形質	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+4	智	智	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+5	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+6	子	子	NOUN	n,名詞,人,関係	_	_	_	_	SpaceAfter=No
+7	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+8	疑	疑	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+9	鄰	鄰	NOUN	n,名詞,固定物,関係	Case=Loc	_	_	_	SpaceAfter=No
+10	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+11	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+12	父	父	NOUN	n,名詞,人,関係	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-6.12
+# row = 6
+# text = 此二人說者皆當矣，厚者爲戮，薄者見疑，則非知之難也，處知則難也。
+1	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+2	二	二	NUM	n,数詞,数字,*	_	_	_	_	SpaceAfter=No
+3	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+4	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+5	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+6	皆	皆	ADV	v,副詞,範囲,総括	_	_	_	_	SpaceAfter=No
+7	當	當	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+8	矣	矣	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+9	厚	厚	VERB	v,動詞,描写,量	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+10	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+11	爲	爲	AUX	v,動詞,存在,存在	VerbType=Cop	_	_	_	SpaceAfter=No
+12	戮	戮	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+13	薄	薄	VERB	v,動詞,描写,量	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+14	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+15	見	見	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+16	疑	疑	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+17	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+18	非	非	ADV	v,副詞,否定,体言否定	Polarity=Neg	_	_	_	SpaceAfter=No
+19	知	知	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+20	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+21	難	難	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+22	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+23	處	處	VERB	v,動詞,行為,設置	_	_	_	_	SpaceAfter=No
+24	知	知	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+25	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+26	難	難	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+27	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-6.13
+# row = 6
+# text = 故繞朝之言當矣，其爲聖人於晋，而爲戮於秦也，此不可不察。
+1	故	故	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+2	繞	繞	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+3	朝	朝	NOUN	n,名詞,制度,場	Case=Loc	_	_	_	SpaceAfter=No
+4	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+5	言	言	NOUN	n,名詞,可搬,伝達	_	_	_	_	SpaceAfter=No
+6	當	當	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+7	矣	矣	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+8	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+9	爲	爲	AUX	v,動詞,存在,存在	VerbType=Cop	_	_	_	SpaceAfter=No
+10	聖	聖	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+11	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+12	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+13	晋	晋	PROPN	n,名詞,固定物,地名	Case=Loc|NameType=Geo	_	_	_	SpaceAfter=No
+14	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+15	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+16	戮	戮	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+17	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+18	秦	秦	PROPN	n,名詞,主体,国名	Case=Loc|NameType=Nat	_	_	_	SpaceAfter=No
+19	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+20	此	此	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+21	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+22	可	可	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+23	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+24	察	察	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-7.1
+# row = 7
+# text = 昔者彌子瑕有寵於衛君。
+1	昔	昔	NOUN	n,名詞,時,*	Case=Tem	_	_	_	SpaceAfter=No
+2	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+3	彌子瑕	彌子瑕	PROPN	n,名詞,人,名	NameType=Giv	_	_	_	SpaceAfter=No
+4	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+5	寵	寵	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+6	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+7	衛	衛	PROPN	n,名詞,主体,国名	Case=Loc|NameType=Nat	_	_	_	SpaceAfter=No
+8	君	君	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-7.2
+# row = 7
+# text = 衛國之法：竊駕君車者罪刖。
+1	衛	衛	PROPN	n,名詞,主体,国名	Case=Loc|NameType=Nat	_	_	_	SpaceAfter=No
+2	國	國	NOUN	n,名詞,主体,集団	_	_	_	_	SpaceAfter=No
+3	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+4	法	法	NOUN	n,名詞,制度,儀礼	_	_	_	_	SpaceAfter=No
+5	竊	竊	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+6	駕	駕	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+7	君	君	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+8	車	車	NOUN	n,名詞,可搬,乗り物	_	_	_	_	SpaceAfter=No
+9	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+10	罪	罪	NOUN	n,名詞,制度,儀礼	_	_	_	_	SpaceAfter=No
+11	刖	刖	NOUN	n,名詞,可搬,道具	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-7.3
+# row = 7
+# text = 彌子瑕母病，人間往夜告彌子，彌子矯駕君車以出。
+1	彌子瑕	彌子瑕	PROPN	n,名詞,人,名	NameType=Giv	_	_	_	SpaceAfter=No
+2	母	母	NOUN	n,名詞,人,関係	_	_	_	_	SpaceAfter=No
+3	病	病	VERB	v,動詞,描写,形質	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+4	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+5	間	間	NOUN	n,名詞,固定物,関係	Case=Loc	_	_	_	SpaceAfter=No
+6	往	往	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+7	夜	夜	NOUN	n,名詞,時,*	Case=Tem	_	_	_	SpaceAfter=No
+8	告	告	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+9	彌	彌	ADV	v,副詞,時相,変化	_	_	_	_	SpaceAfter=No
+10	子	子	NOUN	n,名詞,人,関係	_	_	_	_	SpaceAfter=No
+11	彌	彌	ADV	v,副詞,時相,変化	AdvType=Tim	_	_	_	SpaceAfter=No
+12	子	子	NOUN	n,名詞,人,関係	_	_	_	_	SpaceAfter=No
+13	矯	矯	VERB	v,動詞,描写,態度	Degree=Pos	_	_	_	SpaceAfter=No
+14	駕	駕	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+15	君	君	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+16	車	車	NOUN	n,名詞,可搬,乗り物	_	_	_	_	SpaceAfter=No
+17	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+18	出	出	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-7.4
+# row = 7
+# text = 君聞而賢之，曰：「孝哉！爲母之故，忘其刖罪。」
+1	君	君	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+2	聞	聞	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+3	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+4	賢	賢	VERB	v,動詞,描写,態度	Degree=Pos	_	_	_	SpaceAfter=No
+5	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+6	曰	曰	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+7	孝	孝	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+8	哉	哉	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+9	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+10	母	母	NOUN	n,名詞,人,関係	_	_	_	_	SpaceAfter=No
+11	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+12	故	故	NOUN	n,名詞,思考,思考	_	_	_	_	SpaceAfter=No
+13	忘	忘	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+14	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+15	刖	刖	NOUN	n,名詞,可搬,道具	_	_	_	_	SpaceAfter=No
+16	罪	罪	NOUN	n,名詞,制度,儀礼	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-7.5
+# row = 7
+# text = 異日，與君遊於果園，食桃而甘，不盡，以其半啗君。
+1	異	異	VERB	v,動詞,描写,形質	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+2	日	日	NOUN	n,名詞,時,*	Case=Tem	_	_	_	SpaceAfter=No
+3	與	與	ADP	v,前置詞,関係,*	_	_	_	_	SpaceAfter=No
+4	君	君	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+5	遊	遊	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+6	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+7	果	果	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+8	園	園	NOUN	n,名詞,固定物,建造物	Case=Loc	_	_	_	SpaceAfter=No
+9	食	食	VERB	v,動詞,行為,飲食	_	_	_	_	SpaceAfter=No
+10	桃	桃	NOUN	n,名詞,固定物,樹木	_	_	_	_	SpaceAfter=No
+11	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+12	甘	甘	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+13	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+14	盡	盡	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+15	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+16	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+17	半	半	VERB	v,動詞,描写,量	Degree=Pos	_	_	_	SpaceAfter=No
+18	啗	啗	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+19	君	君	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-7.6
+# row = 7
+# text = 君曰：「愛我哉！忘其口味以啗寡人。」
+1	君	君	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+2	曰	曰	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+3	愛	愛	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+4	我	我	PRON	n,代名詞,人称,止格	Person=1|PronType=Prs	_	_	_	SpaceAfter=No
+5	哉	哉	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+6	忘	忘	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+7	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+8	口	口	NOUN	n,名詞,不可譲,身体	_	_	_	_	SpaceAfter=No
+9	味	味	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+10	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+11	啗	啗	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+12	寡	寡	VERB	v,動詞,描写,量	Degree=Pos|VerbForm=Part	_	_	_	SpaceAfter=No
+13	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-7.7
+# row = 7
+# text = 及彌子色衰愛㢮，得罪於君，君曰：「是固嘗矯駕吾車，又嘗啗我以餘桃。」
+1	及	及	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+2	彌子	彌子	PROPN	n,名詞,人,名	NameType=Prs	_	_	_	SpaceAfter=No
+3	色	色	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+4	衰	衰	NOUN	n,名詞,可搬,道具	_	_	_	_	SpaceAfter=No
+5	愛	愛	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+6	㢮	㢮	NOUN	n,名詞,可搬,道具	_	_	_	_	SpaceAfter=No
+7	得	得	VERB	v,動詞,行為,得失	_	_	_	_	SpaceAfter=No
+8	罪	罪	NOUN	n,名詞,制度,儀礼	_	_	_	_	SpaceAfter=No
+9	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+10	君	君	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+11	君	君	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+12	曰	曰	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+13	是	是	PRON	n,代名詞,指示,*	PronType=Dem	_	_	_	SpaceAfter=No
+14	固	固	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+15	嘗	嘗	ADV	v,副詞,時相,過去	AdvType=Tim|Tense=Past	_	_	_	SpaceAfter=No
+16	矯	矯	VERB	v,動詞,描写,態度	Degree=Pos	_	_	_	SpaceAfter=No
+17	駕	駕	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+18	吾	吾	PRON	n,代名詞,人称,起格	Person=1|PronType=Prs	_	_	_	SpaceAfter=No
+19	車	車	NOUN	n,名詞,可搬,乗り物	_	_	_	_	SpaceAfter=No
+20	又	又	ADV	v,副詞,頻度,重複	_	_	_	_	SpaceAfter=No
+21	嘗	嘗	ADV	v,副詞,時相,過去	AdvType=Tim|Tense=Past	_	_	_	SpaceAfter=No
+22	啗	啗	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+23	我	我	PRON	n,代名詞,人称,止格	Person=1|PronType=Prs	_	_	_	SpaceAfter=No
+24	以	以	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+25	餘	餘	NOUN	n,名詞,数量,*	_	_	_	_	SpaceAfter=No
+26	桃	桃	NOUN	n,名詞,固定物,樹木	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-7.8
+# row = 7
+# text = 故彌子之行未變於初也，而以前之所以見賢而後獲罪者，愛憎之變也。
+1	故	故	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+2	彌子	彌子	PROPN	n,名詞,人,複合的人名	NameType=Prs	_	_	_	SpaceAfter=No
+3	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+4	行	行	NOUN	n,名詞,行為,*	_	_	_	_	SpaceAfter=No
+5	未	未	ADV	v,副詞,否定,有界	Polarity=Neg	_	_	_	SpaceAfter=No
+6	變	變	VERB	v,動詞,変化,性質	_	_	_	_	SpaceAfter=No
+7	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+8	初	初	NOUN	n,名詞,時,*	Case=Tem	_	_	_	SpaceAfter=No
+9	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+10	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+11	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+12	前	前	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+13	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+14	所	所	PART	p,助詞,接続,体言化	_	_	_	_	SpaceAfter=No
+15	以	以	ADV	v,動詞,行為,動作	VerbForm=Conv	_	_	_	SpaceAfter=No
+16	見	見	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+17	賢	賢	NOUN	n,名詞,描写,態度	_	_	_	_	SpaceAfter=No
+18	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+19	後	後	NOUN	n,名詞,時,*	Case=Tem	_	_	_	SpaceAfter=No
+20	獲	獲	VERB	v,動詞,行為,得失	_	_	_	_	SpaceAfter=No
+21	罪	罪	NOUN	n,名詞,制度,儀礼	_	_	_	_	SpaceAfter=No
+22	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+23	愛	愛	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+24	憎	憎	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+25	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+26	變	變	VERB	v,動詞,変化,性質	_	_	_	_	SpaceAfter=No
+27	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-7.9
+# row = 7
+# text = 故有愛於主，則智當而加親；有憎於主，則智不當見罪而加䟽。
+1	故	故	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+2	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+3	愛	愛	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+4	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+5	主	主	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+6	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+7	智	智	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+8	當	當	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+9	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+10	加	加	VERB	v,動詞,行為,得失	_	_	_	_	SpaceAfter=No
+11	親	親	NOUN	n,名詞,人,関係	_	_	_	_	SpaceAfter=No
+12	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+13	憎	憎	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+14	於	於	ADP	v,前置詞,基盤,*	_	_	_	_	SpaceAfter=No
+15	主	主	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+16	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+17	智	智	NOUN	n,名詞,描写,形質	_	_	_	_	SpaceAfter=No
+18	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+19	當	當	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+20	見	見	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+21	罪	罪	NOUN	n,名詞,制度,儀礼	_	_	_	_	SpaceAfter=No
+22	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+23	加	加	VERB	v,動詞,行為,得失	_	_	_	_	SpaceAfter=No
+24	䟽	䟽	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-7.10
+# row = 7
+# text = 故諫說談論之士，不可不察愛憎之主而後說焉。
+1	故	故	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+2	諫	諫	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+3	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+4	談	談	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+5	論	論	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+6	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+7	士	士	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+8	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+9	可	可	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+10	不	不	ADV	v,副詞,否定,無界	Polarity=Neg	_	_	_	SpaceAfter=No
+11	察	察	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+12	愛	愛	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+13	憎	憎	VERB	v,動詞,行為,交流	_	_	_	_	SpaceAfter=No
+14	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+15	主	主	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+16	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+17	後	後	NOUN	n,名詞,時,*	Case=Tem	_	_	_	SpaceAfter=No
+18	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+19	焉	焉	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-8.1
+# row = 8
+# text = 夫龍之爲虫也，柔可狎而騎也；然其喉下有逆鱗徑尺，若人有嬰之者，則必殺人。
+1	夫	夫	PART	p,助詞,句頭,*	_	_	_	_	SpaceAfter=No
+2	龍	龍	NOUN	n,名詞,主体,動物	_	_	_	_	SpaceAfter=No
+3	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+4	爲	爲	VERB	v,動詞,行為,生産	_	_	_	_	SpaceAfter=No
+5	虫	虫	NOUN	n,名詞,可搬,道具	_	_	_	_	SpaceAfter=No
+6	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+7	柔	柔	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+8	可	可	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+9	狎	狎	VERB	v,動詞,行為,態度	_	_	_	_	SpaceAfter=No
+10	而	而	CCONJ	p,助詞,接続,並列	_	_	_	_	SpaceAfter=No
+11	騎	騎	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+12	也	也	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No
+13	然	然	ADV	v,動詞,描写,態度	Degree=Pos|VerbForm=Conv	_	_	_	SpaceAfter=No
+14	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+15	喉	喉	NOUN	n,名詞,可搬,道具	_	_	_	_	SpaceAfter=No
+16	下	下	NOUN	n,名詞,固定物,関係	Case=Loc	_	_	_	SpaceAfter=No
+17	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+18	逆	逆	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+19	鱗	鱗	NOUN	n,名詞,主体,動物	_	_	_	_	SpaceAfter=No
+20	徑	徑	NOUN	n,名詞,固定物,地形	_	_	_	_	SpaceAfter=No
+21	尺	尺	NOUN	n,名詞,度量衡,*	NounType=Clf	_	_	_	SpaceAfter=No
+22	若	若	VERB	v,動詞,行為,分類	Degree=Equ	_	_	_	SpaceAfter=No
+23	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+24	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+25	嬰	嬰	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+26	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	_	_	_	SpaceAfter=No
+27	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+28	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+29	必	必	ADV	v,副詞,判断,確定	_	_	_	_	SpaceAfter=No
+30	殺	殺	VERB	v,動詞,行為,動作	_	_	_	_	SpaceAfter=No
+31	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+
+# sent_id = shuonan-8.2
+# row = 8
+# text = 人主亦有逆鱗，說者能無嬰人主之逆鱗，則幾矣。
+1	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+2	主	主	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+3	亦	亦	ADV	v,副詞,頻度,重複	_	_	_	_	SpaceAfter=No
+4	有	有	VERB	v,動詞,存在,存在	_	_	_	_	SpaceAfter=No
+5	逆	逆	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+6	鱗	鱗	NOUN	n,名詞,主体,動物	_	_	_	_	SpaceAfter=No
+7	說	說	VERB	v,動詞,行為,伝達	_	_	_	_	SpaceAfter=No
+8	者	者	PART	p,助詞,提示,*	_	_	_	_	SpaceAfter=No
+9	能	能	AUX	v,助動詞,可能,*	Mood=Pot	_	_	_	SpaceAfter=No
+10	無	無	VERB	v,動詞,存在,存在	Polarity=Neg	_	_	_	SpaceAfter=No
+11	嬰	嬰	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+12	人	人	NOUN	n,名詞,人,人	_	_	_	_	SpaceAfter=No
+13	主	主	NOUN	n,名詞,人,役割	_	_	_	_	SpaceAfter=No
+14	之	之	SCONJ	p,助詞,接続,属格	_	_	_	_	SpaceAfter=No
+15	逆	逆	VERB	v,動詞,行為,移動	_	_	_	_	SpaceAfter=No
+16	鱗	鱗	NOUN	n,名詞,主体,動物	_	_	_	_	SpaceAfter=No
+17	則	則	ADV	v,副詞,時相,緊接	AdvType=Tim	_	_	_	SpaceAfter=No
+18	幾	幾	VERB	v,動詞,描写,形質	Degree=Pos	_	_	_	SpaceAfter=No
+19	矣	矣	PART	p,助詞,句末,*	_	_	_	_	SpaceAfter=No

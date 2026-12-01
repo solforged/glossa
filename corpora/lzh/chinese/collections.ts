@@ -12,6 +12,9 @@ import { daodejing as daodejingSite } from "./daodejing/site";
 import { SOURCES as DAODEJING } from "./daodejing/sources";
 import * as daxue from "./daxue/build";
 import { KYOTO as DAXUE_KYOTO, SOURCES as DAXUE } from "./daxue/sources";
+import * as hanfeizi from "./hanfeizi/build";
+import { hanfeizi as hanfeiziSite } from "./hanfeizi/site";
+import { SOURCES as HANFEIZI } from "./hanfeizi/sources";
 import * as mencius from "./mencius/build";
 import { KYOTO as MENCIUS_KYOTO, SOURCES as MENCIUS } from "./mencius/sources";
 import * as zhongyong from "./zhongyong/build";
@@ -43,4 +46,5 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "mencius", sources: MENCIUS, kyoto: MENCIUS_KYOTO, conllu: treebank("mencius"), build: mencius.build },
   { id: "daodejing", sources: DAODEJING, conllu: tagged("daodejing", daodejingSite), build: daodejing.build },
   { id: "zhuangzi", sources: ZHUANGZI, conllu: tagged("zhuangzi", zhuangziSite), build: zhuangzi.build },
+  { id: "hanfeizi", sources: HANFEIZI, conllu: tagged("hanfeizi", hanfeiziSite), build: hanfeizi.build },
 ];
