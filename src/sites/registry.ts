@@ -85,6 +85,7 @@ export const READERS = {
   oldenglish: { pack: "ang", shelf: "germanic" },
   nibelungen: { pack: "gmh", shelf: "germanic" },
   german: { pack: "deu", shelf: "germanic" },
+  chinese: { pack: "lzh", shelf: "chinese" },
   spanish: { pack: "osp", shelf: "romance" },
   // The Bible: the originals, then the translations in the order they were made.
   tanakh: { pack: "hbo", shelf: "bible" },
@@ -113,6 +114,14 @@ export const MOVED: Readonly<Record<string, { reader: ReaderId; collection: stri
   cicero: { reader: "latin", collection: "cicero" },
   homer: { reader: "greek", collection: "homer" },
   pindar: { reader: "greek", collection: "pindar" },
+  analects: { reader: "chinese", collection: "analects" },
+  daxue: { reader: "chinese", collection: "daxue" },
+  zhongyong: { reader: "chinese", collection: "zhongyong" },
+  mencius: { reader: "chinese", collection: "mencius" },
+  daodejing: { reader: "chinese", collection: "daodejing" },
+  zhuangzi: { reader: "chinese", collection: "zhuangzi" },
+  hanfeizi: { reader: "chinese", collection: "hanfeizi" },
+  zhanguoce: { reader: "chinese", collection: "zhanguoce" },
   septuagint: { reader: "greek-bible", collection: "septuagint" },
   greeknt: { reader: "greek-bible", collection: "new-testament" },
 };
