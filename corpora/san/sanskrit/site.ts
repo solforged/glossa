@@ -456,7 +456,32 @@ const jayadeva: Collection = {
   }],
 };
 
-const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, nagarjuna, bharavi, bhartrhari, amaru, jayadeva];
+const narayana: Collection = {
+  info: {
+    id: "narayana",
+    title: "Nārāyaṇa",
+    subtitle: "Hitopadeśa · salutary instruction",
+    group: "Fable & Story",
+    notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
+  },
+  groups: ["Hitopadeśa"],
+  credits: "",
+  works: [{
+    slug: "hitopadesa-0",
+    abbr: "Hitop. 0",
+    title: "Hitopadeśa, introduction",
+    english: "The praise of learning",
+    summary: "The opening of the book of fables: maxims on the worth of learning and effort, then the story of King " +
+      "Sudarśana of Pāṭaliputra, who grieves over his ignorant sons until the sage Viṣṇuśarman undertakes to teach " +
+      "them the art of conduct through stories in six months.",
+    collection: "narayana",
+    group: "Hitopadeśa",
+    levels: [{ name: "Book" }, { name: "Verse" }],
+    sources: SOURCES,
+  }],
+};
+
+const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, nagarjuna, bharavi, bhartrhari, amaru, jayadeva, narayana];
 
 /** The works of the classical collections, which build.ts reads from the Digital Corpus of Sanskrit. */
 export const CLASSICAL_WORKS: readonly WorkInfo[] = COLLECTIONS.flatMap((c) => c.works);
