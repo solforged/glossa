@@ -9,6 +9,8 @@ import { KYOTO as ANALECTS_KYOTO, SOURCES as ANALECTS } from "./analects/sources
 import { CACHE, type CollectionBuild, KYOTO_FILE } from "./common";
 import * as daxue from "./daxue/build";
 import { KYOTO as DAXUE_KYOTO, SOURCES as DAXUE } from "./daxue/sources";
+import * as zhongyong from "./zhongyong/build";
+import { KYOTO as ZHONGYONG_KYOTO, SOURCES as ZHONGYONG } from "./zhongyong/sources";
 
 export interface CollectionSource {
   /** The collection's id, and its directory under corpora/lzh/chinese/ and the cache. */
@@ -29,4 +31,5 @@ const tagged = (id: string, site: Collection): readonly string[] =>
 export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "analects", sources: ANALECTS, kyoto: ANALECTS_KYOTO, conllu: treebank("analects"), build: analects.build },
   { id: "daxue", sources: DAXUE, kyoto: DAXUE_KYOTO, conllu: treebank("daxue"), build: daxue.build },
+  { id: "zhongyong", sources: ZHONGYONG, kyoto: ZHONGYONG_KYOTO, conllu: treebank("zhongyong"), build: zhongyong.build },
 ];
