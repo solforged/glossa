@@ -506,7 +506,31 @@ const somadeva: Collection = {
   }],
 };
 
-const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, nagarjuna, bharavi, bhartrhari, amaru, jayadeva, narayana, somadeva];
+const bilhana: Collection = {
+  info: {
+    id: "bilhana",
+    title: "Bilhaṇa",
+    subtitle: "Caurapañcāśikā · fifty stanzas of a secret love",
+    group: "Lyric & Gnomic Verse",
+    notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
+  },
+  groups: ["Caurapañcāśikā"],
+  credits: "",
+  works: [{
+    slug: "caurapancasika",
+    abbr: "CauP",
+    title: "Caurapañcāśikā",
+    english: "Fifty stanzas of a secret love",
+    summary: "Bilhaṇa’s eleventh-century lyric of remembered love: fifty stanzas, each opening “Even now”, in which a " +
+      "poet recalls a princess he loved in secret, her face, her body, her words and their nights together.",
+    collection: "bilhana",
+    group: "Caurapañcāśikā",
+    levels: [{ name: "Verse" }],
+    sources: SOURCES,
+  }],
+};
+
+const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, nagarjuna, bharavi, bhartrhari, amaru, bilhana, jayadeva, narayana, somadeva];
 
 /** The works of the classical collections, which build.ts reads from the Digital Corpus of Sanskrit. */
 export const CLASSICAL_WORKS: readonly WorkInfo[] = COLLECTIONS.flatMap((c) => c.works);
