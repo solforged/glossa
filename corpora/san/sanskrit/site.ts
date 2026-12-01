@@ -12,6 +12,43 @@ const SOURCES = {
   en: "The reader’s own draft (AI-assisted, 2026)",
 } as const;
 
+const valmiki: Collection = {
+  info: {
+    id: "valmiki",
+    title: "Vālmīki",
+    subtitle: "Rāmāyaṇa · the first poem",
+    group: "Epic",
+    notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
+  },
+  groups: ["Rāmāyaṇa"],
+  credits: "",
+  works: [{
+    slug: "ramayana-1-1",
+    abbr: "Rām. 1.1",
+    title: "Rāmāyaṇa, Bālakāṇḍa 1",
+    english: "Nārada’s story of Rāma",
+    summary: "Vālmīki asks the sage Nārada whether there is now in the world a man perfect in virtue. Nārada names " +
+      "Rāma and tells his whole story in brief: the exile with Sītā and Lakṣmaṇa, Sītā’s abduction by Rāvaṇa, the " +
+      "alliance with Sugrīva and Hanumān, the war in Laṅkā, the return to Ayodhyā and Rāma’s golden reign.",
+    collection: "valmiki",
+    group: "Rāmāyaṇa",
+    levels: [{ name: "Book" }, { name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "ramayana-1-2",
+    abbr: "Rām. 1.2",
+    title: "Rāmāyaṇa, Bālakāṇḍa 2",
+    english: "The first śloka",
+    summary: "After Nārada has told him the story of Rāma, Vālmīki goes down to the Tamasā to bathe and sees a hunter " +
+      "shoot one of a pair of mating curlews. His grief breaks out in a curse that falls into metre, the first śloka; " +
+      "Brahmā appears and bids him tell the whole of Rāma’s story in that measure.",
+    collection: "valmiki",
+    group: "Rāmāyaṇa",
+    levels: [{ name: "Book" }, { name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }],
+};
+
 const vyasa: Collection = {
   info: {
     id: "vyasa",
@@ -48,7 +85,7 @@ const vyasa: Collection = {
   }],
 };
 
-const COLLECTIONS: readonly Collection[] = [vyasa];
+const COLLECTIONS: readonly Collection[] = [vyasa, valmiki];
 
 /** The works of the classical collections, which build.ts reads from the Digital Corpus of Sanskrit. */
 export const CLASSICAL_WORKS: readonly WorkInfo[] = COLLECTIONS.flatMap((c) => c.works);
