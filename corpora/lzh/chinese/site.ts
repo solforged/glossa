@@ -4,9 +4,10 @@
 import type { Collection, ReaderSite } from "../../../src/sites/types";
 import { analects } from "./analects/site";
 import { daxue } from "./daxue/site";
+import { mencius } from "./mencius/site";
 import { zhongyong } from "./zhongyong/site";
 
-const COLLECTIONS: readonly Collection[] = [analects, daxue, zhongyong];
+const COLLECTIONS: readonly Collection[] = [analects, daxue, zhongyong, mencius];
 const BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 const lzh = (text: string) => `<span lang="lzh-Hant">${text}</span>`;
 
