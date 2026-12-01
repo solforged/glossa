@@ -481,7 +481,32 @@ const narayana: Collection = {
   }],
 };
 
-const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, nagarjuna, bharavi, bhartrhari, amaru, jayadeva, narayana];
+const somadeva: Collection = {
+  info: {
+    id: "somadeva",
+    title: "Somadeva",
+    subtitle: "Kathāsaritsāgara · the ocean of story",
+    group: "Fable & Story",
+    notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
+  },
+  groups: ["Kathāsaritsāgara"],
+  credits: "",
+  works: [{
+    slug: "kathasaritsagara-1-1",
+    abbr: "KSS 1.1",
+    title: "Kathāsaritsāgara 1.1",
+    english: "The story told on Kailāsa",
+    summary: "The opening of Somadeva’s eleventh-century ocean of stories. On Kailāsa, Śiva tells Pārvatī a story " +
+      "never heard before; his attendant Puṣpadanta overhears it and tells it to his wife, and Pārvatī’s curse sends " +
+      "him and Mālyavān down to be born as men until the story has been told on earth.",
+    collection: "somadeva",
+    group: "Kathāsaritsāgara",
+    levels: [{ name: "Book" }, { name: "Wave" }, { name: "Verse" }],
+    sources: SOURCES,
+  }],
+};
+
+const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, nagarjuna, bharavi, bhartrhari, amaru, jayadeva, narayana, somadeva];
 
 /** The works of the classical collections, which build.ts reads from the Digital Corpus of Sanskrit. */
 export const CLASSICAL_WORKS: readonly WorkInfo[] = COLLECTIONS.flatMap((c) => c.works);
