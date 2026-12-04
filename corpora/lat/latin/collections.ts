@@ -10,6 +10,8 @@ import * as ovid from "./ovid/build";
 import { SOURCES as OVID } from "./ovid/sources";
 import * as lucretius from "./lucretius/build";
 import { SOURCES as LUCRETIUS } from "./lucretius/sources";
+import * as caesar from "./caesar/build";
+import { SOURCES as CAESAR } from "./caesar/sources";
 import * as catullus from "./catullus/build";
 import { SOURCES as CATULLUS } from "./catullus/sources";
 import * as cicero from "./cicero/build";
@@ -44,6 +46,7 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "lucretius", sources: LUCRETIUS, words: lucretius.words, build: lucretius.build },
   { id: "catullus", sources: CATULLUS, words: catullus.words, build: catullus.build },
   { id: "cicero", sources: CICERO, words: cicero.words, build: cicero.build },
+  { id: "caesar", sources: CAESAR, words: caesar.words, build: caesar.build },
   { id: "sallust", sources: SALLUST, words: sallust.words, build: sallust.build },
   { id: "seneca", sources: SENECA, words: seneca.words, build: seneca.build },
   { id: "tacitus", sources: TACITUS, words: tacitus.words, build: tacitus.build },
