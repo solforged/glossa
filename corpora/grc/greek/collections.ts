@@ -1,0 +1,19 @@
+// The build side of the Ancient Greek reader's collections, in reading order: each one's cache directory, pinned
+// sources, lemmas (for the Wiktionary extract) and build. corpora/grc/greek/site.ts lists the same collections' works.
+import type { CollectionBuild } from "./common";
+import * as homer from "./homer/build";
+import { SOURCES as HOMER } from "./homer/sources";
+
+export interface CollectionSource {
+  /** The collection's id, and its directory under corpora/grc/greek/ and the cache. */
+  id: string;
+  /** Cache path → [URL, SHA-256]. */
+  sources: Readonly<Record<string, readonly [string, string]>>;
+  /** The lemmas of its annotation, with the build's repairs. */
+  lemmas: () => Promise<Set<string>>;
+  build: () => Promise<CollectionBuild>;
+}
+
+export const COLLECTIONS: readonly CollectionSource[] = [
+  { id: "homer", sources: HOMER, lemmas: homer.lemmas, build: homer.build },
+];

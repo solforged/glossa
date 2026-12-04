@@ -79,6 +79,7 @@ export function resolvePackId(idOrCode: string): PackId | undefined {
 // Every reader. A reader `id` lives in corpora/<pack>/<id>/ (site.ts, build.ts, fetch.ts) and reads its language through
 // packs/<pack>/. READER picks the reader for the data build (scripts/run.ts); scripts/pack.ts packs every built one.
 export const READERS = {
+  greek: { pack: "grc", shelf: "greek-latin" },
   edda: { pack: "non", shelf: "germanic" },
   oldenglish: { pack: "ang", shelf: "germanic" },
   nibelungen: { pack: "gmh", shelf: "germanic" },
@@ -104,6 +105,8 @@ export const READER_VIEWS: readonly string[] = ["read", "glossary", "lemma", "se
  * (app/src/main.ts) and moves their saved data and installed packs over (app/src/db.worker.ts).
  */
 export const MOVED: Readonly<Record<string, { reader: ReaderId; collection: string }>> = {
+  homer: { reader: "greek", collection: "homer" },
+  pindar: { reader: "greek", collection: "pindar" },
 };
 
 /** Validates a reader id against `READERS`; throws on an unknown id. */
