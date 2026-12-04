@@ -2,9 +2,10 @@
 // its own edition, annotation and translation. The collections share the dictionaries, the inflection tables, the
 // lexicon and search (corpora/grc/greek/build.ts).
 import type { Collection, ReaderSite } from "../../../src/sites/types";
+import { herodotus } from "./herodotus/site";
 import { homer } from "./homer/site";
 
-const COLLECTIONS: readonly Collection[] = [homer];
+const COLLECTIONS: readonly Collection[] = [homer, herodotus];
 const CC_BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 
 export const site: ReaderSite = {
