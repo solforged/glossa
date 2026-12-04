@@ -21,6 +21,8 @@ import * as sophocles from "./sophocles/build";
 import { SOURCES as SOPHOCLES } from "./sophocles/sources";
 import * as thucydides from "./thucydides/build";
 import { SOURCES as THUCYDIDES } from "./thucydides/sources";
+import * as xenophon from "./xenophon/build";
+import { SOURCES as XENOPHON } from "./xenophon/sources";
 
 export interface CollectionSource {
   /** The collection's id, and its directory under corpora/grc/greek/ and the cache. */
@@ -42,5 +44,6 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "euripides", sources: EURIPIDES, lemmas: euripides.lemmas, build: euripides.build },
   { id: "herodotus", sources: HERODOTUS, lemmas: herodotus.lemmas, build: herodotus.build },
   { id: "thucydides", sources: THUCYDIDES, lemmas: thucydides.lemmas, build: thucydides.build },
+  { id: "xenophon", sources: XENOPHON, lemmas: xenophon.lemmas, build: xenophon.build },
   { id: "epictetus", sources: EPICTETUS, lemmas: epictetus.lemmas, build: epictetus.build },
 ];
