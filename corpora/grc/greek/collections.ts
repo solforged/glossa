@@ -15,6 +15,8 @@ import * as homer from "./homer/build";
 import { SOURCES as HOMER } from "./homer/sources";
 import * as hymns from "./hymns/build";
 import { SOURCES as HYMNS } from "./hymns/sources";
+import * as lysias from "./lysias/build";
+import { SOURCES as LYSIAS } from "./lysias/sources";
 import * as pindar from "./pindar/build";
 import { SOURCES as PINDAR } from "./pindar/sources";
 import * as sophocles from "./sophocles/build";
@@ -45,5 +47,6 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "herodotus", sources: HERODOTUS, lemmas: herodotus.lemmas, build: herodotus.build },
   { id: "thucydides", sources: THUCYDIDES, lemmas: thucydides.lemmas, build: thucydides.build },
   { id: "xenophon", sources: XENOPHON, lemmas: xenophon.lemmas, build: xenophon.build },
+  { id: "lysias", sources: LYSIAS, lemmas: lysias.lemmas, build: lysias.build },
   { id: "epictetus", sources: EPICTETUS, lemmas: epictetus.lemmas, build: epictetus.build },
 ];
