@@ -9,6 +9,8 @@ import * as hesiod from "./hesiod/build";
 import { SOURCES as HESIOD } from "./hesiod/sources";
 import * as homer from "./homer/build";
 import { SOURCES as HOMER } from "./homer/sources";
+import * as hymns from "./hymns/build";
+import { SOURCES as HYMNS } from "./hymns/sources";
 import * as pindar from "./pindar/build";
 import { SOURCES as PINDAR } from "./pindar/sources";
 import * as thucydides from "./thucydides/build";
@@ -27,6 +29,7 @@ export interface CollectionSource {
 export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "homer", sources: HOMER, lemmas: homer.lemmas, build: homer.build },
   { id: "hesiod", sources: HESIOD, lemmas: hesiod.lemmas, build: hesiod.build },
+  { id: "hymns", sources: HYMNS, lemmas: hymns.lemmas, build: hymns.build },
   { id: "pindar", sources: PINDAR, lemmas: pindar.lemmas, build: pindar.build },
   { id: "herodotus", sources: HERODOTUS, lemmas: herodotus.lemmas, build: herodotus.build },
   { id: "thucydides", sources: THUCYDIDES, lemmas: thucydides.lemmas, build: thucydides.build },

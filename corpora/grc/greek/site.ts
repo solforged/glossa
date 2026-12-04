@@ -6,10 +6,11 @@ import { epictetus } from "./epictetus/site";
 import { herodotus } from "./herodotus/site";
 import { hesiod } from "./hesiod/site";
 import { homer } from "./homer/site";
+import { hymns } from "./hymns/site";
 import { pindar } from "./pindar/site";
 import { thucydides } from "./thucydides/site";
 
-const COLLECTIONS: readonly Collection[] = [homer, hesiod, pindar, herodotus, thucydides, epictetus];
+const COLLECTIONS: readonly Collection[] = [homer, hesiod, hymns, pindar, herodotus, thucydides, epictetus];
 const CC_BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 
 export const site: ReaderSite = {
