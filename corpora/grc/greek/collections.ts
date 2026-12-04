@@ -25,6 +25,8 @@ import * as longinus from "./longinus/build";
 import * as lysias from "./lysias/build";
 import { SOURCES as LONGINUS } from "./longinus/sources";
 import { SOURCES as LYSIAS } from "./lysias/sources";
+import * as lucian from "./lucian/build";
+import { SOURCES as LUCIAN } from "./lucian/sources";
 import * as marcus from "./marcus/build";
 import { SOURCES as MARCUS } from "./marcus/sources";
 import * as pindar from "./pindar/build";
@@ -76,4 +78,5 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "epictetus", sources: EPICTETUS, lemmas: epictetus.lemmas, build: epictetus.build },
   { id: "marcus", sources: MARCUS, lemmas: marcus.lemmas, build: marcus.build },
   { id: "longinus", sources: LONGINUS, lemmas: longinus.lemmas, build: longinus.build },
+  { id: "lucian", sources: LUCIAN, lemmas: lucian.lemmas, build: lucian.build },
 ];
