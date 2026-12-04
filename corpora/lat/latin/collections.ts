@@ -8,6 +8,8 @@ import * as horace from "./horace/build";
 import { SOURCES as HORACE } from "./horace/sources";
 import * as lucretius from "./lucretius/build";
 import { SOURCES as LUCRETIUS } from "./lucretius/sources";
+import * as catullus from "./catullus/build";
+import { SOURCES as CATULLUS } from "./catullus/sources";
 import * as cicero from "./cicero/build";
 import { SOURCES as CICERO } from "./cicero/sources";
 import * as boethius from "./boethius/build";
@@ -33,6 +35,7 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "vergil", sources: VERGIL, words: vergil.words, build: vergil.build },
   { id: "horace", sources: HORACE, words: horace.words, build: horace.build },
   { id: "lucretius", sources: LUCRETIUS, words: lucretius.words, build: lucretius.build },
+  { id: "catullus", sources: CATULLUS, words: catullus.words, build: catullus.build },
   { id: "cicero", sources: CICERO, words: cicero.words, build: cicero.build },
   { id: "seneca", sources: SENECA, words: seneca.words, build: seneca.build },
   { id: "boethius", sources: BOETHIUS, words: boethius.words, build: boethius.build },
