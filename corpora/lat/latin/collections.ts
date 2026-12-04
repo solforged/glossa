@@ -16,6 +16,8 @@ import * as cicero from "./cicero/build";
 import { SOURCES as CICERO } from "./cicero/sources";
 import * as boethius from "./boethius/build";
 import { SOURCES as BOETHIUS } from "./boethius/sources";
+import * as sallust from "./sallust/build";
+import { SOURCES as SALLUST } from "./sallust/sources";
 import * as seneca from "./seneca/build";
 import { SOURCES as SENECA } from "./seneca/sources";
 import * as tacitus from "./tacitus/build";
@@ -42,6 +44,7 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "lucretius", sources: LUCRETIUS, words: lucretius.words, build: lucretius.build },
   { id: "catullus", sources: CATULLUS, words: catullus.words, build: catullus.build },
   { id: "cicero", sources: CICERO, words: cicero.words, build: cicero.build },
+  { id: "sallust", sources: SALLUST, words: sallust.words, build: sallust.build },
   { id: "seneca", sources: SENECA, words: seneca.words, build: seneca.build },
   { id: "tacitus", sources: TACITUS, words: tacitus.words, build: tacitus.build },
   { id: "boethius", sources: BOETHIUS, words: boethius.words, build: boethius.build },
