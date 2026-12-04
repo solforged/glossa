@@ -6,6 +6,8 @@ import * as vergil from "./vergil/build";
 import { SOURCES as VERGIL } from "./vergil/sources";
 import * as horace from "./horace/build";
 import { SOURCES as HORACE } from "./horace/sources";
+import * as cicero from "./cicero/build";
+import { SOURCES as CICERO } from "./cicero/sources";
 
 export interface CollectionSource {
   /** Directory under the reader and under its cache. */
@@ -22,4 +24,5 @@ export interface CollectionSource {
 export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "vergil", sources: VERGIL, words: vergil.words, build: vergil.build },
   { id: "horace", sources: HORACE, words: horace.words, build: horace.build },
+  { id: "cicero", sources: CICERO, words: cicero.words, build: cicero.build },
 ];
