@@ -1,8 +1,9 @@
 // The Latin texts share one reader, dictionary and concordance.
 import type { Collection, ReaderSite } from "../../../src/sites/types";
+import { horace } from "./horace/site";
 import { vergil } from "./vergil/site";
 
-const COLLECTIONS: readonly Collection[] = [vergil];
+const COLLECTIONS: readonly Collection[] = [vergil, horace];
 const CC_BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 const CC_BY_NC_SA = '<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>';
 
