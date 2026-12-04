@@ -9,12 +9,13 @@ import { horace } from "./horace/site";
 import { juvenal } from "./juvenal/site";
 import { lucretius } from "./lucretius/site";
 import { ovid } from "./ovid/site";
+import { propertius } from "./propertius/site";
 import { sallust } from "./sallust/site";
 import { seneca } from "./seneca/site";
 import { tacitus } from "./tacitus/site";
 import { vergil } from "./vergil/site";
 
-const COLLECTIONS: readonly Collection[] = [vergil, horace, ovid, lucretius, catullus, cicero, caesar, sallust, seneca, tacitus, juvenal, boethius, aquinas];
+const COLLECTIONS: readonly Collection[] = [vergil, horace, propertius, ovid, lucretius, catullus, cicero, caesar, sallust, seneca, tacitus, juvenal, boethius, aquinas];
 const CC_BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 const CC_BY_NC_SA = '<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>';
 

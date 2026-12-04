@@ -24,6 +24,8 @@ import * as seneca from "./seneca/build";
 import { SOURCES as SENECA } from "./seneca/sources";
 import * as tacitus from "./tacitus/build";
 import { SOURCES as TACITUS } from "./tacitus/sources";
+import * as propertius from "./propertius/build";
+import { SOURCES as PROPERTIUS } from "./propertius/sources";
 import * as juvenal from "./juvenal/build";
 import { SOURCES as JUVENAL } from "./juvenal/sources";
 import * as aquinas from "./aquinas/build";
@@ -44,6 +46,7 @@ export interface CollectionSource {
 export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "vergil", sources: VERGIL, words: vergil.words, build: vergil.build },
   { id: "horace", sources: HORACE, words: horace.words, build: horace.build },
+  { id: "propertius", sources: PROPERTIUS, words: propertius.words, build: propertius.build },
   { id: "ovid", sources: OVID, words: ovid.words, build: ovid.build },
   { id: "lucretius", sources: LUCRETIUS, words: lucretius.words, build: lucretius.build },
   { id: "catullus", sources: CATULLUS, words: catullus.words, build: catullus.build },
