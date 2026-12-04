@@ -1,0 +1,65 @@
+// How the Vulgate edition reads PROIEL's Latin: the tag conversion's rules (scripts/core/proiel-morph.ts), restated in
+// the features the Latin pack labels, which are LASLA's (packs/lat/morph.ts), and the lemma the reader shows.
+import { fold } from "../../../packs/lat/spelling";
+import type { ProielRules } from "../../../scripts/core/proiel-morph";
+
+/** LASLA's aspect and tense for a finite verb of each PROIEL tense: the perfect is Aspect=Perf|Tense=Past. */
+const FINITE: Readonly<Record<string, readonly [aspect: string, tense: string]>> = {
+  Pres: ["Imp", "Pres"], Imp: ["Imp", "Past"], Fut: ["Imp", "Fut"],
+  Perf: ["Perf", "Past"], Pqp: ["Perf", "Pqp"], FutPerf: ["Perf", "Fut"],
+};
+/** LASLA's aspect, without a tense, for a participle or infinitive: the future participle is prospective. */
+const NONFINITE: Readonly<Record<string, string>> = { Pres: "Imp", Perf: "Perf", Fut: "Prosp" };
+
+/**
+ * Latin for the tag conversion. sum is the auxiliary and copula. LASLA's features replace PROIEL's tense (above), its
+ * superlative (Degree=Abs) and its deponents, which are verbs whose lemma ends in -or (Deponent=Yes, as
+ * packs/lat/build/morph.ts gives them); sum and its compounds (possum, adsum) have no voice.
+ */
+export const RULES: ProielRules = {
+  name: "Latin",
+  aux: (lemma) => lemma === "sum",
+  possessors: { meus: ["1", "Sing"], tuus: ["2", "Sing"], noster: ["1", "Plur"], vester: ["2", "Plur"] },
+  negative: { non: true, haud: true, nequaquam: true },
+  voices: "ap",
+  finish: (upos, feats, form) => {
+    if (feats.Degree) feats.Degree = feats.Degree.map((degree) => (degree === "Sup" ? "Abs" : degree));
+    if (upos !== "VERB" && upos !== "AUX") return;
+    const tense = feats.Tense;
+    delete feats.Tense;
+    if (tense) {
+      if (tense.length !== 1) throw new Error(`Latin: several tenses on ${form.lemma}`);
+      if (feats.VerbForm?.[0] === "Fin") {
+        const [aspect, latin] = FINITE[tense[0]!] ?? [];
+        if (!aspect || !latin) throw new Error(`Latin: no tense for ${tense[0]} on ${form.lemma}`);
+        feats.Aspect = [aspect];
+        feats.Tense = [latin];
+      } else {
+        const aspect = NONFINITE[tense[0]!];
+        if (!aspect) throw new Error(`Latin: no aspect for ${tense[0]} on ${form.lemma}`);
+        feats.Aspect = [aspect];
+      }
+    }
+    const lemma = form.lemma.replace(/#\d+$/u, "");
+    if (lemma.endsWith("or")) feats.Deponent = ["Yes"];
+    if (lemma.endsWith("sum")) delete feats.Voice;
+  },
+};
+
+/**
+ * The spellings of a PROIEL lemma, without its homograph number (volo#1): where PROIEL brackets letters some spellings
+ * lack (ex(s)urgo, dext(e)ra), the spelling with them and the one without.
+ */
+export function lemmaSpellings(lemma: string): [string] | [full: string, short: string] {
+  const shown = lemma.replace(/#\d+$/u, "");
+  return shown.includes("(") ? [shown.replace(/[()]/gu, ""), shown.replace(/\([^)]*\)/gu, "")] : [shown];
+}
+
+/**
+ * The lemma the reader shows for PROIEL's: of its spellings, the one with the bracketed letters, or the one without
+ * when only that has a Wiktionary entry (`has`, by lookup key).
+ */
+export function lemmaOf(lemma: string, has: (key: string) => boolean): string {
+  const [full, short] = lemmaSpellings(lemma);
+  return short !== undefined && !has(fold(full)) && has(fold(short)) ? short : full;
+}

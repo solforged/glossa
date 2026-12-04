@@ -90,6 +90,7 @@ export const READERS = {
   tanakh: { pack: "hbo", shelf: "bible" },
   "greek-bible": { pack: "grc", shelf: "bible" },
   gothic: { pack: "got", shelf: "bible" },
+  vulgate: { pack: "lat", shelf: "bible" },
   slavonic: { pack: "chu", shelf: "bible" },
 } as const satisfies Readonly<Record<string, { pack: PackId; shelf: ShelfId }>>;
 

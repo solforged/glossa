@@ -1,0 +1,15 @@
+[
+  {"word": "1PET 3.22 haeredes#1", "lemma": "heres", "morph": "NOUN Case=Nom|Gender=Masc|Number=Plur"},
+  {"word": "1PET 4.15 homicida#1", "lemma": "homicida", "morph": "NOUN Case=Nom|Gender=Masc|Number=Sing"},
+  {"word": "1PET 5.13 Babylone#1", "lemma": "Babylon", "morph": "PROPN Case=Abl|Gender=Fem|Number=Sing"},
+  {"word": "1TIM 6.20 vocum#1", "lemma": "vox", "morph": "NOUN Case=Gen|Gender=Fem|Number=Plur"},
+  {"word": "2TIM 2.15 operarium#1", "lemma": "operarius", "morph": "NOUN Case=Acc|Gender=Masc|Number=Sing"},
+  {"word": "2TIM 2.21 vas#1", "lemma": "vas", "morph": "NOUN Case=Nom|Gender=Neut|Number=Sing"},
+  {"word": "COL 3.5 servitus#1", "lemma": "servitus", "morph": "NOUN Case=Nom|Gender=Fem|Number=Sing"},
+  {"word": "COL 4.11 solatio#1", "lemma": "solacium", "morph": "NOUN Case=Dat|Gender=Neut|Number=Sing"},
+  {"word": "HEB 1.2 haeredem#1", "lemma": "heres", "morph": "NOUN Case=Acc|Gender=Masc|Number=Sing"},
+  {"word": "HEB 7.14 Iuda#1", "lemma": "Iudas", "morph": "PROPN Case=Abl|Gender=Masc|Number=Sing"},
+  {"word": "HEB 10.30 vindicta#1", "lemma": "vindicta", "morph": "NOUN Case=Nom|Gender=Fem|Number=Sing"},
+  {"word": "JAS 2.5 haeredes#1", "lemma": "heres", "morph": "NOUN Case=Acc|Gender=Masc|Number=Plur"},
+  {"word": "JAS 5.2 tineis#1", "lemma": "tinea", "morph": "NOUN Case=Abl|Gender=Fem|Number=Plur"}
+]
