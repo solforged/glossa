@@ -1,0 +1,162 @@
+// The mirror pairs its Latin and English by table row. Retain the pairing (including one-sided rows),
+// rather than trying to align sentences in editions that divide their paragraphs differently.
+import { load } from "cheerio";
+import { inline } from "../../../../scripts/core/html";
+import { PROLOGUE } from "./prologue";
+import { GENTILES_BOOKS, SHORT_WORKS, THEOLOGY_PARTS } from "./site";
+
+export interface Passage { id: string; kind: "head" | "prose"; la: string; en: string }
+const head = (id: string, la: string, en: string): Passage => ({ id, kind: "head", la, en });
+const prose = (id: string, la: string, en: string): Passage => ({ id, kind: "prose", la, en });
+const text = (node: Parameters<typeof inline>[0]) => inline(node).replace(/\s+/gu, " ");
+
+/** Read cells in document order. Some tables use a spanning cell to continue one side of the previous pair. */
+function tablePairs($: ReturnType<typeof load>, table: ReturnType<ReturnType<typeof load>>): [string, string][] {
+  const pairs: [string, string][] = [];
+  for (const row of table.find("tr").toArray()) {
+    const cells = $(row).children("td").toArray();
+    if (cells.length === 0) continue;
+    const [la = "", en = ""] = cells.map(text);
+    if (!la && !en) continue;
+    if (cells.length === 1 && cells[0]!.attribs.colspan === "2" && pairs.length) {
+      // ST I q. 2: the English continuation of the question's first paragraph spans both columns.
+      if (!la.startsWith("In treating of God there will be a threefold division")) {
+        throw new Error(`Unexpected spanning cell: ${la.slice(0, 80)}`);
+      }
+      const previous = pairs.at(-1)!;
+      previous[1] += ` ${la}`;
+    } else if (cells.length >= 2 && cells.slice(2).every((cell) => !text(cell))) pairs.push([la, en]);
+    else throw new Error(`Unexpected Aquinas table row: ${la.slice(0, 80)}`);
+  }
+  return pairs;
+}
+
+export function theologyQuestion(html: string, code: string, question: number): Passage[] {
+  const $ = load(html);
+  const pages = $("table[cellpadding]").toArray();
+  const result: Passage[] = [];
+  // The fifth- and sixth-day questions have a single table containing their sole article.
+  const single = code === "FP" && (question === 71 || question === 72);
+  if (pages.length < (single ? 1 : 2)) throw new Error(`${code} q. ${question}: missing article tables`);
+  pages.forEach((element, index) => {
+    const article = single ? 1 : index;
+    const table = $(element);
+    const id = `${question}.${article}`;
+    const expected = index === 0 ? `${code}Q${question}OUTP1` : `${code}Q${question}A${article}THEP1`;
+    // A repeated number (I q. 114) and missing/stale anchors (I–II qq. 101–102) in the mirror.
+    const broken = code === "FS" && (question === 101 || (question === 102 && article <= 3));
+    const anchor = expected === "FPQ114A5THEP1" ? "FPQ114A4THEP1" : expected;
+    if (!broken && table.prevAll("a[name]").first().attr("name") !== anchor) throw new Error(`Expected ${expected}`);
+    const pairs = tablePairs($, table);
+    if (article && !pairs.some(([la, en]) => la && en)) throw new Error(`${expected}: no parallel text`);
+    const heading = table.prevUntil(broken ? "table" : `a[name=${anchor}]`, "h3").first().get(0);
+    const fallback = index === 0 ? `Quaestio ${question}` : `Articulus ${article}`;
+    const inTable = table.find("tr").first().find("h3").length;
+    const [laTitle, enTitle] = inTable ? pairs.shift()! : [fallback, heading ? text(heading) : ""];
+    result.push(head(`${id}.0`, laTitle || fallback, enTitle || `Question ${question}`));
+    // These English answers (and one reply) span two cells opposite a single Latin paragraph.
+    const splitAnswer = code === "FP" && ["19.8", "34.1", "35.2", "37.1"].includes(id);
+    const splitReply = code === "FP" && id === "42.1";
+    for (let i = 0; i < pairs.length; i++) {
+      const [la, en] = pairs[i]!;
+      if (splitAnswer && !la && en.startsWith("I answer that,")) {
+        const continuation = pairs[i + 1];
+        if (!continuation?.[0].startsWith("Respondeo dicendum")) throw new Error(`ST I ${id}: missing Latin answer`);
+        continuation[1] = `${en} ${continuation[1]}`;
+      } else if (splitReply && !la && en.startsWith("But verbs signify equality")) {
+        const reply = result.at(-1)!;
+        if (!reply.la.startsWith("Ad tertium dicendum")) throw new Error(`ST I ${id}: missing Latin reply`);
+        reply.en += ` ${en}`;
+      } else result.push(prose(`${id}.${i + 1}`, la, en));
+    }
+  });
+  return result;
+}
+
+export function gentilesChapters(html: string, book: number): Passage[] {
+  // Book I, ch. 37: the mirror's Latin title is missing and its chapter label is malformed.
+  const $ = load(html.replace('<a name="37" id="37">p align=center&gt; <b>Chapter 37</b></a>',
+    '<a name="37" id="37">Caput 37</a><td>Chapter 37'));
+  const result: Passage[] = [];
+  for (const element of $("table[cellpadding]").toArray()) {
+    const table = $(element);
+    const first = table.find("tr").first();
+    const chapter = /\bCaput (\d+)/iu.exec(first.text())?.[1] ?? first.find("a[name]").attr("name") ??
+      /^(\d+)$/u.exec(table.prevAll("a[name]").first().attr("name") ?? "")?.[1];
+    if (!chapter) throw new Error(`SCG ${book}: missing chapter number near ${first.text().trim().slice(0, 100)}`);
+    const pairs = tablePairs($, table);
+    // In II.14, II.29, and II.81 only the anchor is in the first row; the body starts immediately after it.
+    const caption = first.text().trim() ? pairs.shift() : undefined;
+    const titles = caption && [caption[0].replace(/^Caput \d+\.?\s*/iu, ""), caption[1].replace(/^Chapter \d+\.?\s*/iu, "")];
+    const [laTitle, enTitle] = titles ? (titles.some(Boolean) ? titles : pairs.shift() ?? []) : [];
+    if (!pairs.length) throw new Error(`SCG ${book}.${chapter}: incomplete chapter`);
+    if (book === 1 && chapter === "61") {
+      const [first, second] = pairs;
+      const split = /^(Hoc autem ostenso, .*?\.) (Veritas enim .*)$/u.exec(second?.[0] ?? "");
+      if (!first || first[0] || !second || !split) throw new Error("SCG 1.61: expected split opening paragraph");
+      first[0] = split[1]!;
+      second[0] = split[2]!;
+    }
+    let current = chapter;
+    let para = 0;
+    result.push(head(`${book}.${current}.0`, laTitle || `Caput ${current}`, enTitle || `Chapter ${current}`));
+    for (const [la, en] of pairs) {
+      const merged = /\[Chapter (\d+)\]\s*/u.exec(en);
+      if (merged && merged[1] !== current) {
+        current = merged[1]!;
+        para = 0;
+        result.push(head(`${book}.${current}.0`, `Caput ${current}`, `Chapter ${current}`));
+      }
+      result.push(prose(`${book}.${current}.${++para}`, la, merged ? en.replace(merged[0], "") : en));
+    }
+  }
+  return result;
+}
+
+export function shortWork(html: string, slug: string): Passage[] {
+  const $ = load(html);
+  const pairs = tablePairs($, $("table[cellpadding]").first());
+  const out: Passage[] = [];
+  let chapter = 0;
+  let paragraph = 0;
+  for (const [la, en] of pairs) {
+    const heading = /^Caput (\d+)/u.exec(la);
+    if (heading) {
+      if (+heading[1]! !== ++chapter) throw new Error(`${slug}: unexpected chapter ${heading[1]}`);
+      paragraph = 0;
+      out.push(head(`${chapter}.0`, la, en));
+    } else out.push(prose(`${chapter}.${++paragraph}`, la, en));
+  }
+  if (chapter !== 6) throw new Error(`${slug}: expected six chapters, got ${chapter}`);
+  return out;
+}
+
+export function readEdition(read: (name: string) => string): Map<string, Passage[]> {
+  const edition = new Map<string, Passage[]>();
+  for (const { code, first, last, slug } of THEOLOGY_PARTS) {
+    const rows: Passage[] = code === "FP" ? [...PROLOGUE] : [];
+    for (let q = first; q <= last; q++) {
+      rows.push(...theologyQuestion(read(`summa/${code}/${code}${String(q).padStart(3, "0")}.html`), code, q));
+    }
+    edition.set(slug, rows);
+  }
+  for (const { book, files, chapters } of GENTILES_BOOKS) {
+    const rows = files.flatMap((file) => gentilesChapters(read(`ContraGentiles${file}.htm`), book));
+    if (book === 2) {
+      // The mirror duplicates the opening of ch. 5 opposite the English conclusion of ch. 4.
+      const next = rows.findIndex((row) => row.id === "2.5.0");
+      const duplicate = rows[next - 1];
+      if (!duplicate?.la.startsWith("Erit autem hic prosecutionis ordo") || duplicate.la !== rows[next + 1]?.la) {
+        throw new Error("SCG 2.4–5: expected duplicate Latin paragraph");
+      }
+      duplicate.la = "";
+    }
+    const numbers = rows.filter((r) => r.kind === "head").map((r) => Number(r.id.split(".")[1]));
+    if (numbers.length !== chapters || numbers.some((n, i) => n !== i + 1)) {
+      throw new Error(`SCG ${book}: expected chapters 1–${chapters} in order, got ${numbers.join(", ")}`);
+    }
+    edition.set(`summa-contra-gentiles-${book}`, rows);
+  }
+  for (const { file, slug } of SHORT_WORKS) edition.set(slug, shortWork(read(file), slug));
+  return edition;
+}
