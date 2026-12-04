@@ -4,8 +4,9 @@
 import type { Collection, ReaderSite } from "../../../src/sites/types";
 import { herodotus } from "./herodotus/site";
 import { homer } from "./homer/site";
+import { thucydides } from "./thucydides/site";
 
-const COLLECTIONS: readonly Collection[] = [homer, herodotus];
+const COLLECTIONS: readonly Collection[] = [homer, herodotus, thucydides];
 const CC_BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 
 export const site: ReaderSite = {

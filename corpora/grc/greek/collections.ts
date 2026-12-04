@@ -5,6 +5,8 @@ import * as herodotus from "./herodotus/build";
 import { SOURCES as HERODOTUS } from "./herodotus/sources";
 import * as homer from "./homer/build";
 import { SOURCES as HOMER } from "./homer/sources";
+import * as thucydides from "./thucydides/build";
+import { SOURCES as THUCYDIDES } from "./thucydides/sources";
 
 export interface CollectionSource {
   /** The collection's id, and its directory under corpora/grc/greek/ and the cache. */
@@ -19,4 +21,5 @@ export interface CollectionSource {
 export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "homer", sources: HOMER, lemmas: homer.lemmas, build: homer.build },
   { id: "herodotus", sources: HERODOTUS, lemmas: herodotus.lemmas, build: herodotus.build },
+  { id: "thucydides", sources: THUCYDIDES, lemmas: thucydides.lemmas, build: thucydides.build },
 ];
