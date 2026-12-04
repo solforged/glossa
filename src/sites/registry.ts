@@ -85,6 +85,7 @@ export const READERS = {
   oldenglish: { pack: "ang", shelf: "germanic" },
   nibelungen: { pack: "gmh", shelf: "germanic" },
   german: { pack: "deu", shelf: "germanic" },
+  sanskrit: { pack: "san", shelf: "indian" },
   chinese: { pack: "lzh", shelf: "chinese" },
   spanish: { pack: "osp", shelf: "romance" },
   // The Bible: the originals, then the translations in the order they were made.
@@ -124,6 +125,9 @@ export const MOVED: Readonly<Record<string, { reader: ReaderId; collection: stri
   zhanguoce: { reader: "chinese", collection: "zhanguoce" },
   septuagint: { reader: "greek-bible", collection: "septuagint" },
   greeknt: { reader: "greek-bible", collection: "new-testament" },
+  rigveda: { reader: "sanskrit", collection: "rigveda" },
+  upanishads: { reader: "sanskrit", collection: "upanishads" },
+  gita: { reader: "sanskrit", collection: "gita" },
 };
 
 /** Validates a reader id against `READERS`; throws on an unknown id. */
