@@ -3,6 +3,7 @@
 // lexicon and search (corpora/grc/greek/build.ts).
 import type { Collection, ReaderSite } from "../../../src/sites/types";
 import { aeschylus } from "./aeschylus/site";
+import { anna } from "./anna/site";
 import { aristotle } from "./aristotle/site";
 import { diodorus } from "./diodorus/site";
 import { epictetus } from "./epictetus/site";
@@ -25,7 +26,7 @@ import { strabo } from "./strabo/site";
 import { thucydides } from "./thucydides/site";
 import { xenophon } from "./xenophon/site";
 
-const COLLECTIONS: readonly Collection[] = [homer, hesiod, hymns, pindar, aeschylus, sophocles, euripides, herodotus, thucydides, xenophon, lysias, plato, aristotle, theocritus, diodorus, strabo, josephus, plutarch, epictetus, marcus, longinus, lucian];
+const COLLECTIONS: readonly Collection[] = [homer, hesiod, hymns, pindar, aeschylus, sophocles, euripides, herodotus, thucydides, xenophon, lysias, plato, aristotle, theocritus, diodorus, strabo, josephus, plutarch, epictetus, marcus, longinus, lucian, anna];
 const CC_BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 
 export const site: ReaderSite = {

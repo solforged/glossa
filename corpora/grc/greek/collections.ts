@@ -2,6 +2,8 @@
 // sources, lemmas (for the Wiktionary extract) and build. corpora/grc/greek/site.ts lists the same collections' works.
 import * as aeschylus from "./aeschylus/build";
 import { SOURCES as AESCHYLUS } from "./aeschylus/sources";
+import * as anna from "./anna/build";
+import { SOURCES as ANNA } from "./anna/sources";
 import * as aristotle from "./aristotle/build";
 import { SOURCES as ARISTOTLE } from "./aristotle/sources";
 import type { CollectionBuild } from "./common";
@@ -79,4 +81,5 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "marcus", sources: MARCUS, lemmas: marcus.lemmas, build: marcus.build },
   { id: "longinus", sources: LONGINUS, lemmas: longinus.lemmas, build: longinus.build },
   { id: "lucian", sources: LUCIAN, lemmas: lucian.lemmas, build: lucian.build },
+  { id: "anna", sources: ANNA, lemmas: anna.lemmas, build: anna.build },
 ];
