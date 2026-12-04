@@ -83,6 +83,7 @@ export const READERS = {
   oldenglish: { pack: "ang", shelf: "germanic" },
   nibelungen: { pack: "gmh", shelf: "germanic" },
   german: { pack: "deu", shelf: "germanic" },
+  spanish: { pack: "osp", shelf: "romance" },
   // The Bible: the originals, then the translations in the order they were made.
 } as const satisfies Readonly<Record<string, { pack: PackId; shelf: ShelfId }>>;
 
