@@ -23,6 +23,8 @@ import * as josephus from "./josephus/build";
 import { SOURCES as JOSEPHUS } from "./josephus/sources";
 import * as lysias from "./lysias/build";
 import { SOURCES as LYSIAS } from "./lysias/sources";
+import * as marcus from "./marcus/build";
+import { SOURCES as MARCUS } from "./marcus/sources";
 import * as pindar from "./pindar/build";
 import { SOURCES as PINDAR } from "./pindar/sources";
 import * as plato from "./plato/build";
@@ -70,4 +72,5 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "josephus", sources: JOSEPHUS, lemmas: josephus.lemmas, build: josephus.build },
   { id: "plutarch", sources: PLUTARCH, lemmas: plutarch.lemmas, build: plutarch.build },
   { id: "epictetus", sources: EPICTETUS, lemmas: epictetus.lemmas, build: epictetus.build },
+  { id: "marcus", sources: MARCUS, lemmas: marcus.lemmas, build: marcus.build },
 ];
