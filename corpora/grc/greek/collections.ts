@@ -31,6 +31,8 @@ import * as lucian from "./lucian/build";
 import { SOURCES as LUCIAN } from "./lucian/sources";
 import * as marcus from "./marcus/build";
 import { SOURCES as MARCUS } from "./marcus/sources";
+import * as philo from "./philo/build";
+import { SOURCES as PHILO } from "./philo/sources";
 import * as pindar from "./pindar/build";
 import { SOURCES as PINDAR } from "./pindar/sources";
 import * as plato from "./plato/build";
@@ -75,6 +77,7 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "theocritus", sources: THEOCRITUS, lemmas: theocritus.lemmas, build: theocritus.build },
   { id: "diodorus", sources: DIODORUS, lemmas: diodorus.lemmas, build: diodorus.build },
   { id: "strabo", sources: STRABO, lemmas: strabo.lemmas, build: strabo.build },
+  { id: "philo", sources: PHILO, lemmas: philo.lemmas, build: philo.build },
   { id: "josephus", sources: JOSEPHUS, lemmas: josephus.lemmas, build: josephus.build },
   { id: "plutarch", sources: PLUTARCH, lemmas: plutarch.lemmas, build: plutarch.build },
   { id: "epictetus", sources: EPICTETUS, lemmas: epictetus.lemmas, build: epictetus.build },
