@@ -29,6 +29,8 @@ import * as plato from "./plato/build";
 import { SOURCES as PLATO } from "./plato/sources";
 import * as theocritus from "./theocritus/build";
 import { SOURCES as THEOCRITUS } from "./theocritus/sources";
+import * as plutarch from "./plutarch/build";
+import { SOURCES as PLUTARCH } from "./plutarch/sources";
 import * as sophocles from "./sophocles/build";
 import { SOURCES as SOPHOCLES } from "./sophocles/sources";
 import * as strabo from "./strabo/build";
@@ -66,5 +68,6 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "diodorus", sources: DIODORUS, lemmas: diodorus.lemmas, build: diodorus.build },
   { id: "strabo", sources: STRABO, lemmas: strabo.lemmas, build: strabo.build },
   { id: "josephus", sources: JOSEPHUS, lemmas: josephus.lemmas, build: josephus.build },
+  { id: "plutarch", sources: PLUTARCH, lemmas: plutarch.lemmas, build: plutarch.build },
   { id: "epictetus", sources: EPICTETUS, lemmas: epictetus.lemmas, build: epictetus.build },
 ];
