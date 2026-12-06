@@ -29,6 +29,8 @@ import * as theocritus from "./theocritus/build";
 import { SOURCES as THEOCRITUS } from "./theocritus/sources";
 import * as sophocles from "./sophocles/build";
 import { SOURCES as SOPHOCLES } from "./sophocles/sources";
+import * as strabo from "./strabo/build";
+import { SOURCES as STRABO } from "./strabo/sources";
 import * as thucydides from "./thucydides/build";
 import { SOURCES as THUCYDIDES } from "./thucydides/sources";
 import * as xenophon from "./xenophon/build";
@@ -60,5 +62,6 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "aristotle", sources: ARISTOTLE, lemmas: aristotle.lemmas, build: aristotle.build },
   { id: "theocritus", sources: THEOCRITUS, lemmas: theocritus.lemmas, build: theocritus.build },
   { id: "diodorus", sources: DIODORUS, lemmas: diodorus.lemmas, build: diodorus.build },
+  { id: "strabo", sources: STRABO, lemmas: strabo.lemmas, build: strabo.build },
   { id: "epictetus", sources: EPICTETUS, lemmas: epictetus.lemmas, build: epictetus.build },
 ];
