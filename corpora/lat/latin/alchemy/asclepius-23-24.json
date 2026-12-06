@@ -1,0 +1,137 @@
+[
+  {
+    "id": "23.1",
+    "en": "Hermes: But let what I have said about human beings apply to the few who are devout in mind. Of the wicked let us say nothing, lest even thinking of them profane our most sacred discourse.",
+    "note": "The section begins in the middle of Hermes’s speech. The English supplies the speakers’ names; Asclepius first answers at 23.4.",
+    "glosses": {
+      "contemplatio": "mental dwelling on something; here, giving the wicked even one’s attention"
+    }
+  },
+  {
+    "id": "23.2",
+    "en": "And since the subject we are being called on to discuss is the kinship and fellowship between human beings and gods, learn, Asclepius, what power and strength man has.",
+    "glosses": {
+      "cognatio": "kinship, a natural bond of the same family: Hermes claims humans and gods are related",
+      "consortium": "fellowship; literally a shared lot"
+    }
+  },
+  {
+    "id": "23.3",
+    "en": "The Lord and Father (or, to name the highest, God) is the maker of the heavenly gods; in the same way man is the fashioner of the gods who are in the temples, content to be near human beings. Man is not only illumined but also illumines; he does not only advance toward God but also gives form to gods. Are you astonished, Asclepius? Or do you doubt, like so many?",
+    "note": "Thomas prints inlumina[n]tur and inlumina[n]t. Deleting the bracketed n makes the human being the subject of both verbs: he receives light and gives it. Keeping the n would make the verbs plural and point back to the temple gods.",
+    "glosses": {
+      "fictor": "one who shapes or moulds, as a sculptor or potter does; set against effector, God’s ‘making’ of the heavenly gods",
+      "effector": "a maker, one who brings something about",
+      "conformo": "to give form to; the verb Hermes uses of humans producing gods, and again in 23.6 of their images"
+    }
+  },
+  {
+    "id": "23.4",
+    "en": "Asclepius: I am abashed, Trismegistus. But I gladly agree with what you say, and I judge the man most blessed who has won so great a happiness."
+  },
+  {
+    "id": "23.5",
+    "en": "Hermes: And not without reason is he worthy of wonder who is the greatest of all. It is agreed by everyone that the race of the gods sprang from the purest part of nature, and that their signs are, so to speak, heads alone standing in for the whole.",
+    "note": "The force of signa is uncertain. The contrast is with the images in 23.6: there the whole body is represented, not just the head.",
+    "glosses": {
+      "signum": "a sign, token or image by which a god is recognised"
+    }
+  },
+  {
+    "id": "23.6",
+    "en": "But the images of the gods that humankind shapes are made from both natures: from the divine, which is purer and far more godlike, and from what belongs to the human sphere, that is, from the material they are built of. They are formed not only with heads but with all their limbs and the whole body.",
+    "note": "Intra homines est is literally “is within men”. The explanation id est ex materia shows what is meant: the stuff of the image, set beside the divine nature that animates it.",
+    "glosses": {
+      "species": "outward form, hence a figure or likeness; here, a god’s image made by human hands",
+      "humanitas": "humankind as a whole, the human race and its nature; not ‘kindness’"
+    }
+  },
+  {
+    "id": "23.7",
+    "en": "Humankind always remembers its nature and origin and goes on imitating the divine: just as the Father and Lord made the eternal gods to resemble himself, so human beings fashion gods in the likeness of their own faces.",
+    "note": "Augustine quotes this sentence and the exchange about statues at 24.1–2. The selection from his work begins a little later, where he quotes 24.3."
+  },
+  {
+    "id": "24.1",
+    "en": "Asclepius: Do you mean statues, Trismegistus? Hermes: Statues, Asclepius. Do you see how much you yourself still doubt?",
+    "glosses": {
+      "statua": "an image standing in a temple; Hermes insists these are alive and active"
+    }
+  },
+  {
+    "id": "24.2",
+    "en": "Statues endowed with life, full of awareness and breath, doing deeds so great and of such a kind; statues that know the future and foretell it by lots, by a seer, by dreams and many other means; that bring infirmities on people and cure them, and give sorrow and joy as each deserves.",
+    "glosses": {
+      "praescius": "knowing beforehand",
+      "uates": "a seer or inspired prophet"
+    }
+  },
+  {
+    "id": "24.3",
+    "en": "Do you not know, Asclepius, that Egypt is the image of heaven, or, to put it more truly, the transfer or descent of everything that is governed and set in motion in heaven? And if I must speak still more truly, our land is the temple of the whole world.",
+    "note": "Compare Civ. 8.23.1. Augustine quotes this description of Egypt before telling his readers what he thinks will become of its worship.",
+    "glosses": {
+      "templum": "a consecrated precinct, not only a building: Egypt is imagined as the sanctuary of the whole cosmos",
+      "imago": "image or likeness: Egypt copies the order of heaven",
+      "descensio": "a coming down, the downward counterpart of translatio, ‘transfer’"
+    }
+  },
+  {
+    "id": "24.4",
+    "en": "Yet since the wise ought to foresee everything, there is something you must know. A time will come when it will be plain that the Egyptians, for all their devotion and care in worship, have honoured the divine in vain. All their holy worship of the gods will come to nothing.",
+    "note": "Thomas prints 〈d〉eorum, supplying a letter to give “of the gods” in place of eorum, “their”. Augustine’s quotation at Civ. 8.23.2 stops at servasse, before the final clause.",
+    "glosses": {
+      "incassum": "to no effect, in vain",
+      "ueneratio": "reverent worship, the awe due to divine things"
+    }
+  },
+  {
+    "id": "24.5",
+    "en": "For divinity will go back from the earth to heaven, Egypt will be left behind, and the land that was the seat of religions will be widowed of the presence of the divine powers and abandoned.",
+    "glosses": {
+      "diuinitas": "the divine nature or presence; here the gods themselves, who are said to leave",
+      "numen": "a god’s power or presence, felt where the god is"
+    }
+  },
+  {
+    "id": "24.6",
+    "en": "When foreigners fill this country, its rites will not merely be neglected. Something harsher will follow: religion, piety and the worship of the gods will be forbidden as if by law, with a penalty laid down.",
+    "note": "Thomas marks neglectum (“neglect”) with a dagger: its grammatical construction is uncertain, and a verb may be missing. The English conveys the contrast with prohibitio (“a ban”) without supplying a verb in the Latin.",
+    "glosses": {
+      "alienigena": "a foreigner, someone born elsewhere",
+      "prohibitio": "a ban, here enforced by a penalty fixed in advance"
+    }
+  },
+  {
+    "id": "24.7",
+    "en": "Then this most holy land, seat of shrines and temples, will be crammed with tombs and with the dead.",
+    "glosses": {
+      "delubrum": "a shrine; paired here with templum, ‘temple’"
+    }
+  },
+  {
+    "id": "24.8",
+    "en": "O Egypt, Egypt, of your religions only tales will remain, and those unbelievable to your own descendants; only words cut in stone will remain, telling of your pious deeds.",
+    "note": "Hermes turns from Asclepius to address the land itself. The sentence runs on in Thomas into the next row without a break.",
+    "glosses": {
+      "aegyptus": "the form Aegypte is the vocative: Hermes speaks to the country as to a person"
+    }
+  },
+  {
+    "id": "24.9",
+    "en": "And a Scythian or an Indian or someone of the kind will settle in Egypt, that is, some neighbouring barbarian. For divinity will go back to heaven, the people left behind will all die, and so Egypt will be deserted, widowed of god and man alike.",
+    "glosses": {
+      "barbaria": "the land or people of the barbarians, outsiders to the Graeco-Roman or Egyptian world",
+      "uiduo": "to widow, to strip of a partner; Egypt loses both god and man"
+    }
+  },
+  {
+    "id": "24.10",
+    "en": "You I now address, most holy river, and I foretell what will happen to you: you will burst out, brimming with streaming blood right up to your banks, and the sacred waters will not only be fouled with blood but wholly spoiled; and the buried will far outnumber the living. Whoever survives will be recognised as an Egyptian only by his language, while by his actions he will seem a stranger.",
+    "note": "The river is the Nile, though the Latin does not name it. Thomas’s angle brackets mark letters he supplies: 〈cor〉rumpentur completes the transmitted rumpentur, “will be broken”. The reading text has corrumpentur, “will be spoiled”.",
+    "glosses": {
+      "flumen": "a river, here the Nile, addressed as a sacred being",
+      "superstes": "surviving, one who outlives the disaster"
+    }
+  }
+]

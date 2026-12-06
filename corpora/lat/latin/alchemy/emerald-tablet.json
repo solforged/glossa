@@ -1,0 +1,98 @@
+[
+  {
+    "id": "pr",
+    "en": "The wordes of the secrets of Hermes, which were written in a Smaragdine Table, and found betweene his hands in an obscure vaute, wherin his body lay buried.",
+    "note": "Read quae with verba (“the words which were written”). The 1541 print abbreviates the relative; EMLAP expands it as quam. The Latin ends “in a dark cave in which his buried body was found.”",
+    "glosses": {
+      "smaragdus": "emerald: the legendary tablet takes its name from the stone",
+      "hermes": "Hermes Trismegistus, the sage to whom the text is attributed"
+    }
+  },
+  {
+    "id": "1",
+    "en": "It is true without leasing, certain and most true.",
+    "note": "“Leasing” means lying or falsehood: sine mendacio."
+  },
+  {
+    "id": "2",
+    "en": "That which is beneath is like that which is aboue: & that which is aboue, is like that which is beneath, to worke the miracles of one thing.",
+    "note": "Hortulanus quotes this saying in three pieces: the lower at 2.1, the upper at 2.3, and the wonders of one thing at 2.4. Only the commentator identifies that “one thing” explicitly as the stone."
+  },
+  {
+    "id": "3",
+    "en": "And as all things haue proceeded from one, by the meditatiõ of one,",
+    "note": "The English sentence continues into the next saying. The bar over õ supplies the missing n in “meditation”."
+  },
+  {
+    "id": "4",
+    "en": "so all things haue sprung from this one thing by adaptation.",
+    "glosses": { "adaptatio": "a fitting or adjustment: how the many things arise from the one" }
+  },
+  {
+    "id": "5",
+    "en": "His father is the sun, his mother is the moone,",
+    "note": "The Tablet names the parents without identifying any metals. In chapter IV of his commentary Hortulanus reads Sol as the philosophers’ gold and Luna as their silver."
+  },
+  {
+    "id": "6",
+    "en": "the wind bore it in hir belly."
+  },
+  {
+    "id": "7",
+    "en": "The earth is his nurse."
+  },
+  {
+    "id": "8",
+    "en": "The father of all the telesme of this world is here.",
+    "note": "Totius mundi means “of the whole world,” rather than “of this world.” The English takes hic as the adverb “here”; it can also be read as the demonstrative “this.”",
+    "glosses": { "telesmus": "a disputed term associated with perfection or accomplishment; the 1597 translator keeps it as “telesme” rather than choosing an English equivalent" }
+  },
+  {
+    "id": "9",
+    "en": "His force and power is perfect, if it be turned into earth.",
+    "note": "“Force and power” renders one Latin word, vis. The feminine versa refers back to that power."
+  },
+  {
+    "id": "10",
+    "en": "Thou shalt seperate the earth from the fire, the thinne from the thicke, and that gently with great discretion.",
+    "note": "The 1541 print abbreviates suaviter, “gently” (EMLAP: suauitur). Cum magno ingenio means “with great skill.”"
+  },
+  {
+    "id": "11",
+    "en": "It ascendeth from the Earth into Heauen: and againe it discendeth into the earth, and receiueth the power of the superiours and inferiours:",
+    "note": "The 1597 printing ends p. 16 with “and” and begins p. 17 with “and againe.” The repeated “and” is printed once here."
+  },
+  {
+    "id": "12",
+    "en": "so shalt thou haue the glorie of the whole worlde."
+  },
+  {
+    "id": "13",
+    "en": "All obscuritie therefore shall flie away from thee."
+  },
+  {
+    "id": "14",
+    "en": "This is the mightie power of all power, for it shal ouercome euery subtile thing, and pearce through euery solide thing."
+  },
+  {
+    "id": "15",
+    "en": "So was the worlde created."
+  },
+  {
+    "id": "16",
+    "en": "Here shall be maruailous adabtations, whereof this is the meane.",
+    "note": "Hinc means “from this” or “hence.” The English reads “Here,” and “adabtations” is the spelling on p. 17.",
+    "glosses": { "adaptatio": "a fitting or adjustment; the same term used for the origin of all things in saying 4" }
+  },
+  {
+    "id": "17",
+    "en": "Therefore am I called Hermes Trismegistus, or the thrice great Interpreter: hauing three parts of the Philosophy of the whole world.",
+    "note": "The 1597 translator adds “or the thrice great Interpreter.” The Latin gives only the name, and does not name the three parts of philosophy.",
+    "glosses": { "trismegistus": "thrice-great: the Greek epithet of Hermes" }
+  },
+  {
+    "id": "18",
+    "en": "That which I haue spoken of the operation of the Sunne, is finished.",
+    "glosses": { "operatio": "the working of the Sun: the speaker’s closing name for the subject of the Tablet" }
+  }
+]

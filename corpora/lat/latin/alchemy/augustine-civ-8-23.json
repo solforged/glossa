@@ -1,0 +1,37 @@
+[
+  {
+    "id": "8.23.1",
+    "en": "Hermes, quoted by Augustine: Do you not know, Asclepius, that Egypt is the image of heaven, or, to put it more accurately, the transfer or descent of all that is governed and put into action in heaven? And if the truth is to be spoken still more fully, our land is the temple of the whole world.",
+    "note": "The excerpt opens inside Augustine’s quotation of Hermes. Compare Ascl. 24.3: Augustine has ac si where the dialogue has et si, with no change of sense.",
+    "glosses": {
+      "templum": "a consecrated precinct, not only a building: Hermes imagines Egypt as the sanctuary of the whole cosmos",
+      "imago": "image or likeness: Egypt copies the order of heaven"
+    }
+  },
+  {
+    "id": "8.23.2",
+    "en": "Yet since a wise person ought to foresee everything, there is something you must know. A time will come when it will be plain that the Egyptians, for all their devotion and care in worship, have honoured the divine in vain.",
+    "note": "This is where Augustine closes the quotation. His text has prudentem, “a wise person”, and quo, “in which”; the dialogue at Ascl. 24.4 has the plural prudentes and cum, “when”, and goes on to foretell the departure of the gods.",
+    "glosses": {
+      "incassum": "to no effect, in vain"
+    }
+  },
+  {
+    "id": "8.23.3",
+    "en": "Augustine: Hermes then develops this theme at length. He seems to be foretelling our own time: the truer and holier the Christian religion is, the more vigorously and freely it overthrows every deceitful thing people have fashioned, so that the grace of the true Saviour may free a human being from gods of human making and bring him under the God who made him.",
+    "note": "Deinde marks Augustine’s return to his own voice. Where Hermes goes on to mourn the loss of Egypt’s worship, Augustine hears a promise of liberation. Compare fictor, “fashioner”, at Ascl. 23.3 with Augustine’s figmenta, the things fashioned.",
+    "glosses": {
+      "figmentum": "something shaped or invented; for Augustine, a made-up thing, here applied to gods that men produce",
+      "fallax": "deceitful, misleading"
+    }
+  },
+  {
+    "id": "8.23.4",
+    "en": "But in foretelling all this Hermes speaks as a friend to those very deceptions of the demons. He does not name Christianity outright. He speaks as though what was being swept away and blotted out were the very rites that kept the likeness of heaven alive in Egypt. So he bears witness to what is to come, but his prophecy is a kind of lament.",
+    "note": "The “likeness of heaven” recalls the image of Egypt as heaven’s counterpart at the start of the quotation. Calling the rites demonic is Augustine’s judgment, not Hermes’s.",
+    "glosses": {
+      "ludificatio": "mockery or deception; Augustine’s own label for the demons’ tricks, not a word Hermes uses",
+      "luctuosus": "mournful, full of grief"
+    }
+  }
+]

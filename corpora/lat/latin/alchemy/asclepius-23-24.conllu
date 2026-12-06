@@ -1,0 +1,681 @@
+# newdoc id = asclepius-23-24
+
+# newpar id = 23.1
+# sent_id = 23.1
+# text = Sed de hominibus istud dictum paucis sit pia mente praeditis. De vitiosis vero nihil dicendum est, ne sanctissimus sermo eorum contemplatione violetur.
+1	Sed	sed	CCONJ	_	_	_	_	_	_
+2	de	de	ADP	_	AdpType=Prep	_	_	_	_
+3	hominibus	homo	NOUN	_	Case=Abl|Gender=Masc|Number=Plur	_	_	_	_
+4	istud	iste	DET	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	_
+5	dictum	dico	VERB	_	Aspect=Perf|Case=Nom|Gender=Neut|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+6	paucis	paucus	ADJ	_	Case=Abl|Degree=Pos|Gender=Masc|Number=Plur	_	_	_	_
+7	sit	sum	AUX	_	Aspect=Imp|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+8	pia	pius	ADJ	_	Case=Abl|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+9	mente	mens	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+10	praeditis	praeditus	ADJ	_	Case=Abl|Degree=Pos|Gender=Masc|Number=Plur	_	_	_	SpaceAfter=No
+11	.	.	PUNCT	_	_	_	_	_	_
+12	De	de	ADP	_	AdpType=Prep	_	_	_	_
+13	vitiosis	vitiosus	ADJ	_	Case=Abl|Degree=Pos|Gender=Masc|Number=Plur	_	_	_	_
+14	vero	uero	ADV	_	Degree=Pos	_	_	_	_
+15	nihil	nihil	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Ind	_	_	_	_
+16	dicendum	dico	VERB	_	Aspect=Prosp|Case=Nom|Gender=Neut|Number=Sing|VerbForm=Gdv|Voice=Pass	_	_	_	_
+17	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+18	,	,	PUNCT	_	_	_	_	_	_
+19	ne	ne	SCONJ	_	_	_	_	_	_
+20	sanctissimus	sanctus	ADJ	_	Case=Nom|Degree=Abs|Gender=Masc|Number=Sing	_	_	_	_
+21	sermo	sermo	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+22	eorum	is	PRON	_	Case=Gen|Gender=Masc|Number=Plur|PronType=Prs	_	_	_	_
+23	contemplatione	contemplatio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+24	violetur	uiolo	VERB	_	Aspect=Imp|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+25	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 23.2
+# sent_id = 23.2
+# text = Et quoniam de cognatione et consortio hominum deorumque nobis indicitur sermo, potestatem hominis, o Asclepi, vimque cognosce.
+1	Et	et	CCONJ	_	_	_	_	_	_
+2	quoniam	quoniam	SCONJ	_	_	_	_	_	_
+3	de	de	ADP	_	AdpType=Prep	_	_	_	_
+4	cognatione	cognatio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+5	et	et	CCONJ	_	_	_	_	_	_
+6	consortio	consortium	NOUN	_	Case=Abl|Gender=Neut|Number=Sing	_	_	_	_
+7	hominum	homo	NOUN	_	Case=Gen|Gender=Masc|Number=Plur	_	_	_	_
+8-9	deorumque	_	_	_	_	_	_	_	_
+8	deorum	deus	NOUN	_	Case=Gen|Gender=Masc|Number=Plur	_	_	_	_
+9	que	que	CCONJ	_	_	_	_	_	_
+10	nobis	ego	PRON	_	Case=Dat|Number=Plur|Person=1|PronType=Prs	_	_	_	_
+11	indicitur	indico	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+12	sermo	sermo	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+13	,	,	PUNCT	_	_	_	_	_	_
+14	potestatem	potestas	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+15	hominis	homo	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+16	,	,	PUNCT	_	_	_	_	_	_
+17	o	o	INTJ	_	_	_	_	_	_
+18	Asclepi	asclepius	PROPN	_	Case=Voc|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+19	,	,	PUNCT	_	_	_	_	_	_
+20-21	vimque	_	_	_	_	_	_	_	_
+20	vim	uis	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+21	que	que	CCONJ	_	_	_	_	_	_
+22	cognosce	cognosco	VERB	_	Aspect=Imp|Mood=Imp|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+23	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 23.3
+# sent_id = 23.3
+# text = Dominus et pater vel, quod est summum, deus ut effector est deorum caelestium, ita homo fictor est deorum, qui in templis sunt humana proximitate contenti, et non solum inluminatur, verum etiam inluminat, nec solum ad deum proficit, verum etiam conformat deos. Miraris, o Asclepi, an numquid et tu diffidis ut multi?”
+1	Dominus	dominus	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+2	et	et	CCONJ	_	_	_	_	_	_
+3	pater	pater	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+4	vel	uel	CCONJ	_	_	_	_	_	SpaceAfter=No
+5	,	,	PUNCT	_	_	_	_	_	_
+6	quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+7	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+8	summum	summus	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+9	,	,	PUNCT	_	_	_	_	_	_
+10	deus	deus	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+11	ut	ut	SCONJ	_	_	_	_	_	_
+12	effector	effector	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+13	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+14	deorum	deus	NOUN	_	Case=Gen|Gender=Masc|Number=Plur	_	_	_	_
+15	caelestium	caelestis	ADJ	_	Case=Gen|Degree=Pos|Gender=Masc|Number=Plur	_	_	_	SpaceAfter=No
+16	,	,	PUNCT	_	_	_	_	_	_
+17	ita	ita	ADV	_	Degree=Pos	_	_	_	_
+18	homo	homo	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+19	fictor	fictor	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+20	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+21	deorum	deus	NOUN	_	Case=Gen|Gender=Masc|Number=Plur	_	_	_	SpaceAfter=No
+22	,	,	PUNCT	_	_	_	_	_	_
+23	qui	qui	PRON	_	Case=Nom|Gender=Masc|Number=Plur|PronType=Rel	_	_	_	_
+24	in	in	ADP	_	AdpType=Prep	_	_	_	_
+25	templis	templum	NOUN	_	Case=Abl|Gender=Neut|Number=Plur	_	_	_	_
+26	sunt	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+27	humana	humanus	ADJ	_	Case=Abl|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+28	proximitate	proximitas	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+29	contenti	contentus	ADJ	_	Case=Nom|Degree=Pos|Gender=Masc|Number=Plur	_	_	_	SpaceAfter=No
+30	,	,	PUNCT	_	_	_	_	_	_
+31	et	et	CCONJ	_	_	_	_	_	_
+32	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+33	solum	solum	ADV	_	Degree=Pos	_	_	_	_
+34	inluminatur	inlumino	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+35	,	,	PUNCT	_	_	_	_	_	_
+36	verum	uerum	CCONJ	_	_	_	_	_	_
+37	etiam	etiam	ADV	_	Degree=Pos	_	_	_	_
+38	inluminat	inlumino	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+39	,	,	PUNCT	_	_	_	_	_	_
+40	nec	nec	CCONJ	_	Polarity=Neg	_	_	_	_
+41	solum	solum	ADV	_	Degree=Pos	_	_	_	_
+42	ad	ad	ADP	_	AdpType=Prep	_	_	_	_
+43	deum	deus	NOUN	_	Case=Acc|Gender=Masc|Number=Sing	_	_	_	_
+44	proficit	proficio	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+45	,	,	PUNCT	_	_	_	_	_	_
+46	verum	uerum	CCONJ	_	_	_	_	_	_
+47	etiam	etiam	ADV	_	Degree=Pos	_	_	_	_
+48	conformat	conformo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+49	deos	deus	NOUN	_	Case=Acc|Gender=Masc|Number=Plur	_	_	_	SpaceAfter=No
+50	.	.	PUNCT	_	_	_	_	_	_
+51	Miraris	miror	VERB	_	Aspect=Imp|Deponent=Yes|Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+52	,	,	PUNCT	_	_	_	_	_	_
+53	o	o	INTJ	_	_	_	_	_	_
+54	Asclepi	asclepius	PROPN	_	Case=Voc|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+55	,	,	PUNCT	_	_	_	_	_	_
+56	an	an	CCONJ	_	_	_	_	_	_
+57	numquid	numquid	ADV	_	Degree=Pos	_	_	_	_
+58	et	et	ADV	_	Degree=Pos	_	_	_	_
+59	tu	tu	PRON	_	Case=Nom|Number=Sing|Person=2|PronType=Prs	_	_	_	_
+60	diffidis	diffido	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+61	ut	ut	SCONJ	_	_	_	_	_	_
+62	multi	multus	ADJ	_	Case=Nom|Degree=Pos|Gender=Masc|Number=Plur	_	_	_	SpaceAfter=No
+63	?	?	PUNCT	_	_	_	_	_	SpaceAfter=No
+64	”	”	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 23.4
+# sent_id = 23.4
+# text = “Confundor, o Trismegiste, sed tuis verbis libenter adsensus felicissimum hominem iudico, qui sit tantam felicitatem consecutus.”
+1	“	“	PUNCT	_	_	_	_	_	SpaceAfter=No
+2	Confundor	confundo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+3	,	,	PUNCT	_	_	_	_	_	_
+4	o	o	INTJ	_	_	_	_	_	_
+5	Trismegiste	trismegistus	PROPN	_	Case=Voc|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+6	,	,	PUNCT	_	_	_	_	_	_
+7	sed	sed	CCONJ	_	_	_	_	_	_
+8	tuis	tuus	DET	_	Case=Abl|Gender=Masc|Number=Plur|Number[psor]=Sing|Person[psor]=2|Poss=Yes|PronType=Prs	_	_	_	_
+9	verbis	uerbum	NOUN	_	Case=Abl|Gender=Neut|Number=Plur	_	_	_	_
+10	libenter	libenter	ADV	_	Degree=Pos	_	_	_	_
+11	adsensus	adsentior	VERB	_	Aspect=Perf|Case=Nom|Deponent=Yes|Gender=Masc|Number=Sing|VerbForm=Part	_	_	_	_
+12	felicissimum	felix	ADJ	_	Case=Acc|Degree=Abs|Gender=Masc|Number=Sing	_	_	_	_
+13	hominem	homo	NOUN	_	Case=Acc|Gender=Masc|Number=Sing	_	_	_	_
+14	iudico	iudico	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+15	,	,	PUNCT	_	_	_	_	_	_
+16	qui	qui	PRON	_	Case=Nom|Gender=Masc|Number=Sing|PronType=Rel	_	_	_	_
+17	sit	sum	AUX	_	Aspect=Imp|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+18	tantam	tantus	ADJ	_	Case=Acc|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+19	felicitatem	felicitas	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+20	consecutus	consequor	VERB	_	Aspect=Perf|Case=Nom|Deponent=Yes|Gender=Masc|Number=Sing|VerbForm=Part	_	_	_	SpaceAfter=No
+21	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+22	”	”	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 23.5
+# sent_id = 23.5
+# text = “Nec inmerito miraculo dignus est, qui est omnium maximus. Deorum genus omnium confessione manifestum est de mundissima parte naturae esse prognatum signaque eorum sola quasi capita pro omnibus esse.
+1	“	“	PUNCT	_	_	_	_	_	SpaceAfter=No
+2	Nec	nec	CCONJ	_	Polarity=Neg	_	_	_	_
+3	inmerito	inmerito	ADV	_	Degree=Pos	_	_	_	_
+4	miraculo	miraculum	NOUN	_	Case=Abl|Gender=Neut|Number=Sing	_	_	_	_
+5	dignus	dignus	ADJ	_	Case=Nom|Degree=Pos|Gender=Masc|Number=Sing	_	_	_	_
+6	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+7	,	,	PUNCT	_	_	_	_	_	_
+8	qui	qui	PRON	_	Case=Nom|Gender=Masc|Number=Sing|PronType=Rel	_	_	_	_
+9	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+10	omnium	omnis	DET	_	Case=Gen|Gender=Masc|Number=Plur|PronType=Tot	_	_	_	_
+11	maximus	magnus	ADJ	_	Case=Nom|Degree=Abs|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+12	.	.	PUNCT	_	_	_	_	_	_
+13	Deorum	deus	NOUN	_	Case=Gen|Gender=Masc|Number=Plur	_	_	_	_
+14	genus	genus	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+15	omnium	omnis	DET	_	Case=Gen|Gender=Masc|Number=Plur|PronType=Tot	_	_	_	_
+16	confessione	confessio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+17	manifestum	manifestus	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	_
+18	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+19	de	de	ADP	_	AdpType=Prep	_	_	_	_
+20	mundissima	mundus	ADJ	_	Case=Abl|Degree=Abs|Gender=Fem|Number=Sing	_	_	_	_
+21	parte	pars	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+22	naturae	natura	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+23	esse	sum	AUX	_	Aspect=Imp|Tense=Pres|VerbForm=Inf	_	_	_	_
+24	prognatum	prognascor	VERB	_	Aspect=Perf|Case=Acc|Deponent=Yes|Gender=Neut|Number=Sing|VerbForm=Part	_	_	_	_
+25-26	signaque	_	_	_	_	_	_	_	_
+25	signa	signum	NOUN	_	Case=Acc|Gender=Neut|Number=Plur	_	_	_	_
+26	que	que	CCONJ	_	_	_	_	_	_
+27	eorum	is	PRON	_	Case=Gen|Gender=Masc|Number=Plur|PronType=Prs	_	_	_	_
+28	sola	solus	ADJ	_	Case=Acc|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+29	quasi	quasi	ADV	_	Degree=Pos	_	_	_	_
+30	capita	caput	NOUN	_	Case=Acc|Gender=Neut|Number=Plur	_	_	_	_
+31	pro	pro	ADP	_	AdpType=Prep	_	_	_	_
+32	omnibus	omnis	DET	_	Case=Abl|Gender=Masc|Number=Plur|PronType=Tot	_	_	_	_
+33	esse	sum	AUX	_	Aspect=Imp|Tense=Pres|VerbForm=Inf	_	_	_	SpaceAfter=No
+34	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 23.6
+# sent_id = 23.6
+# text = Species vero deorum, quas conformat humanitas, ex utraque natura conformatae sunt, ex divina, quae est purior multoque divinior, et ex ea, quae intra homines est, id est ex materia, qua fuerint fabricatae, et non solum capitibus solis sed membris omnibus totoque corpore figurantur.
+1	Species	species	NOUN	_	Case=Nom|Gender=Fem|Number=Plur	_	_	_	_
+2	vero	uero	ADV	_	Degree=Pos	_	_	_	_
+3	deorum	deus	NOUN	_	Case=Gen|Gender=Masc|Number=Plur	_	_	_	SpaceAfter=No
+4	,	,	PUNCT	_	_	_	_	_	_
+5	quas	qui	PRON	_	Case=Acc|Gender=Fem|Number=Plur|PronType=Rel	_	_	_	_
+6	conformat	conformo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+7	humanitas	humanitas	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+8	,	,	PUNCT	_	_	_	_	_	_
+9	ex	ex	ADP	_	AdpType=Prep	_	_	_	_
+10	utraque	uterque	DET	_	Case=Abl|Gender=Fem|Number=Sing|PronType=Tot	_	_	_	_
+11	natura	natura	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+12	conformatae	conformo	VERB	_	Aspect=Perf|Case=Nom|Gender=Fem|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+13	sunt	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+14	,	,	PUNCT	_	_	_	_	_	_
+15	ex	ex	ADP	_	AdpType=Prep	_	_	_	_
+16	divina	diuinus	ADJ	_	Case=Abl|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+17	,	,	PUNCT	_	_	_	_	_	_
+18	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+19	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+20	purior	purus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Fem|Number=Sing	_	_	_	_
+21-22	multoque	_	_	_	_	_	_	_	_
+21	multo	multo	ADV	_	Degree=Pos	_	_	_	_
+22	que	que	CCONJ	_	_	_	_	_	_
+23	divinior	diuinus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+24	,	,	PUNCT	_	_	_	_	_	_
+25	et	et	CCONJ	_	_	_	_	_	_
+26	ex	ex	ADP	_	AdpType=Prep	_	_	_	_
+27	ea	is	PRON	_	Case=Abl|Gender=Fem|Number=Sing|PronType=Dem	_	_	_	SpaceAfter=No
+28	,	,	PUNCT	_	_	_	_	_	_
+29	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+30	intra	intra	ADP	_	AdpType=Prep	_	_	_	_
+31	homines	homo	NOUN	_	Case=Acc|Gender=Masc|Number=Plur	_	_	_	_
+32	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+33	,	,	PUNCT	_	_	_	_	_	_
+34	id	is	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	_
+35	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+36	ex	ex	ADP	_	AdpType=Prep	_	_	_	_
+37	materia	materia	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+38	,	,	PUNCT	_	_	_	_	_	_
+39	qua	qui	PRON	_	Case=Abl|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+40	fuerint	sum	AUX	_	Aspect=Perf|Mood=Sub|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+41	fabricatae	fabrico	VERB	_	Aspect=Perf|Case=Nom|Gender=Fem|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+42	,	,	PUNCT	_	_	_	_	_	_
+43	et	et	CCONJ	_	_	_	_	_	_
+44	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+45	solum	solum	ADV	_	Degree=Pos	_	_	_	_
+46	capitibus	caput	NOUN	_	Case=Abl|Gender=Neut|Number=Plur	_	_	_	_
+47	solis	solus	ADJ	_	Case=Abl|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+48	sed	sed	CCONJ	_	_	_	_	_	_
+49	membris	membrum	NOUN	_	Case=Abl|Gender=Neut|Number=Plur	_	_	_	_
+50	omnibus	omnis	DET	_	Case=Abl|Gender=Neut|Number=Plur|PronType=Tot	_	_	_	_
+51-52	totoque	_	_	_	_	_	_	_	_
+51	toto	totus	DET	_	Case=Abl|Gender=Neut|Number=Sing|PronType=Tot	_	_	_	_
+52	que	que	CCONJ	_	_	_	_	_	_
+53	corpore	corpus	NOUN	_	Case=Abl|Gender=Neut|Number=Sing	_	_	_	_
+54	figurantur	figuro	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+55	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 23.7
+# sent_id = 23.7
+# text = Ita humanitas semper memor naturae et originis suae in illa divinitatis imitatione perseverat, ut, sicuti pater ac dominus, ut sui similes essent, deos fecit aeternos, ita humanitas deos suos ex sui vultus similitudine figuraret.”
+1	Ita	ita	ADV	_	Degree=Pos	_	_	_	_
+2	humanitas	humanitas	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+3	semper	semper	ADV	_	Degree=Pos	_	_	_	_
+4	memor	memor	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+5	naturae	natura	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+6	et	et	CCONJ	_	_	_	_	_	_
+7	originis	origo	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+8	suae	suus	DET	_	Case=Gen|Gender=Fem|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+9	in	in	ADP	_	AdpType=Prep	_	_	_	_
+10	illa	ille	DET	_	Case=Abl|Gender=Fem|Number=Sing|PronType=Dem	_	_	_	_
+11	divinitatis	diuinitas	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+12	imitatione	imitatio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+13	perseverat	persevero	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+14	,	,	PUNCT	_	_	_	_	_	_
+15	ut	ut	SCONJ	_	_	_	_	_	SpaceAfter=No
+16	,	,	PUNCT	_	_	_	_	_	_
+17	sicuti	sicuti	SCONJ	_	_	_	_	_	_
+18	pater	pater	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+19	ac	ac	CCONJ	_	_	_	_	_	_
+20	dominus	dominus	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+21	,	,	PUNCT	_	_	_	_	_	_
+22	ut	ut	SCONJ	_	_	_	_	_	_
+23	sui	sui	PRON	_	Case=Gen|Person=3|PronType=Prs|Reflex=Yes	_	_	_	_
+24	similes	similis	ADJ	_	Case=Nom|Degree=Pos|Gender=Masc|Number=Plur	_	_	_	_
+25	essent	sum	AUX	_	Aspect=Imp|Mood=Sub|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	_	_	_	SpaceAfter=No
+26	,	,	PUNCT	_	_	_	_	_	_
+27	deos	deus	NOUN	_	Case=Acc|Gender=Masc|Number=Plur	_	_	_	_
+28	fecit	facio	VERB	_	Aspect=Perf|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+29	aeternos	aeternus	ADJ	_	Case=Acc|Degree=Pos|Gender=Masc|Number=Plur	_	_	_	SpaceAfter=No
+30	,	,	PUNCT	_	_	_	_	_	_
+31	ita	ita	ADV	_	Degree=Pos	_	_	_	_
+32	humanitas	humanitas	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+33	deos	deus	NOUN	_	Case=Acc|Gender=Masc|Number=Plur	_	_	_	_
+34	suos	suus	DET	_	Case=Acc|Gender=Masc|Number=Plur|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+35	ex	ex	ADP	_	AdpType=Prep	_	_	_	_
+36	sui	suus	DET	_	Case=Gen|Gender=Masc|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+37	vultus	uultus	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	_
+38	similitudine	similitudo	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+39	figuraret	figuro	VERB	_	Aspect=Imp|Mood=Sub|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+40	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+41	”	”	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 24.1
+# sent_id = 24.1
+# text = “Statuas dicis, o Trismegiste?” “Statuas, o Asclepi. Videsne, quatenus tu ipse diffidas?
+1	“	“	PUNCT	_	_	_	_	_	SpaceAfter=No
+2	Statuas	statua	NOUN	_	Case=Acc|Gender=Fem|Number=Plur	_	_	_	_
+3	dicis	dico	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+4	,	,	PUNCT	_	_	_	_	_	_
+5	o	o	INTJ	_	_	_	_	_	_
+6	Trismegiste	trismegistus	PROPN	_	Case=Voc|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+7	?	?	PUNCT	_	_	_	_	_	SpaceAfter=No
+8	”	”	PUNCT	_	_	_	_	_	_
+9	“	“	PUNCT	_	_	_	_	_	SpaceAfter=No
+10	Statuas	statua	NOUN	_	Case=Acc|Gender=Fem|Number=Plur	_	_	_	SpaceAfter=No
+11	,	,	PUNCT	_	_	_	_	_	_
+12	o	o	INTJ	_	_	_	_	_	_
+13	Asclepi	asclepius	PROPN	_	Case=Voc|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+14	.	.	PUNCT	_	_	_	_	_	_
+15-16	Videsne	_	_	_	_	_	_	_	SpaceAfter=No
+15	Vides	uideo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+16	ne	ne	PART	_	PartType=Int	_	_	_	_
+17	,	,	PUNCT	_	_	_	_	_	_
+18	quatenus	quatenus	SCONJ	_	_	_	_	_	_
+19	tu	tu	PRON	_	Case=Nom|Number=Sing|Person=2|PronType=Prs	_	_	_	_
+20	ipse	ipse	DET	_	Case=Nom|Gender=Masc|Number=Sing|PronType=Emp	_	_	_	_
+21	diffidas	diffido	VERB	_	Aspect=Imp|Mood=Sub|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+22	?	?	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 24.2
+# sent_id = 24.2
+# text = Statuas animatas sensu et spiritu plenas tantaque facientes et talia, statuas futurorum praescias eaque sorte, vate, somniis multisque aliis rebus praedicentes, inbecillitates hominibus facientes easque curantes, tristitiam laetitiamque pro meritis.
+1	Statuas	statua	NOUN	_	Case=Acc|Gender=Fem|Number=Plur	_	_	_	_
+2	animatas	animo	VERB	_	Aspect=Perf|Case=Acc|Gender=Fem|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+3	sensu	sensus	NOUN	_	Case=Abl|Gender=Masc|Number=Sing	_	_	_	_
+4	et	et	CCONJ	_	_	_	_	_	_
+5	spiritu	spiritus	NOUN	_	Case=Abl|Gender=Masc|Number=Sing	_	_	_	_
+6	plenas	plenus	ADJ	_	Case=Acc|Degree=Pos|Gender=Fem|Number=Plur	_	_	_	_
+7-8	tantaque	_	_	_	_	_	_	_	_
+7	tanta	tantus	ADJ	_	Case=Acc|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+8	que	que	CCONJ	_	_	_	_	_	_
+9	facientes	facio	VERB	_	Aspect=Imp|Case=Acc|Gender=Fem|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	_
+10	et	et	CCONJ	_	_	_	_	_	_
+11	talia	talis	ADJ	_	Case=Acc|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	SpaceAfter=No
+12	,	,	PUNCT	_	_	_	_	_	_
+13	statuas	statua	NOUN	_	Case=Acc|Gender=Fem|Number=Plur	_	_	_	_
+14	futurorum	futurus	ADJ	_	Case=Gen|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+15	praescias	praescius	ADJ	_	Case=Acc|Degree=Pos|Gender=Fem|Number=Plur	_	_	_	_
+16-17	eaque	_	_	_	_	_	_	_	_
+16	ea	is	PRON	_	Case=Acc|Gender=Neut|Number=Plur|PronType=Dem	_	_	_	_
+17	que	que	CCONJ	_	_	_	_	_	_
+18	sorte	sors	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+19	,	,	PUNCT	_	_	_	_	_	_
+20	vate	uates	NOUN	_	Case=Abl|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+21	,	,	PUNCT	_	_	_	_	_	_
+22	somniis	somnium	NOUN	_	Case=Abl|Gender=Neut|Number=Plur	_	_	_	_
+23-24	multisque	_	_	_	_	_	_	_	_
+23	multis	multus	ADJ	_	Case=Abl|Degree=Pos|Gender=Fem|Number=Plur	_	_	_	_
+24	que	que	CCONJ	_	_	_	_	_	_
+25	aliis	alius	DET	_	Case=Abl|Gender=Fem|Number=Plur|PronType=Ind	_	_	_	_
+26	rebus	res	NOUN	_	Case=Abl|Gender=Fem|Number=Plur	_	_	_	_
+27	praedicentes	praedico	VERB	_	Aspect=Imp|Case=Acc|Gender=Fem|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	SpaceAfter=No
+28	,	,	PUNCT	_	_	_	_	_	_
+29	inbecillitates	inbecillitas	NOUN	_	Case=Acc|Gender=Fem|Number=Plur	_	_	_	_
+30	hominibus	homo	NOUN	_	Case=Dat|Gender=Masc|Number=Plur	_	_	_	_
+31	facientes	facio	VERB	_	Aspect=Imp|Case=Acc|Gender=Fem|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	_
+32-33	easque	_	_	_	_	_	_	_	_
+32	eas	is	PRON	_	Case=Acc|Gender=Fem|Number=Plur|PronType=Prs	_	_	_	_
+33	que	que	CCONJ	_	_	_	_	_	_
+34	curantes	curo	VERB	_	Aspect=Imp|Case=Acc|Gender=Fem|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	SpaceAfter=No
+35	,	,	PUNCT	_	_	_	_	_	_
+36	tristitiam	tristitia	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+37-38	laetitiamque	_	_	_	_	_	_	_	_
+37	laetitiam	laetitia	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+38	que	que	CCONJ	_	_	_	_	_	_
+39	pro	pro	ADP	_	AdpType=Prep	_	_	_	_
+40	meritis	meritum	NOUN	_	Case=Abl|Gender=Neut|Number=Plur	_	_	_	SpaceAfter=No
+41	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 24.3
+# sent_id = 24.3
+# text = An ignoras, o Asclepi, quod Aegyptus imago sit caeli aut, quod est verius, translatio aut descensio omnium, quae gubernantur atque exercentur in caelo? Et si dicendum est verius, terra nostra mundi totius est templum.
+1	An	an	CCONJ	_	_	_	_	_	_
+2	ignoras	ignoro	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+3	,	,	PUNCT	_	_	_	_	_	_
+4	o	o	INTJ	_	_	_	_	_	_
+5	Asclepi	asclepius	PROPN	_	Case=Voc|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+6	,	,	PUNCT	_	_	_	_	_	_
+7	quod	quod	SCONJ	_	_	_	_	_	_
+8	Aegyptus	aegyptus	PROPN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+9	imago	imago	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+10	sit	sum	AUX	_	Aspect=Imp|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+11	caeli	caelum	NOUN	_	Case=Gen|Gender=Neut|Number=Sing	_	_	_	_
+12	aut	aut	CCONJ	_	_	_	_	_	SpaceAfter=No
+13	,	,	PUNCT	_	_	_	_	_	_
+14	quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+15	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+16	verius	uerus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+17	,	,	PUNCT	_	_	_	_	_	_
+18	translatio	translatio	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+19	aut	aut	CCONJ	_	_	_	_	_	_
+20	descensio	descensio	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+21	omnium	omnis	DET	_	Case=Gen|Gender=Neut|Number=Plur|PronType=Tot	_	_	_	SpaceAfter=No
+22	,	,	PUNCT	_	_	_	_	_	_
+23	quae	qui	PRON	_	Case=Nom|Gender=Neut|Number=Plur|PronType=Rel	_	_	_	_
+24	gubernantur	guberno	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+25	atque	atque	CCONJ	_	_	_	_	_	_
+26	exercentur	exerceo	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+27	in	in	ADP	_	AdpType=Prep	_	_	_	_
+28	caelo	caelum	NOUN	_	Case=Abl|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+29	?	?	PUNCT	_	_	_	_	_	_
+30	Et	et	CCONJ	_	_	_	_	_	_
+31	si	si	SCONJ	_	_	_	_	_	_
+32	dicendum	dico	VERB	_	Aspect=Prosp|Case=Nom|Gender=Neut|Number=Sing|VerbForm=Gdv|Voice=Pass	_	_	_	_
+33	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+34	verius	uere	ADV	_	Degree=Cmp	_	_	_	SpaceAfter=No
+35	,	,	PUNCT	_	_	_	_	_	_
+36	terra	terra	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+37	nostra	noster	DET	_	Case=Nom|Gender=Fem|Number=Sing|Number[psor]=Plur|Person[psor]=1|Poss=Yes|PronType=Prs	_	_	_	_
+38	mundi	mundus	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	_
+39	totius	totus	DET	_	Case=Gen|Gender=Masc|Number=Sing|PronType=Tot	_	_	_	_
+40	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+41	templum	templum	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+42	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 24.4
+# sent_id = 24.4
+# text = Et tamen quoniam praescire cuncta prudentes decet, istud vos ignorare fas non est: futurum tempus est, cum adpareat Aegyptios incassum pia mente divinitatem sedula religione servasse; et omnis deorum sancta veneratio in inritum casura frustrabitur.
+1	Et	et	CCONJ	_	_	_	_	_	_
+2	tamen	tamen	ADV	_	Degree=Pos	_	_	_	_
+3	quoniam	quoniam	SCONJ	_	_	_	_	_	_
+4	praescire	praescio	VERB	_	Aspect=Imp|Tense=Pres|VerbForm=Inf|Voice=Act	_	_	_	_
+5	cuncta	cunctus	DET	_	Case=Acc|Gender=Neut|Number=Plur|PronType=Tot	_	_	_	_
+6	prudentes	prudens	ADJ	_	Case=Acc|Degree=Pos|Gender=Masc|Number=Plur	_	_	_	_
+7	decet	deceo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+8	,	,	PUNCT	_	_	_	_	_	_
+9	istud	iste	DET	_	Case=Acc|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	_
+10	vos	uos	PRON	_	Case=Acc|Number=Plur|Person=2|PronType=Prs	_	_	_	_
+11	ignorare	ignoro	VERB	_	Aspect=Imp|Tense=Pres|VerbForm=Inf|Voice=Act	_	_	_	_
+12	fas	fas	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+13	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+14	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+15	:	:	PUNCT	_	_	_	_	_	_
+16	futurum	futurus	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	_
+17	tempus	tempus	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+18	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+19	,	,	PUNCT	_	_	_	_	_	_
+20	cum	cum	SCONJ	_	_	_	_	_	_
+21	adpareat	adpareo	VERB	_	Aspect=Imp|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+22	Aegyptios	aegyptius	ADJ	_	Case=Acc|Degree=Pos|Gender=Masc|Number=Plur	_	_	_	_
+23	incassum	incassum	ADV	_	Degree=Pos	_	_	_	_
+24	pia	pius	ADJ	_	Case=Abl|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+25	mente	mens	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+26	divinitatem	diuinitas	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+27	sedula	sedulus	ADJ	_	Case=Abl|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+28	religione	religio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+29	servasse	seruo	VERB	_	Aspect=Perf|Tense=Past|VerbForm=Inf|Voice=Act	_	_	_	SpaceAfter=No
+30	;	;	PUNCT	_	_	_	_	_	_
+31	et	et	CCONJ	_	_	_	_	_	_
+32	omnis	omnis	DET	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Tot	_	_	_	_
+33	deorum	deus	NOUN	_	Case=Gen|Gender=Masc|Number=Plur	_	_	_	_
+34	sancta	sanctus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+35	veneratio	ueneratio	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+36	in	in	ADP	_	AdpType=Prep	_	_	_	_
+37	inritum	inritus	ADJ	_	Case=Acc|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	_
+38	casura	cado	VERB	_	Aspect=Prosp|Case=Nom|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+39	frustrabitur	frustror	VERB	_	Aspect=Imp|Deponent=Yes|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin	_	_	_	SpaceAfter=No
+40	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 24.5
+# sent_id = 24.5
+# text = E terris enim est ad caelum recursura divinitas linqueturque Aegyptus terraque, sedes religionum quae fuit, viduata numinum praesentia destituetur.
+1	E	ex	ADP	_	AdpType=Prep	_	_	_	_
+2	terris	terra	NOUN	_	Case=Abl|Gender=Fem|Number=Plur	_	_	_	_
+3	enim	enim	CCONJ	_	_	_	_	_	_
+4	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+5	ad	ad	ADP	_	AdpType=Prep	_	_	_	_
+6	caelum	caelum	NOUN	_	Case=Acc|Gender=Neut|Number=Sing	_	_	_	_
+7	recursura	recurro	VERB	_	Aspect=Prosp|Case=Nom|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+8	divinitas	diuinitas	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+9-10	linqueturque	_	_	_	_	_	_	_	_
+9	linquetur	linquo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Pass	_	_	_	_
+10	que	que	CCONJ	_	_	_	_	_	_
+11	Aegyptus	aegyptus	PROPN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+12-13	terraque	_	_	_	_	_	_	_	SpaceAfter=No
+12	terra	terra	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+13	que	que	CCONJ	_	_	_	_	_	_
+14	,	,	PUNCT	_	_	_	_	_	_
+15	sedes	sedes	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+16	religionum	religio	NOUN	_	Case=Gen|Gender=Fem|Number=Plur	_	_	_	_
+17	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+18	fuit	sum	AUX	_	Aspect=Perf|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	SpaceAfter=No
+19	,	,	PUNCT	_	_	_	_	_	_
+20	viduata	uiduo	VERB	_	Aspect=Perf|Case=Nom|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+21	numinum	numen	NOUN	_	Case=Gen|Gender=Neut|Number=Plur	_	_	_	_
+22	praesentia	praesentia	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+23	destituetur	destituo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+24	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 24.6
+# sent_id = 24.6
+# text = Alienigenis enim regionem istam terramque conplentibus non solum neglectum religionum, sed, quod est durius, quasi de legibus a religione, pietate cultuque divino statuetur praescripta poena prohibitio.
+1	Alienigenis	alienigena	NOUN	_	Case=Dat|Gender=Masc|Number=Plur	_	_	_	_
+2	enim	enim	CCONJ	_	_	_	_	_	_
+3	regionem	regio	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+4	istam	iste	DET	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Dem	_	_	_	_
+5-6	terramque	_	_	_	_	_	_	_	_
+5	terram	terra	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+6	que	que	CCONJ	_	_	_	_	_	_
+7	conplentibus	compleo	VERB	_	Aspect=Imp|Case=Dat|Gender=Masc|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	_
+8	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+9	solum	solum	ADV	_	Degree=Pos	_	_	_	_
+10	neglectum	neglectus	NOUN	_	Case=Acc|Gender=Masc|Number=Sing	_	_	_	_
+11	religionum	religio	NOUN	_	Case=Gen|Gender=Fem|Number=Plur	_	_	_	SpaceAfter=No
+12	,	,	PUNCT	_	_	_	_	_	_
+13	sed	sed	CCONJ	_	_	_	_	_	SpaceAfter=No
+14	,	,	PUNCT	_	_	_	_	_	_
+15	quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+16	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+17	durius	durus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+18	,	,	PUNCT	_	_	_	_	_	_
+19	quasi	quasi	ADV	_	Degree=Pos	_	_	_	_
+20	de	de	ADP	_	AdpType=Prep	_	_	_	_
+21	legibus	lex	NOUN	_	Case=Abl|Gender=Fem|Number=Plur	_	_	_	_
+22	a	ab	ADP	_	AdpType=Prep	_	_	_	_
+23	religione	religio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+24	,	,	PUNCT	_	_	_	_	_	_
+25	pietate	pietas	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+26-27	cultuque	_	_	_	_	_	_	_	_
+26	cultu	cultus	NOUN	_	Case=Abl|Gender=Masc|Number=Sing	_	_	_	_
+27	que	que	CCONJ	_	_	_	_	_	_
+28	divino	diuinus	ADJ	_	Case=Abl|Degree=Pos|Gender=Masc|Number=Sing	_	_	_	_
+29	statuetur	statuo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Pass	_	_	_	_
+30	praescripta	praescribo	VERB	_	Aspect=Perf|Case=Abl|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+31	poena	poena	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+32	prohibitio	prohibitio	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+33	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 24.7
+# sent_id = 24.7
+# text = Tunc terra ista sanctissima, sedes delubrorum atque templorum, sepulcrorum erit mortuorumque plenissima.
+1	Tunc	tunc	ADV	_	Degree=Pos	_	_	_	_
+2	terra	terra	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+3	ista	iste	DET	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Dem	_	_	_	_
+4	sanctissima	sanctus	ADJ	_	Case=Nom|Degree=Abs|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+5	,	,	PUNCT	_	_	_	_	_	_
+6	sedes	sedes	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+7	delubrorum	delubrum	NOUN	_	Case=Gen|Gender=Neut|Number=Plur	_	_	_	_
+8	atque	atque	CCONJ	_	_	_	_	_	_
+9	templorum	templum	NOUN	_	Case=Gen|Gender=Neut|Number=Plur	_	_	_	SpaceAfter=No
+10	,	,	PUNCT	_	_	_	_	_	_
+11	sepulcrorum	sepulcrum	NOUN	_	Case=Gen|Gender=Neut|Number=Plur	_	_	_	_
+12	erit	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin	_	_	_	_
+13-14	mortuorumque	_	_	_	_	_	_	_	_
+13	mortuorum	mortuus	ADJ	_	Case=Gen|Degree=Pos|Gender=Masc|Number=Plur	_	_	_	_
+14	que	que	CCONJ	_	_	_	_	_	_
+15	plenissima	plenus	ADJ	_	Case=Nom|Degree=Abs|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+16	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 24.8
+# sent_id = 24.8
+# text = O Aegypte, Aegypte, religionum tuarum solae supererunt fabulae eaeque incredibiles posteris tuis solaque supererunt verba lapidibus incisa tua pia facta narrantibus
+1	O	o	INTJ	_	_	_	_	_	_
+2	Aegypte	aegyptus	PROPN	_	Case=Voc|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+3	,	,	PUNCT	_	_	_	_	_	_
+4	Aegypte	aegyptus	PROPN	_	Case=Voc|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+5	,	,	PUNCT	_	_	_	_	_	_
+6	religionum	religio	NOUN	_	Case=Gen|Gender=Fem|Number=Plur	_	_	_	_
+7	tuarum	tuus	DET	_	Case=Gen|Gender=Fem|Number=Plur|Number[psor]=Sing|Person[psor]=2|Poss=Yes|PronType=Prs	_	_	_	_
+8	solae	solus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Plur	_	_	_	_
+9	supererunt	supersum	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+10	fabulae	fabula	NOUN	_	Case=Nom|Gender=Fem|Number=Plur	_	_	_	_
+11-12	eaeque	_	_	_	_	_	_	_	_
+11	eae	is	PRON	_	Case=Nom|Gender=Fem|Number=Plur|PronType=Prs	_	_	_	_
+12	que	que	CCONJ	_	_	_	_	_	_
+13	incredibiles	incredibilis	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Plur	_	_	_	_
+14	posteris	posterus	ADJ	_	Case=Dat|Degree=Pos|Gender=Masc|Number=Plur	_	_	_	_
+15	tuis	tuus	DET	_	Case=Dat|Gender=Masc|Number=Plur|Number[psor]=Sing|Person[psor]=2|Poss=Yes|PronType=Prs	_	_	_	_
+16-17	solaque	_	_	_	_	_	_	_	_
+16	sola	solus	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+17	que	que	CCONJ	_	_	_	_	_	_
+18	supererunt	supersum	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+19	verba	uerbum	NOUN	_	Case=Nom|Gender=Neut|Number=Plur	_	_	_	_
+20	lapidibus	lapis	NOUN	_	Case=Abl|Gender=Masc|Number=Plur	_	_	_	_
+21	incisa	incido	VERB	_	Aspect=Perf|Case=Nom|Gender=Neut|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+22	tua	tuus	DET	_	Case=Acc|Gender=Neut|Number=Plur|Number[psor]=Sing|Person[psor]=2|Poss=Yes|PronType=Prs	_	_	_	_
+23	pia	pius	ADJ	_	Case=Acc|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+24	facta	factum	NOUN	_	Case=Acc|Gender=Neut|Number=Plur	_	_	_	_
+25	narrantibus	narro	VERB	_	Aspect=Imp|Case=Abl|Gender=Masc|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	SpaceAfter=No
+
+# newpar id = 24.9
+# sent_id = 24.9
+# text = Et inhabitabit Aegyptum Scythes aut Indus aut aliquis talis, id est vicina barbaria. Divinitas enim repetet caelum, deserti homines toti morientur atque ita Aegyptus deo et homine viduata deseretur.
+1	Et	et	CCONJ	_	_	_	_	_	_
+2	inhabitabit	inhabito	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+3	Aegyptum	aegyptus	PROPN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+4	Scythes	scythes	PROPN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+5	aut	aut	CCONJ	_	_	_	_	_	_
+6	Indus	indus	PROPN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+7	aut	aut	CCONJ	_	_	_	_	_	_
+8	aliquis	aliquis	PRON	_	Case=Nom|Gender=Masc|Number=Sing|PronType=Ind	_	_	_	_
+9	talis	talis	ADJ	_	Case=Nom|Degree=Pos|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+10	,	,	PUNCT	_	_	_	_	_	_
+11	id	is	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	_
+12	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+13	vicina	uicinus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+14	barbaria	barbaria	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+15	.	.	PUNCT	_	_	_	_	_	_
+16	Divinitas	diuinitas	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+17	enim	enim	CCONJ	_	_	_	_	_	_
+18	repetet	repeto	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+19	caelum	caelum	NOUN	_	Case=Acc|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+20	,	,	PUNCT	_	_	_	_	_	_
+21	deserti	desero	VERB	_	Aspect=Perf|Case=Nom|Gender=Masc|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+22	homines	homo	NOUN	_	Case=Nom|Gender=Masc|Number=Plur	_	_	_	_
+23	toti	totus	DET	_	Case=Nom|Gender=Masc|Number=Plur|PronType=Tot	_	_	_	_
+24	morientur	morior	VERB	_	Aspect=Imp|Deponent=Yes|Mood=Ind|Number=Plur|Person=3|Tense=Fut|VerbForm=Fin	_	_	_	_
+25	atque	atque	CCONJ	_	_	_	_	_	_
+26	ita	ita	ADV	_	Degree=Pos	_	_	_	_
+27	Aegyptus	aegyptus	PROPN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+28	deo	deus	NOUN	_	Case=Abl|Gender=Masc|Number=Sing	_	_	_	_
+29	et	et	CCONJ	_	_	_	_	_	_
+30	homine	homo	NOUN	_	Case=Abl|Gender=Masc|Number=Sing	_	_	_	_
+31	viduata	uiduo	VERB	_	Aspect=Perf|Case=Nom|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+32	deseretur	desero	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+33	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 24.10
+# sent_id = 24.10
+# text = Te vero appello, sanctissimum flumen, tibique futura praedico: torrenti sanguine plenus adusque ripas erumpes undaeque divinae non solum polluentur sanguine, sed totae corrumpentur et vivis multo maior numerus erit sepultorum; superstes vero qui foret, lingua sola cognoscetur Aegyptius, actibus vero videbitur alienus.
+1	Te	tu	PRON	_	Case=Acc|Number=Sing|Person=2|PronType=Prs	_	_	_	_
+2	vero	uero	ADV	_	Degree=Pos	_	_	_	_
+3	appello	appello	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+4	,	,	PUNCT	_	_	_	_	_	_
+5	sanctissimum	sanctus	ADJ	_	Case=Acc|Degree=Abs|Gender=Neut|Number=Sing	_	_	_	_
+6	flumen	flumen	NOUN	_	Case=Acc|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+7	,	,	PUNCT	_	_	_	_	_	_
+8-9	tibique	_	_	_	_	_	_	_	_
+8	tibi	tu	PRON	_	Case=Dat|Number=Sing|Person=2|PronType=Prs	_	_	_	_
+9	que	que	CCONJ	_	_	_	_	_	_
+10	futura	futurus	ADJ	_	Case=Acc|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+11	praedico	praedico	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+12	:	:	PUNCT	_	_	_	_	_	_
+13	torrenti	torrens	ADJ	_	Case=Abl|Degree=Pos|Gender=Masc|Number=Sing	_	_	_	_
+14	sanguine	sanguis	NOUN	_	Case=Abl|Gender=Masc|Number=Sing	_	_	_	_
+15	plenus	plenus	ADJ	_	Case=Nom|Degree=Pos|Gender=Masc|Number=Sing	_	_	_	_
+16	adusque	adusque	ADP	_	AdpType=Prep	_	_	_	_
+17	ripas	ripa	NOUN	_	Case=Acc|Gender=Fem|Number=Plur	_	_	_	_
+18	erumpes	erumpo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=2|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+19-20	undaeque	_	_	_	_	_	_	_	_
+19	undae	unda	NOUN	_	Case=Nom|Gender=Fem|Number=Plur	_	_	_	_
+20	que	que	CCONJ	_	_	_	_	_	_
+21	divinae	diuinus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Plur	_	_	_	_
+22	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+23	solum	solum	ADV	_	Degree=Pos	_	_	_	_
+24	polluentur	polluo	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Fut|VerbForm=Fin|Voice=Pass	_	_	_	_
+25	sanguine	sanguis	NOUN	_	Case=Abl|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+26	,	,	PUNCT	_	_	_	_	_	_
+27	sed	sed	CCONJ	_	_	_	_	_	_
+28	totae	totus	DET	_	Case=Nom|Gender=Fem|Number=Plur|PronType=Tot	_	_	_	_
+29	corrumpentur	corrumpo	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Fut|VerbForm=Fin|Voice=Pass	_	_	_	_
+30	et	et	CCONJ	_	_	_	_	_	_
+31	vivis	uiuus	ADJ	_	Case=Abl|Degree=Pos|Gender=Masc|Number=Plur	_	_	_	_
+32	multo	multo	ADV	_	Degree=Pos	_	_	_	_
+33	maior	magnus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Masc|Number=Sing	_	_	_	_
+34	numerus	numerus	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+35	erit	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin	_	_	_	_
+36	sepultorum	sepelio	VERB	_	Aspect=Perf|Case=Gen|Gender=Masc|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+37	;	;	PUNCT	_	_	_	_	_	_
+38	superstes	superstes	ADJ	_	Case=Nom|Degree=Pos|Gender=Masc|Number=Sing	_	_	_	_
+39	vero	uero	ADV	_	Degree=Pos	_	_	_	_
+40	qui	qui	PRON	_	Case=Nom|Gender=Masc|Number=Sing|PronType=Rel	_	_	_	_
+41	foret	sum	AUX	_	Aspect=Imp|Mood=Sub|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	SpaceAfter=No
+42	,	,	PUNCT	_	_	_	_	_	_
+43	lingua	lingua	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+44	sola	solus	ADJ	_	Case=Abl|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+45	cognoscetur	cognosco	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Pass	_	_	_	_
+46	Aegyptius	aegyptius	ADJ	_	Case=Nom|Degree=Pos|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+47	,	,	PUNCT	_	_	_	_	_	_
+48	actibus	actus	NOUN	_	Case=Abl|Gender=Masc|Number=Plur	_	_	_	_
+49	vero	uero	ADV	_	Degree=Pos	_	_	_	_
+50	videbitur	uideo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Pass	_	_	_	_
+51	alienus	alienus	ADJ	_	Case=Nom|Degree=Pos|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+52	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No

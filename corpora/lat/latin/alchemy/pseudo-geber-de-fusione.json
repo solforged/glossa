@@ -1,0 +1,58 @@
+[
+  {
+    "id": "93.1",
+    "en": "Let us now say what needs to be said about melting as a test of all metals by the particular way they glow. There is only one way a perfect metal melts: it must glow, but not just any glow will do. The metal does not turn wholly white, nor does a dark tinge come over the fire. Nor does the metal melt and run the instant it begins to glow.",
+    "note": "Where Richard Russell’s 1678 English says “Ignition”, this translation says “glow”. Pseudo-Geber is watching a metal shine as it heats, not describing it catching fire.",
+    "glosses": {
+      "examen": "a test: here the metal is judged by how it glows as it approaches melting",
+      "ignitio": "the visible glow of a heated metal",
+      "fuscedo": "a dark or dusky tinge"
+    }
+  },
+  {
+    "id": "93.2",
+    "en": "If a little heat from a weak fire is enough to melt a metal, either without a glow or with only a dim one, a metal prepared in this way must be imperfect. It is one of the imperfect metals, and the work of the craft is incomplete.",
+    "glosses": {
+      "corpus": "a metal, the material body being tested",
+      "artificium": "the alchemist’s work on the metal"
+    }
+  },
+  {
+    "id": "93.3",
+    "en": "Suppose that after melting the metal is not put to cool, yet its glow suddenly goes quite black, so that it stops shining before it hardens. Whatever kind of metal it may be, it has not reached perfection. It should be classed with the soft metals among the imperfect ones.",
+    "note": "The wording about cooling is difficult. The print has infrigidari omittatur, literally “cooling is omitted”; Russell takes it as “not suffered presently to cool”. The telling detail in both versions is that the glow disappears while the metal is still liquid.",
+    "glosses": {
+      "nigredo": "blackness: the melt goes dark before it sets",
+      "mollities": "softness: the class contrasted here with the hard metals"
+    }
+  },
+  {
+    "id": "93.4",
+    "en": "If it takes a strong fire working hard and fiercely to make a metal glow before it melts, and the metal shines with a dazzling, wholly white light, the change is a mark of hardness, not perfection. If, then, the metal is taken from the fire after melting and hardens at once, so that it no longer flows although it is still glowing brightly, it does not have the perfection of the Moon or the Sun. Whatever the metal and however it was prepared, it belongs with metals that have the distinguishing properties of Mars.",
+    "note": "Lunar, Solar and Mars name silver, gold and iron. The metal in this passage stops flowing before it stops glowing: the reverse of what happens in 93.3.",
+    "glosses": {
+      "durities": "hardness: the quality of the metal that takes a strong fire to melt",
+      "lunaris": "lunar: of silver, the metal associated with the Moon",
+      "solaris": "solar: of gold, the metal associated with the Sun",
+      "mars": "Mars stands for iron"
+    }
+  },
+  {
+    "id": "93.5",
+    "en": "What we have said makes this clear: experience shows that metals which can be melted give three kinds of glow before they turn liquid. One is dark, another bright red, the third intensely white and radiant. Reason and experience show that the first belongs to soft metals, the second to perfect metals and the third to hard metals.",
+    "glosses": {
+      "rubeus": "red: the bright red glow Pseudo-Geber attributes to the “perfect” metals, gold and silver; not the colour of cold gold",
+      "fuscus": "dark or dim: the glow ascribed to soft metals",
+      "experimentum": "a test, or the experience gained by trying it"
+    }
+  },
+  {
+    "id": "93.6",
+    "en": "Anyone who wants to investigate the degree of each of these glows should melt each of the fusible metals and observe how much fire it takes to melt it completely. By observing all the signs of melting, one can distinguish the degrees. That is how to find out; there is no other way. Take this as your model for every kind of test we have described or have yet to describe. So much for melting.",
+    "note": "Conflet is an instruction to melt the metals; ignis consideret sufficientiam tells the reader what to observe: how much fire is enough. Pseudo-Geber closes not with another colour but with a way of judging for oneself.",
+    "glosses": {
+      "gradus": "degree: a distinction to be established by comparing the observed glows",
+      "maneries": "kind or manner; here, a way of testing a metal"
+    }
+  }
+]

@@ -1,0 +1,342 @@
+# newdoc id = hortulanus-ii
+# newpar id = 2.1
+# sent_id = 2.1
+# text = Consequenter tangit operationem lapidis dicens: “Quod est inferius, est sicut quod est superius.”
+1	Consequenter	consequenter	ADV	_	Degree=Pos	_	_	_	_
+2	tangit	tango	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+3	operationem	operatio	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+4	lapidis	lapis	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	_
+5	dicens	dico	VERB	_	Aspect=Imp|Case=Nom|Gender=Masc|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	SpaceAfter=No
+6	:	:	PUNCT	_	_	_	_	_	_
+7	“	“	PUNCT	_	_	_	_	_	SpaceAfter=No
+8	Quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+9	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+10	inferius	inferus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+11	,	,	PUNCT	_	_	_	_	_	_
+12	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+13	sicut	sicut	SCONJ	_	PronType=Rel	_	_	_	_
+14	quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+15	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+16	superius	superus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+17	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+18	”	”	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 2.2
+# sent_id = 2.2
+# text = Et hoc ideo dicit: Quod iste lapis dividitur in duas partes principales per magisterium. In partem superiorem, quae superius ascendit, et in partem inferiorem, quae inferius remanet fixa et clara.
+1	Et	et	CCONJ	_	_	_	_	_	_
+2	hoc	hic	PRON	_	Case=Acc|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	_
+3	ideo	ideo	ADV	_	Degree=Pos	_	_	_	_
+4	dicit	dico	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+5	:	:	PUNCT	_	_	_	_	_	_
+6	Quod	quod	SCONJ	_	_	_	_	_	_
+7	iste	iste	DET	_	Case=Nom|Gender=Masc|Number=Sing|PronType=Dem	_	_	_	_
+8	lapis	lapis	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+9	dividitur	diuido	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+10	in	in	ADP	_	AdpType=Prep	_	_	_	_
+11	duas	duo	NUM	_	Case=Acc|Gender=Fem|Number=Plur|NumType=Card	_	_	_	_
+12	partes	pars	NOUN	_	Case=Acc|Gender=Fem|Number=Plur	_	_	_	_
+13	principales	principalis	ADJ	_	Case=Acc|Degree=Pos|Gender=Fem|Number=Plur	_	_	_	_
+14	per	per	ADP	_	AdpType=Prep	_	_	_	_
+15	magisterium	magisterium	NOUN	_	Case=Acc|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+16	.	.	PUNCT	_	_	_	_	_	_
+17	In	in	ADP	_	AdpType=Prep	_	_	_	_
+18	partem	pars	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+19	superiorem	superus	ADJ	_	Case=Acc|Degree=Cmp|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+20	,	,	PUNCT	_	_	_	_	_	_
+21	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+22	superius	superus	ADV	_	Degree=Cmp	_	_	_	_
+23	ascendit	ascendo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+24	,	,	PUNCT	_	_	_	_	_	_
+25	et	et	CCONJ	_	_	_	_	_	_
+26	in	in	ADP	_	AdpType=Prep	_	_	_	_
+27	partem	pars	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+28	inferiorem	inferus	ADJ	_	Case=Acc|Degree=Cmp|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+29	,	,	PUNCT	_	_	_	_	_	_
+30	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+31	inferius	inferus	ADV	_	Degree=Cmp	_	_	_	_
+32	remanet	remaneo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+33	fixa	fixus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+34	et	et	CCONJ	_	_	_	_	_	_
+35	clara	clarus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+36	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 2.3
+# sent_id = 2.3
+# text = Et tamen istae duae partes concordant in virtute. Et ideo dicit: “Quod est superius, est sicut quod est inferius.”
+1	Et	et	CCONJ	_	_	_	_	_	_
+2	tamen	tamen	ADV	_	Degree=Pos	_	_	_	_
+3	istae	iste	DET	_	Case=Nom|Gender=Fem|Number=Plur|PronType=Dem	_	_	_	_
+4	duae	duo	NUM	_	Case=Nom|Gender=Fem|Number=Plur|NumType=Card	_	_	_	_
+5	partes	pars	NOUN	_	Case=Nom|Gender=Fem|Number=Plur	_	_	_	_
+6	concordant	concordo	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+7	in	in	ADP	_	AdpType=Prep	_	_	_	_
+8	virtute	uirtus	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+9	.	.	PUNCT	_	_	_	_	_	_
+10	Et	et	CCONJ	_	_	_	_	_	_
+11	ideo	ideo	ADV	_	Degree=Pos	_	_	_	_
+12	dicit	dico	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+13	:	:	PUNCT	_	_	_	_	_	_
+14	“	“	PUNCT	_	_	_	_	_	SpaceAfter=No
+15	Quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+16	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+17	superius	superus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+18	,	,	PUNCT	_	_	_	_	_	_
+19	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+20	sicut	sicut	SCONJ	_	PronType=Rel	_	_	_	_
+21	quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+22	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+23	inferius	inferus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+24	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+25	”	”	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 2.4
+# sent_id = 2.4
+# text = Illa autem divisio necessaria est. “Ad perpetranda miracula rei unius”, scilicet lapidis.
+1	Illa	ille	DET	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Dem	_	_	_	_
+2	autem	autem	CCONJ	_	_	_	_	_	_
+3	divisio	diuisio	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+4	necessaria	necessarius	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+5	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+6	.	.	PUNCT	_	_	_	_	_	_
+7	“	“	PUNCT	_	_	_	_	_	SpaceAfter=No
+8	Ad	ad	ADP	_	AdpType=Prep	_	_	_	_
+9	perpetranda	perpetro	VERB	_	Aspect=Prosp|Case=Acc|Gender=Neut|Number=Plur|VerbForm=Gdv|Voice=Pass	_	_	_	_
+10	miracula	miraculum	NOUN	_	Case=Acc|Gender=Neut|Number=Plur	_	_	_	_
+11	rei	res	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+12	unius	unus	DET	_	Case=Gen|Gender=Fem|Number=Sing|NumType=Card|PronType=Ind	_	_	_	SpaceAfter=No
+13	”	”	PUNCT	_	_	_	_	_	SpaceAfter=No
+14	,	,	PUNCT	_	_	_	_	_	_
+15	scilicet	scilicet	ADV	_	_	_	_	_	_
+16	lapidis	lapis	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+17	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 2.5
+# sent_id = 2.5
+# text = Quia pars inferior est terra, quae Nutrix dicitur et fermentum.
+1	Quia	quia	SCONJ	_	_	_	_	_	_
+2	pars	pars	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+3	inferior	inferus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Fem|Number=Sing	_	_	_	_
+4	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+5	terra	terra	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+6	,	,	PUNCT	_	_	_	_	_	_
+7	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+8	Nutrix	nutrix	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+9	dicitur	dico	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+10	et	et	CCONJ	_	_	_	_	_	_
+11	fermentum	fermentum	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+12	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 2.6
+# sent_id = 2.6
+# text = Et pars superior, est anima, quae totum lapidem vivificat, et resuscitat, et ideo facta separatione et celebrata coniunctione, multa miracula perpetrantur in opere secreto naturae.
+1	Et	et	CCONJ	_	_	_	_	_	_
+2	pars	pars	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+3	superior	superus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+4	,	,	PUNCT	_	_	_	_	_	_
+5	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+6	anima	anima	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+7	,	,	PUNCT	_	_	_	_	_	_
+8	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+9	totum	totus	DET	_	Case=Acc|Gender=Masc|Number=Sing|PronType=Tot	_	_	_	_
+10	lapidem	lapis	NOUN	_	Case=Acc|Gender=Masc|Number=Sing	_	_	_	_
+11	vivificat	uiuifico	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+12	,	,	PUNCT	_	_	_	_	_	_
+13	et	et	CCONJ	_	_	_	_	_	_
+14	resuscitat	resuscito	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+15	,	,	PUNCT	_	_	_	_	_	_
+16	et	et	CCONJ	_	_	_	_	_	_
+17	ideo	ideo	ADV	_	Degree=Pos	_	_	_	_
+18	facta	facio	VERB	_	Aspect=Perf|Case=Abl|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+19	separatione	separatio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+20	et	et	CCONJ	_	_	_	_	_	_
+21	celebrata	celebro	VERB	_	Aspect=Perf|Case=Abl|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+22	coniunctione	coniunctio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+23	,	,	PUNCT	_	_	_	_	_	_
+24	multa	multus	DET	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Plur|NumType=Card|PronType=Ind	_	_	_	_
+25	miracula	miraculum	NOUN	_	Case=Nom|Gender=Neut|Number=Plur	_	_	_	_
+26	perpetrantur	perpetro	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+27	in	in	ADP	_	AdpType=Prep	_	_	_	_
+28	opere	opus	NOUN	_	Case=Abl|Gender=Neut|Number=Sing	_	_	_	_
+29	secreto	secretus	ADJ	_	Case=Abl|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	_
+30	naturae	natura	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+31	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 11.1
+# sent_id = 11.1
+# text = Postea dat exemplum philosophus de compositione lapidis sui, dicens: “Sic mundus creatus est”, hoc est, sicut mundus creatus est, ita et lapis noster factus est.
+1	Postea	postea	ADV	_	_	_	_	_	_
+2	dat	do	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+3	exemplum	exemplum	NOUN	_	Case=Acc|Gender=Neut|Number=Sing	_	_	_	_
+4	philosophus	philosophus	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+5	de	de	ADP	_	AdpType=Prep	_	_	_	_
+6	compositione	compositio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+7	lapidis	lapis	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	_
+8	sui	suus	DET	_	Case=Gen|Gender=Masc|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+9	,	,	PUNCT	_	_	_	_	_	_
+10	dicens	dico	VERB	_	Aspect=Imp|Case=Nom|Gender=Masc|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	SpaceAfter=No
+11	:	:	PUNCT	_	_	_	_	_	_
+12	“	“	PUNCT	_	_	_	_	_	SpaceAfter=No
+13	Sic	sic	ADV	_	PronType=Dem	_	_	_	_
+14	mundus	mundus	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+15	creatus	creo	VERB	_	Aspect=Perf|Case=Nom|Gender=Masc|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+16	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+17	”	”	PUNCT	_	_	_	_	_	SpaceAfter=No
+18	,	,	PUNCT	_	_	_	_	_	_
+19	hoc	hic	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	_
+20	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+21	,	,	PUNCT	_	_	_	_	_	_
+22	sicut	sicut	SCONJ	_	PronType=Rel	_	_	_	_
+23	mundus	mundus	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+24	creatus	creo	VERB	_	Aspect=Perf|Case=Nom|Gender=Masc|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+25	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+26	,	,	PUNCT	_	_	_	_	_	_
+27	ita	ita	ADV	_	PronType=Dem	_	_	_	_
+28	et	et	CCONJ	_	_	_	_	_	_
+29	lapis	lapis	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+30	noster	noster	DET	_	Case=Nom|Gender=Masc|Number=Sing|Number[psor]=Plur|Person[psor]=1|Poss=Yes|PronType=Prs	_	_	_	_
+31	factus	facio	VERB	_	Aspect=Perf|Case=Nom|Gender=Masc|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+32	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+33	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 11.2
+# sent_id = 11.2
+# text = Quia primitus totus mundus, et omne quod fuit in mundo, fuit una massa confusa, seu chaos confusum, ut superius dictum est, et postea per artificium summi creatoris, divisa est ista massa in quatuor elementa, mirabiliter separata et rectificata, propter quam separationem diversa fiunt.
+1	Quia	quia	SCONJ	_	_	_	_	_	_
+2	primitus	primitus	ADV	_	_	_	_	_	_
+3	totus	totus	DET	_	Case=Nom|Gender=Masc|Number=Sing|PronType=Tot	_	_	_	_
+4	mundus	mundus	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+5	,	,	PUNCT	_	_	_	_	_	_
+6	et	et	CCONJ	_	_	_	_	_	_
+7	omne	omnis	DET	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Tot	_	_	_	_
+8	quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+9	fuit	sum	AUX	_	Aspect=Perf|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+10	in	in	ADP	_	AdpType=Prep	_	_	_	_
+11	mundo	mundus	NOUN	_	Case=Abl|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+12	,	,	PUNCT	_	_	_	_	_	_
+13	fuit	sum	AUX	_	Aspect=Perf|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+14	una	unus	DET	_	Case=Nom|Gender=Fem|NumType=Card|Number=Sing|PronType=Ind	_	_	_	_
+15	massa	massa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+16	confusa	confundo	VERB	_	Aspect=Perf|Case=Nom|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+17	,	,	PUNCT	_	_	_	_	_	_
+18	seu	siue	CCONJ	_	_	_	_	_	_
+19	chaos	chaos	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+20	confusum	confundo	VERB	_	Aspect=Perf|Case=Nom|Gender=Neut|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+21	,	,	PUNCT	_	_	_	_	_	_
+22	ut	ut	SCONJ	_	_	_	_	_	_
+23	superius	superus	ADV	_	Degree=Cmp	_	_	_	_
+24	dictum	dico	VERB	_	Aspect=Perf|Case=Nom|Gender=Neut|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+25	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+26	,	,	PUNCT	_	_	_	_	_	_
+27	et	et	CCONJ	_	_	_	_	_	_
+28	postea	postea	ADV	_	_	_	_	_	_
+29	per	per	ADP	_	AdpType=Prep	_	_	_	_
+30	artificium	artificium	NOUN	_	Case=Acc|Gender=Neut|Number=Sing	_	_	_	_
+31	summi	summus	ADJ	_	Case=Gen|Degree=Abs|Gender=Masc|Number=Sing	_	_	_	_
+32	creatoris	creator	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+33	,	,	PUNCT	_	_	_	_	_	_
+34	divisa	diuido	VERB	_	Aspect=Perf|Case=Nom|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+35	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+36	ista	iste	DET	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Dem	_	_	_	_
+37	massa	massa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+38	in	in	ADP	_	AdpType=Prep	_	_	_	_
+39	quatuor	quattuor	NUM	_	NumType=Card	_	_	_	_
+40	elementa	elementum	NOUN	_	Case=Acc|Gender=Neut|Number=Plur	_	_	_	SpaceAfter=No
+41	,	,	PUNCT	_	_	_	_	_	_
+42	mirabiliter	mirabiliter	ADV	_	_	_	_	_	_
+43	separata	separo	VERB	_	Aspect=Perf|Case=Acc|Gender=Neut|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+44	et	et	CCONJ	_	_	_	_	_	_
+45	rectificata	rectifico	VERB	_	Aspect=Perf|Case=Acc|Gender=Neut|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+46	,	,	PUNCT	_	_	_	_	_	_
+47	propter	propter	ADP	_	AdpType=Prep	_	_	_	_
+48	quam	qui	DET	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+49	separationem	separatio	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+50	diversa	diuersus	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+51	fiunt	fio	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+52	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 11.3
+# sent_id = 11.3
+# text = Ita possunt fieri diversa, aptatione nostri operis per separationem diversorum elementorum a diversis corporibus.
+1	Ita	ita	ADV	_	_	_	_	_	_
+2	possunt	possum	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+3	fieri	fio	VERB	_	Aspect=Imp|VerbForm=Inf|Voice=Pass	_	_	_	_
+4	diversa	diuersus	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	SpaceAfter=No
+5	,	,	PUNCT	_	_	_	_	_	_
+6	aptatione	aptatio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+7	nostri	noster	DET	_	Case=Gen|Gender=Neut|Number=Sing|Number[psor]=Plur|Person[psor]=1|Poss=Yes|PronType=Prs	_	_	_	_
+8	operis	opus	NOUN	_	Case=Gen|Gender=Neut|Number=Sing	_	_	_	_
+9	per	per	ADP	_	AdpType=Prep	_	_	_	_
+10	separationem	separatio	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+11	diversorum	diuersus	ADJ	_	Case=Gen|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+12	elementorum	elementum	NOUN	_	Case=Gen|Gender=Neut|Number=Plur	_	_	_	_
+13	a	ab	ADP	_	AdpType=Prep	_	_	_	_
+14	diversis	diuersus	ADJ	_	Case=Abl|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+15	corporibus	corpus	NOUN	_	Case=Abl|Gender=Neut|Number=Plur	_	_	_	SpaceAfter=No
+16	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 11.4
+# sent_id = 11.4
+# text = “Hinc erunt adaptationes mirabiles.” Id est, si separaveris elementa, fient mirabilia composita, apta nostro operi in nostri lapidis compositione, per coniunctionem elementorum rectificatorum.
+1	“	“	PUNCT	_	_	_	_	_	SpaceAfter=No
+2	Hinc	hinc	ADV	_	Degree=Pos	_	_	_	_
+3	erunt	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Fut|VerbForm=Fin	_	_	_	_
+4	adaptationes	adaptatio	NOUN	_	Case=Nom|Gender=Fem|Number=Plur	_	_	_	_
+5	mirabiles	mirabilis	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Plur	_	_	_	SpaceAfter=No
+6	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+7	”	”	PUNCT	_	_	_	_	_	_
+8	Id	is	PRON	_	Case=Nom|Gender=Neut|Number=Sing|Person=3|PronType=Prs	_	_	_	_
+9	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+10	,	,	PUNCT	_	_	_	_	_	_
+11	si	si	SCONJ	_	_	_	_	_	_
+12	separaveris	separo	VERB	_	Aspect=Perf|Mood=Ind|Number=Sing|Person=2|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+13	elementa	elementum	NOUN	_	Case=Acc|Gender=Neut|Number=Plur	_	_	_	SpaceAfter=No
+14	,	,	PUNCT	_	_	_	_	_	_
+15	fient	fio	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+16	mirabilia	mirabilis	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+17	composita	compono	VERB	_	Aspect=Perf|Case=Nom|Gender=Neut|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+18	,	,	PUNCT	_	_	_	_	_	_
+19	apta	aptus	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+20	nostro	noster	DET	_	Case=Dat|Gender=Neut|Number=Sing|Number[psor]=Plur|Person[psor]=1|Poss=Yes|PronType=Prs	_	_	_	_
+21	operi	opus	NOUN	_	Case=Dat|Gender=Neut|Number=Sing	_	_	_	_
+22	in	in	ADP	_	AdpType=Prep	_	_	_	_
+23	nostri	noster	DET	_	Case=Gen|Gender=Masc|Number=Sing|Number[psor]=Plur|Person[psor]=1|Poss=Yes|PronType=Prs	_	_	_	_
+24	lapidis	lapis	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	_
+25	compositione	compositio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+26	,	,	PUNCT	_	_	_	_	_	_
+27	per	per	ADP	_	AdpType=Prep	_	_	_	_
+28	coniunctionem	coniunctio	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+29	elementorum	elementum	NOUN	_	Case=Gen|Gender=Neut|Number=Plur	_	_	_	_
+30	rectificatorum	rectifico	VERB	_	Aspect=Perf|Case=Gen|Gender=Neut|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+31	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = 11.5
+# sent_id = 11.5
+# text = “Quarum”, id est, de quibus mirabilibus aptis ad hoc, “modus”, scilicet operandi datus, “est hic.”
+1	“	“	PUNCT	_	_	_	_	_	SpaceAfter=No
+2	Quarum	qui	PRON	_	Case=Gen|Gender=Fem|Number=Plur|PronType=Rel	_	_	_	SpaceAfter=No
+3	”	”	PUNCT	_	_	_	_	_	SpaceAfter=No
+4	,	,	PUNCT	_	_	_	_	_	_
+5	id	is	PRON	_	Case=Nom|Gender=Neut|Number=Sing|Person=3|PronType=Prs	_	_	_	_
+6	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+7	,	,	PUNCT	_	_	_	_	_	_
+8	de	de	ADP	_	AdpType=Prep	_	_	_	_
+9	quibus	qui	PRON	_	Case=Abl|Gender=Neut|Number=Plur|PronType=Rel	_	_	_	_
+10	mirabilibus	mirabilis	ADJ	_	Case=Abl|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+11	aptis	aptus	ADJ	_	Case=Abl|Degree=Pos|Gender=Neut|Number=Plur	_	_	_	_
+12	ad	ad	ADP	_	AdpType=Prep	_	_	_	_
+13	hoc	hic	PRON	_	Case=Acc|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	SpaceAfter=No
+14	,	,	PUNCT	_	_	_	_	_	_
+15	“	“	PUNCT	_	_	_	_	_	SpaceAfter=No
+16	modus	modus	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+17	”	”	PUNCT	_	_	_	_	_	SpaceAfter=No
+18	,	,	PUNCT	_	_	_	_	_	_
+19	scilicet	scilicet	ADV	_	_	_	_	_	_
+20	operandi	operor	VERB	_	Case=Gen|Gender=Neut|Number=Sing|VerbForm=Ger	_	_	_	_
+21	datus	do	VERB	_	Aspect=Perf|Case=Nom|Gender=Masc|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+22	,	,	PUNCT	_	_	_	_	_	_
+23	“	“	PUNCT	_	_	_	_	_	SpaceAfter=No
+24	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+25	hic	hic	ADV	_	Degree=Pos	_	_	_	SpaceAfter=No
+26	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+27	”	”	PUNCT	_	_	_	_	_	SpaceAfter=No

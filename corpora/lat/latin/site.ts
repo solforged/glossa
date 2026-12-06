@@ -1,5 +1,6 @@
 // The Latin texts share one reader, dictionary and concordance.
 import type { Collection, ReaderSite } from "../../../src/sites/types";
+import { alchemy } from "./alchemy/site";
 import { aquinas } from "./aquinas/site";
 import { boethius } from "./boethius/site";
 import { caesar } from "./caesar/site";
@@ -16,7 +17,7 @@ import { tacitus } from "./tacitus/site";
 import { tibullus } from "./tibullus/site";
 import { vergil } from "./vergil/site";
 
-const COLLECTIONS: readonly Collection[] = [vergil, horace, tibullus, propertius, ovid, lucretius, catullus, cicero, caesar, sallust, seneca, tacitus, juvenal, boethius, aquinas];
+const COLLECTIONS: readonly Collection[] = [vergil, horace, tibullus, propertius, ovid, lucretius, catullus, cicero, caesar, sallust, seneca, tacitus, juvenal, boethius, aquinas, alchemy];
 const CC_BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 const CC_BY_NC_SA = '<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>';
 

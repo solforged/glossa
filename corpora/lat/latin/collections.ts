@@ -32,6 +32,8 @@ import * as juvenal from "./juvenal/build";
 import { SOURCES as JUVENAL } from "./juvenal/sources";
 import * as aquinas from "./aquinas/build";
 import { SOURCES as AQUINAS } from "./aquinas/sources";
+import * as alchemy from "./alchemy/build";
+import { SOURCES as ALCHEMY } from "./alchemy/sources";
 
 export interface CollectionSource {
   /** Directory under the reader and under its cache. */
@@ -61,4 +63,5 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "juvenal", sources: JUVENAL, words: juvenal.words, build: juvenal.build },
   { id: "boethius", sources: BOETHIUS, words: boethius.words, build: boethius.build },
   { id: "aquinas", sources: AQUINAS, words: aquinas.words, build: aquinas.build, shareCandidates: false },
+  { id: "alchemy", sources: ALCHEMY, words: alchemy.words, build: alchemy.build, shareCandidates: false },
 ];

@@ -1,0 +1,108 @@
+[
+  {
+    "id": "1.1",
+    "en": "Every primary cause has more influence on its effect than a secondary universal cause does.",
+    "note": "Influens means literally “flowing in”. At 1.15 the author returns to this image: the first cause pours its power into the thing the second cause makes.",
+    "glosses": {
+      "causatum": "the effect: literally “what is caused”, the thing that receives the cause’s influence",
+      "influo": "to flow into; here, to impart causal power"
+    }
+  },
+  {
+    "id": "1.2",
+    "en": "So when the second universal cause withdraws its power from a thing, the first universal cause does not take its own power away from it."
+  },
+  {
+    "id": "1.3",
+    "en": "That is because the first universal cause acts on the effect of the second cause before the second universal cause, which follows that effect, acts on it.",
+    "note": "The wording is striking: ipsum points back to the neuter causatum, the effect. Before the secondary cause can act, there must already be something for it to act on. The priority need not be an interval of time.",
+    "glosses": {
+      "sequor": "to follow: the secondary cause presupposes an effect that the first cause already sustains"
+    }
+  },
+  {
+    "id": "1.4",
+    "en": "So when the second cause, which follows the effect, acts, its action still depends on the first cause above it. And when the second cause is separated from the effect that follows it, the first cause above it is not separated from that effect, for it too is a cause of it.",
+    "note": "Notice the reversal: first the second cause “follows the effect” (quae sequitur causatum); then the effect “follows it” (quod sequitur ipsam). The effect is already there in one respect and depends on the second cause in another. The example of being and life explains the distinction.",
+    "glosses": {
+      "excuso": "to exempt: the secondary cause’s action is not exempt from dependence on the first cause"
+    }
+  },
+  {
+    "id": "1.5",
+    "en": "Take as an example being, a living thing, and a human being. A thing must first exist, then be alive, and only then be human.",
+    "note": "The sequence is an order of dependence, not a life story. To be human one must be alive; to be alive one must exist. The reverse does not hold.",
+    "glosses": {
+      "esse": "being or existence; the infinitive “to be” is used here as the name of what everything that exists has in common",
+      "uiuum": "a living thing; the neuter form names whatever has life, without yet saying what kind of creature it is"
+    }
+  },
+  {
+    "id": "1.6",
+    "en": "Life, then, is the proximate cause of a human being, and being is the remote cause. Being is more fundamentally a cause of a human being than life is, because it is the cause of the living thing that in turn accounts for the human being.",
+    "note": "What is “remote” here is not far away in space. Being acts through the nearer cause as well: the living thing itself owes its existence to being.",
+    "glosses": {
+      "esse": "being: the remote cause, because life itself depends on existence",
+      "uiuum": "a living thing; rendered “life” when it names what makes a human being alive",
+      "propinquus": "near or proximate: a cause closer to the particular effect under discussion",
+      "longinquus": "remote: further back in the order of causes"
+    }
+  },
+  {
+    "id": "1.7",
+    "en": "Likewise, if you take rationality as a cause of a human being, being is more fundamentally a cause of that person than rationality is, because it is the cause of that person’s cause."
+  },
+  {
+    "id": "1.8",
+    "en": "Here is a sign of what we mean. Take the power of reason away from a human being: what remains is not a human being, but it is still a living thing that breathes and senses.",
+    "note": "The author is taking a definition apart: subtract the capacity for reason and ask what can still be said of the individual."
+  },
+  {
+    "id": "1.9",
+    "en": "Now take life away from it. What remains is no longer alive, but it still exists. What has been taken away is life, not being: removing an effect does not remove its cause."
+  },
+  {
+    "id": "1.10",
+    "en": "What was human, then, still has being. When the individual is no longer human, it is an animal; if it is no longer an animal, it is simply something that exists.",
+    "note": "Individuum is the subject of non est … homo: it is the same individual the author is considering under successively less specific descriptions."
+  },
+  {
+    "id": "1.11",
+    "en": "It is now plain that the remote first cause embraces more, and is more fundamentally a cause of the thing, than the proximate cause. Its action therefore remains more firmly bound to the thing than the action of the proximate cause does.",
+    "glosses": {
+      "adhaerentia": "clinging, attachment: how closely a cause stays with its effect, here greatest for the highest cause",
+      "comprehendo": "to embrace or encompass; the first cause extends to things beyond the reach of the nearer cause"
+    }
+  },
+  {
+    "id": "1.12",
+    "en": "This happens in this way only because, in the first place, nothing but the remote power acts on the thing. In the second place the power beneath the first acts on it."
+  },
+  {
+    "id": "1.13",
+    "en": "The first cause also helps the second cause to act. Whatever action the second cause brings about, the first cause brings about too, but in a different way, one that is higher and more exalted.",
+    "note": "Per modum alium qualifies how the cause acts. There are not two separate effects."
+  },
+  {
+    "id": "1.14",
+    "en": "When the second cause is removed from its effect, the first cause is not removed from it. The first cause has a greater and firmer hold on the thing than the proximate cause does. The effect of the second cause is held firm only by the power of the first.",
+    "glosses": {
+      "adhaerentia": "clinging, attachment: here the first cause adheres to the thing more than the near cause does",
+      "figo": "to fix or hold fast; the effect of the secondary cause depends on the first cause for its stability"
+    }
+  },
+  {
+    "id": "1.15",
+    "en": "For when the second cause makes a thing, the first cause above it pours something of its own power into that thing. What flows in stays firmly attached to the thing and preserves it.",
+    "note": "The Latin says simply illud, “that”. The English takes it to mean what the thing receives from the first cause."
+  },
+  {
+    "id": "1.16",
+    "en": "It is now plain, then, that the remote cause is more fundamentally a cause of the thing than the proximate cause that follows it. The remote cause pours its power into the thing and preserves it. When the thing loses its proximate cause, the remote cause does not leave it. On the contrary, it remains in the thing and holds fast to it, as we have shown and explained.",
+    "note": "Compare Cons. 3.m9.1–3: Boethius addresses the maker who gives all things motion while remaining unmoved. The hymn and the proposition ask how one thing depends on another; the comparison is not a claim that Boethius knew this later text.",
+    "glosses": {
+      "adhaerentia": "clinging, attachment: the lasting presence of the far cause in its effect",
+      "seruo": "to keep or preserve: the first cause sustains the effect even in the absence of its proximate cause"
+    }
+  }
+]

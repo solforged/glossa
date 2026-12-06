@@ -1,0 +1,74 @@
+[
+  {
+    "id": "6.1",
+    "en": "The matter of the stone thus ended, thou shalt knowe the certaine maner of working, by what maner and regiment, the stone is often chaunged in decoction into diuerse colours. Wherupon one saith, So many colours, so many names. According to the diuerse colours appearing in the worke, the names likewise were varied by the Philosophers:",
+    "note": "Exquisita lapidis materia is “once the matter of the stone has been sought out”; the 1597 “thus ended” makes it a transition from what came before. Quidam (“one”) introduces the first of the unnamed authorities whose sayings make up most of the chapter.",
+    "glosses": {
+      "regimen": "the management of the work, above all of its fire; the 1597 English says “regiment”",
+      "decoquo": "to cook down slowly over a long heat; “decoction” in the English",
+      "transmuto": "to change from one state into another"
+    }
+  },
+  {
+    "id": "6.2",
+    "en": "whereon, in the first operation of our stone, it is called putrifaction, and our stone is made blacke: whereof one saith, When thou findest it blacke, know that in that blacknesse whitenesse is hidden, and thou must extract the same from his most subtile blacknes.",
+    "note": "Here and in 6.6 one colour hides the next: the white lies hidden in the black, and the red in the white.",
+    "glosses": {
+      "putrefactio": "putrefaction: the first stage of the work, in which the stone turns black",
+      "nigredo": "blackness: the colour of the first stage",
+      "albedo": "whiteness: the colour said to lie hidden in the black"
+    }
+  },
+  {
+    "id": "6.3",
+    "en": "But after putrefaction it waxeth red, not with a true rednesse, of which one saith: It is often red, and often of a citrine colour, it often melteth, and is often coagulated, before true whitenesse. And it dissolueth it selfe, it coagulateth it selfe, it putrifieth it selfe, it coloureth it self, it mortifieth it selfe, it quickneth it selfe, it maketh it selfe blacke, it maketh it selfe white, it maketh it selfe red.",
+    "note": "Seipsum is se ipsum, “itself”: the stone does all these things to itself. The Latin ends seipsum rubore decorat cum albedine, “adorns itself with red along with white”; the 1597 English says only “it maketh it selfe red.”",
+    "glosses": {
+      "rubedo": "redness: here a false red that comes before the white",
+      "citrinesco": "to turn citrine, a lemon yellow",
+      "coagulo": "to set or congeal, the opposite of liquesco, “to melt”",
+      "mortifico": "to kill: the matter dies before it is brought back to life (uiuifico)"
+    }
+  },
+  {
+    "id": "6.4",
+    "en": "It is also greene; whereon another sayth, Concoct, it till it appeare greene vnto thee, and that is the soule. And another, Know, that in that greene his soule beareth dominion.",
+    "note": "The 1541 print has Coque cum; read eum (“cook it”), as the 1597 English does. The print’s natus (“born”) has no counterpart in the English.",
+    "glosses": {
+      "coquo": "to cook: to heat the matter in its vessel",
+      "uiriditas": "greenness: the colour one authority calls the stone’s soul",
+      "anima": "soul: the name given to the green"
+    }
+  },
+  {
+    "id": "6.5",
+    "en": "There appeares also before whitenesse the peacocks colour, whereon one saith thus. Know thou that al the colours in the world, or yᵗ may be imagined, appeare before whitenesse, and afterward true whitenesse followeth. Whereof one sayth: When it hath bin decocted pure and clean, that it shineth like the eyes of fishes, then are wee to expect his vtilitie, and by that time the stone is congealed rounde.",
+    "note": "The peacock’s colour (color pavonis) stands for the many colours that, as the next saying puts it, appear before the white. In the 1597 English, yᵗ is a contraction of “that.”",
+    "glosses": {
+      "pauo": "peacock, whose tail gives its name to the many-coloured stage",
+      "rotunditas": "roundness: the English says the stone is “congealed rounde”",
+      "congelo": "to congeal, to set solid"
+    }
+  },
+  {
+    "id": "6.6",
+    "en": "And another sayth: When thou shalt finde whitenesse a top in the glasse, be assured that in that whitenesse, rednesse is hidden: and this thou must extract: but concoct it while it become all red:",
+    "note": "“A top in the glasse” renders supereminentem in vase: whiteness showing on top in the vessel.",
+    "glosses": {
+      "superemineo": "to rise above, to show on top",
+      "uas": "the vessel, the glass in which the matter cooks",
+      "rubedo": "redness: the true red, hidden in the white"
+    }
+  },
+  {
+    "id": "6.7",
+    "en": "for betweene true whitenesse and true rednesse, there is a certaine ash-colour: of which it is sayde. After whitenesse, thou canst not erre, for encreasing the fire, thou shalt come to an ash-colour: of which another saith: Doo not set light by the ashes, for God shal giue it thee molten: and then at the last the King is inuested with a red crowne by the will of God.",
+    "note": "The 1541 print sets nutu Dei in capitals, for emphasis rather than as a quotation. The king crowned in red stands for the stone at its last, red stage.",
+    "glosses": {
+      "cinericius": "ash-coloured: the grey between the true white and the true red",
+      "uilipendo": "to make light of; the 1597 English says “set light by”",
+      "diadema": "crown: the red crown marks the final, true red",
+      "nutus": "nod, and so command: nutu Dei, “by the will of God”"
+    }
+  }
+]

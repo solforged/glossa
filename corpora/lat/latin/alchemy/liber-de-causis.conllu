@@ -1,0 +1,569 @@
+# newdoc id = liber-de-causis
+# newpar id = 1.1
+# sent_id = 1.1
+# text = Omnis causa primaria plus est influens super causatum suum quam causa universalis secunda.
+1	Omnis	omnis	DET	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Tot	_	_	_	_
+2	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+3	primaria	primarius	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+4	plus	multum	ADV	_	Degree=Cmp	_	_	_	_
+5	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+6	influens	influo	VERB	_	Aspect=Imp|Case=Nom|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+7	super	super	ADP	_	AdpType=Prep	_	_	_	_
+8	causatum	causatum	NOUN	_	Case=Acc|Gender=Neut|Number=Sing	_	_	_	_
+9	suum	suus	DET	_	Case=Acc|Gender=Neut|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+10	quam	quam	SCONJ	_	_	_	_	_	_
+11	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+12	universalis	uniuersalis	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+13	secunda	secundus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	SpaceAfter=No
+14	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.2
+# sent_id = 1.2
+# text = Cum ergo removet causa universalis secunda virtutem suam a re, causa universalis prima non aufert virtutem suam ab ea.
+1	Cum	cum	SCONJ	_	_	_	_	_	_
+2	ergo	ergo	ADV	_	Degree=Pos	_	_	_	_
+3	removet	remoueo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+4	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+5	universalis	uniuersalis	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+6	secunda	secundus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+7	virtutem	uirtus	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+8	suam	suus	DET	_	Case=Acc|Gender=Fem|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+9	a	ab	ADP	_	AdpType=Prep	_	_	_	_
+10	re	res	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+11	,	,	PUNCT	_	_	_	_	_	_
+12	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+13	universalis	uniuersalis	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+14	prima	primus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+15	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+16	aufert	aufero	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+17	virtutem	uirtus	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+18	suam	suus	DET	_	Case=Acc|Gender=Fem|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+19	ab	ab	ADP	_	AdpType=Prep	_	_	_	_
+20	ea	is	PRON	_	Case=Abl|Gender=Fem|Number=Sing|PronType=Prs	_	_	_	SpaceAfter=No
+21	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.3
+# sent_id = 1.3
+# text = Quod est quia causa universalis prima agit in causatum causae secundae antequam agat in ipsum causa universalis secunda quae sequitur ipsum.
+1	Quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+2	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+3	quia	quia	SCONJ	_	_	_	_	_	_
+4	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+5	universalis	uniuersalis	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+6	prima	primus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+7	agit	ago	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+8	in	in	ADP	_	AdpType=Prep	_	_	_	_
+9	causatum	causatum	NOUN	_	Case=Acc|Gender=Neut|Number=Sing	_	_	_	_
+10	causae	causa	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+11	secundae	secundus	ADJ	_	Case=Gen|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+12	antequam	antequam	SCONJ	_	_	_	_	_	_
+13	agat	ago	VERB	_	Aspect=Imp|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+14	in	in	ADP	_	AdpType=Prep	_	_	_	_
+15	ipsum	ipse	PRON	_	Case=Acc|Gender=Neut|Number=Sing|PronType=Emp	_	_	_	_
+16	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+17	universalis	uniuersalis	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+18	secunda	secundus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+19	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+20	sequitur	sequor	VERB	_	Aspect=Imp|Deponent=Yes|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+21	ipsum	ipse	PRON	_	Case=Acc|Gender=Neut|Number=Sing|PronType=Emp	_	_	_	SpaceAfter=No
+22	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.4
+# sent_id = 1.4
+# text = Cum ergo agit causa secunda quae sequitur causatum, non excusatur ipsius actio a causa prima quae est supra ipsam; et quando separatur causa secunda a causato quod sequitur ipsam, non separatur ab eo prima quae est supra ipsam, quoniam est causa ei.
+1	Cum	cum	SCONJ	_	_	_	_	_	_
+2	ergo	ergo	ADV	_	Degree=Pos	_	_	_	_
+3	agit	ago	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+4	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+5	secunda	secundus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+6	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+7	sequitur	sequor	VERB	_	Aspect=Imp|Deponent=Yes|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+8	causatum	causatum	NOUN	_	Case=Acc|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+9	,	,	PUNCT	_	_	_	_	_	_
+10	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+11	excusatur	excuso	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+12	ipsius	ipse	PRON	_	Case=Gen|Gender=Fem|Number=Sing|PronType=Emp	_	_	_	_
+13	actio	actio	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+14	a	ab	ADP	_	AdpType=Prep	_	_	_	_
+15	causa	causa	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+16	prima	primus	ADJ	_	Case=Abl|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+17	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+18	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+19	supra	supra	ADP	_	AdpType=Prep	_	_	_	_
+20	ipsam	ipse	PRON	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Emp	_	_	_	SpaceAfter=No
+21	;	;	PUNCT	_	_	_	_	_	_
+22	et	et	CCONJ	_	_	_	_	_	_
+23	quando	quando	SCONJ	_	_	_	_	_	_
+24	separatur	separo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+25	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+26	secunda	secundus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+27	a	ab	ADP	_	AdpType=Prep	_	_	_	_
+28	causato	causatum	NOUN	_	Case=Abl|Gender=Neut|Number=Sing	_	_	_	_
+29	quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+30	sequitur	sequor	VERB	_	Aspect=Imp|Deponent=Yes|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+31	ipsam	ipse	PRON	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Emp	_	_	_	SpaceAfter=No
+32	,	,	PUNCT	_	_	_	_	_	_
+33	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+34	separatur	separo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+35	ab	ab	ADP	_	AdpType=Prep	_	_	_	_
+36	eo	is	PRON	_	Case=Abl|Gender=Neut|Number=Sing|PronType=Prs	_	_	_	_
+37	prima	primus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+38	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+39	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+40	supra	supra	ADP	_	AdpType=Prep	_	_	_	_
+41	ipsam	ipse	PRON	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Emp	_	_	_	SpaceAfter=No
+42	,	,	PUNCT	_	_	_	_	_	_
+43	quoniam	quoniam	SCONJ	_	_	_	_	_	_
+44	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+45	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+46	ei	is	PRON	_	Case=Dat|Gender=Neut|Number=Sing|PronType=Prs	_	_	_	SpaceAfter=No
+47	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.5
+# sent_id = 1.5
+# text = Et nos quidem exemplificamus illud per esse et vivum et hominem. Quod est quia oportet ut sit res esse in primis, deinde vivum, postea homo.
+1	Et	et	CCONJ	_	_	_	_	_	_
+2	nos	ego	PRON	_	Case=Nom|Number=Plur|Person=1|PronType=Prs	_	_	_	_
+3	quidem	quidem	ADV	_	Degree=Pos	_	_	_	_
+4	exemplificamus	exemplifico	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=1|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+5	illud	ille	PRON	_	Case=Acc|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	_
+6	per	per	ADP	_	AdpType=Prep	_	_	_	_
+7	esse	esse	NOUN	_	Case=Acc|Gender=Neut|Number=Sing	_	_	_	_
+8	et	et	CCONJ	_	_	_	_	_	_
+9	vivum	uiuum	NOUN	_	Case=Acc|Gender=Neut|Number=Sing	_	_	_	_
+10	et	et	CCONJ	_	_	_	_	_	_
+11	hominem	homo	NOUN	_	Case=Acc|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+12	.	.	PUNCT	_	_	_	_	_	_
+13	Quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+14	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+15	quia	quia	SCONJ	_	_	_	_	_	_
+16	oportet	oportet	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+17	ut	ut	SCONJ	_	_	_	_	_	_
+18	sit	sum	AUX	_	Aspect=Imp|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+19	res	res	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+20	esse	esse	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+21	in	in	ADP	_	AdpType=Prep	_	_	_	_
+22	primis	primus	ADJ	_	Case=Abl|Degree=Pos|Gender=Neut|NumType=Ord|Number=Plur	_	_	_	SpaceAfter=No
+23	,	,	PUNCT	_	_	_	_	_	_
+24	deinde	deinde	ADV	_	Degree=Pos	_	_	_	_
+25	vivum	uiuum	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+26	,	,	PUNCT	_	_	_	_	_	_
+27	postea	postea	ADV	_	Degree=Pos	_	_	_	_
+28	homo	homo	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+29	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.6
+# sent_id = 1.6
+# text = Vivum ergo est causa hominis propinqua, et esse est causa eius longinqua. Esse ergo vehementius est causa homini quam vivum, quoniam est causa vivo quod est causa homini.
+1	Vivum	uiuum	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+2	ergo	ergo	ADV	_	Degree=Pos	_	_	_	_
+3	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+4	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+5	hominis	homo	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	_
+6	propinqua	propinquus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+7	,	,	PUNCT	_	_	_	_	_	_
+8	et	et	CCONJ	_	_	_	_	_	_
+9	esse	esse	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+10	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+11	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+12	eius	is	PRON	_	Case=Gen|Gender=Masc|Number=Sing|PronType=Prs	_	_	_	_
+13	longinqua	longinquus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+14	.	.	PUNCT	_	_	_	_	_	_
+15	Esse	esse	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+16	ergo	ergo	ADV	_	Degree=Pos	_	_	_	_
+17	vehementius	uehementer	ADV	_	Degree=Cmp	_	_	_	_
+18	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+19	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+20	homini	homo	NOUN	_	Case=Dat|Gender=Masc|Number=Sing	_	_	_	_
+21	quam	quam	SCONJ	_	_	_	_	_	_
+22	vivum	uiuum	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+23	,	,	PUNCT	_	_	_	_	_	_
+24	quoniam	quoniam	SCONJ	_	_	_	_	_	_
+25	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+26	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+27	vivo	uiuum	NOUN	_	Case=Dat|Gender=Neut|Number=Sing	_	_	_	_
+28	quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+29	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+30	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+31	homini	homo	NOUN	_	Case=Dat|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+32	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.7
+# sent_id = 1.7
+# text = Et similiter quando ponis rationalitatem causam homini, est esse vehementius causa homini quam rationalitas, quoniam est causa causae eius.
+1	Et	et	CCONJ	_	_	_	_	_	_
+2	similiter	similiter	ADV	_	Degree=Pos	_	_	_	_
+3	quando	quando	SCONJ	_	_	_	_	_	_
+4	ponis	pono	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+5	rationalitatem	rationalitas	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+6	causam	causa	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+7	homini	homo	NOUN	_	Case=Dat|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+8	,	,	PUNCT	_	_	_	_	_	_
+9	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+10	esse	esse	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+11	vehementius	uehementer	ADV	_	Degree=Cmp	_	_	_	_
+12	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+13	homini	homo	NOUN	_	Case=Dat|Gender=Masc|Number=Sing	_	_	_	_
+14	quam	quam	SCONJ	_	_	_	_	_	_
+15	rationalitas	rationalitas	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+16	,	,	PUNCT	_	_	_	_	_	_
+17	quoniam	quoniam	SCONJ	_	_	_	_	_	_
+18	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+19	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+20	causae	causa	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+21	eius	is	PRON	_	Case=Gen|Gender=Masc|Number=Sing|PronType=Prs	_	_	_	SpaceAfter=No
+22	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.8
+# sent_id = 1.8
+# text = Et illius quod dicimus significatio est quod quando removes virtutem rationalem ab homine, non remanet homo, et remanet vivum, spirans, sensibile.
+1	Et	et	CCONJ	_	_	_	_	_	_
+2	illius	ille	PRON	_	Case=Gen|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	_
+3	quod	qui	PRON	_	Case=Acc|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+4	dicimus	dico	VERB	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=1|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+5	significatio	significatio	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+6	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+7	quod	quod	SCONJ	_	_	_	_	_	_
+8	quando	quando	SCONJ	_	_	_	_	_	_
+9	removes	remoueo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+10	virtutem	uirtus	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+11	rationalem	rationalis	ADJ	_	Case=Acc|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+12	ab	ab	ADP	_	AdpType=Prep	_	_	_	_
+13	homine	homo	NOUN	_	Case=Abl|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+14	,	,	PUNCT	_	_	_	_	_	_
+15	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+16	remanet	remaneo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+17	homo	homo	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+18	,	,	PUNCT	_	_	_	_	_	_
+19	et	et	CCONJ	_	_	_	_	_	_
+20	remanet	remaneo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+21	vivum	uiuum	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+22	,	,	PUNCT	_	_	_	_	_	_
+23	spirans	spiro	VERB	_	Aspect=Imp|Case=Nom|Gender=Neut|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	SpaceAfter=No
+24	,	,	PUNCT	_	_	_	_	_	_
+25	sensibile	sensibilis	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+26	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.9
+# sent_id = 1.9
+# text = Et quando removes ab eo vivum, non remanet vivum, et remanet esse, quoniam esse non removetur ab eo, sed removetur vivum, quoniam causa non removetur per remotionem causati sui.
+1	Et	et	CCONJ	_	_	_	_	_	_
+2	quando	quando	SCONJ	_	_	_	_	_	_
+3	removes	remoueo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+4	ab	ab	ADP	_	AdpType=Prep	_	_	_	_
+5	eo	is	PRON	_	Case=Abl|Gender=Masc|Number=Sing|PronType=Prs	_	_	_	_
+6	vivum	uiuum	NOUN	_	Case=Acc|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+7	,	,	PUNCT	_	_	_	_	_	_
+8	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+9	remanet	remaneo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+10	vivum	uiuum	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+11	,	,	PUNCT	_	_	_	_	_	_
+12	et	et	CCONJ	_	_	_	_	_	_
+13	remanet	remaneo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+14	esse	esse	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+15	,	,	PUNCT	_	_	_	_	_	_
+16	quoniam	quoniam	SCONJ	_	_	_	_	_	_
+17	esse	esse	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+18	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+19	removetur	remoueo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+20	ab	ab	ADP	_	AdpType=Prep	_	_	_	_
+21	eo	is	PRON	_	Case=Abl|Gender=Masc|Number=Sing|PronType=Prs	_	_	_	SpaceAfter=No
+22	,	,	PUNCT	_	_	_	_	_	_
+23	sed	sed	CCONJ	_	_	_	_	_	_
+24	removetur	remoueo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+25	vivum	uiuum	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+26	,	,	PUNCT	_	_	_	_	_	_
+27	quoniam	quoniam	SCONJ	_	_	_	_	_	_
+28	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+29	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+30	removetur	remoueo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+31	per	per	ADP	_	AdpType=Prep	_	_	_	_
+32	remotionem	remotio	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+33	causati	causatum	NOUN	_	Case=Gen|Gender=Neut|Number=Sing	_	_	_	_
+34	sui	suus	DET	_	Case=Gen|Gender=Neut|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+35	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.10
+# sent_id = 1.10
+# text = Remanet ergo homo esse. Cum ergo non est individuum homo, est animal, et si non est animal, est esse tantum.
+1	Remanet	remaneo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+2	ergo	ergo	ADV	_	Degree=Pos	_	_	_	_
+3	homo	homo	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+4	esse	esse	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+5	.	.	PUNCT	_	_	_	_	_	_
+6	Cum	cum	SCONJ	_	_	_	_	_	_
+7	ergo	ergo	ADV	_	Degree=Pos	_	_	_	_
+8	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+9	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+10	individuum	indiuiduum	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+11	homo	homo	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+12	,	,	PUNCT	_	_	_	_	_	_
+13	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+14	animal	animal	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+15	,	,	PUNCT	_	_	_	_	_	_
+16	et	et	CCONJ	_	_	_	_	_	_
+17	si	si	SCONJ	_	_	_	_	_	_
+18	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+19	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+20	animal	animal	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+21	,	,	PUNCT	_	_	_	_	_	_
+22	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+23	esse	esse	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+24	tantum	tantum	ADV	_	Degree=Pos	_	_	_	SpaceAfter=No
+25	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.11
+# sent_id = 1.11
+# text = Iam ergo manifestum est et planum quod causa prima longinqua est plus comprehendens et vehementius causa rei quam causa propinqua. Et propter illud fit eius operatio vehementioris adhaerentiae cum re quam operatio causae propinquae.
+1	Iam	iam	ADV	_	Degree=Pos	_	_	_	_
+2	ergo	ergo	ADV	_	Degree=Pos	_	_	_	_
+3	manifestum	manifestus	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	_
+4	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+5	et	et	CCONJ	_	_	_	_	_	_
+6	planum	planus	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	_
+7	quod	quod	SCONJ	_	_	_	_	_	_
+8	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+9	prima	primus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+10	longinqua	longinquus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+11	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+12	plus	multum	ADV	_	Degree=Cmp	_	_	_	_
+13	comprehendens	comprehendo	VERB	_	Aspect=Imp|Case=Nom|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+14	et	et	CCONJ	_	_	_	_	_	_
+15	vehementius	uehementer	ADV	_	Degree=Cmp	_	_	_	_
+16	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+17	rei	res	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+18	quam	quam	SCONJ	_	_	_	_	_	_
+19	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+20	propinqua	propinquus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+21	.	.	PUNCT	_	_	_	_	_	_
+22	Et	et	CCONJ	_	_	_	_	_	_
+23	propter	propter	ADP	_	AdpType=Prep	_	_	_	_
+24	illud	ille	PRON	_	Case=Acc|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	_
+25	fit	fio	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+26	eius	is	PRON	_	Case=Gen|Gender=Fem|Number=Sing|PronType=Prs	_	_	_	_
+27	operatio	operatio	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+28	vehementioris	uehemens	ADJ	_	Case=Gen|Degree=Cmp|Gender=Fem|Number=Sing	_	_	_	_
+29	adhaerentiae	adhaerentia	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+30	cum	cum	ADP	_	AdpType=Prep	_	_	_	_
+31	re	res	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+32	quam	quam	SCONJ	_	_	_	_	_	_
+33	operatio	operatio	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+34	causae	causa	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+35	propinquae	propinquus	ADJ	_	Case=Gen|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+36	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.12
+# sent_id = 1.12
+# text = Et hoc quidem non fit secundum hoc nisi quia res in primis non patitur nisi a virtute longinqua, deinde patitur secundo a virtute quae est sub prima.
+1	Et	et	CCONJ	_	_	_	_	_	_
+2	hoc	hic	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	_
+3	quidem	quidem	ADV	_	Degree=Pos	_	_	_	_
+4	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+5	fit	fio	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+6	secundum	secundum	ADP	_	AdpType=Prep	_	_	_	_
+7	hoc	hic	PRON	_	Case=Acc|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	_
+8	nisi	nisi	SCONJ	_	_	_	_	_	_
+9	quia	quia	SCONJ	_	_	_	_	_	_
+10	res	res	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+11	in	in	ADP	_	AdpType=Prep	_	_	_	_
+12	primis	primus	ADJ	_	Case=Abl|Degree=Pos|Gender=Neut|NumType=Ord|Number=Plur	_	_	_	_
+13	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+14	patitur	patior	VERB	_	Aspect=Imp|Deponent=Yes|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+15	nisi	nisi	SCONJ	_	_	_	_	_	_
+16	a	ab	ADP	_	AdpType=Prep	_	_	_	_
+17	virtute	uirtus	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+18	longinqua	longinquus	ADJ	_	Case=Abl|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+19	,	,	PUNCT	_	_	_	_	_	_
+20	deinde	deinde	ADV	_	Degree=Pos	_	_	_	_
+21	patitur	patior	VERB	_	Aspect=Imp|Deponent=Yes|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+22	secundo	secundo	ADV	_	Degree=Pos	_	_	_	_
+23	a	ab	ADP	_	AdpType=Prep	_	_	_	_
+24	virtute	uirtus	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+25	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+26	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+27	sub	sub	ADP	_	AdpType=Prep	_	_	_	_
+28	prima	primus	ADJ	_	Case=Abl|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	SpaceAfter=No
+29	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.13
+# sent_id = 1.13
+# text = Et causa prima adiuvat secundam causam super operationem suam, quoniam omnem operationem quam causa efficit secunda, prima etiam causa efficit; verumtamen efficit eam per modum alium, altiorem et sublimiorem.
+1	Et	et	CCONJ	_	_	_	_	_	_
+2	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+3	prima	primus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+4	adiuvat	adiuuo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+5	secundam	secundus	ADJ	_	Case=Acc|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+6	causam	causa	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+7	super	super	ADP	_	AdpType=Prep	_	_	_	_
+8	operationem	operatio	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+9	suam	suus	DET	_	Case=Acc|Gender=Fem|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+10	,	,	PUNCT	_	_	_	_	_	_
+11	quoniam	quoniam	SCONJ	_	_	_	_	_	_
+12	omnem	omnis	DET	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Tot	_	_	_	_
+13	operationem	operatio	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+14	quam	qui	PRON	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+15	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+16	efficit	efficio	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+17	secunda	secundus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	SpaceAfter=No
+18	,	,	PUNCT	_	_	_	_	_	_
+19	prima	primus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+20	etiam	etiam	ADV	_	Degree=Pos	_	_	_	_
+21	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+22	efficit	efficio	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+23	;	;	PUNCT	_	_	_	_	_	_
+24	verumtamen	verumtamen	CCONJ	_	_	_	_	_	_
+25	efficit	efficio	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+26	eam	is	PRON	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Prs	_	_	_	_
+27	per	per	ADP	_	AdpType=Prep	_	_	_	_
+28	modum	modus	NOUN	_	Case=Acc|Gender=Masc|Number=Sing	_	_	_	_
+29	alium	alius	DET	_	Case=Acc|Gender=Masc|Number=Sing|PronType=Ind	_	_	_	SpaceAfter=No
+30	,	,	PUNCT	_	_	_	_	_	_
+31	altiorem	altus	ADJ	_	Case=Acc|Degree=Cmp|Gender=Masc|Number=Sing	_	_	_	_
+32	et	et	CCONJ	_	_	_	_	_	_
+33	sublimiorem	sublimis	ADJ	_	Case=Acc|Degree=Cmp|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+34	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.14
+# sent_id = 1.14
+# text = Et quando removetur causa secunda a causato suo, non removetur ab eo causa prima, quoniam causa prima est maioris et vehementioris adhaerentiae cum re quam causa propinqua, et non figitur causatum causae secundae nisi per virtutem causae primae.
+1	Et	et	CCONJ	_	_	_	_	_	_
+2	quando	quando	SCONJ	_	_	_	_	_	_
+3	removetur	remoueo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+4	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+5	secunda	secundus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+6	a	ab	ADP	_	AdpType=Prep	_	_	_	_
+7	causato	causatum	NOUN	_	Case=Abl|Gender=Neut|Number=Sing	_	_	_	_
+8	suo	suus	DET	_	Case=Abl|Gender=Neut|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+9	,	,	PUNCT	_	_	_	_	_	_
+10	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+11	removetur	remoueo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+12	ab	ab	ADP	_	AdpType=Prep	_	_	_	_
+13	eo	is	PRON	_	Case=Abl|Gender=Neut|Number=Sing|PronType=Prs	_	_	_	_
+14	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+15	prima	primus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	SpaceAfter=No
+16	,	,	PUNCT	_	_	_	_	_	_
+17	quoniam	quoniam	SCONJ	_	_	_	_	_	_
+18	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+19	prima	primus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+20	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+21	maioris	magnus	ADJ	_	Case=Gen|Degree=Cmp|Gender=Fem|Number=Sing	_	_	_	_
+22	et	et	CCONJ	_	_	_	_	_	_
+23	vehementioris	uehemens	ADJ	_	Case=Gen|Degree=Cmp|Gender=Fem|Number=Sing	_	_	_	_
+24	adhaerentiae	adhaerentia	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+25	cum	cum	ADP	_	AdpType=Prep	_	_	_	_
+26	re	res	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+27	quam	quam	SCONJ	_	_	_	_	_	_
+28	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+29	propinqua	propinquus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+30	,	,	PUNCT	_	_	_	_	_	_
+31	et	et	CCONJ	_	_	_	_	_	_
+32	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+33	figitur	figo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+34	causatum	causatum	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+35	causae	causa	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+36	secundae	secundus	ADJ	_	Case=Gen|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+37	nisi	nisi	SCONJ	_	_	_	_	_	_
+38	per	per	ADP	_	AdpType=Prep	_	_	_	_
+39	virtutem	uirtus	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+40	causae	causa	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+41	primae	primus	ADJ	_	Case=Gen|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	SpaceAfter=No
+42	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.15
+# sent_id = 1.15
+# text = Quod est quia causa secunda quando facit rem, influit causa prima quae est supra ipsam super illam rem de virtute sua, quare adhaeret illud rei adhaerentia vehementi et servat eam.
+1	Quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+2	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+3	quia	quia	SCONJ	_	_	_	_	_	_
+4	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+5	secunda	secundus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+6	quando	quando	SCONJ	_	_	_	_	_	_
+7	facit	facio	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+8	rem	res	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+9	,	,	PUNCT	_	_	_	_	_	_
+10	influit	influo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+11	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+12	prima	primus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|NumType=Ord|Number=Sing	_	_	_	_
+13	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+14	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+15	supra	supra	ADP	_	AdpType=Prep	_	_	_	_
+16	ipsam	ipse	PRON	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Emp	_	_	_	_
+17	super	super	ADP	_	AdpType=Prep	_	_	_	_
+18	illam	ille	DET	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Dem	_	_	_	_
+19	rem	res	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+20	de	de	ADP	_	AdpType=Prep	_	_	_	_
+21	virtute	uirtus	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+22	sua	suus	DET	_	Case=Abl|Gender=Fem|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+23	,	,	PUNCT	_	_	_	_	_	_
+24	quare	quare	SCONJ	_	_	_	_	_	_
+25	adhaeret	adhaereo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+26	illud	ille	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	_
+27	rei	res	NOUN	_	Case=Dat|Gender=Fem|Number=Sing	_	_	_	_
+28	adhaerentia	adhaerentia	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+29	vehementi	uehemens	ADJ	_	Case=Abl|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+30	et	et	CCONJ	_	_	_	_	_	_
+31	servat	seruo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+32	eam	is	PRON	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Prs	_	_	_	SpaceAfter=No
+33	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1.16
+# sent_id = 1.16
+# text = Iam ergo manifestum est et planum quod causa longinqua est vehementius causa rei quam causa propinqua quae sequitur eam, et quod ipsa influit virtutem suam super eam et servat eam et non separatur ab ea separatione suae causae propinquae; immo remanet in ea et adhaeret ei adhaerentia vehementi, secundum quod ostendimus et exposuimus.
+1	Iam	iam	ADV	_	Degree=Pos	_	_	_	_
+2	ergo	ergo	ADV	_	Degree=Pos	_	_	_	_
+3	manifestum	manifestus	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	_
+4	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+5	et	et	CCONJ	_	_	_	_	_	_
+6	planum	planus	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	_
+7	quod	quod	SCONJ	_	_	_	_	_	_
+8	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+9	longinqua	longinquus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+10	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+11	vehementius	uehementer	ADV	_	Degree=Cmp	_	_	_	_
+12	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+13	rei	res	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+14	quam	quam	SCONJ	_	_	_	_	_	_
+15	causa	causa	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+16	propinqua	propinquus	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+17	quae	qui	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Rel	_	_	_	_
+18	sequitur	sequor	VERB	_	Aspect=Imp|Deponent=Yes|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+19	eam	is	PRON	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Prs	_	_	_	SpaceAfter=No
+20	,	,	PUNCT	_	_	_	_	_	_
+21	et	et	CCONJ	_	_	_	_	_	_
+22	quod	quod	SCONJ	_	_	_	_	_	_
+23	ipsa	ipse	PRON	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Emp	_	_	_	_
+24	influit	influo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+25	virtutem	uirtus	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+26	suam	suus	DET	_	Case=Acc|Gender=Fem|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+27	super	super	ADP	_	AdpType=Prep	_	_	_	_
+28	eam	is	PRON	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Prs	_	_	_	_
+29	et	et	CCONJ	_	_	_	_	_	_
+30	servat	seruo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+31	eam	is	PRON	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Prs	_	_	_	_
+32	et	et	CCONJ	_	_	_	_	_	_
+33	non	non	ADV	_	Degree=Pos|Polarity=Neg	_	_	_	_
+34	separatur	separo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+35	ab	ab	ADP	_	AdpType=Prep	_	_	_	_
+36	ea	is	PRON	_	Case=Abl|Gender=Fem|Number=Sing|PronType=Prs	_	_	_	_
+37	separatione	separatio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+38	suae	suus	DET	_	Case=Gen|Gender=Fem|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+39	causae	causa	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+40	propinquae	propinquus	ADJ	_	Case=Gen|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+41	;	;	PUNCT	_	_	_	_	_	_
+42	immo	immo	ADV	_	Degree=Pos	_	_	_	_
+43	remanet	remaneo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+44	in	in	ADP	_	AdpType=Prep	_	_	_	_
+45	ea	is	PRON	_	Case=Abl|Gender=Fem|Number=Sing|PronType=Prs	_	_	_	_
+46	et	et	CCONJ	_	_	_	_	_	_
+47	adhaeret	adhaereo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+48	ei	is	PRON	_	Case=Dat|Gender=Fem|Number=Sing|PronType=Prs	_	_	_	_
+49	adhaerentia	adhaerentia	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+50	vehementi	uehemens	ADJ	_	Case=Abl|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+51	,	,	PUNCT	_	_	_	_	_	_
+52	secundum	secundum	ADP	_	AdpType=Prep	_	_	_	_
+53	quod	qui	PRON	_	Case=Acc|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+54	ostendimus	ostendo	VERB	_	Aspect=Perf|Mood=Ind|Number=Plur|Person=1|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+55	et	et	CCONJ	_	_	_	_	_	_
+56	exposuimus	expono	VERB	_	Aspect=Perf|Mood=Ind|Number=Plur|Person=1|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+57	.	.	PUNCT	_	_	_	_	_	_
+

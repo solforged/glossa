@@ -1,0 +1,99 @@
+[
+  {
+    "id": "2.1",
+    "en": "Consequentlie, he toucheth the operation of the stone, saying: “That which is beneath, is as that which is aboue.”",
+    "note": "Quotation marks stand for the 1541 capitals and the 1597 italics. Hortulanus breaks off after the first half of the saying and resumes it at 2.3.",
+    "glosses": {
+      "lapis": "the philosophers’ stone: here the one substance whose upper and lower parts Hortulanus sets out to explain",
+      "operatio": "the working of the stone"
+    }
+  },
+  {
+    "id": "2.2",
+    "en": "And this he sayth, because the stone is diuided into two principall parts by Art: Into the superiour part, that ascendeth vp, and into the inferiour part, which remaineth beneath fixe and cleare:",
+    "note": "The 1541 print abbreviates the relative pronoun before superius ascendit. Read quae, rather than EMLAP’s quam: the upper part is the subject of ascendit, just as the lower part is the subject of remanet. The English has “that ascendeth vp.”",
+    "glosses": {
+      "lapis": "the philosophers’ stone, considered here as a substance divisible into two parts",
+      "magisterium": "the alchemist’s art or skilled practice; the 1597 translator calls it “Art”",
+      "fixus": "fixed, in the alchemical sense: staying below while the other part rises"
+    }
+  },
+  {
+    "id": "2.3",
+    "en": "and yet these two parts agree in vertue: and therefore hee sayeth, “That which is aboue, is like that which is beneath.”",
+    "glosses": {
+      "uirtus": "effective power: what the two parts share, though only one rises"
+    }
+  },
+  {
+    "id": "2.4",
+    "en": "And this diuision is necessarie, “To perpetrate the myracles of one thing,” to wit, of the Stone:",
+    "note": "The words ad perpetranda miracula rei unius finish the Tablet’s saying about above and below. The next words, scilicet lapidis (“that is, of the stone”), are Hortulanus’s identification of the “one thing.”",
+    "glosses": {
+      "lapis": "the philosophers’ stone, which Hortulanus identifies with the Tablet’s “one thing”"
+    }
+  },
+  {
+    "id": "2.5",
+    "en": "because the inferiour part is the Earth, which is called the Nurse, and Ferment:",
+    "glosses": {
+      "fermentum": "leaven: a name for the lower, earthy part, after the leaven that acts on a mass of dough",
+      "nutrix": "nurse: the Tablet calls the earth a nurse; Hortulanus applies that name to the lower part"
+    }
+  },
+  {
+    "id": "2.6",
+    "en": "and the superiour part is the Soule, which quickeneth the whole Stone, and raiseth it vp. Wherefore separation made, and coniunction celebrated, manie myracles are effected in the secret worke of nature.",
+    "glosses": {
+      "lapis": "the philosophers’ stone as a whole, to which the upper part gives life",
+      "anima": "soul: Hortulanus’s name for the life-giving upper part",
+      "coniunctio": "the rejoining of the two parts after separation"
+    }
+  },
+  {
+    "id": "11.1",
+    "en": "He giueth vs also an example of the composition of his Stone, saying, “So was the world created.” That is, like as the world was created, so is our stone composed.",
+    "note": "Hortulanus now comments on Tab. smar. 15. Chapters III–X, on the sayings in between, are not in this reader. The heading of chapter XI reads Quod magisterium imitetur creationem universi, “That the work imitates the creation of the universe.”",
+    "glosses": {
+      "compositio": "the putting together of the stone; the English says “composition”",
+      "exemplum": "a comparison: here, the creation of the world"
+    }
+  },
+  {
+    "id": "11.2",
+    "en": "For in the beginning, the whole world and all that is therein, was a confused Masse or Chaos (as is aboue saide) but afterward by the workemanship of the soueraigne Creator, this masse was diuided into the foure elements, wonderfully separated and rectified, through which separation, diuers things were created:",
+    "note": "Ut superius dictum est (“as is aboue saide”) points back to chapter III, where Hortulanus explains the Tablet’s “one” (Tab. smar. 3) as a confused mass. The English “were created” renders the Latin present diversa fiunt, “different things come to be.”",
+    "glosses": {
+      "chaos": "the formless mass before the creation",
+      "elementum": "one of the four elements: earth, water, air and fire",
+      "rectifico": "to rectify: to purify, especially by distilling again"
+    }
+  },
+  {
+    "id": "11.3",
+    "en": "so likewise may diuers things bee made by ordering our worke, through the separation of the diuers elemẽts frõ diuers bodies.",
+    "note": "The bars in elemẽts and frõ stand for an omitted n and m.",
+    "glosses": {
+      "aptatio": "a fitting together: Hortulanus’s word for arranging the work; the English says “ordering”"
+    }
+  },
+  {
+    "id": "11.4",
+    "en": "“Here shal be wonderfull adaptations”: that is, If thou shalt separate the elements, there shall be admirable compositions, fitte for our worke in the composition of our Stone, by the elements rectified:",
+    "note": "Hortulanus quotes Tab. smar. 16. Per coniunctionem elementorum rectificatorum means “by joining the rectified elements”; the 1597 English leaves out the joining.",
+    "glosses": {
+      "adaptatio": "a fitting together: the Tablet’s word, which Hortulanus explains as compounds fitted to the work",
+      "compono": "composita, “things put together”: compounds",
+      "rectifico": "rectified: purified, especially by distilling again"
+    }
+  },
+  {
+    "id": "11.5",
+    "en": "“Wherof,” to wit, of which wonderfull things fit for this: “the meanes,” to wit, to proceede by, “is here.”",
+    "note": "The quotation finishes Tab. smar. 16, quarum modus hic est. In the Tablet the 1597 English reads hic as “this” (“whereof this is the meane”); here it reads the adverb “here.” Hortulanus adds that the way is given for working (scilicet operandi datus); “to proceede by” leaves out “given.”",
+    "glosses": {
+      "modus": "the way or method: here, the way of working",
+      "operor": "to work; operandi, “of working”"
+    }
+  }
+]

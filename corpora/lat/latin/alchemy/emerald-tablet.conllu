@@ -1,0 +1,306 @@
+# newdoc id = emerald-tablet
+# newpar id = pr
+# sent_id = pr
+# text = Verba secretorum Hermetis, quae scripta erant in tabula Smaragdi, inter manus eius inventa, in obscuro antro, in quo humatum corpus eius repertum est.
+1	Verba	uerbum	NOUN	_	Case=Nom|Gender=Neut|Number=Plur	_	_	_	_
+2	secretorum	secretum	NOUN	_	Case=Gen|Gender=Neut|Number=Plur	_	_	_	_
+3	Hermetis	hermes	PROPN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+4	,	,	PUNCT	_	_	_	_	_	_
+5	quae	qui	PRON	_	Case=Nom|Gender=Neut|Number=Plur|PronType=Rel	_	_	_	_
+6	scripta	scribo	VERB	_	Aspect=Perf|Case=Nom|Gender=Neut|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+7	erant	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+8	in	in	ADP	_	AdpType=Prep	_	_	_	_
+9	tabula	tabula	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+10	Smaragdi	smaragdus	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+11	,	,	PUNCT	_	_	_	_	_	_
+12	inter	inter	ADP	_	AdpType=Prep	_	_	_	_
+13	manus	manus	NOUN	_	Case=Acc|Gender=Fem|Number=Plur	_	_	_	_
+14	eius	is	PRON	_	Case=Gen|Gender=Masc|Number=Sing|PronType=Prs	_	_	_	_
+15	inventa	inuenio	VERB	_	Aspect=Perf|Case=Abl|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+16	,	,	PUNCT	_	_	_	_	_	_
+17	in	in	ADP	_	AdpType=Prep	_	_	_	_
+18	obscuro	obscurus	ADJ	_	Case=Abl|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	_
+19	antro	antrum	NOUN	_	Case=Abl|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+20	,	,	PUNCT	_	_	_	_	_	_
+21	in	in	ADP	_	AdpType=Prep	_	_	_	_
+22	quo	qui	PRON	_	Case=Abl|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+23	humatum	humo	VERB	_	Aspect=Perf|Case=Nom|Gender=Neut|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+24	corpus	corpus	NOUN	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	_
+25	eius	is	PRON	_	Case=Gen|Gender=Masc|Number=Sing|PronType=Prs	_	_	_	_
+26	repertum	reperio	VERB	_	Aspect=Perf|Case=Nom|Gender=Neut|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+27	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+28	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 1
+# sent_id = 1
+# text = Verum sine mendacio, certum, et verissimum.
+1	Verum	uerus	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	_
+2	sine	sine	ADP	_	AdpType=Prep	_	_	_	_
+3	mendacio	mendacium	NOUN	_	Case=Abl|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+4	,	,	PUNCT	_	_	_	_	_	_
+5	certum	certus	ADJ	_	Case=Nom|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+6	,	,	PUNCT	_	_	_	_	_	_
+7	et	et	CCONJ	_	_	_	_	_	_
+8	verissimum	uerus	ADJ	_	Case=Nom|Degree=Abs|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+9	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 2
+# sent_id = 2
+# text = Quod est inferius, est sicut quod est superius. Et quod est superius, est sicut quod est inferius, ad perpetranda miracula rei unius.
+1	Quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+2	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+3	inferius	inferus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+4	,	,	PUNCT	_	_	_	_	_	_
+5	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+6	sicut	sicut	SCONJ	_	PronType=Rel	_	_	_	_
+7	quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+8	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+9	superius	superus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+10	.	.	PUNCT	_	_	_	_	_	_
+11	Et	Et	CCONJ	_	_	_	_	_	_
+12	quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+13	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+14	superius	superus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+15	,	,	PUNCT	_	_	_	_	_	_
+16	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+17	sicut	sicut	SCONJ	_	PronType=Rel	_	_	_	_
+18	quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+19	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+20	inferius	inferus	ADJ	_	Case=Nom|Degree=Cmp|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+21	,	,	PUNCT	_	_	_	_	_	_
+22	ad	ad	ADP	_	AdpType=Prep	_	_	_	_
+23	perpetranda	perpetro	VERB	_	Aspect=Prosp|Case=Acc|Gender=Neut|Number=Plur|VerbForm=Gdv|Voice=Pass	_	_	_	_
+24	miracula	miraculum	NOUN	_	Case=Acc|Gender=Neut|Number=Plur	_	_	_	_
+25	rei	res	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+26	unius	unus	DET	_	Case=Gen|Gender=Fem|NumType=Card|Number=Sing|PronType=Ind	_	_	_	SpaceAfter=No
+27	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 3
+# sent_id = 3
+# text = Et sicut omnes res fuerunt ab uno, meditatione unius.
+1	Et	Et	CCONJ	_	_	_	_	_	_
+2	sicut	sicut	SCONJ	_	PronType=Rel	_	_	_	_
+3	omnes	omnis	DET	_	Case=Nom|Gender=Fem|Number=Plur|PronType=Tot	_	_	_	_
+4	res	res	NOUN	_	Case=Nom|Gender=Fem|Number=Plur	_	_	_	_
+5	fuerunt	sum	AUX	_	Aspect=Perf|Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+6	ab	ab	ADP	_	AdpType=Prep	_	_	_	_
+7	uno	unus	DET	_	Case=Abl|Gender=Neut|NumType=Card|Number=Sing|PronType=Ind	_	_	_	SpaceAfter=No
+8	,	,	PUNCT	_	_	_	_	_	_
+9	meditatione	meditatio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+10	unius	unus	DET	_	Case=Gen|Gender=Neut|NumType=Card|Number=Sing|PronType=Ind	_	_	_	SpaceAfter=No
+11	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 4
+# sent_id = 4
+# text = Sic omnes res natae fuerunt ab hac una re, adaptatione.
+1	Sic	Sic	ADV	_	Degree=Pos	_	_	_	_
+2	omnes	omnis	DET	_	Case=Nom|Gender=Fem|Number=Plur|PronType=Tot	_	_	_	_
+3	res	res	NOUN	_	Case=Nom|Gender=Fem|Number=Plur	_	_	_	_
+4	natae	nascor	VERB	_	Aspect=Perf|Case=Nom|Gender=Fem|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+5	fuerunt	sum	AUX	_	Aspect=Perf|Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+6	ab	ab	ADP	_	AdpType=Prep	_	_	_	_
+7	hac	hic	DET	_	Case=Abl|Gender=Fem|Number=Sing|PronType=Dem	_	_	_	_
+8	una	unus	DET	_	Case=Abl|Gender=Fem|NumType=Card|Number=Sing|PronType=Ind	_	_	_	_
+9	re	res	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+10	,	,	PUNCT	_	_	_	_	_	_
+11	adaptatione	adaptatio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+12	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 5
+# sent_id = 5
+# text = Pater eius est Sol, mater eius Luna.
+1	Pater	pater	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+2	eius	is	PRON	_	Case=Gen|Number=Sing|PronType=Prs	_	_	_	_
+3	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+4	Sol	sol	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+5	,	,	PUNCT	_	_	_	_	_	_
+6	mater	mater	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+7	eius	is	PRON	_	Case=Gen|Number=Sing|PronType=Prs	_	_	_	_
+8	Luna	luna	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+9	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 6
+# sent_id = 6
+# text = Portavit illud ventus in ventre suo.
+1	Portavit	porto	VERB	_	Aspect=Perf|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+2	illud	ille	PRON	_	Case=Acc|Gender=Neut|Number=Sing|PronType=Dem	_	_	_	_
+3	ventus	uentus	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+4	in	in	ADP	_	AdpType=Prep	_	_	_	_
+5	ventre	uenter	NOUN	_	Case=Abl|Gender=Masc|Number=Sing	_	_	_	_
+6	suo	suus	DET	_	Case=Abl|Gender=Masc|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	SpaceAfter=No
+7	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 7
+# sent_id = 7
+# text = Nutrix eius terra est.
+1	Nutrix	nutrix	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+2	eius	is	PRON	_	Case=Gen|Number=Sing|PronType=Prs	_	_	_	_
+3	terra	terra	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+4	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+5	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 8
+# sent_id = 8
+# text = Pater omnis telesmi totius mundi est hic.
+1	Pater	pater	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+2	omnis	omnis	DET	_	Case=Gen|Gender=Masc|Number=Sing|PronType=Tot	_	_	_	_
+3	telesmi	telesmus	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	_
+4	totius	totus	DET	_	Case=Gen|Gender=Masc|Number=Sing|PronType=Tot	_	_	_	_
+5	mundi	mundus	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	_
+6	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+7	hic	hic	ADV	_	Degree=Pos	_	_	_	SpaceAfter=No
+8	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 9
+# sent_id = 9
+# text = Vis eius integra est, si versa fuerit in terram.
+1	Vis	uis	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+2	eius	is	PRON	_	Case=Gen|Number=Sing|PronType=Prs	_	_	_	_
+3	integra	integer	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+4	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+5	,	,	PUNCT	_	_	_	_	_	_
+6	si	si	SCONJ	_	_	_	_	_	_
+7	versa	uerto	VERB	_	Aspect=Perf|Case=Nom|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+8	fuerit	sum	AUX	_	Aspect=Perf|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin	_	_	_	_
+9	in	in	ADP	_	AdpType=Prep	_	_	_	_
+10	terram	terra	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+11	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 10
+# sent_id = 10
+# text = Separabis terram ab igne, subtile a spisso, suaviter cum magno ingenio.
+1	Separabis	separo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=2|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+2	terram	terra	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+3	ab	ab	ADP	_	AdpType=Prep	_	_	_	_
+4	igne	ignis	NOUN	_	Case=Abl|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+5	,	,	PUNCT	_	_	_	_	_	_
+6	subtile	subtilis	ADJ	_	Case=Acc|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	_
+7	a	ab	ADP	_	AdpType=Prep	_	_	_	_
+8	spisso	spissus	ADJ	_	Case=Abl|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+9	,	,	PUNCT	_	_	_	_	_	_
+10	suaviter	suauiter	ADV	_	Degree=Pos	_	_	_	_
+11	cum	cum	ADP	_	AdpType=Prep	_	_	_	_
+12	magno	magnus	ADJ	_	Case=Abl|Degree=Pos|Gender=Neut|Number=Sing	_	_	_	_
+13	ingenio	ingenium	NOUN	_	Case=Abl|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+14	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 11
+# sent_id = 11
+# text = Ascendit a terra in coelum, iterumque descendit in terram, et recipit vim superiorum et inferiorum.
+1	Ascendit	ascendo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+2	a	ab	ADP	_	AdpType=Prep	_	_	_	_
+3	terra	terra	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+4	in	in	ADP	_	AdpType=Prep	_	_	_	_
+5	coelum	caelum	NOUN	_	Case=Acc|Gender=Neut|Number=Sing	_	_	_	SpaceAfter=No
+6	,	,	PUNCT	_	_	_	_	_	_
+7-8	iterumque	_	_	_	_	_	_	_	_
+7	iterum	iterum	ADV	_	Degree=Pos	_	_	_	_
+8	que	que	CCONJ	_	_	_	_	_	_
+9	descendit	descendo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+10	in	in	ADP	_	AdpType=Prep	_	_	_	_
+11	terram	terra	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+12	,	,	PUNCT	_	_	_	_	_	_
+13	et	et	CCONJ	_	_	_	_	_	_
+14	recipit	recipio	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+15	vim	uis	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+16	superiorum	superus	ADJ	_	Case=Gen|Degree=Cmp|Gender=Neut|Number=Plur	_	_	_	_
+17	et	et	CCONJ	_	_	_	_	_	_
+18	inferiorum	inferus	ADJ	_	Case=Gen|Degree=Cmp|Gender=Neut|Number=Plur	_	_	_	SpaceAfter=No
+19	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 12
+# sent_id = 12
+# text = Sic habebis gloriam totius mundi.
+1	Sic	Sic	ADV	_	Degree=Pos	_	_	_	_
+2	habebis	habeo	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=2|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+3	gloriam	gloria	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+4	totius	totus	DET	_	Case=Gen|Gender=Masc|Number=Sing|PronType=Tot	_	_	_	_
+5	mundi	mundus	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+6	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 13
+# sent_id = 13
+# text = Ideo fugiet a te omnis obscuritas.
+1	Ideo	Ideo	ADV	_	Degree=Pos	_	_	_	_
+2	fugiet	fugio	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+3	a	ab	ADP	_	AdpType=Prep	_	_	_	_
+4	te	tu	PRON	_	Case=Abl|Number=Sing|Person=2|PronType=Prs	_	_	_	_
+5	omnis	omnis	DET	_	Case=Nom|Gender=Fem|Number=Sing|PronType=Tot	_	_	_	_
+6	obscuritas	obscuritas	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+7	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 14
+# sent_id = 14
+# text = Hic est totius fortitudinis fortitudo fortis, quia vincet omnem rem subtilem, omnemque solidam penetrabit.
+1	Hic	hic	PRON	_	Case=Nom|Gender=Masc|Number=Sing|PronType=Dem	_	_	_	_
+2	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+3	totius	totus	DET	_	Case=Gen|Gender=Fem|Number=Sing|PronType=Tot	_	_	_	_
+4	fortitudinis	fortitudo	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+5	fortitudo	fortitudo	NOUN	_	Case=Nom|Gender=Fem|Number=Sing	_	_	_	_
+6	fortis	fortis	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+7	,	,	PUNCT	_	_	_	_	_	_
+8	quia	quia	SCONJ	_	_	_	_	_	_
+9	vincet	uinco	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+10	omnem	omnis	DET	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Tot	_	_	_	_
+11	rem	res	NOUN	_	Case=Acc|Gender=Fem|Number=Sing	_	_	_	_
+12	subtilem	subtilis	ADJ	_	Case=Acc|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	SpaceAfter=No
+13	,	,	PUNCT	_	_	_	_	_	_
+14-15	omnemque	_	_	_	_	_	_	_	_
+14	omnem	omnis	DET	_	Case=Acc|Gender=Fem|Number=Sing|PronType=Tot	_	_	_	_
+15	que	que	CCONJ	_	_	_	_	_	_
+16	solidam	solidus	ADJ	_	Case=Acc|Degree=Pos|Gender=Fem|Number=Sing	_	_	_	_
+17	penetrabit	penetro	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+18	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 15
+# sent_id = 15
+# text = Sic mundus creatus est.
+1	Sic	Sic	ADV	_	Degree=Pos	_	_	_	_
+2	mundus	mundus	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+3	creatus	creo	VERB	_	Aspect=Perf|Case=Nom|Gender=Masc|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+4	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+5	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 16
+# sent_id = 16
+# text = Hinc erunt adaptationes mirabiles, quarum modus hic est.
+1	Hinc	Hinc	ADV	_	Degree=Pos	_	_	_	_
+2	erunt	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Plur|Person=3|Tense=Fut|VerbForm=Fin	_	_	_	_
+3	adaptationes	adaptatio	NOUN	_	Case=Nom|Gender=Fem|Number=Plur	_	_	_	_
+4	mirabiles	mirabilis	ADJ	_	Case=Nom|Degree=Pos|Gender=Fem|Number=Plur	_	_	_	SpaceAfter=No
+5	,	,	PUNCT	_	_	_	_	_	_
+6	quarum	qui	PRON	_	Case=Gen|Gender=Fem|Number=Plur|PronType=Rel	_	_	_	_
+7	modus	modus	NOUN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+8	hic	hic	PRON	_	Case=Nom|Gender=Masc|Number=Sing|PronType=Dem	_	_	_	_
+9	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+10	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 17
+# sent_id = 17
+# text = Itaque vocatus sum Hermes Trismegistus, habens tres partes philosophiae totius mundi.
+1	Itaque	Itaque	CCONJ	_	_	_	_	_	_
+2	vocatus	uoco	VERB	_	Aspect=Perf|Case=Nom|Gender=Masc|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+3	sum	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	_	_	_	_
+4	Hermes	hermes	PROPN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	_
+5	Trismegistus	trismegistus	PROPN	_	Case=Nom|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+6	,	,	PUNCT	_	_	_	_	_	_
+7	habens	habeo	VERB	_	Aspect=Imp|Case=Nom|Gender=Masc|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+8	tres	tres	NUM	_	Case=Acc|Gender=Fem|NumType=Card|Number=Plur	_	_	_	_
+9	partes	pars	NOUN	_	Case=Acc|Gender=Fem|Number=Plur	_	_	_	_
+10	philosophiae	philosophia	NOUN	_	Case=Gen|Gender=Fem|Number=Sing	_	_	_	_
+11	totius	totus	DET	_	Case=Gen|Gender=Masc|Number=Sing|PronType=Tot	_	_	_	_
+12	mundi	mundus	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+13	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 18
+# sent_id = 18
+# text = Completum est, quod dixi de operatione Solis.
+1	Completum	compleo	VERB	_	Aspect=Perf|Case=Nom|Gender=Neut|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+2	est	sum	AUX	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No
+3	,	,	PUNCT	_	_	_	_	_	_
+4	quod	qui	PRON	_	Case=Nom|Gender=Neut|Number=Sing|PronType=Rel	_	_	_	_
+5	dixi	dico	VERB	_	Aspect=Perf|Mood=Ind|Number=Sing|Person=1|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+6	de	de	ADP	_	AdpType=Prep	_	_	_	_
+7	operatione	operatio	NOUN	_	Case=Abl|Gender=Fem|Number=Sing	_	_	_	_
+8	Solis	sol	NOUN	_	Case=Gen|Gender=Masc|Number=Sing	_	_	_	SpaceAfter=No
+9	.	.	PUNCT	_	_	_	_	_	_
