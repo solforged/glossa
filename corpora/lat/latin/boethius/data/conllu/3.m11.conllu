@@ -1,0 +1,119 @@
+# newdoc id = 3.m11
+# newpar id = 3.m11-1
+# sent_id = 3.m11-1
+# text = Quisquis profunda mente uestigat uerum Cupitque nullis ille deuiis falli, In se reuoluat intimi lucem uisus Longosque in orbem cogat inflectens motus Animumque doceat quidquid extra molitur Suis retrusum possidere thesauris.
+1	Quisquis	quisquis	DET	J	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+2	profunda	profundus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+3	mente	mens	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+4	uestigat	uestigo	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+5	uerum	uerum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=1
+6-7	Cupitque	_	_	_	_	_	_	_	_
+6	Cupit	cupio	VERB	B3	Aspect=Imp|InflClass=LatI2|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+7	que	que	CCONJ	S	_	_	_	_	_
+8	nullis	nullus	DET	L	Case=Abl|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Neg	_	_	_	_
+9	ille	ille	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	_
+10	deuiis	deuium	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+11	falli	fallo	VERB	B3	Aspect=Imp|InflClass=LatX|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Pass	_	_	_	SpaceAfter=No
+12	,	,	PUNCT	_	_	_	_	_	_
+13	In	in	ADP	R	AdpType=Prep	_	_	_	_
+14	se	sui	PRON	G	Case=Acc|InflClass=LatAnom|Number=Sing|Person=3|PronType=Prs|Reflex=Yes	_	_	_	LASLAVariant=1
+15	reuoluat	reuoluo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+16	intimi	interior	ADJ	C1	Case=Gen|Degree=Abs|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+17	lucem	lux	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+18	uisus	uisus	NOUN	A4	Case=Gen|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	_
+19-20	Longosque	_	_	_	_	_	_	_	_
+19	Longos	longus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+20	que	que	CCONJ	S	_	_	_	_	_
+21	in	in	ADP	R	AdpType=Prep	_	_	_	_
+22	orbem	orbis	NOUN	A3	Case=Acc|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+23	cogat	cogo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+24	inflectens	inflecto	VERB	B3	Aspect=Imp|Case=Nom|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+25	motus	motus	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Plur	_	_	_	_
+26-27	Animumque	_	_	_	_	_	_	_	_
+26	Animum	animus	NOUN	A2	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+27	que	que	CCONJ	S	_	_	_	_	_
+28	doceat	doceo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+29	quidquid	quisquis	DET	J	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+30	extra	extra	ADV	R	Degree=Pos	_	_	_	LASLAVariant=1
+31	molitur	molior	VERB	B4	Aspect=Imp|InflClass=LatI|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+32	Suis	suus	DET	H	Case=Abl|Gender=Masc|InflClass=IndEurO|Number=Plur|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+33	retrusum	retrudo	VERB	B3	Aspect=Perf|Case=Acc|Gender=Neut|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+34	possidere	possideo	VERB	B2	Aspect=Imp|InflClass=LatE|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	_
+35	thesauris	thesaurus	NOUN	A2	Case=Abl|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	SpaceAfter=No
+36	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.m11-2
+# text = Dudum quod atra texit erroris nubes Lucebit ipso perspicacius Phoebo.
+1	Dudum	dudum	ADV	M	Degree=Pos	_	_	_	_
+2	quod	qui	PRON	J	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+3	atra	ater	ADJ	C1	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+4	texit	tego	VERB	B3	Aspect=Perf|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+5	erroris	error	NOUN	A3	Case=Gen|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+6	nubes	nubes	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+7	Lucebit	luceo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+8	ipso	ipse	DET	I	Case=Abl|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Emp	_	_	_	_
+9	perspicacius	perspicaciter	ADV	M	Degree=Cmp	_	_	_	_
+10	Phoebo	phoebus	PROPN	A2	Case=Abl|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	SpaceAfter=No|LASLAVariant=N
+11	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.m11-3
+# text = Non omne namque mente depulit lumen Obliuiosam corpus inuehens molem.
+1	Non	non	PART	P	Polarity=Neg	_	_	_	_
+2	omne	omnis	DET	L	Case=Acc|Gender=Neut|InflClass=IndEurI|Number=Sing|PronType=Tot	_	_	_	_
+3	namque	namque	PART	S	_	_	_	_	_
+4	mente	mens	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+5	depulit	depello	VERB	B3	Aspect=Perf|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+6	lumen	lumen	NOUN	A3	Case=Acc|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+7	Obliuiosam	obliuiosus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+8	corpus	corpus	NOUN	A3	Case=Nom|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+9	inuehens	inueho	VERB	B3	Aspect=Imp|Case=Nom|Gender=Neut|InflClass=LatX|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+10	molem	moles	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	SpaceAfter=No
+11	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.m11-4
+# text = Haeret profecto semen introrsum ueri Quod excitatur uentilante doctrina.
+1	Haeret	haereo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+2	profecto	profecto	ADV	M	Degree=Pos	_	_	_	_
+3	semen	semen	NOUN	A3	Case=Nom|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	LASLAVariant=1
+4	introrsum	introrsum	ADV	M	Degree=Pos	_	_	_	_
+5	ueri	uerum	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=1
+6	Quod	qui	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+7	excitatur	excito	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	LASLAVariant=1
+8	uentilante	uentilo	VERB	B1	Aspect=Imp|Case=Abl|Gender=Fem|InflClass=LatA|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+9	doctrina	doctrina	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+10	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.m11-5
+# text = Nam cur rogati sponte recta censetis, Ni mersus alto uiueret fomes corde?
+1	Nam	nam	PART	S	_	_	_	_	_
+2	cur	cur	ADV	O	PronType=Int	_	_	_	_
+3	rogati	rogo	VERB	B1	Aspect=Perf|Case=Nom|Gender=Masc|InflClass=LatA|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+4	sponte	spons	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+5	recta	rectus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+6	censetis	censeo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Plur|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+7	,	,	PUNCT	_	_	_	_	_	_
+8	Ni	ni	SCONJ	T	Polarity=Neg	_	_	_	LASLAVariant=2
+9	mersus	mergo	VERB	B3	Aspect=Perf|Case=Nom|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+10	alto	altus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+11	uiueret	uiuo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+12	fomes	fomes	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+13	corde	cor	NOUN	A3	Case=Abl|Gender=Neut|InflClass=IndEurI|Number=Sing	_	_	_	SpaceAfter=No
+14	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.m11-6
+# text = Quod si Platonis Musa personat uerum, Quod quisque discit immemor recordatur."
+1	Quod	quod	SCONJ	T	_	_	_	_	LASLAVariant=1
+2	si	si	SCONJ	T	_	_	_	_	LASLAVariant=2
+3	Platonis	platon	PROPN	A3	Case=Gen|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	LASLAVariant=N
+4	Musa	musa	PROPN	A1	Case=Nom|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	LASLAVariant=N
+5	personat	persono	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=1
+6	uerum	uerum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	SpaceAfter=No|LASLAVariant=1
+7	,	,	PUNCT	_	_	_	_	_	_
+8	Quod	qui	PRON	J	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+9	quisque	quisque	DET	L	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Tot	_	_	_	LASLAVariant=2
+10	discit	disco	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+11	immemor	immemor	ADJ	C4	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+12	recordatur	recordor	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+13	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+14	"	"	PUNCT	_	_	_	_	_	_
+

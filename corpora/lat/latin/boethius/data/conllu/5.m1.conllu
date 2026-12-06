@@ -1,0 +1,97 @@
+# newdoc id = 5.m1
+# newpar id = 5.m1-1
+# sent_id = 5.m1-1
+# text = Rupis Achaemeniae scopulis ubi uersa sequentum Pectoribus figit spicula pugna fugax, Tigris et Euphrates uno se fonte resoluunt Et mox abiunctis dissociantur aquis.
+1	Rupis	rupes	NOUN	A3	Case=Gen|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+2	Achaemeniae	achaemenius	ADJ	C1	Case=Gen|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	LASLAVariant=A
+3	scopulis	scopulus	NOUN	A2	Case=Abl|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+4	ubi	ubi	ADV	N	PronType=Rel	_	_	_	LASLAVariant=1
+5	uersa	uerto	VERB	B3	Aspect=Perf|Case=Acc|Gender=Neut|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+6	sequentum	sequor	VERB	B3	Aspect=Imp|Case=Gen|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurI|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	_
+7	Pectoribus	pectus	NOUN	A3	Case=Dat|Gender=Neut|InflClass=IndEurX|Number=Plur	_	_	_	_
+8	figit	figo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+9	spicula	spiculum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+10	pugna	pugna	NOUN	A1	Case=Nom|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+11	fugax	fugax	ADJ	C5	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	SpaceAfter=No
+12	,	,	PUNCT	_	_	_	_	_	_
+13	Tigris	tigris	PROPN	A3	Case=Nom|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	LASLAVariant=N
+14	et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+15	Euphrates	euphrates	PROPN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Sing|Variant=Greek	_	_	_	LASLAVariant=N
+16	uno	unus	DET	D1	Case=Abl|Gender=Masc|InflClass=LatPron|Number=Sing|NumType=Card|PronType=Ind	_	_	_	_
+17	se	sui	PRON	G	Case=Acc|InflClass=LatAnom|Number=Sing|Person=3|PronType=Prs|Reflex=Yes	_	_	_	LASLAVariant=1
+18	fonte	fons	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+19	resoluunt	resoluo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+20	Et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+21	mox	mox	ADV	M	Degree=Pos	_	_	_	_
+22	abiunctis	abiungo	VERB	B3	Aspect=Perf|Case=Abl|Gender=Fem|InflClass=LatX|InflClass[nominal]=IndEurA|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+23	dissociantur	dissocio	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+24	aquis	aqua	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	SpaceAfter=No
+25	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 5.m1-2
+# text = Si coeant cursumque iterum reuocentur in unum, Confluat alterni quod trahit unda uadi; Conuenient puppes et uulsi flumine trunci Mixtaque fortuitos implicet unda modos, Quos tamen ipsa uagos terrae decliuia casus Gurgitis et lapsi defluus ordo regit.
+1	Si	si	SCONJ	T	_	_	_	_	LASLAVariant=2
+2	coeant	coeo	VERB	B2	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=1
+3-4	cursumque	_	_	_	_	_	_	_	_
+3	cursum	cursus	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	_
+4	que	que	CCONJ	S	_	_	_	_	_
+5	iterum	iterum	ADV	M	Degree=Pos	_	_	_	_
+6	reuocentur	reuoco	VERB	B2	Aspect=Imp|InflClass=LatA|Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+7	in	in	ADP	R	AdpType=Prep	_	_	_	_
+8	unum	unus	DET	D1	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|NumType=Card|PronType=Ind	_	_	_	SpaceAfter=No
+9	,	,	PUNCT	_	_	_	_	_	_
+10	Confluat	confluo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+11	alterni	alternus	ADJ	C1	Case=Gen|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+12	quod	qui	PRON	J	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+13	trahit	traho	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+14	unda	unda	NOUN	A1	Case=Nom|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+15	uadi	uadum	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	SpaceAfter=No
+16	;	;	PUNCT	_	_	_	_	_	_
+17	Conuenient	conuenio	VERB	B4	Aspect=Imp|InflClass=LatI|Mood=Ind|Number=Plur|Person=3|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+18	puppes	puppis	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	_
+19	et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+20	uulsi	uello	VERB	B3	Aspect=Perf|Case=Nom|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+21	flumine	flumen	NOUN	A3	Case=Abl|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+22	trunci	truncus	NOUN	A2	Case=Nom|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	LASLAVariant=1
+23-24	Mixtaque	_	_	_	_	_	_	_	_
+23	Mixta	misceo	VERB	B2	Aspect=Perf|Case=Nom|Gender=Fem|InflClass=LatE|InflClass[nominal]=IndEurA|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+24	que	que	CCONJ	S	_	_	_	_	_
+25	fortuitos	fortuitus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+26	implicet	implico	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+27	unda	unda	NOUN	A1	Case=Nom|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+28	modos	modus	NOUN	A2	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	SpaceAfter=No
+29	,	,	PUNCT	_	_	_	_	_	_
+30	Quos	qui	PRON	J	Case=Acc|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+31	tamen	tamen	ADV	M	Degree=Pos	_	_	_	_
+32	ipsa	ipse	DET	I	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Emp	_	_	_	_
+33	uagos	uagus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+34	terrae	terra	NOUN	A1	Case=Gen|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+35	decliuia	decliue	NOUN	A3	Case=Nom|Gender=Neut|InflClass=IndEurI|Number=Plur	_	_	_	_
+36	casus	casus	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Plur	_	_	_	_
+37	Gurgitis	gurges	NOUN	A3	Case=Gen|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+38	et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+39	lapsi	labor	VERB	B3	Aspect=Perf|Case=Gen|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	LASLAVariant=2
+40	defluus	defluus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+41	ordo	ordo	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+42	regit	rego	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+43	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 5.m1-3
+# text = Sic quae permissis fluitare uidetur habenis Fors patitur frenos ipsaque lege meat."
+1	Sic	sic	ADV	M	Degree=Pos	_	_	_	_
+2	quae	qui	PRON	J	Case=Nom|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+3	permissis	permitto	VERB	B3	Aspect=Perf|Case=Abl|Gender=Fem|InflClass=LatX|InflClass[nominal]=IndEurA|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+4	fluitare	fluito	VERB	B1	Aspect=Imp|InflClass=LatA|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	_
+5	uidetur	uideo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+6	habenis	habena	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+7	Fors	fors	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	LASLAVariant=1
+8	patitur	patior	VERB	B3	Aspect=Imp|InflClass=LatI2|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+9	frenos	frenum	NOUN	A2	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+10-11	ipsaque	_	_	_	_	_	_	_	_
+10	ipsa	ipse	DET	I	Case=Abl|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Emp	_	_	_	_
+11	que	que	CCONJ	S	_	_	_	_	_
+12	lege	lex	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+13	meat	meo	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+14	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+15	"	"	PUNCT	_	_	_	_	_	_
+

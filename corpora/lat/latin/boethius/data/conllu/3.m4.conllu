@@ -1,0 +1,48 @@
+# newdoc id = 3.m4
+# newpar id = 3.m4-1
+# sent_id = 3.m4-1
+# text = Quamuis se Tyrio superbus ostro Comeret et niueis lapillis, Inuisus tamen omnibus uigebat Luxuriae Nero saeuientis.
+1	Quamuis	quamuis	SCONJ	T	_	_	_	_	LASLAVariant=2
+2	se	sui	PRON	G	Case=Acc|InflClass=LatAnom|Number=Sing|Person=3|PronType=Prs|Reflex=Yes	_	_	_	LASLAVariant=1
+3	Tyrio	tyrius	ADJ	C1	Case=Abl|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=A
+4	superbus	superbus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=2
+5	ostro	ostrum	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+6	Comeret	como	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=2
+7	et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+8	niueis	niueus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+9	lapillis	lapillus	NOUN	A2	Case=Abl|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	SpaceAfter=No
+10	,	,	PUNCT	_	_	_	_	_	_
+11	Inuisus	inuisus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=1
+12	tamen	tamen	ADV	M	Degree=Pos	_	_	_	_
+13	omnibus	omnis	DET	L	Case=Dat|Gender=Masc|InflClass=IndEurI|Number=Plur|PronType=Tot	_	_	_	_
+14	uigebat	uigeo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+15	Luxuriae	luxuria	NOUN	A1	Case=Gen|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+16	Nero	nero	PROPN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	LASLAVariant=N
+17	saeuientis	saeuio	VERB	B4	Aspect=Imp|Case=Gen|Gender=Fem|InflClass=LatI|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	SpaceAfter=No
+18	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.m4-2
+# text = Sed quondam dabat improbus uerendis Patribus indecores curules.
+1	Sed	sed	CCONJ	S	_	_	_	_	_
+2	quondam	quondam	ADV	M	Degree=Pos	_	_	_	_
+3	dabat	do	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+4	improbus	improbus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+5	uerendis	uereor	VERB	B2	Aspect=Prosp|Case=Dat|Gender=Masc|InflClass=LatE|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Gdv|Voice=Pass	_	_	_	_
+6	Patribus	pater	NOUN	A3	Case=Dat|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+7	indecores	indecor	ADJ	C5	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	_
+8	curules	curulis	ADJ	C4	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	SpaceAfter=No
+9	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.m4-3
+# text = Quis illos igitur putet beatos Quos miseri tribuunt honores?
+1	Quis	quis	PRON	K	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Int	_	_	_	LASLAVariant=1
+2	illos	ille	DET	I	Case=Acc|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Dem	_	_	_	_
+3	igitur	igitur	CCONJ	S	_	_	_	_	_
+4	putet	puto	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+5	beatos	beatus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+6	Quos	qui	PRON	J	Case=Acc|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+7	miseri	miser	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+8	tribuunt	tribuo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+9	honores	honor	NOUN	A3	Case=Acc|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	SpaceAfter=No
+10	?	?	PUNCT	_	_	_	_	_	_
+

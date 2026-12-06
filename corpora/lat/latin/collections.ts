@@ -8,6 +8,8 @@ import * as horace from "./horace/build";
 import { SOURCES as HORACE } from "./horace/sources";
 import * as cicero from "./cicero/build";
 import { SOURCES as CICERO } from "./cicero/sources";
+import * as boethius from "./boethius/build";
+import { SOURCES as BOETHIUS } from "./boethius/sources";
 
 export interface CollectionSource {
   /** Directory under the reader and under its cache. */
@@ -25,4 +27,5 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "vergil", sources: VERGIL, words: vergil.words, build: vergil.build },
   { id: "horace", sources: HORACE, words: horace.words, build: horace.build },
   { id: "cicero", sources: CICERO, words: cicero.words, build: cicero.build },
+  { id: "boethius", sources: BOETHIUS, words: boethius.words, build: boethius.build },
 ];

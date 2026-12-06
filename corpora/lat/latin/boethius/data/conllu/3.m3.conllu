@@ -1,0 +1,44 @@
+# newdoc id = 3.m3
+# newpar id = 3.m3-1
+# sent_id = 3.m3-1
+# text = Quamuis fluente diues auri gurgite Non expleturas cogat auarus opes Oneretque bacis colla rubri litoris Ruraque centeno scindat opima boue, Nec cura mordax deseret superstitem, Defunctumque leues non comitantur opes.
+1	Quamuis	quamuis	SCONJ	T	_	_	_	_	LASLAVariant=2
+2	fluente	fluo	VERB	B3	Aspect=Imp|Case=Abl|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+3	diues	diues	ADJ	C5	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+4	auri	aurum	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+5	gurgite	gurges	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+6	Non	non	PART	P	Polarity=Neg	_	_	_	_
+7	expleturas	expleo	VERB	B2	Aspect=Prosp|Case=Acc|Gender=Fem|InflClass=LatE|InflClass[nominal]=IndEurA|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	_
+8	cogat	cogo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+9	auarus	auarus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=2
+10	opes	ops	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Plur	_	_	_	_
+11-12	Oneretque	_	_	_	_	_	_	_	_
+11	Oneret	onero	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+12	que	que	CCONJ	S	_	_	_	_	_
+13	bacis	bacca	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+14	colla	collum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+15	rubri	ruber	ADJ	C1	Case=Gen|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+16	litoris	litus	NOUN	A3	Case=Gen|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+17-18	Ruraque	_	_	_	_	_	_	_	_
+17	Rura	rus	NOUN	A3	Case=Acc|Gender=Neut|InflClass=IndEurX|Number=Plur	_	_	_	_
+18	que	que	CCONJ	S	_	_	_	_	_
+19	centeno	centenus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing|NumType=Dist	_	_	_	_
+20	scindat	scindo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+21	opima	opimus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+22	boue	bos	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	SpaceAfter=No
+23	,	,	PUNCT	_	_	_	_	_	_
+24	Nec	nec	CCONJ	S	Polarity=Neg	_	_	_	LASLAVariant=2
+25	cura	cura	NOUN	A1	Case=Nom|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+26	mordax	mordax	ADJ	C5	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+27	deseret	desero	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=2
+28	superstitem	superstes	ADJ	C5	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	SpaceAfter=No
+29	,	,	PUNCT	_	_	_	_	_	_
+30-31	Defunctumque	_	_	_	_	_	_	_	_
+30	Defunctum	defungor	VERB	B3	Aspect=Perf|Case=Acc|Degree=Pos|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+31	que	que	CCONJ	S	_	_	_	_	_
+32	leues	leuis	ADJ	C4	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	LASLAVariant=1
+33	non	non	PART	P	Polarity=Neg	_	_	_	_
+34	comitantur	comitor	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+35	opes	ops	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Plur	_	_	_	SpaceAfter=No
+36	.	.	PUNCT	_	_	_	_	_	_
+

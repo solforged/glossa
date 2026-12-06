@@ -1,0 +1,184 @@
+# newdoc id = 4.m3
+# newpar id = 4.m3-1
+# sent_id = 4.m3-1
+# text = Vela Neritii ducis Et uagas pelago rates Eurus appulit insulae, Pulchra qua residens dea Solis edita semine Miscet hospitibus nouis Tacta carmine pocula.
+1	Vela	uelum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+2	Neritii	neritius	ADJ	C1	Case=Gen|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=A
+3	ducis	dux	NOUN	A3	Case=Gen|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+4	Et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+5	uagas	uagus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+6	pelago	pelagus	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+7	rates	ratis	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	_
+8	Eurus	eurus	PROPN	A2	Case=Nom|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=N
+9	appulit	appello	VERB	B3	Aspect=Perf|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=2
+10	insulae	insula	NOUN	A1	Case=Dat|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+11	,	,	PUNCT	_	_	_	_	_	_
+12	Pulchra	pulcher	ADJ	C1	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+13	qua	qua	SCONJ	N	PronType=Rel	_	_	_	LASLAVariant=1
+14	residens	resideo	VERB	B2	Aspect=Imp|Case=Nom|Degree=Pos|Gender=Fem|InflClass=LatE|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+15	dea	dea	NOUN	A1	Case=Nom|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+16	Solis	sol	PROPN	A3	Case=Gen|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	LASLAVariant=N
+17	edita	edo	VERB	B3	Aspect=Perf|Case=Nom|Degree=Pos|Gender=Fem|InflClass=LatX|InflClass[nominal]=IndEurA|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	LASLAVariant=1
+18	semine	semen	NOUN	A3	Case=Abl|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	LASLAVariant=1
+19	Miscet	misceo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+20	hospitibus	hospes	NOUN	A3	Case=Dat|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+21	nouis	nouus	ADJ	C1	Case=Dat|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+22	Tacta	tango	VERB	B3	Aspect=Perf|Case=Acc|Degree=Pos|Gender=Neut|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+23	carmine	carmen	NOUN	A3	Case=Abl|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	LASLAVariant=1
+24	pocula	poculum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	SpaceAfter=No
+25	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m3-2
+# text = Quos ut in uarios modos Vertit herbipotens manus, Hunc apri facies tegit, Ille Marmaricus leo Dente crescit et unguibus.
+1	Quos	qui	PRON	J	Case=Acc|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+2	ut	ut	SCONJ	T	_	_	_	_	LASLAVariant=4
+3	in	in	ADP	R	AdpType=Prep	_	_	_	_
+4	uarios	uarius	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+5	modos	modus	NOUN	A2	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+6	Vertit	uerto	VERB	B3	Aspect=Perf|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+7	herbipotens	herbipotens	ADJ	C5	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+8	manus	manus	NOUN	A4	Case=Nom|Gender=Fem|InflClass=IndEurU|Number=Sing	_	_	_	SpaceAfter=No|LASLAVariant=1
+9	,	,	PUNCT	_	_	_	_	_	_
+10	Hunc	hic	DET	I	Case=Acc|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	LASLAVariant=1
+11	apri	aper	NOUN	A2	Case=Gen|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+12	facies	facies	NOUN	A5	Case=Nom|Gender=Fem|InflClass=IndEurE|Number=Sing	_	_	_	_
+13	tegit	tego	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+14	,	,	PUNCT	_	_	_	_	_	_
+15	Ille	ille	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	_
+16	Marmaricus	marmaricus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=A
+17	leo	leo	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+18	Dente	dens	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+19	crescit	cresco	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+20	et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+21	unguibus	unguis	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurI|Number=Plur	_	_	_	SpaceAfter=No
+22	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m3-3
+# text = Hic lupis nuper additus, Flere dum parat, ululat.
+1	Hic	hic	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	LASLAVariant=1
+2	lupis	lupus	NOUN	A2	Case=Dat|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+3	nuper	nuper	ADV	M	Degree=Pos	_	_	_	_
+4	additus	addo	VERB	B3	Aspect=Perf|Case=Nom|Degree=Pos|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+5	,	,	PUNCT	_	_	_	_	_	_
+6	Flere	fleo	VERB	B2	Aspect=Imp|InflClass=LatE|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	_
+7	dum	dum	SCONJ	T	_	_	_	_	LASLAVariant=2
+8	parat	paro	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No|LASLAVariant=2
+9	,	,	PUNCT	_	_	_	_	_	_
+10	ululat	ululo	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+11	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m3-4
+# text = Ille tigris ut Indica Tecta mitis obambulat.
+1	Ille	ille	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	_
+2	tigris	tigris	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+3	ut	ut	SCONJ	N	PronType=Rel	_	_	_	LASLAVariant=1
+4	Indica	indicus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	LASLAVariant=A
+5	Tecta	tectum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+6	mitis	mitis	ADJ	C4	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+7	obambulat	obambulo	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+8	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m3-5
+# text = Sed licet uariis malis Numen Arcadis alitis Obsitum miserans ducem Peste soluerit hospitis, Iam tamen mala remiges Ore pocula traxerant, Iam sues Cerealia Glande pabula uerterant Et nihil manet integrum Voce corpore perditis.
+1	Sed	sed	CCONJ	S	_	_	_	_	_
+2	licet	licet	SCONJ	T	_	_	_	_	LASLAVariant=3
+3	uariis	uarius	ADJ	C1	Case=Abl|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+4	malis	malum	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	LASLAVariant=1
+5	Numen	numen	NOUN	A3	Case=Nom|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+6	Arcadis	arcas	ADJ	C4	Case=Gen|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	LASLAVariant=A
+7	alitis	ales	ADJ	C5	Case=Gen|Degree=Pos|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	LASLAVariant=2
+8	Obsitum	obsero	VERB	B3	Aspect=Perf|Case=Acc|Degree=Pos|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	LASLAVariant=3
+9	miserans	miseror	VERB	B1	Aspect=Imp|Case=Nom|Degree=Pos|Gender=Neut|InflClass=LatA|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+10	ducem	dux	NOUN	A3	Case=Acc|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+11	Peste	pestis	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+12	soluerit	soluo	VERB	B3	Aspect=Perf|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+13	hospitis	hospes	NOUN	A3	Case=Gen|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	SpaceAfter=No
+14	,	,	PUNCT	_	_	_	_	_	_
+15	Iam	iam	ADV	M	Degree=Pos	_	_	_	_
+16	tamen	tamen	ADV	M	Degree=Pos	_	_	_	_
+17	mala	malus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	LASLAVariant=3
+18	remiges	remex	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+19	Ore	os	NOUN	A3	Case=Abl|Gender=Neut|InflClass=IndEurI|Number=Sing	_	_	_	LASLAVariant=1
+20	pocula	poculum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+21	traxerant	traho	VERB	B3	Aspect=Perf|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pqp|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+22	,	,	PUNCT	_	_	_	_	_	_
+23	Iam	iam	ADV	M	Degree=Pos	_	_	_	_
+24	sues	sus	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurI|Number=Plur	_	_	_	_
+25	Cerealia	cerealis	ADJ	C1	Case=Acc|Degree=Pos|Gender=Neut|InflClass=IndEurI|Number=Plur	_	_	_	LASLAVariant=A
+26	Glande	glans	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+27	pabula	pabulum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+28	uerterant	uerto	VERB	B3	Aspect=Perf|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pqp|VerbForm=Fin|Voice=Act	_	_	_	_
+29	Et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+30	nihil	nihil	PRON	L	InflClass=Ind|PronType=Neg	_	_	_	_
+31	manet	maneo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+32	integrum	integer	ADJ	C1	Case=Nom|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+33	Voce	uox	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+34	corpore	corpus	NOUN	A3	Case=Abl|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+35	perditis	perdo	VERB	B3	Aspect=Perf|Case=Dat|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+36	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m3-6
+# text = Sola mens stabilis super Monstra quae patitur gemit.
+1	Sola	solus	DET	L	Case=Nom|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Emp	_	_	_	_
+2	mens	mens	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+3	stabilis	stabilis	ADJ	C4	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+4	super	super	ADV	M	Degree=Pos	_	_	_	LASLAVariant=1
+5	Monstra	monstrum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+6	quae	qui	PRON	J	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+7	patitur	patior	VERB	B3	Aspect=Imp|InflClass=LatI2|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+8	gemit	gemo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+9	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m3-7
+# text = O leuem nimium manum Nec potentia gramina, Membra quae ualeant licet, Corda uertere non ualent!
+1	O	o	INTJ	U	PartType=Emp	_	_	_	_
+2	leuem	leuis	ADJ	C4	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	LASLAVariant=1
+3	nimium	nimium	ADV	M	Degree=Pos	_	_	_	LASLAVariant=2
+4	manum	manus	NOUN	A4	Case=Acc|Gender=Fem|InflClass=IndEurU|Number=Sing	_	_	_	LASLAVariant=1
+5	Nec	nec	CCONJ	S	Polarity=Neg	_	_	_	LASLAVariant=2
+6	potentia	potens	ADJ	C5	Case=Acc|Degree=Pos|Gender=Neut|InflClass=IndEurI|Number=Plur	_	_	_	_
+7	gramina	gramen	NOUN	A3	Case=Acc|Gender=Neut|InflClass=IndEurX|Number=Plur	_	_	_	SpaceAfter=No
+8	,	,	PUNCT	_	_	_	_	_	_
+9	Membra	membrum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+10	quae	qui	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+11	ualeant	ualeo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+12	licet	licet	SCONJ	T	_	_	_	_	SpaceAfter=No|LASLAVariant=3
+13	,	,	PUNCT	_	_	_	_	_	_
+14	Corda	cor	NOUN	A3	Case=Acc|Gender=Neut|InflClass=IndEurI|Number=Plur	_	_	_	_
+15	uertere	uerto	VERB	B3	Aspect=Imp|InflClass=LatX|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	_
+16	non	non	PART	P	Polarity=Neg	_	_	_	_
+17	ualent	ualeo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+18	!	!	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m3-8
+# text = Intus est hominum uigor Arce conditus abdita.
+1	Intus	intus	ADV	M	Degree=Pos	_	_	_	LASLAVariant=1
+2	est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=2
+3	hominum	homo	NOUN	A3	Case=Gen|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+4	uigor	uigor	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+5	Arce	arx	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+6	conditus	condo	VERB	B3	Aspect=Perf|Case=Nom|Degree=Pos|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+7	abdita	abdo	VERB	B3	Aspect=Perf|Case=Abl|Degree=Pos|Gender=Fem|InflClass=LatX|InflClass[nominal]=IndEurA|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+8	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m3-9
+# text = Haec uenena potentius Detrahunt hominem sibi Dira quae penitus meant Nec nocentia corpori Mentis uulnere saeuiunt."
+1	Haec	hic	DET	I	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Dem	_	_	_	LASLAVariant=1
+2	uenena	uenenum	NOUN	A2	Case=Nom|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+3	potentius	potenter	ADV	M	Degree=Cmp	_	_	_	_
+4	Detrahunt	detraho	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+5	hominem	homo	NOUN	A3	Case=Acc|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+6	sibi	sui	PRON	G	Case=Dat|InflClass=LatAnom|Number=Sing|Person=3|PronType=Prs|Reflex=Yes	_	_	_	LASLAVariant=1
+7	Dira	dirus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+8	quae	qui	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+9	penitus	penitus	ADV	M	Degree=Pos	_	_	_	LASLAVariant=2
+10	meant	meo	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+11	Nec	nec	CCONJ	S	Polarity=Neg	_	_	_	LASLAVariant=2
+12	nocentia	noceo	VERB	B2	Aspect=Imp|Case=Nom|Degree=Pos|Gender=Neut|InflClass=LatE|InflClass[nominal]=IndEurI|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	_
+13	corpori	corpus	NOUN	A3	Case=Dat|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+14	Mentis	mens	NOUN	A3	Case=Gen|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+15	uulnere	uulnus	NOUN	A3	Case=Abl|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+16	saeuiunt	saeuio	VERB	B4	Aspect=Imp|InflClass=LatI|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+17	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+18	"	"	PUNCT	_	_	_	_	_	_
+

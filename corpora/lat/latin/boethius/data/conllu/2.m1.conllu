@@ -1,0 +1,76 @@
+# newdoc id = 2.m1
+# newpar id = 2.m1-1
+# sent_id = 2.m1-1
+# text = Haec cum superba uerterit uices dextra Et aestuantis more fertur Euripi, Dudum tremendos saeua proterit reges Humilemque uicti subleuat fallax uultum.
+1	Haec	hic	DET	I	Case=Nom|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	LASLAVariant=1
+2	cum	cum	SCONJ	T	_	_	_	_	LASLAVariant=3
+3	superba	superbus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	LASLAVariant=2
+4	uerterit	uerto	VERB	B3	Aspect=Perf|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+5	uices	uicis	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	_
+6	dextra	dextera	NOUN	C1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+7	Et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+8	aestuantis	aestuo	VERB	B2	Aspect=Imp|Case=Gen|Gender=Masc|InflClass=LatA|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+9	more	mos	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+10	fertur	fero	VERB	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+11	Euripi	euripus	PROPN	A3	Case=Gen|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	SpaceAfter=No|LASLAVariant=N
+12	,	,	PUNCT	_	_	_	_	_	_
+13	Dudum	dudum	ADV	M	Degree=Pos	_	_	_	_
+14	tremendos	tremo	VERB	B3	Aspect=Prosp|Case=Acc|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Gdv|Voice=Pass	_	_	_	_
+15	saeua	saeuus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+16	proterit	protero	VERB	B6	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+17	reges	rex	NOUN	A3	Case=Acc|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+18-19	Humilemque	_	_	_	_	_	_	_	_
+18	Humilem	humilis	ADJ	M	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+19	que	que	CCONJ	S	_	_	_	_	_
+20	uicti	uinco	VERB	B3	Aspect=Perf|Case=Gen|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+21	subleuat	subleuo	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=1
+22	fallax	fallax	ADJ	C5	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+23	uultum	uultus	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	SpaceAfter=No
+24	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 2.m1-2
+# text = Non illa miseros audit aut curat fletus Vltroque gemitus dura quos fecit ridet.
+1	Non	non	PART	P	Polarity=Neg	_	_	_	_
+2	illa	ille	DET	I	Case=Nom|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	_
+3	miseros	miser	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+4	audit	audio	VERB	B4	Aspect=Imp|InflClass=LatI|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+5	aut	aut	CCONJ	S	_	_	_	_	_
+6	curat	curo	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+7	fletus	fletus	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Plur	_	_	_	_
+8-9	Vltroque	_	_	_	_	_	_	_	_
+8	Vltro	ultro	ADV	M	Degree=Pos	_	_	_	_
+9	que	que	CCONJ	S	_	_	_	_	_
+10	gemitus	gemitus	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Plur	_	_	_	_
+11	dura	durus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+12	quos	qui	PRON	J	Case=Acc|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+13	fecit	facio	VERB	B5	Aspect=Perf|InflClass=LatI2|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+14	ridet	rideo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+15	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 2.m1-3
+# text = Sic illa ludit, sic suas probat uires Magnumque suis demonstrat ostentum, si quis Visatur una stratus ac felix hora.
+1	Sic	sic	ADV	M	Degree=Pos	_	_	_	_
+2	illa	ille	DET	I	Case=Nom|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	_
+3	ludit	ludo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+4	,	,	PUNCT	_	_	_	_	_	_
+5	sic	sic	ADV	M	Degree=Pos	_	_	_	_
+6	suas	suus	DET	H	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Plur|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+7	probat	probo	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+8	uires	uis	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	_
+9-10	Magnumque	_	_	_	_	_	_	_	_
+9	Magnum	magnus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+10	que	que	CCONJ	S	_	_	_	_	_
+11	suis	suus	DET	H	Case=Dat|Gender=Masc|InflClass=IndEurO|Number=Plur|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+12	demonstrat	demonstro	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+13	ostentum	ostentum	NOUN	B3	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	SpaceAfter=No
+14	,	,	PUNCT	_	_	_	_	_	_
+15	si	si	SCONJ	T	_	_	_	_	LASLAVariant=2
+16	quis	quis	PRON	L	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Ind	_	_	_	LASLAVariant=2
+17	Visatur	uiso	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+18	una	unus	DET	D1	Case=Abl|Gender=Fem|InflClass=LatPron|Number=Sing|NumType=Card|PronType=Ind	_	_	_	_
+19	stratus	sterno	VERB	A4	Aspect=Perf|Case=Nom|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+20	ac	ac	CCONJ	S	_	_	_	_	LASLAVariant=1
+21	felix	felix	ADJ	C5	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+22	hora	hora	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+23	.	.	PUNCT	_	_	_	_	_	_
+

@@ -1,0 +1,104 @@
+# newdoc id = 4.m4
+# newpar id = 4.m4-1
+# sent_id = 4.m4-1
+# text = Quod tantos iuuat excitare motus Et propria fatum sollicitare manu?
+1	Quod	quis	PRON	K	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Int	_	_	_	LASLAVariant=1
+2	tantos	tantus	DET	I	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Plur|PronType=Dem	_	_	_	_
+3	iuuat	iuuo	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+4	excitare	excito	VERB	B1	Aspect=Imp|InflClass=LatA|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	LASLAVariant=1
+5	motus	motus	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Plur	_	_	_	_
+6	Et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+7	propria	proprius	ADJ	C1	Case=Abl|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+8	fatum	fatum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+9	sollicitare	sollicito	VERB	B1	Aspect=Imp|InflClass=LatA|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	_
+10	manu	manus	NOUN	A4	Case=Abl|Gender=Fem|InflClass=IndEurU|Number=Sing	_	_	_	SpaceAfter=No|LASLAVariant=1
+11	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m4-2
+# text = Si mortem petitis, propinquat ipsa Sponte sua uolucres nec remoratur equos.
+1	Si	si	SCONJ	T	_	_	_	_	LASLAVariant=2
+2	mortem	mors	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+3	petitis	peto	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+4	,	,	PUNCT	_	_	_	_	_	_
+5	propinquat	propinquo	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+6	ipsa	ipse	DET	I	Case=Nom|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Emp	_	_	_	_
+7	Sponte	spons	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+8	sua	suus	DET	H	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+9	uolucres	uolucer	ADJ	C4	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Plur	_	_	_	_
+10	nec	nec	CCONJ	S	Polarity=Neg	_	_	_	LASLAVariant=2
+11	remoratur	remoror	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	LASLAVariant=1
+12	equos	equus	NOUN	A2	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	SpaceAfter=No
+13	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m4-3
+# text = Quos serpens leo tigris ursus aper Dente petunt, idem se tamen ense petunt.
+1	Quos	qui	PRON	J	Case=Acc|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+2	serpens	serpens	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+3	leo	leo	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+4	tigris	tigris	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+5	ursus	ursus	NOUN	A4	Case=Nom|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+6	aper	aper	NOUN	C1	Case=Nom|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+7	Dente	dens	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+8	petunt	peto	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+9	,	,	PUNCT	_	_	_	_	_	_
+10	idem	idem	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Dem	_	_	_	_
+11	se	sui	PRON	G	Case=Acc|InflClass=LatAnom|Number=Sing|Person=3|PronType=Prs|Reflex=Yes	_	_	_	LASLAVariant=1
+12	tamen	tamen	ADV	M	Degree=Pos	_	_	_	_
+13	ense	ensis	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+14	petunt	peto	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+15	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m4-4
+# text = An distant quia dissidentque mores, Iniustas acies et fera bella mouent Alternisque uolunt perire telis?
+1	An	an	PART	O	PartType=Int|Polarity=Neg	_	_	_	_
+2	distant	disto	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+3	quia	quia	SCONJ	T	_	_	_	_	_
+4-5	dissidentque	_	_	_	_	_	_	_	_
+4	dissident	dissideo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+5	que	que	CCONJ	S	_	_	_	_	_
+6	mores	mos	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	SpaceAfter=No
+7	,	,	PUNCT	_	_	_	_	_	_
+8	Iniustas	iniustus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+9	acies	acies	NOUN	A5	Case=Acc|Gender=Fem|InflClass=IndEurE|Number=Plur	_	_	_	_
+10	et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+11	fera	ferus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	LASLAVariant=2
+12	bella	bellum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+13	mouent	moueo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+14-15	Alternisque	_	_	_	_	_	_	_	_
+14	Alternis	alternus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+15	que	que	CCONJ	S	_	_	_	_	_
+16	uolunt	uolo	VERB	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=3
+17	perire	pereo	VERB	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	LASLAVariant=1
+18	telis	telum	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	SpaceAfter=No
+19	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m4-5
+# text = Non est iusta satis saeuitiae ratio.
+1	Non	non	PART	P	Polarity=Neg	_	_	_	_
+2	est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+3	iusta	iustus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+4	satis	satis	ADV	M	Degree=Pos	_	_	_	LASLAVariant=2
+5	saeuitiae	saeuitia	NOUN	A1	Case=Gen|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+6	ratio	ratio	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	SpaceAfter=No
+7	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m4-6
+# text = Vis aptam meritis uicem referre?
+1	Vis	uolo	VERB	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=3
+2	aptam	aptus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+3	meritis	meritum	NOUN	A2	Case=Dat|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+4	uicem	uicis	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+5	referre	refero	VERB	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	SpaceAfter=No
+6	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 4.m4-7
+# text = Dilige iure bonos et miseresce malis."
+1	Dilige	diligo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Imp|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=3
+2	iure	ius	NOUN	A3	Case=Abl|Gender=Neut|InflClass=IndEurI|Number=Sing	_	_	_	LASLAVariant=1
+3	bonos	boni	NOUN	C1	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+4	et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+5	miseresce	miseresco	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Imp|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+6	malis	malus	NOUN	A2	Case=Dat|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	SpaceAfter=No|LASLAVariant=1
+7	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+8	"	"	PUNCT	_	_	_	_	_	_
+

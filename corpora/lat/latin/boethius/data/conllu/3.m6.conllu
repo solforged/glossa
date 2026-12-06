@@ -1,0 +1,100 @@
+# newdoc id = 3.m6
+# newpar id = 3.m6-1
+# sent_id = 3.m6-1
+# text = Omne hominum genus in terris simili surgit ab ortu.
+1	Omne	omnis	DET	L	Case=Nom|Gender=Neut|InflClass=IndEurI|Number=Sing|PronType=Tot	_	_	_	_
+2	hominum	homo	NOUN	A3	Case=Gen|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+3	genus	genus	NOUN	A3	Case=Nom|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	LASLAVariant=1
+4	in	in	ADP	R	AdpType=Prep	_	_	_	_
+5	terris	terra	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+6	simili	similis	ADJ	C4	Case=Abl|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+7	surgit	surgo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+8	ab	ab	ADP	R	AdpType=Prep	_	_	_	_
+9	ortu	ortus	NOUN	A4	Case=Abl|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	SpaceAfter=No
+10	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.m6-2
+# text = Vnus enim rerum pater est, unus cuncta ministrat.
+1	Vnus	unus	DET	D1	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|NumType=Card|PronType=Ind	_	_	_	_
+2	enim	enim	PART	S	_	_	_	_	LASLAVariant=2
+3	rerum	res	NOUN	A5	Case=Gen|Gender=Fem|InflClass=IndEurE|Number=Plur	_	_	_	_
+4	pater	pater	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+5	est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No|LASLAVariant=1
+6	,	,	PUNCT	_	_	_	_	_	_
+7	unus	unus	DET	D1	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|NumType=Card|PronType=Ind	_	_	_	_
+8	cuncta	cunctus	DET	A2	Case=Acc|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur|PronType=Tot	_	_	_	_
+9	ministrat	ministro	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+10	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.m6-3
+# text = Ille dedit Phoebo radios dedit et cornua lunae, Ille homines etiam terris dedit ut sidera caelo, Hic clausit membris animos celsa sede petitos.
+1	Ille	ille	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	_
+2	dedit	do	VERB	B1	Aspect=Perf|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+3	Phoebo	phoebus	PROPN	A2	Case=Dat|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=N
+4	radios	radius	NOUN	A2	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+5	dedit	do	VERB	B1	Aspect=Perf|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+6	et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+7	cornua	cornu	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurU|Number=Plur	_	_	_	_
+8	lunae	luna	NOUN	A1	Case=Dat|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+9	,	,	PUNCT	_	_	_	_	_	_
+10	Ille	ille	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	_
+11	homines	homo	NOUN	A3	Case=Acc|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+12	etiam	etiam	ADV	M	Degree=Pos	_	_	_	_
+13	terris	terra	NOUN	A1	Case=Dat|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+14	dedit	do	VERB	B1	Aspect=Perf|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+15	ut	ut	SCONJ	T	PronType=Rel	_	_	_	LASLAVariant=1
+16	sidera	sidus	NOUN	A3	Case=Acc|Gender=Neut|InflClass=IndEurX|Number=Plur	_	_	_	_
+17	caelo	caelum	NOUN	A2	Case=Dat|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	SpaceAfter=No|LASLAVariant=1
+18	,	,	PUNCT	_	_	_	_	_	_
+19	Hic	hic	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	LASLAVariant=1
+20	clausit	claudo	VERB	B3	Aspect=Perf|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=1
+21	membris	membrum	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+22	animos	animus	NOUN	A2	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+23	celsa	celsus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+24	sede	sedes	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+25	petitos	peto	VERB	B3	Aspect=Perf|Case=Acc|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+26	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.m6-4
+# text = Mortales igitur cunctos edit nobile germen.
+1	Mortales	mortalis	NOUN	A3	Case=Acc|Gender=Masc|InflClass=IndEurI|Number=Plur	_	_	_	LASLAVariant=1
+2	igitur	igitur	CCONJ	M	_	_	_	_	_
+3	cunctos	cunctus	DET	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur|PronType=Tot	_	_	_	_
+4	edit	edo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=1
+5	nobile	nobilis	ADJ	C4	Case=Nom|Degree=Pos|Gender=Neut|InflClass=IndEurI|Number=Sing	_	_	_	LASLAVariant=2
+6	germen	germen	NOUN	A3	Case=Nom|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	SpaceAfter=No
+7	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.m6-5
+# text = Quid genus et proauos strepitis?
+1	Quid	quis	PRON	K	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Int	_	_	_	LASLAVariant=1
+2	genus	genus	NOUN	A3	Case=Acc|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	LASLAVariant=1
+3	et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+4	proauos	proauus	NOUN	C1	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+5	strepitis	strepo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+6	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.m6-6
+# text = Si primordia uestra Auctoremque deum spectes, nullus degener exstat, Ni uitiis peiora fouens proprium deserat ortum.
+1	Si	si	SCONJ	T	_	_	_	_	LASLAVariant=2
+2	primordia	primordium	NOUN	A1	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+3	uestra	uester	DET	F	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur|Number[psor]=Plur|Person[psor]=2|Poss=Yes|PronType=Prs	_	_	_	_
+4-5	Auctoremque	_	_	_	_	_	_	_	_
+4	Auctorem	auctor	NOUN	A3	Case=Acc|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+5	que	que	CCONJ	S	_	_	_	_	_
+6	deum	deus	NOUN	A2	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+7	spectes	specto	VERB	B3	Aspect=Imp|InflClass=LatA|Mood=Sub|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+8	,	,	PUNCT	_	_	_	_	_	_
+9	nullus	nullus	DET	L	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Neg	_	_	_	_
+10	degener	degener	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+11	exstat	exsto	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+12	,	,	PUNCT	_	_	_	_	_	_
+13	Ni	ni	SCONJ	T	Polarity=Neg	_	_	_	LASLAVariant=2
+14	uitiis	uitium	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+15	peiora	malus	ADJ	C1	Case=Acc|Degree=Cmp|Gender=Neut|InflClass=IndEurX|Number=Plur	_	_	_	LASLAVariant=3
+16	fouens	foueo	VERB	B2	Aspect=Imp|Case=Nom|Degree=Pos|Gender=Masc|InflClass=LatE|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+17	proprium	proprius	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+18	deserat	desero	VERB	B1	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=2
+19	ortum	ortus	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	SpaceAfter=No
+20	.	.	PUNCT	_	_	_	_	_	_
+

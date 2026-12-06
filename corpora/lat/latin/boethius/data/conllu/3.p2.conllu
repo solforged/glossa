@@ -1,0 +1,745 @@
+# newdoc id = 3.p2
+# newpar id = 3.p2-1
+# sent_id = 3.p2-1
+# text = Tum defixo paululum uisu et uelut in augustam suae mentis sedem recepta sic coepit: "Omnis mortalium cura quam multiplicium studiorum labor exercet, diuerso quidem calle procedit, sed ad unum tamen beatitudinis finem nititur peruenire.
+1	Tum	tum	ADV	M	Degree=Pos	_	_	_	_
+2	defixo	defigo	VERB	B3	Aspect=Perf|Case=Abl|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+3	paululum	paululum	ADV	M	Degree=Pos	_	_	_	LASLAVariant=2
+4	uisu	uisus	NOUN	A4	Case=Abl|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	_
+5	et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+6	uelut	uelut	SCONJ	N	PronType=Rel	_	_	_	LASLAVariant=1
+7	in	in	ADP	R	AdpType=Prep	_	_	_	_
+8	augustam	augustus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+9	suae	suus	DET	H	Case=Gen|Gender=Fem|InflClass=IndEurA|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+10	mentis	mens	NOUN	A3	Case=Gen|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+11	sedem	sedes	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+12	recepta	recipio	VERB	B3	Aspect=Perf|Case=Nom|Gender=Fem|InflClass=LatI2|InflClass[nominal]=IndEurA|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+13	sic	sic	ADV	M	Degree=Pos	_	_	_	_
+14	coepit	coepio	VERB	B3	Aspect=Perf|InflClass=LatI2|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+15	:	:	PUNCT	_	_	_	_	_	_
+16	"	"	PUNCT	_	_	_	_	_	SpaceAfter=No
+17	Omnis	omnis	DET	L	Case=Nom|Gender=Fem|InflClass=IndEurI|Number=Sing|PronType=Tot	_	_	_	_
+18	mortalium	mortalis	NOUN	A3	Case=Gen|Gender=Masc|InflClass=IndEurI|Number=Plur	_	_	_	LASLAVariant=1
+19	cura	cura	NOUN	A1	Case=Nom|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+20	quam	qui	PRON	J	Case=Acc|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+21	multiplicium	multiplex	ADJ	C4	Case=Gen|Degree=Pos|Gender=Neut|InflClass=IndEurI|Number=Plur	_	_	_	_
+22	studiorum	studium	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+23	labor	labor	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	LASLAVariant=1
+24	exercet	exerceo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+25	,	,	PUNCT	_	_	_	_	_	_
+26	diuerso	diuersus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+27	quidem	quidem	PART	M	_	_	_	_	_
+28	calle	callis	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+29	procedit	procedo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No|LASLAVariant=1
+30	,	,	PUNCT	_	_	_	_	_	_
+31	sed	sed	CCONJ	S	_	_	_	_	_
+32	ad	ad	ADP	R	AdpType=Prep	_	_	_	LASLAVariant=2
+33	unum	unus	DET	D1	Case=Acc|Gender=Masc|InflClass=LatPron|Number=Sing|NumType=Card|PronType=Ind	_	_	_	_
+34	tamen	tamen	ADV	M	Degree=Pos	_	_	_	_
+35	beatitudinis	beatitudo	NOUN	A3	Case=Gen|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+36	finem	finis	NOUN	A3	Case=Acc|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+37	nititur	nitor	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	LASLAVariant=2
+38	peruenire	peruenio	VERB	B4	Aspect=Imp|InflClass=LatI|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	SpaceAfter=No
+39	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-2
+# text = Id autem est bonum quo quis adepto nihil ulterius desiderare queat.
+1	Id	is	DET	I	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Prs	_	_	_	_
+2	autem	autem	CCONJ	S	_	_	_	_	_
+3	est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+4	bonum	bonum	NOUN	A2	Case=Nom|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+5	quo	qui	PRON	J	Case=Abl|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+6	quis	quis	PRON	L	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Ind	_	_	_	LASLAVariant=2
+7	adepto	adipiscor	VERB	B3	Aspect=Perf|Case=Abl|Gender=Neut|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+8	nihil	nihil	PRON	L	InflClass=Ind|PronType=Neg	_	_	_	_
+9	ulterius	ultra	ADV	M	Degree=Cmp	_	_	_	LASLAVariant=1
+10	desiderare	desidero	VERB	B1	Aspect=Imp|InflClass=LatA|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	_
+11	queat	queo	VERB	B6	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+12	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-3
+# text = Quod quidem est omnium summum bonorum cunctaque intra se bona continens, cui si quid aforet summum esse non posset, quoniam relinqueretur extrinsecus quod posset optari.
+1	Quod	qui	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+2	quidem	quidem	PART	M	_	_	_	_	_
+3	est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+4	omnium	omnis	DET	L	Case=Gen|Gender=Neut|InflClass=IndEurI|Number=Plur|PronType=Tot	_	_	_	_
+5	summum	superus	ADJ	A2	Case=Nom|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+6	bonorum	bonum	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+7-8	cunctaque	_	_	_	_	_	_	_	_
+7	cuncta	cunctus	DET	A2	Case=Acc|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur|PronType=Tot	_	_	_	_
+8	que	que	CCONJ	S	_	_	_	_	_
+9	intra	intra	ADP	R	AdpType=Prep	_	_	_	LASLAVariant=2
+10	se	sui	PRON	G	Case=Acc|InflClass=LatAnom|Number=Sing|Person=3|PronType=Prs|Reflex=Yes	_	_	_	LASLAVariant=1
+11	bona	bonum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+12	continens	contineo	VERB	B2	Aspect=Imp|Case=Nom|Gender=Neut|InflClass=LatE|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	SpaceAfter=No
+13	,	,	PUNCT	_	_	_	_	_	_
+14	cui	qui	PRON	J	Case=Dat|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+15	si	si	SCONJ	T	_	_	_	_	LASLAVariant=2
+16	quid	quis	PRON	L	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Ind	_	_	_	LASLAVariant=2
+17	aforet	absum	VERB	B6	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=1
+18	summum	superus	ADJ	C1	Case=Nom|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+19	esse	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf	_	_	_	LASLAVariant=1
+20	non	non	PART	P	Polarity=Neg	_	_	_	_
+21	posset	possum	VERB	B6	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No|LASLAVariant=1
+22	,	,	PUNCT	_	_	_	_	_	_
+23	quoniam	quoniam	SCONJ	T	_	_	_	_	_
+24	relinqueretur	relinquo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Pass	_	_	_	_
+25	extrinsecus	extrinsecus	ADV	M	Degree=Pos	_	_	_	_
+26	quod	qui	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+27	posset	possum	VERB	B6	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=1
+28	optari	opto	VERB	B1	Aspect=Imp|InflClass=LatA|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Pass	_	_	_	SpaceAfter=No
+29	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-4
+# text = Liquet igitur esse beatitudinem statum bonorum omnium congregatione perfectum.
+1	Liquet	liqueo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+2	igitur	igitur	CCONJ	S	_	_	_	_	_
+3	esse	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf	_	_	_	LASLAVariant=1
+4	beatitudinem	beatitudo	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+5	statum	status	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	LASLAVariant=1
+6	bonorum	bonum	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+7	omnium	omnis	DET	L	Case=Gen|Gender=Neut|InflClass=IndEurI|Number=Plur|PronType=Tot	_	_	_	_
+8	congregatione	congregatio	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+9	perfectum	perficio	VERB	B3	Aspect=Perf|Case=Acc|Gender=Masc|InflClass=LatI2|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	SpaceAfter=No
+10	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-5
+# text = Hunc, uti diximus, diuerso tramite mortales omnes conantur adipisci.
+1	Hunc	hic	DET	I	Case=Acc|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	SpaceAfter=No|LASLAVariant=1
+2	,	,	PUNCT	_	_	_	_	_	_
+3	uti	ut	SCONJ	T	PronType=Rel	_	_	_	LASLAVariant=1
+4	diximus	dico	VERB	B3	Aspect=Perf|InflClass=LatX|Mood=Ind|Number=Plur|Person=1|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No|LASLAVariant=2
+5	,	,	PUNCT	_	_	_	_	_	_
+6	diuerso	diuersus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+7	tramite	trames	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+8	mortales	mortalis	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurI|Number=Plur	_	_	_	LASLAVariant=1
+9	omnes	omnis	DET	L	Case=Nom|Gender=Masc|InflClass=IndEurI|Number=Plur|PronType=Tot	_	_	_	_
+10	conantur	conor	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+11	adipisci	adipiscor	VERB	B5	Aspect=Imp|InflClass=LatX|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Pass	_	_	_	SpaceAfter=No
+12	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-6
+# text = Est enim mentibus hominum ueri boni naturaliter inserta cupiditas, sed ad falsa deuius error abducit.
+1	Est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=2
+2	enim	enim	PART	S	_	_	_	_	LASLAVariant=2
+3	mentibus	mens	NOUN	A3	Case=Dat|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	_
+4	hominum	homo	NOUN	A3	Case=Gen|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+5	ueri	uerus	ADJ	C1	Case=Gen|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+6	boni	bonum	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+7	naturaliter	naturaliter	ADV	M	Degree=Pos	_	_	_	_
+8	inserta	insero	VERB	B3	Aspect=Perf|Case=Nom|Degree=Pos|Gender=Fem|InflClass=LatX|InflClass[nominal]=IndEurA|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	LASLAVariant=2
+9	cupiditas	cupiditas	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	SpaceAfter=No
+10	,	,	PUNCT	_	_	_	_	_	_
+11	sed	sed	CCONJ	S	_	_	_	_	_
+12	ad	ad	ADP	R	AdpType=Prep	_	_	_	LASLAVariant=2
+13	falsa	falsus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+14	deuius	deuius	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+15	error	error	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+16	abducit	abduco	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+17	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-7
+# text = Quorum quidem alii summum bonum esse nihilo indigere credentes ut diuitiis affluant elaborant; alii uero bonum quod sit dignissimum ueneratione iudicantes adeptis honoribus reuerendi ciuibus suis esse nituntur.
+1	Quorum	qui	PRON	J	Case=Gen|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+2	quidem	quidem	PART	M	_	_	_	_	_
+3	alii	alius	DET	L	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Con	_	_	_	_
+4	summum	superus	ADJ	C1	Case=Acc|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+5	bonum	bonum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+6	esse	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf	_	_	_	LASLAVariant=1
+7	nihilo	nihilum	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+8	indigere	indigeo	VERB	B2	Aspect=Imp|InflClass=LatE|VerbForm=Inf|Voice=Act	_	_	_	_
+9	credentes	credo	VERB	B3	Aspect=Imp|Case=Nom|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurI|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	_
+10	ut	ut	SCONJ	T	_	_	_	_	LASLAVariant=4
+11	diuitiis	diuitiae	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+12	affluant	affluo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+13	elaborant	elaboro	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+14	;	;	PUNCT	_	_	_	_	_	_
+15	alii	alius	DET	L	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Con	_	_	_	_
+16	uero	uero	CCONJ	S	_	_	_	_	LASLAVariant=4
+17	bonum	bonum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+18	quod	qui	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+19	sit	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+20	dignissimum	dignus	ADJ	C1	Case=Nom|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+21	ueneratione	ueneratio	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+22	iudicantes	iudico	VERB	B1	Aspect=Imp|Case=Nom|Gender=Masc|InflClass=LatA|InflClass[nominal]=IndEurI|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	_
+23	adeptis	adipiscor	VERB	B3	Aspect=Perf|Case=Abl|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+24	honoribus	honor	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+25	reuerendi	reuereor	VERB	B2	Aspect=Prosp|Case=Nom|Gender=Masc|InflClass=LatE|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Gdv|Voice=Pass	_	_	_	_
+26	ciuibus	ciuis	NOUN	A3	Case=Dat|Gender=Masc|InflClass=IndEurI|Number=Plur	_	_	_	_
+27	suis	suus	DET	H	Case=Dat|Gender=Masc|InflClass=IndEurO|Number=Plur|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+28	esse	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf	_	_	_	LASLAVariant=1
+29	nituntur	nitor	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No|LASLAVariant=2
+30	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-8
+# text = Sunt qui summum bonum in summa potentia esse constituant; hi uel regnare ipsi uolunt uel regnantibus adhaerere conantur.
+1	Sunt	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+2	qui	qui	PRON	J	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+3	summum	superus	ADJ	C1	Case=Acc|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+4	bonum	bonum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+5	in	in	ADP	R	AdpType=Prep	_	_	_	_
+6	summa	superus	ADJ	C1	Case=Abl|Degree=Abs|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+7	potentia	potentia	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+8	esse	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf	_	_	_	LASLAVariant=1
+9	constituant	constituo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+10	;	;	PUNCT	_	_	_	_	_	_
+11	hi	hic	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Dem	_	_	_	LASLAVariant=1
+12	uel	uel	CCONJ	S	_	_	_	_	LASLAVariant=2
+13	regnare	regno	VERB	B1	Aspect=Imp|InflClass=LatA|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	_
+14	ipsi	ipse	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Emp	_	_	_	_
+15	uolunt	uolo	VERB	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=3
+16	uel	uel	CCONJ	S	_	_	_	_	LASLAVariant=2
+17	regnantibus	regno	VERB	B1	Aspect=Imp|Case=Dat|Gender=Masc|InflClass=LatA|InflClass[nominal]=IndEurI|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	_
+18	adhaerere	adhaereo	VERB	B2	Aspect=Imp|InflClass=LatE|VerbForm=Inf|Voice=Act	_	_	_	_
+19	conantur	conor	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+20	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-9
+# text = At quibus optimum quiddam claritas uidetur, hi uel belli uel pacis artibus gloriosum nomen propagare festinant.
+1	At	at	CCONJ	S	_	_	_	_	LASLAVariant=2
+2	quibus	qui	PRON	J	Case=Dat|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+3	optimum	bonus	ADJ	C1	Case=Nom|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+4	quiddam	quidam	DET	L	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Ind	_	_	_	_
+5	claritas	claritas	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+6	uidetur	uideo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+7	,	,	PUNCT	_	_	_	_	_	_
+8	hi	hic	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Dem	_	_	_	LASLAVariant=1
+9	uel	uel	CCONJ	S	_	_	_	_	LASLAVariant=2
+10	belli	bellum	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+11	uel	uel	CCONJ	S	_	_	_	_	LASLAVariant=2
+12	pacis	pax	NOUN	A3	Case=Gen|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+13	artibus	ars	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	_
+14	gloriosum	gloriosus	ADJ	C1	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+15	nomen	nomen	NOUN	A3	Case=Acc|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+16	propagare	propago	VERB	B1	Aspect=Imp|InflClass=LatA|VerbForm=Inf|Voice=Act	_	_	_	LASLAVariant=2
+17	festinant	festino	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+18	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-10
+# text = Plurimi uero boni fructum gaudio laetitiaque metiuntur; hi felicissimum putant uoluptate diffluere.
+1	Plurimi	multus	DET	C1	Case=Nom|Degree=Abs|Gender=Masc|InflClass=IndEurO|Number=Plur|NumType=Card|PronType=Ind	_	_	_	_
+2	uero	uero	ADV	M	Degree=Pos	_	_	_	LASLAVariant=3
+3	boni	bonum	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+4	fructum	fructus	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	_
+5	gaudio	gaudium	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+6-7	laetitiaque	_	_	_	_	_	_	_	_
+6	laetitia	laetitia	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+7	que	que	CCONJ	S	_	_	_	_	_
+8	metiuntur	metior	VERB	B4	Aspect=Imp|InflClass=LatI|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+9	;	;	PUNCT	_	_	_	_	_	_
+10	hi	hic	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Dem	_	_	_	LASLAVariant=1
+11	felicissimum	felix	ADJ	C1	Case=Acc|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+12	putant	puto	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+13	uoluptate	uoluptas	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+14	diffluere	diffluo	VERB	B3	Aspect=Imp|InflClass=LatX|VerbForm=Inf|Voice=Act	_	_	_	SpaceAfter=No
+15	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-11
+# text = Sunt etiam qui horum fines causasque alterutro permutent, ut qui diuitias ob potentiam uoluptatesque desiderant uel qui potentiam seu pecuniae causa seu proferendi nominis appetunt.
+1	Sunt	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+2	etiam	etiam	ADV	M	Degree=Pos	_	_	_	_
+3	qui	qui	PRON	J	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+4	horum	hic	DET	I	Case=Gen|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Dem	_	_	_	LASLAVariant=1
+5	fines	finis	NOUN	A3	Case=Acc|Gender=Masc|InflClass=IndEurI|Number=Plur	_	_	_	_
+6-7	causasque	_	_	_	_	_	_	_	_
+6	causas	causa	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+7	que	que	CCONJ	S	_	_	_	_	_
+8	alterutro	alterutro	ADV	M	_	_	_	_	_
+9	permutent	permuto	VERB	B2	Aspect=Imp|InflClass=LatA|Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No|LASLAVariant=2
+10	,	,	PUNCT	_	_	_	_	_	_
+11	ut	ut	SCONJ	N	PronType=Rel	_	_	_	LASLAVariant=1
+12	qui	qui	PRON	J	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+13	diuitias	diuitiae	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+14	ob	ob	ADP	R	AdpType=Prep	_	_	_	_
+15	potentiam	potentia	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+16-17	uoluptatesque	_	_	_	_	_	_	_	_
+16	uoluptates	uoluptas	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Plur	_	_	_	_
+17	que	que	CCONJ	S	_	_	_	_	_
+18	desiderant	desidero	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+19	uel	uel	CCONJ	S	_	_	_	_	LASLAVariant=2
+20	qui	qui	PRON	J	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+21	potentiam	potentia	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+22	seu	seu	CCONJ	S	_	_	_	_	LASLAVariant=2
+23	pecuniae	pecunia	NOUN	A1	Case=Gen|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+24	causa	causa	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+25	seu	seu	CCONJ	S	_	_	_	_	LASLAVariant=2
+26	proferendi	profero	VERB	B3	Aspect=Prosp|Case=Gen|Gender=Neut|InflClass=LatAnom|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Gdv|Voice=Pass	_	_	_	_
+27	nominis	nomen	NOUN	A3	Case=Gen|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+28	appetunt	appeto	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+29	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-12
+# text = In his igitur ceterisque talibus humanorum actuum uotorumque uersatur intentio, ueluti nobilitas fauorque popularis quae uidentur quandam claritudinem comparare, uxor ac liberi quae iucunditatis gratia petuntur; amicorum uero quod sanctissimum quidem genus est, non in fortuna sed in uirtute numeratur, reliquum uero uel potentiae causa uel delectationis assumitur.
+1	In	in	ADP	R	AdpType=Prep	_	_	_	_
+2	his	hic	DET	I	Case=Abl|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Dem	_	_	_	LASLAVariant=1
+3	igitur	igitur	CCONJ	S	_	_	_	_	_
+4-5	ceterisque	_	_	_	_	_	_	_	_
+4	ceteris	ceterus	DET	A2	Case=Abl|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur|PronType=Con	_	_	_	_
+5	que	que	CCONJ	S	_	_	_	_	_
+6	talibus	talis	DET	I	Case=Abl|Gender=Neut|InflClass=IndEurI|Number=Plur|PronType=Dem	_	_	_	_
+7	humanorum	humanus	ADJ	C1	Case=Gen|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+8	actuum	actus	NOUN	A3	Case=Gen|Gender=Masc|InflClass=IndEurU|Number=Plur	_	_	_	LASLAVariant=1
+9-10	uotorumque	_	_	_	_	_	_	_	_
+9	uotorum	uotum	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+10	que	que	CCONJ	S	_	_	_	_	_
+11	uersatur	uersor	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+12	intentio	intentio	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	SpaceAfter=No
+13	,	,	PUNCT	_	_	_	_	_	_
+14	ueluti	uelut	SCONJ	T	PronType=Rel	_	_	_	LASLAVariant=1
+15	nobilitas	nobilitas	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+16-17	fauorque	_	_	_	_	_	_	_	_
+16	fauor	fauor	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+17	que	que	CCONJ	S	_	_	_	_	_
+18	popularis	popularis	ADJ	C4	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	LASLAVariant=2
+19	quae	qui	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+20	uidentur	uideo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+21	quandam	quidam	DET	L	Case=Acc|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Ind	_	_	_	_
+22	claritudinem	claritudo	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+23	comparare	comparo	VERB	B1	Aspect=Imp|InflClass=LatA|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	SpaceAfter=No|LASLAVariant=3
+24	,	,	PUNCT	_	_	_	_	_	_
+25	uxor	uxor	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+26	ac	ac	CCONJ	S	_	_	_	_	LASLAVariant=1
+27	liberi	liberi	NOUN	A2	Case=Nom|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+28	quae	qui	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+29	iucunditatis	iucunditas	NOUN	A3	Case=Gen|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+30	gratia	gratia	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+31	petuntur	peto	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+32	;	;	PUNCT	_	_	_	_	_	_
+33	amicorum	amicus	NOUN	A2	Case=Gen|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	LASLAVariant=1
+34	uero	uero	CCONJ	S	_	_	_	_	LASLAVariant=4
+35	quod	qui	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+36	sanctissimum	sanctus	ADJ	C1	Case=Nom|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+37	quidem	quidem	PART	M	_	_	_	_	_
+38	genus	genus	NOUN	A3	Case=Nom|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	LASLAVariant=1
+39	est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No|LASLAVariant=1
+40	,	,	PUNCT	_	_	_	_	_	_
+41	non	non	PART	P	Polarity=Neg	_	_	_	_
+42	in	in	ADP	R	AdpType=Prep	_	_	_	_
+43	fortuna	fortuna	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+44	sed	sed	CCONJ	S	_	_	_	_	_
+45	in	in	ADP	R	AdpType=Prep	_	_	_	_
+46	uirtute	uirtus	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+47	numeratur	numero	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No|LASLAVariant=1
+48	,	,	PUNCT	_	_	_	_	_	_
+49	reliquum	reliquus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+50	uero	uero	CCONJ	S	_	_	_	_	LASLAVariant=4
+51	uel	uel	CCONJ	S	_	_	_	_	LASLAVariant=2
+52	potentiae	potentia	NOUN	A1	Case=Gen|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+53	causa	causa	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+54	uel	uel	CCONJ	S	_	_	_	_	LASLAVariant=2
+55	delectationis	delectatio	NOUN	A3	Case=Gen|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+56	assumitur	assumo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+57	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-13
+# text = Iam uero corporis bona promptum est ut ad superiora referantur.
+1	Iam	iam	ADV	M	Degree=Pos	_	_	_	_
+2	uero	uero	ADV	M	Degree=Pos	_	_	_	LASLAVariant=3
+3	corporis	corpus	NOUN	A3	Case=Gen|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+4	bona	bonum	NOUN	A2	Case=Nom|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+5	promptum	promptus	ADJ	C1	Case=Nom|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+6	est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+7	ut	ut	SCONJ	T	_	_	_	_	LASLAVariant=4
+8	ad	ad	ADP	R	AdpType=Prep	_	_	_	LASLAVariant=2
+9	superiora	superus	ADJ	C1	Case=Acc|Degree=Cmp|Gender=Neut|InflClass=IndEurX|Number=Plur	_	_	_	_
+10	referantur	refero	VERB	B6	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+11	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-14
+# text = Robur enim magnitudoque uidetur praestare ualentiam, pulchritudo atque uelocitas celebritatem, salubritas uoluptatem; quibus omnibus solam beatitudinem desiderari liquet.
+1	Robur	robur	NOUN	A3	Case=Nom|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+2	enim	enim	PART	S	_	_	_	_	LASLAVariant=2
+3-4	magnitudoque	_	_	_	_	_	_	_	_
+3	magnitudo	magnitudo	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+4	que	que	CCONJ	S	_	_	_	_	_
+5	uidetur	uideo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+6	praestare	praesto	VERB	B1	Aspect=Imp|InflClass=LatA|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	LASLAVariant=1
+7	ualentiam	ualentia	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+8	,	,	PUNCT	_	_	_	_	_	_
+9	pulchritudo	pulchritudo	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+10	atque	atque	CCONJ	S	_	_	_	_	LASLAVariant=1
+11	uelocitas	uelocitas	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+12	celebritatem	celebritas	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	SpaceAfter=No
+13	,	,	PUNCT	_	_	_	_	_	_
+14	salubritas	salubritas	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+15	uoluptatem	uoluptas	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	SpaceAfter=No
+16	;	;	PUNCT	_	_	_	_	_	_
+17	quibus	qui	PRON	J	Case=Abl|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+18	omnibus	omnis	DET	L	Case=Abl|Gender=Neut|InflClass=IndEurI|Number=Plur|PronType=Tot	_	_	_	_
+19	solam	solus	DET	L	Case=Acc|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Emp	_	_	_	_
+20	beatitudinem	beatitudo	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+21	desiderari	desidero	VERB	B1	Aspect=Imp|InflClass=LatA|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Pass	_	_	_	_
+22	liquet	liqueo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+23	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-15
+# text = Nam quod quisque prae ceteris petit, id summum esse iudicat bonum.
+1	Nam	nam	PART	S	_	_	_	_	_
+2	quod	qui	PRON	J	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+3	quisque	quisque	DET	L	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Tot	_	_	_	LASLAVariant=2
+4	prae	prae	ADP	R	AdpType=Prep	_	_	_	LASLAVariant=2
+5	ceteris	ceterus	DET	A2	Case=Abl|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur|PronType=Con	_	_	_	_
+6	petit	peto	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+7	,	,	PUNCT	_	_	_	_	_	_
+8	id	is	DET	I	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Prs	_	_	_	_
+9	summum	superus	ADJ	C1	Case=Acc|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+10	esse	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf	_	_	_	LASLAVariant=1
+11	iudicat	iudico	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+12	bonum	bonum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	SpaceAfter=No
+13	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-16
+# text = Sed summum bonum beatitudinem esse definiuimus; quare beatum esse iudicat statum quem prae ceteris quisque desiderat.
+1	Sed	sed	CCONJ	S	_	_	_	_	_
+2	summum	superus	ADJ	C1	Case=Acc|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+3	bonum	bonum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+4	beatitudinem	beatitudo	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+5	esse	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf	_	_	_	LASLAVariant=1
+6	definiuimus	definio	VERB	B4	Aspect=Perf|InflClass=LatI|Mood=Ind|Number=Plur|Person=1|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+7	;	;	PUNCT	_	_	_	_	_	_
+8	quare	quare	ADV	O	PronType=Rel	_	_	_	LASLAVariant=1
+9	beatum	beatus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+10	esse	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf	_	_	_	LASLAVariant=1
+11	iudicat	iudico	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+12	statum	status	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	LASLAVariant=1
+13	quem	qui	PRON	J	Case=Acc|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+14	prae	prae	ADP	R	AdpType=Prep	_	_	_	LASLAVariant=2
+15	ceteris	ceterus	DET	A2	Case=Abl|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur|PronType=Con	_	_	_	_
+16	quisque	quisque	DET	L	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Tot	_	_	_	LASLAVariant=2
+17	desiderat	desidero	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+18	.	.	PUNCT	_	_	_	_	_	_
+
+# newpar id = 3.p2-2
+# sent_id = 3.p2-17
+# text = Habes igitur ante oculos propositam fere formam felicitatis humanae—opes, honores, potentiam, gloriam, uoluptates.
+1	Habes	habeo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+2	igitur	igitur	CCONJ	S	_	_	_	_	_
+3	ante	ante	ADP	R	AdpType=Prep	_	_	_	LASLAVariant=2
+4	oculos	oculus	NOUN	A2	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+5	propositam	propono	VERB	B3	Aspect=Perf|Case=Acc|Gender=Fem|InflClass=LatX|InflClass[nominal]=IndEurA|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+6	fere	fere	ADV	M	Degree=Pos	_	_	_	_
+7	formam	forma	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+8	felicitatis	felicitas	NOUN	A3	Case=Gen|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+9	humanae	humanus	ADJ	C1	Case=Gen|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+10	—	—	PUNCT	_	_	_	_	_	SpaceAfter=No
+11	opes	ops	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Plur	_	_	_	SpaceAfter=No
+12	,	,	PUNCT	_	_	_	_	_	_
+13	honores	honor	NOUN	A3	Case=Acc|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	SpaceAfter=No
+14	,	,	PUNCT	_	_	_	_	_	_
+15	potentiam	potentia	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+16	,	,	PUNCT	_	_	_	_	_	_
+17	gloriam	gloria	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+18	,	,	PUNCT	_	_	_	_	_	_
+19	uoluptates	uoluptas	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Plur	_	_	_	SpaceAfter=No
+20	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-18
+# text = Quae quidem sola considerans Epicurus consequenter sibi summum bonum uoluptatem esse constituit, quod cetera omnia iucunditatem animo uideantur afferre.
+1	Quae	qui	PRON	J	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+2	quidem	quidem	PART	M	_	_	_	_	_
+3	sola	solus	DET	L	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Emp	_	_	_	_
+4	considerans	considero	VERB	B1	Aspect=Imp|Case=Nom|Gender=Masc|InflClass=LatA|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+5	Epicurus	epicurus	PROPN	A2	Case=Nom|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=N
+6	consequenter	consequenter	ADV	M	Degree=Pos	_	_	_	_
+7	sibi	sui	PRON	G	Case=Dat|InflClass=LatAnom|Number=Sing|Person=3|PronType=Prs|Reflex=Yes	_	_	_	LASLAVariant=1
+8	summum	superus	ADJ	C1	Case=Acc|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+9	bonum	bonum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+10	uoluptatem	uoluptas	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+11	esse	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf	_	_	_	LASLAVariant=1
+12	constituit	constituo	VERB	B3	Aspect=Perf|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+13	,	,	PUNCT	_	_	_	_	_	_
+14	quod	quod	SCONJ	T	_	_	_	_	LASLAVariant=2
+15	cetera	ceterus	DET	L	Case=Nom|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur|PronType=Con	_	_	_	_
+16	omnia	omnis	DET	L	Case=Nom|Gender=Neut|InflClass=IndEurI|Number=Plur|PronType=Tot	_	_	_	_
+17	iucunditatem	iucunditas	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+18	animo	animus	NOUN	A2	Case=Dat|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+19	uideantur	uideo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+20	afferre	affero	VERB	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	SpaceAfter=No
+21	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-19
+# text = Sed ad hominum studia reuertor, quorum animus etsi caligante memoria tamen bonum suum repetit, sed uelut ebrius domum quo tramite reuertatur ignorat.
+1	Sed	sed	CCONJ	S	_	_	_	_	_
+2	ad	ad	ADP	R	AdpType=Prep	_	_	_	LASLAVariant=2
+3	hominum	homo	NOUN	A3	Case=Gen|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+4	studia	studium	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+5	reuertor	reuertor	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+6	,	,	PUNCT	_	_	_	_	_	_
+7	quorum	qui	PRON	J	Case=Gen|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+8	animus	animus	NOUN	A2	Case=Nom|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+9-10	etsi	_	_	_	_	_	_	_	_
+9	et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+10	si	si	SCONJ	T	_	_	_	_	LASLAVariant=2
+11	caligante	caligo	VERB	B1	Aspect=Imp|Case=Abl|Gender=Fem|InflClass=LatA|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	LASLAVariant=2
+12	memoria	memoria	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+13	tamen	tamen	ADV	M	Degree=Pos	_	_	_	_
+14	bonum	bonum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+15	suum	suus	DET	H	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+16	repetit	repeto	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+17	,	,	PUNCT	_	_	_	_	_	_
+18	sed	sed	CCONJ	S	_	_	_	_	_
+19	uelut	uelut	SCONJ	N	PronType=Rel	_	_	_	LASLAVariant=1
+20	ebrius	ebrius	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+21	domum	domus	NOUN	A6	Case=Acc|Gender=Fem|InflClass=IndEurU|Number=Sing	_	_	_	_
+22	quo	quis	DET	K	Case=Abl|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Int	_	_	_	_
+23	tramite	trames	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	_
+24	reuertatur	reuertor	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+25	ignorat	ignoro	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+26	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-20
+# text = Num enim uidentur errare hi qui nihilo indigere nituntur?
+1	Num	num	PART	O	PartType=Int|Polarity=Neg	_	_	_	_
+2	enim	enim	PART	S	_	_	_	_	LASLAVariant=2
+3	uidentur	uideo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+4	errare	erro	VERB	B1	Aspect=Imp|InflClass=LatA|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	LASLAVariant=2
+5	hi	hic	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Dem	_	_	_	LASLAVariant=1
+6	qui	qui	PRON	J	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+7	nihilo	nihilum	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+8	indigere	indigeo	VERB	B2	Aspect=Imp|InflClass=LatE|VerbForm=Inf|Voice=Act	_	_	_	_
+9	nituntur	nitor	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No|LASLAVariant=2
+10	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-21
+# text = Atqui non est aliud quod aeque perficere beatitudinem possit quam copiosus bonorum omnium status nec alieni egens sed sibi ipse sufficiens.
+1	Atqui	atqui	CCONJ	S	_	_	_	_	_
+2	non	non	PART	P	Polarity=Neg	_	_	_	_
+3	est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+4	aliud	alius	DET	L	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Con	_	_	_	_
+5	quod	qui	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+6	aeque	aeque	ADV	M	Degree=Pos	_	_	_	_
+7	perficere	perficio	VERB	B3	Aspect=Imp|InflClass=LatI2|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	_
+8	beatitudinem	beatitudo	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+9	possit	possum	VERB	B6	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=1
+10	quam	quam	SCONJ	N	PronType=Rel	_	_	_	LASLAVariant=1
+11	copiosus	copiosus	ADJ	C1	Case=Nom|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+12	bonorum	bonum	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+13	omnium	omnis	DET	L	Case=Gen|Gender=Neut|InflClass=IndEurI|Number=Plur|PronType=Tot	_	_	_	_
+14	status	status	NOUN	A4	Case=Nom|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	LASLAVariant=1
+15	nec	nec	CCONJ	S	Polarity=Neg	_	_	_	LASLAVariant=2
+16	alieni	alienus	ADJ	C1	Case=Gen|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=2
+17	egens	egeo	VERB	B3	Aspect=Imp|Case=Nom|Gender=Masc|InflClass=LatE|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+18	sed	sed	CCONJ	S	_	_	_	_	_
+19	sibi	sui	PRON	G	Case=Dat|InflClass=LatAnom|Number=Sing|Person=3|PronType=Prs|Reflex=Yes	_	_	_	LASLAVariant=1
+20	ipse	ipse	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Emp	_	_	_	_
+21	sufficiens	sufficio	VERB	B3	Aspect=Imp|Case=Nom|Gender=Masc|InflClass=LatI2|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	SpaceAfter=No
+22	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-22
+# text = Num uero labuntur hi qui quod sit optimum, id etiam reuerentiae cultu dignissimum putent?
+1	Num	num	PART	O	PartType=Int|Polarity=Neg	_	_	_	_
+2	uero	uero	ADV	M	Degree=Pos	_	_	_	LASLAVariant=3
+3	labuntur	labor	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	LASLAVariant=2
+4	hi	hic	DET	I	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Dem	_	_	_	LASLAVariant=1
+5	qui	qui	PRON	J	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+6	quod	qui	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+7	sit	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+8	optimum	bonus	ADJ	C1	Case=Nom|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	SpaceAfter=No
+9	,	,	PUNCT	_	_	_	_	_	_
+10	id	is	DET	I	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Prs	_	_	_	_
+11	etiam	etiam	ADV	M	Degree=Pos	_	_	_	_
+12	reuerentiae	reuerentia	NOUN	A1	Case=Gen|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+13	cultu	cultus	NOUN	A4	Case=Abl|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	LASLAVariant=1
+14	dignissimum	dignus	ADJ	C1	Case=Acc|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+15	putent	puto	VERB	B6	Aspect=Imp|InflClass=LatA|Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+16	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-23
+# text = Minime.
+1	Minime	parum	ADV	M	Degree=Abs	_	_	_	SpaceAfter=No|LASLAVariant=2
+2	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-24
+# text = Neque enim uile quiddam contemnendumque est quod adipisci omnium fere mortalium laborat intentio.
+1	Neque	neque	CCONJ	S	Polarity=Neg	_	_	_	_
+2	enim	enim	PART	S	_	_	_	_	LASLAVariant=2
+3	uile	uilis	ADJ	C4	Case=Nom|Degree=Pos|Gender=Neut|InflClass=IndEurI|Number=Sing	_	_	_	_
+4	quiddam	quidam	DET	L	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Ind	_	_	_	_
+5-6	contemnendumque	_	_	_	_	_	_	_	_
+5	contemnendum	contemno	VERB	B2	Aspect=Prosp|Case=Nom|Gender=Neut|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Gdv|Voice=Pass	_	_	_	_
+6	que	que	CCONJ	S	_	_	_	_	_
+7	est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+8	quod	qui	PRON	J	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+9	adipisci	adipiscor	VERB	B5	Aspect=Imp|InflClass=LatX|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Pass	_	_	_	_
+10	omnium	omnis	DET	L	Case=Gen|Gender=Neut|InflClass=IndEurI|Number=Plur|PronType=Tot	_	_	_	_
+11	fere	fere	ADV	M	Degree=Pos	_	_	_	_
+12	mortalium	mortalis	NOUN	A3	Case=Gen|Gender=Masc|InflClass=IndEurI|Number=Plur	_	_	_	LASLAVariant=1
+13	laborat	laboro	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+14	intentio	intentio	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	SpaceAfter=No
+15	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-25
+# text = An in bonis non est numeranda potentia?
+1	An	an	PART	O	PartType=Int|Polarity=Neg	_	_	_	_
+2	in	in	ADP	R	AdpType=Prep	_	_	_	_
+3	bonis	bonum	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+4	non	non	PART	P	Polarity=Neg	_	_	_	_
+5	est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+6	numeranda	numero	VERB	B1	Aspect=Prosp|Case=Nom|Gender=Fem|InflClass=LatA|InflClass[nominal]=IndEurA|Number=Sing|VerbForm=Gdv|Voice=Pass	_	_	_	LASLAVariant=1
+7	potentia	potentia	NOUN	A1	Case=Nom|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+8	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-26
+# text = Quid igitur?
+1	Quid	quis	PRON	K	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Int	_	_	_	LASLAVariant=1
+2	igitur	igitur	CCONJ	S	_	_	_	_	SpaceAfter=No
+3	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-27
+# text = Num imbecillum ac sine uiribus aestimandum est, quod omnibus rebus constat esse praestantius?
+1	Num	num	PART	O	PartType=Int|Polarity=Neg	_	_	_	_
+2	imbecillum	imbecillus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+3	ac	ac	CCONJ	S	_	_	_	_	LASLAVariant=1
+4	sine	sine	ADP	R	AdpType=Prep	_	_	_	_
+5	uiribus	uis	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	_
+6	aestimandum	aestimo	VERB	B1	Aspect=Prosp|Case=Nom|Gender=Neut|InflClass=LatA|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Gdv|Voice=Pass	_	_	_	_
+7	est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No|LASLAVariant=1
+8	,	,	PUNCT	_	_	_	_	_	_
+9	quod	qui	PRON	J	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+10	omnibus	omnis	DET	L	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Plur|PronType=Tot	_	_	_	_
+11	rebus	res	NOUN	A5	Case=Abl|Gender=Fem|InflClass=IndEurE|Number=Plur	_	_	_	_
+12	constat	consto	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+13	esse	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf	_	_	_	LASLAVariant=1
+14	praestantius	praestans	ADJ	C5	Case=Acc|Degree=Cmp|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	SpaceAfter=No
+15	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-28
+# text = An claritudo nihili pendenda est?
+1	An	an	PART	O	PartType=Int|Polarity=Neg	_	_	_	_
+2	claritudo	claritudo	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+3	nihili	nihilum	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+4	pendenda	pendo	VERB	B3	Aspect=Prosp|Case=Nom|Gender=Fem|InflClass=LatX|InflClass[nominal]=IndEurA|Number=Sing|VerbForm=Gdv|Voice=Pass	_	_	_	_
+5	est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No|LASLAVariant=1
+6	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-29
+# text = Sed sequestrari nequit quin omne quod excellentissimum sit id etiam uideatur esse clarissimum.
+1	Sed	sed	CCONJ	S	_	_	_	_	_
+2	sequestrari	sequestro	VERB	B1	Aspect=Imp|InflClass=LatA|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Pass	_	_	_	_
+3	nequit	nequeo	VERB	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+4	quin	quin	SCONJ	T	Polarity=Neg	_	_	_	LASLAVariant=2
+5	omne	omnis	DET	L	Case=Nom|Gender=Neut|InflClass=IndEurI|Number=Sing|PronType=Tot	_	_	_	_
+6	quod	qui	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+7	excellentissimum	excellens	ADJ	C5	Case=Nom|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+8	sit	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+9	id	is	DET	I	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Prs	_	_	_	_
+10	etiam	etiam	ADV	M	Degree=Pos	_	_	_	_
+11	uideatur	uideo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+12	esse	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf	_	_	_	LASLAVariant=1
+13	clarissimum	clarus	ADJ	C1	Case=Nom|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	SpaceAfter=No
+14	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-30
+# text = Nam non esse anxiam tristemque beatitudinem nec doloribus molestiisque subiectam quid attinet dicere, quando in minimis quoque rebus id appetitur quod habere fruique delectet?
+1	Nam	nam	PART	S	_	_	_	_	_
+2	non	non	PART	P	Polarity=Neg	_	_	_	_
+3	esse	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf	_	_	_	LASLAVariant=1
+4	anxiam	anxius	ADJ	C1	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+5-6	tristemque	_	_	_	_	_	_	_	_
+5	tristem	tristis	ADJ	C4	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+6	que	que	CCONJ	S	_	_	_	_	_
+7	beatitudinem	beatitudo	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+8	nec	nec	CCONJ	S	Polarity=Neg	_	_	_	LASLAVariant=2
+9	doloribus	dolor	NOUN	A3	Case=Dat|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+10-11	molestiisque	_	_	_	_	_	_	_	_
+10	molestiis	molestia	NOUN	A1	Case=Dat|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+11	que	que	CCONJ	S	_	_	_	_	_
+12	subiectam	subicio	VERB	B3	Aspect=Perf|Case=Acc|Gender=Fem|InflClass=LatI2|InflClass[nominal]=IndEurA|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+13	quid	quis	PRON	K	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Int	_	_	_	LASLAVariant=1
+14	attinet	attineo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+15	dicere	dico	VERB	B3	Aspect=Imp|InflClass=LatX|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	SpaceAfter=No|LASLAVariant=2
+16	,	,	PUNCT	_	_	_	_	_	_
+17	quando	quando	SCONJ	T	_	_	_	_	LASLAVariant=3
+18	in	in	ADP	R	AdpType=Prep	_	_	_	_
+19	minimis	paruus	ADJ	C1	Case=Abl|Degree=Abs|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	LASLAVariant=2
+20	quoque	quoque	ADV	M	Degree=Pos	_	_	_	_
+21	rebus	res	NOUN	A5	Case=Abl|Gender=Fem|InflClass=IndEurE|Number=Plur	_	_	_	_
+22	id	is	DET	I	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Prs	_	_	_	_
+23	appetitur	appeto	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+24	quod	qui	PRON	J	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+25	habere	habeo	VERB	B2	Aspect=Imp|InflClass=LatE|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	_
+26-27	fruique	_	_	_	_	_	_	_	_
+26	frui	fruor	VERB	B3	Aspect=Imp|InflClass=LatX|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Pass	_	_	_	_
+27	que	que	CCONJ	S	_	_	_	_	_
+28	delectet	delecto	VERB	B3	Aspect=Imp|InflClass=LatA|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+29	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-31
+# text = Atqui haec sunt quae adipisci homines uolunt eaque de causa diuitias, dignitates, regna, gloriam uoluptatesque desiderant quod per haec sibi sufficientiam, reuerentiam, potentiam, celebritatem, laetitiam credunt esse uenturam.
+1	Atqui	atqui	CCONJ	S	_	_	_	_	_
+2	haec	hic	DET	I	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Dem	_	_	_	LASLAVariant=1
+3	sunt	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+4	quae	qui	PRON	J	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Rel	_	_	_	LASLAVariant=1
+5	adipisci	adipiscor	VERB	B3	Aspect=Imp|InflClass=LatX|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Pass	_	_	_	_
+6	homines	homo	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+7	uolunt	uolo	VERB	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=3
+8-9	eaque	_	_	_	_	_	_	_	_
+8	ea	is	DET	I	Case=Abl|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Prs	_	_	_	_
+9	que	que	CCONJ	S	_	_	_	_	_
+10	de	de	ADP	R	AdpType=Prep	_	_	_	_
+11	causa	causa	NOUN	A1	Case=Abl|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+12	diuitias	diuitiae	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	SpaceAfter=No
+13	,	,	PUNCT	_	_	_	_	_	_
+14	dignitates	dignitas	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Plur	_	_	_	SpaceAfter=No
+15	,	,	PUNCT	_	_	_	_	_	_
+16	regna	regnum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	SpaceAfter=No
+17	,	,	PUNCT	_	_	_	_	_	_
+18	gloriam	gloria	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+19-20	uoluptatesque	_	_	_	_	_	_	_	_
+19	uoluptates	uoluptas	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Plur	_	_	_	_
+20	que	que	CCONJ	S	_	_	_	_	_
+21	desiderant	desidero	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+22	quod	quod	SCONJ	T	_	_	_	_	LASLAVariant=2
+23	per	per	ADP	R	AdpType=Prep	_	_	_	_
+24	haec	hic	DET	I	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Dem	_	_	_	LASLAVariant=1
+25	sibi	sui	PRON	G	Case=Dat|InflClass=LatAnom|Number=Sing|Person=3|PronType=Prs|Reflex=Yes	_	_	_	LASLAVariant=1
+26	sufficientiam	sufficientia	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+27	,	,	PUNCT	_	_	_	_	_	_
+28	reuerentiam	reuerentia	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+29	,	,	PUNCT	_	_	_	_	_	_
+30	potentiam	potentia	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+31	,	,	PUNCT	_	_	_	_	_	_
+32	celebritatem	celebritas	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	SpaceAfter=No
+33	,	,	PUNCT	_	_	_	_	_	_
+34	laetitiam	laetitia	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+35	credunt	credo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+36	esse	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|InflClass[nominal]=Ind|VerbForm=Inf	_	_	_	LASLAVariant=2
+37	uenturam	uenio	VERB	B4	Aspect=Prosp|Case=Acc|Gender=Fem|InflClass=LatI|InflClass[nominal]=IndEurA|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	SpaceAfter=No
+38	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 3.p2-32
+# text = Bonum est igitur quod tam diuersis studiis homines petunt; in quo quanta sit naturae uis facile monstratur, cum licet uariae dissidentesque sententiae tamen in diligendo boni fine consentiunt.
+1	Bonum	bonum	NOUN	A2	Case=Nom|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+2	est	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+3	igitur	igitur	CCONJ	S	_	_	_	_	_
+4	quod	qui	PRON	J	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+5	tam	tam	ADV	M	Degree=Pos	_	_	_	_
+6	diuersis	diuersus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+7	studiis	studium	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+8	homines	homo	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+9	petunt	peto	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+10	;	;	PUNCT	_	_	_	_	_	_
+11	in	in	ADP	R	AdpType=Prep	_	_	_	_
+12	quo	qui	PRON	J	Case=Abl|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+13	quanta	quantus	DET	J	Case=Nom|Gender=Fem|InflClass=IndEurA|Number=Sing|NumType=Card|PronType=Int	_	_	_	LASLAVariant=2
+14	sit	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+15	naturae	natura	NOUN	A1	Case=Gen|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+16	uis	uis	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+17	facile	facile	ADV	M	Degree=Pos	_	_	_	_
+18	monstratur	monstro	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+19	,	,	PUNCT	_	_	_	_	_	_
+20	cum	cum	SCONJ	T	_	_	_	_	LASLAVariant=3
+21	licet	licet	SCONJ	B2	_	_	_	_	LASLAVariant=3
+22	uariae	uarius	ADJ	C1	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+23-24	dissidentesque	_	_	_	_	_	_	_	_
+23	dissidentes	dissideo	VERB	B2	Aspect=Imp|Case=Nom|Gender=Fem|InflClass=LatE|InflClass[nominal]=IndEurI|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	_
+24	que	que	CCONJ	S	_	_	_	_	_
+25	sententiae	sententia	NOUN	A1	Case=Nom|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+26	tamen	tamen	ADV	M	Degree=Pos	_	_	_	_
+27	in	in	ADP	R	AdpType=Prep	_	_	_	_
+28	diligendo	diligo	VERB	B3	Aspect=Prosp|Case=Abl|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Gdv|Voice=Pass	_	_	_	LASLAVariant=3
+29	boni	bonum	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+30	fine	finis	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+31	consentiunt	consentio	VERB	B4	Aspect=Imp|InflClass=LatI|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+32	.	.	PUNCT	_	_	_	_	_	_
+

@@ -1,0 +1,112 @@
+# newdoc id = 1.m4
+# newpar id = 1.m4-1
+# sent_id = 1.m4-1
+# text = Quisquis composito serenus aeuo Fatum sub pedibus egit superbum Fortunamque tuens utramque rectus Inuictum potuit tenere uultum, Non illum rabies minaeque ponti Versum funditus exagitantis aestum Nec ruptis quotiens uagus caminis Torquet fumificos Vesaeuus ignes Aut celsas soliti ferire turres Ardentis uia fulminis mouebit.
+1	Quisquis	quisquis	DET	J	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+2	composito	compono	VERB	A2	Aspect=Perf|Case=Abl|Gender=Neut|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+3	serenus	serenus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+4	aeuo	aeuum	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+5	Fatum	fatum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+6	sub	sub	ADP	R	AdpType=Prep	_	_	_	_
+7	pedibus	pes	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	_
+8	egit	ago	VERB	B3	Aspect=Perf|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+9	superbum	superbus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=2
+10-11	Fortunamque	_	_	_	_	_	_	_	_
+10	Fortunam	fortuna	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+11	que	que	CCONJ	S	_	_	_	_	_
+12	tuens	tueor	VERB	B2	Aspect=Imp|Case=Nom|Gender=Masc|InflClass=LatE|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+13	utramque	uterque	DET	M	Case=Acc|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Con	_	_	_	_
+14	rectus	rectus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+15	Inuictum	inuictus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+16	potuit	possum	VERB	B6	Aspect=Perf|InflClass=LatAnom|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=1
+17	tenere	teneo	VERB	B2	Aspect=Imp|InflClass=LatE|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	_
+18	uultum	uultus	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	SpaceAfter=No
+19	,	,	PUNCT	_	_	_	_	_	_
+20	Non	non	PART	P	Polarity=Neg	_	_	_	_
+21	illum	ille	DET	I	Case=Acc|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	_
+22	rabies	rabies	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurE|Number=Sing	_	_	_	_
+23-24	minaeque	_	_	_	_	_	_	_	_
+23	minae	minae	NOUN	A1	Case=Nom|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+24	que	que	CCONJ	S	_	_	_	_	_
+25	ponti	pontus	NOUN	A2	Case=Gen|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+26	Versum	uerto	VERB	B3	Aspect=Perf|Case=Acc|Degree=Pos|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+27	funditus	funditus	ADV	M	Degree=Pos	_	_	_	_
+28	exagitantis	exagito	VERB	B1	Aspect=Imp|Case=Gen|Gender=Masc|InflClass=LatA|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+29	aestum	aestus	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	_
+30	Nec	nec	CCONJ	S	Polarity=Neg	_	_	_	LASLAVariant=2
+31	ruptis	rumpo	VERB	B3	Aspect=Perf|Case=Abl|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+32	quotiens	quotiens	ADV	O	NumType=Mult|PronType=Rel	_	_	_	LASLAVariant=1
+33	uagus	uagus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+34	caminis	caminus	NOUN	A2	Case=Abl|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+35	Torquet	torqueo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+36	fumificos	fumificus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+37	Vesaeuus	uesuuius	PROPN	C1	Case=Nom|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=N
+38	ignes	ignis	NOUN	A3	Case=Acc|Gender=Masc|InflClass=IndEurI|Number=Plur	_	_	_	_
+39	Aut	aut	CCONJ	S	_	_	_	_	_
+40	celsas	celsus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+41	soliti	soleo	VERB	C1	Aspect=Perf|Case=Gen|Gender=Neut|InflClass=LatE|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+42	ferire	ferio	VERB	B6	Aspect=Imp|InflClass=LatI|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	_
+43	turres	turris	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	_
+44	Ardentis	ardeo	VERB	B2	Aspect=Imp|Case=Gen|Gender=Neut|InflClass=LatE|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+45	uia	uia	NOUN	A1	Case=Nom|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+46	fulminis	fulmen	NOUN	A3	Case=Gen|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+47	mouebit	moueo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+48	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 1.m4-2
+# text = Quid tantum miseri saeuos tyrannos Mirantur sine uiribus furentes?
+1	Quid	quis	PRON	K	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Int	_	_	_	LASLAVariant=1
+2	tantum	tantum	ADV	M	Degree=Pos	_	_	_	LASLAVariant=2
+3	miseri	miser	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+4	saeuos	saeuus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+5	tyrannos	tyrannus	NOUN	A2	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+6	Mirantur	miror	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	_
+7	sine	sine	ADP	R	AdpType=Prep	_	_	_	_
+8	uiribus	uis	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	_
+9	furentes	furo	VERB	B3	Aspect=Imp|Case=Acc|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurI|Number=Plur|VerbForm=Part|Voice=Act	_	_	_	SpaceAfter=No
+10	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 1.m4-3
+# text = Nec speres aliquid nec extimescas, Exarmaueris impotentis iram.
+1	Nec	nec	CCONJ	S	Polarity=Neg	_	_	_	LASLAVariant=2
+2	speres	spero	VERB	B3	Aspect=Imp|InflClass=LatA|Mood=Sub|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+3	aliquid	aliquis	PRON	L	Case=Acc|Gender=Neut|InflClass=LatPron|Number=Sing|PronType=Ind	_	_	_	_
+4	nec	nec	CCONJ	S	Polarity=Neg	_	_	_	LASLAVariant=2
+5	extimescas	extimesco	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+6	,	,	PUNCT	_	_	_	_	_	_
+7	Exarmaueris	exarmo	VERB	B1	Aspect=Perf|InflClass=LatA|Mood=Ind|Number=Sing|Person=2|Tense=Fut|VerbForm=Fin|Voice=Act	_	_	_	_
+8	impotentis	impotens	ADJ	C4	Case=Gen|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+9	iram	ira	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+10	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 1.m4-4
+# text = At quisquis trepidus pauet uel optat, Quod non sit stabilis suique iuris, Abiecit clipeum locoque motus Nectit qua ualeat trahi catenam.
+1	At	at	CCONJ	S	_	_	_	_	LASLAVariant=2
+2	quisquis	quisquis	DET	J	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+3	trepidus	trepidus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+4	pauet	paueo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+5	uel	uel	CCONJ	S	_	_	_	_	LASLAVariant=2
+6	optat	opto	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+7	,	,	PUNCT	_	_	_	_	_	_
+8	Quod	quod	SCONJ	T	_	_	_	_	LASLAVariant=2
+9	non	non	PART	P	Polarity=Neg	_	_	_	_
+10	sit	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	LASLAVariant=1
+11	stabilis	stabilis	ADJ	C4	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+12-13	suique	_	_	_	_	_	_	_	_
+12	sui	suus	DET	L	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Sing|Person[psor]=3|Poss=Yes|PronType=Prs|Reflex=Yes	_	_	_	_
+13	que	que	CCONJ	S	_	_	_	_	_
+14	iuris	ius	NOUN	A3	Case=Gen|Gender=Neut|InflClass=IndEurI|Number=Sing	_	_	_	SpaceAfter=No|LASLAVariant=1
+15	,	,	PUNCT	_	_	_	_	_	_
+16	Abiecit	abicio	VERB	B3	Aspect=Perf|InflClass=LatI2|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act	_	_	_	_
+17	clipeum	clipeus	NOUN	A2	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+18-19	locoque	_	_	_	_	_	_	_	_
+18	loco	locus	NOUN	M	Case=Abl|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+19	que	que	CCONJ	S	_	_	_	_	_
+20	motus	moueo	VERB	A4	Aspect=Perf|Case=Nom|Gender=Masc|InflClass=LatE|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	_
+21	Nectit	necto	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+22	qua	qui	PRON	N	Case=Abl|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+23	ualeat	ualeo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+24	trahi	traho	VERB	B3	Aspect=Imp|InflClass=LatX|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Pass	_	_	_	_
+25	catenam	catena	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	SpaceAfter=No
+26	.	.	PUNCT	_	_	_	_	_	_
+

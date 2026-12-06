@@ -1,0 +1,106 @@
+# newdoc id = 2.m2
+# newpar id = 2.m2-1
+# sent_id = 2.m2-1
+# text = Si quantas rapidis flatibus incitus Pontus uersat harenas Aut quot stelliferis edita noctibus Caelo sidera fulgent Tantas fundat opes nec retrahat manum Pleno copia cornu, Humanum miseras haud ideo genus Cesset flere querellas.
+1	Si	si	SCONJ	T	_	_	_	_	LASLAVariant=2
+2	quantas	quantus	DET	L	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Plur|NumType=Card|PronType=Int	_	_	_	LASLAVariant=2
+3	rapidis	rapidus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+4	flatibus	flatus	NOUN	A4	Case=Abl|Gender=Masc|InflClass=IndEurU|Number=Plur	_	_	_	_
+5	incitus	incitus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=1
+6	Pontus	pontus	NOUN	A4	Case=Nom|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+7	uersat	uerso	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+8	harenas	arena	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+9	Aut	aut	CCONJ	S	_	_	_	_	_
+10	quot	quot	DET	J	NumType=Card|PronType=Rel	_	_	_	LASLAVariant=1
+11	stelliferis	stellifer	ADJ	C4	Case=Abl|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+12	edita	edo	VERB	B3	Aspect=Perf|Case=Nom|Degree=Pos|Gender=Neut|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	LASLAVariant=1
+13	noctibus	nox	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	_
+14	Caelo	caelum	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=1
+15	sidera	sidus	NOUN	A3	Case=Nom|Gender=Neut|InflClass=IndEurX|Number=Plur	_	_	_	_
+16	fulgent	fulgeo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+17	Tantas	tantus	DET	C1	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Plur|PronType=Dem	_	_	_	_
+18	fundat	fundo	VERB	B1	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=2
+19	opes	ops	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Plur	_	_	_	_
+20	nec	nec	CCONJ	S	Polarity=Neg	_	_	_	LASLAVariant=2
+21	retrahat	retraho	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+22	manum	manus	NOUN	A4	Case=Acc|Gender=Fem|InflClass=IndEurU|Number=Sing	_	_	_	LASLAVariant=1
+23	Pleno	plenus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+24	copia	copia	NOUN	A1	Case=Nom|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+25	cornu	cornu	NOUN	A3	Case=Abl|Gender=Neut|InflClass=IndEurU|Number=Sing	_	_	_	SpaceAfter=No
+26	,	,	PUNCT	_	_	_	_	_	_
+27	Humanum	humanus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+28	miseras	miser	ADJ	C1	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+29	haud	haud	PART	P	Polarity=Neg	_	_	_	_
+30	ideo	ideo	ADV	M	Degree=Pos	_	_	_	_
+31	genus	genus	NOUN	A3	Case=Nom|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	LASLAVariant=1
+32	Cesset	cesso	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+33	flere	fleo	VERB	B2	Aspect=Imp|InflClass=LatE|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	_
+34	querellas	querela	NOUN	A1	Case=Acc|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	SpaceAfter=No
+35	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 2.m2-2
+# text = Quamuis uota libens excipiat deus Multi prodigus auri Et claris auidos ornet honoribus, Nil iam parta uidentur, Sed quaesita uorans saeua rapacitas Altos pandit hiatus.
+1	Quamuis	quamuis	SCONJ	T	_	_	_	_	LASLAVariant=2
+2	uota	uotum	NOUN	A2	Case=Acc|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+3	libens	libens	ADJ	C5	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+4	excipiat	excipio	VERB	B3	Aspect=Imp|InflClass=LatI2|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+5	deus	deus	NOUN	A2	Case=Nom|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+6	Multi	multus	DET	C1	Case=Gen|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing|NumType=Card|PronType=Ind	_	_	_	_
+7	prodigus	prodigus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+8	auri	aurum	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+9	Et	et	CCONJ	S	_	_	_	_	LASLAVariant=2
+10	claris	clarus	ADJ	C4	Case=Abl|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+11	auidos	auidus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+12	ornet	orno	VERB	B2	Aspect=Imp|InflClass=LatA|Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+13	honoribus	honor	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurX|Number=Plur	_	_	_	SpaceAfter=No
+14	,	,	PUNCT	_	_	_	_	_	_
+15	Nil	nihil	PRON	L	InflClass=Ind|PronType=Neg	_	_	_	_
+16	iam	iam	ADV	M	Degree=Pos	_	_	_	_
+17	parta	pario	VERB	A2	Aspect=Perf|Case=Nom|Gender=Neut|InflClass=LatI2|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	LASLAVariant=2
+18	uidentur	uideo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass	_	_	_	SpaceAfter=No
+19	,	,	PUNCT	_	_	_	_	_	_
+20	Sed	sed	CCONJ	S	_	_	_	_	_
+21	quaesita	quaero	VERB	B3	Aspect=Perf|Case=Acc|Degree=Pos|Gender=Neut|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Plur|VerbForm=Part|Voice=Pass	_	_	_	_
+22	uorans	uoro	VERB	B1	Aspect=Imp|Case=Nom|Gender=Fem|InflClass=LatA|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+23	saeua	saeuus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+24	rapacitas	rapacitas	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+25	Altos	altus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+26	pandit	pando	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=2
+27	hiatus	hiatus	NOUN	A4	Case=Acc|Gender=Masc|InflClass=IndEurU|Number=Plur	_	_	_	SpaceAfter=No
+28	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 2.m2-3
+# text = Quae iam praecipitem frena cupidinem Certo fine retentent, Largis cum potius muneribus fluens Sitis ardescit habendi?
+1	Quae	quis	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Int	_	_	_	LASLAVariant=1
+2	iam	iam	ADV	M	Degree=Pos	_	_	_	_
+3	praecipitem	praeceps	ADJ	C5	Case=Acc|Degree=Pos|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	LASLAVariant=2
+4	frena	frenum	NOUN	A2	Case=Nom|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+5	cupidinem	cupido	NOUN	A3	Case=Acc|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	_
+6	Certo	certus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+7	fine	finis	NOUN	A3	Case=Abl|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+8	retentent	retento	VERB	B2	Aspect=Imp|InflClass=LatA|Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No|LASLAVariant=1
+9	,	,	PUNCT	_	_	_	_	_	_
+10	Largis	largus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+11	cum	cum	SCONJ	T	_	_	_	_	LASLAVariant=3
+12	potius	potius	ADV	M	Degree=Cmp	_	_	_	_
+13	muneribus	munus	NOUN	A3	Case=Abl|Gender=Neut|InflClass=IndEurX|Number=Plur	_	_	_	_
+14	fluens	fluo	VERB	B3	Aspect=Imp|Case=Nom|Degree=Pos|Gender=Fem|InflClass=LatX|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+15	Sitis	sitis	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+16	ardescit	ardesco	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+17	habendi	habeo	VERB	B2	Aspect=Prosp|Case=Gen|InflClass=LatE|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Ger|Voice=Pass	_	_	_	SpaceAfter=No
+18	?	?	PUNCT	_	_	_	_	_	_
+
+# sent_id = 2.m2-4
+# text = Numquam diues agit qui trepidus gemens Sese credit egentem.'
+1	Numquam	numquam	ADV	M	Polarity=Neg	_	_	_	_
+2	diues	diues	ADJ	C5	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	_
+3	agit	ago	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+4	qui	qui	PRON	J	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+5	trepidus	trepidus	ADJ	C1	Case=Nom|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+6	gemens	gemo	VERB	C5	Aspect=Imp|Case=Nom|Gender=Masc|InflClass=LatX|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+7	Sese	sui	PRON	G	Case=Acc|InflClass=LatAnom|Number=Sing|Person=3|PronType=Prs|Reflex=Yes	_	_	_	LASLAVariant=1
+8	credit	credo	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+9	egentem	egeo	VERB	B3	Aspect=Imp|Case=Acc|Gender=Masc|InflClass=LatE|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	SpaceAfter=No
+10	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+11	'	'	PUNCT	_	_	_	_	_	_
+

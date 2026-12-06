@@ -1,0 +1,88 @@
+# newdoc id = 5.m2
+# newpar id = 5.m2-1
+# sent_id = 5.m2-1
+# text = πάντ᾽ ἐφορᾶν καὶ πάντ᾽ ἐπακούειν Puro clarum lumine Phoebum Melliflui canit oris Homerus: Qui tamen intima uiscera terrae Non ualet aut pelagi radiorum Infirma perrumpere luce.
+1	πάντ᾽	πάντ᾽	X	_	Foreign=Yes	_	_	_	_
+2	ἐφορᾶν	ἐφορᾶν	X	_	Foreign=Yes	_	_	_	_
+3	καὶ	καὶ	X	_	Foreign=Yes	_	_	_	_
+4	πάντ᾽	πάντ᾽	X	_	Foreign=Yes	_	_	_	_
+5	ἐπακούειν	ἐπακούειν	X	_	Foreign=Yes	_	_	_	_
+6	Puro	purus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+7	clarum	clarus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+8	lumine	lumen	NOUN	A3	Case=Abl|Gender=Neut|InflClass=IndEurX|Number=Sing	_	_	_	_
+9	Phoebum	phoebus	PROPN	A2	Case=Acc|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	LASLAVariant=N
+10	Melliflui	mellifluus	ADJ	C1	Case=Gen|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+11	canit	cano	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+12	oris	os	NOUN	A3	Case=Gen|Gender=Neut|InflClass=IndEurI|Number=Sing	_	_	_	LASLAVariant=1
+13	Homerus	homerus	PROPN	A2	Case=Nom|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	SpaceAfter=No|LASLAVariant=N
+14	:	:	PUNCT	_	_	_	_	_	_
+15	Qui	qui	PRON	J	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	LASLAVariant=1
+16	tamen	tamen	ADV	M	Degree=Pos	_	_	_	_
+17	intima	interior	ADJ	C1	Case=Acc|Degree=Abs|Gender=Neut|InflClass=IndEurO|Number=Plur	_	_	_	_
+18	uiscera	uiscus	NOUN	A3	Case=Acc|Gender=Neut|InflClass=IndEurX|Number=Plur	_	_	_	LASLAVariant=2
+19	terrae	terra	NOUN	A1	Case=Gen|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+20	Non	non	PART	P	Polarity=Neg	_	_	_	_
+21	ualet	ualeo	VERB	B2	Aspect=Imp|InflClass=LatE|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+22	aut	aut	CCONJ	S	_	_	_	_	_
+23	pelagi	pelagus	NOUN	A2	Case=Gen|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+24	radiorum	radius	NOUN	A2	Case=Gen|Gender=Masc|InflClass=IndEurO|Number=Plur	_	_	_	_
+25	Infirma	infirmus	ADJ	C1	Case=Abl|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+26	perrumpere	perrumpo	VERB	B3	Aspect=Imp|InflClass=LatX|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	_
+27	luce	lux	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurX|Number=Sing	_	_	_	SpaceAfter=No
+28	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 5.m2-2
+# text = Haud sic magni conditor orbis; Huic ex alto cuncta tuenti Nulla terrae mole resistunt, Non nox atris nubibus obstat.
+1	Haud	haud	PART	P	Polarity=Neg	_	_	_	_
+2	sic	sic	ADV	M	Degree=Pos	_	_	_	_
+3	magni	magnus	ADJ	C1	Case=Gen|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+4	conditor	conditor	NOUN	A3	Case=Nom|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	LASLAVariant=1
+5	orbis	orbis	NOUN	A3	Case=Gen|Gender=Masc|InflClass=IndEurI|Number=Sing	_	_	_	SpaceAfter=No
+6	;	;	PUNCT	_	_	_	_	_	_
+7	Huic	hic	DET	I	Case=Dat|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Dem	_	_	_	LASLAVariant=1
+8	ex	ex	ADP	R	AdpType=Prep	_	_	_	_
+9	alto	altum	NOUN	A2	Case=Abl|Gender=Neut|InflClass=IndEurO|Number=Sing	_	_	_	_
+10	cuncta	cunctus	DET	L	Case=Acc|Degree=Pos|Gender=Neut|InflClass=IndEurO|Number=Plur|PronType=Tot	_	_	_	_
+11	tuenti	tueor	VERB	B2	Aspect=Imp|Case=Dat|Gender=Masc|InflClass=LatE|InflClass[nominal]=IndEurI|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	_
+12	Nulla	nullus	DET	L	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Neg	_	_	_	_
+13	terrae	terra	NOUN	A1	Case=Gen|Gender=Fem|InflClass=IndEurA|Number=Sing	_	_	_	_
+14	mole	moles	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+15	resistunt	resisto	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+16	,	,	PUNCT	_	_	_	_	_	_
+17	Non	non	PART	P	Polarity=Neg	_	_	_	_
+18	nox	nox	NOUN	A3	Case=Nom|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+19	atris	ater	ADJ	C1	Case=Abl|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Plur	_	_	_	_
+20	nubibus	nubes	NOUN	A3	Case=Abl|Gender=Fem|InflClass=IndEurI|Number=Plur	_	_	_	_
+21	obstat	obsto	VERB	B1	Aspect=Imp|InflClass=LatA|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	SpaceAfter=No
+22	.	.	PUNCT	_	_	_	_	_	_
+
+# sent_id = 5.m2-3
+# text = Quae sint, quae fuerint ueniantque Vno mentis cernit in ictu; Quem, quia respicit omnia solus, Verum possis dicere solem."
+1	Quae	quis	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Int	_	_	_	LASLAVariant=1
+2	sint	sum	AUX	B6	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	SpaceAfter=No|LASLAVariant=1
+3	,	,	PUNCT	_	_	_	_	_	_
+4	quae	quis	PRON	J	Case=Nom|Gender=Neut|InflClass=LatPron|Number=Plur|PronType=Int	_	_	_	LASLAVariant=1
+5	fuerint	sum	AUX	B6	Aspect=Perf|InflClass=LatAnom|Mood=Sub|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	_	_	_	LASLAVariant=1
+6-7	ueniantque	_	_	_	_	_	_	_	_
+6	ueniant	uenio	VERB	B4	Aspect=Imp|InflClass=LatI|Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+7	que	que	CCONJ	S	_	_	_	_	_
+8	Vno	unus	DET	D1	Case=Abl|Gender=Masc|InflClass=LatPron|Number=Sing|NumType=Card|PronType=Ind	_	_	_	_
+9	mentis	mens	NOUN	A3	Case=Gen|Gender=Fem|InflClass=IndEurI|Number=Sing	_	_	_	_
+10	cernit	cerno	VERB	B3	Aspect=Imp|InflClass=LatX|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+11	in	in	ADP	R	AdpType=Prep	_	_	_	_
+12	ictu	ictus	NOUN	A4	Case=Abl|Gender=Masc|InflClass=IndEurU|Number=Sing	_	_	_	SpaceAfter=No
+13	;	;	PUNCT	_	_	_	_	_	_
+14	Quem	qui	PRON	J	Case=Acc|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Rel	_	_	_	SpaceAfter=No|LASLAVariant=1
+15	,	,	PUNCT	_	_	_	_	_	_
+16	quia	quia	SCONJ	T	_	_	_	_	_
+17	respicit	respicio	VERB	B5	Aspect=Imp|InflClass=LatI2|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	_
+18	omnia	omnis	DET	L	Case=Acc|Gender=Neut|InflClass=IndEurI|Number=Plur|PronType=Tot	_	_	_	_
+19	solus	solus	DET	L	Case=Nom|Gender=Masc|InflClass=LatPron|Number=Sing|PronType=Emp	_	_	_	SpaceAfter=No
+20	,	,	PUNCT	_	_	_	_	_	_
+21	Verum	uerus	ADJ	C1	Case=Acc|Degree=Pos|Gender=Masc|InflClass=IndEurO|Number=Sing	_	_	_	_
+22	possis	possum	VERB	B6	Aspect=Imp|InflClass=LatAnom|Mood=Sub|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin|Voice=Act	_	_	_	LASLAVariant=1
+23	dicere	dico	VERB	B3	Aspect=Imp|InflClass=LatX|InflClass[nominal]=Ind|VerbForm=Inf|Voice=Act	_	_	_	LASLAVariant=2
+24	solem	sol	NOUN	A3	Case=Acc|Gender=Masc|InflClass=IndEurX|Number=Sing	_	_	_	SpaceAfter=No
+25	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+26	"	"	PUNCT	_	_	_	_	_	_
+
