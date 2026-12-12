@@ -1,0 +1,120 @@
+2123	4	úðgenge	ūþgenge	ADJ Case=Nom|Degree=Pos|Gender=Neut|Number=Sing|Strength=Strong	departed; said of Æschere’s life
+2126	5	baél	bǣl	NOUN Case=Acc|Gender=Neut|Number=Sing	funeral pyre
+2146	6	maðma	māþum	NOUN Case=Gen|Gender=Masc|Number=Plur	treasures given to Beowulf; partitive, ‘some treasures’
+2149	5	eall	eall	PRON Case=Nom|Gender=Neut|Number=Sing|PronType=Tot
+2162	3	ealles	eall	PRON Case=Gen|Gender=Neut|Number=Sing|PronType=Tot
+2176	3	bréost	brēost	NOUN Case=Nom|Gender=Neut|Number=Sing	breast, adorned with the ring
+2202	2	Heardréde	Heardrēd	PROPN Case=Dat|Gender=Masc|Number=Sing	Heardred, son of Hygelac
+2207	3	braéde	brād	ADJ Case=Nom|Degree=Pos|Gender=Neut|Number=Sing|Strength=Weak	broad, extensive
+2210	5	ón	ān	NUM Case=Nom|Gender=Masc|Number=Sing|NumType=Card	one creature, identified as the dragon
+2212	4	héaum	hēah	ADJ Case=Dat|Degree=Pos|Gender=Neut|Number=Sing|Strength=Strong	high, lofty
+2212	5	hofe	hof	NOUN Case=Dat|Gender=Neut|Number=Sing	dwelling, here the dragon’s barrow
+2215	4	néah	nēah	ADP	near the heathen hoard
+2216	3	hond	hand	NOUN Case=Nom|Gender=Fem|Number=Sing	the thief’s hand, in a damaged passage
+2216	4	gewríþenne	gewrīþan	VERB Case=Dat|VerbForm=Inf	to wrap or bind, an inflected infinitive restored in damaged text
+2220	2	beorna	beorn	NOUN Case=Gen|Gender=Masc|Number=Plur	men, warriors
+2221	4	wyrmhordan	wyrmhord	NOUN Case=Gen|Gender=Neut|Number=Sing	of the dragon’s hoard; the ending has been read as a weak genitive
+2221	5	cræft	cræft	NOUN Case=Acc|Gender=Masc|Number=Sing	skill in guarding the hoard; the clause is damaged
+2225	1	ærnesþearfe	ærn	NOUN Case=Gen|Gender=Neut|Number=Sing	in need of a dwelling; a restoration in damaged text	ærnes
+2225	1	ærnesþearfe	þearfa	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Weak		þearfe
+2225	3	ðaér	þǣr	ADV
+2226	4	onwacade	onwacian	VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	kept watch; a restoration in damaged text
+2247	3	nú	nū	ADV	now
+2247	5	nú	nū	SCONJ	now that, since
+2248	2	aéhte	ǣht	NOUN Case=Acc|Gender=Fem|Number=Plur	possessions of the warriors
+2251	4	mé	ic	PRON Case=Dat|Number=Sing|Person=1|PronType=Prs	to me
+2251	5	ðe	þe	PART PronType=Rel	who
+2252	2	seledréam	seledrēam	NOUN Case=Acc|Gender=Masc|Number=Sing	joy in the hall
+2253	2	fægrie	fægrian	VERB Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	polish, make splendid
+2268	3	eallum	eall	PRON Case=Dat|Gender=Masc|Number=Plur|PronType=Tot
+2275	1	nan	innan	ADV	surviving end of a damaged word, commonly restored as innan ‘inside’
+2288	1	stonc	stincan	VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	rose like smoke in Slade’s reading; also read as moved quickly or sniffed
+2296	4	hlaéwum	hlǣw	NOUN Case=Dat|Gender=Masc|Number=Plur	among the burial mounds
+2297	3	né	ne	CCONJ	nor; the verb is understood
+2299	1	beadu	beadu	NOUN Gender=Fem	‘combat, fighting’, with the following noun
+2299	2	weorces	weorc	NOUN Case=Gen|Gender=Neut|Number=Sing	work, deed; here work of battle
+2307	2	on	on	ADP	to, in the expression ‘to the dragon’s delight’
+2307	5	on	on	ADP	in, within
+2361	5	eorla	eorl	NOUN Case=Gen|Gender=Masc|Number=Plur	warriors, whose equipment Beowulf carried
+2362	6	stág	stīgan	VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	went out onto the sea
+2383	2	ðe	þe	PART PronType=Rel
+2385	3	for	for	ADP	in return for
+2385	4	feorme	feorm	NOUN Case=Dat|Gender=Fem|Number=Sing	entertainment, hospitality
+2426	4	giogoðe	geoguþ	NOUN Case=Dat|Gender=Fem|Number=Sing	youth, the speaker’s younger years
+2472	4	ond	and	CCONJ
+2472	7	ond	and	CCONJ
+2494	3	tó	tō	ADP	among
+2494	6	tó	tō	ADP	among
+2494	7	Gár-Denum	Gārdene	PROPN Case=Dat|Gender=Masc|Number=Plur	the Spear-Danes
+2550	2	ðá	þā	ADV	then
+2550	5	ðá	þā	SCONJ	when
+2606	2	ðá	þā	ADV	then
+2606	3	ðá	se	DET Case=Acc|Gender=Fem|Number=Sing|PronType=Dem
+2613	3	Wéohstánes	Wēohstān	PROPN Case=Gen|Gender=Masc|Number=Sing	Weohstan, Wiglaf’s father
+2628	1	ne	ne	ADV Polarity=Neg
+2628	6	né	ne	CCONJ	nor
+2638	5	Ðé	þē	ADV	for that reason
+2641	1	þé	þē	SCONJ	because
+2651	1	þæt	þæt	SCONJ
+2651	6	þæt	þæt	SCONJ
+2657	1	þæt	þæt	SCONJ
+2657	4	þæt	þæt	SCONJ
+2665	6	ðé	þū	PRON Case=Dat|Number=Sing|Person=2|PronType=Prs	you; subject in the dative absolute ‘with you still alive’
+2670	3	óðre	ōþer	ADJ Case=Ins|Gender=Masc|Number=Sing|NumType=Ord	a second time
+2672	3	líg	līg	NOUN Case=Nom|Gender=Masc|Number=Sing	flame, the subject of ‘came forth’
+2687	7	ðé	se	PRON Case=Ins|Gender=Neut|Number=Sing|PronType=Dem	by so much, in the comparative ‘any better’
+2700	4	þæt	þæt	SCONJ	so that
+2700	5	ðæt	se	DET Case=Nom|Gender=Neut|Number=Sing|PronType=Dem
+2701	4	þæt	þæt	SCONJ	so that
+2701	5	ðæt	se	DET Case=Nom|Gender=Neut|Number=Sing|PronType=Dem
+2717	2	on	on	ADP	on, with dative ‘seat’
+2717	5	on	on	ADP	on, with accusative ‘work’
+2727	5	eall	eall	PRON Case=Nom|Gender=Neut|Number=Sing|PronType=Tot
+2738	1	ne	ne	ADV Polarity=Neg
+2738	4	né	ne	CCONJ	nor
+2756	2	ðá	þā	ADV	then
+2756	4	þá	þā	SCONJ	when
+2757	1	magoþegnmódig	magoþegn	NOUN Case=Nom|Gender=Masc|Number=Sing	the spirited young retainer, Wiglaf	magoþegn
+2757	1	magoþegnmódig	mōdig	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong		módig
+2771	1	wraéte	wrǣt	NOUN Case=Acc|Gender=Fem|Number=Plur	ornaments, treasures; a restored reading
+2794	5	ealles	eall	PRON Case=Gen|Gender=Neut|Number=Sing|PronType=Tot
+2814	2	ealle	eall	PRON Case=Acc|Gender=Masc|Number=Plur|PronType=Tot
+2814	4	forswéop	forswāpan	VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	swept away
+2855	3	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+2855	7	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+2860	5	geongan	geong	ADJ Case=Dat|Degree=Pos|Gender=Masc|Number=Sing|Strength=Weak	the young man, Wiglaf
+2863	1	secg	secg	NOUN Case=Nom|Gender=Masc|Number=Sing	man, warrior
+2865	2	se	se	DET Case=Nom|Gender=Masc|Number=Sing|PronType=Dem
+2865	4	sé	se	PRON Case=Nom|Gender=Masc|Number=Sing|PronType=Rel	he who
+2882	4	fergendra	fergend	NOUN Case=Gen|Gender=Masc|Number=Plur	leaders, those who guide or bring others onward
+2911	1	orleghwíle	orleghwīl	NOUN Case=Gen|Gender=Fem|Number=Sing	period of conflict; what the people expect
+2911	3	undyrne	undyrne	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	no longer secret, said of the king’s death
+2921	1	Merewíoingas	Merewīoing	PROPN Case=Gen|Gender=Masc|Number=Sing	of the Merovingian ruler, the Frankish king; the ending is irregular
+2930	3	brýda	brȳd	NOUN Case=Acc|Gender=Fem|Number=Sing	wife, Onela’s and Ohthere’s mother; irregular spelling
+2930	4	herode	herian	VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	honoured; editorial reconstruction of a difficult reading
+2936	3	sinherge	sinhearg	NOUN Case=Dat|Gender=Masc|Number=Sing	at the great sacred grove, as Slade reads it; another reading takes it to mean ‘with a large army’
+2941	1	fuglum	fugol	NOUN Case=Dat|Gender=Masc|Number=Plur	for birds, as carrion; a restored reading
+2958	3	segn	segn	NOUN Case=Nom|Gender=Neut|Number=Plur	banners, standards
+2958	4	Higeláces	Hygelāc	PROPN Case=Gen|Gender=Masc|Number=Sing	Hygelac, king of the Geats
+2959	3	forð	forþ	ADV	forth, forward
+2961	5	sweordan	sweord	NOUN Case=Gen|Gender=Neut|Number=Plur	of swords; irregular ending
+3000	6	wéan	wēa	NOUN Case=Acc|Gender=Masc|Number=Sing	woe, grief
+3001	2	ús	wē	PRON Case=Dat|Number=Plur|Person=1|PronType=Prs	us, the people the Swedes will come against
+3001	4	tó	tō	ADP	at, against; postposed to ‘us’
+3041	2	gryregiest	gryregiest	NOUN Case=Nom|Gender=Masc|Number=Sing	dreadful visitor, the dragon
+3057	2	swá	swā	ADV	so, with ‘each person’
+3057	5	swá	swā	SCONJ	as
+3084	1	heoldon	healdan	VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	he held on, in Slade’s division of the written form	heold
+3084	1	heoldon	on	ADV		on
+3084	5	gescéawod	gescēawian	VERB Case=Nom|Gender=Neut|Number=Sing|Tense=Past|VerbForm=Part	looked upon, laid open to view
+3145	5	lég	līg	NOUN Case=Nom|Gender=Masc|Number=Sing	flame of the pyre; a restored reading
+3151	1	Bíowulfe	Bēowulf	PROPN Case=Dat|Gender=Masc|Number=Sing	for Beowulf
+3151	2	brægd	bregdan	VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	wove a dirge; a restored reading
+3153	4	hearmdagas	hearmdæg	NOUN Case=Acc|Gender=Masc|Number=Plur	days of hardship and grief; a restored reading
+3155	1	hýðo	hȳnþu	NOUN Case=Acc|Gender=Fem|Number=Sing	outrage, pillage; uncertain surviving form
+3164	2	swylce	swylc	DET Case=Acc|Gender=Fem|Number=Plur|PronType=Dem	such
+3164	4	swylce	swylc	PRON Case=Acc|Gender=Fem|Number=Plur|PronType=Rel	those which, referring to the ornaments they had taken
+3168	2	swá	swā	ADV	as, modifying ‘useless’
+3168	4	swá	swā	SCONJ	as, introducing the comparison
+3168	6	aérer	ǣr	ADV Degree=Cmp	before, formerly
+3171	2	cearge	cearig	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Plur|Strength=Strong	grieving, sorrowful; the printed form is irregular

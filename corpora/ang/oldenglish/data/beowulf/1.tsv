@@ -1,0 +1,172 @@
+1	3	Gárdena	Gārdene	PROPN Case=Gen|Gender=Masc|Number=Plur	Spear-Danes, the Danes of the story
+3	1	hú	hū	ADV PronType=Int	how; introduces what the speaker heard about
+4	3	Scéfing	Scēfing	PROPN Case=Nom|Gender=Masc|Number=Sing	Scyld’s patronymic or epithet, associated with a sheaf
+6	2	Eorle	Eorle	PROPN Case=Acc|Gender=Masc|Number=Plur	the Heruli, a Germanic people
+7	5	frófre	frōfor	NOUN Case=Gen|Gender=Fem|Number=Sing	comfort or recompense, which Scyld came to enjoy
+11	5	gód	gōd	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	good; praising Scyld as king
+13	5	god	God	PROPN Case=Nom|Gender=Masc|Number=Sing	God, the sender of Scyld’s son
+16	5	líffréä	līffrēa	NOUN Case=Nom|Gender=Masc|Number=Sing	lord of life, a title for God
+17	2	wealdend	wealdend	NOUN Case=Nom|Gender=Masc|Number=Sing	ruler; here God as ruler over glory
+18	1	Béowulf	Bēowulf	PROPN Case=Nom|Gender=Masc|Number=Sing	Scyld’s son, not the Geatish hero
+20	5	góde	gōd	NOUN Case=Dat,Ins|Gender=Neut|Number=Sing	good done; here generosity as a means of earning loyalty
+53	5	Béowulf	Bēowulf	PROPN Case=Nom|Gender=Masc|Number=Sing	Scyld’s son, not the Geatish hero
+60	5	raéswan	rǣswa	NOUN Case=Dat|Gender=Masc|Number=Sing	leader or ruler, referring to Healfdene
+61	2	ond	and	CCONJ
+61	4	ond	and	CCONJ
+62	4	Ýrse	Ȳrse	PROPN Case=Nom|Gender=Fem|Number=Sing	Hrothgar’s sister in Slade’s restoration of the damaged line
+62	6	Onelan	Onela	PROPN Case=Gen|Gender=Masc|Number=Sing	the Swedish ruler Onela
+63	1	Heaðo-Scilfingas	Heaþoscilfing	PROPN Case=Gen|Gender=Masc|Number=Sing	the Battle-Scylfing, here Onela
+78	5	Heort	Heorot	PROPN Case=Acc|Gender=Masc|Number=Sing	name of Hrothgar’s hall, literally a hart
+84	3	ecghete	ecghete	NOUN Case=Nom|Gender=Masc|Number=Sing	hostility ending in sword-fighting
+84	4	áþumswéoran	āþumswēoras	NOUN Case=Dat|Gender=Masc|Number=Plur	a son-in-law and father-in-law, here Ingeld and Hrothgar
+92	4	ælmihtiga	ælmihtig	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Weak	almighty; used as a title for God
+106	3	scyppend	scyppend	NOUN Case=Nom|Gender=Masc|Number=Sing	creator; here God
+108	4	þe	þe	PART PronType=Rel	with þæs, introducing the clause giving the reason
+108	6	Ábel	Ābel	PROPN Case=Acc|Gender=Masc|Number=Sing	Abel, killed by Cain
+109	3	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+109	7	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+110	1	metod	metod	NOUN Case=Nom|Gender=Masc|Number=Sing	ruler or ordainer, a title for God
+112	2	ond	and	CCONJ
+112	4	ond	and	CCONJ
+116	3	hú	hū	ADV PronType=Int	how; introduces what Grendel found out
+116	5	Hring-Dene	Hringdene	PROPN Case=Nom|Gender=Masc|Number=Plur	Ring-Danes
+122	2	ond	and	CCONJ
+122	4	ond	and	CCONJ
+148	2	Scyldenda	scyldenda	NOUN Case=Nom|Gender=Masc|Number=Sing	protector; here Hrothgar
+149	4	secgum	secg	NOUN Case=Dat|Gender=Masc|Number=Plur	man, warrior
+159	1	ac	ac	CCONJ
+159	2	se	se	DET Case=Nom|Gender=Masc|Number=Sing|PronType=Dem
+159	3	aéglaéca	āglǣca	NOUN Case=Nom|Gender=Masc|Number=Sing	a formidable adversary, here Grendel
+169	3	metode	metod	NOUN Case=Dat|Gender=Masc|Number=Sing	the ordainer, a title for God
+175	5	hærgtrafum	hærgtræf	NOUN Case=Dat|Gender=Neut|Number=Plur	pagan shrine or temple
+180	3	metod	metod	NOUN Case=Acc|Gender=Masc|Number=Sing	the ordainer, a title for God
+181	2	démend	dēmend	NOUN Case=Acc|Gender=Masc|Number=Sing	judge; here the judge of deeds
+182	1	né	ne	CCONJ Polarity=Neg	nor
+182	7	ne	ne	ADV Polarity=Neg
+183	2	waldend	wealdend	NOUN Case=Acc|Gender=Masc|Number=Sing	ruler, wielder; here God as lord of glory
+195	1	gód	gōd	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	good, worthy
+203	1	lýt	lȳt	ADV	little; with hwōn, scarcely or not at all
+203	2	hwón	hwōn	ADV	a little; with lȳt, scarcely or not at all
+205	3	góda	gōd	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Weak	good; the good man, Beowulf
+219	5	óþres	ōþer	ADJ Case=Gen|Gender=Neut|NumType=Ord|Number=Sing|Strength=Strong	second
+241	1	Hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+241	2	wæs	wesan	AUX Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin
+241	3	endesaéta	endesǣta	NOUN Case=Nom|Gender=Masc|Number=Sing	coast-guard, literally one stationed at the border
+241	4	aégwearde	ǣgweard	NOUN Case=Acc|Gender=Fem|Number=Sing	watch kept by the sea
+250	3	næfne	nefne	SCONJ	unless
+255	2	mínne	mīn	DET Case=Acc|Gender=Masc|Number=Sing|Number[psor]=Sing|Person[psor]=1|Poss=Yes|PronType=Prs	my; modifies geþōht, thought
+256	5	sélest	gōd	ADJ Case=Nom|Degree=Sup|Gender=Fem|Number=Sing|Strength=Strong	best
+269	6	gód	gōd	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	good
+279	1	hú	hū	ADV PronType=Int	how; introduces what Hrothgar hopes will happen
+279	5	gód	gōd	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	good, worthy
+285	4	sélest	gōd	ADJ Case=Nom|Degree=Sup|Gender=Neut|Number=Sing|Strength=Strong	best
+290	2	þæt	se	PRON Case=Acc|Gender=Neut|Number=Sing|PronType=Dem	that, anticipating the following clause
+290	4	þæt	þæt	SCONJ
+306	1	gúþmód	gūþmōd	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Plur	warlike in spirit; describes the men
+307	6	sæltimbred	sæltimbred	ADJ Case=Acc|Gender=Neut|Number=Sing|Tense=Past|VerbForm=Part	timber-built; used of the hall, with no noun expressed
+312	3	hildedéor	hildedēor	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	battle-bold; here the coast-guard
+312	4	hof	hof	NOUN Case=Acc|Gender=Neut|Number=Sing	court or hall, here the company gathered in it
+316	6	Fæder	fæder	NOUN Case=Nom|Gender=Masc|Number=Sing	father, here a title for God
+316	7	alwalda	alwalda	NOUN Case=Nom|Gender=Masc|Number=Sing	ruler over all, a title for God
+338	5	for	for	ADP
+338	8	for	for	ADP
+354	2	þé	þū	PRON Case=Dat|Number=Sing|Person=2|PronType=Prs	to you
+354	3	þá	se	DET Case=Acc|Gender=Fem|Number=Sing|PronType=Dem	the, modifying andswaru
+355	4	góda	gōd	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Weak	the good man, Hrothgar
+357	3	anhár	anhār	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	very grey-haired
+384	6	gódan	gōd	ADJ Case=Dat|Degree=Pos|Gender=Masc|Number=Sing|Strength=Weak	the good man, Beowulf
+386	7	gáän	gān	VERB VerbForm=Inf
+418	1	for	for	ADP	because of; with þan, because
+418	2	þan	se	PRON Case=Dat,Ins|Gender=Neut|Number=Sing|PronType=Dem	that; for þan introduces the reason
+418	6	míne	mīn	DET Case=Acc|Gender=Masc|Number[psor]=Sing|Person[psor]=1|Poss=Yes|PronType=Prs	my; the ending is not the usual singular agreement with cræft
+442	4	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+442	7	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+461	5	gára	gār	NOUN Case=Gen|Gender=Masc|Number=Plur	spear; gāra cyn refers to the armed kinsmen
+488	3	þé	þē	SCONJ	because, for
+499	1	Hunferð	Hunferþ	PROPN Case=Nom|Gender=Masc|Number=Sing	Unferth, Hrothgar’s spokesman
+503	8	óðer	ōþer	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	other, different
+506	3	sé	se	DET Case=Nom|Gender=Masc|Number=Sing|PronType=Dem	the, with the proper name
+506	5	sé	se	PRON Case=Nom|Gender=Masc|Number=Sing|PronType=Rel	who, with þe
+506	6	þe	þe	PART PronType=Rel	with se, marking the relative clause
+511	1	né	ne	CCONJ Polarity=Neg	neither
+511	3	né	ne	CCONJ Polarity=Neg	nor
+516	1	wéol	weallan	VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	welled up, surged
+516	3	wylm	wylm	NOUN Case=Nom|Gender=Masc|Number=Sing	surging water; the winter swell
+519	2	Heaþo-Raémes	Heaþorǣmas	PROPN Case=Acc|Gender=Masc|Number=Plur	people of the area now known as Romerike, Norway
+530	7	Hunferð	Hunferþ	PROPN Case=Voc|Gender=Masc|Number=Sing	Unferth, directly addressed by Beowulf
+534	6	óþer	ōþer	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	other, different
+535	2	þæt	se	PRON Case=Acc|Gender=Neut|Number=Sing|PronType=Dem	that, what both had agreed to
+537	1	on	on	ADP
+537	5	on	on	ADP
+581	1	wudu	wudu	NOUN Case=Nom|Gender=Masc|Number=Sing	wood, here a boat
+581	2	weallendu	weallan	VERB Tense=Pres|VerbForm=Part	surging or tossing; the printed agreement with wudu is uncertain
+591	3	Grendel	Grendel	PROPN Case=Nom|Gender=Masc|Number=Sing
+594	2	swá	swā	ADV	so
+594	4	swá	swā	SCONJ	as, completing the comparison
+595	2	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+595	6	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+605	4	óþres	ōþer	DET Case=Gen|Gender=Neut|Number=Sing|PronType=Ind	another; the day that follows
+632	1	Ic	ic	PRON Case=Nom|Number=Sing|Person=1|PronType=Prs
+632	5	ic	ic	PRON Case=Nom|Number=Sing|Person=1|PronType=Prs
+649	1	oþðe	oþ	SCONJ	until; introduces the darkening of the night	oþ
+649	1	oþðe	þe	PART		ðe
+652	1	gegrétte	gegrētan	VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	greeted, addressed
+652	5	óþerne	ōþer	ADJ Case=Acc|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	other, the second of the two men
+665	5	kyningwuldor	cyningwuldor	NOUN Case=Nom|Gender=Neut|Number=Sing	glory of kings; here Hrothgar
+670	3	metodes	metod	NOUN Case=Gen|Gender=Masc|Number=Sing	the ordainer, a title for God
+675	4	góda	gōd	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Weak	the good man, Beowulf
+681	2	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+681	4	góda	gōd	NOUN Case=Gen|Gender=Neut|Number=Plur	skill, advantage; here the finer skills of fighting
+681	6	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+682	4	ðe	þe	PART	works with þēah to introduce the concession
+689	6	monig	monig	PRON Case=Nom|Gender=Masc|Number=Sing|PronType=Ind	many a man, here the men around their fallen companion
+694	2	híe	hē	PRON Case=Nom|Number=Plur|Person=3|PronType=Prs	they, Beowulf’s men
+694	6	híe	hē	PRON Case=Acc|Number=Plur|Person=3|PronType=Prs	them, the people Death had taken
+699	4	ealle	eall	PRON Case=Nom|Gender=Masc|Number=Plur|PronType=Tot	all of Beowulf’s company
+705	1	ealle	eall	PRON Case=Nom|Gender=Masc|Number=Plur|PronType=Tot	all of the warriors, except the one who stayed awake
+705	7	cúþ	cūþ	ADJ Case=Nom|Degree=Pos|Gender=Neut|Number=Sing|Strength=Strong	known
+706	6	metod	metod	NOUN Case=Nom|Gender=Masc|Number=Sing	the ordainer, a title for God
+723	2	þá	þā	ADV	then
+723	4	ðá	þā	SCONJ	when, now that
+737	3	hú	hū	ADV PronType=Int	how; introduces what Beowulf was watching
+744	2	ealgefeormod	eall	PRON Case=Acc|Gender=Neut|Number=Sing|PronType=Tot	devoured all of the dead man	eal
+744	2	ealgefeormod	gefeormian	VERB Tense=Past|VerbForm=Part		gefeormod
+758	4	góda	gōd	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Weak	the good man, Beowulf
+765	7	géocorsíð	gēocor	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	a bitter journey; Grendel’s disastrous venture to Heorot	géocor
+765	7	géocorsíð	sīþ	NOUN Case=Nom|Gender=Masc|Number=Sing		síð
+766	5	Heorute	Heorot	PROPN Case=Dat|Gender=Masc|Number=Sing	Hrothgar’s hall
+797	4	híe	hē	PRON Case=Nom|Number=Plur|Person=3|PronType=Prs
+798	1	híe	hē	PRON Case=Nom|Number=Plur|Person=3|PronType=Prs
+798	6	híe	hē	PRON Case=Nom|Number=Plur|Person=3|PronType=Prs
+844	1	hú	hū	ADV PronType=Int	how; introduces what the tracks show
+862	1	né	ne	CCONJ Polarity=Neg	nor
+862	6	ne	ne	ADV Polarity=Neg
+863	6	gód	gōd	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	good; praising Hrothgar as king
+870	4	óþer	ōþer	ADJ Case=Acc|Degree=Pos|Gender=Neut|Number=Plur|Strength=Strong	other, new; modifies word
+890	4	ðæt	þæt	SCONJ
+890	5	þæt	se	DET Case=Nom|Gender=Neut|Number=Sing|PronType=Dem
+910	1	þæt	þæt	SCONJ
+910	2	þæt	se	DET Case=Nom|Gender=Neut|Number=Sing|PronType=Dem
+928	3	alwealdan	alwalda	NOUN Case=Dat|Gender=Masc|Number=Sing	ruler over all, a title for God
+932	1	Ðaét	se	PRON Case=Nom|Gender=Neut|Number=Sing|PronType=Dem	it, anticipating the following clause
+932	4	þæt	þæt	SCONJ
+939	4	ná	nū	ADV	now; Slade prints ná but interprets it as nū
+943	2	swá	swā	ADV	with hwylc and the following swā, whichever
+943	3	hwylc	hwylc	PRON Case=Nom|Gender=Fem|Number=Sing|PronType=Ind	whichever woman; the class is expressed by the partitive genitive
+943	5	swá	swā	SCONJ	resumes swā hwylc to introduce the clause
+945	3	ealdmetod	ealdmetod	NOUN Case=Nom|Gender=Masc|Number=Sing	ordainer of old, a title for God
+947	2	betosta	gōd	ADJ Case=Voc|Degree=Sup|Gender=Masc|Number=Sing|Strength=Weak	best
+954	3	þæt	gefremman	VERB Tense=Past|VerbForm=Part	brought about, accomplished
+954	4	þín	þīn	DET Case=Nom|Gender=Masc|Number=Sing|Number[psor]=Sing|Person[psor]=2|Poss=Yes|PronType=Prs	your; modifies dōm, renown
+954	5	dóm	dōm	NOUN Case=Nom|Gender=Masc|Number=Sing	renown, reputation
+955	4	alwalda	alwalda	NOUN Case=Nom|Gender=Masc|Number=Sing	ruler over all, a title for God
+956	1	góde	gōd	NOUN Case=Dat,Ins|Gender=Neut|Number=Sing	good; here the reward given for good deeds
+957	4	Ecgþéowes	Ecgþēow	PROPN Case=Gen|Gender=Masc|Number=Sing
+967	6	metod	metod	NOUN Case=Nom|Gender=Masc|Number=Sing	the ordainer, a title for God
+979	1	hú	hū	ADV PronType=Int	how; introduces the way the Ordainer may determine his fate
+979	4	metod	metod	NOUN Case=Nom|Gender=Masc|Number=Sing	the ordainer, a title for God
+980	3	swígra	swīge	ADJ Case=Nom|Degree=Cmp|Gender=Masc|Number=Sing|Strength=Weak	more silent
+980	6	Ecgláfes	Ecglāf	PROPN Case=Gen|Gender=Masc|Number=Sing
+1057	5	Metod	metod	NOUN Case=Nom|Gender=Masc|Number=Sing	the ordainer, a title for God
+1057	6	eallum	eall	PRON Case=Dat|Gender=Masc|Number=Plur|PronType=Tot	all; the Ordainer governs them all
+1058	7	déëð	dōn	VERB Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	does

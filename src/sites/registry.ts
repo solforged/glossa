@@ -80,6 +80,7 @@ export function resolvePackId(idOrCode: string): PackId | undefined {
 // packs/<pack>/. READER picks the reader for the data build (scripts/run.ts); scripts/pack.ts packs every built one.
 export const READERS = {
   edda: { pack: "non", shelf: "germanic" },
+  oldenglish: { pack: "ang", shelf: "germanic" },
   // The Bible: the originals, then the translations in the order they were made.
 } as const satisfies Readonly<Record<string, { pack: PackId; shelf: ShelfId }>>;
 

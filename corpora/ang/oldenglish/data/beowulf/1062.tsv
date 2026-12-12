@@ -1,0 +1,166 @@
+1080	4	ealle	eall	PRON Case=Acc|Gender=Masc|Number=Plur|PronType=Tot
+1093	5	Frésena	Frēsan	PROPN Case=Gen|Gender=Masc|Number=Plur
+1100	2	né	ne	CCONJ
+1100	5	ne	ne	ADV Polarity=Neg
+1104	3	Frýsna	Frēsan	PROPN Case=Gen|Gender=Masc|Number=Plur
+1107	1	Ád	ād	NOUN Case=Nom|Gender=Masc|Number=Sing	funeral pyre
+1107	5	incge	Ing	PROPN Case=Gen|Gender=Masc|Number=Sing	belonging to Ing, the figure also called Ingui
+1116	6	dóön	dōn	VERB VerbForm=Inf
+1122	4	ealle	eall	PRON Case=Acc|Gender=Masc|Number=Plur|PronType=Tot
+1128	5	Finn	Finn	PROPN Case=Dat|Gender=Masc|Number=Sing
+1130	3	ne	ne	ADV Polarity=Neg
+1130	4	meahte	magan	AUX Mood=Sub|Number=Sing|Person=3|Tense=Past|VerbForm=Fin
+1134	7	déëð	dōn	VERB Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin
+1167	2	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+1167	8	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+1172	6	dóön	dōn	VERB VerbForm=Inf
+1176	1	hereric	hereric	NOUN Case=Acc|Gender=Masc|Number=Sing	war leader; here, Beowulf
+1186	3	tó	tō	ADP
+1186	6	tó	tō	ADP
+1189	2	ond	and	CCONJ
+1189	4	ond	and	CCONJ
+1190	2	æt	æt	ADP	with gædere: together
+1190	3	gædere	gædere	ADV	together
+1207	3	Frýsum	Frēsan	PROPN Case=Dat|Gender=Masc|Number=Plur
+1218	1	þéod	þēod	NOUN Gender=Fem	people, nation; with gestreona: the people's treasures
+1218	2	gestreona	gestrēon	NOUN Case=Gen|Gender=Neut|Number=Plur
+1223	2	swá	swā	ADV
+1223	4	swá	swā	SCONJ
+1234	1	geósceaft	gēosceaft	NOUN Case=Acc|Gender=Fem|Number=Sing
+1234	2	grimme	grimm	ADJ Case=Acc|Degree=Pos|Gender=Fem|Number=Sing|Strength=Strong	grim, dreadful
+1248	1	gé	gē	CCONJ
+1248	4	gé	gē	CCONJ
+1248	7	gé	gē	CCONJ
+1249	2	swylce	swylc	PRON Case=Ins|Gender=Neut|Number=Sing|PronType=Dem	on just such occasions
+1249	4	swylce	swylce	SCONJ	as, when
+1261	5	him	hē	PRON Case=Dat|Gender=Masc|Number=Sing|Person=3|PronType=Prs	to him; the strife made Cain his brother's killer
+1269	4	ætgráepe	ætgrǣpe	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	locked in a grip
+1278	3	sunu	sunu	NOUN Case=Gen|Gender=Masc|Number=Sing
+1278	4	déoð	dēaþ	NOUN Case=Acc|Gender=Masc|Number=Sing
+1279	6	Hring-Dene	Hringdene	PROPN Case=Nom|Gender=Masc|Number=Plur
+1283	2	swá	swā	ADV
+1283	4	swá	swā	SCONJ
+1307	4	hréonmóde	hrēoh	ADJ Case=Dat|Degree=Pos|Gender=Neut|Number=Sing|Strength=Weak	a distressed state of mind	hréon
+1307	4	hréonmóde	mōd	NOUN Case=Dat|Gender=Neut|Number=Sing		móde
+1314	1	hwæþre	hwæþer	SCONJ	whether
+1314	3	Alfwalda	ælfwalda	NOUN Case=Nom|Gender=Masc|Number=Sing	ruler of elves; an epithet in Slade's reading
+1325	1	mín	mīn	DET Case=Nom|Gender=Masc|Number=Sing|Number[psor]=Sing|Person[psor]=1|Poss=Yes|PronType=Prs
+1325	4	mín	mīn	DET Case=Nom|Gender=Masc|Number=Sing|Number[psor]=Sing|Person[psor]=1|Poss=Yes|PronType=Prs
+1331	6	hwæþer	hwæþer	SCONJ	whether
+1346	1	seleraédende	selerǣdend	NOUN Case=Acc|Gender=Masc|Number=Plur	advisers in the hall
+1349	3	óðer	ōþer	PRON Case=Nom|Gender=Masc|Number=Sing|PronType=Ind	one of the two
+1351	3	óðer	ōþer	PRON Case=Nom|Gender=Masc|Number=Sing|PronType=Ind	the other of the two
+1363	4	hrímge	hrīmig	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Plur|Strength=Strong	rimed with frost
+1372	1	hafelan	hafela	NOUN Case=Acc,Dat|Gender=Masc|Number=Sing
+1372	2	helan	helan	VERB VerbForm=Inf	to conceal
+1383	1	Béowulf	Bēowulf	PROPN Case=Nom|Gender=Masc|Number=Sing
+1385	2	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+1385	7	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+1393	1	né	ne	CCONJ
+1393	2	on	on	ADP
+1393	5	né	ne	CCONJ
+1393	6	on	on	ADP
+1418	3	wærce	wærc	NOUN Case=Ins|Gender=Masc|Number=Sing	pain; with wæs: it was painful to bear
+1436	2	þé	sē	PRON Case=Ins|Gender=Neut|Number=Sing|PronType=Dem	the, with a comparative
+1436	4	ðé	þe	SCONJ	when; the creature swims more slowly as it dies
+1454	2	né	ne	CCONJ
+1454	5	ne	ne	ADV Polarity=Neg
+1473	1	Béowulf	Bēowulf	PROPN Case=Nom|Gender=Masc|Number=Sing
+1482	2	þú	þū	PRON Case=Nom|Number=Sing|Person=2|PronType=Prs
+1482	6	þú	þū	PRON Case=Nom|Number=Sing|Person=2|PronType=Prs
+1506	2	þá	þā	ADV
+1506	5	þá	þā	SCONJ
+1508	2	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+1508	6	hé	hē	PRON Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+1508	7	þæs	þæs	ADV	to that degree; however brave he was
+1515	1	né	ne	CCONJ
+1515	6	ne	ne	ADV Polarity=Neg
+1530	4	Hýgláces	Hygelāc	PROPN Case=Gen|Gender=Masc|Number=Sing
+1531	3	wundenmaél	wundenmǣl	NOUN Case=Acc|Gender=Neut|Number=Sing	the sword with winding markings
+1534	6	doön	dōn	VERB VerbForm=Inf
+1539	2	þá	þā	ADV
+1539	5	þá	þā	SCONJ
+1546	2	ond	and	CCONJ
+1549	1	wið	wið	ADP
+1549	4	wið	wið	ADP
+1559	4	wæs	wesan	AUX Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin
+1578	6	West-Denum	Westdene	PROPN Case=Dat|Gender=Masc|Number=Plur
+1613	6	monige	monig	PRON Case=Acc|Gender=Fem|Number=Plur|PronType=Ind
+1638	4	wærcum	wærc	NOUN Case=Dat|Gender=Masc|Number=Plur	with difficulty
+1644	4	gaän	gān	VERB VerbForm=Inf
+1654	2	tó	tō	ADP	as, in the capacity of
+1654	7	tó	tō	ADP	at; placed after its object, the relative þe
+1665	2	ðá	þā	ADV
+1665	6	þá	þā	SCONJ
+1701	5	eal	eall	PRON Case=Acc|Gender=Neut|Number=Sing|PronType=Tot
+1702	2	éðel	ēþel	NOUN Gender=Masc	homeland; with weard: guardian of the homeland
+1702	3	weard	weard	NOUN Case=Nom|Gender=Masc|Number=Sing	guardian
+1711	5	tó	tō	ADP
+1711	8	tó	tō	ADP
+1721	5	wærc	wærc	NOUN Case=Acc|Gender=Masc|Number=Sing	the suffering caused by the conflict
+1736	2	né	ne	CCONJ
+1736	4	né	ne	CCONJ
+1744	1	sá	sē	PRON Case=Nom|Gender=Masc|Number=Sing|PronType=Dem
+1748	3	tó	tō	ADV
+1748	7	tó	tō	ADV
+1759	2	betosta	gōd	ADJ Case=Voc|Degree=Sup|Gender=Masc|Number=Sing|Strength=Weak
+1764	1	oððe	oþþe	CCONJ
+1764	4	oððe	oþþe	CCONJ
+1765	1	oððe	oþþe	CCONJ
+1765	4	oððe	oþþe	CCONJ
+1766	1	oððe	oþþe	CCONJ
+1766	4	oððe	oþþe	CCONJ
+1769	3	Hring-Dena	Hringdene	PROPN Case=Gen|Gender=Masc|Number=Plur
+1795	2	orð	forþ	ADV	onward
+1798	1	heaþolíðende	heaþolīðend	NOUN Case=Nom|Gender=Masc|Number=Plur	seafarers who fight
+1816	1	hæle	hæle	NOUN Case=Nom|Gender=Masc|Number=Sing	man, hero
+1831	7	syÿ	bēon	AUX Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin
+1836	4	Hréþrínc	Hrēþrīc	PROPN Case=Nom|Gender=Masc|Number=Sing	Hrothgar's son
+1846	2	þæt	sē	PRON Case=Nom|Gender=Neut|Number=Sing|PronType=Dem
+1846	4	þæt	þæt	SCONJ
+1846	5	ðe	þū	PRON Case=Dat|Number=Sing|Person=2|PronType=Prs	from you
+1850	1	þæt	þæt	SCONJ
+1850	2	þe	þe	PART	with þæt: that
+1850	5	næbben	habban	VERB Mood=Sub|Number=Plur|Person=3|Polarity=Neg|Tense=Pres|VerbForm=Fin
+1856	4	Gár-Denum	Gārdene	PROPN Case=Dat|Gender=Masc|Number=Plur
+1864	1	gé	gē	CCONJ
+1864	2	wið	wið	ADP
+1864	4	gé	gē	CCONJ
+1864	5	wið	wið	ADP
+1866	6	hine	hē	PRON Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs
+1867	4	twelf	twelf	NUM NumType=Card
+1871	4	betostan	gōd	ADJ Case=Acc|Degree=Sup|Gender=Masc|Number=Sing|Strength=Weak
+1888	5	fela	fela	ADV	very; intensifies módigra
+1888	6	módigra	mōdig	ADJ Case=Gen|Degree=Pos|Gender=Masc|Number=Plur|Strength=Strong	bold, high-spirited
+1893	1	gæstas	gist	NOUN Case=Acc|Gender=Masc|Number=Plur	visitors, not spirits
+1930	3	gnéað	gnēaþ	ADJ Case=Nom|Degree=Pos|Gender=Fem|Number=Sing|Strength=Strong
+1931	2	Mód	mōd	NOUN Gender=Neut	spirit; with þrýðo: overbearing pride
+1931	3	þrýðo	þrȳþ	NOUN Case=Acc|Gender=Fem|Number=Sing	strength, here violent excess
+1932	1	fremu	freme	ADJ Case=Nom|Degree=Pos|Gender=Fem|Number=Sing|Strength=Strong	vigorous, spirited
+1932	5	ondrysne	ondrysne	ADJ Case=Acc|Degree=Pos|Gender=Fem|Number=Sing|Strength=Strong
+1960	4	ongéomor	ongēomor	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	deeply saddened
+1977	2	þá	þā	ADV
+1977	6	ðá	sē	DET Case=Acc|Gender=Fem|Number=Sing|PronType=Dem
+1981	1	hwearf	hweorfan	VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin
+1981	5	reced	reced	NOUN Case=Acc|Gender=Neut|Number=Sing
+1983	1	haéum	hēah	ADJ Case=Dat|Degree=Pos|Gender=Masc|Number=Plur|Strength=Strong	men of high standing
+1996	2	Súð-Dene	Sūþdene	PROPN Case=Acc|Gender=Masc|Number=Plur
+1998	2	ðe	þe	PART	with þæs: because, for the fact that
+1998	4	ðé	þū	PRON Case=Acc|Number=Sing|Person=2|PronType=Prs
+2002	2	orleghwíl	orleghwīl	NOUN Case=Nom|Gender=Fem|Number=Sing	time of conflict
+2006	2	begylpan	begielpan	VERB VerbForm=Inf	to boast about
+2009	1	fáecne	fācen	NOUN Case=Dat|Gender=Neut|Number=Sing	malice, treachery
+2022	4	fletsittende	fletsittend	NOUN Case=Acc|Gender=Masc|Number=Plur	those seated in the hall
+2032	5	ðéoden	þēoden	NOUN Case=Dat|Gender=Masc|Number=Sing
+2034	7	gaëð	gān	VERB Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin
+2041	7	béahgesyhð	bēag	NOUN Case=Acc|Gender=Masc|Number=Sing	ring, precious ornament	béah
+2041	7	béahgesyhð	gesēon	VERB Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin		gesyhð
+2042	5	eall	eall	PRON Case=Acc|Gender=Neut|Number=Sing|PronType=Tot
+2044	3	geongum	geong	ADJ Case=Dat|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong
+2054	5	gaëð	gān	VERB Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin
+2064	1	áðsweorð	āþsweord	NOUN Case=Nom|Gender=Neut|Number=Plur	sworn oaths
+2067	3	Heaðo-Beardna	Heaþobeardan	PROPN Case=Gen|Gender=Masc|Number=Plur
+2085	2	gearofolm	gearofolm	ADJ Case=Nom|Degree=Pos|Gender=Masc|Number=Sing|Strength=Strong	ready-handed, quick to seize
+2085	3	glóf	glōf	NOUN Case=Nom|Gender=Fem|Number=Sing	sack or pouch; ordinarily a glove
+2093	1	Tó	tō	ADV	excessively, too
+2093	4	tó	tō	ADP	introduces an inflected infinitive
