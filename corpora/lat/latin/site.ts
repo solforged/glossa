@@ -7,9 +7,10 @@ import { cicero } from "./cicero/site";
 import { horace } from "./horace/site";
 import { lucretius } from "./lucretius/site";
 import { seneca } from "./seneca/site";
+import { tacitus } from "./tacitus/site";
 import { vergil } from "./vergil/site";
 
-const COLLECTIONS: readonly Collection[] = [vergil, horace, lucretius, catullus, cicero, seneca, boethius, aquinas];
+const COLLECTIONS: readonly Collection[] = [vergil, horace, lucretius, catullus, cicero, seneca, tacitus, boethius, aquinas];
 const CC_BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 const CC_BY_NC_SA = '<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>';
 
