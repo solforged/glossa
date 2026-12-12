@@ -431,7 +431,32 @@ const amaru: Collection = {
   }],
 };
 
-const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, nagarjuna, bharavi, bhartrhari, amaru];
+const jayadeva: Collection = {
+  info: {
+    id: "jayadeva",
+    title: "Jayadeva",
+    subtitle: "Gītagovinda · the cowherd in song",
+    group: "Lyric & Gnomic Verse",
+    notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
+  },
+  groups: ["Gītagovinda"],
+  credits: "",
+  works: [{
+    slug: "gitagovinda-1",
+    abbr: "GītGov. 1",
+    title: "Gītagovinda, canto 1",
+    english: "Joyful Kṛṣṇa",
+    summary: "Jayadeva’s twelfth-century song-poem on the love of Rādhā and Kṛṣṇa opens with the two of them on the " +
+      "bank of the Yamunā at nightfall, a hymn to Kṛṣṇa in his ten incarnations, and spring in Vṛndāvana, where " +
+      "Rādhā’s friend shows her Kṛṣṇa playing among the cowherd women.",
+    collection: "jayadeva",
+    group: "Gītagovinda",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }],
+};
+
+const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa, asvaghosa, nagarjuna, bharavi, bhartrhari, amaru, jayadeva];
 
 /** The works of the classical collections, which build.ts reads from the Digital Corpus of Sanskrit. */
 export const CLASSICAL_WORKS: readonly WorkInfo[] = COLLECTIONS.flatMap((c) => c.works);
