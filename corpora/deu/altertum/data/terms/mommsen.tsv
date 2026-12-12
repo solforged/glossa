@@ -1,0 +1,65 @@
+# Termbase for the English of Mommsen's Römisches Staatsrecht: one fixed rendering per German technical term.
+# Columns: German lemma (as Mommsen spells it) <TAB> English rendering(s), "|" between allowed variants <TAB> note.
+# Latin terms that Mommsen uses as Latin (imperium, potestas, auspicium, coercitio, provocatio, domi, militiae, ...)
+# stay Latin in the English and are not listed. The audit (corpora/altertum/audit.test.ts) checks that wherever a
+# German term occurs in a paragraph, one of its renderings occurs in the English of that paragraph.
+Staatsrecht	constitutional law	Römisches Staatsrecht = Roman Constitutional Law
+Staatsalterthümer	state antiquities	the older handbook genre (Becker's 'Staatsalterthümer')
+Privatalterthümer	private antiquities
+Kriegsalterthümer	military antiquities
+Militäralterthümer	military antiquities
+Magistratur	magistracy|magistracies
+Magistrat	magistrate|magistrates
+Promagistratur	promagistracy|promagistracies
+Amtsgewalt	magisterial power
+Beamtengewalt	magisterial power
+Amt	office|offices
+Beamte	official|officials|magistrate|magistrates	Mommsen alternates Beamter and Magistrat; both are rendered by context
+Oberbeamte	chief magistrate|chief magistrates
+Amtshandlung	official act|official acts
+Collegialität	collegiality
+College	colleague|colleagues
+Competenz	competence|competences
+Intercession	intercession
+Auspicium	auspices|auspicium
+Auspicien	auspices
+Gemeinde	community|communities
+Gemeinwesen	commonwealth|commonwealths
+Bürgerschaft	citizen body|citizen bodies
+Volksversammlung	assembly of the people|assemblies of the people
+Gemeindeversammlung	assembly of the community
+Gemeinderath	council of the community
+Senatsversammlung	assembly of the senate
+Principat	Principate
+Consulat	consulship|consulships
+Dictatur	dictatorship|dictatorships
+Censur	censorship|censorships
+Civilprozess	civil procedure
+Criminalprozess	criminal procedure
+Jurisdiction	jurisdiction
+Coercition	coercitio	Mommsen's German for coercitio, the magistrate's power to compel obedience
+Commando	command|commands
+Stellvertretung	deputation|representation
+Curiatgesetz	curiate law
+Antrittsact	act of entry into office|acts of entry into office
+Promagistrat	promagistrate|promagistrates
+Volkswahl	popular election|popular elections
+Amtkreis	sphere of office|spheres of office
+Volkstribun	tribune of the plebs|tribunes of the plebs
+Prätur	praetorship|praetorships
+Quästur	quaestorship|quaestorships
+Aedilität	aedileship|aedileships
+Provocation	provocatio
+Feldherr	commander|commanders
+Pomerium	pomerium
+Collegium	collegium|collegia
+Comitien	comitia
+Oberamt	chief office|chief offices
+Unterbeamte	lower magistrate|lower magistrates|subordinate official|subordinate officials
+Volksschluss	resolution of the people|resolutions of the people
+Senatsschluss	resolution of the senate|resolutions of the senate
+Senatsbeschluss	resolution of the senate|resolutions of the senate
+Turnus	rotation
+Geschäftstheilung	division of business|division of duties
+Befehlsrecht	right to give orders
+Creirung	creatio|creation
