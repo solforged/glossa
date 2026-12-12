@@ -85,7 +85,157 @@ const vyasa: Collection = {
   }],
 };
 
-const COLLECTIONS: readonly Collection[] = [vyasa, valmiki];
+const kalidasa: Collection = {
+  info: {
+    id: "kalidasa",
+    title: "Kālidāsa",
+    subtitle: "Meghadūta · Kumārasaṃbhava · Ṛtusaṃhāra",
+    group: "Court Poetry",
+    notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
+  },
+  groups: ["Meghadūta", "Kumārasaṃbhava", "Ṛtusaṃhāra"],
+  credits: "",
+  works: [...[
+    { part: 1, title: "Pūrvamegha", english: "The cloud’s journey", summary: "A yakṣa, exiled for a year to Rāmagiri and parted from his wife, sees a " +
+      "cloud at the start of the rains and asks it to carry his message north to Alakā. He maps its course across India: " +
+      "rivers, mountains and cities, Ujjayinī and the Mahākāla temple, Kurukṣetra, the Himālaya and Kailāsa." },
+    { part: 2, title: "Uttaramegha", english: "The message", summary: "Alakā, the city of the yakṣas, and the house where his wife waits, wasted " +
+      "with longing. The yakṣa gives the cloud his message: four months of the curse remain; he sees her in everything, " +
+      "and they will be together when Viṣṇu wakes." },
+  ].map(({ part, title, english, summary }): WorkInfo => ({
+    slug: `meghaduta-${part}`,
+    abbr: `Megh. ${part}`,
+    title: `Meghadūta, ${title}`,
+    english,
+    summary,
+    collection: "kalidasa",
+    group: "Meghadūta",
+    levels: [{ name: "Part" }, { name: "Verse" }],
+    sources: SOURCES,
+  })), {
+    slug: "kumarasambhava-1",
+    abbr: "Kum. 1",
+    title: "Kumārasaṃbhava, canto 1",
+    english: "The birth of Pārvatī",
+    summary: "The Himālaya, king of mountains, in his majesty. He marries Menā, and their daughter Pārvatī, once Satī, " +
+      "is born and grows into a beauty described from foot to face. Nārada foretells that she will be Śiva’s wife, and " +
+      "her father sends her to serve the god in his austerity on the mountain.",
+    collection: "kalidasa",
+    group: "Kumārasaṃbhava",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "kumarasambhava-2",
+    abbr: "Kum. 2",
+    title: "Kumārasaṃbhava, canto 2",
+    english: "The gods before Brahmā",
+    summary: "Oppressed by the demon Tāraka, the gods go to Brahmā and praise him as the creator and the one god in three " +
+      "forms. Bṛhaspati tells of Tāraka’s tyranny over heaven and the seasons. Brahmā answers that only a son of Śiva " +
+      "can kill the demon, and Śiva must be drawn to Pārvatī, so Indra turns his thoughts to Kāma, the god of love.",
+    collection: "kalidasa",
+    group: "Kumārasaṃbhava",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "kumarasambhava-3",
+    abbr: "Kum. 3",
+    title: "Kumārasaṃbhava, canto 3",
+    english: "The burning of Kāma",
+    summary: "Indra sends Kāma, the god of love, with Spring as his ally to break Śiva’s meditation. Spring floods the " +
+      "mountain forest out of season, and Pārvatī comes to serve the god; as Kāma aims his flower-arrow, the fire of " +
+      "Śiva’s third eye burns him to ashes.",
+    collection: "kalidasa",
+    group: "Kumārasaṃbhava",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "kumarasambhava-4",
+    abbr: "Kum. 4",
+    title: "Kumārasaṃbhava, canto 4",
+    english: "Rati’s lament",
+    summary: "Kāma, the god of love, has been burned to ash by Śiva’s third eye. His wife Rati wakes and laments over the " +
+      "ashes, calls on his friend Spring, and prepares to follow him onto the pyre, until a voice from the sky promises " +
+      "that Kāma will live again when Śiva marries Pārvatī.",
+    collection: "kalidasa",
+    group: "Kumārasaṃbhava",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "kumarasambhava-5",
+    abbr: "Kum. 5",
+    title: "Kumārasaṃbhava, canto 5",
+    english: "Pārvatī’s penance",
+    summary: "After Śiva burns Kāma to ash, Pārvatī turns from beauty to austerity to win him. She keeps a fierce " +
+      "penance through the seasons; a young ascetic comes to her hermitage, mocks the god she has chosen, and is " +
+      "answered with her scorn, until he shows himself as Śiva and calls himself her slave.",
+    collection: "kalidasa",
+    group: "Kumārasaṃbhava",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "kumarasambhava-6",
+    abbr: "Kum. 6",
+    title: "Kumārasaṃbhava, canto 6",
+    english: "The Seven Sages ask for Pārvatī",
+    summary: "Śiva sends the Seven Sages and Arundhatī through the sky to the Himālaya to ask for Pārvatī’s hand. They " +
+      "come to the mountain’s city of Oṣadhiprastha. Aṅgiras speaks for Śiva, and Pārvatī, at her father’s side, " +
+      "counts the petals of a lotus. Himālaya gives his consent, the wedding is fixed for the fourth day, and Śiva " +
+      "waits impatiently.",
+    collection: "kalidasa",
+    group: "Kumārasaṃbhava",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "kumarasambhava-7",
+    abbr: "Kum. 7",
+    title: "Kumārasaṃbhava, canto 7",
+    english: "The wedding of Śiva and Pārvatī",
+    summary: "The women of the mountain’s household bathe and adorn Pārvatī, while Śiva’s snakes and skull become " +
+      "wedding finery and he rides out with the gods. The women of the city crowd the windows to see him. Himālaya gives " +
+      "his daughter, the couple circle the fire, and the gods’ celebrations end with Śiva restoring Kāma to life.",
+    collection: "kalidasa",
+    group: "Kumārasaṃbhava",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, {
+    slug: "kumarasambhava-8",
+    abbr: "Kum. 8",
+    title: "Kumārasaṃbhava, canto 8",
+    english: "The love of Śiva and Pārvatī",
+    summary: "Pārvatī’s shyness gives way to love. The couple wander Kailāsa, Meru and the Mandara mountain, and at " +
+      "sunset on Gandhamādana Śiva describes the evening, the darkness and the rising moon to her. They drink and make " +
+      "love, and more than a hundred seasons pass like a single night.",
+    collection: "kalidasa",
+    group: "Kumārasaṃbhava",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }, ...[
+    { canto: 1, season: "Grīṣma", english: "Summer", summary: "The fierce sun, nights cooled by moonlight and pools, lovers on " +
+      "palace roofs; then the forest in drought: panting deer and elephants, snakes sheltering under peacocks, and forest fire." },
+    { canto: 2, season: "Varṣā", english: "The rains", summary: "The monsoon comes like a king with thunder for drums: clouds, " +
+      "lightning, swollen rivers running to the sea, dancing peacocks, and travellers’ wives pining for their husbands." },
+    { canto: 3, season: "Śarad", english: "Autumn", summary: "Autumn comes like a bride, dressed in kāśa flowers and lotuses: " +
+      "clear skies and rivers, geese, ripening rice, moonlit nights, and the beauty of women borrowed from the season." },
+    { canto: 4, season: "Hemanta", english: "Early winter", summary: "The cold season: ripening rice, frost on the lotus pools, " +
+      "women who put away their summer ornaments, and lovers’ marks seen in the morning." },
+    { canto: 5, season: "Śiśira", english: "Late winter", summary: "The coldest season: closed windows, fires and sunshine, " +
+      "heavy cloaks and aloe smoke, long nights and the warmth of lovers." },
+    { canto: 6, season: "Vasanta", english: "Spring", summary: "Spring as the warrior Kāma: mango blossom for arrows, a string of " +
+      "bees, the koel’s call, flowering aśoka and kiṃśuka, and the lovers whom the season overthrows." },
+  ].map(({ canto, season, english, summary }): WorkInfo => ({
+    slug: `rtusamhara-${canto}`,
+    abbr: `ṚtuS ${canto}`,
+    title: `Ṛtusaṃhāra, canto ${canto} (${season})`,
+    english,
+    summary,
+    collection: "kalidasa",
+    group: "Ṛtusaṃhāra",
+    levels: [{ name: "Canto" }, { name: "Verse" }],
+    sources: SOURCES,
+  }))],
+};
+
+const COLLECTIONS: readonly Collection[] = [vyasa, valmiki, kalidasa];
 
 /** The works of the classical collections, which build.ts reads from the Digital Corpus of Sanskrit. */
 export const CLASSICAL_WORKS: readonly WorkInfo[] = COLLECTIONS.flatMap((c) => c.works);
