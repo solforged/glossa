@@ -5,6 +5,8 @@ import { SOURCES as AESCHYLUS } from "./aeschylus/sources";
 import type { CollectionBuild } from "./common";
 import * as epictetus from "./epictetus/build";
 import { SOURCES as EPICTETUS } from "./epictetus/sources";
+import * as euripides from "./euripides/build";
+import { SOURCES as EURIPIDES } from "./euripides/sources";
 import * as herodotus from "./herodotus/build";
 import { SOURCES as HERODOTUS } from "./herodotus/sources";
 import * as hesiod from "./hesiod/build";
@@ -37,6 +39,7 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "pindar", sources: PINDAR, lemmas: pindar.lemmas, build: pindar.build },
   { id: "aeschylus", sources: AESCHYLUS, lemmas: aeschylus.lemmas, build: aeschylus.build },
   { id: "sophocles", sources: SOPHOCLES, lemmas: sophocles.lemmas, build: sophocles.build },
+  { id: "euripides", sources: EURIPIDES, lemmas: euripides.lemmas, build: euripides.build },
   { id: "herodotus", sources: HERODOTUS, lemmas: herodotus.lemmas, build: herodotus.build },
   { id: "thucydides", sources: THUCYDIDES, lemmas: thucydides.lemmas, build: thucydides.build },
   { id: "epictetus", sources: EPICTETUS, lemmas: epictetus.lemmas, build: epictetus.build },
