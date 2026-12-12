@@ -87,6 +87,7 @@ export const READERS = {
   german: { pack: "deu", shelf: "germanic" },
   sanskrit: { pack: "san", shelf: "indian" },
   chinese: { pack: "lzh", shelf: "chinese" },
+  italian: { pack: "ita", shelf: "romance" },
   spanish: { pack: "osp", shelf: "romance" },
   // The Bible: the originals, then the translations in the order they were made.
   tanakh: { pack: "hbo", shelf: "bible" },
@@ -125,6 +126,8 @@ export const MOVED: Readonly<Record<string, { reader: ReaderId; collection: stri
   zhanguoce: { reader: "chinese", collection: "zhanguoce" },
   septuagint: { reader: "greek-bible", collection: "septuagint" },
   greeknt: { reader: "greek-bible", collection: "new-testament" },
+  dante: { reader: "italian", collection: "dante" },
+  machiavelli: { reader: "italian", collection: "machiavelli" },
   rigveda: { reader: "sanskrit", collection: "rigveda" },
   upanishads: { reader: "sanskrit", collection: "upanishads" },
   gita: { reader: "sanskrit", collection: "gita" },

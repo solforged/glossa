@@ -1,0 +1,48 @@
+// Builds the Italian Classics reader into generated/italian/. Run `READER=italian bun run fetch` first.
+//
+// Each collection's build (corpora/ita/italian/<collection>/build.ts) reads its own texts and annotation, gives its works,
+// and looks its lemmas up in Wiktionary (the Commedia's names also in Toynbee) under its own extract and coverage
+// floor. The collections then share one set of inflection tables, which attest the forms of both and read the
+// Wiktionary entries of both, one dictionary record for each lemma both have (common.ts), one concordance and one
+// lexicon.
+import { parseMorph } from "../../../src/lib/morph";
+import { readerTables } from "../../../packs/ita/build/paradigms";
+import { Wiktionary } from "../../../packs/ita/build/wiktionary";
+import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
+import { mergeLookups } from "./common";
+import * as dante from "./dante/build";
+import * as machiavelli from "./machiavelli/build";
+import { site } from "./site";
+
+const parts = [await dante.build(), await machiavelli.build()];
+const works = parts.flatMap((part) => part.works);
+if (site.works.map((w) => w.slug).join() !== works.map((w) => w.slug).join()) throw new Error("The site lists other works than those built");
+const { records, glosses } = mergeLookups(parts.map((part) => part.lookups));
+
+// A lemma's lexicon gloss follows the kind of its first reading, name or common word (the Commedia's, when it has the
+// lemma). The Commedia's gloss (Toynbee's for a name he lists) comes before Machiavelli's, which fills what it lacks.
+const glossFor = (lemma: string, morph: string): string => {
+  const name = parseMorph(morph).upos === "PROPN";
+  return glosses.get(`${lemma} ${name}`) ?? glosses.get(`${lemma} ${!name}`) ?? "";
+};
+
+// Inflection tables: Wiktionary's entries of both collections' extracts, with the forms the annotation attests in the texts.
+const paradigms = readerTables(works, new Wiktionary(parts.map((part) => part.extract).join("\n")));
+
+const outputs = new Outputs(site.id);
+await outputs.reset();
+const concordance = new Concordance(site.sides);
+const reported = new Set(parts.flatMap((part) => [...part.reported]));
+for (const work of works) {
+  await outputs.writeWork(work);
+  const stats = concordance.addWork(work.slug, work.rows, work.analyses);
+  if (reported.has(work.slug)) console.log(statsLine(work.slug, work.rows.length, stats));
+}
+await outputs.writeShards("lex", records);
+await outputs.writeShards("para", paradigms.tables);
+await concordance.write(outputs, glossFor);
+for (const [id, { summary }] of [["dante", parts[0]!], ["machiavelli", parts[1]!]] as const) {
+  for (const line of summary) console.log(`${id}: ${line}`);
+}
+console.log(`dictionary records: ${records.size}; concordance lemmas: ${concordance.size}`);
+console.log(`inflection tables: ${paradigms.counts.wiktionary} from Wiktionary, ${paradigms.counts.edition} of attested forms only`);

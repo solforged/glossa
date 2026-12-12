@@ -1,0 +1,623 @@
+# generator = UDPipe 2, https://lindat.mff.cuni.cz/services/udpipe
+# udpipe_model = italian-isdt-ud-2.17-251125
+# udpipe_model_licence = CC BY-NC-SA
+# unit = 05
+# par = 0
+# sent_id = 05-0-1
+# text = In che modo siano da governare le città o Principati, quali, prima che occupati fussino, vivevano con le loro leggi.
+1	In	in	ADP	E	_	3	case	_	_
+2	che	che	DET	DQ	PronType=Int	3	det	_	_
+3	modo	modo	NOUN	S	Gender=Masc|Number=Sing	4	obl	_	_
+4	siano	essere	AUX	V	Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+5	da	da	ADP	E	_	6	mark	_	_
+6	governare	governare	VERB	V	VerbForm=Inf	4	ccomp	_	_
+7	le	il	DET	RD	Definite=Def|Gender=Fem|Number=Plur|PronType=Art	8	det	_	_
+8	città	città	NOUN	S	Gender=Fem	6	nsubj	_	_
+9	o	o	CCONJ	CC	_	10	cc	_	_
+10	Principati	principato	NOUN	S	Gender=Masc|Number=Plur	8	conj	_	SpaceAfter=No
+11	,	,	PUNCT	FF	_	8	punct	_	_
+12	quali	quale	PRON	PR	Number=Plur|PronType=Rel	19	nsubj	_	SpaceAfter=No
+13	,	,	PUNCT	FF	_	12	punct	_	_
+14	prima	prima	ADV	B	ExtPos=SCONJ	16	mark	_	_
+15	che	che	SCONJ	CS	_	14	fixed	_	_
+16	occupati	occupare	VERB	V	Gender=Masc|Number=Plur|Tense=Past|VerbForm=Part	19	advcl	_	_
+17	fussino	essere	AUX	V	Mood=Sub|Number=Plur|Person=3|Tense=Imp|VerbForm=Fin	19	advcl	_	SpaceAfter=No
+18	,	,	PUNCT	FF	_	17	punct	_	_
+19	vivevano	vivere	VERB	V	Mood=Ind|Number=Plur|Person=3|Tense=Imp|VerbForm=Fin	10	acl:relcl	_	_
+20	con	con	ADP	E	_	23	case	_	_
+21	le	il	DET	RD	Definite=Def|Gender=Fem|Number=Plur|PronType=Art	23	det	_	_
+22	loro	loro	DET	AP	Poss=Yes|PronType=Prs	23	det:poss	_	_
+23	leggi	legge	NOUN	S	Gender=Fem|Number=Plur	19	obl	_	SpaceAfter=No
+24	.	.	PUNCT	FS	_	4	punct	_	SpacesAfter=\n\n
+
+# unit = 05
+# par = 1
+# sent_id = 05-1-1
+# text = Quando quelli Stati che si acquistano, come è detto, sono consueti a vivere con le loro leggi e in libertà, a volergli tenere ci sono tre modi.
+1	Quando	quando	SCONJ	CS	_	13	mark	_	_
+2	quelli	quello	DET	DD	Gender=Masc|Number=Plur|PronType=Dem	3	det	_	_
+3	Stati	stato	NOUN	S	Gender=Masc|Number=Plur	13	nsubj:pass	_	_
+4	che	che	PRON	PR	PronType=Rel	6	nsubj	_	_
+5	si	si	PRON	PC	Clitic=Yes|Person=3|PronType=Prs	6	expl	_	_
+6	acquistano	acquistare	VERB	V	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	3	acl:relcl	_	SpaceAfter=No
+7	,	,	PUNCT	FF	_	3	punct	_	_
+8	come	come	SCONJ	CS	_	10	mark	_	_
+9	è	essere	AUX	VA	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	10	aux	_	_
+10	detto	dire	VERB	V	Gender=Masc|Number=Sing|Tense=Past|VerbForm=Part	13	advcl	_	SpaceAfter=No
+11	,	,	PUNCT	FF	_	10	punct	_	_
+12	sono	essere	AUX	VA	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	13	aux:pass	_	_
+13	consueti	consueto	ADJ	V	Gender=Masc|Number=Plur	29	advcl	_	_
+14	a	a	ADP	E	_	15	mark	_	_
+15	vivere	vivere	VERB	V	VerbForm=Inf	13	xcomp	_	_
+16	con	con	ADP	E	_	19	case	_	_
+17	le	il	DET	RD	Definite=Def|Gender=Fem|Number=Plur|PronType=Art	19	det	_	_
+18	loro	loro	DET	AP	Poss=Yes|PronType=Prs	19	det:poss	_	_
+19	leggi	legge	NOUN	S	Gender=Fem|Number=Plur	15	obl	_	_
+20	e	e	CCONJ	CC	_	22	cc	_	_
+21	in	in	ADP	E	_	22	case	_	_
+22	libertà	libertà	NOUN	S	Gender=Fem	19	conj	_	SpaceAfter=No
+23	,	,	PUNCT	FF	_	13	punct	_	_
+24	a	a	ADP	E	_	27	mark	_	_
+25-26	volergli	_	_	_	_	_	_	_	_
+25	voler	volere	AUX	VM	VerbForm=Inf	27	aux	_	_
+26	gli	li	PRON	PC	Clitic=Yes|Gender=Masc|Number=Plur|Person=3|PronType=Prs	27	iobj	_	_
+27	tenere	tenere	VERB	V	VerbForm=Inf	13	advcl	_	_
+28	ci	ci	PRON	PC	Clitic=Yes|PronType=Prs	29	expl	_	_
+29	sono	essere	VERB	V	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+30	tre	tre	NUM	N	NumType=Card	31	nummod	_	_
+31	modi	modo	NOUN	S	Gender=Masc|Number=Plur	29	nsubj	_	SpaceAfter=No
+32	.	.	PUNCT	FS	_	29	punct	_	_
+
+# unit = 05
+# par = 1
+# sent_id = 05-1-2
+# text = Il primo è rovinargli.
+1	Il	il	DET	RD	Definite=Def|Gender=Masc|Number=Sing|PronType=Art	2	det	_	_
+2	primo	primo	ADJ	NO	Gender=Masc|NumType=Ord|Number=Sing	3	nsubj	_	_
+3	è	essere	VERB	V	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+4-5	rovinargli	_	_	_	_	_	_	_	SpaceAfter=No
+4	rovinar	rovinare	VERB	V	VerbForm=Inf	3	ccomp	_	_
+5	gli	li	PRON	PC	Clitic=Yes|Gender=Masc|Number=Plur|Person=3|PronType=Prs	4	iobj	_	_
+6	.	.	PUNCT	FS	_	3	punct	_	_
+
+# unit = 05
+# par = 1
+# sent_id = 05-1-3
+# text = L'altro andarvi ad abitare personalmente.
+1	L'	il	DET	RD	Definite=Def|Number=Sing|PronType=Art	2	det	_	SpaceAfter=No
+2	altro	altro	PRON	PI	Gender=Masc|Number=Sing|PronType=Ind	3	nsubj	_	_
+3-4	andarvi	_	_	_	_	_	_	_	_
+3	andar	andare	VERB	V	VerbForm=Inf	0	root	_	_
+4	vi	vi	PRON	PC	Clitic=Yes|PronType=Prs	3	expl	_	_
+5	ad	a	ADP	E	_	6	mark	_	_
+6	abitare	abitare	VERB	V	VerbForm=Inf	3	xcomp	_	_
+7	personalmente	personalmente	ADV	B	_	6	advmod	_	SpaceAfter=No
+8	.	.	PUNCT	FS	_	3	punct	_	_
+
+# unit = 05
+# par = 1
+# sent_id = 05-1-4
+# text = Il terzo lasciargli vivere con le sue leggi, tirandone una pensione, e creandovi dentro uno Stato di pochi, che te lo conservino amico.
+1	Il	il	DET	RD	Definite=Def|Gender=Masc|Number=Sing|PronType=Art	2	det	_	_
+2	terzo	terzo	ADJ	NO	Gender=Masc|NumType=Ord|Number=Sing	3	nsubj	_	_
+3-4	lasciargli	_	_	_	_	_	_	_	_
+3	lasciar	lasciare	VERB	V	VerbForm=Inf	0	root	_	_
+4	gli	li	PRON	PC	Clitic=Yes|Gender=Masc|Number=Plur|Person=3|PronType=Prs	3	iobj	_	_
+5	vivere	vivere	VERB	V	VerbForm=Inf	3	xcomp	_	_
+6	con	con	ADP	E	_	9	case	_	_
+7	le	il	DET	RD	Definite=Def|Gender=Fem|Number=Plur|PronType=Art	9	det	_	_
+8	sue	suo	DET	AP	Gender=Fem|Number=Plur|Poss=Yes|PronType=Prs	9	det:poss	_	_
+9	leggi	legge	NOUN	S	Gender=Fem|Number=Plur	5	obl	_	SpaceAfter=No
+10	,	,	PUNCT	FF	_	5	punct	_	_
+11-12	tirandone	_	_	_	_	_	_	_	_
+11	tirando	tirare	VERB	V	VerbForm=Ger	5	advcl	_	_
+12	ne	ne	PRON	PC	Clitic=Yes|PronType=Prs	11	iobj	_	_
+13	una	uno	DET	RI	Definite=Ind|Gender=Fem|Number=Sing|PronType=Art	14	det	_	_
+14	pensione	pensione	NOUN	S	Gender=Fem|Number=Sing	11	obj	_	SpaceAfter=No
+15	,	,	PUNCT	FF	_	17	punct	_	_
+16	e	e	CCONJ	CC	_	17	cc	_	_
+17-18	creandovi	_	_	_	_	_	_	_	_
+17	creando	creare	VERB	V	VerbForm=Ger	11	conj	_	_
+18	vi	vi	PRON	PC	Clitic=Yes|PronType=Prs	17	expl	_	_
+19	dentro	dentro	ADV	B	_	17	advmod	_	_
+20	uno	uno	DET	RI	Definite=Ind|Gender=Masc|Number=Sing|PronType=Art	21	det	_	_
+21	Stato	stato	NOUN	S	Gender=Masc|Number=Sing	17	obj	_	_
+22	di	di	ADP	E	_	23	case	_	_
+23	pochi	poco	PRON	PI	Gender=Masc|Number=Plur|PronType=Ind	21	nmod	_	SpaceAfter=No
+24	,	,	PUNCT	FF	_	21	punct	_	_
+25	che	che	PRON	PR	PronType=Rel	28	nsubj	_	_
+26	te	te	PRON	PC	Clitic=Yes|Number=Sing|Person=2|PronType=Prs	28	iobj	_	_
+27	lo	lo	PRON	PC	Clitic=Yes|Gender=Masc|Number=Sing|Person=3|PronType=Prs	28	obj	_	_
+28	conservino	conservare	VERB	V	Mood=Sub|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	21	acl:relcl	_	_
+29	amico	amico	ADJ	A	Gender=Masc|Number=Sing	28	xcomp	_	SpaceAfter=No
+30	.	.	PUNCT	FS	_	3	punct	_	_
+
+# unit = 05
+# par = 1
+# sent_id = 05-1-5
+# text = Perchè essendo quello Stato creato da quel Principe, sa che non può stare senza l'amicizia e potenza sua, e ha da fare il tutto per mantenerlo;
+1	Perchè	perché	SCONJ	CS	_	3	mark	_	_
+2	essendo	essere	AUX	VA	VerbForm=Ger	3	cop	_	_
+3	quello	quello	DET	PD	Gender=Masc|Number=Sing|PronType=Dem	10	advcl	_	_
+4	Stato	stato	NOUN	SP	Gender=Masc|Number=Sing	3	nsubj	_	_
+5	creato	creare	VERB	V	Gender=Masc|Number=Sing|Tense=Past|VerbForm=Part	4	acl	_	_
+6	da	da	ADP	E	_	8	case	_	_
+7	quel	quello	DET	DD	Gender=Masc|Number=Sing|PronType=Dem	8	det	_	_
+8	Principe	principe	NOUN	SP	Gender=Masc|Number=Sing	5	obl:agent	_	SpaceAfter=No
+9	,	,	PUNCT	FF	_	3	punct	_	_
+10	sa	sapere	VERB	V	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+11	che	che	SCONJ	CS	_	14	mark	_	_
+12	non	non	ADV	BN	PronType=Neg	14	advmod	_	_
+13	può	potere	AUX	VM	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	14	aux	_	_
+14	stare	stare	VERB	V	VerbForm=Inf	10	ccomp	_	_
+15	senza	senza	ADP	E	_	17	case	_	_
+16	l'	il	DET	RD	Definite=Def|Number=Sing|PronType=Art	17	det	_	SpaceAfter=No
+17	amicizia	amicizia	NOUN	S	Gender=Fem|Number=Sing	14	obl	_	_
+18	e	e	CCONJ	CC	_	19	cc	_	_
+19	potenza	potenza	NOUN	S	Gender=Fem|Number=Sing	17	conj	_	_
+20	sua	suo	DET	AP	Gender=Fem|Number=Sing|Poss=Yes|PronType=Prs	19	det:poss	_	SpaceAfter=No
+21	,	,	PUNCT	FF	_	23	punct	_	_
+22	e	e	CCONJ	CC	_	23	cc	_	_
+23	ha	avere	VERB	V	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	14	conj	_	_
+24	da	da	ADP	E	_	25	mark	_	_
+25	fare	fare	VERB	V	VerbForm=Inf	23	xcomp	_	_
+26	il	il	DET	RD	Definite=Def|Gender=Masc|Number=Sing|PronType=Art	27	det	_	_
+27	tutto	tutto	PRON	PI	Gender=Masc|Number=Sing|PronType=Ind	25	obj	_	_
+28	per	per	ADP	E	_	29	mark	_	_
+29-30	mantenerlo	_	_	_	_	_	_	_	SpaceAfter=No
+29	mantener	mantenere	VERB	V	VerbForm=Inf	25	advcl	_	_
+30	lo	lo	PRON	PC	Clitic=Yes|Gender=Masc|Number=Sing|Person=3|PronType=Prs	29	obj	_	_
+31	;	;	PUNCT	FC	_	10	punct	_	_
+
+# unit = 05
+# par = 1
+# sent_id = 05-1-6
+# text = e più facilmente si tiene una città usa a vivere libera con il mezzo de' suoi cittadini, che in alcuno altro modo, volendola preservare.
+1	e	e	CCONJ	CC	_	5	cc	_	_
+2	più	più	ADV	B	_	3	advmod	_	_
+3	facilmente	facilmente	ADV	B	_	5	advmod	_	_
+4	si	si	PRON	PC	Clitic=Yes|Person=3|PronType=Prs	5	expl:impers	_	_
+5	tiene	tenere	VERB	V	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+6	una	uno	DET	RI	Definite=Ind|Gender=Fem|Number=Sing|PronType=Art	7	det	_	_
+7	città	città	NOUN	S	Gender=Fem	5	nsubj	_	_
+8	usa	uso	ADJ	A	Gender=Fem|Number=Sing	7	amod	_	_
+9	a	a	ADP	E	_	10	mark	_	_
+10	vivere	vivere	VERB	V	VerbForm=Inf	8	advcl	_	_
+11	libera	libero	ADJ	A	Gender=Fem|Number=Sing	10	xcomp	_	_
+12	con	con	ADP	E	_	14	case	_	_
+13	il	il	DET	RD	Definite=Def|Gender=Masc|Number=Sing|PronType=Art	14	det	_	_
+14	mezzo	mezzo	NOUN	S	Gender=Masc|Number=Sing	10	obl	_	_
+15-16	de'	_	_	_	_	_	_	_	_
+15	di	di	ADP	E	_	18	case	_	_
+16	i	il	DET	RD	Definite=Def|Gender=Masc|Number=Plur|PronType=Art	18	det	_	_
+17	suoi	suo	DET	AP	Gender=Masc|Number=Plur|Poss=Yes|PronType=Prs	18	det:poss	_	_
+18	cittadini	cittadino	NOUN	S	Gender=Masc|Number=Plur	14	nmod	_	SpaceAfter=No
+19	,	,	PUNCT	FF	_	10	punct	_	_
+20	che	che	ADP	E	_	24	case	_	_
+21	in	in	ADP	E	_	24	case	_	_
+22	alcuno	alcuno	DET	DI	Gender=Masc|Number=Sing|PronType=Ind	24	det	_	_
+23	altro	altro	ADJ	A	Gender=Masc|Number=Sing	24	amod	_	_
+24	modo	modo	NOUN	S	Gender=Masc|Number=Sing	10	obl	_	SpaceAfter=No
+25	,	,	PUNCT	FF	_	10	punct	_	_
+26-27	volendola	_	_	_	_	_	_	_	_
+26	volendo	volere	AUX	V	VerbForm=Ger	10	advcl	_	_
+27	la	la	PRON	PC	Clitic=Yes|Gender=Fem|Number=Sing|Person=3|PronType=Prs	28	obj	_	_
+28	preservare	preservare	VERB	V	VerbForm=Inf	26	xcomp	_	SpaceAfter=No
+29	.	.	PUNCT	FS	_	5	punct	_	SpacesAfter=\n\n
+
+# unit = 05
+# par = 2
+# sent_id = 05-2-1
+# text = Sonoci, per esempio, gli Spartani, ed i Romani.
+1-2	Sonoci	_	_	_	_	_	_	_	SpaceAfter=No
+1	Sono	essere	VERB	_	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+2	ci	ci	PRON	_	Clitic=Yes|PronType=Prs	1	expl	_	_
+3	,	,	PUNCT	FF	_	1	punct	_	_
+4	per	per	ADP	E	_	5	case	_	_
+5	esempio	esempio	NOUN	S	Gender=Masc|Number=Sing	1	obl	_	SpaceAfter=No
+6	,	,	PUNCT	FF	_	1	punct	_	_
+7	gli	il	DET	RD	Definite=Def|Gender=Masc|Number=Plur|PronType=Art	8	det	_	_
+8	Spartani	spartano	NOUN	SP	Gender=Masc|Number=Plur	1	nsubj	_	SpaceAfter=No
+9	,	,	PUNCT	FF	_	12	punct	_	_
+10	ed	e	CCONJ	CC	_	12	cc	_	_
+11	i	il	DET	RD	Definite=Def|Gender=Masc|Number=Plur|PronType=Art	12	det	_	_
+12	Romani	romano	NOUN	SP	Gender=Masc|Number=Plur	8	conj	_	SpaceAfter=No
+13	.	.	PUNCT	FS	_	1	punct	_	_
+
+# unit = 05
+# par = 2
+# sent_id = 05-2-2
+# text = Gli Spartani tennero Atene e Tebe, creandovi uno Stato di pochi:
+1	Gli	il	DET	RD	Definite=Def|Gender=Masc|Number=Plur|PronType=Art	2	det	_	_
+2	Spartani	spartano	NOUN	SP	Gender=Masc|Number=Plur	3	nsubj	_	_
+3	tennero	tenere	VERB	V	Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	0	root	_	_
+4	Atene	Atene	PROPN	SP	_	3	obj	_	_
+5	e	e	CCONJ	CC	_	6	cc	_	_
+6	Tebe	Tebe	PROPN	SP	_	4	conj	_	SpaceAfter=No
+7	,	,	PUNCT	FF	_	3	punct	_	_
+8-9	creandovi	_	_	_	_	_	_	_	_
+8	creando	creare	VERB	V	VerbForm=Ger	3	advcl	_	_
+9	vi	vi	PRON	B	Clitic=Yes|PronType=Prs	8	advmod	_	_
+10	uno	uno	DET	RI	Definite=Ind|Gender=Masc|Number=Sing|PronType=Art	11	det	_	_
+11	Stato	stato	NOUN	S	Gender=Masc|Number=Sing	8	obj	_	_
+12	di	di	ADP	E	_	13	case	_	_
+13	pochi	poco	PRON	PI	Gender=Masc|Number=Plur|PronType=Ind	11	nmod	_	SpaceAfter=No
+14	:	:	PUNCT	FC	_	3	punct	_	_
+
+# unit = 05
+# par = 2
+# sent_id = 05-2-3
+# text = nientedimeno le perderono.
+1	nientedimeno	nientedimeno	ADV	BN	_	3	advmod	_	_
+2	le	le	PRON	PC	Clitic=Yes|Gender=Fem|Number=Plur|Person=3|PronType=Prs	3	obj	_	_
+3	perderono	perdere	VERB	V	Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	0	root	_	SpaceAfter=No
+4	.	.	PUNCT	FS	_	3	punct	_	_
+
+# unit = 05
+# par = 2
+# sent_id = 05-2-4
+# text = I Romani per tenere Capua, Cartagine, e Numanzia, le disfecero, e non le perderono.
+1	I	il	DET	RD	Definite=Def|Gender=Masc|Number=Plur|PronType=Art	2	det	_	_
+2	Romani	romano	NOUN	S	Gender=Masc|Number=Plur	13	nsubj	_	_
+3	per	per	ADP	E	_	4	mark	_	_
+4	tenere	tenere	VERB	V	VerbForm=Inf	13	advcl	_	_
+5	Capua	Capua	PROPN	SP	_	4	obj	_	SpaceAfter=No
+6	,	,	PUNCT	FF	_	7	punct	_	_
+7	Cartagine	Cartagine	PROPN	SP	_	5	conj	_	SpaceAfter=No
+8	,	,	PUNCT	FF	_	10	punct	_	_
+9	e	e	CCONJ	CC	_	10	cc	_	_
+10	Numanzia	Numanzia	PROPN	SP	_	5	conj	_	SpaceAfter=No
+11	,	,	PUNCT	FF	_	2	punct	_	_
+12	le	le	PRON	PC	Clitic=Yes|Gender=Fem|Number=Plur|Person=3|PronType=Prs	13	obj	_	_
+13	disfecero	disfare	VERB	V	Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	0	root	_	SpaceAfter=No
+14	,	,	PUNCT	FF	_	18	punct	_	_
+15	e	e	CCONJ	CC	_	18	cc	_	_
+16	non	non	ADV	BN	PronType=Neg	18	advmod	_	_
+17	le	le	PRON	PC	Clitic=Yes|Gender=Fem|Number=Plur|Person=3|PronType=Prs	18	obj	_	_
+18	perderono	perdere	VERB	V	Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	13	conj	_	SpaceAfter=No
+19	.	.	PUNCT	FS	_	13	punct	_	_
+
+# unit = 05
+# par = 2
+# sent_id = 05-2-5
+# text = Vollero tenere la Grecia quasi come la tennero gli Spartani, facendola libera, e lasciandole le sue leggi, e non successe loro;
+1	Vollero	volere	AUX	VM	Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	2	aux	_	_
+2	tenere	tenere	VERB	V	VerbForm=Inf	0	root	_	_
+3	la	il	DET	RD	Definite=Def|Gender=Fem|Number=Sing|PronType=Art	4	det	_	_
+4	Grecia	Grecia	PROPN	SP	_	2	obj	_	_
+5	quasi	quasi	ADV	B	_	8	advmod	_	_
+6	come	come	SCONJ	CS	_	8	mark	_	_
+7	la	la	PRON	PC	Clitic=Yes|Gender=Fem|Number=Sing|Person=3|PronType=Prs	8	obj	_	_
+8	tennero	tenere	VERB	V	Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	2	advcl	_	_
+9	gli	il	DET	RD	Definite=Def|Gender=Masc|Number=Plur|PronType=Art	10	det	_	_
+10	Spartani	spartano	NOUN	SP	Gender=Masc|Number=Plur	8	nsubj	_	SpaceAfter=No
+11	,	,	PUNCT	FF	_	2	punct	_	_
+12-13	facendola	_	_	_	_	_	_	_	_
+12	facendo	fare	VERB	V	VerbForm=Ger	2	advcl	_	_
+13	la	la	PRON	PC	Clitic=Yes|Gender=Fem|Number=Sing|Person=3|PronType=Prs	12	obj	_	_
+14	libera	libero	ADJ	A	Gender=Fem|Number=Sing	12	xcomp	_	SpaceAfter=No
+15	,	,	PUNCT	FF	_	17	punct	_	_
+16	e	e	CCONJ	CC	_	17	cc	_	_
+17-18	lasciandole	_	_	_	_	_	_	_	_
+17	lasciando	lasciare	VERB	_	VerbForm=Ger	12	conj	_	_
+18	le	le	PRON	_	Clitic=Yes|Gender=Fem|Number=Sing|Person=3|PronType=Prs	17	iobj	_	_
+19	le	il	DET	RD	Definite=Def|Gender=Fem|Number=Plur|PronType=Art	21	det	_	_
+20	sue	suo	DET	AP	Gender=Fem|Number=Plur|Poss=Yes|PronType=Prs	21	det:poss	_	_
+21	leggi	legge	NOUN	S	Gender=Fem|Number=Plur	17	obj	_	SpaceAfter=No
+22	,	,	PUNCT	FF	_	25	punct	_	_
+23	e	e	CCONJ	CC	_	25	cc	_	_
+24	non	non	ADV	BN	PronType=Neg	25	advmod	_	_
+25	successe	succedere	VERB	V	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	2	conj	_	_
+26	loro	loro	PRON	PE	Number=Plur|Person=3|PronType=Prs	25	iobj	_	SpaceAfter=No
+27	;	;	PUNCT	FC	_	2	punct	_	_
+
+# unit = 05
+# par = 2
+# sent_id = 05-2-6
+# text = in modo che furono costretti disfare molte città di quella provincia per tenerla, perchè in verità non ci è modo sicuro a possederle, altro che la rovina.
+1	in	in	ADP	E	_	2	case	_	_
+2	modo	modo	NOUN	S	Gender=Masc|Number=Sing	0	root	_	_
+3	che	che	SCONJ	CS	_	5	mark	_	_
+4	furono	essere	AUX	VA	Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin	5	aux:pass	_	_
+5	costretti	costringere	VERB	V	Gender=Masc|Number=Plur|Tense=Past|VerbForm=Part	2	acl	_	_
+6	disfare	disfare	VERB	V	VerbForm=Inf	5	xcomp	_	_
+7	molte	molto	DET	DI	Gender=Fem|Number=Plur|PronType=Ind	8	det	_	_
+8	città	città	NOUN	S	Gender=Fem	6	obj	_	_
+9	di	di	ADP	E	_	11	case	_	_
+10	quella	quello	DET	DD	Gender=Fem|Number=Sing|PronType=Dem	11	det	_	_
+11	provincia	provincia	NOUN	S	Gender=Fem|Number=Sing	8	nmod	_	_
+12	per	per	ADP	E	_	13	mark	_	_
+13-14	tenerla	_	_	_	_	_	_	_	SpaceAfter=No
+13	tener	tenere	VERB	V	VerbForm=Inf	6	advcl	_	_
+14	la	la	PRON	PC	Clitic=Yes|Gender=Fem|Number=Sing|Person=3|PronType=Prs	13	obj	_	_
+15	,	,	PUNCT	FF	_	13	punct	_	_
+16	perchè	perché	SCONJ	CS	_	21	mark	_	_
+17	in	in	ADP	E	_	18	case	_	_
+18	verità	verità	NOUN	S	Gender=Fem	21	obl	_	_
+19	non	non	ADV	BN	PronType=Neg	21	advmod	_	_
+20	ci	ci	PRON	PC	Clitic=Yes|PronType=Prs	21	expl	_	_
+21	è	essere	VERB	V	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	13	advcl	_	_
+22	modo	modo	NOUN	S	Gender=Masc|Number=Sing	21	nsubj	_	_
+23	sicuro	sicuro	ADJ	A	Gender=Masc|Number=Sing	22	amod	_	_
+24	a	a	ADP	E	_	25	mark	_	_
+25-26	possederle	_	_	_	_	_	_	_	SpaceAfter=No
+25	posseder	possedere	VERB	V	VerbForm=Inf	23	advcl	_	_
+26	le	le	PRON	PC	Clitic=Yes|Gender=Fem|Number=Plur|Person=3|PronType=Prs	25	obj	_	_
+27	,	,	PUNCT	FF	_	25	punct	_	_
+28	altro	altro	PRON	PI	Gender=Masc|Number=Sing|PronType=Ind	25	obl	_	_
+29	che	che	ADP	E	_	31	case	_	_
+30	la	il	DET	RD	Definite=Def|Gender=Fem|Number=Sing|PronType=Art	31	det	_	_
+31	rovina	rovina	NOUN	S	Gender=Fem|Number=Sing	28	nmod	_	SpaceAfter=No
+32	.	.	PUNCT	FS	_	2	punct	_	_
+
+# unit = 05
+# par = 2
+# sent_id = 05-2-7
+# text = E chi diviene padrone di una città consueta a vivere libera, e non la disfaccia, aspetti di essere disfatto da quella;
+1	E	e	CCONJ	CC	_	18	cc	_	_
+2	chi	chi	PRON	PR	Number=Sing|PronType=Rel	18	nsubj	_	_
+3	diviene	divenire	VERB	V	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	2	acl:relcl	_	_
+4	padrone	padrone	NOUN	S	Gender=Masc|Number=Sing	3	xcomp	_	_
+5	di	di	ADP	E	_	7	case	_	_
+6	una	uno	DET	RI	Definite=Ind|Gender=Fem|Number=Sing|PronType=Art	7	det	_	_
+7	città	città	NOUN	S	Gender=Fem	4	nmod	_	_
+8	consueta	consueto	ADJ	A	Gender=Fem|Number=Sing	7	amod	_	_
+9	a	a	ADP	E	_	10	mark	_	_
+10	vivere	vivere	VERB	V	VerbForm=Inf	3	xcomp	_	_
+11	libera	libero	ADJ	A	Gender=Fem|Number=Sing	10	xcomp	_	SpaceAfter=No
+12	,	,	PUNCT	FF	_	16	punct	_	_
+13	e	e	CCONJ	CC	_	16	cc	_	_
+14	non	non	ADV	BN	PronType=Neg	16	advmod	_	_
+15	la	la	PRON	PC	Clitic=Yes|Gender=Fem|Number=Sing|Person=3|PronType=Prs	16	obj	_	_
+16	disfaccia	disfare	VERB	V	Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	10	conj	_	SpaceAfter=No
+17	,	,	PUNCT	FF	_	3	punct	_	_
+18	aspetti	aspettare	VERB	V	Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+19	di	di	ADP	E	_	21	mark	_	_
+20	essere	essere	AUX	VA	VerbForm=Inf	21	aux:pass	_	_
+21	disfatto	disfare	VERB	V	Gender=Masc|Number=Sing|Tense=Past|VerbForm=Part	18	ccomp	_	_
+22	da	da	ADP	E	_	23	case	_	_
+23	quella	quello	PRON	PD	Gender=Fem|Number=Sing|PronType=Dem	21	obl:agent	_	SpaceAfter=No
+24	;	;	PUNCT	FC	_	18	punct	_	_
+
+# unit = 05
+# par = 2
+# sent_id = 05-2-8
+# text = perchè sempre ha per refugio nella ribellione il nome della libertà, e gli ordini antichi suoi, li quali nè per lunghezza di tempo, nè per beneficii mai si scordano;
+1	perchè	perché	SCONJ	CS	_	3	mark	_	_
+2	sempre	sempre	ADV	B	_	3	advmod	_	_
+3	ha	avere	VERB	V	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+4	per	per	ADP	E	_	5	case	_	_
+5	refugio	rifugio	NOUN	S	Gender=Masc|Number=Sing	3	obl	_	_
+6-7	nella	_	_	_	_	_	_	_	_
+6	in	in	ADP	E	_	8	case	_	_
+7	la	il	DET	RD	Definite=Def|Gender=Fem|Number=Sing|PronType=Art	8	det	_	_
+8	ribellione	ribellione	NOUN	S	Gender=Fem|Number=Sing	3	obl	_	_
+9	il	il	DET	RD	Definite=Def|Gender=Masc|Number=Sing|PronType=Art	10	det	_	_
+10	nome	nome	NOUN	S	Gender=Masc|Number=Sing	3	obj	_	_
+11-12	della	_	_	_	_	_	_	_	_
+11	di	di	ADP	E	_	13	case	_	_
+12	la	il	DET	RD	Definite=Def|Gender=Fem|Number=Sing|PronType=Art	13	det	_	_
+13	libertà	libertà	NOUN	S	Gender=Fem	10	nmod	_	SpaceAfter=No
+14	,	,	PUNCT	FF	_	17	punct	_	_
+15	e	e	CCONJ	CC	_	17	cc	_	_
+16	gli	il	DET	RD	Definite=Def|Gender=Masc|Number=Plur|PronType=Art	17	det	_	_
+17	ordini	ordine	NOUN	S	Gender=Masc|Number=Plur	10	conj	_	_
+18	antichi	antico	ADJ	A	Gender=Masc|Number=Plur	17	amod	_	_
+19	suoi	suo	DET	AP	Gender=Masc|Number=Plur|Poss=Yes|PronType=Prs	17	det:poss	_	SpaceAfter=No
+20	,	,	PUNCT	FF	_	17	punct	_	_
+21	li	il	DET	RD	Definite=Def|Gender=Masc|Number=Plur|PronType=Art	22	det	_	_
+22	quali	quale	PRON	PR	Number=Plur|PronType=Rel	34	nsubj	_	_
+23	nè	né	CCONJ	CC	_	25	cc	_	_
+24	per	per	ADP	E	_	25	case	_	_
+25	lunghezza	lunghezza	NOUN	S	Gender=Fem|Number=Sing	34	obl	_	_
+26	di	di	ADP	E	_	27	case	_	_
+27	tempo	tempo	NOUN	S	Gender=Masc|Number=Sing	25	nmod	_	SpaceAfter=No
+28	,	,	PUNCT	FF	_	31	punct	_	_
+29	nè	né	CCONJ	CC	_	31	cc	_	_
+30	per	per	ADP	E	_	31	case	_	_
+31	beneficii	beneficio	NOUN	S	Gender=Masc|Number=Plur	25	conj	_	_
+32	mai	mai	ADV	B	_	34	advmod	_	_
+33	si	si	PRON	PC	Clitic=Yes|Person=3|PronType=Prs	34	expl	_	_
+34	scordano	scordare	VERB	V	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	17	acl:relcl	_	SpaceAfter=No
+35	;	;	PUNCT	FC	_	3	punct	_	_
+
+# unit = 05
+# par = 2
+# sent_id = 05-2-9
+# text = e per cosa che si faccia o si provvegga, se non si disuniscono o dissipano gli abitatori, non si dimentica quel nome, nè quelli ordini, ma subito in ogni accidente vi si ricorre, come fe' Pisa dopo tanti anni che ella era stata posta in servitù da' Fiorentini.
+1	e	e	CCONJ	CC	_	22	cc	_	_
+2	per	per	ADP	E	_	3	case	_	_
+3	cosa	cosa	NOUN	S	Gender=Fem|Number=Sing	22	obl	_	_
+4	che	che	PRON	PR	PronType=Rel	6	obj	_	_
+5	si	si	PRON	PC	Clitic=Yes|Person=3|PronType=Prs	6	expl:impers	_	_
+6	faccia	fare	VERB	V	Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	3	acl:relcl	_	_
+7	o	o	CCONJ	CC	_	9	cc	_	_
+8	si	si	PRON	PC	Clitic=Yes|Person=3|PronType=Prs	9	expl:impers	_	_
+9	provvegga	provvedere	VERB	V	Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	6	conj	_	SpaceAfter=No
+10	,	,	PUNCT	FF	_	9	punct	_	_
+11	se	se	SCONJ	CS	_	14	mark	_	_
+12	non	non	ADV	BN	PronType=Neg	14	advmod	_	_
+13	si	si	PRON	PC	Clitic=Yes|Person=3|PronType=Prs	14	expl	_	_
+14	disuniscono	disunire	VERB	V	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	22	advcl	_	_
+15	o	o	CCONJ	CC	_	16	cc	_	_
+16	dissipano	dissipare	VERB	V	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	14	conj	_	_
+17	gli	il	DET	RD	Definite=Def|Gender=Masc|Number=Plur|PronType=Art	18	det	_	_
+18	abitatori	abitatore	NOUN	S	Gender=Masc|Number=Plur	16	nsubj	_	SpaceAfter=No
+19	,	,	PUNCT	FF	_	14	punct	_	_
+20	non	non	ADV	BN	PronType=Neg	22	advmod	_	_
+21	si	si	PRON	PC	Clitic=Yes|Person=3|PronType=Prs	22	expl:pass	_	_
+22	dimentica	dimenticare	VERB	V	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+23	quel	quello	DET	DD	Gender=Masc|Number=Sing|PronType=Dem	24	det	_	_
+24	nome	nome	NOUN	S	Gender=Masc|Number=Sing	22	nsubj:pass	_	SpaceAfter=No
+25	,	,	PUNCT	FF	_	28	punct	_	_
+26	nè	né	CCONJ	CC	_	28	cc	_	_
+27	quelli	quello	DET	DD	Gender=Masc|Number=Plur|PronType=Dem	28	det	_	_
+28	ordini	ordine	NOUN	S	Gender=Masc|Number=Plur	24	conj	_	SpaceAfter=No
+29	,	,	PUNCT	FF	_	37	punct	_	_
+30	ma	ma	CCONJ	CC	_	37	cc	_	_
+31	subito	subito	ADV	B	_	37	advmod	_	_
+32	in	in	ADP	E	_	34	case	_	_
+33	ogni	ogni	DET	DI	Number=Sing|PronType=Ind	34	det	_	_
+34	accidente	accidente	NOUN	S	Gender=Masc|Number=Sing	37	obl	_	_
+35	vi	vi	PRON	PC	Clitic=Yes|PronType=Prs	37	expl	_	_
+36	si	si	PRON	PC	Clitic=Yes|Person=3|PronType=Prs	37	expl:impers	_	_
+37	ricorre	ricorrere	VERB	V	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	22	conj	_	SpaceAfter=No
+38	,	,	PUNCT	FF	_	37	punct	_	_
+39	come	come	SCONJ	CS	_	40	mark	_	_
+40	fe'	fare	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	37	advcl	_	_
+41	Pisa	Pisa	PROPN	SP	_	40	obj	_	_
+42	dopo	dopo	ADP	E	_	44	case	_	_
+43	tanti	tanto	DET	DI	Gender=Masc|Number=Plur|PronType=Ind	44	det	_	_
+44	anni	anno	NOUN	S	Gender=Masc|Number=Plur	40	obl	_	_
+45	che	che	SCONJ	CS	_	49	mark	_	_
+46	ella	ella	PRON	PE	Gender=Fem|Number=Sing|Person=3|PronType=Prs	49	nsubj:pass	_	_
+47	era	essere	AUX	VA	Mood=Ind|Number=Sing|Person=3|Tense=Imp|VerbForm=Fin	49	aux	_	_
+48	stata	essere	AUX	VA	Gender=Fem|Number=Sing|Tense=Past|VerbForm=Part	49	aux:pass	_	_
+49	posta	porre	VERB	V	Gender=Fem|Number=Sing|Tense=Past|VerbForm=Part	40	ccomp	_	_
+50	in	in	ADP	E	_	51	case	_	_
+51	servitù	servitù	NOUN	S	Gender=Fem	49	obl	_	_
+52-53	da'	_	_	_	_	_	_	_	_
+52	da	da	ADP	_	_	54	case	_	_
+53	i	il	DET	_	Definite=Def|Gender=Masc|Number=Plur|PronType=Art	54	det	_	_
+54	Fiorentini	fiorentino	NOUN	SP	Gender=Masc|Number=Plur	49	obl:agent	_	SpaceAfter=No
+55	.	.	PUNCT	FS	_	22	punct	_	_
+
+# unit = 05
+# par = 2
+# sent_id = 05-2-10
+# text = Ma quando le città o le provincie sono use a vivere sotto un Principe, e quel sangue sia spento, essendo da una parte use ad ubbidire, dall'altra non avendo il Principe vecchio, farne uno intra loro non si accordano, vivere libere non sanno;
+1	Ma	ma	CCONJ	CC	_	46	cc	_	_
+2	quando	quando	SCONJ	CS	_	9	mark	_	_
+3	le	il	DET	RD	Definite=Def|Gender=Fem|Number=Plur|PronType=Art	4	det	_	_
+4	città	città	NOUN	S	Gender=Fem	9	nsubj	_	_
+5	o	o	CCONJ	CC	_	7	cc	_	_
+6	le	il	DET	RD	Definite=Def|Gender=Fem|Number=Plur|PronType=Art	7	det	_	_
+7	provincie	provincia	NOUN	S	Gender=Fem|Number=Plur	4	conj	_	_
+8	sono	essere	AUX	VA	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	9	cop	_	_
+9	use	uso	ADJ	A	Gender=Fem|Number=Plur	46	advcl	_	_
+10	a	a	ADP	E	_	11	mark	_	_
+11	vivere	vivere	VERB	V	VerbForm=Inf	9	advcl	_	_
+12	sotto	sotto	ADP	E	_	14	case	_	_
+13	un	uno	DET	RI	Definite=Ind|Gender=Masc|Number=Sing|PronType=Art	14	det	_	_
+14	Principe	principe	NOUN	S	Gender=Masc|Number=Sing	11	obl	_	SpaceAfter=No
+15	,	,	PUNCT	FF	_	20	punct	_	_
+16	e	e	CCONJ	CC	_	20	cc	_	_
+17	quel	quello	DET	DD	Gender=Masc|Number=Sing|PronType=Dem	18	det	_	_
+18	sangue	sangue	NOUN	S	Gender=Masc|Number=Sing	20	nsubj	_	_
+19	sia	essere	AUX	VA	Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	20	aux:pass	_	_
+20	spento	spegnere	VERB	V	Gender=Masc|Number=Sing|Tense=Past|VerbForm=Part	9	conj	_	SpaceAfter=No
+21	,	,	PUNCT	FF	_	20	punct	_	_
+22	essendo	essere	AUX	VA	VerbForm=Ger	26	cop	_	_
+23	da	da	ADP	E	_	25	case	_	_
+24	una	uno	DET	RI	Definite=Ind|Gender=Fem|Number=Sing|PronType=Art	25	det	_	_
+25	parte	parte	NOUN	S	Gender=Fem|Number=Sing	26	obl	_	_
+26	use	uso	ADJ	A	Gender=Fem|Number=Plur	20	advcl	_	_
+27	ad	a	ADP	E	_	28	mark	_	_
+28	ubbidire	ubbidire	VERB	V	VerbForm=Inf	26	xcomp	_	SpaceAfter=No
+29	,	,	PUNCT	FF	_	34	punct	_	_
+30-31	dall'	_	_	_	_	_	_	_	SpaceAfter=No
+30	da	da	ADP	E	_	32	case	_	_
+31	l'	il	DET	RD	Definite=Def|Number=Sing|PronType=Art	32	det	_	_
+32	altra	altro	PRON	PI	Gender=Fem|Number=Sing|PronType=Ind	34	obl	_	_
+33	non	non	ADV	BN	PronType=Neg	34	advmod	_	_
+34	avendo	avere	VERB	V	VerbForm=Ger	26	conj	_	_
+35	il	il	DET	RD	Definite=Def|Gender=Masc|Number=Sing|PronType=Art	36	det	_	_
+36	Principe	principe	NOUN	S	Gender=Masc|Number=Sing	34	obj	_	_
+37	vecchio	vecchio	ADJ	A	Gender=Masc|Number=Sing	36	amod	_	SpaceAfter=No
+38	,	,	PUNCT	FF	_	9	punct	_	_
+39-40	farne	_	_	_	_	_	_	_	_
+39	far	fare	VERB	V	VerbForm=Inf	46	csubj	_	_
+40	ne	ne	PRON	PC	Clitic=Yes|PronType=Prs	39	iobj	_	_
+41	uno	uno	PRON	PI	Gender=Masc|Number=Sing|PronType=Ind	39	obj	_	_
+42	intra	tra	ADP	E	_	43	case	_	_
+43	loro	loro	PRON	PE	Number=Plur|Person=3|PronType=Prs	39	obl	_	_
+44	non	non	ADV	BN	PronType=Neg	46	advmod	_	_
+45	si	si	PRON	PC	Clitic=Yes|Person=3|PronType=Prs	46	expl	_	_
+46	accordano	accordare	VERB	V	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	SpaceAfter=No
+47	,	,	PUNCT	FF	_	51	punct	_	_
+48	vivere	vivere	VERB	V	VerbForm=Inf	46	conj	_	_
+49	libere	libero	ADJ	A	Gender=Fem|Number=Plur	48	xcomp	_	_
+50	non	non	ADV	BN	PronType=Neg	51	advmod	_	_
+51	sanno	sapere	VERB	V	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	46	conj	_	SpaceAfter=No
+52	;	;	PUNCT	FC	_	46	punct	_	_
+
+# unit = 05
+# par = 2
+# sent_id = 05-2-11
+# text = dimodochè sono più tarde a pigliare le armi, e con più facilità se li può un Principe guadagnare, e assicurarsi di loro.
+1	dimodochè	dimodoché	SCONJ	CS	_	4	mark	_	_
+2	sono	essere	AUX	VA	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	4	cop	_	_
+3	più	più	ADV	B	_	4	advmod	_	_
+4	tarde	tardo	ADJ	A	Gender=Fem|Number=Plur	0	root	_	_
+5	a	a	ADP	E	_	6	mark	_	_
+6	pigliare	pigliare	VERB	V	VerbForm=Inf	4	advcl	_	_
+7	le	il	DET	RD	Definite=Def|Gender=Fem|Number=Plur|PronType=Art	8	det	_	_
+8	armi	arma	NOUN	S	Gender=Fem|Number=Plur	6	obj	_	SpaceAfter=No
+9	,	,	PUNCT	FF	_	19	punct	_	_
+10	e	e	CCONJ	CC	_	19	cc	_	_
+11	con	con	ADP	E	_	13	case	_	_
+12	più	più	DET	DI	PronType=Ind	13	det	_	_
+13	facilità	facilità	NOUN	S	Gender=Fem	19	obl	_	_
+14	se	se	PRON	PC	Clitic=Yes|Person=3|PronType=Prs	19	expl	_	_
+15	li	li	PRON	PC	Clitic=Yes|Gender=Masc|Number=Plur|Person=3|PronType=Prs	19	obj	_	_
+16	può	potere	AUX	VM	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	19	aux	_	_
+17	un	uno	DET	RI	Definite=Ind|Gender=Masc|Number=Sing|PronType=Art	18	det	_	_
+18	Principe	principe	NOUN	S	Gender=Masc|Number=Sing	19	nsubj	_	_
+19	guadagnare	guadagnare	VERB	V	VerbForm=Inf	4	conj	_	SpaceAfter=No
+20	,	,	PUNCT	FF	_	22	punct	_	_
+21	e	e	CCONJ	CC	_	22	cc	_	_
+22-23	assicurarsi	_	_	_	_	_	_	_	_
+22	assicurar	assicurare	VERB	V	VerbForm=Inf	19	conj	_	_
+23	si	si	PRON	PC	Clitic=Yes|Person=3|PronType=Prs	22	expl	_	_
+24	di	di	ADP	E	_	25	case	_	_
+25	loro	loro	PRON	PE	Number=Plur|Person=3|PronType=Prs	22	obl	_	SpaceAfter=No
+26	.	.	PUNCT	FS	_	4	punct	_	_
+
+# unit = 05
+# par = 2
+# sent_id = 05-2-12
+# text = Ma nelle Republiche è maggior odio, più desiderio di vendetta, nè le lascia nè può lasciare riposare la memoria dell'antica libertà; talchè la più sicura via è spegnerle, o abitarvi.
+1	Ma	ma	CCONJ	CC	_	7	cc	_	_
+2-3	nelle	_	_	_	_	_	_	_	_
+2	in	in	ADP	E	_	4	case	_	_
+3	le	il	DET	RD	Definite=Def|Gender=Fem|Number=Plur|PronType=Art	4	det	_	_
+4	Republiche	repubblica	NOUN	SP	Gender=Fem|Number=Plur	7	obl	_	_
+5	è	essere	AUX	VA	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	7	cop	_	_
+6	maggior	maggiore	ADJ	A	Degree=Cmp|Number=Sing	7	amod	_	_
+7	odio	odio	NOUN	S	Gender=Masc|Number=Sing	0	root	_	SpaceAfter=No
+8	,	,	PUNCT	FF	_	10	punct	_	_
+9	più	più	ADV	B	_	10	advmod	_	_
+10	desiderio	desiderio	NOUN	S	Gender=Masc|Number=Sing	7	conj	_	_
+11	di	di	ADP	E	_	12	case	_	_
+12	vendetta	vendetta	NOUN	S	Gender=Fem|Number=Sing	10	nmod	_	SpaceAfter=No
+13	,	,	PUNCT	FF	_	16	punct	_	_
+14	nè	né	CCONJ	CC	_	16	cc	_	_
+15	le	le	PRON	PC	Clitic=Yes|Gender=Fem|Number=Plur|Person=3|PronType=Prs	16	obj	_	_
+16	lascia	lasciare	VERB	V	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	7	conj	_	_
+17	nè	né	CCONJ	CC	_	19	cc	_	_
+18	può	potere	AUX	VM	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	19	aux	_	_
+19	lasciare	lasciare	VERB	V	VerbForm=Inf	16	conj	_	_
+20	riposare	riposare	VERB	V	VerbForm=Inf	19	ccomp	_	_
+21	la	il	DET	RD	Definite=Def|Gender=Fem|Number=Sing|PronType=Art	22	det	_	_
+22	memoria	memoria	NOUN	S	Gender=Fem|Number=Sing	20	obj	_	_
+23-24	dell'	_	_	_	_	_	_	_	SpaceAfter=No
+23	di	di	ADP	E	_	26	case	_	_
+24	l'	il	DET	RD	Definite=Def|Number=Sing|PronType=Art	26	det	_	_
+25	antica	antico	ADJ	A	Gender=Fem|Number=Sing	26	amod	_	_
+26	libertà	libertà	NOUN	S	Gender=Fem	22	nmod	_	SpaceAfter=No
+27	;	;	PUNCT	FC	_	7	punct	_	_
+28	talchè	talché	SCONJ	CS	_	32	mark	_	_
+29	la	il	DET	RD	Definite=Def|Gender=Fem|Number=Sing|PronType=Art	32	det	_	_
+30	più	più	ADV	B	_	31	advmod	_	_
+31	sicura	sicuro	ADJ	A	Gender=Fem|Number=Sing	32	amod	_	_
+32	via	via	NOUN	S	Gender=Fem|Number=Sing	33	nsubj	_	_
+33	è	essere	VERB	V	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	7	parataxis	_	_
+34-35	spegnerle	_	_	_	_	_	_	_	SpaceAfter=No
+34	spegner	spegnere	VERB	V	VerbForm=Inf	32	csubj	_	_
+35	le	le	PRON	PC	Clitic=Yes|Gender=Fem|Number=Plur|Person=3|PronType=Prs	34	obj	_	_
+36	,	,	PUNCT	FF	_	38	punct	_	_
+37	o	o	CCONJ	CC	_	38	cc	_	_
+38-39	abitarvi	_	_	_	_	_	_	_	SpaceAfter=No
+38	abitar	abitare	VERB	V	VerbForm=Inf	34	conj	_	_
+39	vi	vi	PRON	PC	Clitic=Yes|PronType=Prs	38	iobj	_	_
+40	.	.	PUNCT	FS	_	7	punct	_	SpaceAfter=No
