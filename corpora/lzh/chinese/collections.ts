@@ -16,6 +16,9 @@ import * as mencius from "./mencius/build";
 import { KYOTO as MENCIUS_KYOTO, SOURCES as MENCIUS } from "./mencius/sources";
 import * as zhongyong from "./zhongyong/build";
 import { KYOTO as ZHONGYONG_KYOTO, SOURCES as ZHONGYONG } from "./zhongyong/sources";
+import * as zhuangzi from "./zhuangzi/build";
+import { zhuangzi as zhuangziSite } from "./zhuangzi/site";
+import { SOURCES as ZHUANGZI } from "./zhuangzi/sources";
 
 export interface CollectionSource {
   /** The collection's id, and its directory under corpora/lzh/chinese/ and the cache. */
@@ -39,4 +42,5 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "zhongyong", sources: ZHONGYONG, kyoto: ZHONGYONG_KYOTO, conllu: treebank("zhongyong"), build: zhongyong.build },
   { id: "mencius", sources: MENCIUS, kyoto: MENCIUS_KYOTO, conllu: treebank("mencius"), build: mencius.build },
   { id: "daodejing", sources: DAODEJING, conllu: tagged("daodejing", daodejingSite), build: daodejing.build },
+  { id: "zhuangzi", sources: ZHUANGZI, conllu: tagged("zhuangzi", zhuangziSite), build: zhuangzi.build },
 ];
