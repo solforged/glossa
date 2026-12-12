@@ -1,0 +1,19 @@
+# Termbase for the English of Usener's Götternamen: one fixed rendering per German term whose English could otherwise
+# drift. Columns: German lemma (as UDPipe gives it) <TAB> English rendering(s), "|" between allowed variants <TAB> note.
+# The core terms follow the English of Usener's ideas since Susanne Langer's translation of Cassirer's Language and Myth
+# (1946). The audit (corpora/altertum/audit.test.ts) checks that wherever a German term occurs in a paragraph, one of its
+# renderings occurs in the English of that paragraph.
+Augenblicksgott	momentary god|momentary gods	a god of a single moment's experience (Langer: "momentary gods")
+Sondergott	special god|special gods	a god of a single activity or thing (Langer: "special gods"), not "functional god"
+Begriffsbildung	concept formation	as in the subtitle, Versuch einer Lehre von der religiösen Begriffsbildung
+Wucherung	proliferation	formale/begriffliche Wucherung: formal/conceptual proliferation
+Gottesbegriff	concept of god|concepts of god|concept of a god|concept of the god|concepts of gods	a god as a concept: selbständiger gottesbegriff, an independent concept of a god
+Götterbegriff	concept of gods|concepts of gods
+Beseelung	animation	Usener glosses it as personification; the English keeps both words
+Göttername	name of a god|names of gods|names of the gods|name of the god	the title word
+Beiname	epithet|epithets
+Eigenname	proper name|proper names
+Volksglaube	popular belief|popular beliefs
+durchsichtig	transparent	of a name whose meaning is still understood
+Mythologie	mythology|mythologies|mythologie	a German book title in a citation keeps its word (Preller-Jordan, Röm. mythologie)
+Sage	legend|legends	as in Rohde: the inherited stories; Mythus is "myth"
