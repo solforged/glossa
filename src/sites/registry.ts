@@ -87,6 +87,7 @@ export const READERS = {
   spanish: { pack: "osp", shelf: "romance" },
   // The Bible: the originals, then the translations in the order they were made.
   tanakh: { pack: "hbo", shelf: "bible" },
+  "greek-bible": { pack: "grc", shelf: "bible" },
   gothic: { pack: "got", shelf: "bible" },
   slavonic: { pack: "chu", shelf: "bible" },
 } as const satisfies Readonly<Record<string, { pack: PackId; shelf: ShelfId }>>;
@@ -107,6 +108,8 @@ export const READER_VIEWS: readonly string[] = ["read", "glossary", "lemma", "se
 export const MOVED: Readonly<Record<string, { reader: ReaderId; collection: string }>> = {
   homer: { reader: "greek", collection: "homer" },
   pindar: { reader: "greek", collection: "pindar" },
+  septuagint: { reader: "greek-bible", collection: "septuagint" },
+  greeknt: { reader: "greek-bible", collection: "new-testament" },
 };
 
 /** Validates a reader id against `READERS`; throws on an unknown id. */
