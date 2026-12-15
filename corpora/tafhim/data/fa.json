@@ -1,0 +1,149 @@
+{
+ "source": "Persian: Jalāl al-Dīn Homāʾī’s edition of the Tafhīm (Tehran, Majlis press), “First chapter: Geometry”, pp. 3–7, Internet Archive leaves 194–198. The questions are the marginal headings; the seventh answer ends two lines into p. 7. The wording follows the main text, including Homāʾī’s bracketed [و گمانی] in question 1. Kāf, gāf, yā and spacing are normalised. The editor’s notes, apparatus and page images are not reproduced. The medieval text is public domain; the scan does not state a redistribution licence for the modern edition.",
+ "links": [
+  {
+   "label": "Persian: Homāʾī’s edition, p. 3 (opening of the geometry chapter)",
+   "url": "https://archive.org/details/20210511_20210511_1948/page/n194/mode/1up"
+  },
+  {
+   "label": "Persian: pp. 4–7 (dimensions through point; turn the pages)",
+   "url": "https://archive.org/details/20210511_20210511_1948/page/n195/mode/1up"
+  },
+  {
+   "label": "Homāʾī’s variants of MS س for pp. 3–7 (printed pp. 573–574, leaves 762–763)",
+   "url": "https://archive.org/details/20210511_20210511_1948/page/n762/mode/1up"
+  },
+  {
+   "label": "Homāʾī on his manuscripts (خد, حص, س, خ, ع; leaf 88)",
+   "url": "https://archive.org/details/20210511_20210511_1948/page/n88/mode/1up"
+  },
+  {
+   "label": "Scan PDF, 45,832,326 bytes, SHA-1 b4871934d6a450308c86146e524c315679b91411",
+   "url": "https://archive.org/download/20210511_20210511_1948/%D9%83%D8%AA%D8%A7%D8%A8%20%D8%A7%D9%84%D8%AA%D9%81%D9%87%D9%8A%D9%85%20%D9%84%D8%A3%D9%88%D8%A7%D8%A6%D9%84%20%D8%B5%D9%86%D8%A7%D8%B9%D8%A9%20%D8%A7%D9%84%D8%AA%D9%86%D8%AC%D9%8A%D9%85.pdf"
+  }
+ ],
+ "questions": [
+  {
+   "topic": "geometry",
+   "question": "هندسه چیست",
+   "answer": "دانستن اندازه ها و چندی یک از دیگر و خاصیت صورتها و شکل ها که اندر جسم موجود است. و علم عدد بدو کلی گردد از پس آنک جزوی بود و علم صورت عالم حقیقت گردد از پس آنک بتخمین [و گمانی] بود.",
+   "englishQuestion": "What is geometry?",
+   "englishAnswer": "It is knowing measures, how large one thing is in relation to another, and the properties of the forms and figures found in bodies. Through it the science of number, once particular, becomes universal; and knowledge of the form of the world, once a matter of estimation [and conjecture], becomes certain."
+  },
+  {
+   "topic": "body",
+   "question": "جسم چه چیز است",
+   "answer": "آن چیز است که یافته شود بسودن و قائم بود بتن خویش و جایگاه خویش پر کرده دارد و چیزی دیگر از آنک مانندۀ او بود باوی اندر جایگاه او نتواند بودن.",
+   "englishQuestion": "What kind of thing is a body?",
+   "englishAnswer": "It is something you can perceive by touch. It stands on its own and fills its own place: another thing like it cannot be there together with it."
+  },
+  {
+   "topic": "dimensions",
+   "question": "بعد های جایگاه چه چیزند",
+   "answer": "سه گونه اند یکی درازا و دیگر پهنا و سه دیگر ژرفا. و چنان نیست که نام درازا بر بعدی اوفتد و بر دیگران نتواند اوفتادن ولکن این نامها باضافت نهاده اند، هر که که یکی را از آن بعد ها طول نام کنی آن دیگر که بر او گردد عرض نام شود و آن سه دیگر که بر هر دو گردد آن را عمق خوانند. و عادت مردمان چنان رفته است که دراز ترین بعدی را طول نام کنند ای درازا و آنک از او کمتر است او را عرض نام کنند ای پهنا و سدیگر را عمق نام کنند ای ژرفا و اگر بلندی بود سمک گویند ای بالا.",
+   "englishQuestion": "What are the dimensions of place?",
+   "englishAnswer": "There are three: length (darāzā), breadth (pahnā) and depth (žarfā). The name ‘length’ does not belong to just one dimension to the exclusion of the others. The names are relative: whichever dimension you call ṭūl, the one that turns across it is called ʿarḍ, and the third, which turns across both, is called ʿumq. In ordinary speech people call the longest dimension ṭūl, that is, length; the shorter one ʿarḍ, breadth; and the third ʿumq, depth. If it goes upwards they say samk, meaning height."
+  },
+  {
+   "topic": "directions",
+   "question": "شش جهت کدامند",
+   "answer": "آن نهایت های این سه بعدند که گفتیم از دو جانب. و یکی از نهایت های طول پیش نام است و دیگر پس. و یکی از نهایت هاء عرض راست و دیگر چپ. و یکی از نهایت هاء عمق زیر و دیگر زبر.",
+   "englishQuestion": "Which are the six directions?",
+   "englishAnswer": "They are the ends of the three dimensions just mentioned, taken on both sides. The ends of length are called front and back; the ends of breadth, right and left; the ends of depth, below and above."
+  },
+  {
+   "topic": "surface",
+   "question": "سطح چیست",
+   "answer": "جسم ناچاره بی نهایت نبود بهمه سوها و نهایت او سطح است و این نام را از بام خانه گرفتند. و نیز او را بسیط گویند یعنی گستریده ازیراک سطح بر جسم گسترده است. و سطح طول است و عرض بس و از جسم بیک بعد کمتر است و آن عمق است زیراکه اگر عمق نیز بودی جسم بودی و ما او را نهایت جسم نهادیم که جسم بدو می سپری شود و گاه که اگر جسم رنگین بود و بصر بروی بگذرد لون او بر سطح دیده آید زیراکه آنچه از سطح از آنسوست از دیدار غایبست و بدین آسان شود تصور کردن سطح. و نیز آسانتر شود که اندیشی بروغن و آب که اندر جام کنی یک با دیگر نیامیزد ولکن بساوند بر سطح میان ایشان. و سطح بر دو گونه است یکی راست و دیگر ناراست تا جسم چگونه باشد اگر جسم راست بود سطح راست بود. و اگر جسم کژ بود سطح کژ باشد.",
+   "englishQuestion": "What is a surface?",
+   "englishAnswer": "A body must come to an end in every direction. Its boundary is called saṭḥ, a name taken from the roof of a house. It is also called basīṭ, ‘spread out’, because the surface is spread over the body. A surface has length and breadth only. It lacks one dimension of a body: depth. If it had depth too, it would itself be a body, whereas we have taken it to be the boundary where a body ends. Look at a coloured body: you see its colour on the surface, because what lies beyond the surface is hidden from sight. This makes a surface easy to picture. Easier still, think of oil and water poured into a cup. They do not mix, but they touch at the surface between them. A surface is either flat or not flat, according to the body: if the body is flat, its surface is flat; if it curves, its surface curves."
+  },
+  {
+   "topic": "line",
+   "question": "خط چیست",
+   "answer": "اگر بسیط را نهایت باشد آن نهایت او ناچاره خطی باشد و آن خط طولی باشد بی عرض و بعد یکی کمتر باشد از بعد های سطح چنانک بعد های سطح یکی کمتر باشد از بعد های جسم زیراک اگر خط را پهنا بودی سطح بودی و ما او را نهایت سطح نهادیم نه سطح. و صورت بستن این خط آسان شود بنگرستن از برون شیشه که اندرو آب و روغن کرده باشند. و نیز آن خط که میان آفتاب و سایه بود. و اگر کسی سطح را از کاغذ تصور کند هرچند که کاغذ سطبر است و خط از کران های وی داند آسانتر بود تا چون وهم قوی گردد و آزمایش اوفتد از محسوس بمعقول رود.",
+   "englishQuestion": "What is a line?",
+   "englishAnswer": "If a surface has a boundary, that boundary must be a line. A line has length without breadth: it has one dimension fewer than a surface, just as a surface has one fewer than a body. If a line had breadth, it would be a surface. But we took it to be the boundary of a surface, not a surface itself. To picture the line, look from outside a glass vessel containing water and oil. Or look at the line between sunlight and shade. It is easier if you picture a surface as a sheet of paper, even though the paper has thickness, and recognise a line in its edges. With practice the imagination grows stronger and passes from what the senses perceive to what the mind grasps."
+  },
+  {
+   "topic": "point",
+   "question": "نقطه چیست",
+   "answer": "چون خط را نهایت باشد نهایت او نقطه بود و نقطه کمتر از خط باشد بیک بعد و خط را جز طول نیست. و بدانک نقطه را نه طول است و نه عرض و نه عمق و او نهایت همه نهایتهاست و از بهر این او را جزو نیست و صورتش بندد از محسوس بسر سوزن تیز. و هر یک از سطح و خط و نقطه موجودند بجسم امّا جدا از جسم ایشان را وجود نیست مگر بوهم بس.",
+   "englishQuestion": "What is a point?",
+   "englishAnswer": "When a line has a boundary, that boundary is a point. A point has one dimension fewer than a line, and a line has only length. Know, then, that a point has neither length nor breadth nor depth. It is the boundary of all boundaries and so has no parts. To picture it through the senses, take the tip of a sharp needle. Surface, line and point each exist in a body; apart from a body they exist only in the imagination."
+  }
+ ],
+ "glossary": {
+  "جسم": ["جسم", "NOUN", "a body occupying space"],
+  "سطح": ["سطح", "NOUN", "surface: the boundary of a body"],
+  "خط": ["خط", "NOUN", "line: length without breadth"],
+  "نقطه": ["نقطه", "NOUN", "point: the limit of a line"],
+  "درازا": ["درازا", "NOUN", "length (the Persian word paired with ṭūl)"],
+  "طول": ["طول", "NOUN", "length"],
+  "پهنا": ["پهنا", "NOUN", "breadth (paired with ʿarḍ)"],
+  "عرض": ["عرض", "NOUN", "breadth"],
+  "ژرفا": ["ژرفا", "NOUN", "depth (paired with ʿumq)"],
+  "عمق": ["عمق", "NOUN", "depth"],
+  "سمک": ["سمک", "NOUN", "height, an extent measured upwards"],
+  "هندسه": [
+   "هندسه",
+   "NOUN",
+   "geometry"
+  ],
+  "اندازه": [
+   "اندازه",
+   "NOUN",
+   "measure, dimension"
+  ],
+  "جایگاه": [
+   "جایگاه",
+   "NOUN",
+   "place, location"
+  ],
+  "بعد": [
+   "بعد",
+   "NOUN",
+   "dimension, extent"
+  ],
+  "نهایت": [
+   "نهایت",
+   "NOUN",
+   "limit, boundary"
+  ],
+  "بسیط": [
+   "بسیط",
+   "NOUN",
+   "surface (literally ‘spread out’)"
+  ],
+  "بساوند": [
+   "بسودن",
+   "VERB",
+   "they touch"
+  ],
+  "اندیشی": [
+   "اندیشیدن",
+   "VERB",
+   "you reflect, imagine"
+  ],
+  "ناچاره": [
+   "ناچاره",
+   "ADV",
+   "of necessity"
+  ],
+  "آفتاب": [
+   "آفتاب",
+   "NOUN",
+   "sun, sunshine"
+  ],
+  "سایه": [
+   "سایه",
+   "NOUN",
+   "shadow"
+  ],
+  "سوزن": [
+   "سوزن",
+   "NOUN",
+   "needle"
+  ]
+ }
+}

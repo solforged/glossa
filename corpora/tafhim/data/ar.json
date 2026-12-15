@@ -1,0 +1,142 @@
+{
+  "source": "Arabic: British Library Or 8349, Qatar Digital Library images 11–13 (labelled 1v, 2r, 2v), also reproduced on Arabic facsimile pp. 1–3 of R. Ramsay Wright’s 1934 edition. Transcribed from the manuscript images, from ما الهندسة through the end of النقطة ما هي; the preface and the next question on straightness are outside this reading. Headings follow the scribe’s word order. Vowel marks are omitted; hamza and tāʾ marbūṭa are normalised. In question 4, سموت and the dual سمتي denote the directions along a dimension; in question 5 the reading بفوقه describes the upper boundary. The letters in في آنية (in a vessel) are less distinct. The library marks the manuscript images as public domain.",
+  "links": [
+    {
+      "label": "Arabic: BL Or 8349, Qatar Digital Library item (332 images; images 11–13 = [1v], [2r], [2v])",
+      "url": "https://www.qdl.qa/archive/81055/vdc_100022596633.0x000001"
+    },
+    {
+      "label": "Arabic: QDL image 11/332 [1v] (geometry, body)",
+      "url": "https://www.qdl.qa/en/archive/81055/vdc_100023510136.0x00000c"
+    },
+    {
+      "label": "Arabic: QDL image 12/332 [2r] (body to line)",
+      "url": "https://www.qdl.qa/en/archive/81055/vdc_100023510136.0x00000d"
+    },
+    {
+      "label": "Arabic: QDL image 13/332 [2v] (line, point)",
+      "url": "https://www.qdl.qa/en/archive/81055/vdc_100023510136.0x00000e"
+    },
+    {
+      "label": "Wright’s 1934 facsimile, Arabic pp. 1–3 (scan leaves 21, 23, 25)",
+      "url": "https://archive.org/details/20200926_20200926_1938/page/n21/mode/1up"
+    },
+    {
+      "label": "FromThePage collection for Or 8349 (folios 12v–14r etc.; Public Domain Mark; not the geometry opening)",
+      "url": "https://fromthepage.com/bldigital/arabic-scientific-manuscripts/or-8349"
+    }
+  ],
+  "questions": [
+    {
+      "topic": "geometry",
+      "question": "ما الهندسة",
+      "answer": "هي علم المقادير وكمياتها بعضها عند بعض ومعرفة خواص صورها وأشكالها الموجودة في الجسم وبه ينتقل علم العدد من الجزئية إلى الكلية وعلم الهيئة من الحسبان والظن إلى الحقيقة",
+      "englishQuestion": "What is geometry?",
+      "englishAnswer": "It is the science of magnitudes and their sizes relative to one another, and knowledge of the properties of their forms and figures as they exist in bodies. Through it the science of number passes from the particular to the universal, and the study of the configuration of the heavens from supposition and opinion to certainty."
+    },
+    {
+      "topic": "body",
+      "question": "ما الجسم",
+      "answer": "هو الموجود بحس اللمس قائم بنفسه قد أخذ من الحيز قسطه وملأ من أبعاد المكان ما ساوى قدره ومنع غيره من المتمكنات أن يشاركه في حيزه ومكانه",
+      "englishQuestion": "What is a body?",
+      "englishAnswer": "It is what the sense of touch apprehends. It stands on its own, takes up its share of space and fills as much of the dimensions of place as its size requires. It prevents any other thing that occupies space from sharing its space and place."
+    },
+    {
+      "topic": "dimensions",
+      "question": "أبعاد المكان ما هي",
+      "answer": "هي ثلثة تسمى الطول والعرض والعمق وليست هذه الأسامي واقعة على الأبعاد بأعيانها حتى لا تتبدل ولكنها بالإضافة فإذا سميت واحدا منها طولا كان المعترض عليه عرضا والمعترض على كليهما عمقا وجرى الرسم في تسمية أطول الأولين طولا وأقصرهما عرضا والممتد إلى السفل عمقا فإن امتد إلى الأعلى سمي سمكا",
+      "englishQuestion": "What are the dimensions of place?",
+      "englishAnswer": "There are three, called length, breadth and depth. These names are not attached to particular dimensions so that they can never change; they are relative. Once you call one dimension length, the one across it is breadth and the one across both is depth. Custom names the longer of the first two ‘length’ and the shorter ‘breadth’. The downward extent is called depth; measured upwards, it is called height (samk)."
+    },
+    {
+      "topic": "directions",
+      "question": "الجهات الست ما هي",
+      "answer": "هي سموت هذه الأبعاد في جنبتيها معا فأحد سمتي الطول هو الأمام والآخر الورا وأحد سمتي العرض اليمين والآخر اليسار وأحد سمتي العمق الفوق والآخر التحت",
+      "englishQuestion": "What are the six directions?",
+      "englishAnswer": "They are the directions of these dimensions, taken both ways. One direction along the length is forwards, the other backwards; along the breadth, one is right and the other left; along the depth, one is up and the other down."
+    },
+    {
+      "topic": "surface",
+      "question": "السطح ما هو",
+      "answer": "الجسم لا محالة متناه في جميع جهاته فنهايته بفوقه السطح شبه بسطح الدار لأنه فوقه ويسمى أيضا بسيطا لأنه كالمبسوط عليه وهو طول وعرض فقط ينقص عن الجسم بعدا واحدا وهو العمق لأنه لو كان ذا عمق لكان أيضا جسما وقد فرضناه نهاية له والجسم إذا كان ملونا كمدا غير مشف فلونه المرئي في سطحه لأن ما تحته لا يدرك بالبصر وبهذا يسهل تصوره ويزيده سهولة اجتماع الماء والدهن في آنية فإنهما لا يمتزجان وإنما يتماسان على سطح بينهما والسطح نوعان مستقيم والآخر غير مستقيم",
+      "englishQuestion": "What is a surface?",
+      "englishAnswer": "A body is necessarily bounded in every direction. Its upper boundary is the surface (saṭḥ), likened to the roof of a house because it lies above the body. It is also called basīṭ, as though spread over the body. It has only length and breadth, one dimension fewer than a body: it lacks depth. If it had depth it too would be a body, whereas we took it to be the body’s boundary. When a body is coloured, dull and opaque, the colour we see is at its surface, since sight cannot reach beneath it. This makes a surface easy to picture. Water and oil together in a vessel make it easier still: they do not mix but touch along the surface between them. Surfaces are of two kinds, flat and not flat."
+    },
+    {
+      "topic": "line",
+      "question": "الخط ما هو",
+      "answer": "إذا كان البسيط متناهيا كانت نهايته لا محالة خطا وهو طول لا عرض له ينقص عن البسيط بعدا واحدا وهو العرض لأنه لو كان له عرض لكان بسيطا وقد فرضناه نهاية له ويسهل تصوره من الخط المحسوس في القارورة الجامعة للماء والدهن وما بين الظل والشعاع المتلاصقين على وجه الأرض ويمكن أيضا تصور جميع ذلك بالكاغد الرقيق حتى إذا تدرب التصور بالمحسوس تدرج إلى الموهوم المعقول",
+      "englishQuestion": "What is a line?",
+      "englishAnswer": "If a surface is bounded, its boundary must be a line: length without breadth. It has one dimension fewer than a surface, namely breadth. If it had breadth it would be a surface, whereas we took it to be the surface’s boundary. Think of the visible line in a flask containing water and oil, or of the boundary where shadow and sunlight meet on the ground. All this can also be pictured with thin paper. Once the imagination is trained on what the senses perceive, it advances by degrees to what can be conceived and understood."
+    },
+    {
+      "topic": "point",
+      "question": "النقطة ما هي",
+      "answer": "إذا كان الخط متناهيا كانت نهايته نقطة ناقصة عن الخط ببعد واحد وهو الطول فليس للنقطة إذا طول ولا عرض ولا عمق وإنما هي نهاية النهايات ولذلك لا جزء لها ويتصور من المحسوس برأس الإبرة الحادة وكل واحد من الخط والسطح والنقطة إنما توجد في الجسم وهو حاملها فأما بانفرادها مجردة فإنها لا تتصور إلا في العقل فقط",
+      "englishQuestion": "What is the point?",
+      "englishAnswer": "When a line is bounded, its end is a point, which falls short of the line by one dimension, length. So a point has no length, breadth or depth; it is only the end of ends, and therefore has no part. It is pictured from what is sensed by the tip of a sharp needle. Each of the line, the surface and the point exists only in body, which carries them; taken alone and abstracted from body they are conceived only in the intellect."
+    }
+  ],
+  "glossary": {
+    "الهندسة": [
+      "هندسة",
+      "NOUN",
+      "geometry"
+    ],
+    "المقادير": [
+      "مقدار",
+      "NOUN",
+      "magnitude"
+    ],
+    "الجسم": [
+      "جسم",
+      "NOUN",
+      "body"
+    ],
+    "الحيز": [
+      "حيز",
+      "NOUN",
+      "space, volume occupied"
+    ],
+    "الأبعاد": [
+      "بعد",
+      "NOUN",
+      "dimension, distance"
+    ],
+    "الجهات": [
+      "جهة",
+      "NOUN",
+      "direction, side"
+    ],
+    "متناه": [
+      "متناه",
+      "ADJ",
+      "bounded, finite"
+    ],
+    "السطح": [
+      "سطح",
+      "NOUN",
+      "surface; roof"
+    ],
+    "بسيطا": [
+      "بسيط",
+      "NOUN",
+      "surface (‘spread out’)"
+    ],
+    "الخط": [
+      "خط",
+      "NOUN",
+      "line"
+    ],
+    "نهاية": [
+      "نهاية",
+      "NOUN",
+      "end, boundary"
+    ],
+    "النقطة": [
+      "نقطة",
+      "NOUN",
+      "point"
+    ]
+  }
+}
