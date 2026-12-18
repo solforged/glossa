@@ -1,0 +1,92 @@
+// Plato in Thrasyllus’s order. GLAUx 2.1 supplies Burnet’s Greek and its annotation. The English is either
+// a local <work>.en.md draft or the Loeb translation in Perseus canonical-greekLit (both datasets CC BY-SA 4.0).
+import { GLAUX_COMMIT, PERSEUS_COMMIT } from "../epictetus/sources";
+
+const GLAUX = `https://raw.githubusercontent.com/alekkeersmaekers/glaux/${GLAUX_COMMIT}/xml`;
+const PERSEUS = `https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/${PERSEUS_COMMIT}/data/tlg0059`;
+
+/** TLG work number, GLAUx SHA-256, and either "draft" or the SHA-256 of perseus-eng2. */
+const WORKS: Readonly<Record<string, readonly [tlg: string, greek: string, english: string]>> = {
+  "euthyphro": ["001", "9bd6c59db1c2f33c1532ce19c8cd6a21aabe03341339ecb2c9c06eb752919893",
+    "draft"],
+  "apology": ["002", "ba1caa1949386974fd70d7f9dc5d149a21fcf4fa3eb0529774aace5789c97da5",
+    "draft"],
+  "crito": ["003", "a6753876122130ad9e16add169720fe7b1221cb358fe7a8744313a2e8d69e1f1",
+    "draft"],
+  "phaedo": ["004", "2ef075249e7bd0ca0a396b1478aa7255fd543fdc88c5075a46836a8ae88740b3",
+    "b097e08a8d4a971e9c16eb876198355bcbd10e64114a9e3976bebe0c23f4fd46"],
+  "cratylus": ["005", "478e97d67acddbcbd8a892027c77009028d87be223d788d16070007a52b28c79",
+    "545fbde1f98a374ffd8dd3aa321ef3957aba9b33ae829eca9b0e86ec19486fc9"],
+  "theaetetus": ["006", "47794fa410b8bce7592a7326d11eda1c391b6a7f4781327c588ee1ce77421e20",
+    "235ba402c2d9b68183a4841cfe25b5ba0ae0d6459ff86f14f09b9e0ae6e77b2a"],
+  "sophist": ["007", "874d600bbcd357f280a9efa0412a3098462eab159647b8d9c4f5b36e2f43ab8a",
+    "28b39e541974910a252eca7c9dc1d32107378f7a693f99aeb72e8b5835807d2f"],
+  "statesman": ["008", "a518a62f21d1c6a2a65e0f27944468958c90e3d6c1b9dd1cfa1f79f4746a72dd",
+    "00eaede28d19e1eb9a3d4e11b007f1c914a9f5c77f2362fa2589dc64d9228438"],
+  "parmenides": ["009", "f2392ed47e3737c599d80024b1302413f288e7e4c1b267ca838fcb20b99f3c46",
+    "859bd2b4927f8bf4eeb58aca98f4cae47a5d66f482aac45d51b9433557ada3ef"],
+  "philebus": ["010", "eeae6aefa9af2d14fbec398a9f68ad9eef170655f4e7928dff70923577ce1add",
+    "8259c786aa30d82ab58ddeb4584537e64c92b34948176fbaab36935946fe1c34"],
+  "symposium": ["011", "1a63764f5e030be178c51dc5493bee1cc44f85a7996bfa32cdd2122cb7c0501f",
+    "6c5334c99381b85dbcfd2b44af9dd95f4c03e5ca83fe5979620d287f565d5690"],
+  "phaedrus": ["012", "a3dbe243a6972d94e9a83a37e7d7c35a428fa003481b064b3805639e15c82ada",
+    "4302140589a5f7aa71a0d71c27cde7de6df53b82af5c904f695fab98ca066f02"],
+  "alcibiades-1": ["013", "33359005831dad7b3088449350a1b006176a9ccb4ad947456b8aead720ef005a",
+    "0f79a82870dd3fa84fb9cabebd614b4f67bd8460a560dfccaa5015ae2d244015"],
+  "alcibiades-2": ["014", "1e26eeae12183c5268fb29f173f18a60e2785389d03692b046bc097d105c492a",
+    "167ae24a639cac3361abe422f7df02784534c93b00230a2ec6d4bd1bac543022"],
+  "hipparchus": ["015", "151d4116ba0022bd12b0158a15e015461b44a12b8e5ea7ba85f33ce90e1b114f",
+    "fc839dea235deb7e90e37e7660fde001b08cc86cacd834000eb5da2f9b15a42f"],
+  "lovers": ["016", "21b9cdf585ce6890cbcf0614a8d571125f19ff31b6ef35d6396cf52978ab7e4c",
+    "620dc8fceaf1be9436cf35ceb35065224f2f84fdc1fccb51997c9e30b46585fb"],
+  "theages": ["017", "35336cc2b89591ced9db242da38f0cf7ec10314557f83762e146924a4f156556",
+    "ba6c93d62c3c6e7c4b981f43df02fde8e03792a1232c2e58d9ed103af18c6e94"],
+  "charmides": ["018", "8611682d07f3530f5707e44487f89b688aac0fe50460489b0fb9a76cabbee750",
+    "628b4c2e663d5311f8fe446e7132adc44269a10c44271b93f63cad6ef66c840a"],
+  "laches": ["019", "c8a0ee186f4288c30344eb2af10d4541dbc854797a8ce79e577abb9e739d23de",
+    "cb5357fb3ca91e69295059efc3b5657b3d28f4ae93ee70d8cfba8f98915d2111"],
+  "lysis": ["020", "45be03cd8f2ffd0eeae3a463f72f7bbe5d1293537078c0ae6c25f8ed21789a1c",
+    "3ab8ee2ccb5de9850047be3730f210adf36a8a3b7462d4aded0b1cbd5475ad08"],
+  "euthydemus": ["021", "c33a443548e1ff97ecbc696d31c71c2f3a792bf63e1f37c8483ba3756933a253",
+    "98d72a56fff9a465b6474e0519efca3a6a305ca5becbe1f70466021f3beea46a"],
+  "protagoras": ["022", "c8d38c63a91a290346f82b2c3f48f1282c5abababf52c4f528bc2dbac2527867",
+    "14aa3feac05301ade7b7e2af8952a340afa35c4dd2f38c986a85db0ea77ed82a"],
+  "gorgias": ["023", "1390a1fef5669691b0d9523803d3a00774e8eb633b8f2b76cd54607534a4e60b",
+    "a0bc912edbe0d8c7efe8635d42b174a9f677491219027ea506f7c106da26c17d"],
+  "meno": ["024", "38da476a3972b5864de702b9e9d9ee808099a1f339701355c057d33fc41c6c1c",
+    "4a4e7fe22ae100a3267da7c1af27079713be8998f5270f0f940862473ed0f0f9"],
+  "hippias-major": ["025", "5c93e81aeb1d2aff16abdb250259cf40b64ea6ecf6582335326ce1ce1348a036",
+    "b4ff13619e44e4c4ea11513ba11244246e2b0b3802ffba10fe39fa8f3def2003"],
+  "hippias-minor": ["026", "f09bfcefbd31df97e743010f94db610de833733090bd0c7a8087bba2ee007aae",
+    "c183cca4926a9eca13aa61f7b96319cb296da18c29ca63d8fb7704a13a69530c"],
+  "ion": ["027", "60ebdbfc22b1dc7e30a351587fbba3f8c59876e16ae90d311e1f01dd306d6051",
+    "draft"],
+  "menexenus": ["028", "6cbdb2635f86e8cc9f5a75a47442e3dbcc81b28ee3c08b39bad0290a3852d069",
+    "e594287a958fdd507cacda164dac1e7cd582795c4d8c2f85f2b16467d3ecea5e"],
+  "cleitophon": ["029", "ec3038beb4b668b10fbcee79da80cf5d19befd83d9b72b76104697d421b712c6",
+    "97890a89b989a64d63bae06fbab02a4f8df4dd9f30d4b405ce5c5e6d2e5ec0de"],
+  "republic": ["030", "4bc3518f497e83256bc57576f8b99c79043c54fefbe3af2f3b4d89a4fec9fd93",
+    "df88f199e74e1e9f2ee9f4793f3d4692e5e41818cc34df8fb3b643e60aa561f0"],
+  "timaeus": ["031", "aa9a7be52ba9b6ff4550b6ce292b211050b8705173887e8875f57251d501c066",
+    "df0da4c20d1dc730309d937f020ac71ea88405b93218032f4c35ba9089f8c5d0"],
+  "critias": ["032", "8cd75dc758f2fd514572259e701028be619df01028944d6e3d2396ff7069ea54",
+    "e8f7762939f5e6c56c32f44d569dbabd2600b196b4dca7ebfa189740333ed8a1"],
+  "minos": ["033", "29247e3fa69ecf11ae57bf18d4b859b4ae3841d0648e741776e9748ddc5a76e5",
+    "2105caf07453b7fa3851ea4e7146f7a4698dfdb2d120c19eb1eb0cf15938b68b"],
+  "laws": ["034", "6eaba68e7614f2e1e4f6caee78a1cfc00d4afc7f5b4d6118ba0b69459d4f3032",
+    "7fdc23b4913d2285551eb751fda9629f7f07f62ba1803ac0d69cef625d0ba67d"],
+  "epinomis": ["035", "86b65474ba19e5ae79dc2140d84ec63ef0d7d003d3b45ea3fba52872709ce11f",
+    "acdb96f4ade64165fc4896b300cc56f973389537db78ef81c4ee219c211f5e5b"],
+  "letters": ["036", "7b40e905a9136f40807d6e0cbefc6fed2c4d7f94d165b6dacd175e7828b514e9",
+    "390ae9bab3524521d6646bb073da6e868498e18794e218aec81a2fdb13918f3a"],
+};
+
+export const SOURCES: Readonly<Record<string, readonly [string, string]>> = Object.fromEntries(
+  Object.entries(WORKS).flatMap(([work, [tlg, greek, english]]) => {
+    const perseus = `${PERSEUS}/tlg${tlg}/tlg0059.tlg${tlg}.perseus-eng2.xml`;
+    return [
+      [`${work}.xml`, [`${GLAUX}/0059-${tlg}.xml`, greek]],
+      ...english === "draft" ? [] : [[`${work}.en.xml`, [perseus, english]]],
+    ];
+  }),
+);

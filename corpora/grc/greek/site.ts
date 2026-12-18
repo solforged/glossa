@@ -11,11 +11,12 @@ import { homer } from "./homer/site";
 import { hymns } from "./hymns/site";
 import { lysias } from "./lysias/site";
 import { pindar } from "./pindar/site";
+import { plato } from "./plato/site";
 import { sophocles } from "./sophocles/site";
 import { thucydides } from "./thucydides/site";
 import { xenophon } from "./xenophon/site";
 
-const COLLECTIONS: readonly Collection[] = [homer, hesiod, hymns, pindar, aeschylus, sophocles, euripides, herodotus, thucydides, xenophon, lysias, epictetus];
+const COLLECTIONS: readonly Collection[] = [homer, hesiod, hymns, pindar, aeschylus, sophocles, euripides, herodotus, thucydides, xenophon, lysias, plato, epictetus];
 const CC_BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 
 export const site: ReaderSite = {
