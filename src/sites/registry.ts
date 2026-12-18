@@ -100,6 +100,7 @@ export const READERS = {
   "french-history": { pack: "fra", shelf: "history" },
   klyuchevsky: { pack: "rus", shelf: "history" },
   "french-scholarship": { pack: "fra", shelf: "scholarship" },
+  "russian-radicals": { pack: "rus", shelf: "left" },
 } as const satisfies Readonly<Record<string, { pack: PackId; shelf: ShelfId }>>;
 
 export type ReaderId = keyof typeof READERS;
@@ -129,6 +130,9 @@ export const MOVED: Readonly<Record<string, { reader: ReaderId; collection: stri
   zhuangzi: { reader: "chinese", collection: "zhuangzi" },
   hanfeizi: { reader: "chinese", collection: "hanfeizi" },
   zhanguoce: { reader: "chinese", collection: "zhanguoce" },
+  bogdanov: { reader: "russian-radicals", collection: "bogdanov" },
+  mikhailovsky: { reader: "russian-radicals", collection: "mikhailovsky" },
+  tkachev: { reader: "russian-radicals", collection: "tkachev" },
   septuagint: { reader: "greek-bible", collection: "septuagint" },
   greeknt: { reader: "greek-bible", collection: "new-testament" },
   dante: { reader: "italian", collection: "dante" },
