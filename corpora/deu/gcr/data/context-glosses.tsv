@@ -1,0 +1,119 @@
+# Work slug, 1-based source paragraph, 1-based clickable word (punctuation skipped; contractions count once), exact German surface, English gloss.
+# Paragraph numbers follow CoNLL-U # par, not the displayed citation. Recheck the anchors if the German text is retagged.
+
+drittes-reich-vorwort	1	7	Zusammenbruch	Germany’s collapse at the end of the war
+drittes-reich-vorwort	1	10	gingen	started from (gingen … von … aus)
+drittes-reich-vorwort	1	18	anderen	the very next (am anderen Tage)
+drittes-reich-vorwort	1	20	aufnahmen	took up (the work)
+drittes-reich-vorwort	1	23	Überzeugung	conviction
+drittes-reich-vorwort	1	24	aus	particle of ausgehen: to start from
+drittes-reich-vorwort	1	27	Elend	misery, sorry state
+drittes-reich-vorwort	1	47	bestimmte	definite, clearly defined
+drittes-reich-vorwort	1	49	Richtung	course, direction
+drittes-reich-vorwort	1	52	fanden	encountered
+drittes-reich-vorwort	1	61	parteilos	not affiliated with a party
+drittes-reich-vorwort	1	65	parteifrei	free from party ties
+drittes-reich-vorwort	1	71	überparteilichen	above party divisions
+drittes-reich-vorwort	1	72	Standort	stance, position
+drittes-reich-vorwort	1	74	stellen	take up a position (sich … stellen)
+drittes-reich-vorwort	1	80	Parteiüberwindung	overcoming the party system
+drittes-reich-vorwort	1	81	erfaßte	took hold of
+drittes-reich-vorwort	1	85	Einzelnen	individual (as opposed to a group)
+drittes-reich-vorwort	1	95	Sprechort	place for talk
+drittes-reich-vorwort	1	101	Tatort	place for action (contrasted with Sprechort)
+drittes-reich-vorwort	1	109	Öffentlichkeit	public life
+drittes-reich-vorwort	1	110	gelangen	get to engage in (political activity)
+drittes-reich-vorwort	1	117	anschließen	join (a party)
+drittes-reich-vorwort	1	130	feind	opposed to (feind takes the dative)
+
+abenteuerliches-herz-1	1	5	zurückgebogene	curved backward
+abenteuerliches-herz-1	1	6	Blütenblätter	petals
+abenteuerliches-herz-1	1	9	geschminkten	rouged, as if made up
+abenteuerliches-herz-1	1	10	wächsernen	waxy
+abenteuerliches-herz-1	1	13	zart	delicate (of the shade of red)
+abenteuerliches-herz-1	1	17	Leuchtkraft	brightness, luminosity
+abenteuerliches-herz-1	1	22	schwarzblauen	blue-black
+abenteuerliches-herz-1	1	23	Makeln	spots, markings on the petals
+abenteuerliches-herz-1	1	24	gesprenkelt	speckled
+abenteuerliches-herz-1	1	27	Makeln	spots, markings on the petals
+abenteuerliches-herz-1	1	35	schließen	infer (darauf schließen lassen: suggest)
+abenteuerliches-herz-1	1	43	erzeugt	produces (the spots)
+abenteuerliches-herz-1	1	48	fehlen	are absent
+abenteuerliches-herz-1	1	52	Spitze	tip (of the petal)
+abenteuerliches-herz-1	1	60	Kelchgrundes	base of the calyx
+abenteuerliches-herz-1	1	63	hervorgetrieben	pushed out (by the plant’s growth)
+abenteuerliches-herz-1	1	69	Stelzen	stilts
+abenteuerliches-herz-1	1	72	fleischigen	fleshy
+abenteuerliches-herz-1	1	73	Auswüchsen	outgrowths
+abenteuerliches-herz-1	1	75	Staubgefäße	stamens
+abenteuerliches-herz-1	1	78	narkotischen	narcotic, suggestive of a stupor
+abenteuerliches-herz-1	1	81	dunkelrotbraunen	dark reddish-brown
+abenteuerliches-herz-1	1	82	Sammets	velvet (older form of Samt)
+abenteuerliches-herz-1	1	86	zermahlen	ground (to powder)
+abenteuerliches-herz-1	2	2	Anblick	sight (of the flower)
+abenteuerliches-herz-1	2	3	erwächst	arises, takes shape
+abenteuerliches-herz-1	2	5	Vorstellung	mental image
+abenteuerliches-herz-1	2	8	Gauklerzeltes	conjurer’s tent
+abenteuerliches-herz-1	2	13	leise	soft, quiet
+abenteuerliches-herz-1	2	14	vorbereitende	introductory (setting the scene)
+abenteuerliches-herz-1	2	16	erklingt	can be heard playing
+
+wirklichkeitswissenschaft-einl	1	2	Vater	origin (literally: father)
+wirklichkeitswissenschaft-einl	1	9	entwickelt	developed, worked out (of ideas)
+wirklichkeitswissenschaft-einl	1	20	Grundlegung	laying a foundation
+wirklichkeitswissenschaft-einl	1	27	treibt	practises, pursues (sociology)
+wirklichkeitswissenschaft-einl	1	38	Flucht	flight, retreat
+wirklichkeitswissenschaft-einl	1	41	Tatsachen	facts
+wirklichkeitswissenschaft-einl	1	46	Rückfall	relapse, falling back
+wirklichkeitswissenschaft-einl	1	52	Vorgeschichte	prehistory, earlier development
+wirklichkeitswissenschaft-einl	1	54	Ausweichen	evasion, dodging
+wirklichkeitswissenschaft-einl	1	57	brennenden	pressing, urgent
+wirklichkeitswissenschaft-einl	1	65	unausweichliche	inescapable
+wirklichkeitswissenschaft-einl	1	72	gegenüber	toward (sich selbst gegenüber: toward itself)
+wirklichkeitswissenschaft-einl	1	73	hat	owes (a duty to itself: Pflicht … hat)
+wirklichkeitswissenschaft-einl	1	79	Betrachtungsweise	way of looking at things
+wirklichkeitswissenschaft-einl	1	83	Gesichtspunkt	point of view
+wirklichkeitswissenschaft-einl	1	86	vollwertigen	full-fledged
+wirklichkeitswissenschaft-einl	2	12	Wirklichkeit	reality (the actual social world)
+wirklichkeitswissenschaft-einl	2	16	besteht	exists (of the danger)
+wirklichkeitswissenschaft-einl	2	24	gebannt	averted (of a danger)
+wirklichkeitswissenschaft-einl	2	49	willkürlichen	arbitrary
+wirklichkeitswissenschaft-einl	2	51	abbrechen	break off (the discussions)
+wirklichkeitswissenschaft-einl	2	56	Hechtsprung	headlong dive (figurative)
+wirklichkeitswissenschaft-einl	2	63	lebensfernste	furthest removed from actual life
+wirklichkeitswissenschaft-einl	2	77	vollzogen	executed (the dive)
+wirklichkeitswissenschaft-einl	2	90	birgt	contains (in sich birgt)
+wirklichkeitswissenschaft-einl	2	119	ausgrenzen	exclude (from sociology’s remit)
+wirklichkeitswissenschaft-einl	2	212	Sinndeutung	interpretation of meaning
+wirklichkeitswissenschaft-einl	2	306	Lebensbedeutung	relevance to lived experience
+wirklichkeitswissenschaft-einl	2	318	Besinnung	reflection, reconsideration
+
+urfragen-flamme	1	6	Urphänomen	primordial phenomenon
+urfragen-flamme	1	12	Möglichen	what is possible (vom Möglichen her: out of possibility)
+urfragen-flamme	1	14	verwirklicht	becomes real (sich verwirklicht)
+urfragen-flamme	1	20	Vorgang	process
+urfragen-flamme	1	22	durch	through and through (durch und durch)
+urfragen-flamme	1	34	verwandter	kindred, of the same basic kind
+urfragen-flamme	1	37	Zeugung	conception, begetting
+urfragen-flamme	1	39	Wachsen	growth
+urfragen-flamme	1	40	Welken	withering
+urfragen-flamme	1	41	Vergehen	passing away
+urfragen-flamme	1	45	Infusor	infusorian (a microscopic organism)
+urfragen-flamme	1	49	Kultur	high culture, understood as a living whole
+urfragen-flamme	1	55	Erdrinde	earth’s crust
+urfragen-flamme	1	59	Einheit	unity
+urfragen-flamme	1	62	entstanden	came into being
+urfragen-flamme	1	64	vergehend	passing away
+urfragen-flamme	1	66	Sonderbildungen	particular forms of life
+urfragen-flamme	1	73	Einzelleben	individual life
+urfragen-flamme	1	79	Kulturmenschen	person formed by a high culture
+urfragen-flamme	1	80	geprägt	imprinted, given distinct form
+urfragen-flamme	2	10	Gestaltungen	forms (that life has taken)
+urfragen-flamme	2	17	Sonderbedingungen	conditions peculiar to this planet
+urfragen-flamme	2	24	Sternen	stars (here: celestial bodies generally)
+urfragen-flamme	2	46	Gestirnen	heavenly bodies
+urfragen-flamme	2	49	Rinde	crust (of those worlds)
+urfragen-flamme	2	52	Gestaltungen	forms or configurations
+urfragen-flamme	2	64	geringsten	in the least (im geringsten)
+urfragen-flamme	2	65	vorstellen	imagine (sich vorstellen)
+urfragen-flamme	2	70	Seite	aspect (of human life)

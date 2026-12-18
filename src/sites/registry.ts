@@ -101,6 +101,7 @@ export const READERS = {
   klyuchevsky: { pack: "rus", shelf: "history" },
   "french-scholarship": { pack: "fra", shelf: "scholarship" },
   "russian-radicals": { pack: "rus", shelf: "left" },
+  gcr: { pack: "deu", shelf: "conservative-revolution" },
 } as const satisfies Readonly<Record<string, { pack: PackId; shelf: ShelfId }>>;
 
 export type ReaderId = keyof typeof READERS;
