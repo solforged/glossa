@@ -1,0 +1,620 @@
+# generator = Stanza 1.15.1, Persian (PerDT), draft before hand correction
+
+# sent_id = 112
+# section = sh5.1
+# text = چو نه ماه بگذشت بر دخت شاه ... یکی پورش آمد چو تابنده ماه
+# vocalized = چو نُهْ ماه بِگذَشت بَر دُختِ شاه ... یِکی پورَش آمَد چو تابَندَه ماه
+1	چو	چون	SCONJ	_	_	_	_	_	_
+2	نه	نه	NUM	_	NumType=Card	_	_	_	_
+3	ماه	ماه	NOUN	_	Number=Sing	_	_	_	_
+4	بگذشت	گذشتن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+5	بر	بر	ADP	_	_	_	_	_	_
+6	دخت	دخت	NOUN	_	Number=Sing	_	_	_	_
+7	شاه	شاه	NOUN	_	Number=Sing	_	_	_	_
+8	...	...	PUNCT	_	_	_	_	_	_
+9	یکی	یکی	DET	_	PronType=Ind	_	_	_	_
+10-11	پورش	_	_	_	_	_	_	_	_
+10	پور	پور	NOUN	_	Number=Sing	_	_	_	_
+11	ش	او	PRON	_	Number=Sing|Person=3|PronType=Prs	_	_	_	_
+12	آمد	آمدن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+13	چو	چون	ADP	_	_	_	_	_	_
+14	تابنده	تابنده	ADJ	_	_	_	_	_	_
+15	ماه	ماه	NOUN	_	Number=Sing	_	_	_	_
+
+# sent_id = 113
+# section = sh5.2
+# text = تو گفتی گو پیلتن رستم ا‌ست ... وگر سام شیرست و گر نیرم‌ است
+# vocalized = تو گُفتی گَوِ پیلتَن رُستَم اَ‌ست ... وَگَر سام شیرَست و گَر نیرَم‌ اَست
+1	تو	تو	PRON	_	Number=Sing|Person=2|PronType=Prs	_	_	_	_
+2	گفتی	گفتن	VERB	_	Mood=Ind|Number=Sing|Person=2|Tense=Past|VerbForm=Fin	_	_	_	_
+3	گو	گو	NOUN	_	Number=Sing	_	_	_	_
+4	پیلتن	پیلتن	ADJ	_	_	_	_	_	_
+5	رستم	رستم	PROPN	_	Number=Sing	_	_	_	_
+6	ا‌ست	بودن	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+7	...	...	PUNCT	_	_	_	_	_	_
+8-9	وگر	_	_	_	_	_	_	_	_
+8	و	و	CCONJ	_	_	_	_	_	_
+9	گر	اگر	SCONJ	_	_	_	_	_	_
+10	سام	سام	PROPN	_	Number=Sing	_	_	_	_
+11-12	شیرست	_	_	_	_	_	_	_	_
+11	شیر	شیر	NOUN	_	Number=Sing	_	_	_	_
+12	ست	بودن	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+13	و	و	CCONJ	_	_	_	_	_	_
+14	گر	اگر	SCONJ	_	_	_	_	_	_
+15	نیرم‌	نیرم	PROPN	_	Number=Sing	_	_	_	_
+16	است	بودن	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+
+# sent_id = 114
+# section = sh5.3
+# text = چو خندان شد و چهره شاداب کرد ... ورا نام تهمینه ، سهراب کرد
+# vocalized = چو خَندان شُد و چِهرَه شاداب کَرد ... وَرا نام تَهمینَه ، سُهراب کَرد
+1	چو	چون	SCONJ	_	_	_	_	_	_
+2	خندان	خندان	ADJ	_	_	_	_	_	_
+3	شد	شدن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+4	و	و	CCONJ	_	_	_	_	_	_
+5	چهره	چهره	NOUN	_	Number=Sing	_	_	_	_
+6	شاداب	شاداب	ADJ	_	_	_	_	_	_
+7	کرد	کردن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+8	...	...	PUNCT	_	_	_	_	_	_
+9	ورا	او	PRON	_	Number=Sing|Person=3|PronType=Prs	_	_	_	_
+10	نام	نام	NOUN	_	Number=Sing	_	_	_	_
+11	تهمینه	تهمینه	PROPN	_	Number=Sing	_	_	_	_
+12	،	،	PUNCT	_	_	_	_	_	_
+13	سهراب	سهراب	PROPN	_	Number=Sing	_	_	_	_
+14	کرد	کردن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+
+# sent_id = 115
+# section = sh5.4
+# text = چو یک ماه شد ، همچو یک سال بود ... برش چون بر رستم زال بود
+# vocalized = چو یِک ماه شُد ، هَمچُو یِک سال بود ... بَرَش چون بَرِ رُستَمِ زال بود
+1	چو	چون	SCONJ	_	_	_	_	_	_
+2	یک	یک	NUM	_	NumType=Card	_	_	_	_
+3	ماه	ماه	NOUN	_	Number=Sing	_	_	_	_
+4	شد	شدن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+5	،	،	PUNCT	_	_	_	_	_	_
+6	همچو	همچو	ADP	_	_	_	_	_	_
+7	یک	یک	NUM	_	NumType=Card	_	_	_	_
+8	سال	سال	NOUN	_	Number=Sing	_	_	_	_
+9	بود	بودن	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+10	...	...	PUNCT	_	_	_	_	_	_
+11-12	برش	_	_	_	_	_	_	_	_
+11	بر	بر	NOUN	_	Number=Sing	_	_	_	_
+12	ش	او	PRON	_	Number=Sing|Person=3|PronType=Prs	_	_	_	_
+13	چون	چون	ADP	_	_	_	_	_	_
+14	بر	بر	NOUN	_	Number=Sing	_	_	_	_
+15	رستم	رستم	PROPN	_	Number=Sing	_	_	_	_
+16	زال	زال	PROPN	_	Number=Sing	_	_	_	_
+17	بود	بودن	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+
+# sent_id = 116
+# section = sh5.5
+# text = چو سه ساله شد زخم چوگان گرفت ... به پنجم دل تیر و پیکان گرفت
+# vocalized = چو سِه سالَه شُد زَخمِ چوگان گِرِفت ... بِه پَنجُم دِلِ تیر و پَیکان گِرِفت
+1	چو	چون	SCONJ	_	_	_	_	_	_
+2	سه	سه‌ساله	ADJ	_	_	_	_	_	_
+3	ساله	سه‌ساله	ADJ	_	_	_	_	_	_
+4	شد	شدن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+5	زخم	زخم	NOUN	_	Number=Sing	_	_	_	_
+6	چوگان	چوگان	NOUN	_	Number=Sing	_	_	_	_
+7	گرفت	گرفتن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+8	...	...	PUNCT	_	_	_	_	_	_
+9	به	به	ADP	_	_	_	_	_	_
+10	پنجم	پنجم	NUM	_	NumType=Ord	_	_	_	_
+11	دل	دل	NOUN	_	Number=Sing	_	_	_	_
+12	تیر	تیر	NOUN	_	Number=Sing	_	_	_	_
+13	و	و	CCONJ	_	_	_	_	_	_
+14	پیکان	پیکان	NOUN	_	Number=Sing	_	_	_	_
+15	گرفت	گرفتن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+
+# sent_id = 117
+# section = sh5.6
+# text = چو ده ساله شد زان زمین کس نبود ... که یارست با او نبرد آزمود
+# vocalized = چو دَهْ سالَه شُد زان زَمین کَس نَبود ... کِه یارَست با او نَبَرد آزمود
+1	چو	چون	SCONJ	_	_	_	_	_	_
+2	ده	ده	NUM	_	NumType=Card	_	_	_	_
+3	ساله	ساله	ADJ	_	_	_	_	_	_
+4	شد	شدن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+5-6	زان	_	_	_	_	_	_	_	_
+5	ز	از	ADP	_	_	_	_	_	_
+6	ان	آن	DET	_	PronType=Dem	_	_	_	_
+7	زمین	زمین	NOUN	_	Number=Sing	_	_	_	_
+8	کس	کس	PRON	_	Number=Sing|PronType=Ind	_	_	_	_
+9	نبود	بودن	VERB	_	Mood=Ind|Number=Sing|Person=3|Polarity=Neg|Tense=Past|VerbForm=Fin	_	_	_	_
+10	...	...	PUNCT	_	_	_	_	_	_
+11	که	که	SCONJ	_	_	_	_	_	_
+12	یارست	یارستن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+13	با	با	ADP	_	_	_	_	_	_
+14	او	او	PRON	_	Number=Sing|Person=3|PronType=Prs	_	_	_	_
+15	نبرد	نبرد	NOUN	_	Number=Sing	_	_	_	_
+16	آزمود	آزمودن	VERB	_	VerbForm=Inf	_	_	_	_
+
+# sent_id = 118
+# section = sh5.7
+# text = بر مادر آمد بپرسید زوی ... بدو گفت گستاخ بامن بگوی
+# vocalized = بَرِ مادَر آمَد بِپُرسید زوی ... بِدو گُفت گُستاخ بامَن بِگوی
+1	بر	بر	ADP	_	_	_	_	_	_
+2	مادر	مادر	NOUN	_	Number=Sing	_	_	_	_
+3	آمد	آمدن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+4	بپرسید	پرسیدن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+5-6	زوی	_	_	_	_	_	_	_	_
+5	ز	از	ADP	_	_	_	_	_	_
+6	وی	او	PRON	_	Number=Sing|Person=3|PronType=Prs	_	_	_	_
+7	...	...	PUNCT	_	_	_	_	_	_
+8-9	بدو	_	_	_	_	_	_	_	_
+8	بد	به	ADP	_	_	_	_	_	_
+9	و	او	PRON	_	Number=Sing|Person=3|PronType=Prs	_	_	_	_
+10	گفت	گفتن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+11	گستاخ	گستاخ	ADV	_	_	_	_	_	_
+12-13	بامن	_	_	_	_	_	_	_	_
+12	با	با	ADP	_	_	_	_	_	_
+13	من	من	PRON	_	Number=Sing|Person=1|PronType=Prs	_	_	_	_
+14	بگوی	گفتن	VERB	_	Mood=Imp|Number=Sing|Person=2|VerbForm=Fin	_	_	_	_
+
+# sent_id = 119
+# section = sh5.8
+# text = که من چون ز همشیرگان برترم ... همی بآسمان اندر آید سرم
+# vocalized = کِه مَن چون زِ هَمشیرِگان بَرتَرَم ... هَمی بْآسمان اَندَر آیَد سَرَم
+1	که	که	SCONJ	_	_	_	_	_	_
+2	من	من	PRON	_	Number=Sing|Person=1|PronType=Prs	_	_	_	_
+3	چون	چون	SCONJ	_	_	_	_	_	_
+4	ز	از	ADP	_	_	_	_	_	_
+5	همشیرگان	همشیره	NOUN	_	Number=Plur	_	_	_	_
+6-7	برترم	_	_	_	_	_	_	_	_
+6	برتر	بر	ADJ	_	Degree=Cmp	_	_	_	_
+7	م	بودن	AUX	_	Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	_	_	_	_
+8	...	...	PUNCT	_	_	_	_	_	_
+9	همی	همی	PART	_	_	_	_	_	_
+10-11	بآسمان	_	_	_	_	_	_	_	_
+10	ب	به	ADP	_	_	_	_	_	_
+11	آسمان	آسمان	NOUN	_	Number=Sing	_	_	_	_
+12	اندر	اندر	ADP	_	_	_	_	_	_
+13	آید	آمدن	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+14-15	سرم	_	_	_	_	_	_	_	_
+14	سر	سر	NOUN	_	Number=Sing	_	_	_	_
+15	م	من	PRON	_	Number=Sing|Person=1|PronType=Prs	_	_	_	_
+
+# sent_id = 120
+# section = sh5.9
+# text = ز تخم کیم وز کدامین گهر ... چه گویم چو پرسد کسی از پدر
+# vocalized = زِ تُخمِ کِیَم وَز کُدامین گُهَر ... چِه گویَم چو پُرسَد کَسی اَز پِدَر
+1	ز	از	ADP	_	_	_	_	_	_
+2	تخم	تخم	NOUN	_	Number=Sing	_	_	_	_
+3-4	کیم	_	_	_	_	_	_	_	_
+3	کی	که	PRON	_	PronType=Int	_	_	_	_
+4	م	بودن	AUX	_	Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	_	_	_	_
+5-6	وز	_	_	_	_	_	_	_	_
+5	و	و	CCONJ	_	_	_	_	_	_
+6	ز	از	ADP	_	_	_	_	_	_
+7	کدامین	کدامین	DET	_	PronType=Int	_	_	_	_
+8	گهر	گوهر	NOUN	_	Number=Sing	_	_	_	_
+9	...	...	PUNCT	_	_	_	_	_	_
+10	چه	چه	PRON	_	PronType=Int	_	_	_	_
+11	گویم	گفتن	VERB	_	Mood=Sub|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	_	_	_	_
+12	چو	چون	SCONJ	_	_	_	_	_	_
+13	پرسد	پرسیدن	VERB	_	Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+14	کسی	کس	PRON	_	Number=Sing|PronType=Ind	_	_	_	_
+15	از	از	ADP	_	_	_	_	_	_
+16	پدر	پدر	NOUN	_	Number=Sing	_	_	_	_
+
+# sent_id = 121
+# section = sh5.10
+# text = گر این پرسش از من بماند نهان ... نمانم ترا زنده اندر جهان
+# vocalized = گَر این پُرسِش اَز مَن بِمانَد نِهان ... نَمانَم تُرا زِندَه اَندَر جَهان
+1	گر	اگر	SCONJ	_	_	_	_	_	_
+2	این	این	DET	_	PronType=Dem	_	_	_	_
+3	پرسش	پرسش	NOUN	_	Number=Sing	_	_	_	_
+4	از	از	ADP	_	_	_	_	_	_
+5	من	من	PRON	_	Number=Sing|Person=1|PronType=Prs	_	_	_	_
+6	بماند	ماندن	VERB	_	Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+7	نهان	نهان	ADJ	_	_	_	_	_	_
+8	...	...	PUNCT	_	_	_	_	_	_
+9	نمانم	ماندن	VERB	_	Mood=Ind|Number=Sing|Person=1|Polarity=Neg|Tense=Pres|VerbForm=Fin	_	_	_	_
+10	ترا	تو	PRON	_	Number=Sing|Person=2|PronType=Prs	_	_	_	_
+11	زنده	زنده	ADJ	_	_	_	_	_	_
+12	اندر	اندر	ADP	_	_	_	_	_	_
+13	جهان	جهان	NOUN	_	Number=Sing	_	_	_	_
+
+# sent_id = 122
+# section = sh5.11
+# text = بدو گفت مادر که بشنو سخن ... بدین شادمان باش و تندی مکن
+# vocalized = بِدو گُفت مادَر کِه بِشنَو سُخُن ... بِدین شادَمان باش و تُندی مَکُن
+1-2	بدو	_	_	_	_	_	_	_	_
+1	بد	به	ADP	_	_	_	_	_	_
+2	و	او	PRON	_	Number=Sing|Person=3|PronType=Prs	_	_	_	_
+3	گفت	گفتن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+4	مادر	مادر	NOUN	_	Number=Sing	_	_	_	_
+5	که	که	SCONJ	_	_	_	_	_	_
+6	بشنو	شنیدن	VERB	_	Mood=Imp|Number=Sing|Person=2|VerbForm=Fin	_	_	_	_
+7	سخن	سخن	NOUN	_	Number=Sing	_	_	_	_
+8	...	...	PUNCT	_	_	_	_	_	_
+9-10	بدین	_	_	_	_	_	_	_	_
+9	بد	به	ADP	_	_	_	_	_	_
+10	ین	این	PRON	_	Number=Sing|PronType=Dem	_	_	_	_
+11	شادمان	شادمان	ADJ	_	_	_	_	_	_
+12	باش	بودن	AUX	_	Mood=Imp|Number=Sing|Person=2|VerbForm=Fin	_	_	_	_
+13	و	و	CCONJ	_	_	_	_	_	_
+14	تندی	تندی	NOUN	_	Number=Sing	_	_	_	_
+15	مکن	کردن	VERB	_	Mood=Imp|Number=Sing|Person=2|Polarity=Neg|VerbForm=Fin	_	_	_	_
+
+# sent_id = 123
+# section = sh5.12
+# text = تو پور گو پیلتن رستمی ... ز دستان سامی و از نیرمی
+# vocalized = تو پورِ گَوِ پیلتَن رُستَمی ... زِ دَستانِ سامی وَ اَز نیرَمی
+1	تو	تو	PRON	_	Number=Sing|Person=2|PronType=Prs	_	_	_	_
+2	پور	پور	NOUN	_	Number=Sing	_	_	_	_
+3	گو	گو	NOUN	_	Number=Sing	_	_	_	_
+4	پیلتن	پیلتن	ADJ	_	_	_	_	_	_
+5-6	رستمی	_	_	_	_	_	_	_	_
+5	رستم	رستم	PROPN	_	Number=Sing	_	_	_	_
+6	ی	بودن	AUX	_	Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin	_	_	_	_
+7	...	...	PUNCT	_	_	_	_	_	_
+8	ز	از	ADP	_	_	_	_	_	_
+9	دستان	دستان	PROPN	_	Number=Sing	_	_	_	_
+10-11	سامی	_	_	_	_	_	_	_	_
+10	سام	سام	PROPN	_	Number=Sing	_	_	_	_
+11	ی	بودن	AUX	_	Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin	_	_	_	_
+12	و	و	CCONJ	_	_	_	_	_	_
+13	از	از	ADP	_	_	_	_	_	_
+14-15	نیرمی	_	_	_	_	_	_	_	_
+14	نیرم	نیرم	PROPN	_	Number=Sing	_	_	_	_
+15	ی	بودن	AUX	_	Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin	_	_	_	_
+
+# sent_id = 124
+# section = sh5.13
+# text = ازیرا سرت ز آسمان برترست ... که تخم تو زان نامور گوهرست
+# vocalized = اَزیرا سَرَت زِ آسمان بَرتَرَست ... کِه تُخمِ تو زان ناموَر گوهَرَست
+1	ازیرا	ازیرا	ADV	_	_	_	_	_	_
+2-3	سرت	_	_	_	_	_	_	_	_
+2	سر	سر	NOUN	_	Number=Sing	_	_	_	_
+3	ت	تو	PRON	_	Number=Sing|Person=2|PronType=Prs	_	_	_	_
+4	ز	از	ADP	_	_	_	_	_	_
+5	آسمان	آسمان	NOUN	_	Number=Sing	_	_	_	_
+6-7	برترست	_	_	_	_	_	_	_	_
+6	برتر	بر	ADJ	_	Degree=Cmp	_	_	_	_
+7	ست	بودن	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+8	...	...	PUNCT	_	_	_	_	_	_
+9	که	که	SCONJ	_	_	_	_	_	_
+10	تخم	تخم	NOUN	_	Number=Sing	_	_	_	_
+11	تو	تو	PRON	_	Number=Sing|Person=2|PronType=Prs	_	_	_	_
+12-13	زان	_	_	_	_	_	_	_	_
+12	ز	از	ADP	_	_	_	_	_	_
+13	ان	آن	DET	_	PronType=Dem	_	_	_	_
+14	نامور	نامور	ADJ	_	_	_	_	_	_
+15-16	گوهرست	_	_	_	_	_	_	_	_
+15	گوهر	گوهر	NOUN	_	Number=Sing	_	_	_	_
+16	ست	بودن	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+
+# sent_id = 125
+# section = sh5.14
+# text = جهان‌آفرین تا جهان آفرید ... سواری چو رستم نیامد پدید
+# vocalized = جَهان‌آفَرین تا جَهان آفَرید ... سَواری چو رُستَم نَیامَد پَدید
+1	جهان‌آفرین	جهان‌آفرین	NOUN	_	Number=Sing	_	_	_	_
+2	تا	تا	SCONJ	_	_	_	_	_	_
+3	جهان	جهان	NOUN	_	Number=Sing	_	_	_	_
+4	آفرید	آفریدن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+5	...	...	PUNCT	_	_	_	_	_	_
+6	سواری	سوار	NOUN	_	Definite=Ind|Number=Sing	_	_	_	_
+7	چو	چون	ADP	_	_	_	_	_	_
+8	رستم	رستم	PROPN	_	Number=Sing	_	_	_	_
+9	نیامد	آمدن	VERB	_	Mood=Ind|Number=Sing|Person=3|Polarity=Neg|Tense=Past|VerbForm=Fin	_	_	_	_
+10	پدید	پدید	ADV	_	_	_	_	_	_
+
+# sent_id = 126
+# section = sh5.15
+# text = چو سام نریمان به گیتی نبود ... سرش را نیارست گردون بسود
+# vocalized = چو سامِ نَریمان بِه گیتی نَبود ... سَرَش را نَیارَست گَردون بِسود
+1	چو	چون	ADP	_	_	_	_	_	_
+2	سام	سام	PROPN	_	Number=Sing	_	_	_	_
+3	نریمان	نریمان	PROPN	_	Number=Sing	_	_	_	_
+4	به	به	ADP	_	_	_	_	_	_
+5	گیتی	گیتی	NOUN	_	Number=Sing	_	_	_	_
+6	نبود	بودن	VERB	_	Mood=Ind|Number=Sing|Person=3|Polarity=Neg|Tense=Past|VerbForm=Fin	_	_	_	_
+7	...	...	PUNCT	_	_	_	_	_	_
+8-9	سرش	_	_	_	_	_	_	_	_
+8	سر	سر	NOUN	_	Number=Sing	_	_	_	_
+9	ش	او	PRON	_	Number=Sing|Person=3|PronType=Prs	_	_	_	_
+10	را	را	ADP	_	_	_	_	_	_
+11	نیارست	یارستن	VERB	_	Mood=Ind|Number=Sing|Person=3|Polarity=Neg|Tense=Past|VerbForm=Fin	_	_	_	_
+12	گردون	گردون	NOUN	_	Number=Sing	_	_	_	_
+13	بسود	سودن	VERB	_	VerbForm=Inf	_	_	_	_
+
+# sent_id = 127
+# section = sh5.16
+# text = یکی نامه از رستم جنگ جوی ... بیاورد و بنمود پنهان بدوی
+# vocalized = یِکی نامَه اَز رُستَمِ جَنگ جوی ... بِیاوَرد و بِنمود پَنهان بِدوی
+1	یکی	یکی	DET	_	PronType=Ind	_	_	_	_
+2	نامه	نامه	NOUN	_	Number=Sing	_	_	_	_
+3	از	از	ADP	_	_	_	_	_	_
+4	رستم	رستم	PROPN	_	Number=Sing	_	_	_	_
+5	جنگ	جنگجو	ADJ	_	_	_	_	_	_
+6	جوی	جنگجو	ADJ	_	_	_	_	_	_
+7	...	...	PUNCT	_	_	_	_	_	_
+8	بیاورد	آوردن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+9	و	و	CCONJ	_	_	_	_	_	_
+10	بنمود	نمودن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+11	پنهان	پنهان	ADV	_	_	_	_	_	_
+12-13	بدوی	_	_	_	_	_	_	_	_
+12	بد	به	ADP	_	_	_	_	_	_
+13	وی	او	PRON	_	Number=Sing|Person=3|PronType=Prs	_	_	_	_
+
+# sent_id = 128
+# section = sh5.17
+# text = سه یاقوت رخشان به سه مهره زر ... از ایران فرستاده بودش پدر
+# vocalized = سِه یاقوتِ رَخشان بِه سِه مُهرَه زَر ... اَز ایران فِرِستادَه بودَش پِدَر
+1	سه	سه	NUM	_	NumType=Card	_	_	_	_
+2	یاقوت	یاقوت	NOUN	_	Number=Sing	_	_	_	_
+3	رخشان	رخشان	ADJ	_	_	_	_	_	_
+4	به	به	ADP	_	_	_	_	_	_
+5	سه	سه	NUM	_	NumType=Card	_	_	_	_
+6	مهره	مهره	NOUN	_	Number=Sing	_	_	_	_
+7	زر	زر	NOUN	_	Number=Sing	_	_	_	_
+8	...	...	PUNCT	_	_	_	_	_	_
+9	از	از	ADP	_	_	_	_	_	_
+10	ایران	ایران	PROPN	_	Number=Sing	_	_	_	_
+11	فرستاده	فرستادن	VERB	_	Tense=Past|VerbForm=Part	_	_	_	_
+12-13	بودش	_	_	_	_	_	_	_	_
+12	بود	بودن	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+13	ش	او	PRON	_	Number=Sing|Person=3|PronType=Prs	_	_	_	_
+14	پدر	پدر	NOUN	_	Number=Sing	_	_	_	_
+
+# sent_id = 129
+# section = sh5.18
+# text = بدو گفت افراسیاب این سخن ... نبایدکه داند ز سر تا به بن
+# vocalized = بِدو گُفت اَفراسیاب این سُخُن ... نَبایَدکِه دانَد زِ سَر تا بِه بُن
+1-2	بدو	_	_	_	_	_	_	_	_
+1	بد	به	ADP	_	_	_	_	_	_
+2	و	او	PRON	_	Number=Sing|Person=3|PronType=Prs	_	_	_	_
+3	گفت	گفتن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+4	افراسیاب	افراسیاب	PROPN	_	Number=Sing	_	_	_	_
+5	این	این	DET	_	PronType=Dem	_	_	_	_
+6	سخن	سخن	NOUN	_	Number=Sing	_	_	_	_
+7	...	...	PUNCT	_	_	_	_	_	_
+8-9	نبایدکه	_	_	_	_	_	_	_	_
+8	نباید	بایستن	VERB	_	Mood=Ind|Number=Sing|Person=3|Polarity=Neg|Tense=Pres|VerbForm=Fin	_	_	_	_
+9	که	که	SCONJ	_	_	_	_	_	_
+10	داند	دانستن	VERB	_	Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+11	ز	از	ADP	_	_	_	_	_	_
+12	سر	سر	NOUN	_	Number=Sing	_	_	_	_
+13	تا	تا	ADP	_	_	_	_	_	_
+14	به	به	ADP	_	_	_	_	_	_
+15	بن	بن	NOUN	_	Number=Sing	_	_	_	_
+
+# sent_id = 130
+# section = sh5.19
+# text = پدر گر شناسد که تو زین نشان ... شدستی سرافراز گردنگشان
+# vocalized = پِدَر گَر شِناسَد کِه تو زین نِشان ... شُدَستی سَراَفرازِ گَردَنگِشان
+1	پدر	پدر	NOUN	_	Number=Sing	_	_	_	_
+2	گر	اگر	SCONJ	_	_	_	_	_	_
+3	شناسد	شناختن	VERB	_	Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+4	که	که	SCONJ	_	_	_	_	_	_
+5	تو	تو	PRON	_	Number=Sing|Person=2|PronType=Prs	_	_	_	_
+6-7	زین	_	_	_	_	_	_	_	_
+6	ز	از	ADP	_	_	_	_	_	_
+7	ین	این	DET	_	PronType=Dem	_	_	_	_
+8	نشان	نشان	NOUN	_	Number=Sing	_	_	_	_
+9	...	...	PUNCT	_	_	_	_	_	_
+10-11	شدستی	_	_	_	_	_	_	_	_
+10	شد	شدن	VERB	_	Tense=Past|VerbForm=Part	_	_	_	_
+11	ستی	بودن	AUX	_	Mood=Ind|Number=Sing|Person=2|Tense=Pres|VerbForm=Fin	_	_	_	_
+12	سرافراز	سرافراز	ADJ	_	_	_	_	_	_
+13	گردنگشان	گردنکش	ADJ	_	Number=Plur	_	_	_	_
+
+# sent_id = 131
+# section = sh5.20
+# text = چو داند بخواندت نزدیک خویش ... دل مادرت گردد از درد ریش
+# vocalized = چو دانَد بِخوانَدت نَزدیکِ خویش ... دِلِ مادَرَت گَردَد اَز دَرد ریش
+1	چو	چون	SCONJ	_	_	_	_	_	_
+2	داند	دانستن	VERB	_	Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+3-4	بخواندت	_	_	_	_	_	_	_	_
+3	بخواند	خواندن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+4	ت	تو	PRON	_	Number=Sing|Person=2|PronType=Prs	_	_	_	_
+5	نزدیک	نزدیک	ADP	_	_	_	_	_	_
+6	خویش	خویش	PRON	_	PronType=Prs|Reflex=Yes	_	_	_	_
+7	...	...	PUNCT	_	_	_	_	_	_
+8	دل	دل	NOUN	_	Number=Sing	_	_	_	_
+9-10	مادرت	_	_	_	_	_	_	_	_
+9	مادر	مادر	NOUN	_	Number=Sing	_	_	_	_
+10	ت	تو	PRON	_	Number=Sing|Person=2|PronType=Prs	_	_	_	_
+11	گردد	گشتن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+12	از	از	ADP	_	_	_	_	_	_
+13	درد	درد	NOUN	_	Number=Sing	_	_	_	_
+14	ریش	ریش	ADJ	_	_	_	_	_	_
+
+# sent_id = 132
+# section = sh5.21
+# text = چنین گفت سهراب کاندر جهان ... کسی این سخن را ندارد نهان
+# vocalized = چُنین گُفت سُهراب کْاَندَر جَهان ... کَسی این سُخُن را نَدارَد نِهان
+1	چنین	چنین	ADV	_	_	_	_	_	_
+2	گفت	گفتن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+3	سهراب	سهراب	PROPN	_	Number=Sing	_	_	_	_
+4-5	کاندر	_	_	_	_	_	_	_	_
+4	ک	که	SCONJ	_	_	_	_	_	_
+5	اندر	اندر	ADP	_	_	_	_	_	_
+6	جهان	جهان	NOUN	_	Number=Sing	_	_	_	_
+7	...	...	PUNCT	_	_	_	_	_	_
+8	کسی	کس	PRON	_	Number=Sing|PronType=Ind	_	_	_	_
+9	این	این	DET	_	PronType=Dem	_	_	_	_
+10	سخن	سخن	NOUN	_	Number=Sing	_	_	_	_
+11	را	را	ADP	_	_	_	_	_	_
+12	ندارد	داشتن	VERB	_	Mood=Ind|Number=Sing|Person=3|Polarity=Neg|Tense=Pres|VerbForm=Fin	_	_	_	_
+13	نهان	نهان	ADJ	_	_	_	_	_	_
+
+# sent_id = 133
+# section = sh5.22
+# text = بزرگان جنگ‌آور از باستان ... ز رستم زنند این زمان داستان
+# vocalized = بُزُرگانِ جَنگ‌آوَر اَز باستان ... زِ رُستَم زَنَند این زَمان داستان
+1	بزرگان	بزرگ	ADJ	_	Number=Plur	_	_	_	_
+2	جنگ‌آور	جنگ‌آور	ADJ	_	_	_	_	_	_
+3	از	از	ADP	_	_	_	_	_	_
+4	باستان	باستان	NOUN	_	Number=Sing	_	_	_	_
+5	...	...	PUNCT	_	_	_	_	_	_
+6	ز	از	ADP	_	_	_	_	_	_
+7	رستم	رستم	PROPN	_	Number=Sing	_	_	_	_
+8	زنند	زدن	VERB	_	Mood=Ind|Number=Plur|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+9	این	این	DET	_	PronType=Dem	_	_	_	_
+10	زمان	زمان	NOUN	_	Number=Sing	_	_	_	_
+11	داستان	داستان	NOUN	_	Number=Sing	_	_	_	_
+
+# sent_id = 134
+# section = sh5.23
+# text = نبرده نژادی که چونین بود ... نهان کردن از من چه آیین بود
+# vocalized = نَبَردَه نِژادی کِه چونین بُوَد ... نِهان کَردَن اَز مَن چِه آیین بُوَد
+1	نبرده	نبرده	ADJ	_	_	_	_	_	_
+2	نژادی	نژاد	NOUN	_	Definite=Ind|Number=Sing	_	_	_	_
+3	که	که	SCONJ	_	_	_	_	_	_
+4	چونین	چونین	ADJ	_	_	_	_	_	_
+5	بود	بودن	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+6	...	...	PUNCT	_	_	_	_	_	_
+7	نهان	نهان	ADJ	_	_	_	_	_	_
+8	کردن	کردن	VERB	_	VerbForm=Inf	_	_	_	_
+9	از	از	ADP	_	_	_	_	_	_
+10	من	من	PRON	_	Number=Sing|Person=1|PronType=Prs	_	_	_	_
+11	چه	چه	DET	_	PronType=Int	_	_	_	_
+12	آیین	آیین	NOUN	_	Number=Sing	_	_	_	_
+13	بود	بودن	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+
+# sent_id = 135
+# section = sh5.24
+# text = کنون من ز ترکان جنگ‌آوران ... فراز آورم لشکری بی کران
+# vocalized = کُنون مَن زِ تُرکانِ جَنگ‌آوَران ... فَراز آوَرَم لَشکَری بی کَران
+1	کنون	کنون	ADV	_	_	_	_	_	_
+2	من	من	PRON	_	Number=Sing|Person=1|PronType=Prs	_	_	_	_
+3	ز	از	ADP	_	_	_	_	_	_
+4	ترکان	ترک	NOUN	_	Number=Plur	_	_	_	_
+5	جنگ‌آوران	جنگ‌آور	ADJ	_	Number=Plur	_	_	_	_
+6	...	...	PUNCT	_	_	_	_	_	_
+7	فراز	فراز	ADV	_	_	_	_	_	_
+8	آورم	آوردن	VERB	_	Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	_	_	_	_
+9	لشکری	لشکر	NOUN	_	Definite=Ind|Number=Sing	_	_	_	_
+10	بی	بی‌کران	ADJ	_	_	_	_	_	_
+11	کران	بی‌کران	ADJ	_	_	_	_	_	_
+
+# sent_id = 136
+# section = sh5.25
+# text = برانگیزم از گاه کاووس را ... از ایران ببرم پی طوس را
+# vocalized = بَرانگیزَم اَز گاه کاووس را ... اَز ایران بِبُرَّم پَیِ طوس را
+1	برانگیزم	برانگیختن	VERB	_	Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	_	_	_	_
+2	از	از	ADP	_	_	_	_	_	_
+3	گاه	گاه	NOUN	_	Number=Sing	_	_	_	_
+4	کاووس	کاووس	PROPN	_	Number=Sing	_	_	_	_
+5	را	را	ADP	_	_	_	_	_	_
+6	...	...	PUNCT	_	_	_	_	_	_
+7	از	از	ADP	_	_	_	_	_	_
+8	ایران	ایران	PROPN	_	Number=Sing	_	_	_	_
+9	ببرم	بردن	VERB	_	Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	_	_	_	_
+10	پی	پی	NOUN	_	Number=Sing	_	_	_	_
+11	طوس	طوس	PROPN	_	Number=Sing	_	_	_	_
+12	را	را	ADP	_	_	_	_	_	_
+
+# sent_id = 137
+# section = sh5.26
+# text = به رستم دهم تخت و گرز و کلاه ... نشانمش بر گاه کاووس شاه
+# vocalized = بِه رُستَم دِهَم تَخت و گُرز و کُلاه ... نِشانَمش بَر گاهِ کاووس شاه
+1	به	به	ADP	_	_	_	_	_	_
+2	رستم	رستم	PROPN	_	Number=Sing	_	_	_	_
+3	دهم	دادن	VERB	_	Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	_	_	_	_
+4	تخت	تخت	NOUN	_	Number=Sing	_	_	_	_
+5	و	و	CCONJ	_	_	_	_	_	_
+6	گرز	گرز	NOUN	_	Number=Sing	_	_	_	_
+7	و	و	CCONJ	_	_	_	_	_	_
+8	کلاه	کلاه	NOUN	_	Number=Sing	_	_	_	_
+9	...	...	PUNCT	_	_	_	_	_	_
+10-11	نشانمش	_	_	_	_	_	_	_	_
+10	نشانم	نشاندن	VERB	_	Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	_	_	_	_
+11	ش	او	PRON	_	Number=Sing|Person=3|PronType=Prs	_	_	_	_
+12	بر	بر	ADP	_	_	_	_	_	_
+13	گاه	گاه	NOUN	_	Number=Sing	_	_	_	_
+14	کاووس	کاووس	PROPN	_	Number=Sing	_	_	_	_
+15	شاه	شاه	NOUN	_	Number=Sing	_	_	_	_
+
+# sent_id = 138
+# section = sh5.27
+# text = از ایران به توران شوم جنگ‌جوی ... ابا شاه روی اندر آرم بروی
+# vocalized = اَز ایران بِه توران شَوَم جَنگ‌جوی ... اَبا شاه روی اَندَر آرَم بِروی
+1	از	از	ADP	_	_	_	_	_	_
+2	ایران	ایران	PROPN	_	Number=Sing	_	_	_	_
+3	به	به	ADP	_	_	_	_	_	_
+4	توران	توران	PROPN	_	Number=Sing	_	_	_	_
+5	شوم	شدن	VERB	_	Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	_	_	_	_
+6	جنگ‌جوی	جنگجو	ADJ	_	_	_	_	_	_
+7	...	...	PUNCT	_	_	_	_	_	_
+8	ابا	با	ADP	_	_	_	_	_	_
+9	شاه	شاه	NOUN	_	Number=Sing	_	_	_	_
+10	روی	روی	NOUN	_	Number=Sing	_	_	_	_
+11	اندر	اندر	ADV	_	_	_	_	_	_
+12	آرم	آوردن	VERB	_	Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	_	_	_	_
+13-14	بروی	_	_	_	_	_	_	_	_
+13	ب	به	ADP	_	_	_	_	_	_
+14	روی	روی	NOUN	_	Number=Sing	_	_	_	_
+
+# sent_id = 139
+# section = sh5.28
+# text = بگیرم سر تخت افراسیاب ... سر نیزه بگذارم از آفتاب
+# vocalized = بِگیرَم سَرِ تَختِ اَفراسیاب ... سَرِ نیزَه بِگذارَم اَز آفتاب
+1	بگیرم	گرفتن	VERB	_	Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	_	_	_	_
+2	سر	سر	NOUN	_	Number=Sing	_	_	_	_
+3	تخت	تخت	NOUN	_	Number=Sing	_	_	_	_
+4	افراسیاب	افراسیاب	PROPN	_	Number=Sing	_	_	_	_
+5	...	...	PUNCT	_	_	_	_	_	_
+6	سر	سر	NOUN	_	Number=Sing	_	_	_	_
+7	نیزه	نیزه	NOUN	_	Number=Sing	_	_	_	_
+8	بگذارم	گذاشتن	VERB	_	Mood=Ind|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin	_	_	_	_
+9	از	از	ADP	_	_	_	_	_	_
+10	آفتاب	آفتاب	NOUN	_	Number=Sing	_	_	_	_
+
+# sent_id = 140
+# section = sh5.29
+# text = چو رستم پدر باشد و من پسر ... نباید به گیتی کسی تاجور
+# vocalized = چو رُستَم پِدَر باشَد و مَن پِسَر ... نَبایَد بِه گیتی کَسی تاجوَر
+1	چو	چون	SCONJ	_	_	_	_	_	_
+2	رستم	رستم	PROPN	_	Number=Sing	_	_	_	_
+3	پدر	پدر	NOUN	_	Number=Sing	_	_	_	_
+4	باشد	بودن	AUX	_	Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+5	و	و	CCONJ	_	_	_	_	_	_
+6	من	من	PRON	_	Number=Sing|Person=1|PronType=Prs	_	_	_	_
+7	پسر	پسر	NOUN	_	Number=Sing	_	_	_	_
+8	...	...	PUNCT	_	_	_	_	_	_
+9	نباید	بایستن	VERB	_	Mood=Ind|Number=Sing|Person=3|Polarity=Neg|Tense=Pres|VerbForm=Fin	_	_	_	_
+10	به	به	ADP	_	_	_	_	_	_
+11	گیتی	گیتی	NOUN	_	Number=Sing	_	_	_	_
+12	کسی	کس	PRON	_	Number=Sing|PronType=Ind	_	_	_	_
+13	تاجور	تاجور	ADJ	_	_	_	_	_	_
+
+# sent_id = 141
+# section = sh5.30
+# text = چو روشن بود روی خورشید و ماه ... ستاره چرا برفرازد کلاه
+# vocalized = چو روشَن بُوَد رویِ خوَرشید و ماه ... سِتارَه چِرا بَرفَرازَد کُلاه
+1	چو	چون	SCONJ	_	_	_	_	_	_
+2	روشن	روشن	ADJ	_	_	_	_	_	_
+3	بود	بودن	AUX	_	Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+4	روی	روی	NOUN	_	Number=Sing	_	_	_	_
+5	خورشید	خورشید	NOUN	_	Number=Sing	_	_	_	_
+6	و	و	CCONJ	_	_	_	_	_	_
+7	ماه	ماه	NOUN	_	Number=Sing	_	_	_	_
+8	...	...	PUNCT	_	_	_	_	_	_
+9	ستاره	ستاره	NOUN	_	Number=Sing	_	_	_	_
+10	چرا	چرا	ADV	_	PronType=Int	_	_	_	_
+11	برفرازد	برافراشتن	VERB	_	Mood=Sub|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	_	_	_	_
+12	کلاه	کلاه	NOUN	_	Number=Sing	_	_	_	_
+
+# sent_id = 142
+# section = sh5.31
+# text = ز هر سو سپه شد براو انجمن ... که هم باگهر بود هم تیغ زن
+# vocalized = زِ هَر سو سِپَهْ شُد بَراو اَنجُمَن ... کِه هَم باگُهَر بود هَم تیغ زَن
+1	ز	از	ADP	_	_	_	_	_	_
+2	هر	هر	DET	_	PronType=Tot	_	_	_	_
+3	سو	سو	NOUN	_	Number=Sing	_	_	_	_
+4	سپه	سپاه	NOUN	_	Number=Sing	_	_	_	_
+5	شد	شدن	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+6-7	براو	_	_	_	_	_	_	_	_
+6	بر	بر	ADP	_	_	_	_	_	_
+7	او	او	PRON	_	Number=Sing|Person=3|PronType=Prs	_	_	_	_
+8	انجمن	انجمن	NOUN	_	Number=Sing	_	_	_	_
+9	...	...	PUNCT	_	_	_	_	_	_
+10	که	که	SCONJ	_	_	_	_	_	_
+11	هم	هم	ADV	_	_	_	_	_	_
+12	باگهر	باگهر	ADJ	_	_	_	_	_	_
+13	بود	بودن	AUX	_	Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin	_	_	_	_
+14	هم	هم	ADV	_	_	_	_	_	_
+15	تیغ	تیغ‌زن	NOUN	_	Number=Sing	_	_	_	_
+16	زن	تیغ‌زن	NOUN	_	Number=Sing	_	_	_	_
