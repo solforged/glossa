@@ -9,6 +9,9 @@ import type { Work } from "../../../scripts/core/types";
 import { conlluKeys, type Words } from "../../../scripts/core/udpipe-reader";
 import { checkWikisource, wikisourceKeys, wikisourceWorks } from "../../../scripts/core/wikisource-reader";
 import { READER } from "./common";
+import { LEMMA_ALIASES as MIKHAILOVSKY_ALIASES, works as mikhailovskyWorks } from "./mikhailovsky/build";
+import { GLOSSARY as MIKHAILOVSKY_GLOSSARY } from "./mikhailovsky/lib/glossary";
+import { CONLLU_SHA as MIKHAILOVSKY_CONLLU, DATA as MIKHAILOVSKY_DATA, SOURCES as MIKHAILOVSKY_SOURCES } from "./mikhailovsky/sources";
 import { GLOSSARY as TKACHEV_GLOSSARY, TKACHEV } from "./tkachev/corpus";
 import { SOURCES as TKACHEV_SOURCES } from "./tkachev/sources";
 
@@ -42,6 +45,7 @@ async function unitKeys(units: readonly Unit[], aliases: Readonly<Record<string,
   return keys;
 }
 
+const mikhailovskyUnits = unitsIn(MIKHAILOVSKY_DATA, MIKHAILOVSKY_CONLLU);
 
 export const COLLECTIONS: readonly CollectionSource[] = [
   {
@@ -51,5 +55,13 @@ export const COLLECTIONS: readonly CollectionSource[] = [
     check: (force) => checkWikisource(TKACHEV, force),
     keys: () => wikisourceKeys(TKACHEV),
     works: (words) => wikisourceWorks(TKACHEV, words),
+  },
+  {
+    id: "mikhailovsky",
+    sources: MIKHAILOVSKY_SOURCES,
+    glossary: MIKHAILOVSKY_GLOSSARY,
+    check: (force) => fetchR2Conllu(`${READER}/mikhailovsky`, join(MIKHAILOVSKY_DATA, "conllu"), MIKHAILOVSKY_CONLLU, force),
+    keys: () => unitKeys(mikhailovskyUnits, MIKHAILOVSKY_ALIASES),
+    works: mikhailovskyWorks,
   },
 ];
