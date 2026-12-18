@@ -88,6 +88,7 @@ export const READERS = {
   sanskrit: { pack: "san", shelf: "indian" },
   chinese: { pack: "lzh", shelf: "chinese" },
   persian: { pack: "fas", shelf: "persian-arabic" },
+  arabic: { pack: "ara", shelf: "persian-arabic" },
   italian: { pack: "ita", shelf: "romance" },
   spanish: { pack: "osp", shelf: "romance" },
   // The Bible: the originals, then the translations in the order they were made.
@@ -132,6 +133,8 @@ export const MOVED: Readonly<Record<string, { reader: ReaderId; collection: stri
   rigveda: { reader: "sanskrit", collection: "rigveda" },
   upanishads: { reader: "sanskrit", collection: "upanishads" },
   gita: { reader: "sanskrit", collection: "gita" },
+  muqaddimah: { reader: "arabic", collection: "muqaddimah" },
+  "wisdom-arabic": { reader: "arabic", collection: "house-of-wisdom" },
   shahnameh: { reader: "persian", collection: "rostam-and-sohrab" },
   "wisdom-persian": { reader: "persian", collection: "house-of-wisdom" },
 };

@@ -1,0 +1,274 @@
+{
+ "source": "Abū Jaʿfar Muḥammad ibn Jarīr al-Ṭabarī, Tārīkh al-rusul wa-l-mulūk (History of the Prophets and Kings), year 60 AH, from the chapter on the Kūfans’ correspondence with al-Ḥusayn and the mission of Muslim ibn ʿAqīl. Continuous passage from Muḥammad Abū l-Faḍl Ibrāhīm’s edition (2nd ed., Cairo: Dār al-Maʿārif, 1387/1967, built on M. J. de Goeje’s Leiden edition, Series II), vol. V, pp. 351–355. Arabic primary witness: OpenITI 0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown (commit 04a2bfdd, from Shamela book 9783), collated against OpenITI 0310Tabari.Tarikh.JK000157-ara2. A citation gives the printed Dār al-Maʿārif page on which the passage starts, followed by this reader’s unit on that page (351.1–355.6). Quoted letters appear on separate rows with localized speaker cues to distinguish them from the reporting narrative; transmitter chains (isnāds) are preserved in full. Textual emendations verified against JK000157: وأن for وإن after عرف أن (351.3), الحنفي for Shamela’s typing slip الحتفى (353.1), and restoration of بالطريق dropped across the pp. 353–354 page break (353.7). Light reading normalizations: missing hamzas, dotless final yāʾ and tāʾ marbūṭa (الكوفة for الكوفه), line-break ابن in medial patronymics, stray punctuation at 351.3, and expansion of abbreviated eulogies (ع → عليه السلام at 354.2, ص → صلى الله عليه وسلم at 354.4). OpenITI markup is stripped and Dār al-Maʿārif’s square brackets are retained for editorially supplied text (351.2). The OpenITI text and this adaptation are CC BY-NC-SA 4.0 (noncommercial, attribution, share alike). English, notes, and reading glosses are new AI-assisted drafts translated directly from the Arabic and checked in a second-pass review against the Arabic, without consulting I. K. A. Howard’s published translation (SUNY vol. XIX, linked below for reader comparison).",
+ "links": [
+  {
+   "label": "Start of the passage in Dār al-Maʿārif, vol. V, p. 351 (Shamela)",
+   "url": "https://shamela.ws/book/9783/2811"
+  },
+  {
+   "label": "OpenITI Arabic text (Shamela0009783BK1-ara1.mARkdown)",
+   "url": "https://github.com/OpenITI/0325AH/blob/04a2bfdd5f4d6fcfcf5f3021fa0a937ebc67dbb4/data/0310Tabari/0310Tabari.Tarikh/0310Tabari.Tarikh.Shamela0009783BK1-ara1.mARkdown"
+  },
+  {
+   "label": "Reuse terms: CC BY-NC-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+  },
+  {
+   "label": "I. K. A. Howard, The History of al-Ṭabarī, vol. XIX (for comparison)",
+   "url": "https://archive.org/details/tabarivolume19"
+  }
+ ],
+ "rows": [
+  {
+   "id": "351.1",
+   "original": "وأما أبو مخنف فإنه ذكر من قصة مسلم بن عقيل وشخوصه إلى الكوفة ومقتله قصة هي أشبع وأتم من خبر عمار الدهني عن أبي جعفر الذي ذكرناه، ما حدثت عن هشام بن محمد، عنه، قال: حدثني عبد الرحمن بن جندب، قال: حدثني عقبة بن سمعان مولى الرباب ابنة امرئ القيس الكلبية امرأة حسين — وكانت مع سكينة ابنة حسين، وهو مولى لأبيها، وهي إذ ذاك صغيرة — قال: خرجنا فلزمنا الطريق الأعظم.",
+   "english": "As for Abū Mikhnaf, he gave an account of Muslim ibn ʿAqīl, his departure for Kūfa, and his killing that is fuller and more complete than the report of ʿAmmār al-Duhnī from Abū Jaʿfar which we have just related — namely, what was related to me from Hishām ibn Muḥammad, on his [Abū Mikhnaf’s] authority, who said: ʿAbd al-Raḥmān ibn Jundab related to me, saying: ʿUqba ibn Samʿān — client of al-Rabāb al-Kalbiyya, daughter of Imruʾ al-Qays, wife of al-Ḥusayn (al-Rabāb was with Sukayna, daughter of al-Ḥusayn — ʿUqba was a client of her father — and Sukayna was then a small child) — related to me, saying: We set out and kept to the main highway.",
+   "note": "Al-Ṭabarī opens by weighing two parallel reports: he has just given a brief summary from ʿAmmār al-Duhnī on the authority of Abū Jaʿfar (Muḥammad al-Bāqir), and now turns to the Kūfan historian Abū Mikhnaf (d. 157/774) as transmitted by Hishām ibn Muḥammad al-Kalbī (d. 204/819). ʿUqba ibn Samʿān survived Karbalāʾ and is a primary eyewitness for al-Ḥusayn’s household; “her father” (abīhā) refers to al-Rabāb’s father Imruʾ al-Qays, explaining how ʿUqba came to be her client."
+  },
+  {
+   "id": "351.2",
+   "original": "[فقال للحسين أهل بيته: لو تنكبت الطريق الأعظم كما فعل ابن الزبير لا يلحقك الطلب، قال: لا، والله لا أفارقه حتى يقضي الله ما هو أحب إليه، قال: فاستقبلنا عبد الله بن مطيع فقال للحسين: جعلت فداك! أين تريد؟ قال: أما الآن فإني أريد مكة، وأما بعدها فإني أستخير الله،] قال: خار الله لك، وجعلنا فداك، فإذا أنت أتيت مكة فإياك أن تقرب الكوفة، فإنها بلدة مشئومة، بها قتل أبوك، وخذل أخوك، واغتيل بطعنة كادت تأتي على نفسه، الزم الحرم، فإنك سيد العرب، لا يعدل بك والله أهل الحجاز أحدا، ويتداعى إليك الناس من كل جانب، لا تفارق الحرم فداك عمي وخالي، فوالله لئن هلكت لنسترقن بعدك.",
+   "english": "[Members of al-Ḥusayn’s household said to him: “If only you would turn off the main highway, as Ibn al-Zubayr did, so that pursuit will not overtake you.” He answered: “No, by God, I will not leave it until God decrees whatever is most pleasing to Him.” He said: Then ʿAbd Allāh ibn Muṭīʿ met us on the road and said to al-Ḥusayn: “May I be made your ransom! Where are you bound?” He replied: “For now I am bound for Mecca; as for what comes after, I shall ask God to choose the best course for me.”] Ibn Muṭīʿ said: “May God choose what is best for you, and make us your ransom! When you reach Mecca, beware of going near Kūfa, for it is an ill-omened city. There your father was killed, and your brother was abandoned and struck by an assassin’s thrust that nearly cost him his life. Keep to the Sanctuary, for you are the lord of the Arabs: by God, the people of the Ḥijāz set no one on a par with you, and people will rally to you from every quarter. Do not leave the Sanctuary — may my paternal and maternal uncles be your ransom! For by God, if you perish, we shall surely be reduced to slavery after you.”",
+   "note": "Square brackets are retained from Dār al-Maʿārif’s edition for lines supplied from other witnesses. Ibn Muṭīʿ recalls ʿAlī’s assassination at Kūfa (40/661) and the mutiny against al-Ḥasan ibn ʿAlī, who was stabbed in the thigh at al-Madāʾin before making terms with Muʿāwiya."
+  },
+  {
+   "id": "351.3",
+   "original": "فأقبل حتى نزل مكة، فأقبل أهلها يختلفون إليه ويأتونه ومن كان بها من المعتمرين وأهل الآفاق، وابن الزبير بها قد لزم الكعبة، فهو قائم يصلي عندها عامة النهار ويطوف، ويأتي حسينا فيمن يأتيه، فيأتيه اليومين المتواليين، ويأتيه بين كل يومين مرة، ولا يزال يشير عليه بالرأي وهو أثقل خلق الله على ابن الزبير، قد عرف أن أهل الحجاز لا يبايعونه ولا يتابعونه أبدا ما دام حسين بالبلد، وأن حسينا أعظم في أعينهم وأنفسهم منه، وأطوع في الناس منه.",
+   "english": "He pressed on until he alighted in Mecca. Its inhabitants began frequenting him and coming to visit him, along with those performing the lesser pilgrimage (ʿumra) and visitors from outlying lands. Ibn al-Zubayr was also there, keeping close to the Kaʿba, standing in prayer beside it most of the day and making the circuits. He too would visit al-Ḥusayn among the rest — coming two days running, or once every other day — and never ceased offering him counsel, even though al-Ḥusayn was the heaviest burden of all God’s creatures upon Ibn al-Zubayr. He knew well that the people of the Ḥijāz would never pledge allegiance to him or follow him so long as al-Ḥusayn remained in town, and that al-Ḥusayn stood higher in their eyes and hearts than he did, and commanded readier obedience among the people than he."
+  },
+  {
+   "id": "351.4",
+   "original": "فلما بلغ أهل الكوفة هلاك معاوية أرجف أهل العراق بيزيد، وقالوا: قد امتنع حسين وابن الزبير، ولحقا بمكة، فكتب أهل الكوفة إلى حسين، وعليهم النعمان بن بشير.",
+   "english": "When news of Muʿāwiya’s death reached the people of Kūfa, the people of Iraq spread unsettling rumors against Yazīd and said: “Al-Ḥusayn and Ibn al-Zubayr have withheld allegiance and betaken themselves to Mecca.” So the people of Kūfa wrote to al-Ḥusayn; at that time al-Nuʿmān ibn Bashīr was governor over them."
+  },
+  {
+   "id": "352.1",
+   "original": "قال أبو مخنف: فحدثني الحجاج بن علي، عن محمد بن بشر الهمداني، قال: اجتمعت الشيعة في منزل سليمان بن صرد، فذكرنا هلاك معاوية، فحمدنا الله عليه، فقال لنا سليمان بن صرد: إن معاوية قد هلك، وإن حسينا قد تقبض على القوم ببيعته، وقد خرج إلى مكة، وأنتم شيعته وشيعة أبيه، فإن كنتم تعلمون أنكم ناصروه ومجاهدو عدوه فاكتبوا إليه، وإن خفتم الوهل والفشل فلا تغروا الرجل من نفسه، قالوا: لا، بل نقاتل عدوه ونقتل أنفسنا دونه، قال: فاكتبوا إليه، فكتبوا إليه:",
+   "english": "Abū Mikhnaf said: Al-Ḥajjāj ibn ʿAlī related to me, from Muḥammad ibn Bishr al-Hamdānī, who said: The Shīʿa gathered at the house of Sulaymān ibn Ṣurad. We spoke of Muʿāwiya’s death and praised God for it. Sulaymān ibn Ṣurad said to us: “Muʿāwiya has perished, and al-Ḥusayn has withheld his pledge of allegiance from those people and departed for Mecca. You are his partisans and his father’s partisans. If you know that you will aid him and fight his enemy, then write to him; but if you fear faintheartedness and weakness, do not deceive the man into risking his life.” They answered: “No — rather we will fight his enemy and lay down our lives in his defense.” He said: “Then write to him.” So they wrote to him:"
+  },
+  {
+   "id": "352.2",
+   "speaker": [
+    "الكتاب الأول",
+    "Letter 1 · Sulaymān ibn Ṣurad et al."
+   ],
+   "original": "بسم الله الرحمن الرحيم. لحسين بن علي من سليمان بن صرد والمسيب بن نجبة ورفاعة بن شداد وحبيب بن مظاهر وشيعته من المؤمنين والمسلمين من أهل الكوفة: سلام عليك، فإنا نحمد إليك الله الذي لا إله إلا هو، أما بعد، فالحمد لله الذي قصم عدوك الجبار العنيد الذي انتزى على هذه الأمة فابتزها أمرها، وغصبها فيئها، وتأمر عليها بغير رضا منها، ثم قتل خيارها، واستبقى شرارها، وجعل مال الله دولة بين جبابرتها وأغنيائها، فبعدا له كما بعدت ثمود! إنه ليس علينا إمام، فأقبل لعل الله أن يجمعنا بك على الحق، والنعمان بن بشير في قصر الإمارة لسنا نجتمع معه في جمعة، ولا نخرج معه إلى عيد، ولو قد بلغنا أنك قد أقبلت إلينا أخرجناه حتى نلحقه بالشام إن شاء الله، والسلام ورحمة الله عليك.",
+   "english": "In the name of God, the Merciful, the Compassionate. To al-Ḥusayn ibn ʿAlī from Sulaymān ibn Ṣurad, al-Musayyab ibn Najaba, Rifāʿa ibn Shaddād, Ḥabīb ibn Muẓāhir, and his partisans among the believers and Muslims of Kūfa: Peace be upon you. We praise to you God, besides whom there is no god. Now then: praise be to God, who has shattered your stubborn, tyrannical enemy — the man who sprang upon this community, stripped it of its authority, usurped its public revenue (fayʾ), and set himself as commander over it without its consent; then slew its best men, spared its worst, and turned God’s wealth into a closed circulation among its tyrants and its rich. Away with him, as Thamūd was cast away! We have no imam over us, so come — perhaps God will unite us through you upon the truth. Al-Nuʿmān ibn Bashīr sits in the governor’s palace; we do not assemble with him for Friday prayer, nor do we go out with him for any festival. Once word reaches us that you have set out toward us, we will drive him out until we send him back to Syria, God willing. Peace and God’s mercy be upon you.",
+   "note": "The letter weaves in three Qurʾānic echoes: “stubborn, tyrannical” (jabbār ʿanīd, Q 11:59, 14:15); public revenue (fayʾ) and wealth circulating “among the rich” (dūla bayna l-aghniyāʾ, Q 59:7); and the imprecation “Away with him, as Thamūd was cast away!” (echoing Q 11:95)."
+  },
+  {
+   "id": "352.3",
+   "original": "قال: ثم سرحنا بالكتاب مع عبد الله بن سبع الهمداني وعبد الله بن وال، وأمرناهما بالنجاء، فخرج الرجلان مسرعين حتى قدما على حسين لعشر مضين من شهر رمضان بمكة، ثم لبثنا يومين، ثم سرحنا إليه قيس بن مسهر الصيداوي وعبد الرحمن بن عبد الله بن الكدن الأرحبي وعمارة بن عبيد السلولي، فحملوا معهم نحوا من ثلاثة وخمسين صحيفة، الصحيفة من الرجل والاثنين والأربعة.",
+   "english": "He said: Then we dispatched the letter with ʿAbd Allāh ibn Sabuʿ al-Hamdānī and ʿAbd Allāh ibn Wāl, instructing them to make haste. The two men set out swiftly until they reached al-Ḥusayn in Mecca when ten nights of the month of Ramaḍān had passed. Then we waited two days, and dispatched to him Qays ibn Mus-hir al-Ṣaydāwī, ʿAbd al-Raḥmān ibn ʿAbd Allāh ibn al-Kadan al-Arḥabī, and ʿUmāra ibn ʿUbayd al-Salūlī; they carried with them some fifty-three sheets, each sheet from one man, or two, or four."
+  },
+  {
+   "id": "353.1",
+   "original": "قال: ثم لبثنا يومين آخرين، ثم سرحنا إليه هانئ بن هانئ السبيعي وسعيد بن عبد الله الحنفي، وكتبنا معهما:",
+   "english": "He said: Then we waited two more days, and dispatched to him Hāniʾ ibn Hāniʾ al-Sabīʿī and Saʿīd ibn ʿAbd Allāh al-Ḥanafī, and wrote by them:",
+   "note": "Textual note: الحنفي (al-Ḥanafī) is corrected from Shamela’s typing slip الحتفى, matching OpenITI JK000157 and the spelling الحنفي in 353.5."
+  },
+  {
+   "id": "353.2",
+   "speaker": [
+    "الكتاب الثاني",
+    "Letter 2 · The Kūfan Shīʿa"
+   ],
+   "original": "بسم الله الرحمن الرحيم. لحسين بن علي من شيعته من المؤمنين والمسلمين، أما بعد، فحيهلا، فإن الناس ينتظرونك، ولا رأي لهم في غيرك، فالعجل العجل، والسلام عليك.",
+   "english": "In the name of God, the Merciful, the Compassionate. To al-Ḥusayn ibn ʿAlī from his partisans among the believers and Muslims. Now then: come at once! The people are waiting for you and have no mind for anyone else. Hurry, hurry! Peace be upon you."
+  },
+  {
+   "id": "353.3",
+   "original": "وكتب شبث بن ربعي وحجار بن أبجر ويزيد بن الحارث بن يزيد بن رويم وعزرة بن قيس وعمرو بن الحجاج الزبيدي ومحمد بن عمير التميمي:",
+   "english": "And Shabath ibn Ribʿī, Ḥajjār ibn Abjar, Yazīd ibn al-Ḥārith ibn Yazīd ibn Ruwaym, ʿAzra ibn Qays, ʿAmr ibn al-Ḥajjāj al-Zubaydī, and Muḥammad ibn ʿUmayr al-Tamīmī wrote:"
+  },
+  {
+   "id": "353.4",
+   "speaker": [
+    "الكتاب الثالث",
+    "Letter 3 · Shabath ibn Ribʿī et al."
+   ],
+   "original": "أما بعد، فقد اخضر الجناب، وأينعت الثمار، وطمت الجمام، فإذا شئت فاقدم على جند لك مجند، والسلام عليك.",
+   "english": "Now then: the countryside has turned green, the fruit has ripened, and the wells are brimming full. Whenever you wish, come to an army already mustered for you. Peace be upon you.",
+   "note": "Al-Ṭabarī’s readers knew the bitter sequel: several of these leading Kūfan tribal notables — including Shabath ibn Ribʿī, Ḥajjār ibn Abjar, and ʿAmr ibn al-Ḥajjāj — later rallied to ʿUbayd Allāh ibn Ziyād and took the field against al-Ḥusayn at Karbalāʾ."
+  },
+  {
+   "id": "353.5",
+   "original": "وتلاقت الرسل كلها عنده، فقرأ الكتب، وسأل الرسل عن أمر الناس، ثم كتب مع هانئ بن هانئ السبيعي وسعيد بن عبد الله الحنفي، وكانا آخر الرسل:",
+   "english": "All the messengers met together at his quarters. He read the letters, questioned the messengers about how things stood with the people, and then wrote back by Hāniʾ ibn Hāniʾ al-Sabīʿī and Saʿīd ibn ʿAbd Allāh al-Ḥanafī, who were the last of the messengers:"
+  },
+  {
+   "id": "353.6",
+   "speaker": [
+    "جواب الحسين",
+    "Al-Ḥusayn’s reply"
+   ],
+   "original": "بسم الله الرحمن الرحيم. من حسين بن علي إلى الملإ من المؤمنين والمسلمين، أما بعد، فإن هانئا وسعيدا قدما علي بكتبكم، وكانا آخر من قدم علي من رسلكم، وقد فهمت كل الذي اقتصصتم وذكرتم، ومقالة جلكم: إنه ليس علينا إمام، فأقبل لعل الله أن يجمعنا بك على الهدى والحق. وقد بعثت إليكم أخي وابن عمي وثقتي من أهل بيتي، وأمرته أن يكتب إلي بحالكم وأمركم ورأيكم، فإن كتب إلي أنه قد أجمع رأي ملئكم وذوي الفضل والحجى منكم على مثل ما قدمت علي به رسلكم، وقرأت في كتبكم، أقدم عليكم وشيكا إن شاء الله، فلعمري ما الإمام إلا العامل بالكتاب، والآخذ بالقسط، والدائن بالحق، والحابس نفسه على ذات الله، والسلام.",
+   "english": "In the name of God, the Merciful, the Compassionate. From al-Ḥusayn ibn ʿAlī to the assembly of the believers and Muslims. Now then: Hāniʾ and Saʿīd have come to me with your letters, being the last of your messengers to reach me. I have understood all that you recounted and reported, and the words of most of you: “We have no imam over us, so come — perhaps God will unite us through you upon guidance and truth.” I have sent to you my brother and cousin, the one I trust among my household, and I have instructed him to write back to me about your condition, your affairs, and your counsel. If he writes to me that the mind of your assembly and of your men of merit and sound judgment is united on the like of what your messengers brought me and what I have read in your letters, I shall come to you soon, God willing. For by my life, an imam is none other than one who acts by the Book, upholds justice, professes the truth, and devotes himself wholly to God’s cause. Peace."
+  },
+  {
+   "id": "353.7",
+   "original": "قال أبو مخنف: وذكر أبو المخارق الراسبي، قال: اجتمع ناس من الشيعة بالبصرة في منزل امرأة من عبد القيس يقال لها مارية ابنة سعد — أو منقذ — أياما، وكانت تشيع، وكان منزلها لهم مألفا يتحدثون فيه، وقد بلغ ابن زياد إقبال الحسين، فكتب إلى عامله بالبصرة أن يضع المناظر ويأخذ بالطريق.",
+   "english": "Abū Mikhnaf said: Abū l-Mukhāriq al-Rāsibī reported, saying: A group of the Shīʿa in Basra gathered for several days at the house of a woman of ʿAbd al-Qays called Māriya, daughter of Saʿd — or of Munqidh. She held Shīʿī sympathies, and her house was a familiar meeting place where they would converse. Word of al-Ḥusayn’s advance had reached Ibn Ziyād, so he wrote to his deputy in Basra to post lookouts and guard the road.",
+   "note": "Here Abū Mikhnaf inserts a parallel Basra report before returning to Muslim ibn ʿAqīl’s dispatch at 354.3. Textual note: بالطريق (“the road”) is restored from OpenITI JK000157 where Shamela dropped the word across the pp. 353–354 page break."
+  },
+  {
+   "id": "354.1",
+   "original": "قال: فأجمع يزيد بن نبيط الخروج — وهو من عبد القيس — إلى الحسين، وكان له بنون عشرة، فقال: أيكم يخرج معي؟ فانتدب معه ابنان له: عبد الله وعبيد الله، فقال لأصحابه في بيت تلك المرأة: إني قد أزمعت على الخروج، وأنا خارج، فقالوا له: إنا نخاف عليك أصحاب ابن زياد، فقال: إني والله لو قد استوت أخفافهما بالجدد لهان علي طلب من طلبني.",
+   "english": "He said: Yazīd ibn Nubayṭ — who was of ʿAbd al-Qays — resolved to set out for al-Ḥusayn. He had ten sons, and asked them, “Which of you will go out with me?” Two of his sons volunteered to go with him: ʿAbd Allāh and ʿUbayd Allāh. He told his companions in that woman’s house, “I have made up my mind to leave, and I am leaving.” They said to him, “We fear Ibn Ziyād’s men for you.” He answered: “By God, once my two sons’ camels’ pads are steady on the hard open ground, I shall make light of anyone who pursues me.”"
+  },
+  {
+   "id": "354.2",
+   "original": "قال: ثم خرج فتقدى في الطريق حتى انتهى إلى حسين عليه السلام، فدخل في رحله بالأبطح، وبلغ الحسين مجيئه، فجعل يطلبه، وجاء الرجل إلى رحل الحسين، فقيل له: قد خرج إلى منزلك، فأقبل في أثره، ولما لم يجده الحسين جلس في رحله ينتظره، وجاء البصري فوجده في رحله جالسا، فقال: «بفضل الله وبرحمته فبذلك فليفرحوا». قال: فسلم عليه، وجلس إليه، فخبره بالذي جاء له، فدعا له بخير، ثم أقبل معه حتى أتى فقاتل معه، فقتل معه هو وابناه.",
+   "english": "He said: Then he set out and kept straight along the road until he reached al-Ḥusayn, peace be upon him, and took up his lodging at al-Abṭaḥ. News of his arrival reached al-Ḥusayn, who went looking for him. Meanwhile the man came to al-Ḥusayn’s lodging and was told, “He has gone out to your quarters.” He turned back after him, while al-Ḥusayn, not finding him, had sat down in the man’s lodging to wait for him. When the man from Basra came back and found al-Ḥusayn sitting in his own lodging, he recited: “In God’s bounty and in His mercy — in that let them rejoice!” He said: Then he greeted him, sat down with him, and told him what he had come for. Al-Ḥusayn invoked a blessing upon him. Thereafter he went along with him until he arrived [at Karbalāʾ] and fought beside him, and he and his two sons were killed with him.",
+   "note": "Yazīd ibn Nubayṭ quotes Qurʾān 10:58 (Sūrat Yūnus). The Arabic leaves the final destination unstated (“until he arrived and fought beside him”). With this notice of his death alongside al-Ḥusayn and his two sons, the Basra digression ends and Abū Mikhnaf resumes the Kūfa narrative."
+  },
+  {
+   "id": "354.3",
+   "original": "ثم دعا مسلم بن عقيل فسرحه مع قيس بن مسهر الصيداوي وعمارة بن عبيد السلولي وعبد الرحمن بن عبد الله بن الكدن الأرحبي، فأمره بتقوى الله وكتمان أمره، واللطف، فإن رأى الناس مجتمعين مستوسقين عجل إليه بذلك.",
+   "english": "Then al-Ḥusayn summoned Muslim ibn ʿAqīl and dispatched him with Qays ibn Mus-hir al-Ṣaydāwī, ʿUmāra ibn ʿUbayd al-Salūlī, and ʿAbd al-Raḥmān ibn ʿAbd Allāh ibn al-Kadan al-Arḥabī. He enjoined him to fear God, keep his mission secret, and act with tact; and if he found the people united and steadfastly gathered, to send word of it to him at once."
+  },
+  {
+   "id": "354.4",
+   "original": "فأقبل مسلم حتى أتى المدينة فصلى في مسجد رسول الله صلى الله عليه وسلم، وودع من أحب من أهله، ثم استأجر دليلين من قيس، فأقبلا به، فضلا الطريق وجارا، وأصابهم عطش شديد، وقال الدليلان: هذا الطريق حتى تنتهي إلى الماء، وقد كادوا أن يموتوا عطشا، فكتب مسلم بن عقيل مع قيس بن مسهر الصيداوي إلى حسين، وذلك بالمضيق من بطن الخبيت:",
+   "english": "Muslim set out and went to Medina, where he prayed in the mosque of the Messenger of God, may God bless him and grant him peace, and bade farewell to those of his family whom he loved. Then he hired two guides from Qays. They set off with him, but lost the road and strayed off course, and severe thirst overtook them. The two guides said, “Follow this road until you reach the water” — by then the whole party had nearly died of thirst. So Muslim ibn ʿAqīl wrote to al-Ḥusayn by Qays ibn Mus-hir al-Ṣaydāwī — this was at al-Maḍīq in Baṭn al-Khubayt:"
+  },
+  {
+   "id": "354.5",
+   "speaker": [
+    "كتاب مسلم بن عقيل",
+    "Muslim ibn ʿAqīl’s letter"
+   ],
+   "original": "أما بعد، فإني أقبلت من المدينة معي دليلان لي، فجارا عن الطريق وضلا، واشتد علينا العطش، فلم يلبثا أن ماتا، وأقبلنا حتى انتهينا إلى الماء، فلم ننج إلا بحشاشة أنفسنا، وذلك الماء بمكان يدعى المضيق من بطن الخبيت، وقد تطيرت من وجهي هذا، فإن رأيت أعفيتني منه، وبعثت غيري، والسلام.",
+   "english": "Now then: I set out from Medina with two guides of mine, and they strayed from the road and lost their way. Thirst bore down hard on us, and before long both of them died. We pressed on until we reached water, escaping with no more than the last spark of life in us. That water is at a place called al-Maḍīq in Baṭn al-Khubayt. I have drawn an ill omen from this mission of mine; so if you see fit, relieve me of it and send someone else. Peace."
+  },
+  {
+   "id": "355.1",
+   "original": "فكتب إليه حسين:",
+   "english": "Al-Ḥusayn wrote back to him:"
+  },
+  {
+   "id": "355.2",
+   "speaker": [
+    "جواب الحسين لمسلم",
+    "Al-Ḥusayn’s reply to Muslim"
+   ],
+   "original": "أما بعد، فقد خشيت ألا يكون حملك على الكتاب إلي في الاستعفاء من الوجه الذي وجهتك له إلا الجبن، فامض لوجهك الذي وجهتك له، والسلام عليك.",
+   "english": "Now then: I fear that nothing moved you to write to me asking to be excused from the mission on which I sent you except cowardice. Go on with the mission on which I sent you. Peace be upon you."
+  },
+  {
+   "id": "355.3",
+   "original": "فقال مسلم لمن قرأ الكتاب: هذا ما لست أتخوفه على نفسي، فأقبل كما هو حتى مر بماء لطيئ، فنزل بهم، ثم ارتحل منه، فإذا رجل يرمي الصيد، فنظر إليه قد رمى ظبيا حين أشرف له، فصرعه، فقال مسلم: يقتل عدونا إن شاء الله. ثم أقبل مسلم حتى دخل الكوفة، فنزل دار المختار بن أبي عبيد — وهي التي تدعى اليوم دار مسلم بن المسيب — وأقبلت الشيعة تختلف إليه، فلما اجتمعت إليه جماعة منهم قرأ عليهم كتاب حسين، فأخذوا يبكون.",
+   "english": "Muslim said to the one who read the letter: “That is not what I fear for myself.” He pressed on just as he was until he passed a watering place belonging to Ṭayyiʾ, where he alighted among them. Then he moved on from there, and suddenly there was a man shooting game; he watched him loose an arrow at a gazelle as it came into view, bringing it down. Muslim said, “Our enemy will be slain, God willing!” Then Muslim went on until he entered Kūfa and took up quarters at the house of al-Mukhtār ibn Abī ʿUbayd — the house that is called today the house of Muslim ibn al-Musayyab. The Shīʿa began coming and going to him, and when a group of them had gathered around him, he read al-Ḥusayn’s letter aloud to them, and they began to weep."
+  },
+  {
+   "id": "355.4",
+   "original": "فقام عابس بن أبي شبيب الشاكري، فحمد الله وأثنى عليه ثم قال: أما بعد، فإني لا أخبرك عن الناس، ولا أعلم ما في أنفسهم، وما أغرك منهم، والله لأحدثنك عما أنا موطن نفسي عليه، والله لأجيبنكم إذا دعوتم، ولأقاتلن معكم عدوكم، ولأضربن بسيفي دونكم حتى ألقى الله، لا أريد بذلك إلا ما عند الله.",
+   "english": "Then ʿĀbis ibn Abī Shabīb al-Shākirī rose, praised and extolled God, and said: “Now then: I will not speak for the people, nor do I know what is in their hearts, and I will not mislead you about them. By God, I will tell you what I have steeled myself to do: by God, I will answer you whenever you call, I will fight your enemy at your side, and I will strike with my sword in your defense until I meet God, seeking by that nothing except what is with God.”"
+  },
+  {
+   "id": "355.5",
+   "original": "فقام حبيب بن مظاهر الفقعسي، فقال: رحمك الله! قد قضيت ما في نفسك بواجز من قولك، ثم قال: وأنا والله الذي لا إله إلا هو على مثل ما هذا عليه. ثم قال الحنفي مثل ذلك.",
+   "english": "Then Ḥabīb ibn Muẓāhir al-Faqʿasī rose and said: “May God have mercy on you! You have spoken all that is in your heart in brief words.” Then he added: “And by God, besides whom there is no god, I stand on the very same resolve as this man.” Then al-Ḥanafī said the same."
+  },
+  {
+   "id": "355.6",
+   "original": "فقال الحجاج بن علي: فقلت لمحمد بن بشر: فهل كان منك أنت قول؟ فقال: إن كنت لأحب أن يعز الله أصحابي بالظفر، وما كنت لأحب أن أقتل، وكرهت أن أكذب. واختلفت الشيعة إليه حتى علم مكانه، فبلغ ذلك النعمان بن بشير.",
+   "english": "Al-Ḥajjāj ibn ʿAlī said: I asked Muḥammad ibn Bishr, “And did you yourself say anything?” He answered: “I truly wanted God to honor my companions with victory, yet I had no wish to be killed — and I hated to lie.” The Shīʿa kept coming and going to him [Muslim] until his whereabouts became known, and word of it reached al-Nuʿmān ibn Bashīr.",
+   "note": "Here the transmitter chain introduced at 352.1 steps back into the frame: al-Ḥajjāj ibn ʿAlī questions his eyewitness informant Muḥammad ibn Bishr al-Hamdānī directly, preserving his refusal to claim a bravery he did not feel. In the lines that follow, governor al-Nuʿmān ibn Bashīr warns the Kūfans from the pulpit, Umayyad partisans write to Yazīd, and ʿUbayd Allāh ibn Ziyād is dispatched to Kūfa."
+  }
+ ],
+ "glossary": {
+  "مخنف": ["مخنف", "PROPN", "Mikhnaf; in أبو مخنف, Abū Mikhnaf (d. 157/774), Kūfan historian whose reports al-Ṭabarī relies on"],
+  "وشخوصه": ["شخوص", "NOUN", "and his departure, setting out"],
+  "أشبع": ["أشبع", "ADJ", "fuller, more thorough (of an account)"],
+  "مولى": ["مولى", "NOUN", "client, freedman attached to a household or tribe"],
+  "تنكبت": ["تنكب", "VERB", "you turned aside from, avoided"],
+  "الطلب": ["طلب", "NOUN", "pursuit, pursuing party"],
+  "أستخير": ["استخار", "VERB", "I ask God to choose the best course"],
+  "خار": ["خار", "VERB", "(may God) choose what is best (for)"],
+  "الكوفة": ["الكوفة", "PROPN", "Kūfa, garrison city in Iraq"],
+  "مشئومة": ["مشئوم", "ADJ", "ill-omened, unlucky"],
+  "وخذل": ["خذل", "VERB", "and was abandoned, forsaken (passive)"],
+  "واغتيل": ["اغتال", "VERB", "and was attacked treacherously, assassinated (passive)"],
+  "الحرم": ["حرم", "NOUN", "the Sanctuary (of Mecca)"],
+  "الحجاز": ["الحجاز", "PROPN", "the Ḥijāz, western Arabia"],
+  "يعدل": ["عدل", "VERB", "equates, sets on a par (with)"],
+  "ويتداعى": ["تداعى", "VERB", "and call one another, rally from every side"],
+  "لنسترقن": ["استرق", "VERB", "we shall surely be enslaved (passive energetic)"],
+  "مكة": ["مكة", "PROPN", "Mecca"],
+  "يختلفون": ["اختلف", "VERB", "come and go (to), frequent (classical usage)"],
+  "المعتمرين": ["معتمر", "NOUN", "those performing the lesser pilgrimage (ʿumra)"],
+  "الآفاق": ["أفق", "NOUN", "horizons; outlying regions, distant provinces"],
+  "وأطوع": ["أطوع", "ADJ", "and more readily obeyed"],
+  "أرجف": ["أرجف", "VERB", "spread unsettling rumors, agitated"],
+  "النعمان": ["النعمان", "PROPN", "al-Nuʿmān ibn Bashīr al-Anṣārī, Umayyad governor of Kūfa"],
+  "الشيعة": ["شيعة", "NOUN", "the Shīʿa; partisans (of ʿAlī and al-Ḥusayn)"],
+  "سليمان": ["سليمان", "PROPN", "Sulaymān ibn Ṣurad al-Khuzāʿī, elder of the Kūfan Shīʿa"],
+  "تقبض": ["تقبض", "VERB", "held back, drew back tightly"],
+  "ببيعته": ["بيعة", "NOUN", "with his pledge of allegiance"],
+  "الوهل": ["وهل", "NOUN", "fear, faintheartedness, flinching"],
+  "والفشل": ["فشل", "NOUN", "and losing heart, weakness in resolve"],
+  "تغروا": ["غر", "VERB", "(do not) deceive, lure into peril"],
+  "حبيب": ["حبيب", "PROPN", "Ḥabīb ibn Muẓāhir al-Faqʿasī, Kūfan notable who later fell at Karbalāʾ"],
+  "قصم": ["قصم", "VERB", "shattered, broke the back of"],
+  "العنيد": ["عنيد", "ADJ", "stubborn, obstinate (cf. Q 11:59)"],
+  "انتزى": ["انتزى", "VERB", "sprang upon, usurped power over"],
+  "فابتزها": ["ابتز", "VERB", "and stripped it by force of"],
+  "فيئها": ["فيء", "NOUN", "its public revenue (fayʾ), spoils held for the community"],
+  "وتأمر": ["تأمر", "VERB", "and set himself up as commander (over) (Form V taʾammara)"],
+  "دولة": ["دولة", "NOUN", "dūla: wealth passed around in a closed circle (cf. Q 59:7)"],
+  "فبعدا": ["بُعْد", "NOUN", "lit. banishment; so away with (him)! (Qurʾānic curse, cf. Q 11:95)"],
+  "ثمود": ["ثمود", "PROPN", "Thamūd, ancient people destroyed in the Qurʾān (cf. Q 11:95)"],
+  "إمام": ["إمام", "NOUN", "imam; rightful leader of the community"],
+  "الإمام": ["إمام", "NOUN", "the imam; rightful leader of the community"],
+  "الإمارة": ["إمارة", "NOUN", "governorship; قصر الإمارة, the governor’s palace"],
+  "بالشام": ["الشام", "PROPN", "to Syria, seat of the Umayyad caliphate"],
+  "سرحنا": ["سرح", "VERB", "we dispatched, sent off"],
+  "بالنجاء": ["نجاء", "NOUN", "with speed, haste"],
+  "صحيفة": ["صحيفة", "NOUN", "written sheet, letter"],
+  "فحيهلا": ["حيهل", "INTJ", "come at once! make haste!"],
+  "فالعجل": ["عجل", "NOUN", "lit. haste; so hurry! (accusative of urgency, repeated)"],
+  "شبث": ["شبث", "PROPN", "Shabath ibn Ribʿī, prominent Kūfan tribal notable"],
+  "اخضر": ["اخضر", "VERB", "has turned green"],
+  "الجناب": ["جناب", "NOUN", "the surrounding grounds, countryside (here lush green)"],
+  "وأينعت": ["أينع", "VERB", "and have ripened to maturity"],
+  "وطمت": ["طم", "VERB", "and have brimmed full, overflowed"],
+  "الجمام": ["جمة", "NOUN", "collected spring or well waters, well-pools"],
+  "مجند": ["مجند", "ADJ", "mustered, mobilized (of an army)"],
+  "الملإ": ["ملأ", "NOUN", "the assembly, body of notables"],
+  "اقتصصتم": ["اقتص", "VERB", "you recounted, narrated in full"],
+  "جلكم": ["جل", "NOUN", "most of you, the majority of you"],
+  "وثقتي": ["ثقة", "NOUN", "and the one I trust, my confidant"],
+  "والحجى": ["حجى", "NOUN", "and sound judgment, prudence"],
+  "وشيكا": ["وشيك", "ADJ", "soon, swiftly (adverbial accusative)"],
+  "بالقسط": ["قسط", "NOUN", "with justice, equity"],
+  "والدائن": ["دائن", "NOUN", "and the one who professes, holds faithfully to (from دان بـ)"],
+  "والحابس": ["حابس", "NOUN", "and the one who confines, devotes"],
+  "بالبصرة": ["البصرة", "PROPN", "in Basra, garrison city in southern Iraq"],
+  "مارية": ["مارية", "PROPN", "Māriya daughter of Saʿd (or Munqidh), Basran hostess of Shīʿī gatherings"],
+  "تشيع": ["تشيع", "VERB", "tashayyaʿu (< tatashayyaʿu): held Shīʿī sympathies, adhered to the Shīʿa"],
+  "مألفا": ["مألف", "NOUN", "familiar resort, regular gathering place"],
+  "المناظر": ["منظرة", "NOUN", "watchposts, lookouts"],
+  "فانتدب": ["انتدب", "VERB", "and answered the call, volunteered"],
+  "أزمعت": ["أزمع", "VERB", "I have firmly resolved"],
+  "أخفافهما": ["خف", "NOUN", "the padded feet of their two riding camels (dual, of his two sons’ mounts)"],
+  "بالجدد": ["جدد", "NOUN", "on the hard, level desert ground"],
+  "فتقدى": ["تقدى", "VERB", "and held straight along (the road)"],
+  "رحله": ["رحل", "NOUN", "his lodging, camp quarters"],
+  "بالأبطح": ["الأبطح", "PROPN", "at al-Abṭaḥ, the broad pebbly valley floor outside Mecca"],
+  "مستوسقين": ["مستوسق", "ADJ", "firmly united, gathered in order"],
+  "وجارا": ["جَارَ", "VERB", "and the two of them strayed, deviated from the road"],
+  "بالمضيق": ["مضيق", "PROPN", "at al-Maḍīq, a narrow pass and watering place in Baṭn al-Khubayt"],
+  "الخبيت": ["الخبيت", "PROPN", "al-Khubayt, desert depression on the Medina–Kūfa road"],
+  "بحشاشة": ["حشاشة", "NOUN", "with the last spark or remnant (of life)"],
+  "تطيرت": ["تطير", "VERB", "I have drawn an ill omen"],
+  "الاستعفاء": ["استعفاء", "NOUN", "asking to be excused or relieved of a duty"],
+  "الجبن": ["جبن", "NOUN", "cowardice"],
+  "فصرعه": ["صرع", "VERB", "and brought it down, felled it"],
+  "المختار": ["المختار", "PROPN", "al-Mukhtār ibn Abī ʿUbayd al-Thaqafī, later leader of the Kūfan revolt"],
+  "عابس": ["عابس", "PROPN", "ʿĀbis ibn Abī Shabīb al-Shākirī, Kūfan partisan who later fell at Karbalāʾ"],
+  "موطن": ["موطن", "ADJ", "muwaṭṭin: having steeled, settled (one’s mind firmly upon)"],
+  "بواجز": ["واجز", "ADJ", "in brief, concise (speech)"],
+  "بالظفر": ["ظفر", "NOUN", "with victory, triumph"]
+ }
+}

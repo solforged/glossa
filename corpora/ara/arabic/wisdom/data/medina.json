@@ -1,0 +1,616 @@
+{
+ "source": "Ibn Isḥāq’s account as transmitted by Ibn Hishām, al-Sīra al-nabawiyya, ed. Muṣṭafā al-Saqqā, Ibrāhīm al-Abyārī and ʿAbd al-Ḥafīẓ al-Shalabī (2nd ed., 1955), I, pp. 501–504. Arabic: OpenITI release v2025.1.9, 0213IbnHisham.SiraNabawiyya.Shamela0023833-ara1.completed, from Shamela book 23833. Row 1.1 introduces the agreement. Rows 2.1–2.67 give the complete document as transmitted here, ending before the account of the brotherhood. Two comments by Ibn Hishām interrupt the pact: a gloss and verse on mufraḥ (2.12) and a variant reading (2.62). These are editorial reading units, not original numbered articles. The Arabic retains the transcription’s spelling and punctuation, including its question mark after al-maḥḍ at 2.61. Page markers, footnote calls and modern editors’ notes are omitted; spacing is normalised. The OpenITI transcription and this adaptation are CC BY-NC-SA 4.0 (noncommercial, attribution, share alike). English is an AI-assisted draft from this recension, not a reconstruction of a seventh-century original.",
+ "links": [
+  {
+   "label": "Beginning of the pact in the al-Saqqā edition (I, p. 501)",
+   "url": "https://shamela.ws/book/23833/524"
+  },
+  {
+   "label": "OpenITI RELEASE v2025.1.9 (Zenodo)",
+   "url": "https://doi.org/10.5281/zenodo.17767721"
+  },
+  {
+   "label": "Reuse terms: CC BY-NC-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+  }
+ ],
+ "rows": [
+  {
+   "id": "1.1",
+   "original": "قال ابن إسحاق: وكتب رسول الله صلى الله عليه وسلم كتابا بين المهاجرين والأنصار، وادع فيه يهود وعاهدهم، وأقرهم على دينهم وأموالهم، وشرط لهم، واشترط عليهم:",
+   "english": "Ibn Isḥāq said: The Messenger of God, may God bless him and grant him peace, drew up a document between the Emigrants and the Helpers. In it he made a truce and covenant with the Jews, confirmed them in their religion and possessions, and set out both the terms in their favour and the obligations laid on them:"
+  },
+  {
+   "id": "2.1",
+   "original": "بسم الله الرحمن الرحيم، هذا كتاب من محمد النبي صلى الله عليه وسلم، بين المؤمنين والمسلمين من قريش ويثرب، ومن تبعهم، فلحق بهم، وجاهد معهم، إنهم أمة واحدة من دون الناس،",
+   "english": "In the name of God, the Merciful, the Compassionate. This is a writing from Muḥammad the Prophet, may God bless him and grant him peace, between the believers and the Muslims of Quraysh and Yathrib, and those who followed them and joined them and struggled together with them: they are one community (umma) apart from other people."
+  },
+  {
+   "id": "2.2",
+   "original": "المهاجرون من قريش على ربعتهم يتعاقلون، بينهم، وهم يفدون عانيهم بالمعروف والقسط بين المؤمنين،",
+   "english": "The emigrants of Quraysh, according to their former state, pay blood-money among themselves, and they ransom their captive with what is customary and fair among the believers;"
+  },
+  {
+   "id": "2.3",
+   "original": "وبنو عوف على ربعتهم يتعاقلون معاقلهم الأولى، كل طائفة تفدي عانيها بالمعروف والقسط بين المؤمنين،",
+   "english": "and Banū ʿAwf, according to their former state, pay their former blood-money among themselves, each group ransoming its captive with what is customary and fair among the believers;"
+  },
+  {
+   "id": "2.4",
+   "original": "وبنو ساعدة على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة منهم تفدي عانيها بالمعروف والقسط بين المؤمنين،",
+   "english": "and Banū Sāʿida, according to their former state, pay their former blood-money among themselves, and every group of them ransoms its captive with what is customary and fair among the believers;"
+  },
+  {
+   "id": "2.5",
+   "original": "وبنو الحارث على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة تفدي عانيها بالمعروف والقسط بين المؤمنين،",
+   "english": "and Banū l-Ḥārith, according to their former state, pay their former blood-money among themselves, and every group ransoms its captive with what is customary and fair among the believers;"
+  },
+  {
+   "id": "2.6",
+   "original": "وبنو جشم على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة منهم تفدي عانيها بالمعروف والقسط بين المؤمنين،",
+   "english": "and Banū Jusham, according to their former state, pay their former blood-money among themselves, and every group of them ransoms its captive with what is customary and fair among the believers;"
+  },
+  {
+   "id": "2.7",
+   "original": "وبنو النجار على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة منهم تفدي عانيها بالمعروف والقسط بين المؤمنين،",
+   "english": "and Banū l-Najjār, according to their former state, pay their former blood-money among themselves, and every group of them ransoms its captive with what is customary and fair among the believers;"
+  },
+  {
+   "id": "2.8",
+   "original": "وبنو عمرو بن عوف على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة تفدي عانيها بالمعروف والقسط بين المؤمنين،",
+   "english": "and Banū ʿAmr ibn ʿAwf, according to their former state, pay their former blood-money among themselves, and every group ransoms its captive with what is customary and fair among the believers;"
+  },
+  {
+   "id": "2.9",
+   "original": "وبنو النبيت على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة تفدي عانيها بالمعروف والقسط بين المؤمنين،",
+   "english": "and Banū l-Nabīt, according to their former state, pay their former blood-money among themselves, and every group ransoms its captive with what is customary and fair among the believers;"
+  },
+  {
+   "id": "2.10",
+   "original": "وبنو الأوس على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة منهم تفدي عانيها بالمعروف والقسط بين المؤمنين،",
+   "english": "and Banū l-Aws, according to their former state, pay their former blood-money among themselves, and every group of them ransoms its captive with what is customary and fair among the believers;"
+  },
+  {
+   "id": "2.11",
+   "original": "وإن المؤمنين لا يتركون مفرحا بينهم أن يعطوه بالمعروف في فداء أو عقل.",
+   "english": "and the believers shall not leave anyone among them who is overburdened (mufraḥ) without the customary help towards a ransom or a payment of blood money."
+  },
+  {
+   "id": "2.12",
+   "original": "قال ابن هشام: المفرح: المثقل بالدين والكثير العيال. قال الشاعر: إذا أنت لم تبرح تؤدى أمانة\nوتحمل أخرى أفرحتك الودائع",
+   "english": "Ibn Hishām said: A mufraḥ is someone weighed down by debt or by many dependants. As the poet said:\nIf you never cease discharging one trust and taking on another,\nthe things left in your keeping have weighed you down."
+  },
+  {
+   "id": "2.13",
+   "original": "وأن لا يحالف مؤمن مولى مؤمن دونه،",
+   "english": "and that no believer shall make a pact with the client (mawlā) of another believer to the exclusion of him;"
+  },
+  {
+   "id": "2.14",
+   "original": "وإن المؤمنين المتقين على من بغى منهم، أو ابتغى دسيعة ظلم، أو إثم، أو عدوان، أو فساد بين المؤمنين،",
+   "english": "and the God-fearing believers are against whoever among them transgresses, or seeks a grievous act of wrong, or sin, or hostility, or corruption among the believers;"
+  },
+  {
+   "id": "2.15",
+   "original": "وإن أيديهم عليه جميعا، ولو كان ولد أحدهم، ولا يقتل مؤمن مؤمنا في كافر، ولا ينصر كافرا على مؤمن،",
+   "english": "and their hands are all against him, even if he is the son of one of them; and a believer shall not kill a believer for the sake of an unbeliever, nor help an unbeliever against a believer;"
+  },
+  {
+   "id": "2.16",
+   "original": "وإن ذمة الله واحدة، يجير عليهم أدناهم،",
+   "english": "and the protection of God is one: the least of them may grant protection on their behalf;"
+  },
+  {
+   "id": "2.17",
+   "original": "وإن المؤمنين بعضهم موالي بعض دون الناس،",
+   "english": "and the believers are bound to one another as allies (mawālī), to the exclusion of others;"
+  },
+  {
+   "id": "2.18",
+   "original": "وإنه من تبعنا من يهود فإن له النصر والأسوة، غير مظلومين ولا متناصرين عليهم،",
+   "english": "and those Jews who join us are entitled to aid and equal treatment: no one shall wrong them or lend aid against them;"
+  },
+  {
+   "id": "2.19",
+   "original": "وإن سلم المؤمنين واحدة، لا يسالم مؤمن دون مؤمن في قتال في سبيل الله، إلا على سواء وعدل بينهم،",
+   "english": "and the peace of the believers is one: no believer shall make peace apart from another believer in fighting in God’s way, except on terms of equality and fairness among them;"
+  },
+  {
+   "id": "2.20",
+   "original": "وإن كل غازية غزت معنا يعقب بعضها بعضا،",
+   "english": "and every raiding party that raids with us takes turns, one after another;"
+  },
+  {
+   "id": "2.21",
+   "original": "وإن المؤمنين يبيء بعضهم على بعض بما نال دماءهم في سبيل الله،",
+   "english": "and the believers shall avenge one another’s blood when it is shed in God’s cause;"
+  },
+  {
+   "id": "2.22",
+   "original": "وإن المؤمنين المتقين على أحسن هدى وأقومه،",
+   "english": "and the God-fearing believers are on the best and most upright guidance;"
+  },
+  {
+   "id": "2.23",
+   "original": "وإنه لا يجير مشرك مالا لقريش ولا نفسا، ولا يحول دونه على مؤمن،",
+   "english": "and no idolater shall grant protection to any property or person of Quraysh, nor stand between it and a believer;"
+  },
+  {
+   "id": "2.24",
+   "original": "وإنه من اعتبط مؤمنا قتلا عن بينة فإنه قود به إلا أن يرضى ولي المقتول،",
+   "english": "and if clear evidence shows that a man killed a believer without cause, he is liable to retaliation for the killing unless the slain man’s next of kin agrees otherwise;"
+  },
+  {
+   "id": "2.25",
+   "original": "وإن المؤمنين عليه كافة، ولا يحل لهم إلا قيام عليه،",
+   "english": "and the believers are all against him, and nothing is permitted them except to rise against him;"
+  },
+  {
+   "id": "2.26",
+   "original": "وإنه لا يحل لمؤمن أقر بما في هذه الصحيفة، وآمن بالله واليوم الآخر، أن ينصر محدثا ولا يؤويه،",
+   "english": "and it is not permitted to a believer who has acknowledged what is in this document and believed in God and the Last Day to help a wrongdoer (muḥdith) or give him shelter;"
+  },
+  {
+   "id": "2.27",
+   "original": "وأنه من نصره أو آواه، فإن عليه لعنة الله وغضبه يوم القيامة، ولا يؤخذ منه صرف ولا عدل،",
+   "english": "and whoever aids or shelters him incurs God’s curse and anger on the Day of Resurrection. Neither repentance nor ransom (ṣarf wa-ʿadl) will be accepted from him;"
+  },
+  {
+   "id": "2.28",
+   "original": "وإنكم مهما اختلفتم فيه من شيء، فإن مرده إلى الله عز وجل، وإلى محمد صلى الله عليه وسلم،",
+   "english": "and whatever you differ about in any matter, its reference is to God, mighty and majestic, and to Muḥammad, may God bless him and grant him peace;"
+  },
+  {
+   "id": "2.29",
+   "original": "وإن اليهود ينفقون مع المؤمنين ما داموا محاربين،",
+   "english": "and the Jews spend together with the believers as long as they are fighting;"
+  },
+  {
+   "id": "2.30",
+   "original": "وإن يهود بني عوف أمة مع المؤمنين، لليهود دينهم، وللمسلمين دينهم، مواليهم وأنفسهم، إلا من ظلم وأثم، فإنه لا يوتغ إلا نفسه، وأهل بيته،",
+   "english": "and the Jews of Banū ʿAwf are a community (umma) with the believers: to the Jews their religion, and to the Muslims their religion, both their clients and themselves, except whoever does wrong and sins, for he brings ruin only on himself and his household;"
+  },
+  {
+   "id": "2.31",
+   "original": "وإن ليهود بني النجار مثل ما ليهود بني عوف،",
+   "english": "and the Jews of Banū l-Najjār have the like of what the Jews of Banū ʿAwf have;"
+  },
+  {
+   "id": "2.32",
+   "original": "وإن ليهود بني الحارث مثل ما ليهود بني عوف،",
+   "english": "and the Jews of Banū l-Ḥārith have the like of what the Jews of Banū ʿAwf have;"
+  },
+  {
+   "id": "2.33",
+   "original": "وإن ليهود بني ساعدة مثل ما ليهود بني عوف،",
+   "english": "and the Jews of Banū Sāʿida have the like of what the Jews of Banū ʿAwf have;"
+  },
+  {
+   "id": "2.34",
+   "original": "وإن ليهود بني جشم مثل ما ليهود بني عوف،",
+   "english": "and the Jews of Banū Jusham have the like of what the Jews of Banū ʿAwf have;"
+  },
+  {
+   "id": "2.35",
+   "original": "وإن ليهود بني الأوس مثل ما ليهود بني عوف،",
+   "english": "and the Jews of Banū l-Aws have the like of what the Jews of Banū ʿAwf have;"
+  },
+  {
+   "id": "2.36",
+   "original": "وإن ليهود بني ثعلبة مثل ما ليهود بني عوف، إلا من ظلم وأثم، فإنه لا يوتغ إلا نفسه وأهل بيته،",
+   "english": "and the Jews of Banū Thaʿlaba have the like of what the Jews of Banū ʿAwf have, except whoever does wrong and sins, for he brings ruin only on himself and his household;"
+  },
+  {
+   "id": "2.37",
+   "original": "وإن جفنة بطن من ثعلبة كأنفسهم،",
+   "english": "and Jafna, a subdivision of Thaʿlaba, are as themselves;"
+  },
+  {
+   "id": "2.38",
+   "original": "وإن لبني الشطيبة مثل ما ليهود بني عوف،",
+   "english": "and Banū l-Shuṭayba have the like of what the Jews of Banū ʿAwf have;"
+  },
+  {
+   "id": "2.39",
+   "original": "وإن البر دون الإثم،",
+   "english": "and righteousness is apart from sin;"
+  },
+  {
+   "id": "2.40",
+   "original": "وإن موالي ثعلبة كأنفسهم،",
+   "english": "and the clients of Thaʿlaba are as themselves;"
+  },
+  {
+   "id": "2.41",
+   "original": "وإن بطانة يهود كأنفسهم،",
+   "english": "and the intimates (biṭāna) of the Jews are as themselves;"
+  },
+  {
+   "id": "2.42",
+   "original": "وإنه لا يخرج منهم أحد إلا بإذن محمد صلى الله عليه وسلم،",
+   "english": "and none of them shall go out except with the permission of Muḥammad, may God bless him and grant him peace;"
+  },
+  {
+   "id": "2.43",
+   "original": "وإنه لا ينحجز على ثأر جرح،",
+   "english": "and none shall be held back from retaliation for a wound;"
+  },
+  {
+   "id": "2.44",
+   "original": "وإنه من فتك فبنفسه فتك، وأهل بيته، إلا من ظلم،",
+   "english": "and whoever strikes treacherously strikes only himself and his household, except one who has been wronged;"
+  },
+  {
+   "id": "2.45",
+   "original": "وإن الله على أبر هذا،",
+   "english": "and God is with the most righteous of this;"
+  },
+  {
+   "id": "2.46",
+   "original": "وإن على اليهود نفقتهم وعلى المسلمين نفقتهم،",
+   "english": "and the Jews bear their expenses and the Muslims bear their expenses;"
+  },
+  {
+   "id": "2.47",
+   "original": "وإن بينهم النصر على من حارب أهل هذه الصحيفة،",
+   "english": "and they owe one another aid against anyone who makes war on the parties to this document;"
+  },
+  {
+   "id": "2.48",
+   "original": "وإن بينهم النصح والنصيحة، والبر دون الإثم،",
+   "english": "and among them is counsel and good advice, and righteousness apart from sin;"
+  },
+  {
+   "id": "2.49",
+   "original": "وإنه لم يأثم امرؤ بحليفه،",
+   "english": "and no one bears guilt for his ally’s offence;"
+  },
+  {
+   "id": "2.50",
+   "original": "وإن النصر للمظلوم،",
+   "english": "and help is for the wronged;"
+  },
+  {
+   "id": "2.51",
+   "original": "وإن اليهود ينفقون مع المؤمنين ما داموا محاربين،",
+   "english": "and the Jews spend together with the believers as long as they are fighting;"
+  },
+  {
+   "id": "2.52",
+   "original": "وإن يثرب حرام جوفها لأهل هذه الصحيفة،",
+   "english": "and Yathrib, its interior, is sacrosanct for the people of this document;"
+  },
+  {
+   "id": "2.53",
+   "original": "وإن الجار كالنفس غير مضار ولا آثم،",
+   "english": "and the person under protection is to be treated as one of one’s own, provided he neither harms anyone nor commits an offence;"
+  },
+  {
+   "id": "2.54",
+   "original": "وإنه لا تجار حرمة إلا بإذن أهلها،",
+   "english": "and a woman shall not be taken under protection without her family’s consent;"
+  },
+  {
+   "id": "2.55",
+   "original": "وإنه ما كان بين أهل هذه الصحيفة من حدث أو اشتجار يخاف فساده، فإن مرده إلى الله عز وجل، وإلى محمد رسول الله صلى الله عليه وسلم،",
+   "english": "and whatever occurs among the people of this document, any new event or dispute whose corruption is feared, its reference is to God, mighty and majestic, and to Muḥammad, the Messenger of God, may God bless him and grant him peace;"
+  },
+  {
+   "id": "2.56",
+   "original": "وإن الله على أتقى ما في هذه الصحيفة وأبره،",
+   "english": "and God is with the most God-fearing and righteous of what is in this document;"
+  },
+  {
+   "id": "2.57",
+   "original": "وإنه لا تجار قريش ولا من نصرها،",
+   "english": "and Quraysh shall not be given protection, nor those who help them;"
+  },
+  {
+   "id": "2.58",
+   "original": "وإن بينهم النصر على من دهم يثرب،",
+   "english": "and among them is help against whoever attacks Yathrib;"
+  },
+  {
+   "id": "2.59",
+   "original": "وإذا دعوا إلى صلح يصالحونه ويلبسونه، فإنهم يصالحونه ويلبسونه،",
+   "english": "and if they are called upon to make peace and abide by it, they shall make peace and abide by it;"
+  },
+  {
+   "id": "2.60",
+   "original": "وإنهم إذا دعوا إلى مثل ذلك فإنه لهم على المؤمنين، إلا من حارب في الدين، على كل أناس حصتهم من جانبهم الذي قبلهم،",
+   "english": "and if they in turn ask the same, the believers owe it to them, except where someone is fighting over religion. Each group is responsible for the share that falls to it on its own side;"
+  },
+  {
+   "id": "2.61",
+   "original": "وإن يهود الأوس، مواليهم وأنفسهم، على مثل ما لأهل هذه الصحيفة. مع البر المحض؟ من أهل هذه الصحيفة.",
+   "english": "and the Jews of al-Aws, their clients and they themselves, have the same standing as the parties to this document, with undivided good faith on the part of its people."
+  },
+  {
+   "id": "2.62",
+   "original": "قال ابن هشام: ويقال: مع البر المحسن من أهل هذه الصحيفة.",
+   "english": "Ibn Hishām said: Another reading is “with good faith shown in good deeds on the part of the people of this document.”"
+  },
+  {
+   "id": "2.63",
+   "original": "قال ابن إسحاق: وإن البر دون الإثم، لا يكسب كاسب إلا على نفسه،",
+   "english": "Ibn Isḥāq said: and righteousness is apart from sin; no one earns except against himself;"
+  },
+  {
+   "id": "2.64",
+   "original": "وإن الله على أصدق ما في هذه الصحيفة وأبره،",
+   "english": "and God is with the most truthful and righteous of what is in this document;"
+  },
+  {
+   "id": "2.65",
+   "original": "وإنه لا يحول هذا الكتاب دون ظالم وآثم،",
+   "english": "and this document shall shield no one who does wrong or commits an offence;"
+  },
+  {
+   "id": "2.66",
+   "original": "وإنه من خرج آمن، ومن قعد آمن بالمدينة، إلا من ظلم أو أثم،",
+   "english": "and whoever goes out is secure, and whoever stays in Medina is secure, except one who does wrong or sins;"
+  },
+  {
+   "id": "2.67",
+   "original": "وإن الله جار لمن بر واتقى، ومحمد رسول الله صلى الله عليه وسلم.",
+   "english": "and God is protector of whoever is righteous and God-fearing, and Muḥammad is the Messenger of God, may God bless him and grant him peace."
+  }
+ ],
+ "glossary": {
+  "ربعتهم": [
+   "ربعة",
+   "NOUN",
+   "their former/customary state (sense of rabʿa uncertain)"
+  ],
+  "يتعاقلون": [
+   "تعاقل",
+   "VERB",
+   "pay blood-money (ʿaql) among themselves"
+  ],
+  "معاقلهم": [
+   "معقلة",
+   "NOUN",
+   "their blood-money payments (Ibn Hishām: diyāt)"
+  ],
+  "عانيهم": [
+   "عاني",
+   "NOUN",
+   "their captive (Ibn Hishām: al-asīr)"
+  ],
+  "يفدون": [
+   "فدى",
+   "VERB",
+   "ransom"
+  ],
+  "تفدي": [
+   "فدى",
+   "VERB",
+   "ransoms"
+  ],
+  "بالمعروف": [
+   "معروف",
+   "NOUN",
+   "with what is customary/recognized"
+  ],
+  "والقسط": [
+   "قسط",
+   "NOUN",
+   "and fairness"
+  ],
+  "مفرحا": [
+   "مفرح",
+   "NOUN",
+   "one weighed down by debt or dependants"
+  ],
+  "دسيعة": [
+   "دسيعة",
+   "NOUN",
+   "a grievous (act of wrong)"
+  ],
+  "ذمة": [
+   "ذمة",
+   "NOUN",
+   "protection, pledge"
+  ],
+  "يجير": [
+   "أجار",
+   "VERB",
+   "grants protection"
+  ],
+  "أدناهم": [
+   "أدنى",
+   "ADJ",
+   "the least/lowest of them"
+  ],
+  "موالي": [
+   "مولى",
+   "NOUN",
+   "allies/clients"
+  ],
+  "قود": [
+   "قود",
+   "NOUN",
+   "retaliation in kind"
+  ],
+  "اعتبط": [
+   "اعتبط",
+   "VERB",
+   "kills without cause"
+  ],
+  "محدثا": [
+   "محدث",
+   "NOUN",
+   "one who commits a new offence, wrongdoer"
+  ],
+  "يوتغ": [
+   "أوتغ",
+   "VERB",
+   "brings ruin upon"
+  ],
+  "بطانة": [
+   "بطانة",
+   "NOUN",
+   "intimates, inner circle"
+  ],
+  "ينحجز": [
+   "انحجز",
+   "VERB",
+   "is held back"
+  ],
+  "فتك": [
+   "فتك",
+   "VERB",
+   "strikes treacherously"
+  ],
+  "جوفها": [
+   "جوف",
+   "NOUN",
+   "its interior"
+  ],
+  "حرام": [
+   "حرام",
+   "ADJ",
+   "sacrosanct, inviolable"
+  ],
+  "الجار": [
+   "جار",
+   "NOUN",
+   "the neighbour/protected person"
+  ],
+  "تجار": [
+   "أجار",
+   "VERB",
+   "is given protection (passive)"
+  ],
+  "دهم": [
+   "دهم",
+   "VERB",
+   "attacks, comes upon suddenly"
+  ],
+  "الصحيفة": [
+   "صحيفة",
+   "NOUN",
+   "the document, written sheet"
+  ],
+  "المؤمنين": [
+   "مؤمن",
+   "NOUN",
+   "believers"
+  ],
+  "أمة": [
+   "أمة",
+   "NOUN",
+   "community"
+  ],
+  "المهاجرون": [
+   "مهاجر",
+   "NOUN",
+   "the emigrants"
+  ],
+  "يثرب": [
+   "يثرب",
+   "PROPN",
+   "Yathrib (Medina)"
+  ],
+  "قريش": [
+   "قريش",
+   "PROPN",
+   "Quraysh"
+  ],
+  "الأوس": [
+   "أوس",
+   "PROPN",
+   "al-Aws"
+  ],
+  "ثعلبة": [
+   "ثعلبة",
+   "PROPN",
+   "Thaʿlaba"
+  ],
+  "جفنة": [
+   "جفنة",
+   "PROPN",
+   "Jafna"
+  ],
+  "الشطيبة": [
+   "شطيبة",
+   "PROPN",
+   "Shuṭayba"
+  ],
+  "النبيت": [
+   "نبيت",
+   "PROPN",
+   "al-Nabīt"
+  ],
+  "النجار": [
+   "نجار",
+   "PROPN",
+   "al-Najjār"
+  ],
+  "ساعدة": [
+   "ساعدة",
+   "PROPN",
+   "Sāʿida"
+  ],
+  "جشم": [
+   "جشم",
+   "PROPN",
+   "Jusham"
+  ],
+  "غازية": [
+   "غازية",
+   "NOUN",
+   "raiding party"
+  ],
+  "ثأر": [
+   "ثأر",
+   "NOUN",
+   "blood-vengeance"
+  ],
+  "وادع": [
+   "وادع",
+   "VERB",
+   "made a truce with"
+  ],
+  "وعاهدهم": [
+   "عاهد",
+   "VERB",
+   "and made a covenant with them"
+  ],
+  "وأقرهم": [
+   "أقر",
+   "VERB",
+   "and confirmed them (in)"
+  ],
+  "وشرط": [
+   "شرط",
+   "VERB",
+   "and stipulated"
+  ],
+  "واشترط": [
+   "اشترط",
+   "VERB",
+   "and stipulated against"
+  ],
+  "حصتهم": [
+   "حصة",
+   "NOUN",
+   "their share"
+  ],
+  "محاربين": [
+   "محارب",
+   "NOUN",
+   "fighting, at war"
+  ],
+  "والأسوة": [
+   "أسوة",
+   "NOUN",
+   "and equal treatment"
+  ],
+  "بحليفه": [
+   "حليف",
+   "NOUN",
+   "through his ally"
+  ]
+ }
+}

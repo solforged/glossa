@@ -1,0 +1,255 @@
+{
+ "source": "Ḥunayn ibn Isḥāq, Letter to ʿAlī ibn Yaḥyā. Arabic from Gotthelf Bergsträsser’s 1925 edition, digitised by A Digital Corpus for Graeco-Arabic Studies (transcription: Digital Divide Data; correction, normalisation and tagging: Uwe Vagelpohl; funder: Andrew W. Mellon Foundation). The edition’s base manuscript is Ayasofya 3631 in Istanbul. The complete preface (pp. 1–3, fols. 2v–3v) is 0.1–0.12. The complete third entry, On Sects (pp. 4–5, fols. 4r–4v), is 3.1–3.7. Entries 1 and 2 and everything after entry 3 are omitted. The final numbers are this reader’s divisions. The Arabic retains the digital edition’s spelling, punctuation and vowel marks; page and folio markers are omitted and spacing is normalised. The digital text and this adaptation with facing English and selected glosses are CC BY-SA 4.0. The translation is an AI-assisted draft, not independently reviewed by a specialist.",
+ "links": [
+  {
+   "label": "Reuse terms: CC BY-SA 4.0",
+   "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+   "label": "DCGAS text view (Ḥunayn, al-Risālah, ed. Bergsträßer 1925)",
+   "url": "https://www.graeco-arabic-studies.org/view/hunayn.risalah-orig-ar1"
+  },
+  {
+   "label": "DCGAS TEI XML download",
+   "url": "https://www.graeco-arabic-studies.org/fileadmin/user_upload/xml_files/hunayn_risalah-orig-ar1.xml"
+  },
+  {
+   "label": "Wellcome Collection scan of the edition (Public Domain Mark per catalogue page)",
+   "url": "https://wellcomecollection.org/works/j357bdwz"
+  }
+ ],
+ "rows": [
+  {
+   "id": "0.1",
+   "original": "ذكرت أكرمك اللّه الحاجة إلى كتاب يجمع فيه ثبت ما يحتاج إليه من كتب القدماء في الطبّ ويتبيّن الغرض في كلّ واحد منها وتعديد المقالات من كلّ كتاب وما في مقالة مقالة منها من أبواب العلم لتخفّ به المؤونة على الطالب لباب باب من تلك الأبواب عند الحاجة تعرض إلى النظر فيه ويفهم في أيّ كتاب يوجد وفي أيّ مقالة منه وفي أيّ موضع من المقالة",
+   "english": "You spoke, may God honour you, of the need for a catalogue of the ancient medical books a student requires. It should explain the purpose of each book, count its treatises and say what subjects each treatise covers. Then a student who needed to look a subject up would be spared much labour: he would know which book to open, which treatise, and where in that treatise to look."
+  },
+  {
+   "id": "0.2",
+   "original": "وسألت أن أتكلّف ذلك لك فأعلمتك أيّدك اللّه أنّ حفظي يقصر عن الإحاطة بجميع تلك الكتب إذ كنت قد فقدت جميع ما كنت جمعته منها",
+   "english": "You asked me to undertake this for you. I told you, may God sustain you, that I could not recall all those books from memory: I had lost my entire collection."
+  },
+  {
+   "id": "0.3",
+   "original": "وأنّ رجلاً من السريانيّين قد كان سألني بعد أن فقدت كتبي شبيهاً بهذا في كتب جالينوس خاصّة وطلب منّي أن أبيّن له ما ترجمته أنا وغيري من تلك الكتب إلى السريانيّة وإلى غيرها فكتبت له كتاباً بالسريانيّة نحوت فيه النحو الذي قصد إليه في مسئلته إيّاي وضعه",
+   "english": "I also told you that, after I lost my books, a Syriac speaker had asked me for something similar about Galen alone. He wanted to know which works I and others had translated into Syriac and other languages. I wrote him a book in Syriac along the lines he had asked for."
+  },
+  {
+   "id": "0.4",
+   "original": "فسألت أكرمك اللّه أن أترجم لك ذلك الكتاب في العاجل إلى أن يتفضّل اللّه بما هو أهله من ردّ تلك الكتب على يدك فأضيف إلى ما ذكرته في ذلك الكتاب من كتب جالينوس شيئاً إن كان شذّ عنّي منها وذكر سائر ما وجدناه من كتب القدماء في طبّ وأنا صائر إلى ما سألت من ذلك إن شاء اللّه.",
+   "english": "You then asked me, may God honour you, to translate that book for you now. If God in his generosity restores my books to me through you, I can add any of Galen’s works I may have missed and describe the other ancient medical books we have found. God willing, I shall do as you ask."
+  },
+  {
+   "id": "0.5",
+   "original": "كان أعزّك اللّه أوّل ما افتتحت به ذلك الكتاب أن سمّيت الرجل ووصفت ما سأل فقلت إنّك سألتني أن أصف لك من أمر كتب جالينوس كم هي وبماذا تعرف وما غرضه في كلّ واحد منها وكم من مقالة في كلّ واحد وما الذي يصف في مقالة مقالة منها",
+   "english": "I began that book, may God strengthen you, by naming the man and setting out his request. I wrote: You asked me how many books Galen wrote, by what titles they are known, what he intended in each, how many treatises each contains, and what he deals with in each treatise."
+  },
+  {
+   "id": "0.6",
+   "original": "فأعلمتك أنّ جالينوس قد وضع كتاباً نحا فيه هذا النحو ورسم فيه ذكر كتبه وسمّاه فينكس وترجمته الفهرست وأنّه قد وضع مقالة أخرى وصف فيها مراتب قراءة كتبه وأنّ التماس تعرّف أمر كتب جالينوس من جالينوس أولى من التماس تعرّفه منّي",
+   "english": "I told you that Galen himself had written just such a book. He listed his works in it and called it Pinax, which means “Catalogue.” In another treatise he set out the order in which his books should be read. Better, I said, to ask Galen about his books than to ask me."
+  },
+  {
+   "id": "0.7",
+   "original": "فكان من جوابك في ذلك أن قلت إنّه وإن كان الأمر على ما وصفت فإنّ بنا وسائر أهل هذا الغرض ممّن يقرأ الكتب بالسريانيّة والعربيّة حاجة إلى أن نعلم ما ترجم من هذه الكتب إلى اللسان السريانيّ والعربيّ وما لم يترجم",
+   "english": "You replied that, true as this was, you and the other readers of Syriac and Arabic who cared about these books needed to know which had been translated into those languages and which had not;"
+  },
+  {
+   "id": "0.8",
+   "original": "وما كنت أنا المتّولي لترجمته دون غيري وما تولّى ترجمته غيري وما سبقني إلى ترجمته غيري ثمّ عدت فيه فترجمته أو أصلحته ومن تولّى ترجمة كتاب كتاب من الكتب التي تولّى ترجمتها غيري ومبلغ قوّة كلّ واحد من أولئك المترجمين في الترجمة ولمن ترجمت ومن الذين ترجمت أنا لهم كلّ واحد من تلك الكتب التي تولّيت ترجمتها وفي أيّ حدّ من سنّي ترجمته",
+   "english": "which I had translated myself, which others had translated, and which I had translated anew or corrected after them. You wanted to know who translated each book that was not my work, how competent each translator was, for whom the translations were made, and, in the case of my own translations, for whom I made each one and how old I was at the time."
+  },
+  {
+   "id": "0.9",
+   "original": "لأنّ هذين أمرين قد يحتاج إلى معرفتهما إذ كانت الترجمة إنّما تكون بحسب قوّة المترجم للكتاب والذي ترجم له وأيّ تلك الكتب ممّا لم يترجم إلى هذه الغاية وجدت نسخته باليونانيّة وأيّها لم توجد له نسخة أو وجد البعض منه فإنّ هذا أمر يحتاج إليه ليعنى بترجمة ما قد وجد منها ويطلب ما لم يوجد",
+   "english": "Those last two points matter: a translation depends on the capacity both of the translator and of the person for whom it is made. As for the books still untranslated, you wanted to know which we had found in Greek, which we had not found, and which we had found only in part. One must know this to arrange for the works we have to be translated, and the ones we lack to be sought."
+  },
+  {
+   "id": "0.10",
+   "original": "فلمّا أوردت على من هذا ما أوردت علمت أنّك قد أصبت في قولك وأنّك قد دعوتني إلى أمر يعمّني وإيّاك وكثيراً من الناس منفعته",
+   "english": "When you put the matter to me in those terms, I saw that you were right. What you were asking of me would benefit you and me and many others."
+  },
+  {
+   "id": "0.11",
+   "original": "لكنّي لبثت مدّة طويلة أدافعك بما سألت وأمطّلك بسبب فقدي جميع كتبي التي جمعتها كتاباً كتاباً في دهري كلّه منذ أقبلت أفهم من جميع ما جلته من البلدان ثمّ فقدتها كلّها جملة حتّى لم يبق عندي ولا الكتاب الذي ذكرته قبيل وهو الذي أثبت فيه جالينوس ذكر كتبه",
+   "english": "Still I put you off for a long time. I had collected my books one by one, from the time I was old enough to understand, in all the lands through which I had travelled. Then I lost them all at once. I no longer had even the book I have just mentioned, in which Galen listed his own writings."
+  },
+  {
+   "id": "0.12",
+   "original": "فلمّا ألححت عليّ بالمسئلة اضطررت إلى أن أجيبك إلى ما سألت مع فقدي لما كانت بي إليه حاجة من العدّة لذلك عند ما رأيتك قد رضيت وقد اقتصرت منّي على ما أحفظ من هذا الباب وأنا مبتدئ بذلك متوكّلاً على ما أرجوه من التأييد السماويّ بدعائك لي موجز القول فيه ما أمكنني كما سألت مفيض جميع ما أحفظه من أمر تلك الكتب وأفتتح قولي بوصف ما يحتاج إلى علمه من أمر الكتابين اللذين ذكرتهما قبيل.",
+   "english": "But you pressed me, and when I saw that you would be content with what I could remember, I had to give you an answer without the materials I needed. So I begin, trusting in the help I hope heaven will grant me through your prayers. I shall be as brief as you asked, yet tell you all I remember about these books. I start with what one needs to know about the two works I have just mentioned."
+  },
+  {
+   "id": "3.1",
+   "original": "(ج) كتابه في الفرق. هذا الكتاب مقالة واحدة كتبها إلى المتعلّمين وغرضه فيها أن يصف ما يقوله كلّ صنف من الفرق الثلثة المختلفة في الجنس في تثبيت ما يدّعى والاحتجاج له والردّ على من خالفه",
+   "english": "(3) His book On Sects. Galen wrote this single treatise for beginners. He sets out how each of the three schools, which differ in kind, establishes its claims, argues for them and answers its opponents."
+  },
+  {
+   "id": "3.2",
+   "original": "وأنا استثنيت فقلت المختلفة في الجنس لأنّ في كلّ واحد من هذه الثلثة الفرق فرقاً أخر أيضاً مختلفة في النوع يعرف مقالات أصحابها الداخل في الطبّ بآخره بعد أن تمعّن فيه فتعلّم ما خطب كلّ صنف منها وكيف الوجه في الحكم على الحقّ والباطل منها",
+   "english": "I qualify this by saying “differ in kind” because each of the three schools has further divisions that differ in species. Only late in his training, after close study, does someone entering medicine learn what their adherents teach, what is at issue for each group, and how to judge which of their claims are true and which false."
+  },
+  {
+   "id": "3.3",
+   "original": "وكان وضع جالينوس لهذه المقالة وهو شابّ من أبناء ثلثين سنة أو أكثر قليلاً عند أوّل دخلة دخل روميّة؛",
+   "english": "Galen composed this discourse when he was a young man of thirty years or a little more, on his first entry into Rome;"
+  },
+  {
+   "id": "3.4",
+   "original": "وقد كان ترجمه قبلي إلى السريانيّ رجل يقال له ابن سهدا من أهل الكرخ وكان ضعيفاً في الترجمة",
+   "english": "a man called Ibn Sahdā, from the people of al-Karkh, had translated it into Syriac before me, and he was weak in translation."
+  },
+  {
+   "id": "3.5",
+   "original": "ثمّ إنّي ترجمته وأنا حدث من أبناء عشرين سنة أو أكثر قليلاً لمتطبّب من أهل جندي سابور يقال له شيريشوع بن قطرب من نسخة يونانيّة كثيرة الأسقاط",
+   "english": "Then I translated it, when I was a youth of twenty years or a little more, for a physician of the people of Jundīshāpūr called Shīrīshūʿ ibn Quṭrub, from a Greek copy with many omissions."
+  },
+  {
+   "id": "3.6",
+   "original": "ثمّ سألني بعد ذلك وأنا من أبناء أربعين سنة أو نحوها حبيش تلميذي إصلاحه بعد أن كانت قد اجتمعت له عندي عدّة نسخ يونانيّة فقابلت تلك بعضها ببعض حتّى صحّت منها نسخة واحدة ثمّ قابلت بتلك النسخة السريانيّ وصحّحته",
+   "english": "When I was about forty, my pupil Ḥubaysh asked me to revise it. By then I had collected several Greek copies. I compared them with one another until I had established a single sound text; then I compared my Syriac against that text and corrected it."
+  },
+  {
+   "id": "3.7",
+   "original": "وكذلك من عادتي أن أفعل في جميع ما أترجمه ثمّ ترجمته من بعد سنيّات إلى العربيّة لأبي جعفر محمّد بن موسى.",
+   "english": "And so it is my habit to do with everything I translate. Then, some years later, I translated it into Arabic for Abū Jaʿfar Muḥammad ibn Mūsā."
+  }
+ ],
+ "glossary": {
+  "فينكس": [
+   "فينكس",
+   "NOUN",
+   "Pinax (Galen’s catalogue of his own books)"
+  ],
+  "الفهرست": [
+   "فهرست",
+   "NOUN",
+   "the Index / catalogue"
+  ],
+  "المتعلّمين": [
+   "متعلّم",
+   "NOUN",
+   "students"
+  ],
+  "الفرق": [
+   "فرقة",
+   "NOUN",
+   "the sects"
+  ],
+  "فرقاً": [
+   "فرقة",
+   "NOUN",
+   "sects"
+  ],
+  "الثلثة": [
+   "ثلاثة",
+   "NUM",
+   "three"
+  ],
+  "الجنس": [
+   "جنس",
+   "NOUN",
+   "genus"
+  ],
+  "النوع": [
+   "نوع",
+   "NOUN",
+   "species"
+  ],
+  "الأسقاط": [
+   "سقط",
+   "NOUN",
+   "omissions (gaps in a text)"
+  ],
+  "نسخة": [
+   "نسخة",
+   "NOUN",
+   "copy (of a text)"
+  ],
+  "قابلت": [
+   "قابل",
+   "VERB",
+   "I collated"
+  ],
+  "حدث": [
+   "حدث",
+   "NOUN",
+   "youth, young man"
+  ],
+  "غرضه": [
+   "غرض",
+   "NOUN",
+   "his purpose"
+  ],
+  "السريانيّة": [
+   "سريانيّ",
+   "ADJ",
+   "Syriac (language)"
+  ],
+  "السريانيّين": [
+   "سريانيّ",
+   "NOUN",
+   "Syriac speakers"
+  ],
+  "أكرمك": [
+   "أكرم",
+   "VERB",
+   "(may God) honor you"
+  ],
+  "مقالة": [
+   "مقالة",
+   "NOUN",
+   "discourse, treatise"
+  ],
+  "جالينوس": [
+   "جالينوس",
+   "PROPN",
+   "Galen"
+  ],
+  "روميّة": [
+   "روميّة",
+   "PROPN",
+   "Rome"
+  ],
+  "حبيش": [
+   "حبيش",
+   "PROPN",
+   "Ḥubaysh (Ḥunayn’s pupil)"
+  ],
+  "تلميذي": [
+   "تلميذ",
+   "NOUN",
+   "my pupil"
+  ],
+  "الطبّ": [
+   "طبّ",
+   "NOUN",
+   "medicine"
+  ],
+  "لمتطبّب": [
+   "متطبّب",
+   "NOUN",
+   "for a physician"
+  ],
+  "ثلثين": [
+   "ثلاثون",
+   "NUM",
+   "thirty"
+  ],
+  "عشرين": [
+   "عشرون",
+   "NUM",
+   "twenty"
+  ],
+  "أربعين": [
+   "أربعون",
+   "NUM",
+   "forty"
+  ],
+  "الكرخ": [
+   "الكرخ",
+   "PROPN",
+   "al-Karkh (a place in Iraq)"
+  ]
+ }
+}
