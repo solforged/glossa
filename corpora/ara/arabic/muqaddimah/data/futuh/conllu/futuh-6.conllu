@@ -1,0 +1,903 @@
+# newpar id = futuh-6.1
+# sent_id = futuh-6.1.1
+# text = قال:
+1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
+2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.1.2
+# text = ثم رجع إلى حديث عثمان وغيره، قال:
+1	ثم	ثُمَّ	CCONJ	_	_	_	_	_	Diac=ثُمَّ
+2	رجع	رَجَع	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=ر.ج.ع|Diac=رُجِعَ
+3	إلى	إِلَى	ADP	_	_	_	_	_	Diac=إِلَى
+4	حديث	حَدِيث	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ح.د.ث|Diac=حَدِيثِ
+5	عثمان	عُثْمان	PROPN	_	Case=Gen	_	_	_	Diac=عُثْمانَ
+6-8	وغيره	_	_	_	_	_	_	_	SpaceAfter=No
+6	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+7	غير	غَيْر	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=غ.ي.ر|Diac=غَيْرِ
+8	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+9	،	،	PUNCT	_	_	_	_	_	_
+10	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
+11	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.1.3
+# text = ثم توفى طوطيس بن ماليا فاستخلف ابنته خروبا ابنة طوطيس؛ ولم يكن له ولد غيرها وهى أول امرأة ملكت.
+1	ثم	ثُمَّ	CCONJ	_	_	_	_	_	Diac=ثُمَّ
+2	توفى	تَوَفَّى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=و.ف.ي|Diac=تُوُفِّيَ
+3	طوطيس	طُوطِيس	PROPN	_	Case=Nom	_	_	_	Diac=طُوطِيسُ
+4	بن	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنُ
+5	ماليا	مالِيا	PROPN	_	Case=Gen	_	_	_	Diac=مالِيا
+6-7	فاستخلف	_	_	_	_	_	_	_	_
+6	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+7	استخلف	اِسْتَخْلَف	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ل.ف|Diac=اِسْتَخْلَفَ
+8-9	ابنته	_	_	_	_	_	_	_	_
+8	ابنت	اِبْنَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنَتَ
+9	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+10	خروبا	خَرُّوبا	PROPN	_	Case=Acc	_	_	_	Diac=خَرُّوبا
+11	ابنة	اِبْنَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنَةَ
+12	طوطيس	طُوطِيس	PROPN	_	Case=Gen	_	_	_	Diac=طُوطِيسَ|SpaceAfter=No
+13	؛	؛	PUNCT	_	_	_	_	_	_
+14-15	ولم	_	_	_	_	_	_	_	_
+14	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+15	لم	لَم	PART	_	Polarity=Neg	_	_	_	Diac=لَمْ
+16	يكن	كَانَ	VERB	_	Aspect=Imp|Gender=Masc|Mood=Jus|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.و.ن|Diac=يَكُنْ
+17-18	له	_	_	_	_	_	_	_	_
+17	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
+18	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+19	ولد	وَلَد	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=و.ل.د|Diac=وَلَدٌ
+20-21	غيرها	_	_	_	_	_	_	_	_
+20	غير	غَيْر	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=غ.ي.ر|Diac=غَيْرُ
+21	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+22-23	وهى	_	_	_	_	_	_	_	_
+22	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+23	هى	هِيَ	PRON	_	Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِيَ
+24	أول	أَوَّل	ADJ	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.و.ل|Diac=أَوَّلُ
+25	امرأة	اِمْرَأَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=م.ر.أ|Diac=اِمْرَأَةٍ
+26	ملكت	مَلَك	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=م.ل.ك|Diac=مَلَكَتْ|SpaceAfter=No
+27	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.1.4
+# text = قال:
+1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
+2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.1.5
+# text = ثم توفيت خروبا ابنة طوطيس.
+1	ثم	ثُمَّ	CCONJ	_	_	_	_	_	Diac=ثُمَّ
+2	توفيت	تَوَفَّى	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=و.ف.ي|Diac=تُوُفِّيَتْ
+3	خروبا	خَرُّوبا	PROPN	_	Case=Nom	_	_	_	Diac=خَرُّوبا
+4	ابنة	اِبْنَة	NOUN	_	Case=Nom|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنَةُ
+5	طوطيس	طُوطِيس	PROPN	_	Case=Gen	_	_	_	Diac=طُوطِيسَ|SpaceAfter=No
+6	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.1.6
+# text = فاستخلفت ابنة عمها زالفا ابنة ماموم بن ماليا فعمرت دهرا طويلا، وكثروا ونموا وملأوا أرض مصر كلها فطمعت فيهم العمالقة فغزاهم الوليد ابن دومع فقاتلهم قتالا شديدا ثم رضوا أن يملكوه عليهم؛ فملكهم نحوا من مائة سنة، فطغى وتكبر، وأظهر الفاحشة، فسلط الله عليه سبعا فافترسه فأكل لحمه.
+1-2	فاستخلفت	_	_	_	_	_	_	_	_
+1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+2	استخلفت	اِسْتَخْلَف	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ل.ف|Diac=اِسْتَخْلَفَتْ
+3	ابنة	اِبْنَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنَةَ
+4-5	عمها	_	_	_	_	_	_	_	_
+4	عم	عَمّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ع.م.م|Diac=عَمِّ
+5	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+6	زالفا	زالَفا	PROPN	_	Case=Acc	_	_	_	Diac=زالَفا
+7	ابنة	اِبْنَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنَةَ
+8	ماموم	مامُوم	PROPN	_	Case=Gen	_	_	_	Diac=مامُومِ
+9	بن	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنِ
+10	ماليا	مالِيا	PROPN	_	Case=Gen	_	_	_	Diac=مالِيا
+11-12	فعمرت	_	_	_	_	_	_	_	_
+11	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+12	عمرت	عَمَّر	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.م.ر|Diac=عَمَّرَت
+13	دهرا	دَهْر	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=د.ه.ر|Diac=دَهْراً
+14	طويلا	طَوِيل	ADJ	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ط.و.ل|Diac=طَوِيلاً|SpaceAfter=No
+15	،	،	PUNCT	_	_	_	_	_	_
+16-17	وكثروا	_	_	_	_	_	_	_	_
+16	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+17	كثروا	كَثُر	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.ث.ر|Diac=كَثُرُوا
+18-19	ونموا	_	_	_	_	_	_	_	_
+18	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+19	نموا	نَما	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ن.م.و|Diac=نَمَوْا
+20-21	وملأوا	_	_	_	_	_	_	_	_
+20	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+21	ملأوا	مَلَأ	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=م.ل.أ|Diac=مَلَأُوا
+22	أرض	أَرْض	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=أ.ر.ض|Diac=أَرْضَ
+23	مصر	مِصْر	PROPN	_	Case=Gen	_	_	_	Diac=مِصْرَ
+24-25	كلها	_	_	_	_	_	_	_	_
+24	كل	كُلّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلَّ
+25	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+26-27	فطمعت	_	_	_	_	_	_	_	_
+26	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+27	طمعت	طَمِع	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ط.م.ع|Diac=طَمِعَتْ
+28-29	فيهم	_	_	_	_	_	_	_	_
+28	في	فِي	ADP	_	_	_	_	_	Diac=فِي
+29	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+30	العمالقة	عِمْلاق	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Diac=العَمالِقَةُ
+31-33	فغزاهم	_	_	_	_	_	_	_	_
+31	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+32	غزا	غَزا	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=غ.ز.و|Diac=غَزا
+33	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+34	الوليد	وَلِيد	PROPN	_	Case=Nom|Definite=Def	_	_	_	Diac=الوَلِيدُ
+35	ابن	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنُ
+36	دومع	دُومَع	PROPN	_	Case=Gen	_	_	_	Diac=دُومَعِ
+37-39	فقاتلهم	_	_	_	_	_	_	_	_
+37	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+38	قاتل	قاتَل	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.ت.ل|Diac=قاتَلَ
+39	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+40	قتالا	قِتال	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ق.ت.ل|Diac=قِتالاً
+41	شديدا	شَدِيد	ADJ	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ش.د.د|Diac=شَدِيداً
+42	ثم	ثُمَّ	CCONJ	_	_	_	_	_	Diac=ثُمَّ
+43	رضوا	رَضِي	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ر.ض.ي|Diac=رَضُوا
+44	أن	أَنْ	SCONJ	_	_	_	_	_	Diac=أَنْ
+45-46	يملكوه	_	_	_	_	_	_	_	_
+45	يملكو	مَلَك	VERB	_	Aspect=Imp|Gender=Masc|Mood=Sub|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=م.ل.ك|Diac=يَمْلِكُوا
+46	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+47-48	عليهم	_	_	_	_	_	_	_	SpaceAfter=No
+47	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَيْ
+48	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+49	؛	؛	PUNCT	_	_	_	_	_	_
+50-52	فملكهم	_	_	_	_	_	_	_	_
+50	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+51	ملك	مَلَك	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=م.ل.ك|Diac=مَلَكَ
+52	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+53	نحوا	نَحْو	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ن.ح.و|Diac=نَحْواً
+54	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+55	مائة	مِئَة	NUM	_	Case=Gen|Definite=Cons|Gender=Fem|NumForm=Word|Number=Sing	_	_	_	Root=م.أ.ي|Diac=مِائَةِ
+56	سنة	سَنَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=س.ن.و|Diac=سَنَةٍ|SpaceAfter=No
+57	،	،	PUNCT	_	_	_	_	_	_
+58-59	فطغى	_	_	_	_	_	_	_	_
+58	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+59	طغى	طَغَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ط.غ.ي|Diac=طَغَى
+60-61	وتكبر	_	_	_	_	_	_	_	SpaceAfter=No
+60	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+61	تكبر	تَكَبَّر	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.ب.ر|Diac=تَكَبَّرَ
+62	،	،	PUNCT	_	_	_	_	_	_
+63-64	وأظهر	_	_	_	_	_	_	_	_
+63	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+64	أظهر	أَظْهَر	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ظ.ه.ر|Diac=أَظْهَرَ
+65	الفاحشة	فاحِشَة	NOUN	_	Case=Acc|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ف.ح.ش|Diac=الفاحِشَةَ|SpaceAfter=No
+66	،	،	PUNCT	_	_	_	_	_	_
+67-68	فسلط	_	_	_	_	_	_	_	_
+67	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+68	سلط	سَلَّط	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=س.ل.ط|Diac=سَلَّطَ
+69	الله	اللَّه	PROPN	_	Case=Nom|Definite=Def	_	_	_	Diac=اللّٰهُ
+70-71	عليه	_	_	_	_	_	_	_	_
+70	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَيْ
+71	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+72	سبعا	سَبُع	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=س.ب.ع|Diac=سَبُعاً
+73-75	فافترسه	_	_	_	_	_	_	_	_
+73	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+74	افترس	اِفْتَرَس	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.ر.س|Diac=اِفْتَرَسَ
+75	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+76-77	فأكل	_	_	_	_	_	_	_	_
+76	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+77	أكل	أَكَل	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.ك.ل|Diac=أَكَلَ
+78-79	لحمه	_	_	_	_	_	_	_	SpaceAfter=No
+78	لحم	لَحْم	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ل.ح.م|Diac=لَحْمَ
+79	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+80	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = futuh-6.2
+# sent_id = futuh-6.2.1
+# text = قال:
+1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
+2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.2.2
+# text = والعماليق كما حدثنا عبد الملك بن هشام، من ولد عملاق، ويقال عمليق ابن لاوذ بن سام.
+1-2	والعماليق	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	العماليق	عِمْلاق	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Diac=العَمالِيقُ
+3	كما	كَما	SCONJ	_	_	_	_	_	Diac=كَما
+4-5	حدثنا	_	_	_	_	_	_	_	_
+4	حدث	حَدَّث	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.د.ث|Diac=حَدَّثَ
+5	نا	نَحْنُ	PRON	_	Case=Acc|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
+6	عبد	عَبْد	PROPN	_	Case=Nom	_	_	_	Diac=عَبْدُ
+7	الملك	مَلِك	PROPN	_	Case=Gen|Definite=Def	_	_	_	Diac=المَلِكِ
+8	بن	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنِ
+9	هشام	هِشام	PROPN	_	Case=Gen	_	_	_	Diac=هِشامِ|SpaceAfter=No
+10	،	،	PUNCT	_	_	_	_	_	_
+11	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+12	ولد	وَلَد	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=و.ل.د|Diac=وَلَدِ
+13	عملاق	عِمْلاق	PROPN	_	Case=Gen	_	_	_	Diac=عِمْلاقِ|SpaceAfter=No
+14	،	،	PUNCT	_	_	_	_	_	_
+15-16	ويقال	_	_	_	_	_	_	_	_
+15	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+16	يقال	قَالَ	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=ق.و.ل|Diac=يُقالُ
+17	عمليق	عِمْلِيق	PROPN	_	Case=Nom	_	_	_	Diac=عِمْلِيقُ
+18	ابن	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنُ
+19	لاوذ	لاوِذ	PROPN	_	Case=Gen	_	_	_	Diac=لاوِذَ
+20	بن	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنِ
+21	سام	سَام	PROPN	_	Case=Gen	_	_	_	Diac=سامِ|SpaceAfter=No
+22	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = futuh-6.3
+# sent_id = futuh-6.3.1
+# text = حدثنا أبو الأسود، وأسد بن موسى، ويحيى بن عبد الله بن بكير، عن ابن لهيعة، عن يزيد بن عمرو المعافرى، عن ابن حجيرة، قال:
+1-2	حدثنا	_	_	_	_	_	_	_	_
+1	حدث	حَدَّث	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.د.ث|Diac=حَدَّثَ
+2	نا	نَحْنُ	PRON	_	Case=Acc|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
+3	أبو	أَب	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ب.و|Diac=أَبُو
+4	الأسود	أَسْوَد	PROPN	_	Case=Gen|Definite=Def	_	_	_	Diac=الأَسْوَدِ|SpaceAfter=No
+5	،	،	PUNCT	_	_	_	_	_	_
+6-7	وأسد	_	_	_	_	_	_	_	_
+6	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+7	أسد	أَسَد	PROPN	_	Case=Nom	_	_	_	Diac=أَسَدُ
+8	بن	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنُ
+9	موسى	مُوسَى	PROPN	_	Case=Gen	_	_	_	Diac=مُوسَى|SpaceAfter=No
+10	،	،	PUNCT	_	_	_	_	_	_
+11-12	ويحيى	_	_	_	_	_	_	_	_
+11	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+12	يحيى	يَحْيَى	PROPN	_	Case=Nom	_	_	_	Diac=يَحْيَى
+13	بن	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنُ
+14	عبد	عَبْد	PROPN	_	Case=Gen	_	_	_	Diac=عَبْدِ
+15	الله	اللَّه	PROPN	_	Case=Gen|Definite=Def	_	_	_	Diac=اللّٰهِ
+16	بن	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنِ
+17	بكير	بُكَيْر	PROPN	_	Case=Gen	_	_	_	Diac=بُكَيْرِ|SpaceAfter=No
+18	،	،	PUNCT	_	_	_	_	_	_
+19	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+20	ابن	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنِ
+21	لهيعة	لَهِيعَة	PROPN	_	Case=Gen	_	_	_	Diac=لَهِيعَةَ|SpaceAfter=No
+22	،	،	PUNCT	_	_	_	_	_	_
+23	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+24	يزيد	يَزِيد	PROPN	_	Case=Gen	_	_	_	Diac=يَزِيدَ
+25	بن	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنِ
+26	عمرو	عَمْرو	PROPN	_	Case=Gen	_	_	_	Diac=عَمْرٍو
+27	المعافرى	مَعافِرِيّ	PROPN	_	Case=Gen|Definite=Def	_	_	_	Diac=المَعافِرِيِّ|SpaceAfter=No
+28	،	،	PUNCT	_	_	_	_	_	_
+29	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+30	ابن	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنِ
+31	حجيرة	حُجَيْرَة	PROPN	_	Case=Gen	_	_	_	Diac=حُجَيْرَةَ|SpaceAfter=No
+32	،	،	PUNCT	_	_	_	_	_	_
+33	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
+34	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.3.2
+# text = استظل سبعون رجلا من قوم موسى فى قحف رجل من العماليق.
+1	استظل	اِسْتَظَلّ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ظ.ل.ل|Diac=اِسْتَظَلَّ
+2	سبعون	سَبْعُون	NUM	_	Case=Nom|Definite=Ind|Gender=Masc|NumForm=Word|Number=Plur	_	_	_	Root=س.ب.ع|Diac=سَبْعُونَ
+3	رجلا	رَجُل	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ر.ج.ل|Diac=رَجُلاً
+4	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+5	قوم	قَوْم	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ق.و.م|Diac=قَوْمِ
+6	موسى	مُوسَى	PROPN	_	Case=Gen	_	_	_	Diac=مُوسَى
+7	فى	فِي	ADP	_	_	_	_	_	Diac=فِي
+8	قحف	قِحْف	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ق.ح.ف|Diac=قِحْفِ
+9	رجل	رَجُل	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ر.ج.ل|Diac=رَجُلٍ
+10	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+11	العماليق	عِمْلاق	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Diac=العَمالِيقِ|SpaceAfter=No
+12	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = futuh-6.4
+# sent_id = futuh-6.4.1
+# text = قال:
+1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
+2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.4.2
+# text = فملكهم من بعده ابنه الريان بن الوليد بن دومغ- وهو صاحب يوسف النبي- عليه الصلاة والسلام- أرسل إليه الملك فأخرجه من السجن.
+1-3	فملكهم	_	_	_	_	_	_	_	_
+1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+2	ملك	مَلَك	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=م.ل.ك|Diac=مَلَكَ
+3	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+4	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+5-6	بعده	_	_	_	_	_	_	_	_
+5	بعد	بَعْد	ADP	_	_	_	_	_	Diac=بَعْدِ
+6	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+7-8	ابنه	_	_	_	_	_	_	_	_
+7	ابن	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنُ
+8	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+9	الريان	رَيَّان	PROPN	_	Case=Nom|Definite=Def	_	_	_	Diac=الرَّيَّانُ
+10	بن	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنُ
+11	الوليد	وَلِيد	PROPN	_	Case=Gen|Definite=Def	_	_	_	Diac=الوَلِيدِ
+12	بن	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنِ
+13	دومغ	دُومَغ	PROPN	_	Case=Gen	_	_	_	Diac=دُومَغِ|SpaceAfter=No
+14	-	-	PUNCT	_	_	_	_	_	_
+15-16	وهو	_	_	_	_	_	_	_	_
+15	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+16	هو	هُوَ	PRON	_	Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُوَ
+17	صاحب	صاحِب	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ص.ح.ب|Diac=صاحِبُ
+18	يوسف	يُوسُف	PROPN	_	Case=Gen	_	_	_	Diac=يُوسُفَ
+19	النبي	نَبِيّ	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ن.ب.أ|Diac=النَّبِيِّ|SpaceAfter=No
+20	-	-	PUNCT	_	_	_	_	_	_
+21-22	عليه	_	_	_	_	_	_	_	_
+21	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَيْ
+22	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+23	الصلاة	صَلاة	NOUN	_	Case=Nom|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ص.ل.و|Diac=الصَّلاةُ
+24-25	والسلام	_	_	_	_	_	_	_	SpaceAfter=No
+24	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+25	السلام	سَلام	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=س.ل.م|Diac=السَّلامُ
+26	-	-	PUNCT	_	_	_	_	_	_
+27	أرسل	أَرْسَل	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ر.س.ل|Diac=أَرْسَلَ
+28-29	إليه	_	_	_	_	_	_	_	_
+28	إلي	إِلَى	ADP	_	_	_	_	_	Diac=إِلَيْ
+29	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+30	الملك	مَلِك	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=م.ل.ك|Diac=المَلِكُ
+31-33	فأخرجه	_	_	_	_	_	_	_	_
+31	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+32	أخرج	أَخْرَج	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ر.ج|Diac=أَخْرَجَ
+33	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+34	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+35	السجن	سِجْن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=س.ج.ن|Diac=السِّجْنِ|SpaceAfter=No
+36	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = futuh-6.5
+# sent_id = futuh-6.5.1
+# text = حدثنا أسد بن موسى، عن خالد بن عبد الله، عن الكلبى، عن أبى صالح عن ابن عباس قال:
+1-2	حدثنا	_	_	_	_	_	_	_	_
+1	حدث	حَدَّث	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.د.ث|Diac=حَدَّثَ
+2	نا	نَحْنُ	PRON	_	Case=Acc|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
+3	أسد	أَسَد	PROPN	_	Case=Nom	_	_	_	Diac=أَسَدُ
+4	بن	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنُ
+5	موسى	مُوسَى	PROPN	_	Case=Gen	_	_	_	Diac=مُوسَى|SpaceAfter=No
+6	،	،	PUNCT	_	_	_	_	_	_
+7	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+8	خالد	خالِد	PROPN	_	Case=Gen	_	_	_	Diac=خالِدِ
+9	بن	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنِ
+10	عبد	عَبْد	PROPN	_	Case=Gen	_	_	_	Diac=عَبْدِ
+11	الله	اللَّه	PROPN	_	Case=Gen|Definite=Def	_	_	_	Diac=اللّٰهِ|SpaceAfter=No
+12	،	،	PUNCT	_	_	_	_	_	_
+13	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+14	الكلبى	كَلْبِيّ	PROPN	_	Case=Gen|Definite=Def	_	_	_	Diac=الكَلْبِيِّ|SpaceAfter=No
+15	،	،	PUNCT	_	_	_	_	_	_
+16	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+17	أبى	أَب	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ب.و|Diac=أَبِي
+18	صالح	صالِح	PROPN	_	Case=Gen	_	_	_	Diac=صالِحِ
+19	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+20	ابن	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنِ
+21	عباس	عَبّاس	PROPN	_	Case=Gen	_	_	_	Diac=عَبّاسِ
+22	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
+23	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.5.2
+# text = فأتاه الرسول، فقال:
+1-3	فأتاه	_	_	_	_	_	_	_	_
+1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+2	أتا	أَتَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.ت.ي|Diac=أَتا
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	الرسول	رَسُول	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ر.س.ل|Diac=الرَّسُولُ|SpaceAfter=No
+5	،	،	PUNCT	_	_	_	_	_	_
+6-7	فقال	_	_	_	_	_	_	_	SpaceAfter=No
+6	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+7	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
+8	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.5.3
+# text = ألق عنك ثياب السجن، والبس ثيابا جددا وقم إلى الملك؛ فدعا له أهل السجن، وهو يومئذ ابن ثلاثين سنة، فلما أتاه رأى غلاما حدثا، فقال:
+1	ألق	أَلْقَى	VERB	_	Gender=Masc|Mood=Imp|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=ل.ق.ي|Diac=أَلْقِ
+2-3	عنك	_	_	_	_	_	_	_	_
+2	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+3	ك	أَنْتَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=2|PronType=Prs	_	_	_	Diac=كَ
+4	ثياب	ثَوْب	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ث.و.ب|Diac=ثِيابَ
+5	السجن	سِجْن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=س.ج.ن|Diac=السِّجْنِ|SpaceAfter=No
+6	،	،	PUNCT	_	_	_	_	_	_
+7-8	والبس	_	_	_	_	_	_	_	_
+7	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+8	البس	لَبِس	VERB	_	Gender=Masc|Mood=Imp|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=ل.ب.س|Diac=اِلْبَسْ
+9	ثيابا	ثَوْب	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Plur	_	_	_	Root=ث.و.ب|Diac=ثِياباً
+10	جددا	جَدِيد	ADJ	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Plur	_	_	_	Root=ج.د.د|Diac=جُدُداً
+11-12	وقم	_	_	_	_	_	_	_	_
+11	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+12	قم	قَامَ	VERB	_	Gender=Masc|Mood=Imp|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.م|Diac=قُمْ
+13	إلى	إِلَى	ADP	_	_	_	_	_	Diac=إِلَى
+14	الملك	مَلِك	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=م.ل.ك|Diac=المَلِكِ|SpaceAfter=No
+15	؛	؛	PUNCT	_	_	_	_	_	_
+16-17	فدعا	_	_	_	_	_	_	_	_
+16	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+17	دعا	دَعا	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=د.ع.و|Diac=دَعا
+18-19	له	_	_	_	_	_	_	_	_
+18	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
+19	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+20	أهل	أَهْل	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ه.ل|Diac=أَهْلُ
+21	السجن	سِجْن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=س.ج.ن|Diac=السِّجْنِ|SpaceAfter=No
+22	،	،	PUNCT	_	_	_	_	_	_
+23-24	وهو	_	_	_	_	_	_	_	_
+23	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+24	هو	هُوَ	PRON	_	Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُوَ
+25	يومئذ	يَوْمَئِذٍ	ADV	_	_	_	_	_	Root=ي.و.م|Diac=يَوْمَئِذٍ
+26	ابن	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنُ
+27	ثلاثين	ثَلاثُون	NUM	_	Case=Gen|Definite=Ind|Gender=Masc|NumForm=Word|Number=Plur	_	_	_	Root=ث.ل.ث|Diac=ثَلاثِينَ
+28	سنة	سَنَة	NOUN	_	Case=Acc|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=س.ن.و|Diac=سَنَةً|SpaceAfter=No
+29	،	،	PUNCT	_	_	_	_	_	_
+30-31	فلما	_	_	_	_	_	_	_	_
+30	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+31	لما	لَمّا	SCONJ	_	_	_	_	_	Diac=لَمّا
+32-33	أتاه	_	_	_	_	_	_	_	_
+32	أتا	أَتَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.ت.ي|Diac=أَتا
+33	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+34	رأى	رَأَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ر.أ.ي|Diac=رَأَى
+35	غلاما	غُلام	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=غ.ل.م|Diac=غُلاماً
+36	حدثا	حَدَث	ADJ	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ح.د.ث|Diac=حَدَثاً|SpaceAfter=No
+37	،	،	PUNCT	_	_	_	_	_	_
+38-39	فقال	_	_	_	_	_	_	_	SpaceAfter=No
+38	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+39	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
+40	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.5.4
+# text = أيعلم هذا رؤياى، ولا يعلمها السحرة والكهنة؟
+1-2	أيعلم	_	_	_	_	_	_	_	_
+1	أ	أَ	PART	_	_	_	_	_	Diac=أَ
+2	يعلم	عَلِم	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ل.م|Diac=يَعْلَمُ
+3	هذا	هٰذا	DET	_	Gender=Masc|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذا
+4-5	رؤياى	_	_	_	_	_	_	_	SpaceAfter=No
+4	رؤيا	رُؤْيا	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ر.أ.ي|Diac=رُؤْيا
+5	ى	أَنَا	PRON	_	Case=Gen|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=ي
+6	،	،	PUNCT	_	_	_	_	_	_
+7-8	ولا	_	_	_	_	_	_	_	_
+7	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+8	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+9-10	يعلمها	_	_	_	_	_	_	_	_
+9	يعلم	عَلِم	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ل.م|Diac=يَعْلَمُ
+10	ها	هِيَ	PRON	_	Case=Acc|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+11	السحرة	ساحِر	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=س.ح.ر|Diac=السَّحَرَةُ
+12-13	والكهنة	_	_	_	_	_	_	_	SpaceAfter=No
+12	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+13	الكهنة	كاهِن	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ك.ه.ن|Diac=الكَهَنَةُ
+14	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.5.5
+# text = وأقعده قدامه، وقال له:
+1-3	وأقعده	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	أقعد	أَقْعَد	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.ع.د|Diac=أَقْعَدَ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4-5	قدامه	_	_	_	_	_	_	_	SpaceAfter=No
+4	قدام	قُدّام	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ق.د.م|Diac=قُدّامَ
+5	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+6	،	،	PUNCT	_	_	_	_	_	_
+7-8	وقال	_	_	_	_	_	_	_	_
+7	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+8	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
+9-10	له	_	_	_	_	_	_	_	SpaceAfter=No
+9	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
+10	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+11	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.5.6
+# text = لا تخف.
+1	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+2	تخف	خَافَ	VERB	_	Aspect=Imp|Gender=Masc|Mood=Jus|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.و.ف|Diac=تَخَفْ|SpaceAfter=No
+3	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = futuh-6.6
+# sent_id = futuh-6.6.1
+# text = قال عثمان وغيره فى حديثهما:
+1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
+2	عثمان	عُثْمان	PROPN	_	Case=Nom	_	_	_	Diac=عُثْمانُ
+3-5	وغيره	_	_	_	_	_	_	_	_
+3	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+4	غير	غَيْر	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=غ.ي.ر|Diac=غَيْرُ
+5	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+6	فى	فِي	ADP	_	_	_	_	_	Diac=فِي
+7-8	حديثهما	_	_	_	_	_	_	_	SpaceAfter=No
+7	حديث	حَدِيث	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ح.د.ث|Diac=حَدِيثِ
+8	هما	هُمَا	PRON	_	Case=Gen|Number=Dual|Person=3|PronType=Prs	_	_	_	Diac=هُما
+9	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.6.2
+# text = فلما استنطقه وساءله عظم فى عينه، وجل أمره فى قلبه، فدفع إليه خاتمه وولاه ما خلف بابه.
+1-2	فلما	_	_	_	_	_	_	_	_
+1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+2	لما	لَمّا	SCONJ	_	_	_	_	_	Diac=لَمّا
+3-4	استنطقه	_	_	_	_	_	_	_	_
+3	استنطق	اِسْتَنْطَق	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ن.ط.ق|Diac=اِسْتَنْطَقَ
+4	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+5-7	وساءله	_	_	_	_	_	_	_	_
+5	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+6	ساءل	ساءَل	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=س.أ.ل|Diac=ساءَلَ
+7	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+8	عظم	عَظُم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ظ.م|Diac=عَظُمَ
+9	فى	فِي	ADP	_	_	_	_	_	Diac=فِي
+10-11	عينه	_	_	_	_	_	_	_	SpaceAfter=No
+10	عين	عَيْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ع.ي.ن|Diac=عَيْنِ
+11	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+12	،	،	PUNCT	_	_	_	_	_	_
+13-14	وجل	_	_	_	_	_	_	_	_
+13	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+14	جل	جَلّ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ج.ل.ل|Diac=جَلَّ
+15-16	أمره	_	_	_	_	_	_	_	_
+15	أمر	أَمْر	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.م.ر|Diac=أَمْرُ
+16	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+17	فى	فِي	ADP	_	_	_	_	_	Diac=فِي
+18-19	قلبه	_	_	_	_	_	_	_	SpaceAfter=No
+18	قلب	قَلْب	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ق.ل.ب|Diac=قَلْبِ
+19	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+20	،	،	PUNCT	_	_	_	_	_	_
+21-22	فدفع	_	_	_	_	_	_	_	_
+21	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+22	دفع	دَفَع	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=د.ف.ع|Diac=دَفَعَ
+23-24	إليه	_	_	_	_	_	_	_	_
+23	إلي	إِلَى	ADP	_	_	_	_	_	Diac=إِلَيْ
+24	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+25-26	خاتمه	_	_	_	_	_	_	_	_
+25	خاتم	خاتَم	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=خ.ت.م|Diac=خاتَمَ
+26	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+27-29	وولاه	_	_	_	_	_	_	_	_
+27	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+28	ولا	وَلَّى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=و.ل.ي|Diac=وَلّا
+29	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+30	ما	مَا	PRON	_	PronType=Rel	_	_	_	Diac=ما
+31	خلف	خَلَّف	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ل.ف|Diac=خَلَّفَ
+32-33	بابه	_	_	_	_	_	_	_	SpaceAfter=No
+32	باب	بَاب	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.و.ب|Diac=بابَ
+33	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+34	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = futuh-6.7
+# sent_id = futuh-6.7.1
+# text = حدثنا أسد بن موسى، عن خالد بن عبد الله، عن الكلبى، عن أبى صالح، عن ابن عباس، قال:
+1-2	حدثنا	_	_	_	_	_	_	_	_
+1	حدث	حَدَّث	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.د.ث|Diac=حَدَّثَ
+2	نا	نَحْنُ	PRON	_	Case=Acc|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
+3	أسد	أَسَد	PROPN	_	Case=Nom	_	_	_	Diac=أَسَدُ
+4	بن	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنُ
+5	موسى	مُوسَى	PROPN	_	Case=Gen	_	_	_	Diac=مُوسَى|SpaceAfter=No
+6	،	،	PUNCT	_	_	_	_	_	_
+7	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+8	خالد	خالِد	PROPN	_	Case=Gen	_	_	_	Diac=خالِدِ
+9	بن	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنِ
+10	عبد	عَبْد	PROPN	_	Case=Gen	_	_	_	Diac=عَبْدِ
+11	الله	اللَّه	PROPN	_	Case=Gen|Definite=Def	_	_	_	Diac=اللّٰهِ|SpaceAfter=No
+12	،	،	PUNCT	_	_	_	_	_	_
+13	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+14	الكلبى	كَلْبِيّ	PROPN	_	Case=Gen|Definite=Def	_	_	_	Diac=الكَلْبِيِّ|SpaceAfter=No
+15	،	،	PUNCT	_	_	_	_	_	_
+16	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+17	أبى	أَب	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ب.و|Diac=أَبِي
+18	صالح	صالِح	PROPN	_	Case=Gen	_	_	_	Diac=صالِحِ|SpaceAfter=No
+19	،	،	PUNCT	_	_	_	_	_	_
+20	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+21	ابن	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنِ
+22	عباس	عَبّاس	PROPN	_	Case=Gen	_	_	_	Diac=عَبّاسِ|SpaceAfter=No
+23	،	،	PUNCT	_	_	_	_	_	_
+24	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
+25	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.7.2
+# text = وألبسه طوقا من ذهب وثياب حرير، وأعطاه دابة مسرجة مزينة كدابة الملك، وضرب بالطبل بمصر أن يوسف خليفة الملك.
+1-3	وألبسه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	ألبس	أَلْبَس	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ل.ب.س|Diac=أَلْبَسَ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	طوقا	طَوْق	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ط.و.ق|Diac=طَوْقاً
+5	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+6	ذهب	ذَهَب	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ذ.ه.ب|Diac=ذَهَبٍ
+7-8	وثياب	_	_	_	_	_	_	_	_
+7	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+8	ثياب	ثَوْب	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ث.و.ب|Diac=ثِيابِ
+9	حرير	حَرِير	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ح.ر.ر|Diac=حَرِيرٍ|SpaceAfter=No
+10	،	،	PUNCT	_	_	_	_	_	_
+11-13	وأعطاه	_	_	_	_	_	_	_	_
+11	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+12	أعطا	أَعْطَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ط.و|Diac=أَعْطا
+13	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+14	دابة	دابَّة	NOUN	_	Case=Acc|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=د.ب.ب|Diac=دابَّةً
+15	مسرجة	مُسْرَج	ADJ	_	Case=Acc|Definite=Ind|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	Root=س.ر.ج|Diac=مُسْرَجَةً
+16	مزينة	مُزَيَّن	ADJ	_	Case=Acc|Definite=Ind|Gender=Fem|Number=Sing|VerbForm=Part|Voice=Pass	_	_	_	Root=ز.ي.ن|Diac=مُزَيَّنَةً
+17-18	كدابة	_	_	_	_	_	_	_	_
+17	ك	كَ	ADP	_	_	_	_	_	Diac=كَ
+18	دابة	دابَّة	NOUN	_	Case=Gen|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=د.ب.ب|Diac=دابَّةِ
+19	الملك	مَلِك	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=م.ل.ك|Diac=المَلِكِ|SpaceAfter=No
+20	،	،	PUNCT	_	_	_	_	_	_
+21-22	وضرب	_	_	_	_	_	_	_	_
+21	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+22	ضرب	ضَرَب	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=ض.ر.ب|Diac=ضُرِبَ
+23-24	بالطبل	_	_	_	_	_	_	_	_
+23	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+24	الطبل	طَبْل	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ط.ب.ل|Diac=الطَّبْلِ
+25-26	بمصر	_	_	_	_	_	_	_	_
+25	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+26	مصر	مِصْر	PROPN	_	Case=Gen	_	_	_	Diac=مِصْرَ
+27	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+28	يوسف	يُوسُف	PROPN	_	Case=Acc	_	_	_	Diac=يُوسُفَ
+29	خليفة	خَلِيفَة	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=خ.ل.ف|Diac=خَلِيفَةُ
+30	الملك	مَلِك	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=م.ل.ك|Diac=المَلِكِ|SpaceAfter=No
+31	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = futuh-6.8
+# sent_id = futuh-6.8.1
+# text = حدثنا أسد بن موسى، عن خالد بن عبد الله، حدثنى أبو سعيد، عن عكرمة، أن فرعون قال ليوسف:
+1-2	حدثنا	_	_	_	_	_	_	_	_
+1	حدث	حَدَّث	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.د.ث|Diac=حَدَّثَ
+2	نا	نَحْنُ	PRON	_	Case=Acc|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
+3	أسد	أَسَد	PROPN	_	Case=Nom	_	_	_	Diac=أَسَدُ
+4	بن	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنُ
+5	موسى	مُوسَى	PROPN	_	Case=Gen	_	_	_	Diac=مُوسَى|SpaceAfter=No
+6	،	،	PUNCT	_	_	_	_	_	_
+7	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+8	خالد	خالِد	PROPN	_	Case=Gen	_	_	_	Diac=خالِدِ
+9	بن	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنِ
+10	عبد	عَبْد	PROPN	_	Case=Gen	_	_	_	Diac=عَبْدِ
+11	الله	اللَّه	PROPN	_	Case=Gen|Definite=Def	_	_	_	Diac=اللّٰهِ|SpaceAfter=No
+12	،	،	PUNCT	_	_	_	_	_	_
+13-14	حدثنى	_	_	_	_	_	_	_	_
+13	حدث	حَدَّث	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.د.ث|Diac=حَدَّثَ
+14	نى	أَنَا	PRON	_	Case=Acc|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=نِي
+15	أبو	أَب	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ب.و|Diac=أَبُو
+16	سعيد	سَعِيد	PROPN	_	Case=Gen	_	_	_	Diac=سَعِيدِ|SpaceAfter=No
+17	،	،	PUNCT	_	_	_	_	_	_
+18	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+19	عكرمة	عِكْرِمَة	PROPN	_	Case=Gen	_	_	_	Diac=عِكْرِمَةَ|SpaceAfter=No
+20	،	،	PUNCT	_	_	_	_	_	_
+21	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+22	فرعون	فِرْعَوْن	PROPN	_	Case=Acc	_	_	_	Diac=فِرْعَوْنَ
+23	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
+24-25	ليوسف	_	_	_	_	_	_	_	SpaceAfter=No
+24	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+25	يوسف	يُوسُف	PROPN	_	Case=Gen	_	_	_	Diac=يُوسُفَ
+26	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.8.2
+# text = قد سلطتك على مصر، غير أنى أريد أن أجعل كرسيى أطول من كرسيك بأربع أصابع، قال يوسف:
+1	قد	قَدْ	AUX	_	_	_	_	_	Diac=قَدْ
+2-3	سلطتك	_	_	_	_	_	_	_	_
+2	سلطت	سَلَّط	VERB	_	Aspect=Perf|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=س.ل.ط|Diac=سَلَّطْتُ
+3	ك	أَنْتَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=2|PronType=Prs	_	_	_	Diac=كَ
+4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+5	مصر	مِصْر	PROPN	_	Case=Gen	_	_	_	Diac=مِصْرَ|SpaceAfter=No
+6	،	،	PUNCT	_	_	_	_	_	_
+7	غير	غَيْر	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=غ.ي.ر|Diac=غَيْرَ
+8-9	أنى	_	_	_	_	_	_	_	_
+8	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنّ
+9	ى	أَنَا	PRON	_	Case=Acc|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=ي
+10	أريد	أَراد	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ر.و.د|Diac=أُرِيدُ
+11	أن	أَنْ	SCONJ	_	_	_	_	_	Diac=أَنْ
+12	أجعل	جَعَل	VERB	_	Aspect=Imp|Mood=Sub|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ج.ع.ل|Diac=أَجْعَلَ
+13-14	كرسيى	_	_	_	_	_	_	_	_
+13	كرسي	كُرْسِيّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ر.س|Diac=كُرْسِيَّ
+14	ى	أَنَا	PRON	_	Case=Gen|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=ي
+15	أطول	أَطْوَل	ADJ	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ط.و.ل|Diac=أَطْوَلَ
+16	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+17-18	كرسيك	_	_	_	_	_	_	_	_
+17	كرسي	كُرْسِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ر.س|Diac=كُرْسِيِّ
+18	ك	أَنْتَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=2|PronType=Prs	_	_	_	Diac=كَ
+19-20	بأربع	_	_	_	_	_	_	_	_
+19	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+20	أربع	أَرْبَع	NUM	_	Case=Gen|Definite=Cons|Gender=Fem|NumForm=Word|Number=Plur	_	_	_	Root=ر.ب.ع|Diac=أَرْبَعِ
+21	أصابع	إِصْبَع	NOUN	_	Case=Gen|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ص.ب.ع|Diac=أَصابِعِ|SpaceAfter=No
+22	،	،	PUNCT	_	_	_	_	_	_
+23	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
+24	يوسف	يُوسُف	PROPN	_	Case=Nom	_	_	_	Diac=يُوسُفُ|SpaceAfter=No
+25	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.8.3
+# text = نعم.
+1	نعم	نَعَم	INTJ	_	_	_	_	_	Diac=نَعَم|SpaceAfter=No
+2	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = futuh-6.9
+# sent_id = futuh-6.9.1
+# text = قال:
+1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
+2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.9.2
+# text = ثم رجع إلى حديث عثمان وغيره، قال:
+1	ثم	ثُمَّ	CCONJ	_	_	_	_	_	Diac=ثُمَّ
+2	رجع	رَجَع	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=ر.ج.ع|Diac=رُجِعَ
+3	إلى	إِلَى	ADP	_	_	_	_	_	Diac=إِلَى
+4	حديث	حَدِيث	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ح.د.ث|Diac=حَدِيثِ
+5	عثمان	عُثْمان	PROPN	_	Case=Gen	_	_	_	Diac=عُثْمانَ
+6-8	وغيره	_	_	_	_	_	_	_	SpaceAfter=No
+6	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+7	غير	غَيْر	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=غ.ي.ر|Diac=غَيْرِ
+8	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+9	،	،	PUNCT	_	_	_	_	_	_
+10	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
+11	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.9.3
+# text = وأجلسه على السرير، ودخل الملك بيته مع نسائه، ففوض أمر مصر كلها إليه، فبسبب عبارة رؤيا الملك ملك يوسف مصر.
+1-3	وأجلسه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	أجلس	أَجْلَس	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ج.ل.س|Diac=أَجْلَسَ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+5	السرير	سَرِير	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=س.ر.ر|Diac=السَّرِيرِ|SpaceAfter=No
+6	،	،	PUNCT	_	_	_	_	_	_
+7-8	ودخل	_	_	_	_	_	_	_	_
+7	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+8	دخل	دَخَل	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=د.خ.ل|Diac=دَخَلَ
+9	الملك	مَلِك	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=م.ل.ك|Diac=المَلِكُ
+10-11	بيته	_	_	_	_	_	_	_	_
+10	بيت	بَيْت	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ي.ت|Diac=بَيْتَ
+11	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+12	مع	مَع	ADP	_	_	_	_	_	Diac=مَعَ
+13-14	نسائه	_	_	_	_	_	_	_	SpaceAfter=No
+13	نسائ	نِساء	NOUN	_	Case=Gen|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ن.س.و|Diac=نِسائِ
+14	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+15	،	،	PUNCT	_	_	_	_	_	_
+16-17	ففوض	_	_	_	_	_	_	_	_
+16	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+17	فوض	فَوَّض	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.و.ض|Diac=فَوَّضَ
+18	أمر	أَمْر	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.م.ر|Diac=أَمْرَ
+19	مصر	مِصْر	PROPN	_	Case=Gen	_	_	_	Diac=مِصْرَ
+20-21	كلها	_	_	_	_	_	_	_	_
+20	كل	كُلّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلَّ
+21	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+22-23	إليه	_	_	_	_	_	_	_	SpaceAfter=No
+22	إلي	إِلَى	ADP	_	_	_	_	_	Diac=إِلَيْ
+23	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+24	،	،	PUNCT	_	_	_	_	_	_
+25-27	فبسبب	_	_	_	_	_	_	_	_
+25	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+26	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+27	سبب	سَبَب	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=س.ب.ب|Diac=سَبَبِ
+28	عبارة	عِبارَة	NOUN	_	Case=Gen|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ع.ب.ر|Diac=عِبارَةِ
+29	رؤيا	رُؤْيا	NOUN	_	Case=Gen|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ر.أ.ي|Diac=رُؤْيا
+30	الملك	مَلِك	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=م.ل.ك|Diac=المَلِكِ
+31	ملك	مَلَك	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=م.ل.ك|Diac=مَلَكَ
+32	يوسف	يُوسُف	PROPN	_	Case=Nom	_	_	_	Diac=يُوسُفُ
+33	مصر	مِصْر	PROPN	_	Case=Acc	_	_	_	Diac=مِصْرَ|SpaceAfter=No
+34	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = futuh-6.10
+# sent_id = futuh-6.10.1
+# text = حدثنا أسد بن موسى، حدثنى الليث بن سعد قال:
+1-2	حدثنا	_	_	_	_	_	_	_	_
+1	حدث	حَدَّث	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.د.ث|Diac=حَدَّثَ
+2	نا	نَحْنُ	PRON	_	Case=Acc|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
+3	أسد	أَسَد	PROPN	_	Case=Nom	_	_	_	Diac=أَسَدُ
+4	بن	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنُ
+5	موسى	مُوسَى	PROPN	_	Case=Gen	_	_	_	Diac=مُوسَى|SpaceAfter=No
+6	،	،	PUNCT	_	_	_	_	_	_
+7-8	حدثنى	_	_	_	_	_	_	_	_
+7	حدث	حَدَّث	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.د.ث|Diac=حَدَّثَ
+8	نى	أَنَا	PRON	_	Case=Acc|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=نِي
+9	الليث	لَيْث	PROPN	_	Case=Nom|Definite=Def	_	_	_	Diac=اللَّيْثُ
+10	بن	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=بْنُ
+11	سعد	سَعْد	PROPN	_	Case=Gen	_	_	_	Diac=سَعْدِ
+12	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
+13	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.10.2
+# text = حدثنى مشيخة لنا، قال:
+1-2	حدثنى	_	_	_	_	_	_	_	_
+1	حدث	حَدَّث	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.د.ث|Diac=حَدَّثَ
+2	نى	أَنَا	PRON	_	Case=Acc|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=نِي
+3	مشيخة	مَشْيَخَة	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ش.ي.خ|Diac=مَشْيَخَةٌ
+4-5	لنا	_	_	_	_	_	_	_	SpaceAfter=No
+4	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
+5	نا	نَحْنُ	PRON	_	Case=Gen|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
+6	،	،	PUNCT	_	_	_	_	_	_
+7	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
+8	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.10.3
+# text = اشتد الجوع على أهل مصر، فاشتروا الطعام بالذهب حتى لم يجدوا ذهبا، فاشتروا بالفضة حتى لم يجدوا فضة، فاشتروا بأغنامهم حتى لم يجدوا غنما، فلم يزل يبيعهم الطعام حتى لم يبق لهم فضة ولا ذهب ولا شاة ولا بقرة فى تلك السنتين فأتوه فى الثالثة فقالوا له:
+1	اشتد	اِشْتَدّ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ش.د.د|Diac=اِشْتَدَّ
+2	الجوع	جُوع	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ج.و.ع|Diac=الجُوعُ
+3	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+4	أهل	أَهْل	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ه.ل|Diac=أَهْلِ
+5	مصر	مِصْر	PROPN	_	Case=Gen	_	_	_	Diac=مِصْرَ|SpaceAfter=No
+6	،	،	PUNCT	_	_	_	_	_	_
+7-8	فاشتروا	_	_	_	_	_	_	_	_
+7	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+8	اشتروا	اِشْتَرَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ش.ر.ي|Diac=اِشْتَرَوْا
+9	الطعام	طَعام	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ط.ع.م|Diac=الطَّعامَ
+10-11	بالذهب	_	_	_	_	_	_	_	_
+10	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+11	الذهب	ذَهَب	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ذ.ه.ب|Diac=الذَّهَبِ
+12	حتى	حَتَّى	SCONJ	_	_	_	_	_	Diac=حَتَّى
+13	لم	لَم	PART	_	Polarity=Neg	_	_	_	Diac=لَمْ
+14	يجدوا	وَجَد	VERB	_	Aspect=Imp|Gender=Masc|Mood=Jus|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=و.ج.د|Diac=يَجِدُوا
+15	ذهبا	ذَهَب	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ذ.ه.ب|Diac=ذَهَباً|SpaceAfter=No
+16	،	،	PUNCT	_	_	_	_	_	_
+17-18	فاشتروا	_	_	_	_	_	_	_	_
+17	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+18	اشتروا	اِشْتَرَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ش.ر.ي|Diac=اِشْتَرَوْا
+19-20	بالفضة	_	_	_	_	_	_	_	_
+19	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+20	الفضة	فِضَّة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ف.ض.ض|Diac=الفِضَّةِ
+21	حتى	حَتَّى	SCONJ	_	_	_	_	_	Diac=حَتَّى
+22	لم	لَم	PART	_	Polarity=Neg	_	_	_	Diac=لَمْ
+23	يجدوا	وَجَد	VERB	_	Aspect=Imp|Gender=Masc|Mood=Jus|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=و.ج.د|Diac=يَجِدُوا
+24	فضة	فِضَّة	NOUN	_	Case=Acc|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ف.ض.ض|Diac=فِضَّةً|SpaceAfter=No
+25	،	،	PUNCT	_	_	_	_	_	_
+26-27	فاشتروا	_	_	_	_	_	_	_	_
+26	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+27	اشتروا	اِشْتَرَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ش.ر.ي|Diac=اِشْتَرَوْا
+28-30	بأغنامهم	_	_	_	_	_	_	_	_
+28	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+29	أغنام	غَنَم	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=غ.ن.م|Diac=أَغْنامِ
+30	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+31	حتى	حَتَّى	SCONJ	_	_	_	_	_	Diac=حَتَّى
+32	لم	لَم	PART	_	Polarity=Neg	_	_	_	Diac=لَمْ
+33	يجدوا	وَجَد	VERB	_	Aspect=Imp|Gender=Masc|Mood=Jus|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=و.ج.د|Diac=يَجِدُوا
+34	غنما	غَنَم	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=غ.ن.م|Diac=غَنَماً|SpaceAfter=No
+35	،	،	PUNCT	_	_	_	_	_	_
+36-37	فلم	_	_	_	_	_	_	_	_
+36	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+37	لم	لَم	PART	_	Polarity=Neg	_	_	_	Diac=لَمْ
+38	يزل	زَالَ	VERB	_	Aspect=Imp|Gender=Masc|Mood=Jus|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ز.ي.ل|Diac=يَزَلْ
+39-40	يبيعهم	_	_	_	_	_	_	_	_
+39	يبيع	بَاعَ	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.ي.ع|Diac=يَبِيعُ
+40	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+41	الطعام	طَعام	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ط.ع.م|Diac=الطَّعامَ
+42	حتى	حَتَّى	SCONJ	_	_	_	_	_	Diac=حَتَّى
+43	لم	لَم	PART	_	Polarity=Neg	_	_	_	Diac=لَمْ
+44	يبق	بَقِي	VERB	_	Aspect=Imp|Gender=Masc|Mood=Jus|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.ق.ي|Diac=يَبْقَ
+45-46	لهم	_	_	_	_	_	_	_	_
+45	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
+46	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+47	فضة	فِضَّة	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ف.ض.ض|Diac=فِضَّةٌ
+48-49	ولا	_	_	_	_	_	_	_	_
+48	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+49	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+50	ذهب	ذَهَب	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ذ.ه.ب|Diac=ذَهَبٌ
+51-52	ولا	_	_	_	_	_	_	_	_
+51	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+52	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+53	شاة	شَاة	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ش.و.ه|Diac=شاةٌ
+54-55	ولا	_	_	_	_	_	_	_	_
+54	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+55	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+56	بقرة	بَقَرَة	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ب.ق.ر|Diac=بَقَرَةٌ
+57	فى	فِي	ADP	_	_	_	_	_	Diac=فِي
+58	تلك	ذٰلِكَ	DET	_	Gender=Fem|Number=Sing|PronType=Dem	_	_	_	Diac=تِلْكَ
+59	السنتين	سَنَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Dual	_	_	_	Root=س.ن.و|Diac=السَّنَتَيْنِ
+60-62	فأتوه	_	_	_	_	_	_	_	_
+60	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+61	أتو	أَتَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.ت.ي|Diac=أَتَوْ
+62	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+63	فى	فِي	ADP	_	_	_	_	_	Diac=فِي
+64	الثالثة	ثالِث	ADJ	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ث.ل.ث|Diac=الثّالِثَةِ
+65-66	فقالوا	_	_	_	_	_	_	_	_
+65	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+66	قالوا	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالُوا
+67-68	له	_	_	_	_	_	_	_	SpaceAfter=No
+67	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
+68	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+69	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.10.4
+# text = لم يبق لنا إلا أنفسنا وأهلونا وأرضونا.
+1	لم	لَم	PART	_	Polarity=Neg	_	_	_	Diac=لَمْ
+2	يبق	بَقِي	VERB	_	Aspect=Imp|Gender=Masc|Mood=Jus|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.ق.ي|Diac=يَبْقَ
+3-4	لنا	_	_	_	_	_	_	_	_
+3	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
+4	نا	نَحْنُ	PRON	_	Case=Gen|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
+5	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+6-7	أنفسنا	_	_	_	_	_	_	_	_
+6	أنفس	نَفْس	NOUN	_	Case=Nom|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ن.ف.س|Diac=أَنْفُسُ
+7	نا	نَحْنُ	PRON	_	Case=Gen|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
+8-10	وأهلونا	_	_	_	_	_	_	_	_
+8	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+9	أهلو	أَهْل	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=أ.ه.ل|Diac=أَهْلُو
+10	نا	نَحْنُ	PRON	_	Case=Gen|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
+11-13	وأرضونا	_	_	_	_	_	_	_	SpaceAfter=No
+11	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+12	أرضو	أَرْض	NOUN	_	Case=Nom|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=أ.ر.ض|Diac=أَرَضُو
+13	نا	نَحْنُ	PRON	_	Case=Gen|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
+14	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = futuh-6.10.5
+# text = فاشترى يوسف أرضهم كلها لفرعون، ثم أعطاهم يوسف طعاما يزرعونه على أن لفرعون الخمس.
+1-2	فاشترى	_	_	_	_	_	_	_	_
+1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+2	اشترى	اِشْتَرَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ش.ر.ي|Diac=اِشْتَرَى
+3	يوسف	يُوسُف	PROPN	_	Case=Nom	_	_	_	Diac=يُوسُفُ
+4-5	أرضهم	_	_	_	_	_	_	_	_
+4	أرض	أَرْض	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=أ.ر.ض|Diac=أَرْضَ
+5	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+6-7	كلها	_	_	_	_	_	_	_	_
+6	كل	كُلّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلَّ
+7	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+8-9	لفرعون	_	_	_	_	_	_	_	SpaceAfter=No
+8	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+9	فرعون	فِرْعَوْن	PROPN	_	Case=Gen	_	_	_	Diac=فِرْعَوْنَ
+10	،	،	PUNCT	_	_	_	_	_	_
+11	ثم	ثُمَّ	CCONJ	_	_	_	_	_	Diac=ثُمَّ
+12-13	أعطاهم	_	_	_	_	_	_	_	_
+12	أعطا	أَعْطَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ط.و|Diac=أَعْطا
+13	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+14	يوسف	يُوسُف	PROPN	_	Case=Nom	_	_	_	Diac=يُوسُفُ
+15	طعاما	طَعام	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ط.ع.م|Diac=طَعاماً
+16-17	يزرعونه	_	_	_	_	_	_	_	_
+16	يزرعون	زَرَع	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ز.ر.ع|Diac=يَزْرَعُونَ
+17	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+18	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+19	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+20-21	لفرعون	_	_	_	_	_	_	_	_
+20	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+21	فرعون	فِرْعَوْن	PROPN	_	Case=Gen	_	_	_	Diac=فِرْعَوْنَ
+22	الخمس	خُمْس	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=خ.م.س|Diac=الخُمْسُ|SpaceAfter=No
+23	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
