@@ -3,11 +3,12 @@
 // Heroes and the Crowd (1882) and Alexander Bogdanov's Empiriomonism and Tektology (1904–1929). The collections share the
 // dictionaries, the lexicon and search (corpora/rus/russian-radicals/build.ts).
 import type { Collection, ReaderSite } from "../../../src/sites/types";
+import { bogdanov } from "./bogdanov/site";
 import { READER } from "./common";
 import { mikhailovsky } from "./mikhailovsky/site";
 import { tkachev } from "./tkachev/site";
 
-const COLLECTIONS: readonly Collection[] = [tkachev, mikhailovsky];
+const COLLECTIONS: readonly Collection[] = [tkachev, mikhailovsky, bogdanov];
 const BY_SA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 const BY_NC_SA = '<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>';
 

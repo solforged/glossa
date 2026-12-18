@@ -8,7 +8,11 @@ import type { GlossaryItem } from "../../../scripts/core/glossary";
 import type { Work } from "../../../scripts/core/types";
 import { conlluKeys, type Words } from "../../../scripts/core/udpipe-reader";
 import { checkWikisource, wikisourceKeys, wikisourceWorks } from "../../../scripts/core/wikisource-reader";
+import { LEMMA_ALIASES as BOGDANOV_ALIASES, works as bogdanovWorks } from "./bogdanov/build";
 import { READER } from "./common";
+import { GLOSSARY as BOGDANOV_GLOSSARY } from "./bogdanov/lib/glossary";
+import { CONLLU_SHA as BOGDANOV_CONLLU, DATA as BOGDANOV_DATA, MIRRORS as BOGDANOV_MIRRORS, SOURCES as BOGDANOV_SOURCES, TEKTOLOGY_CONLLU_SHA } from "./bogdanov/sources";
+import { TEKTOLOGY_DATA } from "./bogdanov/tektology";
 import { LEMMA_ALIASES as MIKHAILOVSKY_ALIASES, works as mikhailovskyWorks } from "./mikhailovsky/build";
 import { GLOSSARY as MIKHAILOVSKY_GLOSSARY } from "./mikhailovsky/lib/glossary";
 import { CONLLU_SHA as MIKHAILOVSKY_CONLLU, DATA as MIKHAILOVSKY_DATA, SOURCES as MIKHAILOVSKY_SOURCES } from "./mikhailovsky/sources";
@@ -46,6 +50,7 @@ async function unitKeys(units: readonly Unit[], aliases: Readonly<Record<string,
 }
 
 const mikhailovskyUnits = unitsIn(MIKHAILOVSKY_DATA, MIKHAILOVSKY_CONLLU);
+const bogdanovUnits = [...unitsIn(BOGDANOV_DATA, BOGDANOV_CONLLU), ...unitsIn(TEKTOLOGY_DATA, TEKTOLOGY_CONLLU_SHA)];
 
 export const COLLECTIONS: readonly CollectionSource[] = [
   {
@@ -63,5 +68,17 @@ export const COLLECTIONS: readonly CollectionSource[] = [
     check: (force) => fetchR2Conllu(`${READER}/mikhailovsky`, join(MIKHAILOVSKY_DATA, "conllu"), MIKHAILOVSKY_CONLLU, force),
     keys: () => unitKeys(mikhailovskyUnits, MIKHAILOVSKY_ALIASES),
     works: mikhailovskyWorks,
+  },
+  {
+    id: "bogdanov",
+    sources: BOGDANOV_SOURCES,
+    mirrors: BOGDANOV_MIRRORS,
+    glossary: BOGDANOV_GLOSSARY,
+    check: async (force) => {
+      await fetchR2Conllu(`${READER}/bogdanov`, join(BOGDANOV_DATA, "conllu"), BOGDANOV_CONLLU, force);
+      await fetchR2Conllu(`${READER}/bogdanov/tektology`, join(TEKTOLOGY_DATA, "conllu"), TEKTOLOGY_CONLLU_SHA, force);
+    },
+    keys: () => unitKeys(bogdanovUnits, BOGDANOV_ALIASES),
+    works: bogdanovWorks,
   },
 ];
