@@ -86,6 +86,7 @@ export const READERS = {
   spanish: { pack: "osp", shelf: "romance" },
   // The Bible: the originals, then the translations in the order they were made.
   tanakh: { pack: "hbo", shelf: "bible" },
+  slavonic: { pack: "chu", shelf: "bible" },
 } as const satisfies Readonly<Record<string, { pack: PackId; shelf: ShelfId }>>;
 
 export type ReaderId = keyof typeof READERS;
