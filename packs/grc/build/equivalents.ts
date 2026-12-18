@@ -5,6 +5,7 @@
 // dictionaries are thin, the Greek says what a word means where it is used. The Vulgate edition counts the same way the
 // Hebrew's and the Septuagint's lemmas aligned with its Old Testament (corpora/vulgate/tools/align.ts).
 import type { Article } from "../../../src/lib/dict";
+import { esc } from "../../../scripts/core/html";
 
 /** The lemma of each token of PROIEL's Greek New Testament (greek-nt.xml), by token id, without homograph numbers. */
 export function greekNtLemmas(xml: string): Map<string, string> {
@@ -18,7 +19,6 @@ export function greekNtLemmas(xml: string): Map<string, string> {
   return out;
 }
 
-const esc = (text: string): string => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
 const unxml = (text: string): string =>
   text.replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&quot;/gu, '"').replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
 /** A Greek word without accents, breathings or case, final sigma as sigma: for headwords spelled otherwise. */

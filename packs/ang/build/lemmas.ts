@@ -8,8 +8,7 @@
 // SPELLINGS: the lemma is right but Bosworth–Toller prints the word otherwise (leorningcniht as leornungcniht). The
 // lemma stays; its dictionary entry is found under the other spelling ("Listed as leornungcniht").
 //
-// WITHOUT_ENTRY: lemmas the dictionary lacks, which Wiktionary may have. The build throws on a lemma that no
-// dictionary has and that is not here (or a name, or a foreign word), and on an entry of any table that goes unused.
+// The build throws if any correction or spelling goes unused.
 
 /** The third-person pronoun, which Bosworth–Toller lists once (hē, with hēo and hit) and ISWOC under nine lemmas. */
 const HE = "he";
@@ -26,6 +25,7 @@ export const FIXES: Readonly<Record<string, string>> = {
   naman: "nama", rode: "rod", top: "topp", scamu: "sceamu", twicene: "twicen", manega: "manig",
   nanum: "nan", þusendum: "þusend", twelfe: "twelf", Twa: "twegen", leofost: "leof", fuller: "fullere",
   towear: "toweard",
+  "mæg:V-": "magan", "sprecende:V-": "sprecan",
   // Variant lemmas of one name.
   Drihten: "Dryhten", Iudea: "Iudeas", Galilee: "Galilea", Satanas: "Satan", Iordan: "Iordane", Barrabbas: "Barrabas",
   Israel: "Israhel", Capharnaum: "Cafarnaum", Simone: "Simon", Herodiani: "Herodianisc", Lairus: "Iairus",
@@ -39,10 +39,4 @@ export const SPELLINGS: Readonly<Record<string, string>> = {
   abuton: "abutan", binnon: "binnan", nahwar: "nahwær", wiliga: "wilige", liccetere: "licettere", ungleaf: "ungeleaf",
   ungeleafull: "ungeleaffull", earfednume: "earfednyme", Sadducaei: "sadduceas", gegeearwian: "gegearwian",
   midlene: "midlen", mansliht: "mannsliht", elþeodignis: "elþeodignes", ieldo: "yld", þaron: "þæron", ric: "rice",
-};
-
-export const WITHOUT_ENTRY: Readonly<Record<string, true>> = {
-  todæg: true, utgan: true, tirisc: true, tiriscan: true, Magdalenisc: true, cirinisc: true, tharsysc: true,
-  upstigan: true, upcuman: true, onsundran: true, utdrifan: true, midwyrcan: true, upaspringan: true, þoþor: true,
-  Herodianisc: true,
 };

@@ -4,10 +4,10 @@
 // parser throws on any element it does not render.
 import { DOMParser, type Element, type Node } from "@xmldom/xmldom";
 import type { Article, ArticleSection, Sense } from "../../../src/lib/dict";
+import { esc } from "../../../scripts/core/html";
 
 const children = (node: Node): Node[] => Array.from(node.childNodes as unknown as ArrayLike<Node>);
 const isElement = (node: Node): node is Element => node.nodeType === 1;
-const esc = (text: string) => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
 const collapse = (text: string) => text.replace(/\s+/gu, " ");
 
 /** The entries of BrownDriverBriggs.xml by id. */

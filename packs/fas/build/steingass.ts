@@ -15,11 +15,11 @@ export interface SteingassEntry {
   article: Article;
 }
 
-/** The entry's HTML as the reader shows it: Persian and Arabic words marked for direction and font, the scraper's tags gone. */
+/** The entry's HTML as the reader shows it: Persian and Arabic words tagged with lang and dir="rtl" for font and direction, the scraper's tags gone. */
 function html(raw: string, id: number): string {
   const out = raw
-    .replace(/<pa>/gu, '<span lang="fa">').replace(/<\/pa>/gu, "</span>")
-    .replace(/<at>/gu, '<span lang="ar">').replace(/<\/at>/gu, "</span>")
+    .replace(/<pa>/gu, '<span lang="fa" dir="rtl">').replace(/<\/pa>/gu, "</span>")
+    .replace(/<at>/gu, '<span lang="ar" dir="rtl">').replace(/<\/at>/gu, "</span>")
     .replace(/<iw>/gu, "<i>").replace(/<\/iw>/gu, "</i>")
     .replace(/<smallcaps>/gu, '<span class="sc">').replace(/<\/smallcaps>/gu, "</span>")
     .replace(/<img[^>]*>|<!--.*?-->/gu, "").replace(/<br\s*\/?>/gu, " ")

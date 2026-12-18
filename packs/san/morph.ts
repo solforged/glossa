@@ -10,14 +10,23 @@ const VALUE: Record<string, Record<string, string>> = {
   Number: { Sing: "singular", Dual: "dual", Plur: "plural" },
   Gender: { Masc: "masculine", Fem: "feminine", Neut: "neuter" },
   Person: { "1": "1st person", "2": "2nd person", "3": "3rd person" },
-  Tense: { Pres: "present", Past: "past", Impf: "imperfect", Fut: "future", Pqp: "pluperfect" },
-  Mood: { Ind: "indicative", Imp: "imperative", Opt: "optative", Sub: "subjunctive", Juss: "jussive", Jus: "jussive", Inj: "injunctive", Cnd: "conditional", Cond: "conditional" },
+  Tense: { Pres: "present", Past: "past", Impf: "imperfect", Fut: "future", Pqp: "pluperfect", Plp: "pluperfect" },
+  Mood: { Ind: "indicative", Imp: "imperative", Opt: "optative", Pot: "potential", Sub: "subjunctive", Prec: "precative", Juss: "jussive", Jus: "jussive", Inj: "injunctive", Cnd: "conditional", Cond: "conditional" },
   Voice: { Act: "active", Mid: "middle", Pass: "passive" },
   VerbForm: { Fin: "", Inf: "infinitive", Part: "participle", Conv: "absolutive", Gdv: "gerundive" },
   Degree: { Pos: "", Cmp: "comparative", Sup: "superlative" },
   Aspect: { Imp: "imperfective", Perf: "perfective", Prosp: "prospective", Prog: "progressive" },
   NumType: { Card: "cardinal", Ord: "ordinal", Mult: "multiplicative", Frac: "fractional" },
-  Formation: { peri: "periphrastic formation", s: "sigmatic formation" },
+  Formation: {
+    peri: "periphrastic formation",
+    s: "sigmatic formation",
+    is: "iṣ-aorist formation",
+    sa: "sa-aorist formation",
+    sis: "siṣ-aorist formation",
+    root: "root formation",
+    them: "thematic formation",
+    red: "reduplicated formation",
+  },
 };
 
 const POS: Record<string, string> = {

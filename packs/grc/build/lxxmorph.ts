@@ -1,4 +1,4 @@
-// OpenScriptorium's lxx-morph analyses of Rahlfs's Septuagint (corpora/septuagint): a part of speech ("noun",
+// OpenScriptorium's lxx-morph analyses of Rahlfs's Septuagint (corpora/greek-bible/septuagint): a part of speech ("noun",
 // "participle", "proper noun") and a parsing of space-separated values, a value set of one category joined with
 // slashes where the analysis leaves the form open ("masc/neut gen sg", "aor ind act 3rd sg", "neut nom/voc/acc pl").
 // Converted to Universal Dependencies (src/lib/morph.ts) in the conventions of the AGDT conversion (agdt.ts): the

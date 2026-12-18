@@ -4,6 +4,7 @@
 import { DOMParser, type Element, type Node } from "@xmldom/xmldom";
 import type { ArticleSection, Sense } from "../../../src/lib/dict";
 import { fold } from "../spelling";
+import { esc } from "../../../scripts/core/html";
 
 /** Entries in the pinned file, of every type (main, greek, hapax, gloss, spur, foreign). */
 export const LEWIS_SHORT_ENTRIES = 51_645;
@@ -28,7 +29,6 @@ const parser = new DOMParser({
   },
 });
 
-const escapeHtml = (text: string) => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
 const plain = (html: string): string =>
   html.replace(/<[^>]+>/gu, "").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
 const tidy = (html: string): string =>
@@ -45,7 +45,7 @@ const DROPPED: Readonly<Record<string, true>> = { pb: true, cb: true, figure: tr
 
 /** The HTML of a node: italics as printed (the translations), everything else as text. */
 function render(node: Node): string {
-  if (node.nodeType === 3) return escapeHtml(letters(node.nodeValue ?? "").replace(/\s+/gu, " "));
+  if (node.nodeType === 3) return esc(letters(node.nodeValue ?? "").replace(/\s+/gu, " "));
   if (node.nodeType !== 1) return "";
   const el = node as Element;
   const name = el.localName ?? "";

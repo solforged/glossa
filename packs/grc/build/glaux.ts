@@ -9,8 +9,17 @@
 import type { AgdtWord } from "./agdt";
 
 export interface GlauxWord extends AgdtWord {
-  /** The line the word stands in, "poem.line", or its section, "book.chapter.section". */
+  /**
+   * The line the word stands in, "poem.line", or its section, "book.chapter.section", Bekker page ("1252a") or
+   * Stephanus page ("17a").
+   */
   line: string;
+  /** The book attribute (`div_book`), when GLAUx carries it separately from `line`. */
+  book?: string;
+  /** The editor supplied the word, or part of it (`form_original` "<μέ>γας"). */
+  supplied?: true;
+  /** Who speaks the word, in a drama (`speaker`, "Κρέων"). */
+  speaker?: string;
 }
 
 const ENTITY: Readonly<Record<string, string>> = { "&amp;": "&", "&quot;": "\"", "&lt;": "<", "&gt;": ">", "&apos;": "'" };
@@ -27,12 +36,18 @@ const attributes = (text: string): Record<string, string> => {
 
 /**
  * Every printed token of the file in document order, punctuation included, in NFC; ellipsis nodes, deleted words and
- * page-break markers are left out, and a word a marker fell in keeps its letters but no lemma or tag. Throws when a
- * word lies outside a sentence or lacks a form, tag or line.
+ * page-break markers are left out, and a word a marker fell in keeps its letters but no lemma or tag. Where the
+ * markers are the edition's lacunae (`lacunae`: "Longinus", whose lost leaves GLAUx marks "G_2F", "G?"), each is
+ * printed as "…" instead, as is an empty word whose original is "<>", a lacuna the editor marks (Aesch. PV 550).
+ * Where square brackets mark letters the editor restored (`restored`: the papyrus-damaged
+ * lines of the Hymn to Demeter, "[τοῦτο]"), not letters he deleted, the word counts as supplied. Throws when a word
+ * lies outside a sentence or lacks a form, tag or line.
  */
-export function readGlaux(xml: string): GlauxWord[] {
+export function readGlaux(xml: string, { lacunae = false, restored = false }: { lacunae?: boolean; restored?: boolean } = {}): GlauxWord[] {
+  const supplied = restored ? /[<[]/u : /</u;
   const words: GlauxWord[] = [];
   let sentence: string | undefined;
+  let suppliedSpeaker: string | undefined;
   let seen = 0;
   for (const [token, sentenceAttributes, wordAttributes] of xml.matchAll(TOKEN)) {
     if (sentenceAttributes !== undefined) {
@@ -46,16 +61,35 @@ export function readGlaux(xml: string): GlauxWord[] {
       const a = attributes(wordAttributes);
       if (a.artificial) continue;
       if (a.form === "" && a.form_original?.startsWith("{")) continue; // deleted by the editor: "{καὶ}"
-      const line = a.line ?? a.div_section;
+      // In supplied dialogue (Pl. Alc. 115e, 128a, 133c) a cue became a token, with no speaker or just ">"
+      // on the following words. The next regular speaker attribute ends the supplement.
+      if (a.form?.startsWith("SPEAKER=")) {
+        suppliedSpeaker = a.form.slice("SPEAKER=".length);
+        continue;
+      }
+      if (a.speaker && a.speaker !== ">") suppliedSpeaker = undefined;
+      if (suppliedSpeaker) a.speaker = suppliedSpeaker;
+      if (a.speaker === "NA") delete a.speaker;
+      const line = a.line ?? a.div_stephanus_section ?? a.div_section ?? a.div_bekker_page ?? a.div_fragment ?? a.div_chapter;
+      const book = a.div_book ? { book: a.div_book } : {};
+      if (a.form === "" && a.form_original === "<>" && line) {
+        words.push({ at: `${sentence}.${a.id}`, form: "…", lemma: "…", postag: "u--------", relation: "AuxX", line, ...book, ...(a.speaker ? { speaker: a.speaker.normalize("NFC") } : {}) });
+        continue;
+      }
       if (!a.form || a.postag === undefined || !line) throw new Error(`GLAUx word without form, postag or line: ${token}`);
-      if (a.lemma === "G") { // a page break
-        const form = a.form.replace(/G[?\d]*/gu, "");
-        if (/\p{L}/u.test(form)) words.push({ at: `${sentence}.${a.id}`, form: form.normalize("NFC"), lemma: "", postag: "---------", relation: a.relation ?? "", line });
+      if (a.lemma === "G") { // a page break, or a lacuna
+        const [before, after] = a.form.split(/G(?:_\d+F|[?\d]*)/u) as [string, string?];
+        const at = `${sentence}.${a.id}`;
+        const letters = (form: string): GlauxWord[] =>
+          /\p{L}/u.test(form) ? [{ at, form: form.normalize("NFC"), lemma: "", postag: "---------", relation: a.relation ?? "", line, ...book }] : [];
+        if (!lacunae) words.push(...letters(before + (after ?? "")));
+        else words.push(...letters(before), { at, form: "…", lemma: "…", postag: "u--------", relation: "AuxX", line, ...book }, ...letters(after ?? ""));
         continue;
       }
       words.push({
         at: `${sentence}.${a.id}`, form: a.form.normalize("NFC"), lemma: (a.lemma ?? "").normalize("NFC"),
-        postag: a.postag, relation: a.relation ?? "", line,
+        postag: a.postag, relation: a.relation ?? "", line, ...book, ...(a.form_original && supplied.test(a.form_original) ? { supplied: true } : {}),
+        ...(a.speaker ? { speaker: a.speaker.normalize("NFC") } : {}),
       });
     } else {
       sentence = undefined;

@@ -5,6 +5,7 @@ export const DICTIONARIES: readonly Dictionary[] = [{
   title: "Frieze–Dennison",
   fullTitle: "Frieze’s Aeneid vocabulary (Frieze and Dennison 1902, Dickinson College Commentaries)",
   style: "article",
+  corpusOnly: true,
 }, {
   id: "lewis-short",
   title: "Lewis & Short",
@@ -12,25 +13,29 @@ export const DICTIONARIES: readonly Dictionary[] = [{
   style: "article",
   collapsed: true,
 }, {
-  // The Vulgate edition's dictionaries (corpora/vulgate/).
+  // The Vulgate edition's Wiktionary entries stay shared so classical Latin inherits fallback definitions and paradigms.
   id: "wikt",
   title: "Wiktionary",
   fullTitle: "Wiktionary, Latin entries (via kaikki.org)",
   style: "article",
   collapsed: true,
 }, {
-  id: "greek",
-  title: "Greek New Testament",
-  fullTitle: "The Greek it translates: PROIEL’s alignment of the Vulgate with the Greek New Testament, glossed from Dodson’s lexicon",
-  style: "article",
-}, {
+  // Vulgate cross-lingual alignments stay corpus-local, ordered with Old Testament sources before the Greek New Testament.
   id: "hebrew",
   title: "Hebrew",
   fullTitle: "The Hebrew word in the same place, which Jerome translated but in the Psalms: an automatic alignment of the Old Testament with the Westminster Leningrad Codex, glossed from Brown–Driver–Briggs",
   style: "article",
+  corpusOnly: true,
 }, {
   id: "lxx",
   title: "Septuagint",
   fullTitle: "The Septuagint’s word in the same place: an automatic alignment of the Old Testament with Rahlfs’s Septuagint, glossed from the Middle Liddell or the LSJ",
   style: "article",
+  corpusOnly: true,
+}, {
+  id: "greek",
+  title: "Greek New Testament",
+  fullTitle: "The Greek it translates: PROIEL’s alignment of the Vulgate with the Greek New Testament, glossed from Dodson’s lexicon",
+  style: "article",
+  corpusOnly: true,
 }];

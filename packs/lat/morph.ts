@@ -41,7 +41,7 @@ const VALUE: Record<string, Record<string, string>> = {
   InflClass: {
     IndEurA: "first declension", IndEurO: "second declension", IndEurX: "third declension",
     IndEurI: "third declension, i-stem", IndEurU: "fourth declension", IndEurE: "fifth declension",
-    Ind: "indeclinable", LatPron: "pronominal declension", LatAnom: "irregular",
+    Ind: "indeclinable", IndEurInd: "numeral declension", LatPron: "pronominal declension", LatAnom: "irregular",
     LatA: "first conjugation", LatE: "second conjugation", LatX: "third conjugation", LatI2: "third conjugation, -iō",
     LatI: "fourth conjugation",
   },

@@ -25,6 +25,8 @@
 // The tables FIXES and NOT_START are the OCR strings the rules above do not explain. The build throws on a table
 // entry that nothing uses, and on a running head that no entry explains.
 
+import { esc } from "../../../scripts/core/html";
+
 export type Cantica = "inferno" | "purgatorio" | "paradiso";
 
 /** The poem the citations are checked against: for each cantica, for each canto, the text of each line. */
@@ -357,8 +359,6 @@ function distance(a: string, b: string): number {
   }
   return row[b.length] ?? 0;
 }
-
-const esc = (text: string): string => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
 
 // --- text -------------------------------------------------------------------------------------------------------
 

@@ -14,4 +14,5 @@ export const pack: LanguagePack = {
   dictionaries: DICTIONARIES,
   scriptLabel: "IAST",
   scripts: [{ id: "deva", label: "देवनागरी", tag: "sa-Deva", convert: iastToDevanagari }],
+  defaultScript: "deva",
 };

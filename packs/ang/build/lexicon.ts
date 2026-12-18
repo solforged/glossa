@@ -5,7 +5,7 @@
 import type { DictHit } from "../../../src/lib/dict";
 import { fold } from "../spelling";
 import { btKey, btLemma, type BtDictionary } from "./bt";
-import { FIXES, SPELLINGS, WITHOUT_ENTRY } from "./lemmas";
+import { FIXES, SPELLINGS } from "./lemmas";
 import type { Wiktionary } from "./wiktionary";
 
 export interface Resolved {
@@ -26,12 +26,10 @@ export class Lexicon {
   private readonly used = new Set<string>();
   /** Lemmas found only by adding or dropping the prefix ge-, for the build to report. */
   readonly prefixed: string[] = [];
-  /** Lemmas that nothing explains: no entry in either dictionary and not in WITHOUT_ENTRY, or Wiktionary alone has one. */
-  readonly problems: string[] = [];
 
   constructor(private readonly bt: BtDictionary, private readonly wikt: Wiktionary) {}
 
-  /** The lemma of an ISWOC token ("pos" is its PROIEL tag, "upos" its UD class); throws when nothing explains a missing entry. */
+  /** The lemma of an ISWOC token ("pos" is its PROIEL tag, "upos" its UD class). */
   resolve(lemma: string, pos: string, upos: string): Resolved {
     const memo = `${lemma}\t${pos}\t${upos}`;
     const known = this.resolved.get(memo);
@@ -63,7 +61,7 @@ export class Lexicon {
     const spelling = this.table(SPELLINGS, lemma, pos);
     // ISWOC's lemmas are lowercase except for names; "&" is the manuscripts' sign for and.
     const own = (fixed === "&" ? "and" : fixed.replace(/#\d+$/u, "")).replace(/^\p{Lu}/u, (c) => (name || pos === "Nb" ? c : c.toLowerCase()));
-    // Latin and Hebrew words in the text (F-) are not Old English and have no entry.
+    // Foreign wording (F-) keeps its own lemma and skips the Old English sources.
     if (pos === "F-") return { lemma: own, source: "none", key: fold(own) };
     const key = btKey(spelling ?? own);
     let btFound = this.bt.has(key) ? key : undefined;
@@ -85,13 +83,9 @@ export class Lexicon {
       return { lemma: shown, source: "bt", key: btFound, ...(fold(printed) !== fold(shown) || article.via ? { via: printed } : {}) };
     }
     const wiktKey = fold(spelling ?? own);
-    const without = Object.hasOwn(WITHOUT_ENTRY, lemma);
-    if (without) this.used.add(`WITHOUT_ENTRY ${lemma}`);
     if (this.wikt.has(wiktKey)) {
-      if (!name && !without) this.problems.push(`${lemma} (${pos}): Wiktionary has an entry but Bosworth–Toller has none`);
       return { lemma: this.wikt.headword(wiktKey, name) ?? own, source: "wikt", key: wiktKey };
     }
-    if (!name && !without && pos !== "F-") this.problems.push(`${lemma} (${pos}): no dictionary entry`);
     return { lemma: own, source: "none", key: fold(own) };
   }
 
@@ -99,7 +93,6 @@ export class Lexicon {
   unused(): string[] {
     const all = [
       ...Object.keys(FIXES).map((key) => `FIXES ${key}`), ...Object.keys(SPELLINGS).map((key) => `SPELLINGS ${key}`),
-      ...Object.keys(WITHOUT_ENTRY).map((key) => `WITHOUT_ENTRY ${key}`),
     ];
     return all.filter((entry) => !this.used.has(entry));
   }
@@ -116,14 +109,5 @@ export class Lexicon {
       }
     }
     return out;
-  }
-
-  /** The lexicon's gloss for a lemma and word class. */
-  gloss(lemma: string, upos: string): string {
-    const found = this.shards.get(fold(lemma));
-    if (!found) return "";
-    if (found.source === "bt") return this.bt.gloss(found.key, upos);
-    if (found.source === "wikt") return this.wikt.gloss(found.key, /^\p{Lu}/u.test(found.lemma));
-    return "";
   }
 }

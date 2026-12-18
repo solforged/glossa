@@ -17,5 +17,16 @@ export const pack: LanguagePack = {
     cells: morphCells,
     heading: (kind) => (kind === "verb" ? "Conjugation" : "Declension"),
     html: paradigmHtml,
+    attestation: {
+      disambiguate: (cells, form, ref) => {
+        const filled = cells.filter((c) => (ref.cells[c]?.length ?? 0) > 0);
+        const listed = filled.filter((c) => ref.cells[c]!.some((f) => fold(f) === fold(form)));
+        return listed.length ? listed : filled.length ? filled : cells;
+      },
+      normalizeForm: (lemma, kind, surface, seg) => {
+        const own = seg ?? surface;
+        return /^\p{Lu}/u.test(lemma) && kind === "noun" ? own : own.toLowerCase();
+      },
+    },
   },
 };

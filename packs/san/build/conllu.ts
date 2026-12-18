@@ -25,7 +25,7 @@ export interface DcsSourceSentence {
   tokens: DcsToken[];
 }
 
-/** Citation resolution and source exceptions belong to gita/alignment.ts. */
+/** Citation resolution and source exceptions belong to corpora/sanskrit/gita/alignment.ts. */
 export interface DcsSentence extends DcsSourceSentence {
   verse: number;
   part: number;
@@ -54,7 +54,7 @@ function counter(value: string | undefined, id: string): number | null {
  * This reads source structure only. readDcsChapter validates citations and #text
  * against the explicitly documented source omissions in alignment.ts.
  */
-export function parseConllu(source: string): DcsSourceSentence[] {
+export function parseConllu(source: string, repairForm: (text: string) => string = repairSpelling): DcsSourceSentence[] {
   const sentences: DcsSourceSentence[] = [];
   const ids = new Set<string>();
   for (const block of source.trim().split(/\r?\n\s*\r?\n/u)) {
@@ -66,7 +66,7 @@ export function parseConllu(source: string): DcsSourceSentence[] {
         const match = /^# (\w+)\s*=\s*(.*)$/u.exec(line);
         if (match) {
           if (Object.hasOwn(meta, match[1]!)) throw new Error(`Duplicate DCS metadata: ${line}`);
-          meta[match[1]!] = match[2]!;
+          meta[match[1]!] = match[1] === "text" ? repairForm(match[2]!) : match[2]!;
         }
         continue;
       }
@@ -81,7 +81,7 @@ export function parseConllu(source: string): DcsSourceSentence[] {
         if (!form || form === "_" || start !== words.length + 1 || end <= start || ranges.has(start)) {
           throw new Error(`Invalid CoNLL-U token range ${id} in ${meta.sent_id}`);
         }
-        ranges.set(start, { end, form });
+        ranges.set(start, { end, form: repairForm(form) });
       } else {
         if (!/^\d+$/u.test(id) || Number(id) !== words.length + 1) {
           throw new Error(`Nonconsecutive CoNLL-U word ${id} in ${meta.sent_id}`);
@@ -89,7 +89,9 @@ export function parseConllu(source: string): DcsSourceSentence[] {
         if (!form || form === "_" || !lemma || lemma === "_" || !upos || upos === "_") {
           throw new Error(`Unanalysed DCS word in ${meta.sent_id}: ${id}`);
         }
-        words.push({ id: Number(id), form, lemma: repairSpelling(lemma), upos, features, misc: fields(misc) });
+        const parsedMisc = fields(misc);
+        if (parsedMisc.Unsandhied) parsedMisc.Unsandhied = repairForm(parsedMisc.Unsandhied);
+        words.push({ id: Number(id), form: repairForm(form), lemma: repairSpelling(lemma), upos, features, misc: parsedMisc });
       }
     }
     if (!words.length) {

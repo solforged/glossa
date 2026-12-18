@@ -1,7 +1,7 @@
 // Latin inflection tables for the word panel and the lemma pages (cell keys: paradigm.ts). A cell shows Wiktionary's
 // forms (the first two, and any the text uses), then, in italics, forms the text uses that the table lacks (superum
 // beside superōrum). Switches use native radios and <details>; no client script is needed.
-import type { Paradigm } from "../../src/lib/paradigm";
+import { attestationLegend, attestationMarker, type Paradigm } from "../../src/lib/paradigm";
 import type { TableOptions } from "../../src/lang/types";
 import { CASES, GENDERS, PARTICIPLES, TENSES } from "./paradigm";
 import { fold } from "./spelling";
@@ -47,7 +47,7 @@ export function paradigmHtml(paradigm: Paradigm, options: TableOptions): string 
     const current = names.some((key) => highlighted.has(key));
     const empty = !shown.length && !variants.length;
     const classes = ["para-cell", current ? "is-current" : "", empty ? "is-empty" : ""].filter(Boolean).join(" ");
-    const marker = count ? `<span class="para-attested" aria-label="${esc(note)}">·</span>` : "";
+    const marker = attestationMarker(count, note, options.counts);
     const text = empty ? "—" : [
       ...shown.map(esc),
       ...variants.map((form) => (forms.length ? `<i class="para-alt">${esc(form)}</i>` : esc(form))),
@@ -156,10 +156,10 @@ export function paradigmHtml(paradigm: Paradigm, options: TableOptions): string 
   } else html = verb();
   if (!noted && firstCurrent) {
     const here = `<small class="para-here">here: <span lang="la">${esc(written!)}</span></small>`;
-    html = html.replace(firstCurrent, firstCurrent + here);
+    html = html.replace(firstCurrent, () => firstCurrent + here);
   }
   const source = paradigm.source === "edition"
     ? `Forms attested in ${TEXT}; Wiktionary has no table for this word.`
-    : `Table: Wiktionary. A dot marks forms attested in ${TEXT}; forms in italics are the text’s, not in the table.`;
+    : `Table: Wiktionary. ${attestationLegend(options.counts)} attested in ${TEXT}; forms in italics are the text’s, not in the table.`;
   return `<div class="paradigm" data-kind="${paradigm.kind}">${html}<p class="para-source">${source}</p></div>`;
 }

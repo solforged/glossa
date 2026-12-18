@@ -1,13 +1,14 @@
 import type { Dictionary } from "../../src/lang/types";
 
-// In the word panel's order: the treebank's own glosses (the senses this corpus uses, with counts), then Wiktionary's
+// In the word panel's order: the treebank's own glosses (the senses its texts use, with counts), then Wiktionary's
 // senses and reconstructions, then Unihan's one-line definition.
 export const DICTIONARIES: readonly Dictionary[] = [
   {
     id: "kyoto",
-    title: "In the Analects",
-    fullTitle: "Glosses in the Kyoto University Treebank, with the number of occurrences in the Analects",
+    title: "Kyoto Treebank",
+    fullTitle: "Glosses in the Kyoto University Treebank, with occurrence counts in the reader’s treebank texts",
     style: "glosses",
+    corpusOnly: true,
   },
   {
     id: "wiktionary",

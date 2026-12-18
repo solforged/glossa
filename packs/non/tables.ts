@@ -1,5 +1,5 @@
 // Old Norse inflection tables for the word panel and the lemma pages.
-import type { Paradigm } from "../../src/lib/paradigm";
+import { attestationMarker, type Paradigm } from "../../src/lib/paradigm";
 import type { TableOptions } from "../../src/lang/types";
 import { fold } from "./spelling";
 
@@ -50,7 +50,7 @@ export function paradigmHtml(paradigm: Paradigm, options: TableOptions): string 
     const current = names.some((key) => highlighted.has(key));
     const classes = ["para-cell", current ? "is-current" : "", !shown.length ? "is-empty" : "",
       respelled ? "is-respelled" : ""].filter(Boolean).join(" ");
-    const marker = count ? `<span class="para-attested" aria-label="${esc(note)}">·</span>` : "";
+    const marker = attestationMarker(count, note, options.counts);
     const form = shown.length ? shown.slice(0, 2).map(esc).join(" / ") : "—";
     const content = `<${tag} class="${classes}" data-cell="${esc(names.join(" "))}" title="${esc(title)}"${attributes}>`
       + `${current ? '<span class="para-sr">Clicked reading: </span>' : ""}`
@@ -205,7 +205,7 @@ export function paradigmHtml(paradigm: Paradigm, options: TableOptions): string 
     html = html.replace(firstCurrent, firstCurrent + here);
   }
   const label = paradigm.label ? `<p class="para-label">${esc(paradigm.label)}</p>` : "";
-  const unattested = "Forms without a dot are not attested in the annotated poems; check them against a grammar.";
+  const unattested = `Forms without a ${options.counts ? "number" : "dot"} are not attested in the annotated poems; check them against a grammar.`;
   // Compounds note their head as "declined like X", whether or not Zoëga lists the compound itself.
   const head = paradigm.note?.match(/^declined like (.+)$/)?.[1];
   const source = indeclinable
@@ -219,7 +219,7 @@ export function paradigmHtml(paradigm: Paradigm, options: TableOptions): string 
       ? `Generated from Zoëga’s entry${paradigm.note ? `: <span lang="non">${esc(paradigm.note)}</span>` : "."} ${unattested}`
       : paradigm.source === "name"
         ? `Generated from the name’s ending and gender${paradigm.note ? ` (${esc(paradigm.note)})` : ""}. `
-          + "Forms without a dot are not attested in the annotated poems; check them against a grammar."
+          + unattested
         : "Table: Wiktionary";
   return `<div class="paradigm" data-kind="${paradigm.kind}">${label}${html}`
     + `<p class="para-source">${source}</p></div>`;

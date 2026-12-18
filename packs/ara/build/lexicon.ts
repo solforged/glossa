@@ -17,7 +17,7 @@
 import type { Article } from "../../../src/lib/dict";
 import { articleOf, glossOf, hasArabicHead, headForms, indexHeadwords, isVerb, lettersOf, radicalsOf, readLane, rootCandidates, type HeadwordIndex, type LaneEntry, type LaneFiles, type LaneIndex, type RootCandidate, type Unconverted } from "./lane";
 import { sameShape, skeleton, spellings, vocalKey } from "./keys";
-import { Wiktionary, type WiktionaryExtract } from "./wiktionary";
+import { FUNCTION_CLASSES, Wiktionary, type WiktionaryExtract } from "./wiktionary";
 
 /**
  * Lane's articles for lemmas whose CAMeL root cannot lead to them: [lemma, CAMeL's root as in the CoNLL-U, the Lane root
@@ -69,12 +69,10 @@ const NO_ROOT_CLASSES: Readonly<Record<string, true>> = {
 };
 
 /**
- * The word classes of a function word. Lane files a one-letter particle (وَ, فَ, بِ, لِ, كَ) under the letter's own
- * article, "The twenty-seventh letter of the alphabet …" (<itype>alphabetical letter</itype>), and the article on the
- * particle, often in the Supplement, comes after it; a function word's lookup shows the particle's article first.
+ * Lane files a one-letter particle (وَ, فَ, بِ, لِ, كَ) under the letter's own article, "The twenty-seventh letter of
+ * the alphabet …" (<itype>alphabetical letter</itype>), and the article on the particle, often in the Supplement, comes
+ * after it; a function word's lookup shows the particle's article first.
  */
-const FUNCTION_CLASSES: Readonly<Record<string, true>> = { ADP: true, CCONJ: true, SCONJ: true, PART: true, AUX: true, DET: true, PRON: true, INTJ: true };
-
 const isLetter = (entry: LaneEntry): boolean => entry.itype === "alphabetical letter";
 
 /** The entries as they are, except that for a function word the articles on the letter of the alphabet come last (their order otherwise kept). */
@@ -272,11 +270,16 @@ export class AraLexicon {
   }
 
   lookup(lemma: string, root: string | undefined, upos: string): AraLookup | undefined {
+    const isFn = Object.hasOwn(FUNCTION_CLASSES, upos);
     const found = this.laneEntries(lemma, root, upos);
     const lane = found.entries.map((entry) => this.article(entry));
     const wikt = this.wiktionary.lookup(lemma, upos);
     if (!lane.length && !wikt) return undefined;
-    const gloss = wikt?.gloss || (lane[0] ? glossOf(lane[0]) : "");
+    const laneGloss = found.entries
+      .filter((entry) => !isFn || !isLetter(entry))
+      .map((entry) => glossOf(this.article(entry)))
+      .find(Boolean);
+    const gloss = wikt?.gloss || laneGloss || "";
     const shownRoot = this.root(lemma, root, upos);
     return {
       entries: { ...(lane.length ? { lane } : {}), ...(wikt ? { wikt: wikt.articles } : {}) },

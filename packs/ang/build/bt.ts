@@ -6,6 +6,7 @@
 import { load, type CheerioAPI } from "cheerio";
 import type { AnyNode, Element } from "domhandler";
 import type { Article, ArticleSection, Sense } from "../../../src/lib/dict";
+import { esc } from "../../../scripts/core/html";
 
 export interface BtRow {
   id: string;
@@ -100,8 +101,6 @@ const nameOf = (node: Node): string => (isTag(node) ? node.name : "");
 const childrenOf = (node: Node): Node[] => ("children" in node ? (node.children as Node[]) : []);
 const rawText = (node: Node): string => (node.type === "text" ? node.data : childrenOf(node).map(rawText).join(""));
 const attr = (node: Node, name: string): string => (isTag(node) ? (node.attribs[name] ?? "") : "");
-
-const esc = (text: string): string => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
 
 /** Text as shown: length marks as macrons, whitespace collapsed, the stray literal <b> and <i> of some entries dropped. */
 const clean = (text: string): string => macronize(text).replace(/<\/?[a-z]+>/giu, "").replace(/\s+/gu, " ");
@@ -205,12 +204,23 @@ function examplesHtml(examples: readonly Element[]): string | undefined {
   const chosen = new Set(byLength.slice(0, MAX_EXAMPLES));
   for (const ex of quoted.filter((candidate) => chosen.has(candidate))) {
     const kids = childrenOf(ex);
-    const oe = inline(childrenOf(kids.find((child) => nameOf(child) === "oe")!), MAX_QUOTE);
+    const oeEl = kids.find((child) => nameOf(child) === "oe")!;
+    const refs = kids.find((child) => nameOf(child) === "references");
+    const cited = refs ? ` ${inline([refs])}` : "";
+    // A quotation broken off at "(" has a gloss inside it tagged as the translation ("Þonne léte hé (" <trans>God) his
+    // (the reward) hine (Lucifer )</trans> "lange wealdan"): read the parts in order, the Old English emphasised.
+    if (plain(oeEl).endsWith("(")) {
+      const upToRefs = refs ? kids.slice(0, kids.indexOf(refs)) : kids;
+      const body = upToRefs.map((child) => (child === oeEl ? `<em lang="ang">${inline(childrenOf(child), MAX_QUOTE)}</em>` : inline([child]))).join(" ");
+      const tidy = body.replace(/\(\s*(<\/em>)?\s+/gu, "($1").replace(/\s+\)/gu, ")").replace(/\s+/gu, " ").replace(/[,;\s]+$/u, "");
+      parts.push(`${tidy}${cited}`);
+      continue;
+    }
+    const oe = inline(childrenOf(oeEl), MAX_QUOTE);
     const translations = kids.filter((child) => nameOf(child) === "trans");
     const translation = translations.find((child) => !/^la/iu.test(attr(child, "lang"))) ?? translations[0];
     const said = translation ? inline(childrenOf(translation), MAX_QUOTE).replace(/[,;\s]+$/u, "") : "";
-    const refs = kids.find((child) => nameOf(child) === "references");
-    parts.push(`<em lang="ang">${oe}</em>${said ? ` “${said}”` : ""}${refs ? ` ${inline([refs])}` : ""}`);
+    parts.push(`<em lang="ang">${oe}</em>${said ? ` “${said}”` : ""}${cited}`);
   }
   return parts.length ? parts.join("<br>") : undefined;
 }
@@ -276,6 +286,22 @@ interface BtEntry {
   pos: string[];
 }
 
+/** The digitised hé prints its forms one gender late ("m: heó; f: hit; n."): heó is the feminine, hit the neuter. */
+const GENDERS_SHIFTED = /^m: (\S+); f: (\S+); n\.$/u;
+
+/**
+ * An entry's grammar note as HTML. A Supplement correction to another page ("[In p. 513, col. 1. l. 60 Enachis …
+ * should be read for Enac his …]") sits in some entries' grammar slot but says nothing about the word: dropped.
+ */
+function grammarNote(grammar: Node | undefined): string {
+  if (!grammar) return "";
+  const text = plain(grammar);
+  if (/^\[In p\. \d/u.test(text)) return "";
+  const shifted = GENDERS_SHIFTED.exec(text);
+  if (shifted) return `f. ${esc(shifted[1]!)}; n. ${esc(shifted[2]!)}`;
+  return inline(childrenOf(grammar), 200);
+}
+
 export interface BtArticle {
   articles: Article[];
   /** The headword the entries are printed under, when it is not the lemma looked up (a cross-reference's target). */
@@ -284,10 +310,22 @@ export interface BtArticle {
   glosses: { classes: string[]; gloss: string }[];
 }
 
+// A sense's opening words that continue the grammar rather than give a meaning: ōðer's "and ordinal, used as adj. and
+// as subst., always of strong declension", þe's "particle.", sinc-þegu's "or indecl.", the Supplement's "in Northern
+// Gospels".
+const GRAMMAR_REMARK = /^(?:(?:and|or|also)\s|particle\.?$|indecl\.?$|used as\b|always of\b|in (?:Northern|Southern|Kentish|West Saxon)\b)|\bof (?:strong|weak) declension\b/iu;
+
+/** A Bosworth–Toller sense's meaning: its leading grammar remarks and gender ("or indecl. ; f. Acceptance of …") dropped. */
+export function btMeaning(gloss: string): string {
+  const parts = gloss.split(/\s*;\s*/u);
+  while (parts.length && GRAMMAR_REMARK.test(parts[0]!)) parts.shift();
+  return parts.join("; ").replace(/^(?:[mfn]\.\s+)+/u, "");
+}
+
 /** A short plain-text gloss from a sense: "a king, ruler, emperor" (up to the first semicolon, which starts the Latin). */
 function shortGloss(sense: Sense): string {
-  const text = sense.gloss.replace(/<[^>]+>/gu, "").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&")
-    .replace(/\s+/gu, " ").trim();
+  const text = btMeaning(sense.gloss.replace(/<[^>]+>/gu, "").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&")
+    .replace(/\s+/gu, " ").trim());
   const first = (text.split(";")[0] ?? "").replace(/[\s.,:]+$/u, "");
   return first.length > 90 ? `${first.slice(0, 90).replace(/\s+\S*$/u, "")}…` : first;
 }
@@ -360,7 +398,7 @@ export class BtDictionary {
     const traits = gramGrp ? childrenOf(gramGrp).filter((child) => nameOf(child) === "gen" || nameOf(child) === "subc").map(plain) : [];
     const pos = entry.pos.filter((p) => p !== "unknown");
     const label = [...pos, ...traits].join(", ");
-    const note = grammar ? inline(childrenOf(grammar), 200) : "";
+    const note = grammarNote(grammar);
     const section: ArticleSection = {
       ...(entry.supplement ? { label: "<i>Supplement</i> " } : label ? { label: `<i>${esc(label)}</i> ` } : {}),
       ...(note ? { grammar: note } : {}),

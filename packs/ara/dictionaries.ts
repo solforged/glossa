@@ -1,4 +1,5 @@
 import type { Dictionary } from "../../src/lang/types";
+import { READING_GLOSSARY } from "../reading-glossary";
 
 /** The credit Perseus requires wherever its text of Lane's Lexicon is used (the files' availability statement). */
 export const LANE_CREDIT =
@@ -124,17 +125,18 @@ const AUTHORITIES: Readonly<Record<string, string>> = {
 };
 
 export const DICTIONARIES: readonly Dictionary[] = [
+  READING_GLOSSARY,
+  {
+    id: "wikt",
+    title: "Wiktionary",
+    fullTitle: "Wiktionary, Arabic entries (via kaikki.org)",
+    style: "article",
+  },
   {
     id: "lane",
     title: "Lane",
     fullTitle: "Edward William Lane, An Arabic–English Lexicon (1863–93), Perseus Digital Library text as corrected by the Lane’s Lexicon project",
     style: "article",
     abbreviations: { ...TERMS, ...AUTHORITIES },
-  },
-  {
-    id: "wikt",
-    title: "Wiktionary",
-    fullTitle: "Wiktionary, Arabic entries (via kaikki.org)",
-    style: "article",
   },
 ];

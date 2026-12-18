@@ -1,14 +1,16 @@
 // Looks up a Greek reader's lemmas in the dictionaries (Autenrieth's Homeric Dictionary for Homer's words, the Middle
 // Liddell, the LSJ) and writes each lemma's dictionary record and lexicon gloss: AGDT's lemmas for Homer and GLAUx's
 // for the other collections of the Ancient Greek reader (corpora/greek/build.ts), the Tischendorf edition's for the
-// Greek New Testament edition (corpora/greeknt/build.ts), which brings Dodson's entries of its own, and lxx-morph's for
-// the Septuagint edition (corpora/septuagint/build.ts), some of which the dictionaries list under another headword.
+// New Testament of the Greek Bible reader (corpora/greek-bible/new-testament/build.ts), which brings Dodson's entries
+// of its own, and lxx-morph's for its Septuagint (corpora/greek-bible/septuagint/build.ts), some of which the
+// dictionaries list under another headword; mergeLookups joins those two collections' lookups.
 import type { Article, DictHit } from "../../../src/lib/dict";
 import { abridge } from "../../../scripts/core/abridge";
 import { pack as greek } from "../index";
 import { looseKey, unaccent } from "../spelling";
 import { bareKey, HeadwordIndex, type Found } from "./headwords";
 import { headwordForm, parseAutenrieth, parseLiddell, parseLsj, type LexiconEntry } from "./lexica";
+import { esc } from "../../../scripts/core/html";
 
 const LSJ_ENTRIES = 116_497;
 /** Longest LSJ article kept, in characters of senses (the LSJ's entry for ἐπί alone is 100 KB). */
@@ -64,6 +66,19 @@ const plain = (html: string): string =>
   html.replace(/<[^>]+>/gu, "").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
 /** A gloss that only sends the reader elsewhere ("see μάλα", "= ἕλωρ, Il. 1.4"): what it says and the word it names. */
 const REFERENCE = /^((?:see|=|v\.|Sup\. of|Comp\. of|poet\. form of)\s+([\p{Script=Greek}\u0345]+))/u;
+/** A NO_ENTRY value that merely states absence from the lexica rather than giving a gloss. */
+const BARE_ABSENCE = /^(?:not a headword of the |(?:a|an)\s+[^:“‘"']*?\bneither dictionary lists\b)/iu;
+
+/** Cleans a NO_ENTRY description for display as an editorial gloss, or "" if it carries no definition. */
+export function editorialNote(note: string): string {
+  const trimmed = note.trim();
+  if (!trimmed || BARE_ABSENCE.test(trimmed)) return "";
+  return trimmed
+    .replace(/:\s+(?:a|an)\s+[^:]*?\b(?:neither dictionary|none of the dictionaries|the LSJ)\b[^]*$/iu, "")
+    .replace(/,\s+which\s+(?:neither dictionary|none of the dictionaries|the LSJ)\b[^]*$/iu, "")
+    .replace(/:\s*(?:neither dictionary|none of the dictionaries|the LSJ|later than either dictionary)\b[^]*$/iu, "")
+    .trim();
+}
 
 export async function lookUpLemmas({
   lemmaTokens, read, files, homeric, noEntry: listed, minCoverage, names, own, related,
@@ -146,7 +161,8 @@ export async function lookUpLemmas({
   const glosses = new Map<string, string>();
   for (const [lemma, { found, via }] of lookups) {
     const mine = own?.get(lemma);
-    if (!found.length && !mine) continue;
+    const note = !found.length && !mine ? editorialNote(listed[lemma] ?? "") : "";
+    if (!found.length && !mine && !note) continue;
     const key = greek.fold(lemma);
     const entries: Record<string, Article[]> = {};
     for (const { id, found: hit } of found) {
@@ -155,16 +171,22 @@ export async function lookUpLemmas({
     const record: DictHit = { entries, ...(via ? { via } : {}) };
     // A name and a word that differ only in the capital (Χάρις, χάρις) find the same entries and share the record, with
     // the entries each brings of its own (Dodson's Stephen and crown for Στέφανος and στέφανος).
-    const json = JSON.stringify(record);
-    if (shared.has(key) && shared.get(key) !== json) throw new Error(`The lemmas ${lemma} and another have the same key ${key}`);
-    shared.set(key, json);
+    if (found.length || mine) {
+      const json = JSON.stringify(record);
+      if (shared.has(key) && shared.get(key) !== json) throw new Error(`The lemmas ${lemma} and another have the same key ${key}`);
+      shared.set(key, json);
+    }
     const kept = records.get(key) ?? { ...record, entries: {} };
-    for (const [id, articles] of Object.entries(mine?.entries ?? {})) {
+    const extra: Record<string, Article[]> = {
+      ...mine?.entries,
+      ...(note ? { editorial: [{ head: lemma, sections: [{ senses: [{ gloss: esc(note) }] }] }] } : {}),
+    };
+    for (const [id, articles] of Object.entries(extra)) {
       const known = new Set((kept.entries[id] ?? []).map((article) => JSON.stringify(article)));
       kept.entries[id] = [...kept.entries[id] ?? [], ...articles.filter((article) => !known.has(JSON.stringify(article)))];
     }
     records.set(key, { ...kept, entries: { ...kept.entries, ...entries } });
-    glosses.set(lemma, mine?.gloss || glossOf(lemma));
+    glosses.set(lemma, mine?.gloss || note || glossOf(lemma));
   }
 
   const per: Record<string, number> = {};
@@ -178,4 +200,42 @@ export async function lookUpLemmas({
     `lemmas with an entry in: ${Object.entries(per).map(([id, n]) => `${id} ${n}`).join(", ")}; lexicon glosses: ${[...glosses.values()].filter(Boolean).length} of ${glosses.size}`,
   ];
   return { records, glosses, summary };
+}
+
+/** The dictionaries lookUpLemmas searches, by id; any other id in a record is articles the reader brought of its own. */
+const DICTIONARIES: readonly string[] = ["autenrieth", "middle-liddell", "lsj"];
+
+/**
+ * The records and glosses of two lookups of one reader (the Septuagint's and the New Testament's, each under its own
+ * policy) as one. A key both have takes the articles the reader brought of its own from both, `first`'s ahead and each
+ * article once; and each dictionary's articles from the lookup that found the lemma under its own headword, else from
+ * the other with the headword it found them under (`via`), `first` in a tie. A lemma both have takes `first`'s gloss
+ * unless it has none.
+ */
+export function mergeLookups(first: Lookups, second: Lookups): Pick<Lookups, "records" | "glosses"> {
+  const records = new Map(first.records);
+  const found = (hit: DictHit) => Object.keys(hit.entries).some((id) => DICTIONARIES.includes(id));
+  for (const [key, other] of second.records) {
+    const mine = first.records.get(key);
+    if (!mine || JSON.stringify(mine) === JSON.stringify(other)) {
+      records.set(key, mine ?? other);
+      continue;
+    }
+    const entries: Record<string, Article[]> = {};
+    for (const hit of [mine, other]) {
+      for (const [id, articles] of Object.entries(hit.entries)) {
+        if (DICTIONARIES.includes(id)) continue;
+        const kept = (entries[id] ??= []);
+        const known = new Set(kept.map((article) => JSON.stringify(article)));
+        kept.push(...articles.filter((article) => !known.has(JSON.stringify(article))));
+      }
+    }
+    const listed = [mine, other].filter(found);
+    const source = listed.find((hit) => !hit.via) ?? listed[0];
+    for (const [id, articles] of Object.entries(source?.entries ?? {})) if (DICTIONARIES.includes(id)) entries[id] = articles;
+    records.set(key, { entries, ...(source?.via ? { via: source.via } : {}) });
+  }
+  const glosses = new Map(second.glosses);
+  for (const [lemma, gloss] of first.glosses) if (gloss || !glosses.has(lemma)) glosses.set(lemma, gloss);
+  return { records, glosses };
 }

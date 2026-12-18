@@ -15,6 +15,16 @@ export interface DcsDictionary {
   byWord: Map<string, DictionaryRow[]>;
 }
 
+/**
+ * Some DCS meanings are left in German ("allvolkstümlich", "in allen Landen bekannt"): umlauts and ß (which no English
+ * gloss has, and which the export also garbles into halfwidth forms, "gr\uFFF6\uFFDFte"), German function words, or
+ * German word endings mark them. Word edges are Unicode-aware: "Pādas" holds no "das".
+ */
+const GERMAN = /[ÄÖÜäöüß\uFFDF-\uFFFC]|(?<!\p{L})(?:[Uu]nd|[Oo]der|[Dd]er|[Dd]as|[Dd]em|[Dd]es|[Ee]in|[Ee]ine|[Ee]iner|[Ee]ines|[Ee]inem|[Ee]inen|[Nn]icht|[Mm]it|[Vv]on|[Zz]um|[Zz]ur|[Ss]ich|[Aa]uf|[Ff]ür|[Bb]ei|[Aa]us|[Ww]ie|als|[Ss]ehr|[Ww]erden|alle|allen|aller|[Ee]twas|[Jj]emand|[Jj]emandem|[Jj]emanden)(?!\p{L})|\p{L}(?:keit|heit|lich|lichen|ungen|schaft)(?!\p{L})/u;
+
+/** A meaning in English: not left in German. */
+const englishMeaning = (sense: string): boolean => !GERMAN.test(sense);
+
 /** Five tab-separated columns, with occasional unquoted newlines inside a field. Numeric ids start records. */
 export function parseDictionary(source: string): DcsDictionary {
   const lines = source.split(/\r?\n(?=\d+\t)/u);
@@ -25,9 +35,10 @@ export function parseDictionary(source: string): DcsDictionary {
     if (!line) continue;
     const cols = line.split("\t");
     if (cols.length !== 5) throw new Error(`Expected five DCS dictionary columns: ${line}`);
-    const [id, word, grammar, preverbs, meanings] = cols as [string, string, string, string, string];
+    const [id, word, grammar, preverbs, meanings_] = cols as [string, string, string, string, string];
     if (byId.has(id)) throw new Error(`Duplicate DCS dictionary id ${id}`);
-    const row = { id, word: repairSpelling(word), grammar, preverbs, meanings: meanings.split(";").map((sense) => sense.trim()).filter(Boolean) };
+    const meanings = meanings_.split(";").map((sense) => sense.trim()).filter((sense) => sense && englishMeaning(sense));
+    const row = { id, word: repairSpelling(word), grammar, preverbs, meanings };
     byId.set(id, row);
     const key = fold(row.word);
     const group = byWord.get(key) ?? [];

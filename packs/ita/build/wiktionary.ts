@@ -6,6 +6,7 @@
 // inflected form, and follows a page that only names another spelling to that spelling's entries.
 import type { Article, ArticleSection, Sense } from "../../../src/lib/dict";
 import { fold, looseKey } from "../spelling";
+import { esc } from "../../../scripts/core/html";
 
 export interface WiktSense {
   glosses?: string[];
@@ -93,8 +94,6 @@ const SHOWN_TAGS: Readonly<Record<string, string>> = {
   impersonal: "impersonal", auxiliary: "auxiliary", regional: "regional", dialectal: "dialectal", Tuscany: "Tuscany",
   informal: "informal", formal: "formal", uncommon: "uncommon", Christianity: "Christianity", religion: "religion",
 };
-
-const esc = (text: string): string => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
 
 /** A sense that only names an inflected form of another word. */
 const inflection = (sense: WiktSense): boolean => Boolean(sense.form_of?.length) || (sense.tags ?? []).includes("form-of");

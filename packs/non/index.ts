@@ -18,5 +18,14 @@ export const pack: LanguagePack = {
     cells: morphCells,
     heading: (kind) => (kind === "verb" ? "Conjugation" : "Declension"),
     html: paradigmHtml,
+    attestation: {
+      skip: (morph, seg) => seg === "" || (seg === undefined && morph.includes("Clitic=Yes")),
+      // Proper names map definite tags onto plain indefinite cells.
+      mapCells: (cells, lemma, kind) => (kind === "noun" && /^\p{Lu}/u.test(lemma)
+        ? [...new Set(cells.map((c) => (/^\|[nadg][sp]d$/.test(c) ? `${c.slice(0, -1)}i` : c)))]
+        : cells),
+      dedupePerToken: true,
+      sharedKind: "personal",
+    },
   },
 };

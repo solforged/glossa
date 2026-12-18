@@ -1,7 +1,7 @@
-// Reads the Commedia from UD_Italian-Old (CoNLL-U), as corpora/dante/fetch.ts puts its sentences in reading order.
+// Reads the Commedia from UD_Italian-Old (CoNLL-U), as corpora/italian/fetch.ts puts its sentences in reading order.
 // A written word is a "surface": a plain token, or a multiword token's range line ("del" = di + il, "dimmi" = di' +
 // mi) with its words. Canto and line come from MISC Canto= and Verso=, on the range line of a multiword token; the
-// treebank leaves them off punctuation and off some words of the Paradiso, which corpora/dante/lines.ts places.
+// treebank leaves them off punctuation and off some words of the Paradiso, which corpora/italian/dante/lines.ts places.
 // Empty nodes (ids like 2.1, the enhanced graph's elided predicates) are not words of the text and are skipped.
 // Strict: a line the format does not explain throws.
 

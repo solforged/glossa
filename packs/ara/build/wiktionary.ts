@@ -15,7 +15,9 @@
 // with its letters whose part of speech is a near class of the word's (NEAR). The corpus's lemmas are CAMeL's vocalizations
 // and a page's vocalization can differ from them, so the second kind of match exists, and `lookup` says which it used.
 import type { Article, ArticleSection, Sense } from "../../../src/lib/dict";
+import { fold } from "../spelling";
 import { sameShape, skeleton, spellings, vocalKey } from "./keys";
+import { esc } from "../../../scripts/core/html";
 
 export interface WiktSense {
   glosses: string[];
@@ -227,12 +229,17 @@ export const formatExtract = (extract: WiktionaryExtract): string =>
 // ---------------------------------------------------------------------------------------------------------------
 // Articles
 
-const esc = (text: string): string => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
-
 const ARABIC_RUN = /[\u0600-\u06FF\u0750-\u077F]+(?:\s[\u0600-\u06FF\u0750-\u077F]+)*/gu;
 
-/** Escaped text with every run of Arabic in a lang="ar" span, which sets its direction and font. */
-export const markArabic = (text: string): string => esc(text).replace(ARABIC_RUN, (run) => `<span lang="ar">${run}</span>`);
+/** Word classes of function words, whose one-letter lemmas (بِ, فَ, لِ, كَ, سَ) must outrank alphabet-letter entries. */
+export const FUNCTION_CLASSES: Readonly<Record<string, true>> = {
+  ADP: true, CCONJ: true, SCONJ: true, PART: true, AUX: true, DET: true, PRON: true, INTJ: true,
+};
+
+const isLetter = (entry: WiktEntry): boolean => entry.pos === "character" || entry.pos === "symbol";
+
+/** Escaped text with every run of Arabic tagged with lang="ar" and dir="rtl" for font and direction. */
+export const markArabic = (text: string): string => esc(text).replace(ARABIC_RUN, (run) => `<span lang="ar" dir="rtl">${run}</span>`);
 
 /** A sense that only names an inflected form or another spelling of a base word. */
 const derived = (sense: WiktSense): boolean => Boolean(sense.form_of?.length) || Boolean(sense.alt_of?.length) || Boolean(sense.tags?.some((tag) => Object.hasOwn(CLASSIFYING_TAGS, tag)));
@@ -301,6 +308,25 @@ export class Wiktionary {
     if (!found.length) found = named;
     if (!found.length) return undefined;
 
+    const isFn = Object.hasOwn(FUNCTION_CLASSES, upos);
+    if (isFn && found.length > 1) {
+      // vocalKey drops the final short vowel, so بِ/فَ/لِ/كَ/سَ match their bare letter pages; rank fitting function words first.
+      const near = Object.hasOwn(NEAR, upos) ? NEAR[upos]! : [];
+      const target = fold(lemma);
+      const tier = (entry: WiktEntry): number => {
+        if (isLetter(entry)) return 3;
+        const classes = POS[entry.pos]!.classes;
+        if (classes.includes(upos)) return 0;
+        if (classes.some((cls) => near.includes(cls))) return 1;
+        return 2;
+      };
+      const exactForm = (entry: WiktEntry): number => (headWords(entry).some((head) => fold(head) === target) ? 0 : 1);
+      found = found
+        .map((entry, index) => ({ entry, index, tier: tier(entry), exact: exactForm(entry) }))
+        .sort((a, b) => a.tier - b.tier || a.exact - b.exact || a.index - b.index)
+        .map(({ entry }) => entry);
+    }
+
     const byHead = new Map<string, ArticleSection[]>();
     for (const entry of found) {
       const sections = byHead.get(entry.voc) ?? [];
@@ -308,8 +334,9 @@ export class Wiktionary {
       byHead.set(entry.voc, sections);
     }
     const articles = [...byHead].map(([head, sections]) => ({ head, sections }));
-    const real = found.find((entry) => entry.senses.some((sense) => !derived(sense)));
-    const gloss = real ? glossOf(real.senses.find((sense) => !derived(sense))!) : glossOf(found[0]!.senses[0]!);
+    const glossable = isFn ? found.filter((entry) => !isLetter(entry)) : found;
+    const real = glossable.find((entry) => entry.senses.some((sense) => !derived(sense)));
+    const gloss = real ? glossOf(real.senses.find((sense) => !derived(sense))!) : glossable[0] ? glossOf(glossable[0].senses[0]!) : "";
     const lemmaKeys = new Set(keysOf(lemma).map(([, vocal]) => vocal));
     const own = [...vocalKeys(found[0]!)].some((vocal) => lemmaKeys.has(vocal));
     return { articles, ...(own ? {} : { via: found[0]!.voc }), gloss: shortGloss(gloss), match: first.exact ? "exact" : "letters" };
@@ -337,8 +364,10 @@ export class Wiktionary {
   }
 }
 
-/** A gloss reduced to its first clause, for a list. */
-function shortGloss(gloss: string): string {
-  const clause = gloss.split(/[;,(]/u)[0]!.trim();
+/** A gloss reduced to its first clause, for a list, with inline usage brackets and parentheticals dropped. */
+export function shortGloss(gloss: string): string {
+  let clean = gloss;
+  for (let i = 0; i < 3; i++) clean = clean.replace(/\s*\[[^\[\]]*\]/gu, "").replace(/\s*\([^()]*\)/gu, "");
+  const clause = clean.replace(/\s+/gu, " ").trim().split(/[;,]/u)[0]!.trim();
   return clause.length <= 70 ? clause : `${clause.slice(0, 70).trimEnd()}…`;
 }

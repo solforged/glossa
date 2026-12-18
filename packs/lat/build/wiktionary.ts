@@ -1,6 +1,6 @@
 // Wiktionary's Latin inflection tables, from kaikki.org's extract of the English Wiktionary (one JSON object per entry
 // per part of speech, 1.25 GB). The reader's build does not read the dump: it reads a small extract kept in the
-// repository (packs/lat/data/wiktionary.jsonl.gz), which `extractWiktionary` makes by streaming the dump twice. The
+// cached locally (hosted in R2, fetched to packs/lat/data/wiktionary.jsonl.zst), which `extractWiktionary` makes by streaming the dump twice. The
 // first pass keeps the entries spelt like a lemma of the text; the second the entries for the participles, gerundives
 // and comparison forms those entries name (rumpō → rumpēns, ruptus, ruptūrus, rumpendus; bonus → melior, optimus),
 // whose declensions are pages of their own.
@@ -11,6 +11,7 @@
 import { join } from "node:path";
 import { parseEntries, scanKaikki, sortEntries } from "../../../scripts/core/kaikki";
 import { fold } from "../spelling";
+import { readBytes, sha256 } from "../../../scripts/core/pins";
 
 export interface WiktForm {
   form: string;
@@ -99,13 +100,13 @@ export async function extractWiktionary(dumpPath: string, lemmas: Iterable<strin
 export const formatExtract = (entries: readonly WiktEntry[]): string =>
   [...new Set(entries.map((entry) => JSON.stringify(entry)))].join("\n") + "\n";
 
-export const WIKTIONARY = join(import.meta.dir, "..", "data", "wiktionary.jsonl.gz");
-/** Pin the JSONL bytes, independently of gzip headers and compressor version. */
+export const WIKTIONARY = join(import.meta.dir, "..", "data", "wiktionary.jsonl.zst");
+/** Pin the JSONL bytes, independently of compression level and encoder version. */
 export const WIKTIONARY_SHA = "f1c1b819f00e96c8e1367d29083e95028676f1691b916b54c150df41e577c708";
 
 export async function checkedExtract(): Promise<Uint8Array> {
-  const bytes = Bun.gunzipSync(await Bun.file(WIKTIONARY).bytes());
-  const actual = new Bun.CryptoHasher("sha256").update(bytes).digest("hex");
+  const bytes = await readBytes(WIKTIONARY);
+  const actual = sha256(bytes);
   if (actual !== WIKTIONARY_SHA) throw new Error(`${WIKTIONARY}: SHA-256 ${actual}, expected ${WIKTIONARY_SHA}`);
   return bytes;
 }

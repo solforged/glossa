@@ -3,6 +3,7 @@
 // Autenrieth and the LSJ write Greek in Beta Code inside elements marked lang="greek"; the Middle Liddell writes
 // Unicode. An entry becomes an Article (src/lib/dict.ts): headword, a grammar line (inflection, etymology), senses.
 import { DOMParser, type Element, type Node } from "@xmldom/xmldom";
+import { esc } from "../../../scripts/core/html";
 import type { Article, Sense } from "../../../src/lib/dict";
 import { headwordKey } from "../spelling";
 import { betaToUnicode } from "./beta";
@@ -37,8 +38,6 @@ function parseFragment(xml: string, what: string): Element {
   }
 }
 
-const escapeHtml = (text: string) => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
-
 /** Elements shown in italics: the translations (the gloss a reader scans for), and the dictionaries' own italics. */
 const ITALIC: Readonly<Record<string, true>> = { tr: true, gloss: true };
 /** Elements dropped with their content: page breaks and figures. */
@@ -53,7 +52,7 @@ interface Rendering {
 function render(node: Node, how: Rendering, greek = false): string {
   if (node.nodeType === 3) {
     const text = (node.nodeValue ?? "").replace(/\s+/gu, " ");
-    return escapeHtml(greek && how.beta ? betaToUnicode(text) : text);
+    return esc(greek && how.beta ? betaToUnicode(text) : text);
   }
   if (node.nodeType !== 1) return "";
   const el = node as Element;

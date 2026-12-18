@@ -6,7 +6,7 @@ import { parseMorph } from "../../src/lib/morph";
 import type { MorphLabel } from "../../src/lang/types";
 
 const VALUE: Record<string, Record<string, string>> = {
-  Degree: { Pos: "adjectival (stative)", Equ: "similative (‘like’)" },
+  Degree: { Pos: "adjectival (stative)", Cmp: "comparative", Equ: "similative (‘like’)", Sup: "superlative" },
   PronType: { Prs: "personal", Dem: "demonstrative", Int: "interrogative" },
   Polarity: { Neg: "negative" },
   Person: { "1": "1st person", "2": "2nd person", "3": "3rd person" },
@@ -17,10 +17,11 @@ const VALUE: Record<string, Record<string, string>> = {
   VerbType: { Cop: "copula" },
   Mood: { Pot: "potential (‘can’)", Des: "desiderative (‘want to’)", Nec: "necessitative (‘must’)" },
   Voice: { Pass: "passive" },
-  AdvType: { Cau: "interrogative of reason or manner", Tim: "temporal" },
+  AdvType: { Cau: "interrogative of reason or manner", Deg: "of degree", Tim: "temporal" },
   Aspect: { Perf: "perfective" },
   Tense: { Fut: "future", Past: "past", Pres: "present" },
   NounType: { Clf: "classifier or unit of measure" },
+  NumType: { Ord: "ordinal" },
 };
 
 /** What the treebank's bracketed glosses stand for: words with no English equivalent. */
@@ -53,6 +54,18 @@ export const GLOSS_CODES: Readonly<Record<string, string>> = {
   "[foot-measure]": "foot (unit of length)",
   "[distance-unit]": "unit of distance",
   "[length-unit]": "unit of length",
+  "[length-measure]": "unit of length",
+  "[land-measure-unit]": "unit of land area",
+  "[weight-unit]": "unit of weight",
+  "[cycle-of-ten-days]": "ten-day week (xún)",
+  "[animal-classifier]": "classifier for animals",
+  "[bird-measure]": "classifier for birds",
+  "[classifier-for-carriages]": "classifier for carriages",
+  "[general-classifier]": "general classifier",
+  "[fabulous-animal]": "mythical beast",
+  "[large-fish]": "a kind of large fish",
+  "[era-name]": "era name",
+  "[title-of-honour]": "title of honor",
 };
 
 /** The treebank's top-level categories (second field of the tag) that a token may be filed under. */
@@ -65,8 +78,8 @@ const CATEGORY: Record<string, string> = {
 const CLASS: Record<string, string> = {
   // nouns
   "不可譲-属性": "inalienable: attribute", "不可譲-疾病": "inalienable: illness", "不可譲-身体": "inalienable: body part",
-  "主体-動物": "entity: animal", "主体-書物": "entity: book", "主体-機関": "entity: institution", "主体-集団": "entity: group",
-  "主体-国名": "entity: state", "人-人": "person", "人-役割": "person: role or title", "人-関係": "person: relation",
+  "主体-動物": "entity: animal", "主体-書物": "entity: book", "主体-機関": "entity: institution", "主体-神仏": "entity: deity or spirit",
+  "主体-集団": "entity: group", "主体-国名": "entity: state", "人-人": "person", "人-役割": "person: role or title", "人-関係": "person: relation",
   "人-名": "person: given name", "人-姓氏": "person: surname", "人-その他の人名": "person: other name",
   "人-複合的人名": "person: compound name", "制度-儀礼": "institution: rite", "制度-場": "institution: setting",
   "可搬-乗り物": "movable: vehicle", "可搬-伝達": "movable: message or record", "可搬-成果物": "movable: product",
@@ -87,10 +100,12 @@ const CLASS: Record<string, string> = {
   "判断-推定": "judgement: presumption", "判断-確定": "judgement: certainty", "判断-逆接": "judgement: contrast",
   "否定-体言否定": "negation: of nouns", "否定-有界": "negation: of an event (‘did not’)",
   "否定-無界": "negation: general", "否定-禁止": "negation: prohibition", "時相-変化": "time: change",
-  "時相-完了": "time: completion", "時相-将来": "time: future", "時相-現在": "time: present", "時相-終局": "time: finality",
-  "時相-緊接": "time: immediate succession", "時相-過去": "time: past", "疑問-原因": "question: reason",
-  "疑問-反語": "question: rhetorical", "疑問-所在": "question: place", "範囲-共同": "scope: together",
-  "範囲-総括": "scope: all", "範囲-限定": "scope: only", "頻度-重複": "frequency: again", "頻度-頻繁": "frequency: often",
+  "時相-完了": "time: completion", "時相-将来": "time: future", "時相-恒常": "time: constant", "時相-現在": "time: present",
+  "時相-終局": "time: finality", "時相-継起": "time: subsequent", "時相-緊接": "time: immediate succession", "時相-過去": "time: past",
+  "疑問-原因": "question: reason", "疑問-反語": "question: rhetorical", "疑問-所在": "question: place",
+  "描写": "descriptive", "程度-極度": "degree: extreme", "程度-やや高度": "degree: fairly high", "程度-軽度": "degree: slight",
+  "範囲-共同": "scope: together", "範囲-総括": "scope: all", "範囲-限定": "scope: only",
+  "頻度-偶発": "frequency: occasional", "頻度-重複": "frequency: again", "頻度-頻繁": "frequency: often",
   // prepositions
   "基盤": "with, by (basis)", "源泉": "from (source)", "経由": "through, by way of", "関係": "to, for (relation)",
   // auxiliaries
@@ -151,7 +166,7 @@ export function describeMorph(morph: string): MorphLabel {
     upos === "PRON" ? v("Person") : "",
     v("Polarity"),
     v("Degree"), v("Mood"), v("Aspect") || v("Tense"), v("Voice"), v("VerbType"), v("VerbForm"),
-    v("Case"), v("NounType"),
+    v("Case"), v("NounType"), v("NumType"),
     upos === "PROPN" ? v("NameType") : "",
   ];
   // Only a verb that works as an adverb, preposition or auxiliary needs saying: its category is 動詞.

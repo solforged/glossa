@@ -28,7 +28,7 @@ const VALUE: Record<string, Record<string, string>> = {
   PartType: { Inf: "infinitive marker" },
   Foreign: { Yes: "foreign word" },
   "Person[psor]": { "1": "1st person", "2": "2nd person", "3": "3rd person" },
-  "Number[psor]": { Sing: "singular", Plur: "plural" },
+  "Number[psor]": { Sing: "singular", Plur: "plural", Dual: "dual" },
 };
 
 const POS: Record<string, string> = {
@@ -54,10 +54,10 @@ export function describeMorph(morph: string): MorphLabel {
   const verbForm = feats.VerbForm?.[0];
   let form: string[];
   if (verb && verbForm === "Fin") form = [v("Person"), v("Number"), v("Tense"), v("Mood")];
-  else if (verb && verbForm === "Part") {
+  else if (verbForm === "Part") {
     form = [`${[v("Tense"), "participle"].filter(Boolean).join(" ")}${feats.Case || feats.Gender || feats.Number ? "," : ""}`,
       v("Strength"), v("Gender"), v("Case"), v("Number")];
-  } else if (verb) form = [v("VerbForm")];
+  } else if (verb) form = [v("Case"), v("VerbForm")];
   else form = [v("Degree"), v("Strength"), v("Gender"), v("Case"), v("Number")];
   if (!verb && feats.Person && !feats["Person[psor]"]) form.unshift(v("Person"));
 

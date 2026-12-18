@@ -1,8 +1,11 @@
-// Wiktionary's Chinese entries, as corpora/analects/fetch.ts reduces the kaikki.org dump: for each headword of the
-// treebank its entries (one per reading of a character, or one per part of speech of a word) with their senses and
-// their Mandarin, Middle Chinese and Old Chinese pronunciations. This builds the word panel's articles and the
-// lemma's reading line (pinyin with Middle Chinese).
+// Wiktionary's Chinese entries, as packs/lzh/build/fetch.ts reduces the kaikki.org dump into packs/lzh/data/: for each
+// headword of the texts its entries (one per reading of a character, or one per part of speech of a word) with their
+// senses and their Mandarin, Middle Chinese and Old Chinese pronunciations. This builds the word panel's articles and
+// the lemma's reading line (pinyin with Middle Chinese).
 import type { Article, ArticleSection, Sense } from "../../../src/lib/dict";
+import { readPinned } from "../../../scripts/core/pins";
+import { WIKTIONARY, WIKTIONARY_SHA } from "./sources";
+import { esc } from "../../../scripts/core/html";
 
 export interface WiktSense {
   glosses?: string[];
@@ -29,6 +32,11 @@ export interface Reading {
   zz: string[];
 }
 
+/** The extract kept in the repository, parsed, after its bytes are checked against the pin. */
+export async function readWiktionary(): Promise<Map<string, WiktEntry[]>> {
+  return parseWiktionary(await readPinned(WIKTIONARY, WIKTIONARY_SHA, "packs/lzh/data/wiktionary.jsonl"));
+}
+
 export function parseWiktionary(source: string): Map<string, WiktEntry[]> {
   const out = new Map<string, WiktEntry[]>();
   for (const line of source.split("\n")) {
@@ -39,7 +47,6 @@ export function parseWiktionary(source: string): Map<string, WiktEntry[]> {
   return out;
 }
 
-const esc = (text: string): string => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
 
 /** Senses of other Chinese languages and registers than a reader of the classics needs. */
 const MODERN = [
@@ -49,7 +56,7 @@ const MODERN = [
   "Hainanese", "Hokkien-Taiwanese", "Shanghainese", "Singapore-Hokkien", "Philippine-Hokkien", "Penang-Hokkien", "Jinjiang",
   "Tong'an", "Sixian", "Hailu", "Meixian", "Hui", "Chengdu", "Sichuanese", "Xi'an", "Nanjing", "Guangzhou",
 ];
-const PERIOD = ["literary", "Classical", "archaic", "obsolete", "historical"];
+const PERIOD = ["literary", "Classical", "archaic", "obsolete"];
 
 /** The reading information of one entry: its pinyin (standard pronunciation), Middle and Old Chinese. */
 export function readingOf(entry: WiktEntry): Reading {
@@ -68,10 +75,15 @@ const CLASSES: Record<string, string[]> = {
   adv: ["ADV"], prep: ["ADP"], conj: ["CCONJ", "SCONJ"], particle: ["PART"], suffix: ["PART"], intj: ["INTJ"],
 };
 
-/** An entry's usable senses: no other Chinese language, a gloss; period tags first, then Wiktionary's order. */
+/** An entry's usable senses: no other Chinese language, a gloss; period tags first, core senses next, historical and redirect senses last. */
 function senses(entry: WiktEntry): Sense[] {
   const usable = entry.senses.filter((sense) => sense.glosses?.length && !(sense.tags ?? []).some((tag) => MODERN.includes(tag)));
-  const rank = (sense: WiktSense) => (sense.alt_of?.length || sense.form_of?.length ? 2 : (sense.tags ?? []).some((tag) => PERIOD.includes(tag)) ? 0 : 1);
+  const rank = (sense: WiktSense) => {
+    if (sense.alt_of?.length || sense.form_of?.length) return 3;
+    const tags = sense.tags ?? [];
+    if (tags.some((tag) => PERIOD.includes(tag))) return 0;
+    return tags.includes("historical") ? 2 : 1;
+  };
   const ordered = usable.map((sense, i) => ({ sense, i })).sort((a, b) => rank(a.sense) - rank(b.sense) || a.i - b.i);
   return ordered.map(({ sense }, n) => {
     const tags = (sense.tags ?? []).filter((tag) => !["alt-of", "alternative", "form-of"].includes(tag));

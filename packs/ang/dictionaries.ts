@@ -1,6 +1,18 @@
 import type { Dictionary } from "../../src/lang/types";
 
 export const DICTIONARIES: readonly Dictionary[] = [{
+  id: "beowulf",
+  title: "Beowulf glossary",
+  fullTitle: "Beowulf glossary",
+  style: "names",
+  anyPos: true,
+}, {
+  id: "prose",
+  title: "Old English prose glossary",
+  fullTitle: "Old English prose glossary",
+  style: "names",
+  anyPos: true,
+}, {
   id: "bt",
   title: "Bosworth–Toller",
   fullTitle: "Bosworth–Toller, An Anglo-Saxon Dictionary Online (Tichý et al., Charles University)",

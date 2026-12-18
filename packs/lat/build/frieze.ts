@@ -3,6 +3,7 @@
 // of occurrences in the Aeneid. DCC keys entries by LASLA lemma: the page slug is the lemma with u written v, plus
 // -0, -1 … for further entries of the same lemma (vt, vt-0 … for ut).
 import type { Article, ArticleSection, Sense } from "../../../src/lib/dict";
+import { esc } from "../../../scripts/core/html";
 
 export interface FriezeEntry {
   slug: string;
@@ -39,8 +40,6 @@ export function parseFrieze(xml: string): FriezeEntry[] {
   if (!entries.length || entries.length !== items) throw new Error(`Parsed ${entries.length} of ${items} Frieze entries`);
   return entries;
 }
-
-const esc = (text: string) => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
 
 /**
  * A definition's parts: a leading parenthesis is its grammar ("(conj., denoting result), so that, …"); a definition
