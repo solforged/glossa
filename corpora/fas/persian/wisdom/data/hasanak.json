@@ -1,0 +1,604 @@
+{
+ "source": "Abu’l-Fażl Bayhaqī, History, book VI. Persian from Ganjoor’s transcription, credited to the Noor Library; the export does not identify a printed edition. Sections 26–28 tell of Ḥasanak’s fall, his mother and the elegies for him. In §§29–30 Bayhaqī compares other deaths, then explicitly closes his account of Ḥasanak at 30.30. Citations follow Ganjoor’s section and paragraph or couplet. The original spelling and bracketed editorial additions are retained; spacing is normalised and word-final joiners are removed. The English and selected glosses are original AI-assisted drafts without specialist review. Uncertain readings include šaqar (26.9), the person detained at 27.5 and the bracketed words at 28.3. Ganjoor encourages similar uses, but the export states no redistribution licence for this Noor Library transcription. The reader fetches the pinned text for local use; public redistribution of the Persian pack has not been cleared.",
+ "links": [
+  {
+   "label": "Ganjoor: Bayhaqī, Tārīkh, Book 6, section 26 (Ḥasanak, part 1)",
+   "url": "https://ganjoor.net/beyhaghi/tarikh/jeld6/sh26"
+  },
+  {
+   "label": "Ganjoor section 27 (part 2)",
+   "url": "https://ganjoor.net/beyhaghi/tarikh/jeld6/sh27"
+  },
+  {
+   "label": "Ganjoor section 28 (part 3)",
+   "url": "https://ganjoor.net/beyhaghi/tarikh/jeld6/sh28"
+  },
+  {
+   "label": "Ganjoor section 29 (Ibn al-Zubayr)",
+   "url": "https://ganjoor.net/beyhaghi/tarikh/jeld6/sh29"
+  },
+  {
+   "label": "Ganjoor section 30 (Jaʿfar the Barmakid; close)",
+   "url": "https://ganjoor.net/beyhaghi/tarikh/jeld6/sh30"
+  },
+  {
+   "label": "ganjoor-data export used (pinned commit)",
+   "url": "https://github.com/ganjoor/ganjoor-data/tree/e052a47d5cfcc3a5c1f7b3eb9e4e48782ff901b7/poets/beyhaghi/tarikh/jeld6"
+  }
+ ],
+ "rows": [
+  {
+   "id": "26.1",
+   "english": "The hanging of the vizier Amīr Ḥasanak, may God have mercy on him"
+  },
+  {
+   "id": "26.2",
+   "english": "Before I tell the story in detail, I want to say something about how this man came to be hanged. I begin it today, in Dhū l-Ḥijja of the year 450, in the fortunate reign of the great Sultan Abū Shujāʿ Farrukhzād, son of Nāṣir-i Dīn Allāh, may God prolong his life. Of the people I shall speak of, one or two are still alive, in some out-of-the-way corner. Khwāja Bū Sahl of Zawzan has been dead for several years and must answer for what he did. That is no business of mine, though I suffered at his hands. I am sixty-five and must soon follow him. I will not let prejudice or exaggeration creep into this history and give a reader cause to say, ‘Shame on the old man!’ I shall say what a reader can acknowledge as just, without reproach."
+  },
+  {
+   "id": "26.3",
+   "english": "This Bū Sahl was a man of scholarly lineage, esteemed, accomplished and cultured, yet a malice and surliness were fixed in his nature — ‘and there is no changing God’s creation’ — and with that malice went a complete lack of compassion. He was always watching for the moment when some great, imperious king grew angry with a servant, struck him and had him seized. Then he would dart in from the side, seize his chance, incite the king further and inflict great harm on the man, boasting afterwards, ‘It was I who brought so-and-so down.’ Whenever he did bring a man down, he tasted what came of it himself; and the wise knew well that the boast was empty, shaking their heads and laughing in secret at his bragging. Only my master escaped him: for all the stratagems Bū Sahl contrived against him, he could not bring him down, because God’s decree neither seconded nor aided his intrigues."
+  },
+  {
+   "id": "26.4",
+   "english": "Bū Naṣr, moreover, was a man who looked to the outcome. In the reign of Amir Maḥmūd, may God be pleased with him, without ever betraying his own master, he took care in every affair to keep the goodwill of this Sultan Masʿūd, God’s mercy upon him, knowing that the throne would be his after his father. Ḥasanak’s case was otherwise. Out of partiality for Amir Muḥammad, and to please Maḥmūd and obey his command, he had offended his master’s son, saying and doing things that equals will not endure, let alone a king — just as Jaʿfar the Barmakid and men of his stamp served as viziers under Hārūn al-Rashīd and came to the same end as befell this vizier. Servants and subjects must guard their tongues before their masters, for foxes cannot contend with lions. True, Bū Sahl — for all his rank, wealth and following — was beside Amīr Ḥasanak a mere drop in a river; merit lies elsewhere. Yet Ḥasanak had committed outrages that I have already recorded in this history — among them saying to ʿAbdūs, ‘Tell your amir that what I do, I do at my master’s command; if the throne ever comes to you, Ḥasanak must be hanged.’ When the sultan became king, therefore, Ḥasanak mounted the wooden steed. What part did Bū Sahl and the rest truly play in this? Ḥasanak reaped the fruit of his own rashness and insolence."
+  },
+  {
+   "id": "26.5",
+   "english": "There are three things a king never overlooks: impugning his sovereignty, divulging his secrets and meddling with the harem — we take refuge in God from being forsaken."
+  },
+  {
+   "id": "26.6",
+   "english": "When Ḥasanak was brought from Bust to Herat, Bū Sahl of Zawzan handed him over to his servant ʿAlī the rāyiḍ [horse-breaker], and Ḥasanak suffered every sort of indignity. Because no formal inquiry was held into his case and condition, vengeance and spite had free rein. For that reason people spoke sharply against Bū Sahl: anyone can strike a man who is already down; true manhood lies in putting into practice the saying ‘pardon when one has power’. God, whose mention is glorious — and His word is truth — has said: ‘Those who restrain their anger and pardon people; and God loves the doers of good.’"
+  },
+  {
+   "id": "26.7",
+   "english": "When Amir Masʿūd, may God be pleased with him, set out from Herat for Balkh, ʿAlī the rāyiḍ led Ḥasanak along in fetters and treated him with contempt; spite, partisanship and vengeance ran high — though I once heard from ʿAlī in private, ‘Not a tenth of the foul deeds Bū Sahl ordered against this man was carried out; a great deal was held back out of scruple.’ At Balkh Bū Sahl kept whispering into the Amir’s ear that Ḥasanak must by all means be hanged. The Amir, being very forbearing and generous, gave no reply. The trusted ʿAbdūs related — I heard it from my master one day after Ḥasanak’s death — that the Amir said to Bū Sahl, ‘We need proof and clear grounds before putting this man to death.’ Bū Sahl answered, ‘What greater proof is there? The man is a Qarmatian. He accepted the Egyptians’ robe of honour. The Commander of the Faithful al-Qādir bi-llāh took offence and broke off correspondence with Amir Maḥmūd; he still speaks of it. My lord recalls how the caliph’s envoy came to Nishapur with the banner and robe of honour, and what the diploma and message said on this matter. The caliph’s command must be observed.’ The Amir said, ‘Let me think on this.’"
+  },
+  {
+   "id": "26.8",
+   "english": "My master also related from ʿAbdūs — who was on very bad terms with Bū Sahl — that after Bū Sahl had pressed the matter at length, one day as Khwāja Aḥmad Ḥasan was leaving the audience, the Amir bade the Khwāja sit alone in the Ṭārum, as he had a message to send him by ʿAbdūs’s mouth. The Khwāja went to the Ṭārum, and the Amir, may God be pleased with him, summoned me. ‘Say to Khwāja Aḥmad,’ he told me, ‘that Ḥasanak’s case is no secret to you. In my father’s time he gave us more than one cause for grief, and when my father died, how hard he intrigued in my brother’s interest — though it did not go his way. Since God, mighty and exalted, has granted us the throne so easily, the better course is to accept the excuses of wrongdoers and leave the past alone. Yet people are talking about this man’s beliefs: they say he accepted the Egyptians’ robe in defiance of the caliph, that the Commander of the Faithful took offence and broke off correspondence with my father, and that he gave the envoy who came to Nishapur with the covenant, banner and robe this message: “Ḥasanak is a Qarmatian; he must be hanged.” We heard something of this at Nishapur, though we do not recall it clearly. What does the Khwāja think of the matter, and what does he advise?’"
+  },
+  {
+   "id": "26.9",
+   "english": "When I had delivered the message, the Khwāja reflected for a long time, then asked me, ‘What has passed between Bū Sahl of Zawzan and Ḥasanak that he presses so hard for his blood?’ I replied, ‘I cannot know for certain; I have only heard that one day during Ḥasanak’s vizierate Bū Sahl went to his house on foot and in a plain gown, and a doorkeeper slighted him and threw him down.’ ‘Glory to God!’ said the Khwāja. ‘Why nurse a grudge over so slight a matter?’ Then he said, ‘Tell our lord that when I was imprisoned at the fortress of Kālanjar and men sought my life, and God, mighty and exalted, spared me, I made vows and swore oaths never to speak for the shedding of anyone’s blood, rightly or wrongly. When Ḥasanak returned from the pilgrimage to Balkh and we marched to Transoxiana to meet Qadir Khan, upon our return to Ghazna I was removed from office; I do not know what passed concerning Ḥasanak or on what footing the late Amir wrote to the caliph. Bū Naṣr of Mishkān holds the true records; he should be asked. The Amir is king: let him command whatever must be commanded. If Qarmatianism is proved against Ḥasanak, I will say nothing regarding his blood — for he had some hand in this scouring that is my lot today — and I say this bluntly so that no word need be spoken against him on my account, since I keep myself clear of all men’s blood. Even so, I will not withhold counsel from the sultan lest I prove a betrayer: neither his blood nor anyone else’s should be shed at all, for the shedding of blood is no light game.’ When I carried this reply back, the Amir pondered for a long while, then said, ‘Tell the Khwāja that whatever is proper shall be ordered.’ The Khwāja rose and went to the diwan; on the way he said to me, ʿAbdūs, ‘Do all you can to bring our lord to spare Ḥasanak’s blood, or an ugly name will cling to this.’ I replied, ‘I shall obey,’ and went back to tell the sultan. Yet fate lay in ambush, doing its work."
+  },
+  {
+   "id": "27.1",
+   "english": "After this there was a private session with my master, who related what passed in that audience. ‘The Amir asked me first about Ḥasanak and then about the caliph,’ he said. ‘“What do you say,” he asked, “of this man’s religion and belief, and of his accepting a robe of honour from the Egyptians?” I took the story up from the beginning and laid everything out in full: the pilgrimage, his turning back from Medina at Wādī l-Qurā onto the Syrian road, his acceptance of the Egyptian robe and the necessity that forced him to take it, his turning aside from Mosul instead of returning through Baghdad, and the caliph’s suspicion that Amir Maḥmūd himself might have ordered it. The Amir asked, “Apart from that, where was Ḥasanak’s fault? Had he taken the desert road, he would have had the blood of all those pilgrims on his hands.” I replied, “Just so; yet people represented it to the caliph in various lights until he grew deeply vexed, lost his composure and called Ḥasanak a Qarmatian. Letters and envoys went back and forth over it. One day the late Amir, with his usual obstinacy and quick temper, told me: ‘Write to this senile caliph that for the sake of the ʿAbbāsids’ standing I have poked my finger into every corner of the world hunting for Qarmatians, and wherever one is found and proved, he is hanged. Had it been proved to me that Ḥasanak is a Qarmatian, news of what I did to him would already have reached the Commander of the Faithful. I raised him myself; he is the equal of my sons and brothers; and if he is a Qarmatian, then I too am a Qarmatian.’ Kingly as that speech was, I went to the diwan and wrote in the tone servants use toward masters. At last, after much correspondence, it was settled that the robe Ḥasanak had accepted and the rarities the Egyptians had sent to Amir Maḥmūd should go back with the envoy to Baghdad to be burned. When the envoy returned, the Amir asked, ‘Where did they burn that robe and those rarities?’ — for it still pained him deeply that the caliph had called Ḥasanak a Qarmatian. For all that, the caliph’s aversion and resentment kept growing, in secret if not openly, until Amir Maḥmūd received his final summons. Your servant has reported everything in full.” The Amir said, “I understand.”’"
+  },
+  {
+   "id": "27.2",
+   "english": "Even after that session Bū Sahl would not drop the affair. On Tuesday, the twenty-seventh of Ṣafar, when the audience had dispersed, the Amir said to the Khwāja, ‘Take your seat in the Ṭārum: Ḥasanak will be brought there before the judges and attesters so that every estate he acquired may be drawn up in a deed in our name and he may acknowledge the sale before witnesses.’ The Khwāja replied, ‘I shall do so,’ and went to the Ṭārum. There gathered all the senior ministers, the notables, the head of the chancery, Khwāja Bū l-Qāsim-i Kathīr — dismissed though he was — along with Bū Sahl of Zawzan and Bū Sahl-i Ḥamdawī. The Amir also sent the learned and astute judge of the army, Naṣr-i Khalaf. The judges of Balkh, the nobles, scholars, jurists, examiners and attesters — everyone of name and standing — were all present and seated. Once the assembly was in place — while I, Bū l-Faḍl, sat outside the Ṭārum with a few others on shop-benches waiting for Ḥasanak — within an hour Ḥasanak appeared, unfettered. He wore an ink-coloured jubba shading to black, somewhat worn, a spotless gown and cloak, a pressed Nishapuri turban and new Mīkāʾīlī boots; his hair, anointed, was tucked beneath the turban with only a glimpse showing. With him came the provost of the guard, ʿAlī the rāyiḍ and a throng of footmen of every sort. They led him into the Ṭārum, where he remained until near the noon prayer; then they brought him out and escorted him back to the guard-post. After him the judges and jurists emerged. I overheard two men saying to one another, ‘Who brought Khwāja Bū Sahl to this? He has ruined his own good name.’"
+  },
+  {
+   "id": "27.3",
+   "english": "Next Khwāja Aḥmad came out with the notables and returned to his house. Naṣr-i Khalaf was my friend, so I asked him what had taken place. He told me that when Ḥasanak entered, the Khwāja rose to his feet; seeing that courtesy, everyone else stood up, willing or not. Bū Sahl of Zawzan, unable to master his anger, only half-rose and muttered under his breath. Khwāja Aḥmad said to him, ‘In everything you are incomplete.’ Bū Sahl was sorely stung."
+  },
+  {
+   "id": "27.4",
+   "english": "Though the Khwāja wanted Amīr Ḥasanak to sit directly before him, Ḥasanak declined and took a seat on my right. To his own right the Khwāja seated Khwāja Abū l-Qāsim-i Kathīr and Bū Naṣr of Mishkān — even in dismissal, Abū l-Qāsim’s standing remained very high — and placed Bū Sahl on his left, at which Bū Sahl writhed inwardly once more. Turning to Ḥasanak, the great Khwāja asked, ‘How is the Khwāja, and how do his days pass?’ Ḥasanak replied, ‘There is cause for thanks.’"
+  },
+  {
+   "id": "27.5",
+   "english": "‘Do not lose heart,’ the Khwāja said; ‘such turns of fortune befall men. One must submit to whatever our lord commands, for while there is life in the body there is hope of a hundred thousand comforts and a relief.’ At that Bū Sahl’s patience gave way. ‘How is it fitting,’ he burst out, ‘for our lord to speak like this with a Qarmatian dog who is to be hanged by order of the Commander of the Faithful?’ The Khwāja glared at Bū Sahl in anger. Ḥasanak answered, ‘I know not who has played the dog; the whole world knows my family and what I once possessed of rank, majesty and wealth. I have had my fill of the world and directed great affairs, and every man’s end is death. If my hour has come today, no one can hold it back, whether by the gallows or by some other means — for I am no greater than Ḥusayn son of ʿAlī. This very Khwāja who speaks to me thus once wrote poems in my praise and waited at my door. As for talk of Qarmatianism, something better than this is needed: it was him they placed under arrest on that charge, not me, as everyone well knows; I have nothing to do with such things.’ Bū Sahl’s gall boiled over; raising his voice, he began to abuse him. The Khwāja shouted him down: ‘Have you no respect for this session of the sultan in which we sit? We have gathered for one business; once we are done with it — this man has been in your hands for five or six months — do whatever you please.’ Bū Sahl fell silent and spoke no more until the session ended."
+  },
+  {
+   "id": "27.6",
+   "english": "Two deeds had been drawn up on the sultan’s behalf covering all Ḥasanak’s goods and estates. Each estate was read out to him by name; he acknowledged selling it freely and willingly and accepted the stipulated price. The witnesses inscribed their testimony, and the judge — followed by the other judges, according to custom — entered an official record of the session. When all was completed, they told Ḥasanak, ‘You must go back.’ Turning to the Khwāja, he said, ‘May the great Khwāja’s life be long. In Sultan Maḥmūd’s time, at his command, I spoke foolishly against the Khwāja, which was wholly wrong — yet what choice has a man but obedience? The vizierate was forced upon me, though it was never my place; I bore the Khwāja no ill will and treated his people kindly.’ Then he added, ‘I have erred and deserve whatever punishment our lord decrees, though our generous lord will not abandon me. For myself I have given up on life; one must think of wife and children. May the Khwāja absolve me.’ With that he wept, and pity came over all who were present. The Khwāja’s own eyes filled with tears. ‘I absolve you,’ he said, ‘and you must not despair so utterly, for things may yet turn for the better. I have thought on this and pledged before God, mighty and exalted, that if the decree falls upon your head, I will care for your household.’"
+  },
+  {
+   "id": "27.7",
+   "english": "Then Ḥasanak rose, and the Khwāja and the whole assembly rose with him. Once everyone had departed, the Khwāja severely reproached Bū Sahl, who offered excuse after excuse, pleading that he could not master his temper. The judge of the army and the astute jurist reported the session to the Amir, who summoned Bū Sahl and dressed him down harshly: ‘Granted that you thirst for this man’s blood, you owed respect and dignity to our vizier.’ Bū Sahl replied, ‘I recalled the presumption he showed my lord at Herat in Amir Maḥmūd’s time and could not contain myself; no such lapse will happen again.’ I also heard from Khwāja ʿAmīd ʿAbd al-Razzāq: ‘On that very night — the eve of the day they were to hang Ḥasanak — Bū Sahl came to my father at the hour of the night prayer."
+  },
+  {
+   "id": "27.8",
+   "english": "‘“Why have you come?” my father asked. “I will not leave until my lord goes to sleep,” Bū Sahl replied, “lest he write a note to the sultan interceding for Ḥasanak.” My father said, “I would have written, but you have ruined everything, and it is a shameful business”; and with that he went to bed.’"
+  },
+  {
+   "id": "28.1",
+   "english": "That day and night they set the arrangements for hanging Ḥasanak in motion. Two men were dressed as couriers to give out that they had arrived from Baghdad bearing a letter from the caliph ordering Ḥasanak the Qarmatian to be hanged and stoned, so that no one again would wear an Egyptian robe or lead pilgrims to Egypt in defiance of the caliphs. Once everything was ready, the next morning — Wednesday, two days before the end of Ṣafar — Amir Masʿūd mounted and rode out to hunt for three days of pleasure with his boon companions, intimates and minstrels. In the city, the city’s deputy ordered a gallows raised at the edge of the Balkh muṣallā, below the shahristān. Crowds streamed toward the place; Bū Sahl rode out near the gallows and took his stand on a rise. Horsemen and footmen had gone to fetch Ḥasanak. As they brought him past the Lovers’ Bazaar and into the heart of the shahristān, Mīkāʾīl — who had halted his horse there — rode forward to meet him, called him a muʾājir [one who hires himself out] and heaped foul abuse on him. Ḥasanak neither looked at him nor answered. The common people cursed Mīkāʾīl for this base act and his foul tongue; as for the elite, one can hardly repeat what they say of him. Afterwards this same Mīkāʾīl, who had married Ayāz’s sister, suffered many afflictions and fell into deep trouble; today he is still alive, occupied with devotion and reciting the Qurʾān. Yet when a friend acts basely, what choice is there but to tell it?"
+  },
+  {
+   "id": "28.2",
+   "english": "They led Ḥasanak to the foot of the gallows — we take refuge in God from an evil decree — where the two couriers said to have come from Baghdad were stationed, while Qurʾān-reciters chanted the Qurʾān. Ḥasanak was told to strip. Reaching underneath, he tightened his trouser-cord and tied the cuffs, then pulled off his jubba and shirt and tossed them aside with his turban. He stood bare to the waist in his trousers, hands clasped together — a body like white silver and a face like a hundred thousand beauties — while all the people wept in anguish. They brought an iron helmet and face-guard made deliberately narrow so that it would not cover his head and face, and shouted that his head and face must be covered lest stones disfigure them, ‘for we are sending his head to the caliph in Baghdad’. They kept Ḥasanak standing there, his lips moving in quiet prayer, until a wider helmet was brought. Meanwhile Aḥmad the wardrobe-keeper rode up, turned to Ḥasanak and delivered a message: ‘Our lord the sultan says: “This is your own wish, which you asked for when you said, ‘When you become king, hang me.’ We meant to show you mercy, but the Commander of the Faithful has written that you have turned Qarmatian, and by his command they are hanging you.”’ Ḥasanak made no reply at all."
+  },
+  {
+   "id": "28.3",
+   "english": "Then they fitted the wider helmet over his head and face and called on him to step forward. He uttered no sound and showed no fear. The crowd cried out, ‘Have you no shame? A man you are putting to death — do you [doubly] drag him to the gallows?’ A great tumult was about to break out, but the horsemen charged the crowd and quelled it. They led Ḥasanak to the gallows, brought him to the spot and set him on a mount he had never ridden before; his executioner bound him fast and let down the ropes. Then they called for stones. Not a soul laid hand to a stone, and all wept bitterly, especially the Nishapuris. Silver was handed to a handful of rabble to throw stones — though the man was already dead, for his executioner had cast a rope around his throat and strangled him. Such was Ḥasanak, and such his hour. He used to say, God’s mercy upon him, ‘The prayers of the Nishapuris will see me through’ — yet they did not. If he had seized the land and water of Muslims by force, neither land nor water remained to him; all his slaves, estates, goods, gold, silver and wealth availed him nothing. He passed on, and those who contrived this plot have passed on too, God’s mercy upon them all. This is a tale rich in admonition. Set aside all strife and contention over the trash of this world: foolish is the man who binds his heart to a world that gives a blessing only to snatch it back so foully."
+  },
+  {
+   "id": "28.4",
+   "english": "By your life, this world is no lasting abode,\nonce the veil has fallen from the seer’s eye."
+  },
+  {
+   "id": "28.5",
+   "english": "How can mortals hope to abide in it,\nwhen its endurance is bought only through perishing?"
+  },
+  {
+   "id": "28.6",
+   "english": "Rūdakī says:"
+  },
+  {
+   "id": "28.7",
+   "english": "In a borrowed house, it is not right\nfor a guest to set his heart on staying."
+  },
+  {
+   "id": "28.8",
+   "english": "Beneath the earth you must sleep at last,\nthough now your bed is brocade."
+  },
+  {
+   "id": "28.9",
+   "english": "What good will company do you then?\nGoing into the grave is a lonely journey."
+  },
+  {
+   "id": "28.10",
+   "english": "Your companion beneath the earth is ant and fly,\nin place of the one who adorned your locks."
+  },
+  {
+   "id": "28.11",
+   "english": "He who adorned your curls and locks,\nthough dinar or dirham was his price —"
+  },
+  {
+   "id": "28.12",
+   "english": "when he sees you turned pale and yellow,\nhis heart grows cold; he is not blind."
+  },
+  {
+   "id": "28.13",
+   "english": "When it was over, Bū Sahl and his company turned back from the foot of the gallows, leaving Ḥasanak as alone as the day he came from his mother’s womb. Afterwards I heard from Bū l-Ḥasan-i Ḥarbalī, a friend of mine and one of Bū Sahl’s intimates, that one day [Bū Sahl] was drinking wine with him in attendance: a fine gathering was laid out, with rows of servants standing by and sweet-voiced minstrels playing. Secretly, meanwhile, he had ordered Ḥasanak’s head brought in and kept hidden on a covered tray. Then he spoke:"
+  },
+  {
+   "id": "28.14",
+   "english": "‘Fresh fruit has arrived; let us eat of it.’ ‘Let us,’ everyone answered. ‘Bring it in,’ he said. They brought the tray and lifted the cover. At the sight of Ḥasanak’s head we were all stunned, and I swooned. Bū Sahl laughed, tossed the wine in his hand out into the garden, and had the head carried away again. The next day in private I took him severely to task. ‘O Bū l-Ḥasan,’ he said, ‘you are a chicken-hearted man; this is how the heads of enemies ought to be served.’ The incident became public knowledge, and everyone roundly condemned and cursed him for it. On the day Ḥasanak was hanged, my master Bū Naṣr did not break his fast and sat sunk in grief and thought, more deeply than I had ever seen him before, repeating, ‘What hope remains?’ Khwāja Aḥmad Ḥasan was in the very same state and did not sit in the diwan."
+  },
+  {
+   "id": "28.15",
+   "english": "Ḥasanak remained on the gallows for nearly seven years, until his feet wore away and dried to nothing, leaving no trace; at last permission was given to take him down and bury him, so that no one knew where his head lay or where his body. His mother was a stout-hearted woman. I heard that for two or three months they kept the news from her; when she learned of it, she did not wail as women usually do, but wept in such anguish that those around her wept tears of blood. Then she said, ‘What a great man this son of mine was! A king like Maḥmūd gave him this world, and a king like Masʿūd gave him the next.’ She bore her son’s mourning with great dignity, and every wise man who heard of it praised her — and rightly so. One of the poets of Nishapur composed this elegy on his death, which I record here:"
+  },
+  {
+   "id": "28.16",
+   "english": "They struck off his head, who was chief among chiefs,\nan adornment of the age and a crown to the kingdom."
+  },
+  {
+   "id": "28.17",
+   "english": "Whether he was Qarmatian, Jew or unbeliever,\nto pass from the throne to the gallows was wrong."
+  },
+  {
+   "id": "29.1",
+   "english": "The like of this has happened elsewhere in the world. When ʿAbdallāh b. al-Zubayr, may God be pleased with them both, assumed the caliphate in Mecca, the Ḥijāz and Iraq lay open to him, while his brother Muṣʿab, acting as his deputy, held Basra, Kufa and the Sawād. ʿAbd al-Malik b. Marwān marched out of Syria with a large army against Muṣʿab, who was well supplied with men and arms; a fierce battle was fought between them, and Muṣʿab was killed. Returning to Syria, ʿAbd al-Malik dispatched al-Ḥajjāj b. Yūsuf to Mecca with a dense, well-prepared force, as the histories relate in detail. Ḥajjāj arrived with his army, engaged ʿAbdallāh and laid siege to Mecca. ʿAbdallāh held the Great Mosque as a fortress while the fighting grew intense; a mangonel was trained upon the Kaʿba and hurled stones until one corner collapsed. At last, when ʿAbdallāh’s position grew desperate, he halted the fighting."
+  },
+  {
+   "id": "29.2",
+   "english": "Ḥajjāj sent him a message: ‘Only a day or two remain before you are taken, and I know you will not come out under a safe-conduct from me. Surrender to ʿAbd al-Malik’s judgment, and I will send you to Syria unbound, with full honour and respect; he will then decide what is to be done — so that no further ruin falls upon the sanctuary and no more blood is shed.’ ‘Let me think on this,’ ʿAbdallāh answered. That night he took counsel with the kinsmen still beside him; most advised him to surrender, so that the strife might subside and he come to no harm."
+  },
+  {
+   "id": "29.3",
+   "english": "He went to his mother, Asmāʾ — daughter of Abū Bakr al-Ṣiddīq, may God be pleased with him — and told her everything. Asmāʾ thought for a while, then asked, ‘My son, this rising you undertook against the Umayyads: was it for religion or for the world?’ ‘By God, it was for religion,’ he replied; ‘the proof is that I never took a single dirham of worldly wealth, as you well know.’ ‘Then stand firm against death, slaughter and mutilation,’ she said, ‘as your brother Muṣʿab did; for your father was Zubayr b. al-ʿAwwām and your grandfather on my side was Abū Bakr al-Ṣiddīq, may God be pleased with him. Look too at what Ḥusayn son of ʿAlī, may God be pleased with them both, did: he was a noble man and would not submit himself to the judgment of Ziyād’s son ʿUbaydallāh.’"
+  },
+  {
+   "id": "29.4",
+   "english": "‘Mother,’ he said, ‘I am of the very same mind, yet I wished to know your heart and counsel. Now that I know it, death in martyrdom has grown sweet to me. My only concern is that once I am slain they will mutilate my body.’ His mother answered, ‘Once a sheep is slaughtered, it feels no pain from mutilation or flaying.’"
+  },
+  {
+   "id": "29.5",
+   "english": "ʿAbdallāh prayed through the night and recited the Qurʾān. At dawn he performed his ablutions, led the morning prayer in congregation — reciting in two rakʿas the sura Nūn wa-l-Qalam and the sura Hal atā ʿalā l-insān — put on his mail and belted on his weapons, for no one among the Arabs fought on foot as he did. Going in to his mother, he embraced her and bade her farewell; she straightened the mail upon him and stitched it beneath his armpit, saying, ‘Clench your teeth against these sinners so that you may win Paradise’ — as calmly as if she were sending him off to eat pālūda, without a trace of the wailing women make. Coming outside, ʿAbdallāh found his army scattered and gone, having deserted him, save for a band of his own household and kin resolved to stand firm with him, sheathed head to foot in cuirass, mail, helmet and arms. ‘Show me your faces!’ he called out, and every man bared his face. Then ʿAbdallāh recited this verse:"
+  },
+  {
+   "id": "29.6",
+   "english": "When I recognise my destined day, I endure,\nwhile others know it and turn away."
+  },
+  {
+   "id": "29.7",
+   "english": "Reaching the battlefield, they halted — it was Tuesday, the seventeenth of Jumādā I in the year 73 of the hijra. From the opposite side al-Ḥajjāj b. Yūsuf advanced with a vast army and drew up his ranks: he posted the troops of Ḥimṣ facing the door of the Kaʿba, the men of Damascus facing the Banū Shayba gate, the men of the Jordan facing Ṣafā and Marwa, the men of Palestine facing the Banū Jumaḥ gate, and the men of Qinnasrīn facing the Banū Sahm gate. Ḥajjāj and Ṭāriq b. ʿAmr took their stand on Marwa with the main body of the army, keeping a great banner planted there."
+  },
+  {
+   "id": "29.8",
+   "english": "Seeing an unnumbered host closing in from every side, ʿAbdallāh b. al-Zubayr turned to his men and said: ‘O house of al-Zubayr, if you lay down your lives for me, we shall be a household of the Arabs cut down to the last man in God’s cause, with no stain of shame upon us. Come now, O house of al-Zubayr: do not let the clash of swords frighten you, for I have never entered a battle without being carried off among the wounded, and I know no cure for sword-wounds harder to bear than the smart of their blows. Guard your swords as you guard your faces; I know not one of you who broke his blade and kept his life, for a man whose weapon is gone is as helpless as an unarmed woman."
+  },
+  {
+   "id": "29.9",
+   "english": "‘Lower your eyes from the flash of steel; let each man attend to the foe before him. Do not let asking after me distract you, and let no one cry, “Where is ʿAbdallāh b. al-Zubayr?” — whoever looks for me will find me in the foremost rank.’ Then he recited these verses:"
+  },
+  {
+   "id": "29.10",
+   "english": "It is settled for Ibn Salmā that he is not immortal:\nhe must meet his death, whichever way fate turns."
+  },
+  {
+   "id": "29.11",
+   "english": "I am not one to buy life at the price of disgrace,\nnor one to scale a ladder out of fear of death."
+  },
+  {
+   "id": "29.12",
+   "english": "Then he cried, ‘In the name of God! Forward, free men, charge!’ and plunged in on every side like a raging lion. Wherever he charged, no fewer than ten men fled before him like foxes before a lion. They fought for their lives; the struggle grew fierce and their enemies were countless. ʿAbdallāh pressed so hard that he drove all the troops posted at the gates back upon Ḥajjāj, bringing them to the brink of a rout. Ḥajjāj ordered the banner carried forward; fresh men and famed champions sallied from the centre and locked in close combat. In the melee a heavy stone struck ʿAbdallāh b. al-Zubayr in the face; blood poured down his cheeks, and he cried aloud:"
+  },
+  {
+   "id": "29.13",
+   "english": "We are not men whose wounds bleed upon our heels;\nit is down upon our feet that our blood drips."
+  },
+  {
+   "id": "29.14",
+   "english": "A second stone, heavier still, struck his chest, setting his hands trembling. One of ʿAbdallāh’s clients saw the blood and cried out, ‘They have killed the Commander of the Faithful!’ Until then the enemy had not recognised him, for he kept his face veiled; hearing the client’s cry and realising it was ʿAbdallāh, a crowd rushed upon him and killed him, may God be pleased with him, then severed his head and carried it to Ḥajjāj, who fell down in prostration. A shout went up that ʿAbdallāh b. al-Zubayr was dead; the Zubayrids fought on until the last of them fell, and the rising ended. Ḥajjāj entered Mecca, ordered the corner wrecked by the mangonel stones rebuilt along with other structures, dispatched ʿAbdallāh’s head to ʿAbd al-Malik b. Marwān and commanded his body to be hanged. When word of his death reached his mother, she uttered no lament, saying only, ‘Truly we belong to God and to Him we return. Had my son not acted thus, he would not have been the son of Zubayr and grandson of Abū Bakr al-Ṣiddīq, may God be pleased with them both.’ Some time later Ḥajjāj asked what the old woman was doing and was told of her words and fortitude. ‘Glory to God the Great!’ he exclaimed. ‘Had ʿĀʾisha, Mother of the Believers, and this sister of hers been two men, the caliphate would never have passed to the Umayyads. That is true courage and endurance. Find a way to lead her past her son so we may hear what she says herself.’ A group of women were set to the task and contrived to bring Asmāʾ past that quarter. Seeing the gallows, she knew at once it was her son; turning to one of the noblest women with her, she said, ‘Has the time not yet come for this rider to dismount from his steed?’ Saying no more, she walked away. When this was reported to Ḥajjāj, he was left amazed and ordered ʿAbdallāh taken down and buried."
+  },
+  {
+   "id": "29.15",
+   "english": "Long as this story is, it carries real profit. I have brought in these other cases to establish that Ḥasanak had companions in this world far greater than himself; if what befell them befell him as well, it should not seem so strange. Moreover, if his mother did not lament and spoke as she did, no critic should object that such conduct is impossible — for there are great differences among both men and women, ‘and your Lord creates what He wills and chooses’."
+  },
+  {
+   "id": "30.1",
+   "english": "When Hārūn al-Rashīd ordered Jaʿfar, son of Yaḥyā the Barmakid, put to death, he commanded that his body be cut into four pieces and hung upon four gallows. That story is well known; I have left it out because this account is already growing long and would weary readers, distract them from the main history and give people occasion to speak improperly of Bū l-Faḍl. Hārūn secretly stationed men to seize anyone who passed beneath Jaʿfar’s gallows and showed distress, grief or pity, and bring him in for punishment. After some time, however, Hārūn repented of having destroyed the Barmakids. One day a man from Basra was passing by; his eye fell on one of Jaʿfar’s gallows, and he murmured to himself:"
+  },
+  {
+   "id": "30.2",
+   "english": "By God, were it not for fear of an informer\nand of the caliph’s sleepless eye,"
+  },
+  {
+   "id": "30.3",
+   "english": "we would circle your trunk and touch it,\nas people touch the Stone."
+  },
+  {
+   "id": "30.4",
+   "english": "At once this report and these verses reached Hārūn’s ear; the man was seized and brought before him. ‘You had heard our proclamation,’ Hārūn said; ‘why did you commit this offence?’ ‘I had heard it,’ he replied, ‘yet the Barmakids have a claim upon me such as no one has ever heard of. I wished to discharge a debt in secret, and I discharged it; my fault was failing to heed my lord’s command. If they deserved their fate, then whatever falls upon me I accept.’ Hārūn asked to hear his story; the man told it, and Hārūn wept and pardoned him. Even such digressions are not without rarity, point and admonition."
+  },
+  {
+   "id": "30.5",
+   "english": "I also read in the chronicles of the caliphs an account by one of the secretaries: ‘Bū l-Wazīr placed me in charge of the diwan of alms and expenditure. One day in the reign of Hārūn al-Rashīd, after the fall of the Barmakids, I was looking through an older register and saw written on one leaf: “By command of the Commander of the Faithful, there was delivered to the amir Abū l-Faḍl Jaʿfar b. Yaḥyā al-Barmakī, may God prolong his radiance, such-and-such a sum in gold, carpeting, robes, perfume, diverse goods and jewellery, amounting in all to thirty million dirhams.” Turning to another leaf, I found recorded: “Paid out on this day for reed mats and naphtha to burn the body of Jaʿfar son of Yaḥyā al-Barmakī in the market: four dirhams and four and a half dāngs.” Glory to God, who never dies!’ I, Bū l-Faḍl, have examined many books — especially chronicles — and gathered selections from them, weaving such passages into this history so that the heedless and those beguiled by the world may awaken, and each man do what will profit him today and tomorrow. It is God who grants success in what pleases Him, by His favour and the breadth of His mercy."
+  },
+  {
+   "id": "30.6",
+   "english": "The vizier Ibn Baqiyya was hanged too, at the time when ʿAḍud al-Dawla Fanā-Khusraw took Baghdad and his cousin Bakhtiyār, styled ʿIzz al-Dawla, was killed in the battle between them. That is a long tale, told in the history of the Buyids in the Kitāb al-Tājī composed by Bū Isḥāq the secretary. This Ibn Baqiyya was a tyrant among tyrants — an accomplished man of great wealth, state, splendour and majesty, yet rash. Serving as vizier to both the caliph al-Ṭāʾiʿ li-llāh and Bakhtiyār, in the quarrel between Bakhtiyār and ʿAḍud al-Dawla he committed acts of insolence, aggression and folly without a thought for the consequences; presuming on his master’s slackness, he behaved toward a man like ʿAḍud in ways no one should dare, and could not withstand fate. When ʿAḍud took Baghdad, he ordered him hanged, and they put him to death with arrows and stones. In elegy for him these verses were composed:"
+  },
+  {
+   "id": "30.7",
+   "english": "Exaltation in life and in death —\ntruly you are one of the marvels."
+  },
+  {
+   "id": "30.8",
+   "english": "As if the people around you, when they stood,\nwere the delegations of your bounty in the days of gifts."
+  },
+  {
+   "id": "30.9",
+   "english": "As if you stood among them preaching,\nand all of them standing for prayer."
+  },
+  {
+   "id": "30.10",
+   "english": "You stretched out your hands toward them in ceremony,\nas you used to stretch them toward them with gifts."
+  },
+  {
+   "id": "30.11",
+   "english": "And when the belly of the earth was too narrow\nto enclose your loftiness after death,"
+  },
+  {
+   "id": "30.12",
+   "english": "they made the air your tomb, and in place of shrouds\nthey put the garment of the dust-bearing winds."
+  },
+  {
+   "id": "30.13",
+   "english": "Because of your greatness in souls you pass the night\nguarded by watchers and trusty sentinels,"
+  },
+  {
+   "id": "30.14",
+   "english": "and fires are kindled around you by night —\nso you were in the days of life."
+  },
+  {
+   "id": "30.15",
+   "english": "You rode a mount that Zayd rode before you,\nwhich he mounted in years gone by."
+  },
+  {
+   "id": "30.16",
+   "english": "And that is a merit with consolation in it,\nkeeping far from you the reproach of enemies."
+  },
+  {
+   "id": "30.17",
+   "english": "And before your trunk I never saw any trunk\nthat attained the embrace of noble deeds."
+  },
+  {
+   "id": "30.18",
+   "english": "You did ill to calamities and they rose up;\nso you are one slain in the vengeance of misfortunes."
+  },
+  {
+   "id": "30.19",
+   "english": "You used to give refuge from the turns of the nights,\nso it came back demanding of you its blood-debts."
+  },
+  {
+   "id": "30.20",
+   "english": "And your time made the kindness in it to us\namong the greatest of sins."
+  },
+  {
+   "id": "30.21",
+   "english": "You were a fortunate star for a company, but when\nyou passed, they scattered under ill-omened ones."
+  },
+  {
+   "id": "30.22",
+   "english": "A hidden burning thirst for you is in my heart,\neased by the flowing tears."
+  },
+  {
+   "id": "30.23",
+   "english": "And if I were able to stand\nto your due and the obligatory rights,"
+  },
+  {
+   "id": "30.24",
+   "english": "I would fill the earth with composed rhymes\nand wail with them, unlike the wailing women."
+  },
+  {
+   "id": "30.25",
+   "english": "But I make myself patient about you\nfor fear of being counted among the criminals."
+  },
+  {
+   "id": "30.26",
+   "english": "You have no grave for me to pray ‘may it be watered’,\nfor you are the target of the pouring rains."
+  },
+  {
+   "id": "30.27",
+   "english": "Upon you the greeting of the Merciful in succession,\nwith mercies coming morning and evening."
+  },
+  {
+   "id": "30.28",
+   "english": "These fine verses are by Ibn al-Anbārī. The line ‘You rode a mount that Zayd rode before’ refers to Zayd son of ʿAlī son of Ḥusayn son of ʿAlī son of Abū Ṭālib, may God be pleased with them all. Zayd lost patience with Umayyad tyranny and rose in rebellion during the caliphate of Hishām b. ʿAbd al-Malik, when Naṣr b. Sayyār was governor of Khurasan. The story of that rising is long and well known in the histories; in the end they killed him, God’s mercy upon him, hanged him, and left his body on the gallows for three or four years. May God’s judgment stand between him — and all the Messenger’s family — and his foes. The ʿAbbāsid poet Sudayf urged Abū l-ʿAbbās al-Saffāḥ to slay the Umayyads in a qaṣīda he composed; I cite this verse from it:"
+  },
+  {
+   "id": "30.29",
+   "english": "Remember the fall of al-Ḥusayn and Zayd,\nand the slain one beside al-Mihrās."
+  },
+  {
+   "id": "30.30",
+   "english": "Here I bring to a close this account of the hanging of Ḥasanak, together with the tales and reflections I have joined to it — long-drawn and perhaps wearisome in the telling, for which I beg my readers’ pardon and indulgence. Now I return to the main thread of the history, for many wonders wait behind the curtain which, if life is granted, shall be told, God willing."
+  }
+ ],
+ "glossary": {
+  "حسنک": [
+   "حسنک",
+   "PROPN",
+   "Ḥasanak, the vizier hanged at Balkh"
+  ],
+  "دار": [
+   "دار",
+   "NOUN",
+   "gallows"
+  ],
+  "قرمطی": [
+   "قرمطی",
+   "NOUN",
+   "Qarmatian (heretic, as the charge here)"
+  ],
+  "خلعت": [
+   "خلعت",
+   "NOUN",
+   "robe of honour"
+  ],
+  "مصریان": [
+   "مصری",
+   "PROPN Number=Plur",
+   "the Egyptians (the Fatimid court)"
+  ],
+  "خلیفه": [
+   "خلیفه",
+   "NOUN",
+   "caliph (the Abbasid in Baghdad); in 28.1 the city’s deputy"
+  ],
+  "امیر": [
+   "امیر",
+   "NOUN",
+   "amir, prince"
+  ],
+  "خواجه": [
+   "خواجه",
+   "NOUN",
+   "khwāja: lord, minister, gentleman"
+  ],
+  "وزیر": [
+   "وزیر",
+   "NOUN",
+   "vizier"
+  ],
+  "جلّادش": [
+   "جلّاد",
+   "NOUN",
+   "executioner (with ‘his’)"
+  ],
+  "طارم": [
+   "طارم",
+   "NOUN",
+   "ṭārum: domed audience pavilion"
+  ],
+  "حرس": [
+   "حرس",
+   "NOUN",
+   "guard, guard-post"
+  ],
+  "قضاة": [
+   "قاضی",
+   "NOUN Number=Plur",
+   "judges (Arabic plural)"
+  ],
+  "مزکّیان": [
+   "مزکّی",
+   "NOUN Number=Plur",
+   "attesters, character-witnesses"
+  ],
+  "قباله": [
+   "قباله",
+   "NOUN",
+   "deed, legal instrument"
+  ],
+  "ضیاع": [
+   "ضیعة",
+   "NOUN Number=Plur",
+   "estates (Arabic plural)"
+  ],
+  "رایض": [
+   "رایض",
+   "NOUN",
+   "rāyiḍ: horse-breaker, riding-master"
+  ],
+  "پیک": [
+   "پیک",
+   "NOUN",
+   "courier"
+  ],
+  "شارستان": [
+   "شارستان",
+   "NOUN",
+   "shahristān, the inner city"
+  ],
+  "مصلّای": [
+   "مصلّا",
+   "NOUN",
+   "muṣallā, open prayer-ground (with ezafe)"
+  ],
+  "دستار": [
+   "دستار",
+   "NOUN",
+   "turban"
+  ],
+  "جامه‌دار": [
+   "جامه‌دار",
+   "NOUN",
+   "wardrobe-keeper (court office)"
+  ],
+  "مؤاجر": [
+   "مؤاجر",
+   "NOUN",
+   "one who hires himself out (an insult)"
+  ],
+  "مکبّه": [
+   "مکبّه",
+   "NOUN",
+   "cover (for a tray)"
+  ],
+  "نوباوه": [
+   "نوباوه",
+   "NOUN",
+   "first fruit, fresh fruit"
+  ],
+  "دشنام": [
+   "دشنام",
+   "NOUN",
+   "abuse, insult"
+  ],
+  "استخفاف": [
+   "استخفاف",
+   "NOUN",
+   "contempt, slighting"
+  ],
+  "تضریب": [
+   "تضریب",
+   "NOUN",
+   "incitement, setting against"
+  ],
+  "زعارتی": [
+   "زعارت",
+   "NOUN",
+   "surliness, a surliness"
+  ],
+  "مکاوحت": [
+   "مکاوحت",
+   "NOUN",
+   "strife, hostile struggle"
+  ],
+  "حطام": [
+   "حطام",
+   "NOUN",
+   "trash, perishable goods"
+  ],
+  "عبرت": [
+   "عبرت",
+   "NOUN",
+   "admonition, lesson"
+  ],
+  "عاقبت‌نگر": [
+   "عاقبت‌نگر",
+   "ADJ",
+   "looking to the outcome"
+  ],
+  "مرثیه": [
+   "مرثیه",
+   "NOUN",
+   "elegy"
+  ],
+  "سپنج": [
+   "سپنج",
+   "ADJ",
+   "transient, lent (of the world as lodging)"
+  ],
+  "نعوذ": [
+   "عاذ",
+   "VERB Number=Plur|Person=1",
+   "we take refuge (in God)"
+  ],
+  "العفو": [
+   "عفو",
+   "NOUN",
+   "pardon (in the quoted maxim)"
+  ],
+  "الکاظمین": [
+   "کاظم",
+   "NOUN Number=Plur",
+   "those who restrain (Quran 3:134)"
+  ],
+  "مثله": [
+   "مثله",
+   "NOUN",
+   "mutilation (of a corpse)"
+  ],
+  "منجنیق": [
+   "منجنیق",
+   "NOUN",
+   "mangonel, siege-catapult"
+  ],
+  "عجوزه": [
+   "عجوزه",
+   "NOUN",
+   "old woman"
+  ],
+  "جزعی": [
+   "جزع",
+   "NOUN",
+   "lament, a cry of grief (with indefinite -ī)"
+  ],
+  "شهادت": [
+   "شهادت",
+   "NOUN",
+   "martyrdom"
+  ],
+  "جذعک": [
+   "جذع",
+   "NOUN",
+   "trunk, the gallows-beam (with ‘your’)"
+  ],
+  "رودکی": [
+   "رودکی",
+   "PROPN",
+   "Rūdakī, the poet"
+  ],
+  "عبدوس": [
+   "عبدوس",
+   "PROPN",
+   "ʿAbdūs, Masʿūd’s confidant and messenger"
+  ],
+  "میکائیل": [
+   "میکائیل",
+   "PROPN",
+   "Mīkāʾīl, who abused Ḥasanak on the way"
+  ],
+  "اسماء": [
+   "اسماء",
+   "PROPN",
+   "Asmāʾ, mother of ʿAbdallāh b. al-Zubayr"
+  ],
+  "حجّاج": [
+   "حجّاج",
+   "PROPN",
+   "al-Ḥajjāj b. Yūsuf, Umayyad general"
+  ],
+  "هرون": [
+   "هرون",
+   "PROPN",
+   "Hārūn al-Rashīd"
+  ],
+  "برمکیان": [
+   "برمکی",
+   "PROPN Number=Plur",
+   "the Barmakids"
+  ]
+ }
+}
