@@ -98,6 +98,7 @@ export const READERS = {
   vulgate: { pack: "lat", shelf: "bible" },
   slavonic: { pack: "chu", shelf: "bible" },
   "french-history": { pack: "fra", shelf: "history" },
+  klyuchevsky: { pack: "rus", shelf: "history" },
   "french-scholarship": { pack: "fra", shelf: "scholarship" },
 } as const satisfies Readonly<Record<string, { pack: PackId; shelf: ShelfId }>>;
 
