@@ -2,7 +2,7 @@
 // Keeps cross-tab transport inside this module so a later move to leader-elected BroadcastChannel RPC proxying stays local.
 import type { BootInfo, InstallProgress, RpcRequest, RpcResponse, WorkerMethodName, WorkerMethods } from "./protocol";
 
-const CHANNEL_NAME = "classics-reader-storage";
+const CHANNEL_NAME = "glossa-storage";
 
 type Pending = {
   method: WorkerMethodName;

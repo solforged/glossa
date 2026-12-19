@@ -24,9 +24,15 @@ export interface InstalledPackRecord {
   collections?: Record<string, string>;
 }
 
+/**
+ * Why the worker runs from memory: another tab holds offline storage, the browser has none, or it has storage but the
+ * saved progress in it could not be opened.
+ */
+export type StorageReason = "locked" | "unsupported" | "unreadable";
+
 export interface BootInfo {
   storageMode: "opfs" | "memory";
-  storageReason?: "locked" | "unsupported";
+  storageReason?: StorageReason;
   sqliteVersion: string;
   installed: InstalledPackRecord[];
   dueReviewCount: number;
@@ -127,6 +133,8 @@ export interface AnalysisSummary {
   src: "e" | "a" | "w" | "n";
   seg: string | null;
   count: number;
+  /** Optional citation reading (e.g. Classical Chinese pinyin prefix from `lemmas.gloss`). */
+  reading?: string;
 }
 
 export interface DecodedRow {
@@ -199,6 +207,21 @@ export interface SavedCardRecord {
   createdAt: number;
 }
 
+/** Where in a text a word was met: a review card for it shows this line. */
+export interface WordPlace {
+  corpusId: string;
+  workSlug: string;
+  cite: string;
+  tokIdx: number;
+  morphUd: string | null;
+}
+
+/** A word's review begun while reading: when its first card is due (a later day once the daily cap is reached). */
+export interface StartedReview {
+  dueAt: number;
+  dueReviewCount: number;
+}
+
 export interface WordLookupResult {
   analyses: AnalysisSummary[];
   /** Keyed by lemma text. */
@@ -207,13 +230,25 @@ export interface WordLookupResult {
   partDicts: Record<string, DictHit | null>;
   /** Keyed by lemma text. */
   paradigms: Record<string, Paradigm[]>;
-  /** Keyed by `${lemma}\0${homograph}`. */
+  /** Keyed by `${lemma}\0${homograph}`, after this lookup: a second lookup of an untouched word makes it Learning. */
   vocab: Record<string, VocabStateRecord>;
-  /** Existing saved cards for the shown lemmas in this corpus. */
+  /** Cards for the shown lemmas across the language, including any created by this lookup. */
   cards: SavedCardRecord[];
+  /** Present when this lookup started a Learning word's review, with a card at this passage. */
+  review?: StartedReview;
+}
+
+export interface ReferenceScope {
+  /** Anchor edition; numeric lemma IDs in the request belong to this reader. */
+  readerId: string;
+  /** For language-wide results, all installed editions in display order. */
+  readerIds?: string[];
+  /** A collection in the anchor edition, or "all" for whole editions. */
+  collection: string;
 }
 
 export interface LexiconRow {
+  readerId: string;
   id: number;
   lemma: string;
   homograph: string;
@@ -233,11 +268,14 @@ export interface LexiconPage {
 }
 
 export interface ConcordanceHit {
+  readerId: string;
   workSlug: string;
   workTitle: string;
   workAbbr: string;
   workLevels: PackedWorkMeta["levels"];
   rowCite: string;
+  tokIdx: number;
+  morph: string;
   excerpt: TokenExcerpt;
   probable: boolean;
 }
@@ -264,13 +302,16 @@ export interface LemmaDetailData {
   dict: DictHit | null;
   partDicts: Record<string, DictHit | null>;
   paradigms: Paradigm[];
-  byWork: { slug: string; title: string; count: number }[];
+  byWork: { readerId: string; slug: string; title: string; count: number }[];
   totalPostings: number;
   concordance: ConcordanceHit[];
   cards: SavedCardRecord[];
 }
 
 export interface SearchResultHit {
+  readerId: string;
+  srcLabel?: string;
+  trSide?: PackedSiteMeta["sides"][number];
   workSlug: string;
   workTitle: string;
   workAbbr: string;
@@ -286,23 +327,10 @@ export interface SearchResponse {
   usedFts: boolean;
 }
 
-export interface StudyPassageHit {
-  workSlug: string;
-  workTitle: string;
-  workAbbr: string;
-  workLevels: PackedWorkMeta["levels"];
-  cite: string;
-  ord: number;
-  srcPreview: string;
-  trPreview: string | null;
-  totalLemmas: number;
-  knownLemmas: number;
-  coverage: number;
-  unknownLemmas: { id: number; lemma: string; gloss: string }[];
-}
-
-/** A word the learner has marked or looked up, as it occurs in one reader. */
+/** A word the learner has marked or looked up, as it occurs in a language's editions on the device. */
 export interface MyWordRow {
+  /** The word's glossary entry: in the first edition, in the order asked for, whose texts have it. */
+  readerId: string;
   lemmaId: number;
   lemma: string;
   homograph: string;
@@ -310,16 +338,19 @@ export interface MyWordRow {
   /** The lemma's own analysis, for its word class label. */
   morph: string;
   gloss: string;
+  /** Occurrences across the editions. */
   count: number;
   status: VocabStatus;
   lookups: number;
   updatedAt: number;
-  /** Works of this reader the word occurs in. */
-  workSlugs: string[];
+  /** Works the word occurs in, as `<readerId>/<slug>`. */
+  works: string[];
 }
 
 export interface MyCardRow {
   card: SavedCardRecord;
+  /** Known word cards stay saved for practice but do not come due. */
+  inReview: boolean;
   lemmaId: number | null;
   gloss: string;
   workTitle: string;
@@ -329,17 +360,26 @@ export interface MyCardRow {
   excerpt: TokenExcerpt | null;
 }
 
-/** Everything the learner has collected in one reader's language: words, tracked grammar and review cards. */
+/** Everything the learner has collected in one language, across its editions: words, tracked grammar and review cards. */
 export interface MyWordsData {
-  readerId: string;
   langCode: string;
   langName: string;
   langDir?: "rtl";
-  site: PackedSiteMeta;
-  works: { slug: string; title: string }[];
+  editions: { readerId: string; name: string; works: { slug: string; title: string }[] }[];
   words: MyWordRow[];
   grammar: { feat: string; status: VocabStatus; updatedAt: number }[];
   cards: MyCardRow[];
+}
+
+/** A language's share of what the learner has collected, for the Words and Review indexes. Words count without
+ *  regard to which editions are on the device; due counts only cards whose passage is. */
+export interface LanguageSummary {
+  lang: string;
+  learning: number;
+  known: number;
+  lookedUp: number;
+  cards: number;
+  due: number;
 }
 
 /** One occurrence whose reading carries every searched grammar feature. */
@@ -375,6 +415,37 @@ export interface DueReviewItem {
   langName: string;
   langDir?: "rtl";
   packId: string;
+  /** Matched morphological segment from `tok.analyses`, when present (e.g. Arabic vocalized `الحَضَرِ`). */
+  seg?: string;
+  /** True when the token combines multiple distinct edition segments (proclitic/enclitic/sandhi). */
+  isCompound?: boolean;
+  /** Dictionary reading metadata (e.g. Chinese pinyin/MC, Arabic root). */
+  reading?: string;
+}
+
+/** Per-reader installed card counts returned by `getDueReviews` for `#/review` filtering. */
+export interface ReviewFacet {
+  lang: string;
+  corpusId: string;
+  due: number;
+  total: number;
+}
+
+/** Previous scheduling and promoted status values returned by `submitReview` for sync-safe undo. */
+export interface ReviewSnapshot {
+  cardId: number;
+  /** Stable across devices, unlike an id that SQLite may reuse after a deletion. */
+  cardKey: string;
+  dueAt: number | null;
+  stability: number | null;
+  difficulty: number | null;
+  reviewedAt: number | null;
+  /** Pre-rating `vocab.status` when a word card changed the lemma's status. */
+  vocabStatus?: VocabStatus;
+  /** Pre-rating `grammar.status` map for tracked features changed by a form card. */
+  grammarStatuses?: Record<string, VocabStatus>;
+  /** `changed_at` written by `submitReview`, so `restoreReview` writes strictly later. */
+  changedAt: number;
 }
 
 /** Cards saved in a work this device has not downloaded, which review cannot show until it is. */
@@ -388,7 +459,27 @@ export interface ReviewQueueResult {
   items: DueReviewItem[];
   totalSaved: number;
   dueCount: number;
+  /** Installed cards matching the active filter still queued after `items` (excluding `excludeIds`). */
+  remaining: number;
+  facets: ReviewFacet[];
+  availableKinds: CardKind[];
   elsewhere: CardsElsewhere[];
+}
+
+/** One passage recommended from the edition selected in Study. */
+export interface StudyPassageHit {
+  workSlug: string;
+  workTitle: string;
+  workAbbr: string;
+  workLevels: PackedWorkMeta["levels"];
+  cite: string;
+  ord: number;
+  srcPreview: string;
+  trPreview: string | null;
+  totalLemmas: number;
+  knownLemmas: number;
+  coverage: number;
+  unknownLemmas: { id: number; lemma: string; gloss: string }[];
 }
 
 export interface WorkCoverageStats {
@@ -427,6 +518,8 @@ export interface MorphDrillItem {
   morph: string;
   sameLemmaMorphs: string[];
   vocabStatus: VocabStatus;
+  /** The grammatical words of a written word joining several (a proclitic, the stem, an enclitic), the drilled one marked. */
+  segments: { text: string; target: boolean }[] | null;
 }
 
 export interface MorphDrillSet {
@@ -489,8 +582,7 @@ export interface WorkerMethods {
     recordLookup: boolean;
   }) => WordLookupResult;
   getNote: (args: { readerId: string; workSlug: string; key: string }) => string;
-  getLexicon: (args: {
-    readerId: string;
+  getLexicon: (args: ReferenceScope & {
     packId: string;
     query: string;
     queryKey?: string;
@@ -500,25 +592,32 @@ export interface WorkerMethods {
     offset: number;
     limit: number;
   }) => LexiconPage;
-  getLemmaDetail: (args: {
-    readerId: string;
+  getLemmaDetail: (args: ReferenceScope & {
     packId: string;
     lemmaId: number;
     concOffset: number;
     concLimit: number;
   }) => LemmaDetailData;
-  searchCorpus: (args: {
-    readerId: string;
+  searchCorpus: (args: ReferenceScope & {
     ftsQuery: string;
     rawTerms: string[];
     trTerms?: string[];
     sideFilter: "all" | "src" | "tr";
-    collection: string;
     limit: number;
     /** Rows to skip before the page: the hits already shown. */
     offset?: number;
   }) => SearchResponse;
-  setVocabStatus: (args: { lang: string; lemma: string; homograph: string; status: VocabStatus }) => VocabStateRecord;
+  /**
+   * Learning with a `place` starts the word's review there unless it has a word card already: `reviewDueAt` is when that
+   * new card is due. Known takes the word's cards out of review, so the due count is returned either way.
+   */
+  setVocabStatus: (args: {
+    lang: string;
+    lemma: string;
+    homograph: string;
+    status: VocabStatus;
+    place?: WordPlace;
+  }) => VocabStateRecord & { reviewCard: SavedCardRecord | null; reviewDueAt: number | null; dueReviewCount: number };
   getGrammarStatuses: (args: { lang: string }) => Record<string, VocabStatus>;
   /** `VOCAB_NEW` stops tracking the feature. */
   setGrammarStatus: (args: { lang: string; feat: string; status: VocabStatus }) => void;
@@ -530,24 +629,24 @@ export interface WorkerMethods {
     workSlug?: string;
     cite?: string;
     restore?: { lemmaId: number; status: VocabStatus }[];
-  }) => { changes: BulkVocabChange[] };
+  }) => { changes: BulkVocabChange[]; dueReviewCount: number };
   saveProgress: (args: { corpusId: string; workSlug: string; cite: string; ord: number }) => void;
   toggleBookmark: (args: { corpusId: string; workSlug: string; cite: string; label?: string }) => boolean;
-  saveCard: (args: {
+  /** Explicit saves can add more passages for the same word; an exact token and kind are saved only once. */
+  saveCard: (args: WordPlace & {
     lang: string;
     lemma: string;
     homograph: string;
-    corpusId: string;
-    workSlug: string;
-    cite: string;
-    tokIdx: number;
     kind: CardKind;
-    morphUd: string | null;
     userNote?: string | null;
   }) => { card: SavedCardRecord; dueReviewCount: number };
-  deleteCard: (args: { cardId: number }) => { dueReviewCount: number };
+  deleteCard: (args: { cardId: number }) => { card: SavedCardRecord | null; deletedAt: number; dueReviewCount: number };
+  /** Re-inserts a deleted card and removes its tombstone with a fresh monotonic `changed_at`. */
+  restoreCard: (args: { card: SavedCardRecord; deletedAt: number }) => { card: SavedCardRecord; dueReviewCount: number };
   setCardNote: (args: { cardId: number; note: string }) => void;
-  getMyWords: (args: { readerId: string }) => MyWordsData;
+  /** `readerIds`: the language's editions on the device, the first one's glossary preferred for links. */
+  getMyWords: (args: { lang: string; readerIds: string[] }) => MyWordsData;
+  getLanguageSummary: () => LanguageSummary[];
   /** Unambiguous grammar feature keys attested in the reader's analyses, for pickers. */
   getGrammarInventory: (args: { readerId: string }) => string[];
   searchForms: (args: {
@@ -559,9 +658,26 @@ export interface WorkerMethods {
     offset: number;
     limit: number;
   }) => FormSearchResponse;
-  getDueReviews: (args: { lang?: string; limit?: number; includeAll?: boolean }) => ReviewQueueResult;
-  submitReview: (args: { cardId: number; rating: ReviewRating }) => ReviewUpdate & { dueReviewCount: number };
-  getStudyPassages: (args: { readerId: string; packId: string; workSlug?: string; limit?: number }) => StudyPassageHit[];
+  getDueReviews: (args: {
+    lang?: string;
+    corpusId?: string;
+    kind?: CardKind;
+    excludeIds?: number[];
+    limit?: number;
+    includeAll?: boolean;
+  }) => ReviewQueueResult;
+  submitReview: (args: { cardId: number; rating: ReviewRating }) => ReviewUpdate & {
+    dueReviewCount: number;
+    snapshot: ReviewSnapshot;
+    promoted: boolean;
+  };
+  /** Reverts a review rating and any promoted vocab/grammar statuses with a fresh monotonic sync timestamp. */
+  restoreReview: (args: { snapshot: ReviewSnapshot }) => {
+    card: SavedCardRecord | null;
+    vocabStatus: VocabStatus | null;
+    dueReviewCount: number;
+  };
+  getStudyPassages: (args: { readerId: string; workSlug?: string; limit?: number }) => StudyPassageHit[];
   getWorkCoverage: (args: { readerId: string; workSlug?: string; includePassages?: boolean }) => WorkCoverageStats[];
   getMorphDrills: (args: {
     readerId: string;

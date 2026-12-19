@@ -20,24 +20,31 @@ import {
   checkParadigmAnswer,
   computeWorkCoverage,
   createGrammarMatcher,
+  foldGloss,
   formatInterval,
+  formatSessionDuration,
+  grammarDimension,
   grammarFeatureLabel,
   isRtlLang,
   packGrammarFeatureLabel,
   grammarFeaturesOf,
   highlightSnippet,
   inflectionSignature,
+  matchesTextQuery,
   mergeVocabStatusAfterReview,
   morphDrillTier,
   mulberry32,
+  nextSyncTimestamp,
   paradigmDrillTier,
   pickMorphDistractors,
+  newCardDueAt,
   planBulkVocabChanges,
   rankPassagesIPlusOne,
   requeueReviewCard,
+  resolveCardSegment,
   scheduleReview,
   scriptLangForText,
-  snapPreviewEllipsis,
+  summarizeReviewScope,
   toCsv,
   truncateAtWord,
   VOCAB_KNOWN,
@@ -130,21 +137,20 @@ describe("spaced repetition scheduler", () => {
 describe("i+1 passage ranking", () => {
   test("cold start prioritizes common-vocabulary starter passages", () => {
     const rows = [
-      { rowId: 1, workId: 1, ord: 0, cite: "1", lemmasBlob: encodeIdList([1, 2]) }, // too short (<4)
+      { rowId: 1, workId: 1, ord: 0, cite: "1", lemmasBlob: encodeIdList([1, 2]) },
       { rowId: 2, workId: 1, ord: 1, cite: "2", lemmasBlob: encodeIdList([500, 600, 700, 800, 900]) },
       { rowId: 3, workId: 1, ord: 2, cite: "3", lemmasBlob: encodeIdList([1, 3, 5, 8, 12]) },
     ];
-    const ranked = rankPassagesIPlusOne(rows, new Set());
-    expect(ranked.map((r) => r.rowId)).toEqual([3, 2]);
+    expect(rankPassagesIPlusOne(rows, new Set()).map((r) => r.rowId)).toEqual([3, 2]);
   });
 
   test("surfaces 1–3 unknown-word passages ahead of 0-unknown and hard passages", () => {
     const known = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     const rows = [
-      { rowId: 1, workId: 1, ord: 0, cite: "1", lemmasBlob: encodeIdList([1, 2, 8, 9, 10]) }, // 0 unknown (fluent)
-      { rowId: 2, workId: 1, ord: 1, cite: "2", lemmasBlob: encodeIdList([1, 2, 3, 4, 5, 6, 7, 20]) }, // 1 unknown (87.5% -> best i+1!)
-      { rowId: 3, workId: 1, ord: 2, cite: "3", lemmasBlob: encodeIdList([1, 2, 20, 21, 22, 23, 24]) }, // 5 unknown (hard)
-      { rowId: 4, workId: 1, ord: 3, cite: "4", lemmasBlob: encodeIdList([1, 2, 3, 4, 20, 21]) }, // 2 unknown (66.7% -> i+1)
+      { rowId: 1, workId: 1, ord: 0, cite: "1", lemmasBlob: encodeIdList([1, 2, 8, 9, 10]) },
+      { rowId: 2, workId: 1, ord: 1, cite: "2", lemmasBlob: encodeIdList([1, 2, 3, 4, 5, 6, 7, 20]) },
+      { rowId: 3, workId: 1, ord: 2, cite: "3", lemmasBlob: encodeIdList([1, 2, 20, 21, 22, 23, 24]) },
+      { rowId: 4, workId: 1, ord: 3, cite: "4", lemmasBlob: encodeIdList([1, 2, 3, 4, 20, 21]) },
     ];
     const ranked = rankPassagesIPlusOne(rows, known);
     expect(ranked.map((r) => r.rowId)).toEqual([2, 4, 1, 3]);
@@ -152,17 +158,30 @@ describe("i+1 passage ranking", () => {
   });
 
   test("recommends a recurring formula once, at its first occurrence, variants included", () => {
-    // וְ לְ יהוה אֶל אָמַר מֹשֶׁה: "And the LORD spoke unto Moses, saying".
     const formula = encodeIdList([1, 2, 3, 4, 5, 6]);
     const rows = [
       { rowId: 1, workId: 1, ord: 0, cite: "1", lemmasBlob: formula },
       { rowId: 2, workId: 1, ord: 1, cite: "2", lemmasBlob: encodeIdList([1, 2, 3, 7, 8]) },
       { rowId: 3, workId: 2, ord: 0, cite: "1", lemmasBlob: formula },
-      // "…unto me, saying" (אֲנִי for מֹשֶׁה) and "…unto Moses and unto Aaron, saying" (+ אַהֲרֹן).
       { rowId: 4, workId: 3, ord: 0, cite: "2.2", lemmasBlob: encodeIdList([1, 2, 3, 4, 5, 9]) },
       { rowId: 5, workId: 2, ord: 1, cite: "7.8", lemmasBlob: encodeIdList([1, 2, 3, 4, 5, 6, 10]) },
     ];
     expect(rankPassagesIPlusOne(rows, new Set()).map((r) => r.rowId)).toEqual([1, 2]);
+  });
+});
+
+describe("daily cap on new cards", () => {
+  // Local noon, so a whole day either side stays on the same calendar dates in any time zone.
+  const noon = new Date(2026, 11, 19, 12).getTime();
+  const day = (offset: number, hour = 9) => new Date(2026, 11, 19 + offset, hour).getTime();
+
+  test("a word enters review now while today has room", () => {
+    expect(newCardDueAt(noon, Array(19).fill(day(0)), 20)).toBe(noon);
+  });
+
+  test("a full day, overdue cards included, sends the card to the start of the first later day with room", () => {
+    const waiting = [...Array(15).fill(day(-3)), ...Array(5).fill(day(0)), ...Array(20).fill(day(1, 0))];
+    expect(newCardDueAt(noon, waiting, 20)).toBe(new Date(2026, 11, 21).getTime());
   });
 });
 
@@ -283,12 +302,13 @@ describe("web shell pure HTML renderers", () => {
     expect(html).toContain('<div class="l" data-n="355"><span class="lnum" aria-hidden="true">355</span>');
   });
 
-  test("renderWordPanelBody includes morphology, vocab pills, save button, and dictionary HTML", () => {
+  test("renderWordPanelBody includes the head line's parse and status dot, and dictionary HTML", () => {
     const html = renderWordPanelBody({
       readerId: "italian",
       workSlug: "principe",
       cite: "1.1",
       tokIdx: 0,
+      cards: [],
       word: "stati",
       contextGloss: "political <entities>",
       site,
@@ -310,15 +330,15 @@ describe("web shell pure HTML renderers", () => {
       vocab: {
         "stato\0": { lang: "it", lemma: "stato", homograph: "", status: VOCAB_LEARNING, lookups: 2, dueAt: null, stability: null, difficulty: null, updatedAt: 1 },
       },
-      cards: [],
     });
     expect(html).toContain("stato");
     expect(html).toContain("looked up 2×");
-    expect(html).toContain('data-set-status="3"');
+    expect(html).toContain('class="an-dot" data-cycle-status="1"');
+    expect(html).toContain('data-morph="NOUN Gender=Masc|Number=Plur"');
+    expect(html).toContain("state, polity");
     expect(html).toContain("Save word");
     expect(html).toContain("Save form");
-    expect(html).toContain('aria-pressed="false"');
-    expect(html).toContain("state, polity");
+    expect(html).not.toContain("wp-note-row");
     expect(html.startsWith('<p lang="en"><strong>In context:</strong> political &lt;entities&gt;</p>')).toBe(true);
 
     // When a word card is already saved at this token alongside another passage of the same lemma,
@@ -349,6 +369,9 @@ describe("web shell pure HTML renderers", () => {
     });
     expect(savedHtml).toContain('data-save-card="word" data-card-id="42" data-other-cards="1"');
     expect(savedHtml).toContain('data-save-card="form" data-card-id="44" data-other-cards="0"');
+    expect(savedHtml).toContain('data-wp-note-card="42"');
+    expect(savedHtml).toContain("Add word note");
+    expect(savedHtml).toContain("Add form note");
     expect(savedHtml).toContain("✓ Word saved");
     expect(savedHtml).toContain("✓ Form saved");
 
@@ -357,6 +380,7 @@ describe("web shell pure HTML renderers", () => {
       workSlug: "principe",
       cite: "1.1",
       tokIdx: 0,
+      cards: [],
       word: "stati",
       site,
       pack: itaPack,
@@ -367,7 +391,6 @@ describe("web shell pure HTML renderers", () => {
       partDicts: {},
       paradigms: {},
       vocab: {},
-      cards: [],
       sourceNotes: { e: '<span class="badge">machine-tagged</span>' },
     });
     expect(badgedHtml).toContain('<span class="badge">machine-tagged</span>');
@@ -386,8 +409,9 @@ describe("web shell pure HTML renderers", () => {
     const html = renderWordPanelBody({
       readerId: "italian",
       workSlug: "inferno-5",
-      cite: "5.115",
+      cite: "5.116",
       tokIdx: 0,
+      cards: [],
       word: "Francesca",
       site: danteSite,
       pack: itaPack,
@@ -408,7 +432,6 @@ describe("web shell pure HTML renderers", () => {
       partDicts: {},
       paradigms: {},
       vocab: {},
-      cards: [],
     });
     expect(html).toContain('class="dict-article name-entry"');
     expect(html).not.toContain('<p class="name-gloss">');
@@ -429,6 +452,7 @@ describe("web shell pure HTML renderers", () => {
       workSlug: "voluspa",
       cite: "1",
       tokIdx: 0,
+      cards: [],
       word: "dags",
       site: nonSite,
       pack: nonPack,
@@ -448,7 +472,6 @@ describe("web shell pure HTML renderers", () => {
         }],
       },
       vocab: {},
-      cards: [],
     });
     expect(html).toContain("paradigm-details");
     expect(html).toContain("Declension");
@@ -477,8 +500,9 @@ describe("web shell pure HTML renderers", () => {
     const html = renderWordPanelBody({
       readerId: "sanskrit",
       workSlug: "mandala-1",
-      cite: "1.1",
-      tokIdx: 6,
+      cite: "1.1.1",
+      tokIdx: 0,
+      cards: [],
       word: "ratnadhātamam",
       site: sanSite,
       pack: sanPack,
@@ -493,7 +517,6 @@ describe("web shell pure HTML renderers", () => {
       partDicts: {},
       paradigms: {},
       vocab: {},
-      cards: [],
       showTranslit: true,
     });
     expect(html).toContain('class="sandhi-strip"');
@@ -1010,12 +1033,56 @@ describe("grammar feature tracking", () => {
     expect(grammarFeatureLabel("Voice=Act", (m) => nonPack.describeMorph(m))).toBe("");
   });
 
+  test("a noun's state is grammar to learn, labelled as a noun's; an article's and an adjective's are not", () => {
+    const construct = "NOUN Case=Gen|Definite=Cons|Gender=Masc|Number=Sing";
+    expect(grammarFeaturesOf(construct)).toContain("Definite=Cons");
+    expect(grammarFeatureLabel("Definite=Cons", (m) => araPack.describeMorph(m))).toBe("construct state");
+    expect(grammarFeatureLabel("Definite=Cons", (m) => hboPack.describeMorph(m))).toBe("construct");
+    expect(grammarFeatureLabel("Definite=Def", (m) => nonPack.describeMorph(m))).toBe("with suffixed article");
+    expect(grammarFeaturesOf("DET Definite=Def|PronType=Art")).toEqual([]);
+    expect(grammarFeaturesOf("ADJ Case=Gen|Definite=Cons|Gender=Masc|Number=Sing")).not.toContain("Definite=Cons");
+  });
+
   test("Hebrew Number feature labels omit unmarked nominal absolute state", () => {
     const hboLabel = (key: string) => grammarFeatureLabel(key, (m) => hboPack.describeMorph(m));
     expect(hboLabel("Number=Sing")).toBe("singular");
     expect(hboLabel("Number=Plur")).toBe("plural");
     expect(hboLabel("Number=Dual")).toBe("dual");
     expect(hboPack.describeMorph("NOUN Number=Sing").form).toBe("singular absolute");
+  });
+
+  test("Hebrew infinitive and participle feature keys match their state labels without contradiction", () => {
+    const infAbs = "VERB HebBinyan=PAAL|VerbForm=Inf";
+    const infCons = "VERB Definite=Cons|HebBinyan=HIFIL|VerbForm=Inf";
+    const partAbs = "VERB Gender=Masc|HebBinyan=PAAL|Number=Sing|VerbForm=Part|Voice=Act";
+    const partCons = "VERB Definite=Cons|Gender=Masc|HebBinyan=PAAL|Number=Sing|VerbForm=Part|Voice=Act";
+    const hboLabel = (key: string) => packGrammarFeatureLabel(key, (m) => hboPack.describeMorph(m));
+
+    expect(grammarFeaturesOf(infAbs)).toContain("Definite=|VerbForm=Inf");
+    expect(grammarFeaturesOf(infCons)).toContain("Definite=Cons|VerbForm=Inf");
+    expect(grammarFeaturesOf(infCons)).not.toContain("Definite=Cons");
+    expect(grammarFeaturesOf(partAbs)).toContain("VerbForm=Part");
+    expect(grammarFeaturesOf(partCons)).toContain("Definite=Cons");
+    expect(grammarDimension("Definite=|VerbForm=Inf")).toBe("VerbForm");
+    expect(grammarDimension("Definite=Cons|VerbForm=Inf")).toBe("VerbForm");
+
+    expect(hboLabel("Definite=|VerbForm=Inf")).toBe("infinitive absolute");
+    expect(hboLabel("Definite=Cons|VerbForm=Inf")).toBe("infinitive construct");
+    expect(hboLabel("VerbForm=Inf")).toBe("infinitive");
+    expect(hboLabel("VerbForm=Part")).toBe("participle");
+    expect(hboLabel("Definite=Cons")).toBe("construct");
+
+    const isInfAbs = createGrammarMatcher(["Definite=|VerbForm=Inf"]);
+    const isInfCons = createGrammarMatcher(["Definite=Cons|VerbForm=Inf"]);
+    const isPart = createGrammarMatcher(["VerbForm=Part"]);
+    expect(isInfAbs(infAbs)).toBe(true);
+    expect(isInfAbs(infCons)).toBe(false);
+    expect(isInfCons(infCons)).toBe(true);
+    expect(isInfCons(infAbs)).toBe(false);
+    expect(isPart(partAbs)).toBe(true);
+    expect(isPart(partCons)).toBe(true);
+    // Non-Hebrew infinitives keep their plain VerbForm=Inf key.
+    expect(grammarFeaturesOf("VERB Tense=Pres|VerbForm=Inf|Voice=Act")).toContain("VerbForm=Inf");
   });
 
   test("features the pack cannot label are dropped from the highlight menu, not shown as raw keys", () => {
@@ -1051,14 +1118,6 @@ describe("review queue, truncation, paradigm kinds, and script tags", () => {
     expect(truncateAtWord("a".repeat(30), 20)).toEqual({ text: "a".repeat(20), truncated: true });
   });
 
-  test("snapPreviewEllipsis drops trailing partial word from fixed-length slices", () => {
-    const base = `${"word ".repeat(43)}shie …`;
-    expect(snapPreviewEllipsis(base)).toBe(`${"word ".repeat(42)}word …`);
-    const complete = `${"word ".repeat(43)}end. …`;
-    expect(snapPreviewEllipsis(complete)).toBe(complete);
-    expect(snapPreviewEllipsis("short …")).toBe("short …");
-  });
-
   test("availableParadigmKinds exposes only kinds each pack actually declares", () => {
     expect(availableParadigmKinds(grcPack.tables)).toEqual(["noun", "verb", "adj"]);
     expect(availableParadigmKinds(latPack.tables)).toEqual(["noun", "verb", "adj"]);
@@ -1085,5 +1144,103 @@ describe("review queue, truncation, paradigm kinds, and script tags", () => {
     expect(isRtlLang("lzh-Hant")).toBe(false);
     expect(isRtlLang("")).toBe(false);
     expect(isRtlLang(undefined)).toBe(false);
+  });
+
+  test("nextSyncTimestamp stays strictly above prior timestamps and watermarks", () => {
+    expect(nextSyncTimestamp(1000, 1000)).toBe(1001);
+    expect(nextSyncTimestamp(900, 1000, 1200)).toBe(1201);
+    expect(nextSyncTimestamp(2000, 1000, null, undefined)).toBe(2000);
+    expect(nextSyncTimestamp(500)).toBe(500);
+  });
+
+  test("formatSessionDuration formats sub-minute, minute, and hour spans", () => {
+    expect(formatSessionDuration(0)).toBe("< 1 min");
+    expect(formatSessionDuration(59_999)).toBe("< 1 min");
+    expect(formatSessionDuration(60_000)).toBe("1 min");
+    expect(formatSessionDuration(240_000)).toBe("4 min");
+    expect(formatSessionDuration(3_600_000)).toBe("1h");
+    expect(formatSessionDuration(4_320_000)).toBe("1h 12m");
+  });
+
+  test("resolveCardSegment identifies matching proclitic segment and ignores candidate analyses", () => {
+    const arabic = [
+      { lemma: "وَ", homograph: "", morph: "CCONJ", src: "e", seg: "وَ" },
+      { lemma: "حَضَر", homograph: "", morph: "NOUN Case=Gen", src: "e", seg: "الحَضَرِ" },
+    ];
+    expect(resolveCardSegment(arabic, { lemma: "حَضَر", homograph: "", morphUd: "NOUN Case=Gen" }))
+      .toEqual({ seg: "الحَضَرِ", isCompound: true });
+    expect(resolveCardSegment(arabic, { lemma: "حَضَر", homograph: "", morphUd: "NOUN Case=Nom" }))
+      .toEqual({ seg: "الحَضَرِ", isCompound: true });
+    expect(resolveCardSegment([{ lemma: "كتاب", homograph: "", morph: "NOUN", src: "e", seg: "كِتابٌ" }], { lemma: "كتاب", homograph: "", morphUd: null }))
+      .toEqual({ seg: "كِتابٌ", isCompound: false });
+    const candidates = [
+      { lemma: "a", homograph: "", morph: "NOUN", src: "a", seg: "x" },
+      { lemma: "b", homograph: "", morph: "VERB", src: "w", seg: "y" },
+    ];
+    expect(resolveCardSegment(candidates, { lemma: "a", homograph: "", morphUd: null }))
+      .toEqual({ seg: "x", isCompound: false });
+  });
+
+  test("summarizeReviewScope builds sorted reader facets, available kinds, and filtered counts", () => {
+    const rows = [
+      { lang: "grc", corpusId: "greek", kind: "word" as const, dueAt: 100, inReview: true },
+      { lang: "grc", corpusId: "greek", kind: "form" as const, dueAt: 900, inReview: true },
+      { lang: "grc", corpusId: "greek-bible", kind: "word" as const, dueAt: null, inReview: true },
+      { lang: "grc", corpusId: "greek-bible", kind: "word" as const, dueAt: 200, inReview: true },
+      { lang: "ar", corpusId: "arabic", kind: "word" as const, dueAt: 950, inReview: true },
+    ];
+    const all = summarizeReviewScope(rows, 500);
+    expect(all.facets).toEqual([
+      { lang: "grc", corpusId: "greek-bible", due: 2, total: 2 },
+      { lang: "grc", corpusId: "greek", due: 1, total: 2 },
+      { lang: "ar", corpusId: "arabic", due: 0, total: 1 },
+    ]);
+    expect(all.availableKinds).toEqual(["word", "form"]);
+    expect(all.totalSaved).toBe(5);
+    expect(all.dueCount).toBe(3);
+
+    const greekForms = summarizeReviewScope(rows, 500, { corpusId: "greek", kind: "form" });
+    expect(greekForms.availableKinds).toEqual(["word", "form"]);
+    expect(greekForms.totalSaved).toBe(1);
+    expect(greekForms.dueCount).toBe(0);
+
+    const bible = summarizeReviewScope(rows, 500, { corpusId: "greek-bible" });
+    expect(bible.availableKinds).toEqual(["word"]);
+    expect(bible.totalSaved).toBe(2);
+    expect(bible.dueCount).toBe(2);
+  });
+
+  test("Known words remain available for practice without inflating due counts or hiding form cards", () => {
+    const summary = summarizeReviewScope([
+      { lang: "grc", corpusId: "greek", kind: "word", dueAt: 100, inReview: false },
+      { lang: "grc", corpusId: "greek", kind: "form", dueAt: 100, inReview: true },
+    ], 200, { kind: "word" });
+    expect(summary.facets).toEqual([{ lang: "grc", corpusId: "greek", due: 1, total: 2 }]);
+    expect(summary.availableKinds).toEqual(["word", "form"]);
+    expect(summary.totalSaved).toBe(1);
+    expect(summary.dueCount).toBe(0);
+  });
+
+  test("foldGloss folds diacritics and Latin ligatures for gloss matching", () => {
+    expect(foldGloss("Kṛṣṇa")).toBe("krsna");
+    expect(foldGloss("Śiva")).toBe("siva");
+    expect(foldGloss("artha")).toBe("artha");
+    expect(foldGloss("résumé")).toBe("resume");
+    expect(foldGloss("café")).toBe("cafe");
+    expect(foldGloss("Æneas")).toBe("aeneas");
+    expect(foldGloss("Aeneas")).toBe("aeneas");
+    expect(foldGloss("Œdipus")).toBe("oedipus");
+    expect(foldGloss("bù · not")).toBe("bu · not");
+  });
+
+  test("matchesTextQuery does not match everything when a punctuation-only query folds to an empty searchKey", () => {
+    expect(lzhPack.searchKey("---")).toBe("");
+    expect(matchesTextQuery("", lzhPack.searchKey, ["學", "xué · learn"])).toBe(true);
+    expect(matchesTextQuery("---", lzhPack.searchKey, ["學", "xué · learn"])).toBe(false);
+    expect(matchesTextQuery("\u0301", lzhPack.searchKey, ["學", "xué · learn"])).toBe(false);
+    expect(matchesTextQuery("---", lzhPack.searchKey, ["學", "xué · learn", "see --- note"])).toBe(true);
+    expect(matchesTextQuery("xue", lzhPack.searchKey, ["學", "xué · learn"])).toBe(true);
+    expect(matchesTextQuery("krsna", sanPack.searchKey, ["अर्जुन", "Arjuna, friend of Kṛṣṇa"])).toBe(true);
+    expect(matchesTextQuery("aeneas", latPack.searchKey, ["Aeneas", "Æneas, Trojan hero"])).toBe(true);
   });
 });

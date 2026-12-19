@@ -1,16 +1,19 @@
-// My words: what a learner has collected in one reader's language (marked and looked-up words, tracked grammar,
-// review cards with notes), filterable by work, word class and grammar, and exportable as CSV for Anki or a spreadsheet.
+// Words: what a learner has collected in one language across its editions (marked and looked-up words, tracked
+// grammar, review cards with notes), filterable by work, word class and grammar, and exportable as CSV for Anki or a
+// spreadsheet. Without a language, an index of the languages on the device.
+import { PACK_CODES, type PackId } from "../../../src/sites/registry";
 import { formatCite } from "../../../src/lib/cite";
 import { parseMorph } from "../../../src/lib/morph";
-import { renderTopbar, wireTopbar } from "../chrome";
+import { languageLineHtml, readerHasForms, renderTopbar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
-import type { MyCardRow, MyWordRow } from "../protocol";
+import type { MyCardRow, MyWordRow, MyWordsData } from "../protocol";
 import { esc, grammarChipTitle } from "../render";
-import { appState, libraryCrumbs, packIdForReader, toast } from "../state";
+import { appState, languageCrumbs, languageEditions, libraryCrumbs, toast } from "../state";
 import {
   createGrammarMatcher,
   grammarFeatureLabel,
+  matchesTextQuery,
   nextVocabStatus,
   toCsv,
   VOCAB_KNOWN,
@@ -39,43 +42,100 @@ function downloadCsv(name: string, rows: string[][]): void {
   URL.revokeObjectURL(url);
 }
 
-export async function renderMyWords(host: ViewHost, readerId: string): Promise<() => void> {
+/** The languages with an edition on this device, those you have done most in first; a single one opens directly. */
+async function renderWordsIndex(host: ViewHost): Promise<() => void> {
+  const installed = Object.keys(appState.catalog?.languages ?? {}).filter((id) => languageEditions(id).length);
+  if (installed.length === 1) {
+    history.replaceState(null, "", `#/words/${installed[0]}`);
+    return renderLanguageWords(host, installed[0]!);
+  }
+  const summary = new Map((await db.call("getLanguageSummary")).map((s) => [s.lang, s]));
+  const entries = installed.map((id) => {
+    const s = summary.get(PACK_CODES[id as PackId]);
+    const counts = s
+      ? [
+        s.learning ? `${s.learning.toLocaleString("en")} learning` : "",
+        s.known ? `${s.known.toLocaleString("en")} known` : "",
+        s.cards ? `${s.cards.toLocaleString("en")} ${s.cards === 1 ? "card" : "cards"}` : "",
+      ].filter(Boolean)
+      : [];
+    return { id, name: appState.catalog!.languages[id]!.name, counts, weight: s ? s.learning + s.known + s.lookedUp + s.cards : 0 };
+  }).sort((a, b) => b.weight - a.weight || a.name.localeCompare(b.name, "en"));
+
+  host.commit(`${renderTopbar({ crumbs: [...libraryCrumbs(), { label: "Words" }], activeNav: "words" })}
+  <main class="folio">
+    <header class="folio-head">
+      <h1>Words</h1>
+      <p class="folio-meta">What you are learning, by language: each language's words and review cards draw on all its editions.</p>
+    </header>
+    ${entries.length
+      ? `<ul class="index-list">${entries.map((e) =>
+        `<li><a class="directory-link" href="#/words/${e.id}">${esc(e.name)}<small>${esc(e.counts.join(" · ") || "nothing yet")}</small></a></li>`).join("")}</ul>`
+      : `<p class="muted">No texts are on this device yet. Open one from the <a href="#/">Library</a>; the words you look up and mark collect here.</p>`}
+  </main>`);
+  document.title = "Words · Glossa";
+  appState.paletteContext = {};
+  return wireTopbar({});
+}
+
+export async function renderWords(host: ViewHost, packId?: string): Promise<() => void> {
+  return packId ? renderLanguageWords(host, packId) : renderWordsIndex(host);
+}
+
+async function renderLanguageWords(host: ViewHost, packId: string): Promise<() => void> {
   const { root } = host;
-  const packId = packIdForReader(readerId);
-  const data = await db.call("getMyWords", { readerId });
-  const pack = await loadLanguagePack(packId || data.langCode);
+  const editions = languageEditions(packId);
+  const langName = appState.catalog?.languages[packId]?.name ?? packId;
+  const crumbs = [...languageCrumbs(packId, langName), { label: "Words" }];
+  if (!editions.length) {
+    host.commit(`${renderTopbar({ crumbs, lang: packId, activeNav: "words" })}
+    <main class="folio">
+      <header class="folio-head"><h1>Words · ${esc(langName)}</h1>${languageLineHtml(packId, "words")}</header>
+      <p class="muted">No ${esc(langName)} edition is on this device, so there are no texts to show your words in. Open one from the <a href="#/">Library</a>.</p>
+    </main>`);
+    document.title = `Words · ${langName}`;
+    appState.paletteContext = {};
+    return wireTopbar({});
+  }
+  // The first edition gives the language's links to drills and forms, and keeps its display script.
+  const primary = editions[0]!;
+  const [data, inventory, pack] = await Promise.all([
+    db.call("getMyWords", { lang: PACK_CODES[packId as PackId], readerIds: editions }),
+    db.call("getGrammarInventory", { readerId: primary }),
+    loadLanguagePack(packId),
+  ]);
   const featureLabel = (key: string) => grammarFeatureLabel(key, (m) => pack.describeMorph(m)) || key;
   const dirAttr = data.langDir ? ` dir="${data.langDir}"` : "";
+  const workCount = data.editions.reduce((n, ed) => n + ed.works.length, 0);
+  const workOptions = (ed: MyWordsData["editions"][number]) =>
+    ed.works.map((w) => `<option value="${esc(ed.readerId)}/${esc(w.slug)}">${esc(w.title)}</option>`).join("");
 
   let statusFilter: "learning" | "known" | "looked" | "all" = data.words.some((w) => w.status === VOCAB_LEARNING) ? "learning" : "all";
   let workFilter = "";
   let classFilter = "";
   let grammarFilter = "";
+  let wordSort: "recent" | "freq" | "lookups" | "alpha" = "recent";
+  let cardSort: "due" | "newest" = "due";
+  let cardDueFilter: "all" | "due" = "all";
+  let cardKindFilter: "all" | "word" | "form" = "all";
   let query = "";
   let wordsShown = PAGE_SIZE;
+  let unmounted = false;
 
-  host.commit(`${renderTopbar({
-    crumbs: [
-      ...libraryCrumbs(),
-      { label: data.site.shortName, href: `#/${encodeURIComponent(readerId)}` },
-      { label: "My words" },
-    ],
-    readerId,
-    activeNav: "words",
-    pack,
-  })}
+  host.commit(`${renderTopbar({ crumbs, lang: packId, activeNav: "words", pack, hasForms: readerHasForms(pack, inventory) })}
   <main class="folio wide">
     <header class="folio-head">
       <div class="folio-row">
         <div class="folio-title">
-          <h1>My words · ${esc(data.site.shortName)}</h1>
+          <h1>Words · ${esc(data.langName)}</h1>
           <p class="folio-meta" id="mw-summary"></p>
         </div>
         ${data.grammar.length ? "" : `<details class="folio-note">
           <summary>Grammar you track (0)</summary>
-          <p>None yet. In the word panel, click a form’s feature (optative, dative, aorist) to track it in every word.</p>
+          <p>None yet. While reading, click a word, then a feature of its form under the dictionaries (optative, dative, aorist) to track it in every word.</p>
         </details>`}
       </div>
+      ${languageLineHtml(packId, "words")}
     </header>
     ${data.grammar.length ? `<section class="mw-section">
       <p class="lang-heading">Grammar you track</p>
@@ -93,8 +153,10 @@ export async function renderMyWords(host: ViewHost, readerId: string): Promise<(
           <option value="all">All</option>
         </select>
       </label>
-      ${data.works.length > 1
-        ? `<label>Work <select id="mw-work"><option value="">All works</option>${data.works.map((w) => `<option value="${esc(w.slug)}">${esc(w.title)}</option>`).join("")}</select></label>`
+      ${workCount > 1
+        ? `<label>Work <select id="mw-work"><option value="">All works</option>${data.editions.length > 1
+          ? data.editions.map((ed) => `<optgroup label="${esc(ed.name)}">${workOptions(ed)}</optgroup>`).join("")
+          : workOptions(data.editions[0]!)}</select></label>`
         : ""}
       <label>Class
         <select id="mw-class">
@@ -112,21 +174,55 @@ export async function renderMyWords(host: ViewHost, readerId: string): Promise<(
     <section class="mw-section">
       <div class="mw-heading">
         <h2 class="lang-heading">Words <span class="faint" id="mw-words-count"></span></h2>
-        <button class="text-action" type="button" id="mw-export-words">Export words (CSV)</button>
+        <div class="mw-heading-actions">
+          <label class="mw-inline-sort">Order
+            <select id="mw-word-sort">
+              <option value="recent">Recent</option>
+              <option value="freq">Most frequent</option>
+              <option value="lookups">Most looked up</option>
+              <option value="alpha">A–Z</option>
+            </select>
+          </label>
+          <button class="text-action" type="button" id="mw-export-words">Export words (CSV)</button>
+        </div>
       </div>
       <div id="mw-words"></div>
     </section>
     <section class="mw-section">
       <div class="mw-heading">
         <h2 class="lang-heading">Review cards <span class="faint" id="mw-cards-count"></span></h2>
-        <button class="text-action" type="button" id="mw-export-cards">Export cards (CSV)</button>
+        <div class="mw-heading-actions">
+          <a class="text-action" id="mw-review-due" href="#/review/${packId}" hidden></a>
+          <button class="text-action" type="button" id="mw-export-cards">Export cards (CSV)</button>
+        </div>
+      </div>
+      <div class="filter-strip mw-filters mw-card-filters" id="mw-card-filters"${data.cards.length ? "" : " hidden"}>
+        <label>Status
+          <select id="mw-card-due">
+            <option value="all">All</option>
+            <option value="due">Due now</option>
+          </select>
+        </label>
+        <label>Kind
+          <select id="mw-card-kind">
+            <option value="all">All</option>
+            <option value="word">Words</option>
+            <option value="form">Forms</option>
+          </select>
+        </label>
+        <label>Order
+          <select id="mw-card-sort">
+            <option value="due">Due soonest</option>
+            <option value="newest">Newest</option>
+          </select>
+        </label>
       </div>
       <div id="mw-cards"></div>
     </section>
   </main>`);
 
-  document.title = `My words · ${data.site.shortName}`;
-  appState.paletteContext = { readerId };
+  document.title = `Words · ${data.langName}`;
+  appState.paletteContext = { readerId: primary };
 
   const summaryEl = document.getElementById("mw-summary")!;
   const grammarEl = document.getElementById("mw-grammar");
@@ -135,30 +231,41 @@ export async function renderMyWords(host: ViewHost, readerId: string): Promise<(
   const cardsEl = document.getElementById("mw-cards")!;
   (document.getElementById("mw-status") as HTMLSelectElement).value = statusFilter;
 
-  const matchesQuery = (...texts: (string | null)[]) => {
-    if (!query) return true;
-    const q = query.toLowerCase();
-    const key = pack.searchKey(query);
-    return texts.some((t) => t && (t.toLowerCase().includes(q) || pack.searchKey(t).includes(key)));
-  };
+  const matchesQuery = (...texts: (string | null)[]) => matchesTextQuery(query, (t) => pack.searchKey(t), texts);
   const inClass = (upos: string) => !classFilter || (CLASS_UPOS[classFilter]?.includes(upos) ?? false);
 
-  const filteredWords = (): MyWordRow[] => data.words.filter((w) =>
-    (statusFilter === "all"
-      || (statusFilter === "learning" && w.status === VOCAB_LEARNING)
-      || (statusFilter === "known" && w.status === VOCAB_KNOWN)
-      || (statusFilter === "looked" && w.status === VOCAB_NEW))
-    && (!workFilter || w.workSlugs.includes(workFilter))
-    && inClass(w.upos)
-    && matchesQuery(w.lemma, w.gloss));
+  const filteredWords = (): MyWordRow[] => {
+    const rows = data.words.filter((w) =>
+      (statusFilter === "all"
+        || (statusFilter === "learning" && w.status === VOCAB_LEARNING)
+        || (statusFilter === "known" && w.status === VOCAB_KNOWN)
+        || (statusFilter === "looked" && w.status === VOCAB_NEW))
+      && (!workFilter || w.works.includes(workFilter))
+      && inClass(w.upos)
+      && matchesQuery(w.lemma, w.gloss));
+    if (wordSort === "freq") rows.sort((a, b) => b.count - a.count || a.lemma.localeCompare(b.lemma, data.langCode));
+    else if (wordSort === "lookups") rows.sort((a, b) => b.lookups - a.lookups || b.updatedAt - a.updatedAt);
+    else if (wordSort === "alpha") rows.sort((a, b) => pack.fold(a.lemma).localeCompare(pack.fold(b.lemma)) || a.lemma.localeCompare(b.lemma));
+    else rows.sort((a, b) => b.updatedAt - a.updatedAt);
+    return rows;
+  };
 
-  const filteredCards = (): MyCardRow[] => {
+  const isDue = (c: MyCardRow, now: number) =>
+    c.inReview && c.excerpt !== null && (c.card.dueAt === null || c.card.dueAt <= now);
+  const filteredCards = (now = Date.now()): MyCardRow[] => {
     const hasGrammar = grammarFilter ? createGrammarMatcher([grammarFilter]) : null;
-    return data.cards.filter((c) =>
-      (!workFilter || c.card.workSlug === workFilter)
-      && inClass(parseMorph(c.card.morphUd ?? "").upos)
+    const rows = data.cards.filter((c) =>
+      (!workFilter || `${c.card.corpusId}/${c.card.workSlug}` === workFilter)
+      && (!classFilter || inClass(parseMorph(c.card.morphUd ?? "").upos))
       && (!hasGrammar || hasGrammar(c.card.morphUd ?? ""))
+      && (cardDueFilter === "all" || isDue(c, now))
+      && (cardKindFilter === "all" || c.card.kind === cardKindFilter)
       && matchesQuery(c.card.lemma, c.gloss, c.card.userNote));
+    if (cardSort === "due") {
+      const nextDue = (c: MyCardRow) => c.inReview && c.excerpt ? c.card.dueAt ?? 0 : Infinity;
+      rows.sort((a, b) => nextDue(a) - nextDue(b) || b.card.createdAt - a.card.createdAt);
+    } else rows.sort((a, b) => b.card.createdAt - a.card.createdAt);
+    return rows;
   };
 
   const parseOf = (morph: string | null) => {
@@ -171,21 +278,20 @@ export async function renderMyWords(host: ViewHost, readerId: string): Promise<(
   const renderSummary = () => {
     const count = (st: VocabStatus) => data.words.filter((w) => w.status === st).length;
     const tracked = data.grammar.filter((g) => g.status !== VOCAB_NEW).length;
-    summaryEl.textContent = (data.langName === data.site.shortName ? "" : `${data.langName} · `)
-      + `${count(VOCAB_LEARNING)} learning · ${count(VOCAB_KNOWN)} known · ${count(VOCAB_NEW)} looked up · `
+    summaryEl.textContent = `${count(VOCAB_LEARNING)} learning · ${count(VOCAB_KNOWN)} known · ${count(VOCAB_NEW)} looked up · `
       + (data.grammar.length ? `${tracked} grammar ${tracked === 1 ? "feature" : "features"} · ` : "")
-      + `${data.cards.length} review ${data.cards.length === 1 ? "card" : "cards"}`;
+      + `${data.cards.length} review ${data.cards.length === 1 ? "card" : "cards"}`
+      + (data.editions.length > 1 ? ` · in ${data.editions.map((ed) => ed.name).join(" and ")}` : "");
   };
 
   const renderGrammar = () => {
     if (grammarEl) {
-      const base = `#/${encodeURIComponent(readerId)}`;
       grammarEl.innerHTML = `<div class="gchips">${data.grammar.map((g) => {
         const label = featureLabel(g.feat);
         const f = encodeURIComponent(g.feat);
         return `<span class="mw-gfeat"><button type="button" class="gchip" data-gfeat="${esc(g.feat)}" data-gstate="${g.status}" aria-pressed="${g.status !== VOCAB_NEW}" title="${esc(grammarChipTitle(label, g.status))}">${esc(label)}</button>`
-          + ` <a class="faint" href="${base}/forms?f=${f}" title="Every ${esc(label)} in the texts">find</a>`
-          + ` <a class="faint" href="${base}/study?tab=parsing&amp;g=${f}" title="Parse ${esc(label)} forms in context">drill</a></span>`;
+          + ` <a class="faint" href="#/${encodeURIComponent(primary)}/forms?f=${f}" title="Every ${esc(label)} in the texts">find</a>`
+          + ` <a class="faint" href="#/words/${packId}/study?tab=parsing&amp;g=${f}" title="Parse ${esc(label)} forms in context">drill</a></span>`;
       }).join("")}</div>`;
     }
     const current = grammarFilter;
@@ -206,34 +312,41 @@ export async function renderMyWords(host: ViewHost, readerId: string): Promise<(
       <tbody>${rows.slice(0, wordsShown).map((w) => {
         const pos = pack.describeMorph(w.morph).pos;
         return `<tr>
-          <td><a href="#/${encodeURIComponent(readerId)}/lemma/${w.lemmaId}" lang="${esc(pack.code)}">${esc(w.lemma)}</a><span class="lex-pos-sub">${esc(pos)}</span></td>
+          <td><a href="#/${encodeURIComponent(w.readerId)}/lemma/${w.lemmaId}?scope=language" lang="${esc(pack.code)}">${esc(w.lemma)}</a><span class="lex-pos-sub">${esc(pos)}</span></td>
           <td class="lex-col-class muted" style="font-style:italic">${esc(pos)}</td>
           <td>${esc(w.gloss)}</td>
           <td class="num">${w.count.toLocaleString("en")}</td>
           <td class="num">${w.lookups ? `${w.lookups}×` : ""}</td>
-          <td class="num"><button class="text-action${w.status === VOCAB_NEW ? " muted-action" : ""}" type="button" data-cycle-word="${w.lemmaId}" title="Click to cycle New, Learning, Known">${VOCAB_LABELS[w.status]}</button></td>
+          <td class="num"><button class="text-action${w.status === VOCAB_NEW ? " muted-action" : ""}" type="button" data-cycle-word="${w.lemmaId}" data-edition="${esc(w.readerId)}" data-cycle-status="${w.status}" title="Click to cycle New, Learning, Known">${VOCAB_LABELS[w.status]}</button></td>
         </tr>`;
       }).join("")}</tbody>
     </table></div>
     ${rows.length > wordsShown ? `<p><button class="text-action" type="button" id="mw-more">Show all ${rows.length.toLocaleString("en")}</button></p>` : ""}`;
-    applyDisplayScript(wordsEl, readerId, pack);
+    applyDisplayScript(wordsEl, primary, pack);
   };
 
   const renderCards = () => {
-    const rows = filteredCards();
+    const now = Date.now();
+    const dueCount = data.cards.reduce((n, c) => n + Number(isDue(c, now)), 0);
+    const reviewDueEl = document.getElementById("mw-review-due")!;
+    reviewDueEl.hidden = dueCount === 0;
+    if (dueCount > 0) reviewDueEl.textContent = `Review ${dueCount} due`;
+    document.getElementById("mw-card-filters")!.hidden = data.cards.length === 0;
+    const rows = filteredCards(now);
     document.getElementById("mw-cards-count")!.textContent = `(${rows.length.toLocaleString("en")})`;
     if (!rows.length) {
-      cardsEl.innerHTML = `<p class="muted">No cards match. Use Save word or Save form in the word panel to add passages to review.</p>`;
+      cardsEl.innerHTML = `<p class="muted">No cards match. A word you look up a second time while reading, or mark Learning, joins review with the line where you met it.</p>`;
       return;
     }
-    const now = Date.now();
     cardsEl.innerHTML = `<ul class="passage-list">${rows.map((c) => {
-      const href = `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(c.card.workSlug)}?cite=${encodeURIComponent(c.card.cite)}`
+      const edition = encodeURIComponent(c.card.corpusId);
+      const href = `#/${edition}/read/${encodeURIComponent(c.card.workSlug)}?cite=${encodeURIComponent(c.card.cite)}`
         + (c.excerpt ? `&w=${encodeURIComponent(c.excerpt.match)}` : "");
       const lemma = c.lemmaId !== null
-        ? `<a href="#/${encodeURIComponent(readerId)}/lemma/${c.lemmaId}" lang="${esc(pack.code)}">${esc(c.card.lemma)}</a>`
+        ? `<a href="#/${edition}/lemma/${c.lemmaId}?scope=language" lang="${esc(pack.code)}">${esc(c.card.lemma)}</a>`
         : `<span lang="${esc(pack.code)}">${esc(c.card.lemma)}</span>`;
-      const due = c.card.dueAt === null || c.card.dueAt <= now ? "due now" : `due ${new Date(c.card.dueAt).toLocaleDateString()}`;
+      const due = !c.excerpt ? "not downloaded" : !c.inReview ? "Known · practice only"
+        : isDue(c, now) ? "due now" : `due ${new Date(c.card.dueAt!).toLocaleDateString()}`;
       return `<li class="passage-item">
         <div class="passage-top">
           <span><span class="mw-kind">${c.card.kind === "form" ? "Form" : "Word"}</span> <a class="passage-cite" href="${href}">${esc(citeOf(c))}</a>
@@ -249,7 +362,7 @@ export async function renderMyWords(host: ViewHost, readerId: string): Promise<(
         </div>
       </li>`;
     }).join("")}</ul>`;
-    applyDisplayScript(cardsEl, readerId, pack);
+    applyDisplayScript(cardsEl, primary, pack);
   };
 
   const renderAll = () => {
@@ -280,14 +393,36 @@ export async function renderMyWords(host: ViewHost, readerId: string): Promise<(
       return;
     }
     const btn = target.closest<HTMLButtonElement>("[data-cycle-word]");
-    if (!btn) return;
-    const word = data.words.find((w) => w.lemmaId === Number(btn.dataset.cycleWord))!;
+    if (!btn || btn.disabled) return;
+    // Lemma ids are edition-local: the same number in another edition can be a different word.
+    const id = Number(btn.dataset.cycleWord);
+    const word = data.words.find((w) => w.readerId === btn.dataset.edition && w.lemmaId === id)!;
     const status = nextVocabStatus(word.status);
-    await db.call("setVocabStatus", { lang: data.langCode, lemma: word.lemma, homograph: word.homograph, status });
-    word.status = status;
-    btn.textContent = VOCAB_LABELS[status];
-    btn.classList.toggle("muted-action", status === VOCAB_NEW);
-    renderSummary();
+    btn.disabled = true;
+    try {
+      const res = await db.call("setVocabStatus", { lang: data.langCode, lemma: word.lemma, homograph: word.homograph, status });
+      appState.bootInfo.dueReviewCount = res.dueReviewCount;
+      window.dispatchEvent(new Event("glossa:review-updated"));
+      if (unmounted) return;
+      word.status = status;
+      word.updatedAt = res.updatedAt ?? word.updatedAt;
+      btn.dataset.cycleStatus = String(status);
+      btn.textContent = VOCAB_LABELS[status];
+      btn.classList.toggle("muted-action", status === VOCAB_NEW);
+      renderSummary();
+      // Known pauses word cards in every edition; form cards have their own schedules.
+      let changed = false;
+      for (const row of data.cards) {
+        if (row.card.kind !== "word" || row.card.lemma !== word.lemma || row.card.homograph !== word.homograph) continue;
+        row.inReview = status !== VOCAB_KNOWN;
+        changed = true;
+      }
+      if (changed) renderCards();
+    } catch (err) {
+      toast(`Could not update status: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   cardsEl.addEventListener("change", async (e) => {
@@ -301,15 +436,56 @@ export async function renderMyWords(host: ViewHost, readerId: string): Promise<(
   });
   cardsEl.addEventListener("click", async (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-remove-card]");
-    if (!btn) return;
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
     const cardId = Number(btn.dataset.removeCard);
-    const res = await db.call("deleteCard", { cardId });
-    appState.bootInfo.dueReviewCount = res.dueReviewCount;
-    window.dispatchEvent(new Event("glossa:review-updated"));
-    data.cards = data.cards.filter((c) => c.card.id !== cardId);
-    renderSummary();
-    renderCards();
-    toast("Card removed");
+    const removedIdx = data.cards.findIndex((c) => c.card.id === cardId);
+    const removedRow = removedIdx >= 0 ? data.cards[removedIdx] : undefined;
+    try {
+      const res = await db.call("deleteCard", { cardId });
+      appState.bootInfo.dueReviewCount = res.dueReviewCount;
+      window.dispatchEvent(new Event("glossa:review-updated"));
+      if (!unmounted) {
+        data.cards = data.cards.filter((c) => c.card.id !== cardId);
+        renderSummary();
+        renderCards();
+      }
+      if (res.card && removedRow) {
+        const deletedCard = res.card;
+        const deletedAt = res.deletedAt;
+        let restored = false;
+        toast("Card removed", {
+          actionLabel: "Undo",
+          onAction: () => {
+            if (restored) return;
+            restored = true;
+            void (async () => {
+              try {
+                const r = await db.call("restoreCard", { card: deletedCard, deletedAt });
+                appState.bootInfo.dueReviewCount = r.dueReviewCount;
+                window.dispatchEvent(new Event("glossa:review-updated"));
+                if (!unmounted) {
+                  if (!data.cards.some((c) => c.card.id === r.card.id)) {
+                    data.cards.splice(Math.min(removedIdx, data.cards.length), 0, { ...removedRow, card: r.card });
+                  }
+                  renderSummary();
+                  renderCards();
+                }
+                toast("Card restored");
+              } catch (err) {
+                restored = false;
+                toast(`Could not restore card: ${err instanceof Error ? err.message : String(err)}`);
+              }
+            })();
+          },
+        });
+      } else {
+        toast("Card removed");
+      }
+    } catch (err) {
+      btn.disabled = false;
+      toast(`Could not remove card: ${err instanceof Error ? err.message : String(err)}`);
+    }
   });
 
   const refilter = () => {
@@ -337,8 +513,25 @@ export async function renderMyWords(host: ViewHost, readerId: string): Promise<(
     grammarFilter = grammarFilterEl.value;
     renderCards();
   });
+  document.getElementById("mw-word-sort")!.addEventListener("change", (e) => {
+    wordSort = (e.target as HTMLSelectElement).value as typeof wordSort;
+    wordsShown = PAGE_SIZE;
+    renderWords();
+  });
+  document.getElementById("mw-card-due")!.addEventListener("change", (e) => {
+    cardDueFilter = (e.target as HTMLSelectElement).value as typeof cardDueFilter;
+    renderCards();
+  });
+  document.getElementById("mw-card-kind")!.addEventListener("change", (e) => {
+    cardKindFilter = (e.target as HTMLSelectElement).value as typeof cardKindFilter;
+    renderCards();
+  });
+  document.getElementById("mw-card-sort")!.addEventListener("change", (e) => {
+    cardSort = (e.target as HTMLSelectElement).value as typeof cardSort;
+    renderCards();
+  });
 
-  const fileBase = `${readerId}-${new Date().toISOString().slice(0, 10)}`;
+  const fileBase = `${packId}-${new Date().toISOString().slice(0, 10)}`;
   document.getElementById("mw-export-words")!.addEventListener("click", () => {
     const rows = filteredWords();
     downloadCsv(`${fileBase}-words.csv`, [
@@ -371,6 +564,10 @@ export async function renderMyWords(host: ViewHost, readerId: string): Promise<(
     toast(`Exported ${rows.length} ${rows.length === 1 ? "card" : "cards"}`);
   });
 
-  applyDisplayScript(root, readerId, pack);
-  return wireTopbar({ readerId, pack, onScriptChange: () => applyDisplayScript(root, readerId, pack) });
+  applyDisplayScript(root, primary, pack);
+  const unwire = wireTopbar({ readerId: primary, pack, onScriptChange: () => applyDisplayScript(root, primary, pack) });
+  return () => {
+    unmounted = true;
+    unwire();
+  };
 }

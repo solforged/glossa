@@ -1,29 +1,44 @@
-// Unified quiet Study room (Passages & Coverage · Parsing drills · Paradigm cloze · Contextual FSRS Review)
-// and global Review view (#/review).
+// A language's Study room (parsing, paradigm cloze and recommended passages), drawing on one of its editions at a time,
+// and Contextual FSRS Review by language (#/review/<pack>, with an index at #/review). What is readable now is marked in
+// each edition's contents (views/library.ts).
 import type { LanguagePack } from "../../../src/lang/types";
 import { formatCite } from "../../../src/lib/cite";
-import { renderTopbar, wireTopbar } from "../chrome";
+import { PACK_CODES, resolvePackId, type PackId } from "../../../src/sites/registry";
+import { setReviewInProgress } from "../account";
+import { languageLineHtml, matterLineHtml, readerHasForms, renderTopbar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
-import type { CardsElsewhere, DueReviewItem, MorphDrillItem, ParadigmDrillItem, ReaderHomeData } from "../protocol";
-import { esc } from "../render";
-import { appState, findCatalogReader, libraryCrumbs, packIdForReader, toast } from "../state";
+import type {
+  CardKind,
+  CardsElsewhere,
+  DueReviewItem,
+  LanguageSummary,
+  MorphDrillItem,
+  ParadigmDrillItem,
+  ReaderHomeData,
+  ReviewFacet,
+  ReviewSnapshot,
+} from "../protocol";
+import { esc, renderLemmaReadingHtml } from "../render";
+import { appState, findCatalogReader, languageCrumbs, languageEditions, libraryCrumbs, toast } from "../state";
 import {
   availableParadigmKinds,
   checkParadigmAnswer,
   formatInterval,
+  formatSessionDuration,
   grammarFeatureLabel,
   isRtlLang,
   learningGrammarKeys,
   mergeVocabStatusAfterReview,
   mulberry32,
+  NEW_CARDS_PER_DAY,
   pickMorphDistractors,
   requeueReviewCard,
   scheduleReview,
   scriptLangForText,
   shuffleInPlace,
-  snapPreviewEllipsis,
   truncateAtWord,
+  VOCAB_KNOWN,
   VOCAB_LEARNING,
   type MorphChoiceCandidate,
   type MorphDrillChoice,
@@ -32,7 +47,7 @@ import {
 import { partialCoverageHtml, wirePartialCoverage } from "./library";
 import type { ViewHost } from "../view-host";
 
-type StudyTab = "passages" | "parsing" | "paradigms" | "review";
+type StudyTab = "parsing" | "paradigms" | "passages";
 
 const REVIEW_BATCH_LIMIT = 30;
 const REVIEW_TR_MAX_CHARS = 280;
@@ -57,7 +72,7 @@ function translationAttrsForWork(home: ReaderHomeData | undefined, workSlug: str
 /** Suppresses study keyboard shortcuts while modals, topbar popovers, or active interactive controls hold focus. */
 function studyShortcutBlocked(e: KeyboardEvent): boolean {
   if (e.metaKey || e.ctrlKey || e.altKey) return true;
-  if (document.getElementById("cr-palette-modal") || document.getElementById("cr-storage-modal")) return true;
+  if (document.getElementById("cr-palette-modal") || document.getElementById("cr-storage-modal") || document.getElementById("cr-sync-modal") || document.querySelector("dialog[open]")) return true;
   if (document.querySelector(".tb-pop:not([hidden])")) return true;
   const t = e.target;
   if (!(t instanceof HTMLElement)) return false;
@@ -69,63 +84,82 @@ function studyShortcutBlocked(e: KeyboardEvent): boolean {
 
 export async function renderStudyRoom(
   host: ViewHost,
-  readerId: string,
-  initialTab?: string,
+  packId: string,
+  requestedEdition: string | null,
+  initialTab: string | null,
   initialGrammar: readonly string[] = [],
 ): Promise<() => void> {
   const { root } = host;
-  const packId = packIdForReader(readerId);
-  const [home, inventory] = await Promise.all([
+  const editions = languageEditions(packId);
+  const langName = appState.catalog?.languages[packId]?.name ?? packId;
+  const crumbs = [...languageCrumbs(packId, langName), { label: "Study" }];
+  if (!editions.length) {
+    host.commit(`${renderTopbar({ crumbs, lang: packId, activeNav: "study" })}
+    <main class="folio">
+      <header class="folio-head"><h1>Study · ${esc(langName)}</h1>${languageLineHtml(packId, "study")}</header>
+      <p class="muted">No ${esc(langName)} edition is on this device to draw passages and drills from. Open one from the <a href="#/">Library</a>.</p>
+    </main>`);
+    document.title = `Study · ${langName}`;
+    appState.paletteContext = {};
+    return wireTopbar({});
+  }
+  // Drills come from one edition's texts: the one asked for, else the language's first.
+  const readerId = requestedEdition && editions.includes(requestedEdition) ? requestedEdition : editions[0]!;
+  const [home, inventory, pack] = await Promise.all([
     db.call("getReaderHome", { readerId, packId }),
     db.call("getGrammarInventory", { readerId }),
+    loadLanguagePack(packId),
   ]);
-  const pack = await loadLanguagePack(packId || home.langCode);
-  const hasParsing = inventory.length > 0;
+  const hasParsing = readerHasForms(pack, inventory);
   const hasParadigms = Boolean(pack.tables);
 
   const validTabs: StudyTab[] = [
-    "passages",
     ...(hasParsing ? (["parsing"] as const) : []),
     ...(hasParadigms ? (["paradigms"] as const) : []),
-    "review",
+    ...(home.works.some((w) => w.hasWordHelp) ? (["passages"] as const) : []),
   ];
-  let activeTab: StudyTab = validTabs.includes(initialTab as StudyTab) ? (initialTab as StudyTab) : "passages";
+  let activeTab: StudyTab | undefined = validTabs.includes(initialTab as StudyTab) ? (initialTab as StudyTab) : validTabs[0];
   let tabCleanup: (() => void) | null = null;
 
   const tabLabel: Record<StudyTab, string> = {
-    passages: "Passages",
     parsing: "Parsing",
     paradigms: "Paradigms",
-    review: "Review",
+    passages: "Passages",
   };
+  const studyHash = (tab: StudyTab | undefined, edition: string) => {
+    const qs = new URLSearchParams(tab ? { tab } : {});
+    if (editions.length > 1) qs.set("ed", edition);
+    if (tab === "parsing") for (const g of initialGrammar) qs.append("g", g);
+    return `#/words/${packId}/study?${qs}`;
+  };
+  const editionLine = (tab: StudyTab | undefined) => matterLineHtml(editions.map((id) => ({
+    href: studyHash(tab, id),
+    label: findCatalogReader(id)?.shortName ?? id,
+    on: id === readerId,
+  })), "From");
 
-  host.commit(`${renderTopbar({
-    crumbs: [
-      ...libraryCrumbs(),
-      { label: home.site.shortName, href: home.works.length > 1 ? `#/${encodeURIComponent(readerId)}` : `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(home.works[0]!.slug)}` },
-      { label: "Study" },
-    ],
-    readerId,
-    activeNav: "study",
-    pack,
-  })}
+  host.commit(`${renderTopbar({ crumbs, lang: packId, activeNav: "study", pack, hasForms: hasParsing })}
   <main class="folio wide">
     <header class="folio-head">
       <div class="folio-row">
         <div class="folio-title">
-          <h1>Study · ${esc(home.site.shortName)}</h1>
-          <p class="folio-meta">${esc(home.langName)} · ${home.vocab.known} of ${home.vocab.totalLemmas.toLocaleString("en")} lemmas known${home.vocab.learning ? ` · ${home.vocab.learning} learning` : ""}</p>
+          <h1>Study · ${esc(langName)}</h1>
+          <p class="folio-meta">${home.vocab.known} of ${home.vocab.totalLemmas.toLocaleString("en")} lemmas in ${esc(home.site.shortName)} known${home.vocab.learning ? ` · ${home.vocab.learning} learning` : ""}</p>
         </div>
         ${partialCoverageHtml(readerId)}
       </div>
+      ${languageLineHtml(packId, "study")}
+      ${editions.length > 1 ? `<div id="study-editions">${editionLine(activeTab)}</div>` : ""}
     </header>
-    <div class="tab-strip" role="tablist" id="study-tabs">
-      ${validTabs.map((t) => `<button class="tab-btn" type="button" role="tab" data-tab="${t}" aria-selected="${t === activeTab}">${tabLabel[t]}</button>`).join("")}
-    </div>
+    ${activeTab
+      ? `<div class="tab-strip" role="tablist" id="study-tabs">
+        ${validTabs.map((t) => `<button class="tab-btn" type="button" role="tab" data-tab="${t}" aria-selected="${t === activeTab}">${tabLabel[t]}</button>`).join("")}
+      </div>`
+      : `<p class="muted">${esc(home.site.shortName)} has no passages or drills available yet.</p>`}
     <div id="study-pane"></div>
   </main>`);
 
-  document.title = `Study · ${home.site.shortName}`;
+  document.title = `Study · ${langName}`;
   appState.paletteContext = {
     readerId,
     works: home.works.map((w) => ({ slug: w.slug, abbr: w.meta.abbr, title: w.meta.title, english: w.meta.english, levels: w.meta.levels })),
@@ -151,20 +185,19 @@ export async function renderStudyRoom(
     document.querySelectorAll<HTMLButtonElement>("#study-tabs [data-tab]").forEach((b) => {
       b.setAttribute("aria-selected", String(b.dataset.tab === tab));
     });
-    const qs = new URLSearchParams({ tab });
-    if (tab === "parsing") for (const g of initialGrammar) qs.append("g", g);
-    const newHash = `#/${encodeURIComponent(readerId)}/study?${qs}`;
+    const newHash = studyHash(tab, readerId);
     if (location.hash !== newHash) history.replaceState(null, "", newHash);
+    // Switching edition keeps the tab.
+    const editionsEl = document.getElementById("study-editions");
+    if (editionsEl) editionsEl.innerHTML = editionLine(tab);
 
     let nextCleanup: (() => void) | null = null;
     if (tab === "passages") {
-      await renderPassagesTab(pane, readerId, packId, home, pack, isActive);
+      await renderPassagesTab(pane, readerId, home, pack, isActive);
     } else if (tab === "parsing") {
       nextCleanup = await renderParsingTab(pane, readerId, home, pack, initialGrammar, isActive);
-    } else if (tab === "paradigms") {
-      nextCleanup = await renderParadigmsTab(pane, readerId, packId, pack, isActive);
     } else {
-      nextCleanup = await renderReviewPane(pane, { lang: home.langCode, home, isActive });
+      nextCleanup = await renderParadigmsTab(pane, readerId, packId, pack, isActive);
     }
     if (!isActive()) {
       nextCleanup?.();
@@ -179,7 +212,7 @@ export async function renderStudyRoom(
     if (btn) void switchTab(btn.dataset.tab as StudyTab);
   });
 
-  await switchTab(activeTab);
+  if (activeTab) await switchTab(activeTab);
 
   return () => {
     unmounted = true;
@@ -189,29 +222,15 @@ export async function renderStudyRoom(
   };
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// Tab 1: Per-work coverage + i+1 Comprehensible Passages
-
+/** Readable passages and coverage for the selected edition, using the language's shared vocabulary. */
 async function renderPassagesTab(
   pane: HTMLElement,
   readerId: string,
-  packId: string,
   home: ReaderHomeData,
   pack: LanguagePack,
   isActive: () => boolean,
 ): Promise<void> {
-  const coverage = await db.call("getWorkCoverage", { readerId });
-  if (!isActive()) return;
-  let selectedWork = "";
-
-  const workCoverage = (c: (typeof coverage)[number], cite?: string) => {
-    const lang = scriptLangForText(c.workTitle, pack.code);
-    const href = `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(c.workSlug)}${cite ? `?cite=${encodeURIComponent(cite)}` : ""}`;
-    return `<a href="${href}"><bdi${lang ? ` lang="${esc(lang)}"` : ""}>${esc(c.workTitle)}</bdi>${cite ? ` · ${esc(cite)}` : ""}</a>
-      <div class="passage-stats">${Math.round(c.tokenCoverage * 100)}% known · ${c.knownUnique.toLocaleString("en")}/${c.uniqueLemmas.toLocaleString("en")} lemmas</div>
-      <div class="passage-stats">${c.iPlusOneRows.toLocaleString("en")} i+1 ${c.iPlusOneRows === 1 ? "passage" : "passages"}</div>`;
-  };
-
+  const edition = encodeURIComponent(readerId);
   let opened = 0;
   let latest: ReaderHomeData["works"][number] | undefined;
   for (const work of home.works) {
@@ -219,106 +238,77 @@ async function renderPassagesTab(
     opened++;
     if (!latest?.progress || work.progress.updatedAt > latest.progress.updatedAt) latest = work;
   }
-  const current = latest && coverage.find((c) => c.workId === latest.id);
-  const count = coverage.length.toLocaleString("en");
-  const progress = coverage.length > 1
-    ? `<aside class="ps-progress">
-        <h2>Reading progress</h2>
-        <div class="passage-stats ps-count">
-          <span>${opened.toLocaleString("en")} of ${count} works opened</span>
-          <span>${opened.toLocaleString("en")} ${opened === 1 ? "work" : "works"} opened${latest?.progress
-            ? ` · <a href="#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(latest.slug)}?cite=${encodeURIComponent(latest.progress.lastCite)}">${esc(formatCite(latest.meta, latest.progress.lastCite))}</a>`
-            : ""}</span>
-        </div>
-        ${current && latest?.progress ? `<div class="ps-current">${workCoverage(current, latest.progress.lastCite)}</div>` : ""}
-        <details>
-          <summary>All ${count} works</summary>
-          <ul class="passage-list"></ul>
-        </details>
-      </aside>`
-    : coverage[0]
-      ? `<p class="ui-sans muted">
-          ${Math.round(coverage[0].tokenCoverage * 100)}% of running words known ·
-          ${coverage[0].fluentRows.toLocaleString("en")} fluent passages · ${coverage[0].iPlusOneRows.toLocaleString("en")} i+1 passages
-        </p>`
-      : "";
-
-  const workFilterHtml = home.works.length > 1
-    ? `<label><span>Work</span>
-        <select id="ps-work" aria-label="Work">
+  const resume = latest?.progress
+    ? ` · <a href="#/${edition}/read/${encodeURIComponent(latest.slug)}?cite=${encodeURIComponent(latest.progress.lastCite)}">${esc(formatCite(latest.meta, latest.progress.lastCite))}</a>`
+    : "";
+  pane.innerHTML = `<div class="filter-strip ps-heading">
+    <h2 class="lang-heading">Recommended passages</h2>
+    ${home.works.length > 1
+      ? `<label>Work <select id="ps-work">
           <option value="">All works</option>
           ${home.works.map((w) => `<option value="${esc(w.slug)}">${esc(w.meta.title)}</option>`).join("")}
-        </select>
-      </label>`
-    : "";
-
-  pane.innerHTML = `<div class="ps-layout">
-    <div class="filter-strip ps-heading">
-      <h2>Recommended passages</h2>
-      ${workFilterHtml}
-    </div>
-    ${progress}
-    <div id="ps-list"></div>
-  </div>`;
-
-  const allWorks = pane.querySelector<HTMLDetailsElement>(".ps-progress details");
-  allWorks?.addEventListener("toggle", () => {
-    const list = allWorks.querySelector("ul")!;
-    list.innerHTML = coverage.map((c) => `<li class="passage-item">${workCoverage(c)}</li>`).join("");
-    applyDisplayScript(list, readerId, pack);
+        </select></label>`
+      : ""}
+  </div>
+  <details class="ps-progress">
+    <summary>Reading progress · ${opened} of ${home.works.length} works opened${resume}</summary>
+    <div id="ps-coverage"></div>
+  </details>
+  <div id="ps-list"></div>`;
+  const details = pane.querySelector<HTMLDetailsElement>(".ps-progress")!;
+  const coverageEl = pane.querySelector<HTMLElement>("#ps-coverage")!;
+  details.addEventListener("toggle", async () => {
+    coverageEl.innerHTML = `<p class="muted">Measuring coverage…</p>`;
+    const coverage = await db.call("getWorkCoverage", { readerId });
+    if (!isActive()) return;
+    coverageEl.innerHTML = `<ul class="passage-list">${coverage.map((c) => {
+      const lang = scriptLangForText(c.workTitle, pack.code);
+      return `<li class="passage-item">
+        <a href="#/${edition}/read/${encodeURIComponent(c.workSlug)}"><bdi${lang ? ` lang="${esc(lang)}"` : ""}>${esc(c.workTitle)}</bdi></a>
+        <div class="passage-stats">${Math.round(c.tokenCoverage * 100)}% of running words known · ${c.knownUnique.toLocaleString("en")}/${c.uniqueLemmas.toLocaleString("en")} lemmas</div>
+        <div class="passage-stats">${c.fluentRows.toLocaleString("en")} fluent · ${c.iPlusOneRows.toLocaleString("en")} passages with one to three unfamiliar words</div>
+      </li>`;
+    }).join("")}</ul>`;
+    applyDisplayScript(coverageEl, readerId, pack);
   }, { once: true });
 
-  const listEl = pane.querySelector<HTMLElement>("#ps-list")!;
+  const work = pane.querySelector<HTMLSelectElement>("#ps-work");
+  const list = pane.querySelector<HTMLElement>("#ps-list")!;
   let loadSeq = 0;
   const loadPassages = async () => {
-    const mySeq = ++loadSeq;
-    listEl.innerHTML = `<p class="muted">Ranking passages…</p>`;
-    const hits = await db.call("getStudyPassages", {
-      readerId,
-      packId,
-      workSlug: selectedWork || undefined,
-      limit: 25,
-    });
-    if (!isActive() || mySeq !== loadSeq) return;
+    const seq = ++loadSeq;
+    list.innerHTML = `<p class="muted">Ranking passages…</p>`;
+    const hits = await db.call("getStudyPassages", { readerId, workSlug: work?.value || undefined, limit: 25 });
+    if (!isActive() || seq !== loadSeq) return;
     if (!hits.length) {
-      listEl.innerHTML = `<p class="muted">No passages found.</p>`;
+      list.innerHTML = `<p class="muted">No passages found.</p>`;
       return;
     }
-    listEl.innerHTML = `<ul class="passage-list">
-      ${hits.map((h) => {
-        const citeLabel = formatCite({ slug: h.workSlug, abbr: h.workAbbr, levels: h.workLevels }, h.cite);
-        const href = `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.cite)}`;
-        const unkHtml = h.unknownLemmas.length
-          ? `<p class="passage-unknowns">Unfamiliar: ${h.unknownLemmas.map((u) =>
-              `<a href="#/${encodeURIComponent(readerId)}/lemma/${u.id}" lang="${esc(pack.code)}">${esc(u.lemma)}</a>`
-              + (u.gloss ? ` <span class="faint">(${esc(u.gloss)})</span>` : ""),
-            ).join(" · ")}</p>`
-          : "";
-        const srcPreview = snapPreviewEllipsis(h.srcPreview);
-        const trPreview = h.trPreview ? snapPreviewEllipsis(h.trPreview) : null;
-        return `<li class="passage-item">
-          <div class="passage-top">
-            <a class="passage-cite" href="${href}">${esc(citeLabel)}</a>
-            <span class="passage-stats">${Math.round(h.coverage * 100)}% known (${h.knownLemmas.toLocaleString("en")}/${h.totalLemmas.toLocaleString("en")} lemmas)</span>
-          </div>
-          <p class="passage-src" lang="${esc(pack.code)}"${pack.dir ? ` dir="${pack.dir}"` : ""}>${esc(srcPreview)}</p>
-          ${trPreview ? `<p class="passage-tr"${translationAttrsForWork(home, h.workSlug, trPreview)}>${esc(trPreview)}</p>` : ""}
-          ${unkHtml}
-        </li>`;
-      }).join("")}
-    </ul>`;
-    applyDisplayScript(listEl, readerId, pack);
+    list.innerHTML = `<ul class="passage-list">${hits.map((h) => {
+      const cite = formatCite({ slug: h.workSlug, abbr: h.workAbbr, levels: h.workLevels }, h.cite);
+      const href = `#/${edition}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.cite)}`;
+      const unfamiliar = h.unknownLemmas.map((u) =>
+        `<a href="#/${edition}/lemma/${u.id}?scope=language" lang="${esc(pack.code)}">${esc(u.lemma)}</a>`
+        + (u.gloss ? ` <span class="faint">(${esc(u.gloss)})</span>` : ""),
+      ).join(" · ");
+      return `<li class="passage-item">
+        <div class="passage-top">
+          <a class="passage-cite" href="${href}">${esc(cite)}</a>
+          <span class="passage-stats">${Math.round(h.coverage * 100)}% known (${h.knownLemmas}/${h.totalLemmas} lemmas)</span>
+        </div>
+        <p class="passage-src" lang="${esc(pack.code)}"${pack.dir ? ` dir="${pack.dir}"` : ""}>${esc(h.srcPreview)}</p>
+        ${h.trPreview ? `<p class="passage-tr"${translationAttrsForWork(home, h.workSlug, h.trPreview)}>${esc(h.trPreview)}</p>` : ""}
+        ${unfamiliar ? `<p class="passage-unknowns">Unfamiliar: ${unfamiliar}</p>` : ""}
+      </li>`;
+    }).join("")}</ul>`;
+    applyDisplayScript(list, readerId, pack);
   };
-
-  pane.querySelector<HTMLSelectElement>("#ps-work")?.addEventListener("change", (e) => {
-    selectedWork = (e.target as HTMLSelectElement).value;
-    void loadPassages();
-  });
+  work?.addEventListener("change", () => void loadPassages());
   await loadPassages();
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Tab 2: In-context Morphology Parsing Drills (`getMorphDrills`)
+// Parsing tab: in-context morphology parsing drills (`getMorphDrills`)
 
 async function renderParsingTab(
   pane: HTMLElement,
@@ -405,16 +395,24 @@ async function renderParsingTab(
     const citeLabel = formatCite({ slug: item.workSlug, abbr: item.workAbbr, levels: item.workLevels }, item.excerpt.cite);
     const readHref = `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(item.workSlug)}?cite=${encodeURIComponent(item.rowCite)}&w=${encodeURIComponent(item.excerpt.match)}`;
     const targetDesc = pack.describeMorph(item.morph);
+    const dirAttr = pack.dir ? ` dir="${pack.dir}"` : "";
+    // A written word of several grammatical words shows them, the one to parse marked, as the word panel's breakdown does.
+    const segmentsHtml = item.segments
+      ? `<p class="wb-segments" lang="${esc(pack.code)}"${dirAttr} aria-label="Word breakdown">${item.segments
+        .map((s) => (s.target ? `<span class="wb-target">${esc(s.text)}</span>` : esc(s.text)))
+        .join('<span class="sandhi-plus" aria-hidden="true"> + </span>')}</p>`
+      : "";
 
     stage.innerHTML = `<div class="wb-progress">
         <span>Prompt ${idx + 1} of ${items.length} · ${esc(targetDesc.pos)}</span>
         <span class="wb-progress-score">${score} / ${answered ? idx + 1 : idx} correct</span>
       </div>
-      <p class="wb-prompt" lang="${esc(pack.code)}"${pack.dir ? ` dir="${pack.dir}"` : ""}>
+      <p class="wb-prompt" lang="${esc(pack.code)}"${dirAttr}>
         ${esc(item.excerpt.before)}<span class="wb-target">${esc(item.excerpt.match)}</span>${esc(item.excerpt.after)}
       </p>
+      ${segmentsHtml}
       <div class="wb-meta">
-        <span>${esc(citeLabel)}</span>
+        <bdi>${esc(citeLabel)}</bdi>
         ${item.translation ? `<button class="text-action muted-action" type="button" id="md-peek">${peekTr ? "Hide translation" : "Peek translation"}</button>` : ""}
       </div>
       ${peekTr && item.translation ? `<p class="wb-tr-peek"${translationAttrsForWork(home, item.workSlug, item.translation)}>${esc(item.translation)}</p>` : ""}
@@ -452,7 +450,7 @@ async function renderParsingTab(
       fb.innerHTML = `<div class="wb-feedback">
         <div class="wb-feedback-text">
           <span class="${choice.correct ? "wb-feedback-ok" : "wb-feedback-err"}">${choice.correct ? "Correct" : `Not quite: ${esc(right ? formatMorphChoice(right.morph) : "")}`}</span>
-          <a href="#/${encodeURIComponent(readerId)}/lemma/${item.lemmaId}" lang="${esc(pack.code)}">${esc(item.lemma)}</a>
+          <a href="#/${encodeURIComponent(readerId)}/lemma/${item.lemmaId}?scope=language" lang="${esc(pack.code)}">${esc(item.lemma)}</a>
           ${item.gloss ? ` — <span class="muted">${esc(item.gloss)}</span>` : ""}
           · <a href="${readHref}">Open passage</a>
         </div>
@@ -548,7 +546,7 @@ async function renderParsingTab(
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Tab 3: Paradigm-cell Cloze Drills (`getParadigmDrills`)
+// Paradigms tab: paradigm-cell cloze drills (`getParadigmDrills`)
 
 async function renderParadigmsTab(
   pane: HTMLElement,
@@ -624,7 +622,7 @@ async function renderParadigmsTab(
 
     const headerTitle = item.gloss ? `${item.lemma} — ${item.gloss}` : item.lemma;
     stage.innerHTML = `<div class="wb-progress">
-        <span class="wb-progress-main" title="${esc(headerTitle)}">Form ${idx + 1} of ${flatPrompts.length} · <a href="#/${encodeURIComponent(readerId)}/lemma/${item.lemmaId}" lang="${esc(pack.code)}">${esc(item.lemma)}</a>${item.gloss ? ` <span class="faint">(${esc(item.gloss)})</span>` : ""}</span>
+        <span class="wb-progress-main" title="${esc(headerTitle)}">Form ${idx + 1} of ${flatPrompts.length} · <a href="#/${encodeURIComponent(readerId)}/lemma/${item.lemmaId}?scope=language" lang="${esc(pack.code)}">${esc(item.lemma)}</a>${item.gloss ? ` <span class="faint">(${esc(item.gloss)})</span>` : ""}</span>
         <span class="wb-progress-score">${score} / ${answered ? idx + 1 : idx} correct</span>
       </div>
       <div class="para-cloze-preview" id="pd-table-wrap">${tableHtml}</div>
@@ -655,9 +653,17 @@ async function renderParadigmsTab(
       cellEl.innerHTML = "_____";
     });
 
+    const formEl = stage.querySelector<HTMLFormElement>("#pd-form");
+    const inputEl = stage.querySelector<HTMLInputElement>("#pd-input");
+    const submitBtn = formEl?.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const toggleMcBtn = stage.querySelector<HTMLButtonElement>("#pd-toggle-mc");
+
     const revealResult = (ok: boolean, given: string) => {
       if (answered) return;
       answered = true;
+      if (inputEl) inputEl.disabled = true;
+      if (submitBtn) submitBtn.disabled = true;
+      if (toggleMcBtn) toggleMcBtn.disabled = true;
       if (ok) score++;
       stage.querySelector(".wb-progress-score")!.textContent = `${score} / ${idx + 1} correct`;
       for (const b of blankedCells) {
@@ -677,17 +683,15 @@ async function renderParadigmsTab(
       applyDisplayScript(fb, readerId, pack);
     };
 
-    const formEl = stage.querySelector<HTMLFormElement>("#pd-form");
-    const inputEl = stage.querySelector<HTMLInputElement>("#pd-input");
     formEl?.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!inputEl || answered) return;
       const val = inputEl.value;
       if (!val.trim()) return;
-      inputEl.disabled = true;
       revealResult(checkParadigmAnswer(val, target.acceptedForms, pack.fold), val);
     });
-    stage.querySelector("#pd-toggle-mc")?.addEventListener("click", () => {
+    toggleMcBtn?.addEventListener("click", () => {
+      if (answered) return;
       showChoices = true;
       renderCurrent();
     });
@@ -796,7 +800,7 @@ async function renderParadigmsTab(
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Tab 4 & Standalone Global Route: Contextual FSRS Review
+// Review by language: Contextual FSRS Review
 
 /** Cards saved in texts this device has not downloaded (on another device, then synced), with links that download them. */
 function elsewhereHtml(works: readonly CardsElsewhere[]): string {
@@ -815,93 +819,385 @@ function elsewhereHtml(works: readonly CardsElsewhere[]): string {
   </div>`;
 }
 
+const RATING_LABELS: readonly (readonly [ReviewRating, string])[] = [
+  [1, "Again"],
+  [2, "Hard"],
+  [3, "Good"],
+  [4, "Easy"],
+];
+
+interface LapsedKnown {
+  lang: string;
+  lemma: string;
+  homograph: string;
+}
+
+interface ReviewUndoEntry {
+  idx: number;
+  item: DueReviewItem;
+  rating: ReviewRating;
+  snapshot: ReviewSnapshot | null;
+  promoted: boolean;
+  /** Other due passages paused when this rating made the word Known, in descending index order. */
+  paused?: { idx: number; item: DueReviewItem }[];
+  wasReviewedBefore: boolean;
+  wasPracticedBefore: boolean;
+  prevLapsedKnown: LapsedKnown | null;
+}
+
 async function renderReviewPane(
   pane: HTMLElement,
-  options: { lang?: string; home?: ReaderHomeData; isActive?: () => boolean },
+  options: { lang?: string; isActive: () => boolean; onVocabChange: () => void },
 ): Promise<() => void> {
-  const isActive = options.isActive ?? (() => true);
+  const { isActive } = options;
+  pane.innerHTML = `<div id="rv-filters"></div><div id="rv-stage"></div>`;
+  const filtersEl = pane.querySelector<HTMLElement>("#rv-filters")!;
+  const stageEl = pane.querySelector<HTMLElement>("#rv-stage")!;
+
   let queue: DueReviewItem[] = [];
   let elsewhere: CardsElsewhere[] = [];
+  let facets: ReviewFacet[] = [];
+  let availableKinds: CardKind[] = [];
   let totalSaved = 0;
   let practiceAll = false;
+  let practiceRemaining = 0;
+  let corpusFilter = "";
+  let kindFilter: CardKind | "" = "";
   let idx = 0;
   let revealed = false;
   let trExpanded = false;
-  let ratingInFlight = false;
+  let editingNote = false;
+  let busy = false;
   let reviewedIds = new Set<number>();
+  const practicedIds = new Set<number>();
+  let ratingCounts: Record<ReviewRating, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  let promotedCount = 0;
+  let sessionStartedAt: number | null = null;
+  let sessionEndedAt: number | null = null;
+  let undoStack: ReviewUndoEntry[] = [];
+  let lastLapsedKnown: LapsedKnown | null = null;
   let renderSeq = 0;
+  let queueGen = 0;
   let unmounted = false;
   /** True once the pane is torn down, its tab was switched away, or a newer render superseded `seq`. */
   const stale = (seq: number) => unmounted || !isActive() || seq !== renderSeq;
+  const sameLemma = (a: LapsedKnown, b: LapsedKnown) =>
+    a.lang === b.lang && a.lemma === b.lemma && a.homograph === b.homograph;
 
-  const notifyReviewUpdated = () => {
+  const notifyReviewUpdated = (dueReviewCount: number) => {
+    appState.bootInfo.dueReviewCount = dueReviewCount;
     window.dispatchEvent(new Event("glossa:review-updated"));
   };
 
-  const loadQueue = async (includeAll: boolean) => {
+  const syncReviewGuard = () => {
+    setReviewInProgress(
+      !unmounted && isActive() && (idx < queue.length || undoStack.length > 0),
+    );
+  };
+
+  const resetSession = () => {
+    reviewedIds = new Set();
+    ratingCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    promotedCount = 0;
+    sessionStartedAt = null;
+    sessionEndedAt = null;
+    undoStack = [];
+    lastLapsedKnown = null;
+  };
+
+  const renderFilters = () => {
+    const showCorpus = facets.length > 1 || Boolean(corpusFilter);
+    const showKind = availableKinds.length > 1 || Boolean(kindFilter);
+    if (!showCorpus && !showKind) {
+      filtersEl.innerHTML = "";
+      return;
+    }
+    const allDue = facets.reduce((n, f) => n + f.due, 0);
+    filtersEl.innerHTML = `<div class="filter-strip rv-filters">
+      ${showCorpus
+        ? `<label>Edition
+            <select id="rv-corpus">
+              <option value="">All editions${allDue > 0 ? ` (${allDue} due)` : ""}</option>
+              ${facets.map((f) => {
+                const name = findCatalogReader(f.corpusId)?.shortName ?? f.corpusId;
+                const count = f.due > 0 ? `${f.due} due` : String(f.total);
+                return `<option value="${esc(f.corpusId)}"${f.corpusId === corpusFilter ? " selected" : ""}>${esc(name)} (${count})</option>`;
+              }).join("")}
+            </select>
+          </label>`
+        : ""}
+      ${showKind
+        ? `<label>Cards
+            <select id="rv-kind">
+              <option value=""${kindFilter === "" ? " selected" : ""}>All</option>
+              <option value="word"${kindFilter === "word" ? " selected" : ""}>Words</option>
+              <option value="form"${kindFilter === "form" ? " selected" : ""}>Forms</option>
+            </select>
+          </label>`
+        : ""}
+    </div>`;
+  };
+
+  filtersEl.addEventListener("change", (e) => {
+    const target = e.target as HTMLSelectElement;
+    if (busy) {
+      renderFilters();
+      return;
+    }
+    if (target.id === "rv-corpus") {
+      corpusFilter = target.value;
+      kindFilter = "";
+      practicedIds.clear();
+      void loadQueue(false);
+    } else if (target.id === "rv-kind") {
+      kindFilter = target.value as CardKind | "";
+      practicedIds.clear();
+      void loadQueue(false);
+    }
+  });
+
+  const loadQueue = async (includeAll: boolean, opts?: { continuePractice?: boolean; _retried?: boolean }) => {
+    if (!includeAll || !opts?.continuePractice) practicedIds.clear();
     const seq = ++renderSeq;
-    const res = await db.call("getDueReviews", { lang: options.lang, limit: REVIEW_BATCH_LIMIT, includeAll });
-    if (stale(seq)) return;
+    queueGen++;
+    busy = true;
+    // A filter change must retire the previous card's controls before its request can be superseded.
+    stageEl.innerHTML = `<p class="muted">Preparing cards…</p>`;
+    const res = await db.call("getDueReviews", {
+      lang: options.lang,
+      corpusId: corpusFilter || undefined,
+      kind: kindFilter || undefined,
+      excludeIds: includeAll && practicedIds.size ? [...practicedIds] : undefined,
+      limit: REVIEW_BATCH_LIMIT,
+      includeAll,
+    }).catch((err) => {
+      if (stale(seq)) return;
+      busy = false;
+      stageEl.innerHTML = `<p class="muted">Could not load review: ${esc(err instanceof Error ? err.message : String(err))}</p>
+        <button class="text-action" type="button">Try again</button>`;
+      stageEl.querySelector("button")!.addEventListener("click", () => void loadQueue(includeAll, opts));
+    });
+    if (!res || stale(seq)) return;
+    if (!opts?._retried) {
+      if (corpusFilter && !res.facets.some((f) => f.corpusId === corpusFilter)) {
+        corpusFilter = "";
+        kindFilter = "";
+        await loadQueue(includeAll, { ...opts, _retried: true });
+        return;
+      }
+      if (kindFilter && !res.availableKinds.includes(kindFilter)) {
+        kindFilter = "";
+        await loadQueue(includeAll, { ...opts, _retried: true });
+        return;
+      }
+    }
     practiceAll = includeAll;
     queue = res.items;
     elsewhere = res.elsewhere;
+    facets = res.facets;
+    availableKinds = res.availableKinds;
     totalSaved = res.totalSaved;
+    practiceRemaining = includeAll ? res.remaining : 0;
     idx = 0;
     revealed = false;
     trExpanded = false;
-    ratingInFlight = false;
-    reviewedIds = new Set();
+    editingNote = false;
+    busy = false;
+    resetSession();
+    renderFilters();
     await renderCard();
+  };
+
+  const setQueuedVocabStatus = (target: LapsedKnown, status: typeof VOCAB_LEARNING | typeof VOCAB_KNOWN) => {
+    for (const q of queue) {
+      if (sameLemma(q.vocab, target)) q.vocab = { ...q.vocab, status };
+    }
+  };
+
+  const demoteToLearning = async (target: LapsedKnown) => {
+    if (busy) return;
+    busy = true;
+    try {
+      const res = await db.call("setVocabStatus", { ...target, status: VOCAB_LEARNING });
+      notifyReviewUpdated(res.dueReviewCount);
+      setQueuedVocabStatus(target, VOCAB_LEARNING);
+      if (lastLapsedKnown && sameLemma(lastLapsedKnown, target)) lastLapsedKnown = null;
+      options.onVocabChange();
+      if (!unmounted && isActive()) await renderCard();
+      toast("Moved back to Learning", {
+        actionLabel: "Undo",
+        onAction: () => {
+          void db.call("setVocabStatus", { ...target, status: VOCAB_KNOWN })
+            .then((undo) => {
+              notifyReviewUpdated(undo.dueReviewCount);
+              setQueuedVocabStatus(target, VOCAB_KNOWN);
+              options.onVocabChange();
+              if (!unmounted && isActive()) void renderCard();
+              toast("Restored to Known");
+            })
+            .catch((err) => toast(`Could not update status: ${err instanceof Error ? err.message : String(err)}`));
+        },
+      });
+    } catch (err) {
+      toast(`Could not update status: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      busy = false;
+    }
+  };
+
+  const undoLastRating = async (expectedEntry?: ReviewUndoEntry) => {
+    if (busy || !undoStack.length) return;
+    if (expectedEntry && undoStack.at(-1) !== expectedEntry) return;
+    const entry = undoStack.pop()!;
+    busy = true;
+    document.querySelectorAll(".toast").forEach((n) => n.remove());
+    try {
+      let restoredItem = entry.item;
+      if (entry.snapshot) {
+        const res = await db.call("restoreReview", { snapshot: entry.snapshot });
+        notifyReviewUpdated(res.dueReviewCount);
+        if (unmounted || !isActive()) return;
+        if (!res.card) {
+          await renderCard();
+          toast("Card was removed — cannot undo rating");
+          return;
+        }
+        const nextStatus = res.vocabStatus ?? entry.item.vocab.status;
+        restoredItem = { ...entry.item, card: res.card, vocab: { ...entry.item.vocab, status: nextStatus } };
+        if (entry.snapshot.vocabStatus !== undefined && res.vocabStatus !== null) {
+          if (entry.paused) {
+            for (let i = entry.paused.length - 1; i >= 0; i--) {
+              const saved = entry.paused[i]!;
+              queue.splice(saved.idx, 0, saved.item);
+            }
+          }
+          for (const q of queue) {
+            if (sameLemma(q.vocab, entry.item.vocab)) q.vocab = { ...q.vocab, status: res.vocabStatus };
+          }
+          options.onVocabChange();
+        }
+      }
+      if (entry.rating === 1) {
+        // An intervening undo may have replaced the lapsed item with a fresh copy of the same card.
+        const rIdx = queue.findIndex((q, i) => i > entry.idx && q.card.id === restoredItem.card.id);
+        if (rIdx !== -1) queue.splice(rIdx, 1);
+      }
+      queue[entry.idx] = restoredItem;
+      if (!entry.wasReviewedBefore) reviewedIds.delete(restoredItem.card.id);
+      if (!entry.wasPracticedBefore) practicedIds.delete(restoredItem.card.id);
+      ratingCounts[entry.rating] = Math.max(0, ratingCounts[entry.rating] - 1);
+      if (entry.promoted) promotedCount = Math.max(0, promotedCount - 1);
+      lastLapsedKnown = entry.prevLapsedKnown;
+      sessionEndedAt = null;
+      idx = entry.idx;
+      revealed = true;
+      trExpanded = false;
+      editingNote = false;
+      await renderCard();
+      toast("Undid rating");
+    } catch (err) {
+      undoStack.push(entry);
+      toast(`Could not undo rating: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      busy = false;
+    }
+  };
+
+  const renderLapseCue = () => {
+    if (!lastLapsedKnown) return "";
+    const rtl = isRtlLang(lastLapsedKnown.lang);
+    return `<p class="wb-lapse-cue muted"><bdi lang="${esc(lastLapsedKnown.lang)}"${rtl ? ' dir="rtl"' : ""}>${esc(lastLapsedKnown.lemma)}</bdi> is still marked Known. <button class="text-action" type="button" id="rv-demote-lapsed">Move back to Learning</button></p>`;
   };
 
   const renderCard = async () => {
     const seq = ++renderSeq;
-    ratingInFlight = false;
+    syncReviewGuard();
+    const hasFilter = Boolean(corpusFilter || kindFilter);
     if (!queue.length) {
-      pane.innerHTML = `<div class="workbook">
-        <p class="wb-prompt">Nothing due for review.</p>
+      stageEl.innerHTML = `<div class="workbook">
+        <p class="wb-prompt">${hasFilter ? "Nothing due for this filter." : "Nothing due for review."}</p>
         ${totalSaved > 0
-          ? `<p class="muted">${totalSaved} saved ${totalSaved === 1 ? "passage" : "passages"} scheduled for later.</p>
+          ? `<p class="muted">${totalSaved} saved ${totalSaved === 1 ? "passage" : "passages"} available for practice.</p>
              <p><button class="rule-btn" type="button" id="rv-practice">Practice saved (${totalSaved})</button></p>`
           : elsewhere.length
           ? ""
-          : `<p class="muted">While reading any text, click a word and select <em>Save word</em> or <em>Save form</em> in the margin to build contextual review cards.</p>`}
+          : hasFilter
+          ? `<p><button class="text-action" type="button" id="rv-clear-filters">Clear filters</button></p>`
+          : `<p class="muted">Words you look up a second time while reading, or mark Learning, join review with the line where you met them. You can also save words and forms yourself. Up to ${NEW_CARDS_PER_DAY} new cards enter review a day.</p>`}
         ${elsewhereHtml(elsewhere)}
       </div>`;
-      pane.querySelector("#rv-practice")?.addEventListener("click", () => void loadQueue(true));
+      stageEl.querySelector("#rv-practice")?.addEventListener("click", () => void loadQueue(true));
+      stageEl.querySelector("#rv-clear-filters")?.addEventListener("click", () => {
+        corpusFilter = "";
+        kindFilter = "";
+        practicedIds.clear();
+        void loadQueue(false);
+      });
       return;
     }
     if (idx >= queue.length) {
+      sessionEndedAt ??= Date.now();
       let remainingDue = 0;
       if (!practiceAll) {
-        const check = await db.call("getDueReviews", { lang: options.lang, limit: 1, includeAll: false });
+        const check = await db.call("getDueReviews", {
+          lang: options.lang,
+          corpusId: corpusFilter || undefined,
+          kind: kindFilter || undefined,
+          limit: 0,
+          includeAll: false,
+        });
         if (stale(seq)) return;
         remainingDue = check.dueCount;
         totalSaved = check.totalSaved;
+        elsewhere = check.elsewhere;
+        facets = check.facets;
+        availableKinds = check.availableKinds;
+        renderFilters();
       }
       const doneCount = reviewedIds.size || queue.length;
       const heading = practiceAll
-        ? "Practice session complete."
+        ? (practiceRemaining > 0 ? "Practice batch complete." : "Practice session complete.")
         : remainingDue > 0
           ? "Batch complete."
           : "Review session complete.";
       const detail = practiceAll
-        ? `Practiced ${doneCount} passage card${doneCount === 1 ? "" : "s"} (schedules unchanged).`
+        ? `Practiced ${doneCount} passage card${doneCount === 1 ? "" : "s"}${practiceRemaining > 0 ? ` · ${practiceRemaining} more remaining` : ""} (schedules unchanged).`
         : remainingDue > 0
           ? `Reviewed ${doneCount} passage card${doneCount === 1 ? "" : "s"}. ${remainingDue} more due for review.`
           : `Reviewed ${doneCount} passage card${doneCount === 1 ? "" : "s"}.`;
-      pane.innerHTML = `<div class="workbook">
+      const statParts: string[] = [];
+      for (const [r, label] of RATING_LABELS) {
+        if (ratingCounts[r] > 0) statParts.push(`${ratingCounts[r]} ${label}`);
+      }
+      if (!practiceAll && promotedCount > 0) {
+        statParts.push(`${promotedCount} promoted to known`);
+      }
+      if (sessionStartedAt !== null) {
+        statParts.push(formatSessionDuration(Math.max(0, sessionEndedAt - sessionStartedAt)));
+      }
+      stageEl.innerHTML = `<div class="workbook">
         <p class="wb-prompt">${heading}</p>
         <p class="muted">${detail}</p>
+        ${statParts.length ? `<p class="wb-stats muted">${esc(statParts.join(" · "))}</p>` : ""}
+        ${renderLapseCue()}
         <div class="wb-meta">
-          ${remainingDue > 0 ? `<button class="rule-btn primary" type="button" id="rv-continue">Review next batch (${Math.min(REVIEW_BATCH_LIMIT, remainingDue)})</button>` : ""}
-          <a href="#/">Return to catalogue</a>
-          ${!remainingDue && totalSaved > 0 ? `<button class="text-action" type="button" id="rv-practice">Practice saved (${totalSaved})</button>` : ""}
+          ${!practiceAll && remainingDue > 0 ? `<button class="rule-btn primary" type="button" id="rv-continue">Review next batch (${Math.min(REVIEW_BATCH_LIMIT, remainingDue)})</button>` : ""}
+          ${practiceAll && practiceRemaining > 0 ? `<button class="rule-btn primary" type="button" id="rv-practice-next">Practice next ${Math.min(REVIEW_BATCH_LIMIT, practiceRemaining)}</button>` : ""}
+          ${practiceAll && totalSaved > 0 ? `<button class="text-action" type="button" id="rv-practice-reset">Start over</button>` : ""}
+          ${!practiceAll && !remainingDue && totalSaved > 0 ? `<button class="text-action" type="button" id="rv-practice">Practice saved (${totalSaved})</button>` : ""}
+          ${undoStack.length ? `<button class="text-action muted-action" type="button" id="rv-undo" title="Undo last rating (z)">Undo last</button>` : ""}
+          <a href="#/">Return to Library</a>
         </div>
         ${elsewhereHtml(elsewhere)}
       </div>`;
-      pane.querySelector("#rv-continue")?.addEventListener("click", () => void loadQueue(false));
-      pane.querySelector("#rv-practice")?.addEventListener("click", () => void loadQueue(true));
+      stageEl.querySelector("#rv-continue")?.addEventListener("click", () => void loadQueue(false));
+      stageEl.querySelector("#rv-practice")?.addEventListener("click", () => void loadQueue(true));
+      stageEl.querySelector("#rv-practice-next")?.addEventListener("click", () => void loadQueue(true, { continuePractice: true }));
+      stageEl.querySelector("#rv-practice-reset")?.addEventListener("click", () => void loadQueue(true));
+      stageEl.querySelector("#rv-undo")?.addEventListener("click", () => void undoLastRating());
+      stageEl.querySelector("#rv-demote-lapsed")?.addEventListener("click", () => {
+        if (lastLapsedKnown) void demoteToLearning(lastLapsedKnown);
+      });
       return;
     }
 
@@ -910,9 +1206,11 @@ async function renderReviewPane(
     if (stale(seq)) return;
     const morphLabel = item.card.morphUd ? pack.describeMorph(item.card.morphUd) : null;
     const readHref = `#/${encodeURIComponent(item.card.corpusId)}/read/${encodeURIComponent(item.card.workSlug)}?cite=${encodeURIComponent(item.card.cite)}&w=${encodeURIComponent(item.excerpt.match)}`;
+    const rtl = pack.dir === "rtl" || isRtlLang(item.langCode);
+    const dirAttr = rtl ? ' dir="rtl"' : "";
     const lemmaHtml = item.lemmaId !== null
-      ? `<a href="#/${encodeURIComponent(item.card.corpusId)}/lemma/${item.lemmaId}" lang="${esc(item.langCode)}"><strong>${esc(item.card.lemma)}</strong></a>`
-      : `<strong lang="${esc(item.langCode)}">${esc(item.card.lemma)}</strong>`;
+      ? `<a href="#/${encodeURIComponent(item.card.corpusId)}/lemma/${item.lemmaId}?scope=language" lang="${esc(item.langCode)}"${dirAttr}><strong>${esc(item.card.lemma)}</strong></a>`
+      : `<strong lang="${esc(item.langCode)}"${dirAttr}>${esc(item.card.lemma)}</strong>`;
 
     const cardState = {
       stability: item.card.stability,
@@ -921,15 +1219,11 @@ async function renderReviewPane(
       updatedAt: item.card.reviewedAt,
       status: item.vocab.status,
     };
-    const ratings: { r: ReviewRating; label: string; ivl: string }[] = ([
-      [1, "Again"],
-      [2, "Hard"],
-      [3, "Good"],
-      [4, "Easy"],
-    ] as const).map(([r, label]) => {
+    const ratings: { r: ReviewRating; label: string; ivl: string }[] = RATING_LABELS.map(([r, label]) => {
       const next = scheduleReview(cardState, r);
       return { r, label, ivl: formatInterval(next.intervalDays) };
     });
+    const allSameIvl = !practiceAll && ratings.every((x) => x.ivl === ratings[0]!.ivl);
 
     const citeLabel = formatCite(
       { slug: item.card.workSlug, abbr: item.workAbbr, levels: item.workLevels },
@@ -937,13 +1231,53 @@ async function renderReviewPane(
     );
 
     const isForm = item.card.kind === "form";
+    const cueTarget = item.seg || item.card.lemma;
+    const showCompoundCue = !isForm && Boolean(item.isCompound) && Boolean(cueTarget)
+      && pack.searchKey(cueTarget) !== pack.searchKey(item.excerpt.match);
+    const askHtml = isForm
+      ? `Parse this form of ${lemmaHtml}${item.gloss ? ` <span class="muted">(${esc(item.gloss)})</span>` : ""}`
+      : showCompoundCue
+        ? `What does <bdi class="wb-cue" lang="${esc(item.langCode)}"${dirAttr}>${esc(cueTarget)}</bdi> <span class="muted">(in <bdi lang="${esc(item.langCode)}"${dirAttr}>${esc(item.excerpt.match)}</bdi>)</span> mean here?`
+        : "What does the highlighted word mean here?";
+
     const parseHtml = morphLabel
       ? `${esc(morphLabel.form || morphLabel.pos)}${morphLabel.form ? ` <span class="muted" style="font-style:italic">${esc(morphLabel.pos)}</span>` : ""}`
       : "";
+
+    let answerReadingHtml = "";
+    if (revealed) {
+      const lemmaTranslit = pack.readingAid?.transliterate?.(item.card.lemma) || "";
+      const segText = item.seg && item.seg !== item.card.lemma && (item.isCompound || pack.readingAid?.hasVowels?.(item.seg))
+        ? item.seg
+        : "";
+      const rawSegTranslit = segText && pack.readingAid?.transliterate ? pack.readingAid.transliterate(segText) : "";
+      const segTranslit = rawSegTranslit && rawSegTranslit !== segText && rawSegTranslit !== lemmaTranslit ? rawSegTranslit : "";
+      const readingHtml = renderLemmaReadingHtml(
+        pack,
+        item.card.lemma,
+        item.reading ? { entries: {}, reading: item.reading } : undefined,
+        rtl,
+      );
+      const rawSurfaceTranslit = !readingHtml && !segTranslit && !item.isCompound && pack.readingAid?.transliterate
+        ? pack.readingAid.transliterate(item.excerpt.match)
+        : "";
+      const surfaceTranslit = rawSurfaceTranslit && rawSurfaceTranslit !== item.excerpt.match ? rawSurfaceTranslit : "";
+      const translitDir = rtl ? ' dir="ltr"' : "";
+      const parts: string[] = [];
+      if (segText && segText !== item.excerpt.match) {
+        parts.push(`<bdi lang="${esc(item.langCode)}"${dirAttr}>${esc(segText)}</bdi>${segTranslit ? ` <span class="translit"${translitDir}>${esc(segTranslit)}</span>` : ""}`);
+      } else if (segTranslit) {
+        parts.push(`<span class="translit"${translitDir}>${esc(segTranslit)}</span>`);
+      }
+      if (readingHtml) parts.push(readingHtml);
+      else if (surfaceTranslit) parts.push(`<span class="reading translit"${translitDir}>${esc(surfaceTranslit)}</span>`);
+      if (parts.length) answerReadingHtml = `<p class="wb-reading">${parts.join(" · ")}</p>`;
+    }
+
     let trHtml = "";
     if (item.translation) {
       const hint = item.langCode === "ar" ? "fa" : item.langCode === "fa" ? "ar" : undefined;
-      const trAttrs = translationAttrsForWork(options.home, item.card.workSlug, item.translation, hint);
+      const trAttrs = translationAttrsForWork(undefined, item.card.workSlug, item.translation, hint);
       const cut = truncateAtWord(item.translation, REVIEW_TR_MAX_CHARS, REVIEW_TR_MAX_LINES);
       const shown = cut.truncated && !trExpanded ? `${esc(cut.text)}…` : esc(item.translation);
       const toggle = cut.truncated
@@ -951,17 +1285,29 @@ async function renderReviewPane(
         : "";
       trHtml = `<p class="wb-tr-peek"${trAttrs}>${shown}${toggle}</p>`;
     }
-    pane.innerHTML = `<div class="workbook">
+
+    const noteHtml = editingNote
+      ? `<div class="wb-note-edit">
+          <textarea class="mw-note" id="rv-note-input" rows="2" dir="auto" placeholder="Add a note for future reviews…">${esc(item.card.userNote ?? "")}</textarea>
+          <div class="wb-note-actions">
+            <button class="text-action" type="button" id="rv-note-save">Save</button>
+            <button class="text-action muted-action" type="button" id="rv-note-cancel">Cancel</button>
+          </div>
+        </div>`
+      : item.card.userNote
+        ? `<p class="wb-note">${esc(item.card.userNote)}</p>`
+        : "";
+
+    stageEl.innerHTML = `<div class="workbook">
       <div class="wb-progress">
         <span>Card ${idx + 1} of ${queue.length}${practiceAll ? " · Practice" : ""} · ${isForm ? "Form" : "Word"} · ${esc(item.langName)}</span>
-        <span>${esc(citeLabel)}</span>
+        <span class="wb-progress-right">${undoStack.length ? `<button class="text-action muted-action" type="button" id="rv-undo" title="Undo last rating (z)">Undo</button>` : ""}<span>${esc(citeLabel)}</span></span>
       </div>
-      <p class="wb-prompt" lang="${esc(item.langCode)}"${item.langDir ? ` dir="${item.langDir}"` : ""}>
+      ${renderLapseCue()}
+      <p class="wb-prompt" lang="${esc(item.langCode)}"${dirAttr}>
         ${esc(item.excerpt.before)}<span class="wb-target">${esc(item.excerpt.match)}</span>${esc(item.excerpt.after)}
       </p>
-      <p class="wb-ask">${isForm
-        ? `Parse this form of ${lemmaHtml}${item.gloss ? ` <span class="muted">(${esc(item.gloss)})</span>` : ""}`
-        : "What does the highlighted word mean here?"}</p>
+      <p class="wb-ask">${askHtml}</p>
       ${!revealed
         ? `<p><button class="rule-btn primary" type="button" id="rv-reveal">Show answer <span class="kbd-hint" style="margin-left:0.35rem;border-color:currentColor;color:inherit">Space</span></button></p>`
         : `<div style="border-top:1px solid var(--border);padding-top:0.9rem">
@@ -970,11 +1316,14 @@ async function renderReviewPane(
                 ? parseHtml
                 : `${lemmaHtml}${morphLabel ? ` <span class="muted" style="font-style:italic">${esc(morphLabel.pos)}${morphLabel.form ? ` · ${esc(morphLabel.form)}` : ""}</span>` : ""}`}
             </p>
+            ${answerReadingHtml}
             ${item.gloss && !isForm ? `<p style="margin:0.2rem 0 0.55rem">${esc(item.gloss)}</p>` : ""}
-            ${item.card.userNote ? `<p class="wb-note">${esc(item.card.userNote)}</p>` : ""}
+            ${noteHtml}
             ${trHtml}
             <div class="wb-meta">
               <a href="${readHref}">Open passage</a>
+              ${!editingNote ? `<button class="text-action muted-action" type="button" id="rv-note-edit">${item.card.userNote ? "Edit note" : "Add note"}</button>` : ""}
+              ${!isForm && item.vocab.status === VOCAB_KNOWN ? `<button class="text-action muted-action" type="button" id="rv-demote">Move back to Learning</button>` : ""}
               <button class="text-action muted-action" type="button" id="rv-delete">Remove card</button>
             </div>
             <div class="rate-strip${trExpanded ? " docked" : ""}">
@@ -982,52 +1331,197 @@ async function renderReviewPane(
                 practiceAll ? `<small class="rate-key">${x.r}</small>` : `<small><span class="rate-key">${x.r} · </span>${x.ivl}</small>`
               }</button>`).join("")}
             </div>
+            ${allSameIvl ? `<p class="wb-ivl-note faint">Reviewed recently — intervals stay at ${ratings[0]!.ivl} until more time passes.</p>` : ""}
           </div>`}
     </div>`;
 
-    pane.querySelector("#rv-reveal")?.addEventListener("click", () => {
+    stageEl.querySelector("#rv-undo")?.addEventListener("click", () => void undoLastRating());
+    stageEl.querySelector("#rv-demote-lapsed")?.addEventListener("click", () => {
+      if (lastLapsedKnown) void demoteToLearning(lastLapsedKnown);
+    });
+    stageEl.querySelector("#rv-demote")?.addEventListener("click", () => {
+      void demoteToLearning({ lang: item.card.lang, lemma: item.card.lemma, homograph: item.card.homograph });
+    });
+    stageEl.querySelector("#rv-reveal")?.addEventListener("click", () => {
+      sessionStartedAt ??= Date.now();
       revealed = true;
       void renderCard();
     });
-    pane.querySelector("#rv-tr-toggle")?.addEventListener("click", () => {
+    stageEl.querySelector("#rv-tr-toggle")?.addEventListener("click", () => {
       trExpanded = !trExpanded;
       void renderCard();
     });
-    pane.querySelector("#rv-delete")?.addEventListener("click", async () => {
-      if (ratingInFlight) return;
-      ratingInFlight = true;
+    stageEl.querySelector("#rv-note-edit")?.addEventListener("click", () => {
+      editingNote = true;
+      void renderCard();
+    });
+
+    const noteInput = stageEl.querySelector<HTMLTextAreaElement>("#rv-note-input");
+    if (noteInput) {
+      let noteDone = false;
+      const cancelNote = () => {
+        if (noteDone) return;
+        noteDone = true;
+        editingNote = false;
+        void renderCard();
+      };
+      const saveNote = async () => {
+        if (noteDone) return;
+        noteDone = true;
+        const nextNote = noteInput.value.trim() || null;
+        if (nextNote === (item.card.userNote ?? null)) {
+          editingNote = false;
+          void renderCard();
+          return;
+        }
+        const generation = queueGen;
+        try {
+          await db.call("setCardNote", { cardId: item.card.id, note: noteInput.value });
+          if (unmounted || !isActive() || generation !== queueGen) return;
+          for (const q of queue) {
+            if (q.card.id === item.card.id) q.card = { ...q.card, userNote: nextNote };
+          }
+          if (queue[idx] !== item) return;
+          editingNote = false;
+          toast("Saved");
+          void renderCard();
+        } catch (err) {
+          noteDone = false;
+          toast(`Could not save note: ${err instanceof Error ? err.message : String(err)}`);
+        }
+      };
+      stageEl.querySelector("#rv-note-save")?.addEventListener("pointerdown", (e) => e.preventDefault());
+      stageEl.querySelector("#rv-note-cancel")?.addEventListener("pointerdown", (e) => e.preventDefault());
+      stageEl.querySelector("#rv-note-save")?.addEventListener("click", () => void saveNote());
+      stageEl.querySelector("#rv-note-cancel")?.addEventListener("click", cancelNote);
+      noteInput.addEventListener("blur", () => void saveNote());
+      noteInput.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          void saveNote();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          cancelNote();
+        }
+      });
+    }
+
+    stageEl.querySelector("#rv-delete")?.addEventListener("click", async () => {
+      if (busy) return;
+      busy = true;
+      const snapshotIdx = idx;
+      const wasRevealed = revealed;
+      const wasDue = (isForm || item.vocab.status !== VOCAB_KNOWN) && (item.card.dueAt === null || item.card.dueAt <= Date.now());
+      const sessionGen = queueGen;
+      const removedEntries = queue.map((q, i) => ({ q, i })).filter(({ q, i }) => i >= idx && q.card.id === item.card.id);
       try {
         const res = await db.call("deleteCard", { cardId: item.card.id });
+        notifyReviewUpdated(res.dueReviewCount);
         if (unmounted) return;
         queue = queue.filter((q, i) => i < idx || q.card.id !== item.card.id);
         totalSaved = Math.max(0, totalSaved - 1);
-        appState.bootInfo.dueReviewCount = res.dueReviewCount;
-        notifyReviewUpdated();
+        const facet = facets.find((f) => f.corpusId === item.card.corpusId);
+        if (facet) {
+          facet.total = Math.max(0, facet.total - 1);
+          if (wasDue) facet.due = Math.max(0, facet.due - 1);
+          renderFilters();
+        }
         revealed = false;
         trExpanded = false;
-        toast("Card removed");
-        void renderCard();
+        editingNote = false;
+        if (res.card) {
+          const deletedCard = res.card;
+          const deletedAt = res.deletedAt;
+          let restored = false;
+          toast("Card removed", {
+            actionLabel: "Undo",
+            onAction: () => {
+              if (restored) return;
+              restored = true;
+              void (async () => {
+                try {
+                  const r = await db.call("restoreCard", { card: deletedCard, deletedAt });
+                  notifyReviewUpdated(r.dueReviewCount);
+                  if (!unmounted && isActive()) {
+                    if (sessionGen === queueGen) {
+                      if (r.card.id !== deletedCard.id) {
+                        for (const u of undoStack) {
+                          if (u.item.card.id === deletedCard.id) u.item = { ...u.item, card: { ...u.item.card, id: r.card.id } };
+                          if (u.snapshot?.cardId === deletedCard.id) u.snapshot = { ...u.snapshot, cardId: r.card.id };
+                        }
+                        if (reviewedIds.delete(deletedCard.id)) reviewedIds.add(r.card.id);
+                        if (practicedIds.delete(deletedCard.id)) practicedIds.add(r.card.id);
+                      }
+                      for (const { q, i } of removedEntries) {
+                        queue.splice(Math.min(i, queue.length), 0, { ...q, card: r.card });
+                      }
+                      totalSaved++;
+                      if (facet) {
+                        facet.total++;
+                        if (wasDue) facet.due++;
+                        renderFilters();
+                      }
+                      idx = Math.min(snapshotIdx, Math.max(0, queue.length - 1));
+                      revealed = wasRevealed;
+                      sessionEndedAt = null;
+                      await renderCard();
+                    } else {
+                      await loadQueue(practiceAll);
+                    }
+                  }
+                  toast("Card restored");
+                } catch (err) {
+                  restored = false;
+                  toast(`Could not restore card: ${err instanceof Error ? err.message : String(err)}`);
+                }
+              })();
+            },
+          });
+        } else {
+          toast("Card removed");
+        }
+        await renderCard();
       } catch (err) {
         toast(`Could not remove card: ${err instanceof Error ? err.message : String(err)}`);
       } finally {
-        ratingInFlight = false;
+        busy = false;
       }
     });
-    const rateButtons = [...pane.querySelectorAll<HTMLButtonElement>("[data-rate]")];
+
+    const rateButtons = [...stageEl.querySelectorAll<HTMLButtonElement>("[data-rate]")];
     rateButtons.forEach((btn) => {
       btn.addEventListener("click", async () => {
-        if (ratingInFlight) return;
-        ratingInFlight = true;
+        if (busy) return;
+        busy = true;
+        sessionStartedAt ??= Date.now();
         rateButtons.forEach((b) => { b.disabled = true; });
         try {
           const rating = Number(btn.dataset.rate) as ReviewRating;
-          let requeuedItem = item;
+          const label = RATING_LABELS.find(([r]) => r === rating)![1];
+          let snapshot: ReviewSnapshot | null = null;
+          let promoted = false;
+          let requeuedItem: DueReviewItem | undefined;
+          let paused: ReviewUndoEntry["paused"];
           if (!practiceAll) {
-            const now = Date.now();
             const res = await db.call("submitReview", { cardId: item.card.id, rating });
+            notifyReviewUpdated(res.dueReviewCount);
             if (unmounted) return;
-            appState.bootInfo.dueReviewCount = res.dueReviewCount;
-            notifyReviewUpdated();
+            snapshot = res.snapshot;
+            promoted = res.promoted;
+            const nextStatus = isForm ? item.vocab.status : mergeVocabStatusAfterReview(item.vocab.status, res.status);
+            if (res.snapshot.vocabStatus !== undefined) {
+              for (let i = queue.length - 1; i >= 0; i--) {
+                const q = queue[i]!;
+                if (!sameLemma(q.vocab, item.vocab)) continue;
+                q.vocab = { ...q.vocab, status: nextStatus };
+                if (i > idx && nextStatus === VOCAB_KNOWN && q.card.kind === "word") {
+                  (paused ??= []).push({ idx: i, item: q });
+                  queue.splice(i, 1);
+                }
+              }
+              options.onVocabChange();
+            }
             if (rating === 1) {
               requeuedItem = {
                 ...item,
@@ -1036,41 +1530,71 @@ async function renderReviewPane(
                   stability: res.stability,
                   difficulty: res.difficulty,
                   dueAt: res.dueAt,
-                  reviewedAt: now,
+                  reviewedAt: res.snapshot.changedAt,
                 },
-                vocab: {
-                  ...item.vocab,
-                  status: mergeVocabStatusAfterReview(item.vocab.status, res.status),
-                },
+                vocab: { ...item.vocab, status: nextStatus },
               };
             }
+          } else if (rating === 1) {
+            requeuedItem = { ...item };
           }
+          const wasReviewedBefore = reviewedIds.has(item.card.id);
+          const wasPracticedBefore = practicedIds.has(item.card.id);
+          const entry: ReviewUndoEntry = {
+            idx,
+            item,
+            rating,
+            snapshot,
+            promoted,
+            paused,
+            wasReviewedBefore,
+            wasPracticedBefore,
+            prevLapsedKnown: lastLapsedKnown,
+          };
+          undoStack.push(entry);
           reviewedIds.add(item.card.id);
-          if (rating === 1) queue = requeueReviewCard(queue, idx, 3, requeuedItem);
+          if (practiceAll) practicedIds.add(item.card.id);
+          ratingCounts[rating]++;
+          if (promoted) promotedCount++;
+          lastLapsedKnown = rating === 1 && !isForm && item.vocab.status === VOCAB_KNOWN
+            ? { lang: item.card.lang, lemma: item.card.lemma, homograph: item.card.homograph }
+            : null;
+          if (requeuedItem) queue = requeueReviewCard(queue, idx, 3, requeuedItem);
           idx++;
           revealed = false;
           trExpanded = false;
-          void renderCard();
+          editingNote = false;
+          await renderCard();
+          toast(`Rated ${label}`, { actionLabel: "Undo", onAction: () => void undoLastRating(entry) });
         } catch (err) {
-          ratingInFlight = false;
           rateButtons.forEach((b) => { b.disabled = false; });
           toast(`Could not save review: ${err instanceof Error ? err.message : String(err)}`);
+        } finally {
+          busy = false;
         }
       });
     });
-    applyDisplayScript(pane, item.card.corpusId, pack);
+
+    applyDisplayScript(stageEl, item.card.corpusId, pack);
+    if (noteInput) {
+      noteInput.focus();
+      noteInput.setSelectionRange(noteInput.value.length, noteInput.value.length);
+    }
   };
 
   const onKey = (e: KeyboardEvent) => {
-    if (studyShortcutBlocked(e)) return;
-    if (!revealed && (e.key === " " || e.key === "Enter")) {
-      const btn = pane.querySelector<HTMLButtonElement>("#rv-reveal");
+    if (studyShortcutBlocked(e) || busy || editingNote) return;
+    if ((e.key === "z" || e.key === "Z") && !e.shiftKey && undoStack.length > 0) {
+      e.preventDefault();
+      void undoLastRating();
+    } else if (!revealed && (e.key === " " || e.key === "Enter")) {
+      const btn = stageEl.querySelector<HTMLButtonElement>("#rv-reveal");
       if (btn) {
         e.preventDefault();
         btn.click();
       }
     } else if (revealed && e.key >= "1" && e.key <= "4") {
-      const btn = pane.querySelector<HTMLButtonElement>(`[data-rate="${e.key}"]`);
+      const btn = stageEl.querySelector<HTMLButtonElement>(`[data-rate="${e.key}"]`);
       if (btn && !btn.disabled) {
         e.preventDefault();
         btn.click();
@@ -1082,28 +1606,88 @@ async function renderReviewPane(
   return () => {
     unmounted = true;
     renderSeq++;
+    setReviewInProgress(false);
     document.removeEventListener("keydown", onKey);
   };
 }
 
-export async function renderGlobalReview(host: ViewHost): Promise<() => void> {
+/** The languages you have cards in, the most due first. */
+function renderReviewIndex(host: ViewHost, languages: readonly { summary: LanguageSummary; id: PackId }[]): () => void {
+  const entries = languages.map(({ summary, id }) => ({ ...summary, id, name: appState.catalog?.languages[id]?.name ?? summary.lang }))
+    .sort((a, b) => b.due - a.due || a.name.localeCompare(b.name, "en"));
+  const due = entries.reduce((n, e) => n + e.due, 0);
+  host.commit(`${renderTopbar({ crumbs: [...libraryCrumbs(), { label: "Review" }], activeNav: "review" })}
+  <main class="folio">
+    <header class="folio-head">
+      <h1>Review</h1>
+      <p class="folio-meta">${due ? `${due.toLocaleString("en")} due` : "Nothing due"} in ${entries.length} languages. Each language's cards are reviewed on their own.</p>
+    </header>
+    <ul class="index-list">${entries.map((e) => `<li><a class="directory-link" href="#/review/${e.id}">${esc(e.name)}<small>${
+      [e.due ? `${e.due.toLocaleString("en")} due` : "", `${e.cards.toLocaleString("en")} ${e.cards === 1 ? "card" : "cards"}`].filter(Boolean).join(" · ")
+    }</small></a></li>`).join("")}</ul>
+  </main>`);
   document.title = "Review · Glossa";
   appState.paletteContext = {};
+  return wireTopbar({});
+}
+
+/** One language's cards, #/review/<pack>. Without a language: the index, or the queue itself when only one language has cards. */
+export async function renderReview(host: ViewHost, packId?: string): Promise<() => void> {
+  let lang = packId;
+  const summaries = await db.call("getLanguageSummary");
+  if (!lang) {
+    const withCards = summaries.flatMap((summary) => {
+      const id = resolvePackId(summary.lang);
+      return summary.cards > 0 && id ? [{ summary, id }] : [];
+    });
+    if (withCards.length > 1) return renderReviewIndex(host, withCards);
+    if (withCards.length) {
+      lang = withCards[0]!.id;
+      history.replaceState(null, "", `#/review/${lang}`);
+    }
+  }
+  const langName = lang ? (appState.catalog?.languages[lang]?.name ?? lang) : "";
+  const code = lang ? PACK_CODES[lang as PackId] : undefined;
+  const primary = lang ? languageEditions(lang)[0] : undefined;
+  const pack = lang ? await loadLanguagePack(lang) : undefined;
+  const vocabMeta = (rows: LanguageSummary[]) => {
+    const summary = rows.find((s) => s.lang === code);
+    return summary ? `${summary.learning.toLocaleString("en")} learning · ${summary.known.toLocaleString("en")} known` : "";
+  };
   host.commit(`${renderTopbar({
-    crumbs: [...libraryCrumbs(), { label: "Review" }],
+    crumbs: [...(lang ? languageCrumbs(lang, langName) : libraryCrumbs()), { label: "Review" }],
+    lang,
+    pack,
     activeNav: "review",
   })}
   <main class="folio">
     <header class="folio-head">
-      <h1>Review</h1>
-      <p class="folio-meta">Contextual spaced-repetition cards across your installed texts</p>
+      <h1>Review${lang ? ` · ${esc(langName)}` : ""}</h1>
+      ${lang ? `<p class="folio-meta" id="review-vocab-meta">${vocabMeta(summaries)}</p>${languageLineHtml(lang, "review")}` : `<p class="folio-meta">Cards from the passages where you met each word</p>`}
     </header>
     <div id="global-review-pane"></div>
   </main>`);
 
+  document.title = lang ? `Review · ${langName}` : "Review · Glossa";
+  appState.paletteContext = { readerId: primary };
   let unmounted = false;
-  const unwireBar = wireTopbar({});
-  const unwirePane = await renderReviewPane(document.getElementById("global-review-pane")!, { isActive: () => !unmounted });
+  const pane = document.getElementById("global-review-pane")!;
+  const meta = document.getElementById("review-vocab-meta");
+  const unwireBar = wireTopbar({
+    readerId: primary,
+    pack,
+    onScriptChange: () => { if (pack && primary) applyDisplayScript(pane, primary, pack); },
+  });
+  const unwirePane = await renderReviewPane(pane, {
+    lang: code,
+    isActive: () => !unmounted,
+    onVocabChange: () => {
+      if (!meta || unmounted) return;
+      void db.call("getLanguageSummary").then((rows) => {
+        if (!unmounted) meta.textContent = vocabMeta(rows);
+      });
+    },
+  });
   return () => {
     unmounted = true;
     unwirePane();

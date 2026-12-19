@@ -14,7 +14,7 @@ import {
 import { MAX_ITEMS, type SyncItem, type SyncResponse } from "../../src/lib/sync-wire";
 import { db } from "./db.client";
 import type { WorkerMethodName } from "./protocol";
-import { appState, readStorage, removeStorage, writeStorage } from "./state";
+import { appState, readStorage, removeStorage, toast, writeStorage } from "./state";
 
 const SESSION_KEY = "cr-sync-session";
 const LAST_SYNC_KEY = "cr-sync-last";
@@ -22,15 +22,18 @@ const LAST_SYNC_KEY = "cr-sync-last";
 const MAX_BATCH_BYTES = 768 * 1024;
 const WRITE_DELAY_MS = 2000;
 
-/** Worker calls that change what syncs: each schedules a sync. */
+/** Worker calls that change what syncs: each schedules a sync. A lookup can make a word Learning and start its card. */
 const SYNCED_WRITES: Partial<Record<WorkerMethodName, true>> = {
+  lookupWord: true,
   setVocabStatus: true,
   bulkSetVocabStatus: true,
   setGrammarStatus: true,
   saveCard: true,
   deleteCard: true,
+  restoreCard: true,
   setCardNote: true,
   submitReview: true,
+  restoreReview: true,
   importUserDb: true,
 };
 
@@ -219,7 +222,16 @@ async function runSync(token: string, rerender: boolean): Promise<void> {
     const now = Date.now();
     writeStorage(LAST_SYNC_KEY, String(now));
     setStatus({ state: "idle", lastSyncedAt: now });
-    if (changed > 0 && rerender) void appState.renderRoute();
+    if (changed > 0 && rerender) {
+      if (reviewInProgress) {
+        toast("Synced updates — finish this card to refresh", {
+          actionLabel: "Refresh",
+          onAction: () => void appState.renderRoute(),
+        });
+      } else {
+        void appState.renderRoute();
+      }
+    }
   } catch (err) {
     setStatus({ state: "failed", lastSyncedAt, message: err instanceof Error ? err.message : String(err) });
   }
@@ -227,6 +239,12 @@ async function runSync(token: string, rerender: boolean): Promise<void> {
 
 let running: Promise<void> | null = null;
 let queued: { rerender: boolean } | null = null;
+let reviewInProgress = false;
+
+/** Marks an active review session so background syncs update badges without wiping the current card or queue. */
+export function setReviewInProgress(active: boolean): void {
+  reviewInProgress = active;
+}
 
 /**
  * Syncs now, or right after the sync under way. `rerender` redraws the page when other devices' changes arrived; a

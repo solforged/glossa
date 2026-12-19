@@ -1,12 +1,12 @@
 // Forms: every occurrence whose reading carries the chosen grammar ("aorist passive participles", "optatives of known
 // verbs"), with links to the passages, the grammar's tracking chips and a parsing drill over the same forms.
 import { formatCite } from "../../../src/lib/cite";
-import { renderTopbar, wireTopbar } from "../chrome";
+import { readerHasForms, renderTopbar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
 import type { FormSearchResponse } from "../protocol";
 import { esc, grammarChipTitle, grammarInventoryGroups } from "../render";
-import { appState, libraryCrumbs, packIdForReader } from "../state";
+import { appState, packIdForReader, readerCrumbs } from "../state";
 import { grammarDimension, grammarFeatureLabel, nextVocabStatus, VOCAB_NEW, type VocabStatus } from "../study";
 import type { ViewHost } from "../view-host";
 
@@ -27,6 +27,9 @@ export async function renderForms(host: ViewHost, readerId: string, params: URLS
     db.call("getGrammarInventory", { readerId }),
   ]);
   const pack = await loadLanguagePack(packId || home.langCode);
+  const requestedCollection = params.get("collection");
+  const collectionId = home.site.collections.find((c) => c.id === requestedCollection)?.id;
+  const collectionQuery = collectionId ? `?collection=${encodeURIComponent(collectionId)}` : "";
   const grammarStatuses: Record<string, VocabStatus> = await db.call("getGrammarStatuses", { lang: home.langCode });
   const groups = grammarInventoryGroups(inventory, pack);
   const featureLabel = (key: string) => grammarFeatureLabel(key, (m) => pack.describeMorph(m)) || key;
@@ -45,12 +48,14 @@ export async function renderForms(host: ViewHost, readerId: string, params: URLS
 
   host.commit(`${renderTopbar({
     crumbs: [
-      ...libraryCrumbs(),
-      { label: home.site.shortName, href: `#/${encodeURIComponent(readerId)}` },
-      { label: "Search", href: `#/${encodeURIComponent(readerId)}/search` },
+      ...readerCrumbs(readerId, packId, home.site, pack, collectionId),
+      { label: "Search", href: `#/${encodeURIComponent(readerId)}/search${collectionQuery}` },
       { label: "Forms" },
     ],
     readerId,
+    collectionId,
+    activeNav: "forms",
+    hasForms: readerHasForms(pack, inventory),
     pack,
   })}
   <main class="folio wide">
@@ -104,6 +109,7 @@ export async function renderForms(host: ViewHost, readerId: string, params: URLS
 
   const syncHash = () => {
     const qs = new URLSearchParams();
+    if (collectionId) qs.set("collection", collectionId);
     for (const key of chosen.values()) qs.append("f", key);
     if (workSlug) qs.set("work", workSlug);
     if (classFilter) qs.set("class", classFilter);
@@ -118,14 +124,14 @@ export async function renderForms(host: ViewHost, readerId: string, params: URLS
       actionsEl.innerHTML = "";
       return;
     }
-    const drill = new URLSearchParams({ tab: "parsing" });
+    const drill = new URLSearchParams({ tab: "parsing", ed: readerId });
     for (const key of feats) drill.append("g", key);
     actionsEl.innerHTML = `<div class="gchips"><span class="gchips-label">Track</span>${feats.map((key) => {
       const st = grammarStatuses[key] ?? VOCAB_NEW;
       const label = featureLabel(key);
       return `<button type="button" class="gchip" data-gfeat="${esc(key)}" data-gstate="${st}" aria-pressed="${st !== VOCAB_NEW}" title="${esc(grammarChipTitle(label, st))}">${esc(label)}</button>`;
     }).join("")}
-      ${res?.total ? `<a class="text-action fm-drill" href="#/${encodeURIComponent(readerId)}/study?${drill}">Drill these forms</a>` : ""}
+      ${res?.total ? `<a class="text-action fm-drill" href="#/words/${packId}/study?${drill}">Drill these forms</a>` : ""}
     </div>`;
   };
 
@@ -162,13 +168,13 @@ export async function renderForms(host: ViewHost, readerId: string, params: URLS
         return `<li class="conc-item">
           <a class="conc-cite" href="${href}">${esc(cite)}</a>
           <span class="conc-text" lang="${esc(pack.code)}"${pack.dir ? ` dir="${pack.dir}"` : ""}>${esc(h.excerpt.before)}<strong>${esc(h.excerpt.match)}</strong>${esc(h.excerpt.after)}</span>
-          <span class="fm-parse"><a href="#/${encodeURIComponent(readerId)}/lemma/${h.lemmaId}" lang="${esc(pack.code)}">${esc(h.lemma)}</a>${h.gloss ? ` <span class="faint">${esc(h.gloss)}</span>` : ""} · ${esc(d.form || d.pos)}</span>
+          <span class="fm-parse"><a href="#/${encodeURIComponent(readerId)}/lemma/${h.lemmaId}${collectionQuery}" lang="${esc(pack.code)}">${esc(h.lemma)}</a>${h.gloss ? ` <span class="faint">${esc(h.gloss)}</span>` : ""} · ${esc(d.form || d.pos)}</span>
         </li>`;
       }).join("")}</ul>
       ${res.total > PAGE_SIZE
         ? `<div class="work-foot">
             <span>${offset > 0 ? `<button class="text-action" type="button" id="fm-prev">← Earlier</button>` : ""}</span>
-            <span class="ui-sans muted">${offset + 1}–${Math.min(offset + PAGE_SIZE, res.total)} of ${res.total.toLocaleString("en")}</span>
+            <span class="ui-text muted">${offset + 1}–${Math.min(offset + PAGE_SIZE, res.total)} of ${res.total.toLocaleString("en")}</span>
             <span>${offset + PAGE_SIZE < res.total ? `<button class="text-action" type="button" id="fm-next">More →</button>` : ""}</span>
           </div>`
         : ""}`;

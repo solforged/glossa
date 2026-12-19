@@ -54,7 +54,7 @@ import {
 } from "../../src/lib/pack-wire";
 import { isParadigmSpellingCompatible, type Paradigm } from "../../src/lib/paradigm";
 import { MOVED, resolvePackId, type PackId } from "../../src/sites/registry";
-import { searchSql } from "./search-sql";
+import { glossaryPage, indexGlossary, lemmaConcordance, searchPassages, type GlossaryIndex, type ReferenceEdition } from "./reference-query";
 import { createStorageGate } from "./storage-gate";
 import {
   applyItems,
@@ -63,6 +63,8 @@ import {
   deleteCard as deleteCardRow,
   readSyncMeta,
   resetSyncMeta,
+  restoreCard as restoreCardRow,
+  type StoredCard as CardRow,
   type SyncSql,
 } from "./sync-store";
 import type {
@@ -70,7 +72,6 @@ import type {
   BookmarkRecord,
   BootInfo,
   CardsElsewhere,
-  ConcordanceHit,
   DecodedRow,
   DueReviewItem,
   FormSearchResponse,
@@ -82,19 +83,24 @@ import type {
   MorphDrillItem,
   MorphDrillSet,
   MyCardRow,
+  LanguageSummary,
   MyWordRow,
   MyWordsData,
   OutlineEntry,
   ParadigmDrillItem,
   ProgressRecord,
   ReaderHomeData,
+  ReferenceScope,
   ReviewQueueResult,
+  ReviewSnapshot,
   RpcRequest,
   RpcResponse,
   SavedCardRecord,
   SearchResponse,
   SectionVocab,
   SectionWord,
+  StartedReview,
+  StorageReason,
   StorageResumeResult,
   StudyPassageHit,
   VocabStateRecord,
@@ -111,29 +117,48 @@ import {
   buildParadigmDrill,
   computeWorkCoverage,
   createGrammarMatcher,
+  foldGloss,
   grammarFeaturesOf,
   inflectionSignature,
   mergeVocabStatusAfterReview,
   morphDrillTier,
   mulberry32,
+  newCardDueAt,
+  nextSyncTimestamp,
   paradigmDrillTier,
   planBulkVocabChanges,
   rankPassagesIPlusOne,
+  resolveCardSegment,
   scheduleReview,
   shuffleInPlace,
+  summarizeReviewScope,
+  truncateAtWord,
   VOCAB_KNOWN,
   VOCAB_LEARNING,
   VOCAB_NEW,
-  type BulkVocabChange,
   type DrillSource,
+  type ReviewScopeRow,
+  type TokenAnalysisCandidate,
   type VocabStatus,
 } from "./study";
 
 let sqlite3: Sqlite3Static;
 let poolUtil: SAHPoolUtil | null = null;
 let storageMode: "opfs" | "memory" = "memory";
-let storageReason: "locked" | "unsupported" | undefined;
+let storageReason: StorageReason | undefined;
 let userDb!: Database;
+
+const glossFoldDbs = new WeakSet<Database>();
+
+function ensureFoldGlossSql(db: Database): void {
+  if (glossFoldDbs.has(db)) return;
+  db.createFunction("fold_gloss", {
+    xFunc: (_ctx, val) => (typeof val === "string" ? foldGloss(val) : ""),
+    arity: 1,
+    deterministic: true,
+  });
+  glossFoldDbs.add(db);
+}
 
 /** Open pack handles keyed by filename (e.g. "corpus-italian.db", "lang-ita.db"). */
 const openPacks = new Map<string, Database>();
@@ -163,6 +188,8 @@ interface CorpusHandleCache {
 }
 /** Cached parsed site/works/schema metadata per open corpus DB handle. */
 const corpusHandleCache = new Map<string, CorpusHandleCache>();
+/** Keep just the last scoped index; filtering or paging must not re-read every lemma in the language. */
+let glossaryCache: { key: string; index: GlossaryIndex } | null = null;
 
 const SPELLING_BY_PACK: Readonly<Record<PackId, HydrationSpelling>> = {
   ang: { fold: foldAng, searchKey: searchKeyAng },
@@ -298,6 +325,7 @@ function hasPackFile(file: string): boolean {
 }
 
 function invalidatePackCache(file: string): void {
+  glossaryCache = null;
   packMetaCache.delete(file);
   corpusHandleCache.delete(file);
   paraCellKeysCache.delete(file);
@@ -416,6 +444,17 @@ function getCorpusCache(file: string): CorpusHandleCache {
   cached = { meta, site, worksList, worksById, worksBySlug, hasSearchKey, lexiconTotals: null, grammarInventory: null, formSearch: null };
   corpusHandleCache.set(file, cached);
   return cached;
+}
+
+function referenceEditions({ readerId, readerIds }: ReferenceScope): ReferenceEdition[] {
+  return (readerIds ?? [readerId]).map((id) => {
+    const file = `corpus-${id}.db`;
+    const { meta, site, worksById, hasSearchKey } = getCorpusCache(file);
+    return {
+      readerId: id, sql: wasmSqlTarget(getPackDb(file)), worksById, sides: site.sides,
+      hasFts: meta.fts_included === "1", hasSearchKey,
+    };
+  });
 }
 
 function getCorpusLexiconTotals(file: string): { total: number; totalOccurrences: number } {
@@ -626,14 +665,39 @@ function isCardWorkInstalled(corpusId: string, workSlug: string): boolean {
   }
 }
 
+/** SQL condition on cards `c`: a word card leaves review while its word is Known, and comes back if the word does. */
+const IN_REVIEW = `NOT (c.kind = 'word' AND EXISTS (SELECT 1 FROM vocab kv WHERE kv.lang = c.lang AND kv.lemma = c.lemma `
+  + `AND kv.homograph = c.homograph AND kv.status = ${VOCAB_KNOWN}))`;
+
 function getDueReviewCount(): number {
   const now = Date.now();
   const rows = queryRows<{ corpus_id: string; work_slug: string }>(
     userDb,
-    "SELECT corpus_id, work_slug FROM cards WHERE due_at IS NULL OR due_at <= ?",
+    `SELECT c.corpus_id, c.work_slug FROM cards c WHERE (c.due_at IS NULL OR c.due_at <= ?) AND ${IN_REVIEW}`,
     [now],
   );
   return rows.filter((r) => isCardWorkInstalled(r.corpus_id, r.work_slug)).length;
+}
+
+/** Both automatic and explicit saves share the daily allowance and revive the exact token's sync identity. */
+function createCard(input: Parameters<WorkerMethods["saveCard"]>[0], now: number): SavedCardRecord {
+  const { lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote } = input;
+  const waiting = queryRows<{ due_at: number }>(
+    userDb,
+    `SELECT due_at FROM cards c WHERE reviewed_at IS NULL AND due_at IS NOT NULL AND ${IN_REVIEW}`,
+  ).map((r) => r.due_at);
+  const dueAt = newCardDueAt(now, waiting);
+  const key = cardKey({ lang, lemma, homograph, corpus_id: corpusId, work_slug: workSlug, cite, tok_idx: tokIdx, kind });
+  const tombstone = queryOne<{ at: number }>(userDb, "SELECT at FROM card_tombstones WHERE key = ?", [key]);
+  const changedAt = nextSyncTimestamp(now, tombstone?.at);
+  const row = queryOne<CardRow>(
+    userDb,
+    "INSERT INTO cards (lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, due_at, created_at, changed_at) "
+    + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${CARD_COLUMNS}`,
+    [lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote?.trim() || null, dueAt, now, changedAt],
+  )!;
+  if (tombstone) execSql(userDb, "DELETE FROM card_tombstones WHERE key = ?", [key]);
+  return cardRecord(row);
 }
 
 function getRecentProgress(limit = 5): ProgressRecord[] {
@@ -869,25 +933,6 @@ function getVocabState(lang: string, lemma: string, homograph: string): VocabSta
 const CARD_COLUMNS = "id, lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, "
   + "due_at, stability, difficulty, reviewed_at, created_at";
 
-type CardRow = {
-  id: number;
-  lang: string;
-  lemma: string;
-  homograph: string;
-  corpus_id: string;
-  work_slug: string;
-  cite: string;
-  tok_idx: number;
-  kind: string;
-  morph_ud: string | null;
-  user_note: string | null;
-  due_at: number | null;
-  stability: number | null;
-  difficulty: number | null;
-  reviewed_at: number | null;
-  created_at: number;
-};
-
 function cardRecord(c: CardRow): SavedCardRecord {
   return {
     id: c.id,
@@ -918,12 +963,12 @@ function getLemmaCards(lang: string, lemma: string, homograph: string): SavedCar
 }
 
 /** Upserts even New, so a reset keeps the time it happened and can win over an older status from another device. */
-function writeGrammarStatus(lang: string, feat: string, status: VocabStatus): void {
+function writeGrammarStatus(lang: string, feat: string, status: VocabStatus, at = Date.now()): void {
   execSql(
     userDb,
     "INSERT INTO grammar (lang, feat, status, updated_at) VALUES (?, ?, ?, ?) "
     + "ON CONFLICT(lang, feat) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at",
-    [lang, feat, status, Date.now()],
+    [lang, feat, status, at],
   );
 }
 
@@ -1026,7 +1071,7 @@ async function downloadPackBytes(
     report("verify", rawBytes!.byteLength, rawBytes!.byteLength);
     const digest = await sha256Hex(rawBytes!);
     if (!digest) {
-      console.warn(`[classics-reader] crypto.subtle unavailable; skipping SHA-256 verification for ${progressLabel}`);
+      console.warn(`[glossa] crypto.subtle unavailable; skipping SHA-256 verification for ${progressLabel}`);
     } else if (digest !== info.sha256) {
       throw new Error(`Integrity check failed for ${progressLabel} (expected ${info.sha256.slice(0, 12)}, got ${digest.slice(0, 12)})`);
     }
@@ -1264,7 +1309,7 @@ function buildOutline(
 
 const OPFS_POOL_OPTIONS = {
   name: "opfs-sahpool",
-  directory: "/classics-reader-v1",
+  directory: "/glossa-v1",
   initialCapacity: 12,
   // A failed init (handles still held by another page) must neither delete the pool's files nor stay cached, so
   // acquisition can be retried. `forceReinitIfPreviouslyFailed` is missing from the library's typings.
@@ -1351,8 +1396,13 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       try {
         await openOpfsStorage(waitForLock && !gate.pauseRequested);
       } catch (err) {
-        storageReason = isOpfsLockError(err) ? "locked" : "unsupported";
-        console.warn("[classics-reader] OPFS unavailable, using in-memory storage:", err);
+        // The pool exists only once OPFS itself opened, so a failure after that is user.db's, not the browser's.
+        storageReason = isOpfsLockError(err) ? "locked" : poolUtil ? "unreadable" : "unsupported";
+        console.warn(`[glossa] offline storage ${storageReason}, using in-memory storage:`, err);
+        // Opening or migrating user.db can fail after the pool took every file's handle; release them so another
+        // tab, or this one after a reload, can still open the pool.
+        closeUserDb();
+        poolUtil?.pauseVfs();
         poolUtil = null;
         cachedOpfsFiles = null;
         userDb = new sqlite3.oo1.DB(":memory:", "ct");
@@ -1379,7 +1429,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       try {
         poolUtil.pauseVfs();
       } catch (err) {
-        console.warn("[classics-reader] could not release OPFS handles:", err);
+        console.warn("[glossa] could not release OPFS handles:", err);
         return false;
       }
     }
@@ -1661,7 +1711,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
   getWorkRows({ readerId, slug, startOrd, limit }): WorkRowsChunk {
     const corpusFile = `corpus-${readerId}.db`;
     const corpusDb = getPackDb(corpusFile);
-    const { site, worksBySlug } = getCorpusCache(corpusFile);
+    const { meta, site, worksBySlug } = getCorpusCache(corpusFile);
+    const includeGlossReading = meta.lang_code === "lzh" || Boolean(meta.lang_code?.startsWith("lzh-"));
     const translationSideCount = site.sides.filter((s) => s.role === "translation").length;
     const workRow = worksBySlug.get(slug);
     if (!workRow) throw new Error(`Work "${slug}" not found`);
@@ -1722,9 +1773,10 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         src: "e" | "a" | "w" | "n";
         seg: string | null;
         count: number;
+        gloss?: string | null;
       }>(
         corpusDb,
-        `SELECT a.id, a.lemma_id, l.lemma, l.homograph, m.ud AS morph, a.src, a.seg, l.count
+        `SELECT a.id, a.lemma_id, l.lemma, l.homograph, m.ud AS morph, a.src, a.seg, l.count${includeGlossReading ? ", l.gloss" : ""}
          FROM analyses a
          JOIN lemmas l ON l.id = a.lemma_id
          JOIN morphs m ON m.id = a.morph_id
@@ -1732,7 +1784,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         slice,
       );
       for (const a of found) {
-        analyses[a.id] = {
+        const summary: AnalysisSummary = {
           id: a.id,
           lemmaId: a.lemma_id,
           lemma: a.lemma,
@@ -1742,6 +1794,14 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
           seg: a.seg,
           count: a.count,
         };
+        if (includeGlossReading && a.gloss) {
+          const sep = a.gloss.indexOf(" · ");
+          const candidate = sep > 0 ? a.gloss.slice(0, sep).trim() : a.gloss.trim();
+          if (candidate && (sep > 0 || (!/\s/.test(candidate) && /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜńňǹḿ]/u.test(candidate)))) {
+            summary.reading = candidate;
+          }
+        }
+        analyses[a.id] = summary;
       }
     }
 
@@ -1898,10 +1958,11 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const ordered = analysisIds.map((id) => byId.get(id)).filter((x): x is NonNullable<typeof x> => Boolean(x));
 
     const lemmaFold = new Map<string, string>();
-    const lemmaKeys = new Map<string, { lemma: string; homograph: string }>();
+    const lemmaKeys = new Map<string, { lemma: string; homograph: string; morph: string }>();
     for (const a of ordered) {
       lemmaFold.set(a.lemma, a.fold);
-      lemmaKeys.set(`${a.lemma}\0${a.homograph}`, { lemma: a.lemma, homograph: a.homograph });
+      const key = `${a.lemma}\0${a.homograph}`;
+      if (!lemmaKeys.has(key)) lemmaKeys.set(key, { lemma: a.lemma, homograph: a.homograph, morph: a.morph });
     }
 
     const dicts: Record<string, DictHit | null> = {};
@@ -1926,17 +1987,22 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       Object.values(dicts).flatMap((hit) => hit?.parts ?? []),
     );
 
-    // Optionally record lookup in user.db (a count only: looking a word up says nothing about knowing it)
-    // and return current vocab + saved cards for these lemmas.
+    // Record the lookup. A second lookup of a word whose status was never chosen makes it Learning, and a Learning word
+    // without a review card starts its review here, at the line where it was met.
     const now = Date.now();
     const vocab: Record<string, VocabStateRecord> = {};
     const cards: SavedCardRecord[] = [];
-    for (const [key, { lemma, homograph }] of lemmaKeys) {
+    let review: StartedReview | undefined;
+    let statusChanged = false;
+    for (const [key, { lemma, homograph, morph }] of lemmaKeys) {
+      const before = recordLookup ? getVocabState(langCode, lemma, homograph).status : undefined;
       if (recordLookup) {
         execSql(
           userDb,
           "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at) VALUES (?, ?, ?, 0, 1, ?) "
-          + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET lookups = lookups + 1, updated_at = excluded.updated_at",
+          + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET lookups = lookups + 1, updated_at = excluded.updated_at, "
+          + `status = CASE WHEN status = ${VOCAB_NEW} AND status_at IS NULL AND lookups >= 1 THEN ${VOCAB_LEARNING} ELSE status END, `
+          + `status_at = CASE WHEN status = ${VOCAB_NEW} AND status_at IS NULL AND lookups >= 1 THEN excluded.updated_at ELSE status_at END`,
           [langCode, lemma, homograph, now],
         );
         execSql(
@@ -1946,8 +2012,18 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         );
       }
       vocab[key] = getVocabState(langCode, lemma, homograph);
-      cards.push(...getLemmaCards(langCode, lemma, homograph));
+      if (before !== undefined && before !== vocab[key].status) statusChanged = true;
+      const saved = getLemmaCards(langCode, lemma, homograph);
+      if (recordLookup && vocab[key].status === VOCAB_LEARNING && !saved.some((c) => c.kind === "word")) {
+        const card = createCard({ lang: langCode, lemma, homograph, corpusId: readerId, workSlug, cite, tokIdx, morphUd: morph, kind: "word" }, now);
+        cards.push(card);
+        const dueAt = card.dueAt!;
+        review = { dueAt: Math.min(dueAt, review?.dueAt ?? dueAt), dueReviewCount: 0 };
+      }
+      cards.push(...saved);
     }
+    if (statusChanged) invalidateFormSearchCache(langCode);
+    if (review) review.dueReviewCount = getDueReviewCount();
 
     return {
       analyses: ordered.map((a) => ({
@@ -1965,6 +2041,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       paradigms,
       vocab,
       cards,
+      ...(review ? { review } : {}),
     };
   },
 
@@ -1978,20 +2055,23 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     return row?.html ?? "";
   },
 
-  getLexicon({ readerId, query, queryKey, queryFold, sort, statusFilter, offset, limit }): LexiconPage {
+  getLexicon(args): LexiconPage {
+    const { readerId, query, queryKey, queryFold, sort, statusFilter, offset, limit } = args;
     const corpusFile = `corpus-${readerId}.db`;
     const corpusDb = getPackDb(corpusFile);
     const { meta, hasSearchKey } = getCorpusCache(corpusFile);
     const langCode = meta.lang_code!;
     const userVocab = loadUserVocabMap(langCode);
-    const totals = getCorpusLexiconTotals(corpusFile);
+    const wholeEdition = args.collection === "all" && (args.readerIds?.length ?? 1) === 1;
+    const totals = wholeEdition ? getCorpusLexiconTotals(corpusFile) : null;
 
     // Fast short-circuit when filtering for non-new status with an empty user vocab table.
-    if (userVocab.size === 0 && (statusFilter === "learning" || statusFilter === "known")) {
+    if (totals && userVocab.size === 0 && (statusFilter === "learning" || statusFilter === "known")) {
       return { total: totals.total, filtered: 0, totalOccurrences: totals.totalOccurrences, rows: [] };
     }
 
     const q = query.trim().toLowerCase();
+    const qGloss = q ? foldGloss(q) : "";
     const qKey = queryKey?.trim() ?? "";
     const qFold = queryFold?.trim() ?? (q ? foldForLang(langCode, q) : "");
     const escapeLike = (s: string) => `%${s.replace(/[\\_%]/g, "\\$&")}%`;
@@ -1999,12 +2079,18 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     // SQL-backed fast path for frequency-sorted unfiltered or ASCII/folded queries (reads only `limit` rows, not 25k).
     const statusFast = statusFilter === "all" || (userVocab.size === 0 && statusFilter === "new");
     const asciiQuery = /^[\x00-\x7f]*$/.test(q);
-    if (sort === "freq" && statusFast && (!q || asciiQuery)) {
+    if (totals && sort === "freq" && statusFast && (!q || asciiQuery)) {
       let whereSql = "l.count > 0";
       const bind: unknown[] = [];
       if (q) {
+        const likeQ = escapeLike(q);
         const conds = ["LOWER(l.lemma) LIKE ? ESCAPE '\\'", "l.fold LIKE ? ESCAPE '\\'", "LOWER(l.gloss) LIKE ? ESCAPE '\\'"];
-        bind.push(escapeLike(q), escapeLike(q), escapeLike(q));
+        bind.push(likeQ, likeQ, likeQ);
+        if (qGloss) {
+          ensureFoldGlossSql(corpusDb);
+          conds.push("(l.gloss GLOB '*[^ -~]*' AND fold_gloss(l.gloss) LIKE ? ESCAPE '\\')");
+          bind.push(escapeLike(qGloss));
+        }
         if (qFold && qFold !== q) {
           conds.push("l.fold LIKE ? ESCAPE '\\'");
           bind.push(escapeLike(qFold));
@@ -2042,6 +2128,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         rows: pageRows.map((r): LexiconRow => {
           const uv = userVocab.get(`${r.lemma}\0${r.homograph}`);
           return {
+            readerId,
             id: r.id,
             lemma: r.lemma,
             homograph: r.homograph,
@@ -2056,72 +2143,18 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       };
     }
 
-    const all = queryRows<{
-      id: number;
-      lemma: string;
-      fold: string;
-      search_key?: string;
-      homograph: string;
-      upos: string;
-      morph: string;
-      gloss: string;
-      count: number;
-    }>(
-      corpusDb,
-      hasSearchKey
-        ? "SELECT l.id, l.lemma, l.fold, l.search_key, l.homograph, l.upos, m.ud AS morph, l.gloss, l.count "
-          + "FROM lemmas l JOIN morphs m ON m.id = l.morph_id WHERE l.count > 0 ORDER BY l.count DESC, l.id"
-        : "SELECT l.id, l.lemma, l.fold, l.homograph, l.upos, m.ud AS morph, l.gloss, l.count "
-          + "FROM lemmas l JOIN morphs m ON m.id = l.morph_id WHERE l.count > 0 ORDER BY l.count DESC, l.id",
-    );
-
-    const filtered: LexiconRow[] = [];
-    for (const r of all) {
-      const uv = userVocab.get(`${r.lemma}\0${r.homograph}`);
-      const status: VocabStatus = uv?.status ?? VOCAB_NEW;
-      if (statusFilter === "new" && status !== VOCAB_NEW) continue;
-      if (statusFilter === "learning" && status !== VOCAB_LEARNING) continue;
-      if (statusFilter === "known" && status !== VOCAB_KNOWN) continue;
-      if (
-        q
-        && !r.lemma.toLowerCase().includes(q)
-        && !r.fold.includes(q)
-        && !(qFold && r.fold.includes(qFold))
-        && !(qKey && r.search_key && r.search_key.includes(qKey))
-        && !r.gloss.toLowerCase().includes(q)
-      ) {
-        continue;
-      }
-      filtered.push({
-        id: r.id,
-        lemma: r.lemma,
-        homograph: r.homograph,
-        upos: r.upos,
-        morph: r.morph,
-        gloss: r.gloss,
-        count: r.count,
-        status,
-        lookups: uv?.lookups ?? 0,
-      });
+    const key = JSON.stringify([args.readerIds ?? readerId, args.collection]);
+    if (glossaryCache?.key !== key) {
+      glossaryCache = { key, index: indexGlossary(referenceEditions(args), args.collection) };
     }
-
-    if (sort === "alpha") {
-      const compare = new Intl.Collator(langCode === "hbo" ? "he" : langCode).compare;
-      filtered.sort((a, b) => compare(a.lemma, b.lemma) || b.count - a.count);
-    }
-
-    return {
-      total: totals.total,
-      filtered: filtered.length,
-      totalOccurrences: totals.totalOccurrences,
-      rows: filtered.slice(offset, offset + limit),
-    };
+    return glossaryPage(glossaryCache.index, langCode, userVocab, { ...args, queryFold: qFold });
   },
 
-  async getLemmaDetail({ readerId, packId, lemmaId, concOffset, concLimit }): Promise<LemmaDetailData> {
+  async getLemmaDetail(args): Promise<LemmaDetailData> {
+    const { readerId, packId, lemmaId } = args;
     const corpusFile = `corpus-${readerId}.db`;
     const corpusDb = getPackDb(corpusFile);
-    const { meta, site, worksById: worksMap } = getCorpusCache(corpusFile);
+    const { meta, site } = getCorpusCache(corpusFile);
     const langCode = meta.lang_code!;
     const langFile = resolveLangFile(packId, langCode);
 
@@ -2149,67 +2182,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     ]);
     const partDicts = await lookupPartDicts(corpusDb, corpusFile, langFile, langCode, dict?.parts ?? []);
 
-    const postingRows = queryRows<{ work_id: number; count: number; postings: Uint8Array }>(
-      corpusDb,
-      "SELECT work_id, count, postings FROM lemma_postings WHERE lemma_id = ? ORDER BY work_id",
-      [lemmaId],
-    );
-
-    const byWork: { slug: string; title: string; count: number }[] = [];
-    let totalPostings = 0;
-    const slicePostings: { workId: number; rowId: number; tokIdx: number; probable: boolean }[] = [];
-    for (const pr of postingRows) {
-      const w = worksMap.get(pr.work_id);
-      if (w) byWork.push({ slug: w.slug, title: w.meta.title, count: pr.count });
-      const bucketStart = totalPostings;
-      const bucketEnd = bucketStart + pr.count;
-      totalPostings = bucketEnd;
-      if (bucketEnd <= concOffset || slicePostings.length >= concLimit) continue;
-      const decoded = decodePostings(asBytes(pr.postings));
-      const startInBucket = Math.max(0, concOffset - bucketStart);
-      for (let i = startInBucket; i < decoded.length && slicePostings.length < concLimit; i++) {
-        const p = decoded[i]!;
-        slicePostings.push({ workId: pr.work_id, rowId: p.rowId, tokIdx: p.tokIdx, probable: p.probable });
-      }
-    }
-
-    const rowIds = [...new Set(slicePostings.map((p) => p.rowId))];
-    const rowMap = new Map<number, { cite: string; src_text: string; layout_json: string | null; tok_blob: Uint8Array }>();
-    for (let i = 0; i < rowIds.length; i += 400) {
-      const slice = rowIds.slice(i, i + 400);
-      const found = queryRows<{ id: number; cite: string; src_text: string; layout_json: string | null; tok_blob: Uint8Array }>(
-        corpusDb,
-        `SELECT id, cite, src_text, layout_json, tok_blob FROM rows WHERE id IN (${slice.map(() => "?").join(",")})`,
-        slice,
-      );
-      for (const r of found) rowMap.set(r.id, r);
-    }
-
-    const tokenCache = new Map<number, ReturnType<typeof decodeTokenStream>>();
-    const concordance: ConcordanceHit[] = [];
-    for (const p of slicePostings) {
-      const row = rowMap.get(p.rowId);
-      const w = worksMap.get(p.workId);
-      if (!row || !w) continue;
-      let toks = tokenCache.get(p.rowId);
-      if (!toks) {
-        toks = decodeTokenStream(asBytes(row.tok_blob));
-        tokenCache.set(p.rowId, toks);
-      }
-      const tok = toks[p.tokIdx];
-      if (!tok) continue;
-      const excerpt = extractTokenExcerpt(row.cite, row.src_text, row.layout_json, tok, 64);
-      concordance.push({
-        workSlug: w.slug,
-        workTitle: w.meta.title,
-        workAbbr: w.meta.abbr,
-        workLevels: w.meta.levels,
-        rowCite: row.cite,
-        excerpt,
-        probable: p.probable,
-      });
-    }
-
+    const { byWork, totalPostings, concordance } = lemmaConcordance(referenceEditions(args), args, l);
     const vocab = getVocabState(langCode, l.lemma, l.homograph);
     const cards = getLemmaCards(langCode, l.lemma, l.homograph);
 
@@ -2229,7 +2202,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         upos: l.upos,
         morph: l.morph,
         gloss: l.gloss,
-        count: l.count,
+        count: totalPostings,
       },
       vocab,
       dict,
@@ -2243,37 +2216,10 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
   },
 
   searchCorpus(args): SearchResponse {
-    const corpusFile = `corpus-${args.readerId}.db`;
-    const corpusDb = getPackDb(corpusFile);
-    const { meta, worksById: workMap } = getCorpusCache(corpusFile);
-    const hasFts = meta.fts_included === "1";
-    const workIds = args.collection === "all" ? null :
-      [...workMap].filter(([, w]) => w.meta.collection === args.collection).map(([id]) => id);
-    const sql = searchSql(args, hasFts, workIds);
-    if (!sql) return { total: 0, hits: [], usedFts: hasFts };
-
-    const matched = queryRows<{ work_id: number; cite: string; src_text: string; tr_text: string | null }>(
-      corpusDb, sql.page, sql.pageBind,
-    );
-    return {
-      total: matched.length < sql.pageSize ? sql.pageOffset + matched.length : Number(queryOne(corpusDb, sql.count, sql.bind)!.n),
-      usedFts: sql.usedFts,
-      hits: matched.map((r) => {
-        const w = workMap.get(r.work_id)!;
-        return {
-          workSlug: w.slug,
-          workTitle: w.meta.title,
-          workAbbr: w.meta.abbr,
-          collection: w.meta.collection,
-          cite: r.cite,
-          srcText: r.src_text,
-          trText: r.tr_text,
-        };
-      }),
-    };
+    return searchPassages(referenceEditions(args), args);
   },
 
-  setVocabStatus({ lang, lemma, homograph, status }): VocabStateRecord {
+  setVocabStatus({ lang, lemma, homograph, status, place }) {
     const now = Date.now();
     execSql(
       userDb,
@@ -2283,7 +2229,11 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       [lang, lemma, homograph, status, now, now],
     );
     invalidateFormSearchCache(lang);
-    return getVocabState(lang, lemma, homograph);
+    const reviewCard = status === VOCAB_LEARNING && place && !queryOne(
+      userDb, "SELECT 1 FROM cards WHERE lang = ? AND lemma = ? AND homograph = ? AND kind = 'word' LIMIT 1", [lang, lemma, homograph],
+    ) ? createCard({ lang, lemma, homograph, ...place, kind: "word" }, now) : null;
+    // Known takes a word's cards out of review and New or Learning brings them back, so the due count moves either way.
+    return { ...getVocabState(lang, lemma, homograph), reviewCard, reviewDueAt: reviewCard?.dueAt ?? null, dueReviewCount: getDueReviewCount() };
   },
 
   getGrammarStatuses({ lang }): Record<string, VocabStatus> {
@@ -2294,7 +2244,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     writeGrammarStatus(lang, feat, status);
   },
 
-  bulkSetVocabStatus({ readerId, status = VOCAB_KNOWN, onlyNew = false, lemmaIds, workSlug, cite, restore }): { changes: BulkVocabChange[] } {
+  bulkSetVocabStatus({ readerId, status = VOCAB_KNOWN, onlyNew = false, lemmaIds, workSlug, cite, restore }) {
     const corpusFile = `corpus-${readerId}.db`;
     const corpusDb = getPackDb(corpusFile);
     const { meta, worksBySlug } = getCorpusCache(corpusFile);
@@ -2307,14 +2257,14 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       targets = lemmaIds.map((lemmaId) => ({ lemmaId, status }));
     } else if (workSlug) {
       const workRow = worksBySlug.get(workSlug);
-      if (!workRow) return { changes: [] };
+      if (!workRow) return { changes: [], dueReviewCount: getDueReviewCount() };
       if (cite !== undefined) {
         const row = queryOne<{ lemmas_blob: Uint8Array }>(
           corpusDb,
           "SELECT lemmas_blob FROM rows WHERE work_id = ? AND cite = ?",
           [workRow.id, cite],
         );
-        if (!row) return { changes: [] };
+        if (!row) return { changes: [], dueReviewCount: getDueReviewCount() };
         targets = decodeIdList(asBytes(row.lemmas_blob)).map((lemmaId) => ({ lemmaId, status }));
       } else {
         const postings = queryRows<{ lemma_id: number }>(
@@ -2325,7 +2275,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         targets = postings.map((p) => ({ lemmaId: p.lemma_id, status }));
       }
     }
-    if (!targets.length) return { changes: [] };
+    if (!targets.length) return { changes: [], dueReviewCount: getDueReviewCount() };
 
     const uniqueIds = [...new Set(targets.map((t) => t.lemmaId))];
     const lemmaById = new Map<number, { lemma: string; homograph: string }>();
@@ -2349,7 +2299,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       },
       onlyNew && !restore,
     );
-    if (!changes.length) return { changes: [] };
+    if (!changes.length) return { changes: [], dueReviewCount: getDueReviewCount() };
 
     const now = Date.now();
     userDb.exec("BEGIN");
@@ -2370,7 +2320,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       throw err;
     }
     invalidateFormSearchCache(langCode);
-    return { changes };
+    return { changes, dueReviewCount: getDueReviewCount() };
   },
 
   saveProgress({ corpusId, workSlug, cite, ord }): void {
@@ -2401,44 +2351,54 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     return true;
   },
 
-  saveCard({ lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote }) {
+  saveCard(input) {
+    const { lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind } = input;
     const now = Date.now();
-    // A word card says the word is being learned: promote untouched New -> Learning without touching Known.
-    // A form card drills grammar, so the word keeps its status.
+    // A form drills grammar. A word save promotes only New, never demoting Known.
     if (kind === "word") {
-      execSql(
+      const changed = queryOne(
         userDb,
-        "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at, status_at) VALUES (?, ?, ?, 1, 0, ?, ?) "
-        + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET status = CASE WHEN status = 0 THEN 1 ELSE status END, "
-        + "status_at = CASE WHEN status = 0 THEN excluded.status_at ELSE status_at END, updated_at = excluded.updated_at",
+        `INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at, status_at) VALUES (?, ?, ?, ${VOCAB_LEARNING}, 0, ?, ?) `
+        + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET status = excluded.status, "
+        + `status_at = excluded.status_at, updated_at = excluded.updated_at WHERE vocab.status = ${VOCAB_NEW} RETURNING 1`,
         [lang, lemma, homograph, now, now],
       );
-      invalidateFormSearchCache(lang);
+      if (changed) invalidateFormSearchCache(lang);
     }
-    // Avoid duplicating the exact same passage token card of this kind.
-    let row = queryOne<CardRow>(
+    const existing = queryOne<CardRow>(
       userDb,
-      `SELECT ${CARD_COLUMNS} FROM cards `
-      + "WHERE lang = ? AND lemma = ? AND homograph = ? AND corpus_id = ? AND work_slug = ? AND cite = ? AND tok_idx = ? AND kind = ?",
+      `SELECT ${CARD_COLUMNS} FROM cards WHERE lang = ? AND lemma = ? AND homograph = ? AND corpus_id = ? `
+      + "AND work_slug = ? AND cite = ? AND tok_idx = ? AND kind = ? LIMIT 1",
       [lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind],
     );
-    if (!row) {
-      execSql(
-        userDb,
-        "INSERT INTO cards (lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, due_at, created_at, "
-        + "changed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        [lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote ?? null, now, now, now],
-      );
-      row = queryOne<CardRow>(userDb, `SELECT ${CARD_COLUMNS} FROM cards WHERE id = last_insert_rowid()`)!;
-      const identity = { lang, lemma, homograph, corpus_id: corpusId, work_slug: workSlug, cite, tok_idx: tokIdx, kind };
-      execSql(userDb, "DELETE FROM card_tombstones WHERE key = ?", [cardKey(identity)]);
-    }
-    return { card: cardRecord(row), dueReviewCount: getDueReviewCount() };
+    return { card: existing ? cardRecord(existing) : createCard(input, now), dueReviewCount: getDueReviewCount() };
   },
 
   deleteCard({ cardId }) {
-    deleteCardRow(syncSqlOf(userDb), cardId, Date.now());
-    return { dueReviewCount: getDueReviewCount() };
+    const { card, deletedAt } = deleteCardRow(syncSqlOf(userDb), cardId, Date.now());
+    return { card: card ? cardRecord(card) : null, deletedAt, dueReviewCount: getDueReviewCount() };
+  },
+
+  restoreCard({ card, deletedAt }) {
+    const id = restoreCardRow(syncSqlOf(userDb), {
+      id: card.id,
+      lang: card.lang,
+      lemma: card.lemma,
+      homograph: card.homograph,
+      corpus_id: card.corpusId,
+      work_slug: card.workSlug,
+      cite: card.cite,
+      tok_idx: card.tokIdx,
+      kind: card.kind,
+      morph_ud: card.morphUd,
+      user_note: card.userNote,
+      due_at: card.dueAt,
+      stability: card.stability,
+      difficulty: card.difficulty,
+      reviewed_at: card.reviewedAt,
+      created_at: card.createdAt,
+    }, deletedAt, Date.now());
+    return { card: { ...card, id }, dueReviewCount: getDueReviewCount() };
   },
 
   setCardNote({ cardId, note }): void {
@@ -2581,75 +2541,93 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     return { total: matches.length, hits };
   },
 
-  getMyWords({ readerId }): MyWordsData {
-    const corpusFile = `corpus-${readerId}.db`;
-    const corpusDb = getPackDb(corpusFile);
-    const { meta, site, worksList, worksById, worksBySlug } = getCorpusCache(corpusFile);
-    const langCode = meta.lang_code!;
+  getMyWords({ lang, readerIds }): MyWordsData {
+    const editions = readerIds.filter((id) => hasPackFile(`corpus-${id}.db`)).map((readerId) => {
+      const file = `corpus-${readerId}.db`;
+      return { readerId, db: getPackDb(file), ...getCorpusCache(file) };
+    });
+    const first = editions[0]?.meta;
 
-    // Words the learner marked or looked up, as far as this reader's texts contain them.
+    // Words the learner marked or looked up, as far as the editions' texts contain them: one row per word, its
+    // occurrences summed, its glossary link in the first edition that has it and its gloss from the first that glosses it.
     const touched = new Map(queryRows<{ lemma: string; homograph: string; status: number; lookups: number; updated_at: number }>(
       userDb,
       "SELECT lemma, homograph, status, lookups, updated_at FROM vocab WHERE lang = ? AND (status <> 0 OR lookups > 0)",
-      [langCode],
+      [lang],
     ).map((v) => [`${v.lemma}\0${v.homograph}`, v]));
-    const words: MyWordRow[] = [];
+    const byKey = new Map<string, MyWordRow>();
     if (touched.size) {
-      for (const l of queryRows<{ id: number; lemma: string; homograph: string; upos: string; morph: string; gloss: string; count: number }>(
-        corpusDb,
-        "SELECT l.id, l.lemma, l.homograph, l.upos, m.ud AS morph, l.gloss, l.count FROM lemmas l JOIN morphs m ON m.id = l.morph_id WHERE l.count > 0",
-      )) {
-        const v = touched.get(`${l.lemma}\0${l.homograph}`);
-        if (!v) continue;
-        words.push({
-          lemmaId: l.id,
-          lemma: l.lemma,
-          homograph: l.homograph,
-          upos: l.upos,
-          morph: l.morph,
-          gloss: l.gloss,
-          count: l.count,
-          status: v.status as VocabStatus,
-          lookups: v.lookups,
-          updatedAt: v.updated_at,
-          workSlugs: [],
-        });
-      }
-      const byId = new Map(words.map((w) => [w.lemmaId, w]));
-      const ids = [...byId.keys()];
-      for (let i = 0; i < ids.length; i += 400) {
-        const slice = ids.slice(i, i + 400);
-        for (const p of queryRows<{ lemma_id: number; work_id: number }>(
-          corpusDb,
-          `SELECT lemma_id, work_id FROM lemma_postings WHERE lemma_id IN (${slice.map(() => "?").join(",")})`,
-          slice,
+      for (const ed of editions) {
+        const byId = new Map<number, MyWordRow>();
+        for (const l of queryRows<{ id: number; lemma: string; homograph: string; upos: string; morph: string; gloss: string; count: number }>(
+          ed.db,
+          "SELECT l.id, l.lemma, l.homograph, l.upos, m.ud AS morph, l.gloss, l.count FROM lemmas l JOIN morphs m ON m.id = l.morph_id WHERE l.count > 0",
         )) {
-          const slug = worksById.get(p.work_id)?.slug;
-          if (slug) byId.get(p.lemma_id)!.workSlugs.push(slug);
+          const key = `${l.lemma}\0${l.homograph}`;
+          const v = touched.get(key);
+          if (!v) continue;
+          let word = byKey.get(key);
+          if (word) {
+            word.count += l.count;
+            word.gloss ||= l.gloss;
+          } else {
+            word = {
+              readerId: ed.readerId,
+              lemmaId: l.id,
+              lemma: l.lemma,
+              homograph: l.homograph,
+              upos: l.upos,
+              morph: l.morph,
+              gloss: l.gloss,
+              count: l.count,
+              status: v.status as VocabStatus,
+              lookups: v.lookups,
+              updatedAt: v.updated_at,
+              works: [],
+            };
+            byKey.set(key, word);
+          }
+          byId.set(l.id, word);
+        }
+        const ids = [...byId.keys()];
+        for (let i = 0; i < ids.length; i += 400) {
+          const slice = ids.slice(i, i + 400);
+          for (const p of queryRows<{ lemma_id: number; work_id: number }>(
+            ed.db,
+            `SELECT lemma_id, work_id FROM lemma_postings WHERE lemma_id IN (${slice.map(() => "?").join(",")})`,
+            slice,
+          )) {
+            const slug = ed.worksById.get(p.work_id)?.slug;
+            if (slug) byId.get(p.lemma_id)!.works.push(`${ed.readerId}/${slug}`);
+          }
         }
       }
-      words.sort((a, b) => b.updatedAt - a.updatedAt);
     }
+    const words = [...byKey.values()].sort((a, b) => b.updatedAt - a.updatedAt);
 
+    // Cards of the language, each read from its own edition; a card whose edition is not on the device keeps its
+    // place without a passage.
     type ExcerptRow = { cite: string; src_text: string; layout_json: string | null; tok_blob: Uint8Array };
     const rowCache = new Map<string, ExcerptRow | undefined>();
+    const editionById = new Map(editions.map((ed) => [ed.readerId, ed]));
     const cards = queryRows<CardRow>(
       userDb,
-      `SELECT ${CARD_COLUMNS} FROM cards WHERE corpus_id = ? ORDER BY created_at DESC`,
-      [readerId],
+      `SELECT ${CARD_COLUMNS} FROM cards WHERE lang = ? ORDER BY created_at DESC`,
+      [lang],
     ).map((c): MyCardRow => {
-      const work = worksBySlug.get(c.work_slug);
-      const lemmaRow = queryOne<{ id: number; gloss: string }>(
-        corpusDb,
+      const ed = editionById.get(c.corpus_id);
+      const work = ed?.worksBySlug.get(c.work_slug);
+      const lemmaRow = ed && queryOne<{ id: number; gloss: string }>(
+        ed.db,
         "SELECT id, gloss FROM lemmas WHERE lemma = ? AND homograph = ? LIMIT 1",
         [c.lemma, c.homograph],
       );
       let excerpt: MyCardRow["excerpt"] = null;
-      if (work) {
-        const key = `${work.id}\0${c.cite}`;
+      if (ed && work) {
+        const key = `${c.corpus_id}\0${work.id}\0${c.cite}`;
         if (!rowCache.has(key)) {
           rowCache.set(key, queryOne<ExcerptRow>(
-            corpusDb,
+            ed.db,
             "SELECT cite, src_text, layout_json, tok_blob FROM rows WHERE work_id = ? AND cite = ?",
             [work.id, c.cite],
           ));
@@ -2660,6 +2638,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       }
       return {
         card: cardRecord(c),
+        inReview: c.kind !== "word" || touched.get(`${c.lemma}\0${c.homograph}`)?.status !== VOCAB_KNOWN,
         lemmaId: lemmaRow?.id ?? null,
         gloss: lemmaRow?.gloss ?? "",
         workTitle: work?.meta.title ?? c.work_slug,
@@ -2670,95 +2649,115 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     });
 
     return {
-      readerId,
-      langCode,
-      langName: meta.lang_name!,
-      ...(meta.lang_dir === "rtl" ? { langDir: "rtl" as const } : {}),
-      site,
-      works: worksList.map((w) => ({ slug: w.slug, title: w.meta.title })),
+      langCode: lang,
+      langName: first?.lang_name ?? lang,
+      ...(first?.lang_dir === "rtl" ? { langDir: "rtl" as const } : {}),
+      editions: editions.map((ed) => ({
+        readerId: ed.readerId,
+        name: ed.site.shortName,
+        works: ed.worksList.map((w) => ({ slug: w.slug, title: w.meta.title })),
+      })),
       words,
       grammar: queryRows<{ feat: string; status: number; updated_at: number }>(
         userDb,
         "SELECT feat, status, updated_at FROM grammar WHERE lang = ? AND status <> 0 ORDER BY updated_at DESC",
-        [langCode],
+        [lang],
       ).map((g) => ({ feat: g.feat, status: g.status as VocabStatus, updatedAt: g.updated_at })),
       cards,
     };
   },
 
-  getDueReviews({ lang, limit = 25, includeAll = false }): ReviewQueueResult {
-    const now = Date.now();
-    // Cards in works not downloaded here (saved on another device) wait for them, and the learner hears where.
-    const elsewhere = new Map<string, CardsElsewhere>();
-    const scopeRows = queryRows<{ corpus_id: string; work_slug: string; due_at: number | null }>(
+  getLanguageSummary(): LanguageSummary[] {
+    const byLang = new Map<string, LanguageSummary>();
+    const entry = (lang: string) => {
+      let e = byLang.get(lang);
+      if (!e) byLang.set(lang, e = { lang, learning: 0, known: 0, lookedUp: 0, cards: 0, due: 0 });
+      return e;
+    };
+    for (const v of queryRows<{ lang: string; status: number; n: number }>(
       userDb,
-      lang ? "SELECT corpus_id, work_slug, due_at FROM cards WHERE lang = ?" : "SELECT corpus_id, work_slug, due_at FROM cards",
-      lang ? [lang] : undefined,
-    ).filter((r) => {
-      if (isCardWorkInstalled(r.corpus_id, r.work_slug)) return true;
-      const key = `${r.corpus_id}\0${r.work_slug}`;
-      const work = elsewhere.get(key);
-      if (work) work.count++;
-      else elsewhere.set(key, { corpusId: r.corpus_id, workSlug: r.work_slug, count: 1 });
-      return false;
-    });
-    const totalSaved = scopeRows.length;
-    const dueCount = scopeRows.filter((r) => r.due_at === null || r.due_at <= now).length;
-
-    const bind: unknown[] = [];
-    const where: string[] = [];
-    if (!includeAll) {
-      where.push("(c.due_at IS NULL OR c.due_at <= ?)");
-      bind.push(now);
+      "SELECT lang, status, COUNT(*) AS n FROM vocab WHERE status <> 0 OR lookups > 0 GROUP BY lang, status",
+    )) {
+      const e = entry(v.lang);
+      if (v.status === VOCAB_LEARNING) e.learning += v.n;
+      else if (v.status === VOCAB_KNOWN) e.known += v.n;
+      else e.lookedUp += v.n;
     }
-    if (lang) {
-      where.push("c.lang = ?");
-      bind.push(lang);
+    const now = Date.now();
+    for (const c of queryRows<{ lang: string; corpus_id: string; work_slug: string; due_at: number | null; in_review: number }>(
+      userDb,
+      `SELECT c.lang, c.corpus_id, c.work_slug, c.due_at, ${IN_REVIEW} AS in_review FROM cards c`,
+    )) {
+      const e = entry(c.lang);
+      e.cards++;
+      if (c.in_review && (c.due_at === null || c.due_at <= now) && isCardWorkInstalled(c.corpus_id, c.work_slug)) e.due++;
     }
-    const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
+    return [...byLang.values()];
+  },
 
-    const cardRows = queryRows<CardRow & {
-      status: number | null;
-      lookups: number | null;
-      vocab_due_at: number | null;
-      vocab_stability: number | null;
-      vocab_difficulty: number | null;
-      updated_at: number | null;
+  async getDueReviews({ lang, corpusId, kind, excludeIds, limit = 25, includeAll = false }): Promise<ReviewQueueResult> {
+    const now = Date.now();
+    const elsewhere = new Map<string, CardsElsewhere>();
+    const excluded = excludeIds?.length ? new Set(excludeIds) : null;
+    const scopeRows: ReviewScopeRow[] = [];
+    const queuedIds: number[] = [];
+    // Keep all saved cards for practice, even Known words. The due queue and badges agree on what is in review.
+    for (const r of queryRows<{
+      id: number; lang: string; corpus_id: string; work_slug: string; kind: "word" | "form"; due_at: number | null; in_review: number;
     }>(
       userDb,
-      `SELECT ${CARD_COLUMNS.split(", ").map((col) => `c.${col}`).join(", ")},
-              v.status, v.lookups, v.due_at AS vocab_due_at, v.stability AS vocab_stability,
-              v.difficulty AS vocab_difficulty, v.updated_at
-       FROM cards c
-       LEFT JOIN vocab v ON v.lang = c.lang AND v.lemma = c.lemma AND v.homograph = c.homograph
-       ${whereSql}
-       ORDER BY COALESCE(c.due_at, 0) ASC, c.created_at ASC`,
-      bind,
-    );
-
+      `SELECT c.id, c.lang, c.corpus_id, c.work_slug, c.kind, c.due_at, ${IN_REVIEW} AS in_review FROM cards c`
+      + (lang ? " WHERE c.lang = ?" : "")
+      + " ORDER BY COALESCE(c.due_at, 0), c.created_at, c.id",
+      lang ? [lang] : undefined,
+    )) {
+      const matches = (!corpusId || r.corpus_id === corpusId) && (!kind || r.kind === kind);
+      if (!isCardWorkInstalled(r.corpus_id, r.work_slug)) {
+        if (matches) {
+          const key = `${r.corpus_id}\0${r.work_slug}`;
+          const work = elsewhere.get(key);
+          if (work) work.count++;
+          else elsewhere.set(key, { corpusId: r.corpus_id, workSlug: r.work_slug, count: 1 });
+        }
+        continue;
+      }
+      scopeRows.push({ lang: r.lang, corpusId: r.corpus_id, kind: r.kind, dueAt: r.due_at, inReview: Boolean(r.in_review) });
+      if (!matches || excluded?.has(r.id)) continue;
+      if (includeAll || (r.in_review && (r.due_at === null || r.due_at <= now))) queuedIds.push(r.id);
+    }
+    const summary = summarizeReviewScope(scopeRows, now, { corpusId, kind });
     const corpusCtxCache = new Map<string, {
       db: Database;
+      corpusFile: string;
+      langFile: string;
       meta: Record<string, string>;
       worksBySlug: Map<string, { id: number; meta: PackedWorkMeta }>;
       resolvedPackId: string;
+      analysisCache: Map<number, TokenAnalysisCandidate>;
     }>();
-    const getCorpusCtx = (corpusId: string) => {
-      const cached = corpusCtxCache.get(corpusId);
+    const getCorpusCtx = (id: string) => {
+      const cached = corpusCtxCache.get(id);
       if (cached) return cached;
-      const corpusFile = `corpus-${corpusId}.db`;
+      const corpusFile = `corpus-${id}.db`;
       if (!hasPackFile(corpusFile)) return null;
       const corpusDb = getPackDb(corpusFile);
       const { meta, worksBySlug } = getCorpusCache(corpusFile);
       const langFile = resolveLangFile("", meta.lang_code!);
       const resolvedPackId = /^lang-(.+)\.db$/.exec(langFile)?.[1] ?? meta.lang_code!;
-      const ctx = { db: corpusDb, meta, worksBySlug, resolvedPackId };
-      corpusCtxCache.set(corpusId, ctx);
+      const ctx = { db: corpusDb, corpusFile, langFile, meta, worksBySlug, resolvedPackId, analysisCache: new Map<number, TokenAnalysisCandidate>() };
+      corpusCtxCache.set(id, ctx);
       return ctx;
     };
 
     const items: DueReviewItem[] = [];
-    for (const c of cardRows) {
+    const dictJobs: { item: DueReviewItem; promise: Promise<DictHit | null> }[] = [];
+    const dictPromises = new Map<string, Promise<DictHit | null>>();
+    let remaining = queuedIds.length;
+    for (const id of queuedIds) {
       if (items.length >= limit) break;
+      remaining--;
+      // Fetch the passage and scheduling state only for the current batch.
+      const c = queryOne<CardRow>(userDb, `SELECT ${CARD_COLUMNS} FROM cards WHERE id = ?`, [id])!;
       const ctx = getCorpusCtx(c.corpus_id);
       if (!ctx) continue;
       const work = ctx.worksBySlug.get(c.work_slug);
@@ -2773,24 +2772,38 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       const tok = toks[c.tok_idx];
       if (!tok) continue;
       const excerpt = extractTokenExcerpt(row.cite, row.src_text, row.layout_json, tok, 90);
-      const lemmaRow = queryOne<{ id: number; gloss: string }>(
+      const lemmaRow = queryOne<{ id: number; gloss: string; fold: string }>(
         ctx.db,
-        "SELECT id, gloss FROM lemmas WHERE lemma = ? AND homograph = ? LIMIT 1",
+        "SELECT id, gloss, fold FROM lemmas WHERE lemma = ? AND homograph = ? LIMIT 1",
         [c.lemma, c.homograph],
       );
-      items.push({
+      let seg: string | undefined;
+      let isCompound = false;
+      if (tok.analyses.length) {
+        const missing = tok.analyses.filter((aid) => !ctx.analysisCache.has(aid));
+        for (let i = 0; i < missing.length; i += 400) {
+          const slice = missing.slice(i, i + 400);
+          for (const a of queryRows<{ id: number; lemma: string; homograph: string; morph: string; src: string; seg: string | null }>(
+            ctx.db,
+            `SELECT a.id, l.lemma, l.homograph, m.ud AS morph, a.src, a.seg
+             FROM analyses a JOIN lemmas l ON l.id = a.lemma_id JOIN morphs m ON m.id = a.morph_id
+             WHERE a.id IN (${slice.map(() => "?").join(",")})`,
+            slice,
+          )) {
+            ctx.analysisCache.set(a.id, a);
+          }
+        }
+        const candidates = tok.analyses.flatMap((aid) => {
+          const an = ctx.analysisCache.get(aid);
+          return an ? [an] : [];
+        });
+        const resolved = resolveCardSegment(candidates, { lemma: c.lemma, homograph: c.homograph, morphUd: c.morph_ud });
+        seg = resolved.seg;
+        isCompound = resolved.isCompound;
+      }
+      const item: DueReviewItem = {
         card: cardRecord(c),
-        vocab: {
-          lang: c.lang,
-          lemma: c.lemma,
-          homograph: c.homograph,
-          status: (c.status ?? VOCAB_LEARNING) as VocabStatus,
-          lookups: c.lookups ?? 0,
-          dueAt: c.vocab_due_at,
-          stability: c.vocab_stability,
-          difficulty: c.vocab_difficulty,
-          updatedAt: c.updated_at,
-        },
+        vocab: getVocabState(c.lang, c.lemma, c.homograph),
         lemmaId: lemmaRow?.id ?? null,
         workTitle: work.meta.title,
         workAbbr: work.meta.abbr,
@@ -2802,9 +2815,28 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         langName: ctx.meta.lang_name!,
         ...(ctx.meta.lang_dir === "rtl" ? { langDir: "rtl" as const } : {}),
         packId: ctx.resolvedPackId,
-      });
+        ...(seg ? { seg } : {}),
+        ...(isCompound ? { isCompound: true } : {}),
+      };
+      items.push(item);
+      if (lemmaRow?.fold) {
+        const dKey = `${ctx.corpusFile}\0${ctx.langFile}\0${lemmaRow.fold}`;
+        let promise = dictPromises.get(dKey);
+        if (!promise) {
+          promise = lookupMergedDict(ctx.corpusFile, ctx.langFile, lemmaRow.fold);
+          dictPromises.set(dKey, promise);
+        }
+        dictJobs.push({ item, promise });
+      }
     }
-    return { items, totalSaved, dueCount, elsewhere: [...elsewhere.values()] };
+    if (dictJobs.length) {
+      const hits = await Promise.all(dictJobs.map((j) => j.promise));
+      for (let i = 0; i < dictJobs.length; i++) {
+        const reading = hits[i]?.reading;
+        if (reading) dictJobs[i]!.item.reading = reading;
+      }
+    }
+    return { items, ...summary, remaining, elsewhere: [...elsewhere.values()] };
   },
 
   submitReview({ cardId, rating }) {
@@ -2824,89 +2856,166 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       rating,
       now,
     );
-    execSql(
-      userDb,
-      "UPDATE cards SET due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? WHERE id = ?",
-      [update.dueAt, update.stability, update.difficulty, now, now, cardId],
-    );
+    const snapshot: ReviewSnapshot = {
+      cardId: card.id,
+      cardKey: cardKey(card),
+      dueAt: card.due_at,
+      stability: card.stability,
+      difficulty: card.difficulty,
+      reviewedAt: card.reviewed_at,
+      changedAt: now,
+    };
+    let promoted = false;
+    let vocabChanged = false;
 
-    if (card.kind === "form") {
-      // A form card trains the tracked grammar it carries (the optative, the dative), never the word.
-      const tracked = loadGrammarStatuses(card.lang);
-      for (const feat of grammarFeaturesOf(card.morph_ud ?? "")) {
-        const current = tracked[feat];
-        if (current === undefined) continue;
-        const next = mergeVocabStatusAfterReview(current, update.status);
-        if (next !== current) writeGrammarStatus(card.lang, feat, next);
+    userDb.exec("BEGIN");
+    try {
+      execSql(
+        userDb,
+        "UPDATE cards SET due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? WHERE id = ?",
+        [update.dueAt, update.stability, update.difficulty, now, now, cardId],
+      );
+
+      if (card.kind === "form") {
+        // A form card trains the tracked grammar it carries (the optative, the dative), never the word.
+        const tracked = loadGrammarStatuses(card.lang);
+        const prevGrammar: Record<string, VocabStatus> = {};
+        for (const feat of grammarFeaturesOf(card.morph_ud ?? "")) {
+          const current = tracked[feat];
+          if (current === undefined) continue;
+          const next = mergeVocabStatusAfterReview(current, update.status);
+          if (next !== current) {
+            if (!Object.hasOwn(prevGrammar, feat)) prevGrammar[feat] = current;
+            tracked[feat] = next;
+            writeGrammarStatus(card.lang, feat, next, now);
+            if (current !== VOCAB_KNOWN && next === VOCAB_KNOWN) promoted = true;
+          }
+        }
+        if (Object.keys(prevGrammar).length) snapshot.grammarStatuses = prevGrammar;
+      } else {
+        const nextVocabStatus = mergeVocabStatusAfterReview(prevVocab.status, update.status);
+        if (nextVocabStatus !== prevVocab.status) {
+          snapshot.vocabStatus = prevVocab.status;
+          vocabChanged = true;
+          if (prevVocab.status !== VOCAB_KNOWN && nextVocabStatus === VOCAB_KNOWN) promoted = true;
+          execSql(
+            userDb,
+            "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at, status_at) VALUES (?, ?, ?, ?, 0, ?, ?) "
+            + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at, "
+            + "status_at = excluded.status_at",
+            [card.lang, card.lemma, card.homograph, nextVocabStatus, now, now],
+          );
+        }
       }
-    } else {
-      const nextVocabStatus = mergeVocabStatusAfterReview(prevVocab.status, update.status);
-      if (nextVocabStatus !== prevVocab.status) {
+      userDb.exec("COMMIT");
+    } catch (err) {
+      userDb.exec("ROLLBACK");
+      throw err;
+    }
+    if (vocabChanged) invalidateFormSearchCache(card.lang);
+    return { ...update, dueReviewCount: getDueReviewCount(), snapshot, promoted };
+  },
+
+  restoreReview({ snapshot }) {
+    const row = queryOne<CardRow & { changed_at: number | null }>(
+      userDb,
+      `SELECT ${CARD_COLUMNS}, changed_at FROM cards WHERE id = ?`,
+      [snapshot.cardId],
+    );
+    if (!row || cardKey(row) !== snapshot.cardKey) return { card: null, vocabStatus: null, dueReviewCount: getDueReviewCount() };
+
+    const { pushedThrough } = readSyncMeta(syncSqlOf(userDb));
+    const prevTimes: (number | null | undefined)[] = [snapshot.changedAt, row.changed_at, pushedThrough];
+    if (snapshot.vocabStatus !== undefined) {
+      const v = queryOne<{ status_at: number | null }>(
+        userDb,
+        "SELECT status_at FROM vocab WHERE lang = ? AND lemma = ? AND homograph = ?",
+        [row.lang, row.lemma, row.homograph],
+      );
+      prevTimes.push(v?.status_at);
+    }
+    if (snapshot.grammarStatuses) {
+      for (const feat of Object.keys(snapshot.grammarStatuses)) {
+        const g = queryOne<{ updated_at: number }>(
+          userDb,
+          "SELECT updated_at FROM grammar WHERE lang = ? AND feat = ?",
+          [row.lang, feat],
+        );
+        prevTimes.push(g?.updated_at);
+      }
+    }
+    const restoreAt = nextSyncTimestamp(Date.now(), ...prevTimes);
+
+    userDb.exec("BEGIN");
+    try {
+      execSql(
+        userDb,
+        "UPDATE cards SET due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? WHERE id = ?",
+        [snapshot.dueAt, snapshot.stability, snapshot.difficulty, snapshot.reviewedAt, restoreAt, snapshot.cardId],
+      );
+      if (snapshot.vocabStatus !== undefined) {
         execSql(
           userDb,
           "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at, status_at) VALUES (?, ?, ?, ?, 0, ?, ?) "
           + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at, "
           + "status_at = excluded.status_at",
-          [card.lang, card.lemma, card.homograph, nextVocabStatus, now, now],
+          [row.lang, row.lemma, row.homograph, snapshot.vocabStatus, restoreAt, restoreAt],
         );
-        invalidateFormSearchCache(card.lang);
       }
+      if (snapshot.grammarStatuses) {
+        for (const [feat, prevStatus] of Object.entries(snapshot.grammarStatuses)) {
+          writeGrammarStatus(row.lang, feat, prevStatus, restoreAt);
+        }
+      }
+      userDb.exec("COMMIT");
+    } catch (err) {
+      userDb.exec("ROLLBACK");
+      throw err;
     }
-    return { ...update, dueReviewCount: getDueReviewCount() };
+    if (snapshot.vocabStatus !== undefined) invalidateFormSearchCache(row.lang);
+    const updated = queryOne<CardRow>(userDb, `SELECT ${CARD_COLUMNS} FROM cards WHERE id = ?`, [snapshot.cardId])!;
+    const vocabStatus = getVocabState(row.lang, row.lemma, row.homograph).status;
+    return { card: cardRecord(updated), vocabStatus, dueReviewCount: getDueReviewCount() };
   },
 
   getStudyPassages({ readerId, workSlug, limit = 25 }): StudyPassageHit[] {
-    const corpusFile = `corpus-${readerId}.db`;
-    const corpusDb = getPackDb(corpusFile);
-    const { meta, worksById: worksMap, worksBySlug } = getCorpusCache(corpusFile);
-    const langCode = meta.lang_code!;
-    const userVocab = loadUserVocabMap(langCode);
-
-    const lemmaInfo = new Map<number, { lemma: string; gloss: string }>();
-    const knownLemmaIds = new Set<number>();
-    for (const l of queryRows<{ id: number; lemma: string; homograph: string; gloss: string }>(
-      corpusDb,
-      "SELECT id, lemma, homograph, gloss FROM lemmas",
-    )) {
-      lemmaInfo.set(l.id, { lemma: l.lemma, gloss: l.gloss });
-      const status = userVocab.get(`${l.lemma}\0${l.homograph}`)?.status ?? VOCAB_NEW;
-      if (status === VOCAB_KNOWN) knownLemmaIds.add(l.id);
+    const file = `corpus-${readerId}.db`;
+    const db = getPackDb(file);
+    const { meta, worksBySlug, worksById } = getCorpusCache(file);
+    const workId = workSlug ? worksBySlug.get(workSlug)?.id : undefined;
+    if (workSlug && workId === undefined) return [];
+    const known = new Set(queryRows<{ lemma: string; homograph: string }>(
+      userDb, "SELECT lemma, homograph FROM vocab WHERE lang = ? AND status = ?", [meta.lang_code, VOCAB_KNOWN],
+    ).map((r) => `${r.lemma}\0${r.homograph}`));
+    const knownIds = new Set<number>();
+    if (known.size) {
+      for (const l of queryRows<{ id: number; lemma: string; homograph: string }>(db, "SELECT id, lemma, homograph FROM lemmas")) {
+        if (known.has(`${l.lemma}\0${l.homograph}`)) knownIds.add(l.id);
+      }
     }
-
-    const targetWork = workSlug ? worksBySlug.get(workSlug)?.id : undefined;
-    // Rank using compact lemmas_blob only; fetch src_text / tr_text solely for the winning rows.
-    const rawRows = queryRows<{ id: number; work_id: number; ord: number; cite: string; lemmas_blob: Uint8Array }>(
-      corpusDb,
-      targetWork !== undefined
-        ? "SELECT id, work_id, ord, cite, lemmas_blob FROM rows WHERE work_id = ? ORDER BY ord"
-        : "SELECT id, work_id, ord, cite, lemmas_blob FROM rows ORDER BY id",
-      targetWork !== undefined ? [targetWork] : undefined,
+    // Rank compact lemma lists before reading texts or glosses for the winning passages.
+    const rows = queryRows<{ rowId: number; workId: number; ord: number; cite: string; lemmasBlob: Uint8Array }>(
+      db, "SELECT id AS rowId, work_id AS workId, ord, cite, lemmas_blob AS lemmasBlob FROM rows"
+      + (workId === undefined ? "" : " WHERE work_id = ?"),
+      workId === undefined ? undefined : [workId],
     );
-
-    const ranked = rankPassagesIPlusOne(
-      rawRows.map((r) => ({ rowId: r.id, workId: r.work_id, ord: r.ord, cite: r.cite, lemmasBlob: asBytes(r.lemmas_blob) })),
-      knownLemmaIds,
-      { limit },
-    );
-    if (!ranked.length) return [];
-
-    const textById = new Map<number, { src_text: string; tr_text: string | null }>();
-    const winIds = ranked.map((p) => p.rowId);
-    for (let i = 0; i < winIds.length; i += 400) {
-      const slice = winIds.slice(i, i + 400);
-      const found = queryRows<{ id: number; src_text: string; tr_text: string | null }>(
-        corpusDb,
-        `SELECT id, src_text, tr_text FROM rows WHERE id IN (${slice.map(() => "?").join(",")})`,
-        slice,
-      );
-      for (const r of found) textById.set(r.id, r);
+    const ranked = rankPassagesIPlusOne(rows, knownIds, { limit });
+    const unknown = new Set<number>();
+    for (const p of ranked) for (const id of p.unknownIds.slice(0, 8)) unknown.add(id);
+    const lemmas = new Map<number, { id: number; lemma: string; gloss: string }>();
+    if (unknown.size) {
+      for (const l of queryRows<{ id: number; lemma: string; gloss: string }>(
+        db, `SELECT id, lemma, gloss FROM lemmas WHERE id IN (${Array(unknown.size).fill("?").join(",")})`, [...unknown],
+      )) lemmas.set(l.id, l);
     }
-
-    return ranked.map((p): StudyPassageHit => {
-      const row = textById.get(p.rowId)!;
-      const w = worksMap.get(p.workId)!;
-      const cleanSrc = row.src_text.replaceAll(UNIT_SEP, " ").replace(/\n+/g, " ").trim();
-      const cleanTr = firstTranslationText(row.tr_text);
+    const preview = (text: string) => {
+      const cut = truncateAtWord(text, 220);
+      return cut.truncated ? `${cut.text} …` : cut.text;
+    };
+    return ranked.map((p) => {
+      const w = worksById.get(p.workId)!;
+      const row = queryOne<{ src_text: string; tr_text: string | null }>(db, "SELECT src_text, tr_text FROM rows WHERE id = ?", [p.rowId])!;
+      const tr = firstTranslationText(row.tr_text);
       return {
         workSlug: w.slug,
         workTitle: w.meta.title,
@@ -2914,16 +3023,12 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         workLevels: w.meta.levels,
         cite: p.cite,
         ord: p.ord,
-        srcPreview: cleanSrc.length > 220 ? `${cleanSrc.slice(0, 220).trimEnd()} …` : cleanSrc,
-        trPreview: cleanTr && cleanTr.length > 220 ? `${cleanTr.slice(0, 220).trimEnd()} …` : cleanTr,
+        srcPreview: preview(row.src_text.replaceAll(UNIT_SEP, " ").replace(/\n+/g, " ").trim()),
+        trPreview: tr ? preview(tr) : null,
         totalLemmas: p.totalLemmas,
         knownLemmas: p.knownLemmas,
         coverage: p.coverage,
-        unknownLemmas: p.unknownIds.slice(0, 8).map((id) => ({
-          id,
-          lemma: lemmaInfo.get(id)?.lemma ?? "",
-          gloss: lemmaInfo.get(id)?.gloss ?? "",
-        })),
+        unknownLemmas: p.unknownIds.slice(0, 8).map((id) => lemmas.get(id)!),
       };
     });
   },
@@ -3008,10 +3113,13 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
 
     const analysisById = new Map<number, { lemmaId: number; morphId: number }>();
     const lemmaMorphs = new Map<number, Set<string>>();
-    for (const a of queryRows<{ id: number; lemma_id: number; morph_id: number }>(
+    /** The written piece of each edition analysis that is one grammatical word of a longer written word. */
+    const segOf = new Map<number, string>();
+    for (const a of queryRows<{ id: number; lemma_id: number; morph_id: number; seg: string | null }>(
       corpusDb,
-      "SELECT id, lemma_id, morph_id FROM analyses WHERE src = 'e'",
+      "SELECT id, lemma_id, morph_id, seg FROM analyses WHERE src = 'e'",
     )) {
+      if (a.seg) segOf.set(a.id, a.seg);
       const m = morphById.get(a.morph_id);
       if (!m || !lemmaById.has(a.lemma_id)) continue;
       analysisById.set(a.id, { lemmaId: a.lemma_id, morphId: a.morph_id });
@@ -3042,7 +3150,9 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     interface TokenCandidate {
       row: DrillRow;
       tokIdx: number;
-      tok: { start: number; length: number };
+      tok: { start: number; length: number; analyses: number[] };
+      /** Which of the written word's grammatical words is drilled. */
+      segIdx: number;
       lemmaId: number;
       morphId: number;
       tier: number;
@@ -3059,17 +3169,21 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       }
       return toks;
     };
+    // A written word joining several grammatical words (a Hebrew or Arabic proclitic, the stem, an enclitic; Latin -que;
+    // a Sanskrit compound) offers each of them to parse. A word the edition leaves ambiguous offers none.
     const addCandidate = (row: DrillRow, tokIdx: number, source: DrillSource): void => {
       const tok = tokensOf(row)[tokIdx];
-      if (!tok || tok.analyses.length !== 1) return;
-      const analysis = analysisById.get(tok.analyses[0]!);
-      if (!analysis || (targetMorphIds && !targetMorphIds.has(analysis.morphId))) return;
-      const pairKey = `${analysis.lemmaId}:${analysis.morphId}`;
-      if (seenPairs.has(pairKey)) return;
-      seenPairs.add(pairKey);
-      const status = lemmaById.get(analysis.lemmaId)!.status;
-      const tier = morphDrillTier(status, vocabFocus, source);
-      candidates.push({ row, tokIdx, tok, lemmaId: analysis.lemmaId, morphId: analysis.morphId, tier, rand: rng() });
+      if (!tok || (tok.analyses.length > 1 && !tok.analyses.every((id) => segOf.has(id)))) return;
+      tok.analyses.forEach((analysisId, segIdx) => {
+        const analysis = analysisById.get(analysisId);
+        if (!analysis || (targetMorphIds && !targetMorphIds.has(analysis.morphId))) return;
+        const pairKey = `${analysis.lemmaId}:${analysis.morphId}`;
+        if (seenPairs.has(pairKey)) return;
+        seenPairs.add(pairKey);
+        const status = lemmaById.get(analysis.lemmaId)!.status;
+        const tier = morphDrillTier(status, vocabFocus, source);
+        candidates.push({ row, tokIdx, tok, segIdx, lemmaId: analysis.lemmaId, morphId: analysis.morphId, tier, rand: rng() });
+      });
     };
 
     const cardLocs = queryRows<{ work_slug: string; cite: string; tok_idx: number }>(
@@ -3217,6 +3331,9 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         morph: morphInfo.ud,
         sameLemmaMorphs,
         vocabStatus: lemmaInfo.status,
+        segments: c.tok.analyses.length > 1
+          ? c.tok.analyses.map((id, i) => ({ text: segOf.get(id)!, target: i === c.segIdx }))
+          : null,
       });
     }
     const poolRecord: Record<string, string[]> = {};
@@ -3245,6 +3362,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
 
     const rng = mulberry32(seed ?? Date.now());
     const userVocab = loadUserVocabMap(langCode);
+    const { fold } = spellingForLang(langCode);
 
     // Collect saved cards and recent lookups in this corpus so paradigms and cells that tripped the reader surface first.
     const savedCards = queryRows<{ lemma: string; homograph: string; work_slug: string; cite: string; tok_idx: number }>(
@@ -3294,7 +3412,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         const entry = rowTokens.get(`${ref.workId}\0${ref.cite}`);
         const tok = entry?.toks[ref.tokIdx];
         if (!entry || !tok) continue;
-        const form = entry.src.slice(tok.start, tok.start + tok.length).trim().toLowerCase();
+        const form = fold(entry.src.slice(tok.start, tok.start + tok.length).trim());
         if (!form) continue;
         let forms = priorityFormsByLemma.get(ref.lemma);
         if (!forms) {
@@ -3361,6 +3479,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         distractorCount: 3,
         rng,
         priorityForms: priorityFormsByLemma.get(l.lemma),
+        fold,
       });
       if (!targets.length) continue;
 

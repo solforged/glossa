@@ -135,6 +135,29 @@ export function mergeVocabStatusAfterReview(current: VocabStatus, reviewed: Voca
   return (reviewed > current ? reviewed : current) as VocabStatus;
 }
 
+/** New cards a day lets into review; the rest wait for the next day with room. */
+export const NEW_CARDS_PER_DAY = 20;
+
+/**
+ * When a word entering review is first due: now, while today holds fewer than `cap` cards not yet reviewed (overdue
+ * ones count for today), else the start of the first later day with room. `waitingDueAts` are those cards' due times.
+ */
+export function newCardDueAt(now: number, waitingDueAts: readonly number[], cap = NEW_CARDS_PER_DAY): number {
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const perDay = new Map<number, number>();
+  for (const at of waitingDueAts) {
+    const day = new Date(at);
+    day.setHours(0, 0, 0, 0);
+    // Rounded, so a day an hour short or long (daylight saving) still counts as one day.
+    const d = Math.max(0, Math.round((day.getTime() - today.getTime()) / 86_400_000));
+    perDay.set(d, (perDay.get(d) ?? 0) + 1);
+  }
+  let d = 0;
+  while ((perDay.get(d) ?? 0) >= cap) d++;
+  return d === 0 ? now : new Date(today.getFullYear(), today.getMonth(), today.getDate() + d).getTime();
+}
+
 /** Human-readable interval preview for review rating buttons (e.g. "6h", "3d", "1.4mo"). */
 export function formatInterval(days: number): string {
   if (days < 1) return `${Math.max(1, Math.round(days * 24))}h`;
@@ -143,117 +166,114 @@ export function formatInterval(days: number): string {
   return `${(days / 365).toFixed(1).replace(/\.0$/, "")}y`;
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// i+1 comprehensible passage scoring over `rows.lemmas_blob`
-
-export interface PassageCandidate {
-  rowId: number;
-  workId: number;
-  ord: number;
-  cite: string;
-  lemmasBlob: Uint8Array;
+/**
+ * Returns a fresh monotonic sync timestamp (ms) strictly greater than every supplied prior write timestamp or
+ * sync watermark (`pushedThrough`), so undo writes always advance past debounced syncs and LWW tombstones.
+ */
+export function nextSyncTimestamp(nowMs: number, ...prevTimestamps: (number | null | undefined)[]): number {
+  let next = nowMs;
+  for (const ts of prevTimestamps) {
+    if (typeof ts === "number" && Number.isFinite(ts) && ts + 1 > next) next = ts + 1;
+  }
+  return next;
 }
 
-export interface ScoredPassage {
-  rowId: number;
-  workId: number;
-  ord: number;
-  cite: string;
-  totalLemmas: number;
-  knownLemmas: number;
-  unknownIds: number[];
-  coverage: number;
-  /** Lower is better: ideal i+1 (1–3 unknown words) ranks ahead of harder passages. */
-  score: number;
+/** Compact elapsed-time label for a completed review session (e.g. "< 1 min", "4 min", "1h 12m"). */
+export function formatSessionDuration(ms: number): string {
+  if (ms < 60_000) return "< 1 min";
+  const mins = Math.round(ms / 60_000);
+  if (mins < 60) return `${mins} min`;
+  const hours = Math.floor(mins / 60);
+  const rem = mins % 60;
+  return rem ? `${hours}h ${rem}m` : `${hours}h`;
+}
+
+export interface TokenAnalysisCandidate {
+  lemma: string;
+  homograph: string;
+  morph: string;
+  src: string;
+  seg: string | null;
 }
 
 /**
- * Ranks rows by comprehensible-input fit ("i+1"):
- * - When the learner has known lemmas (`knownLemmaIds.size > 0`): prefers passages with 1–3 unknown lemmas
- *   and highest coverage, then gentle step-ups (4+ unknowns), and finally fluent 0-unknown passages.
- * - On cold start (`knownLemmaIds.size === 0`): prefers short-to-medium passages built from the highest-frequency
- *   vocabulary in the corpus (lowest average `lemma_id`, since pack lemmas are ordered by descending frequency).
+ * Resolves the analysis segment matching a saved card on a token, and reports whether the token combines
+ * multiple distinct edition segments (e.g. Arabic proclitic `والحضر`, Hebrew `הָאָרֶץ`, Sanskrit sandhi).
  */
-export function rankPassagesIPlusOne(
-  rows: readonly PassageCandidate[],
-  knownLemmaIds: ReadonlySet<number>,
-  options: { minLemmas?: number; maxUnknownTarget?: number; limit?: number } = {},
-): ScoredPassage[] {
-  const minLemmas = options.minLemmas ?? 4;
-  const maxUnknownTarget = options.maxUnknownTarget ?? 3;
-  const limit = options.limit ?? 30;
-  const coldStart = knownLemmaIds.size === 0;
-  const scored: ScoredPassage[] = [];
-  const lemmaSets = new Map<number, Set<number>>();
-
-  for (const row of rows) {
-    const ids = decodeIdList(row.lemmasBlob);
-    if (ids.length < minLemmas) continue;
-    lemmaSets.set(row.rowId, new Set(ids));
-    const unknownIds: number[] = [];
-    let idSum = 0;
-    for (const id of ids) {
-      idSum += id;
-      if (!knownLemmaIds.has(id)) unknownIds.push(id);
-    }
-    const totalLemmas = ids.length;
-    const unknownCount = unknownIds.length;
-    const knownLemmas = totalLemmas - unknownCount;
-    const coverage = knownLemmas / totalLemmas;
-
-    let score: number;
-    if (coldStart) {
-      // Cold start: favour passages with common words (small mean lemma_id) and manageable length (~6–18 lemmas).
-      const meanId = idSum / totalLemmas;
-      const lengthPenalty = totalLemmas > 20 ? (totalLemmas - 20) * 15 : 0;
-      score = meanId + lengthPenalty;
-    } else if (unknownCount >= 1 && unknownCount <= maxUnknownTarget) {
-      // Sweet spot: 1–3 unknown words, highest coverage first, then closer to 1–2 unknown words.
-      score = (1 - coverage) * 100 + unknownCount * 2 - Math.min(totalLemmas, 25) * 0.15;
-    } else if (unknownCount === 0) {
-      // Already 100% known — great for fluent review, ranked just after i+1 growth passages.
-      score = 200 - Math.min(totalLemmas, 30) * 0.2;
-    } else {
-      // More unknowns than target — sort by highest coverage and fewest extra unknowns.
-      score = 300 + (1 - coverage) * 200 + (unknownCount - maxUnknownTarget) * 5;
-    }
-
-    scored.push({
-      rowId: row.rowId,
-      workId: row.workId,
-      ord: row.ord,
-      cite: row.cite,
-      totalLemmas,
-      knownLemmas,
-      unknownIds,
-      coverage,
-      score,
-    });
+export function resolveCardSegment(
+  analyses: readonly TokenAnalysisCandidate[],
+  target: { lemma: string; homograph: string; morphUd: string | null },
+): { seg?: string; isCompound: boolean } {
+  if (!analyses.length) return { isCompound: false };
+  const hasCandidates = analyses.some((a) => a.src === "a" || a.src === "w");
+  const distinctSegs = new Set<string>();
+  for (const a of analyses) {
+    if (a.seg) distinctSegs.add(a.seg);
   }
-
-  scored.sort((a, b) => a.score - b.score || a.rowId - b.rowId);
-  // Formulaic verses recur with nearly the same words ("And the LORD spoke unto Moses, saying", "…unto me, saying",
-  // "…unto Moses and unto Aaron, saying"): a passage sharing most of its lemmas with one already picked is skipped.
-  const picked: ScoredPassage[] = [];
-  const pickedSets: Set<number>[] = [];
-  for (const p of scored) {
-    if (picked.length >= limit) break;
-    const set = lemmaSets.get(p.rowId)!;
-    if (pickedSets.some((other) => overlap(set, other) >= FORMULA_OVERLAP)) continue;
-    pickedSets.push(set);
-    picked.push(p);
-  }
-  return picked;
+  const isCompound = !hasCandidates && distinctSegs.size > 1;
+  const matched =
+    analyses.find(
+      (a) => a.lemma === target.lemma && a.homograph === target.homograph && (target.morphUd === null || a.morph === target.morphUd),
+    )
+    ?? analyses.find((a) => a.lemma === target.lemma && a.homograph === target.homograph)
+    ?? analyses.find((a) => a.lemma === target.lemma);
+  return matched?.seg ? { seg: matched.seg, isCompound } : { isCompound };
 }
 
-/** Jaccard overlap of two passages' lemma sets at which the later one only repeats the earlier formula: "And the LORD
- * spoke unto Moses, saying" against "…unto me, saying" is 5 of 7, and against "And the LORD spake unto me" 5 of 8. */
-const FORMULA_OVERLAP = 0.6;
+export interface ReviewScopeRow {
+  lang: string;
+  corpusId: string;
+  kind: "word" | "form";
+  dueAt: number | null;
+  inReview: boolean;
+}
 
-function overlap(a: ReadonlySet<number>, b: ReadonlySet<number>): number {
-  let shared = 0;
-  for (const id of a) if (b.has(id)) shared++;
-  return shared / (a.size + b.size - shared);
+export interface ReviewScopeSummary {
+  facets: { lang: string; corpusId: string; due: number; total: number }[];
+  availableKinds: ("word" | "form")[];
+  totalSaved: number;
+  dueCount: number;
+}
+
+/** Aggregates per-reader facets, available card kinds, and filtered totals for installed review cards. */
+export function summarizeReviewScope(
+  rows: readonly ReviewScopeRow[],
+  nowMs: number,
+  filter: { corpusId?: string; kind?: "word" | "form" } = {},
+): ReviewScopeSummary {
+  const facetMap = new Map<string, { lang: string; corpusId: string; due: number; total: number }>();
+  let hasWord = false;
+  let hasForm = false;
+  let totalSaved = 0;
+  let dueCount = 0;
+
+  for (const r of rows) {
+    const due = r.inReview && (r.dueAt === null || r.dueAt <= nowMs);
+    const key = `${r.lang}\0${r.corpusId}`;
+    let facet = facetMap.get(key);
+    if (!facet) {
+      facet = { lang: r.lang, corpusId: r.corpusId, due: 0, total: 0 };
+      facetMap.set(key, facet);
+    }
+    facet.total++;
+    if (due) facet.due++;
+
+    if (filter.corpusId && r.corpusId !== filter.corpusId) continue;
+    if (r.kind === "form") hasForm = true;
+    else hasWord = true;
+
+    if (filter.kind && r.kind !== filter.kind) continue;
+    totalSaved++;
+    if (due) dueCount++;
+  }
+
+  const facets = [...facetMap.values()].sort(
+    (a, b) => b.due - a.due || b.total - a.total || a.corpusId.localeCompare(b.corpusId),
+  );
+  const availableKinds: ("word" | "form")[] = [];
+  if (hasWord) availableKinds.push("word");
+  if (hasForm) availableKinds.push("form");
+  return { facets, availableKinds, totalSaved, dueCount };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -332,6 +352,30 @@ export function buildFtsQuery(
   return { terms, trTerms, ftsQuery: clauses.join(" AND ") };
 }
 
+/** Diacritic- and Latin-ligature-insensitive lowercase folding for gloss/translation matching (`Kṛṣṇa` → `krsna`, `Æneas` → `aeneas`). */
+export function foldGloss(text: string): string {
+  if (/^[\x00-\x7f]*$/.test(text)) return text.toLowerCase();
+  return foldTranslation(text).replace(/æ/g, "ae").replace(/œ/g, "oe");
+}
+
+/** Matches a user filter query against text fields without letting an empty folded/search key match every entry. */
+export function matchesTextQuery(
+  query: string,
+  searchKey: (text: string) => string,
+  texts: readonly (string | null | undefined)[],
+): boolean {
+  const trimmed = query.trim();
+  if (!trimmed) return true;
+  const q = trimmed.toLowerCase();
+  const qFold = foldGloss(trimmed);
+  const key = searchKey(trimmed);
+  return texts.some((t) => Boolean(t) && (
+    t!.toLowerCase().includes(q)
+    || (Boolean(qFold) && foldGloss(t!).includes(qFold))
+    || (Boolean(key) && searchKey(t!).includes(key))
+  ));
+}
+
 /**
  * Produces an HTML snippet with `<mark>` around matched terms, trimmed to ~240 chars around the first hit.
  * Falls back to a plain leading excerpt if FTS matched a segmented/unsandhied form not literally present in `text`.
@@ -388,6 +432,9 @@ export interface WorkRowLemmasInput {
   workId: number;
   lemmasBlob: Uint8Array;
 }
+
+/** A work is readable now when this share of its running words are words the learner knows. */
+export const READABLE_NOW_COVERAGE = 0.9;
 
 export interface WorkCoverageMetrics {
   workId: number;
@@ -471,24 +518,103 @@ export function computeWorkCoverage(
   return result;
 }
 
+interface PassageCandidate extends WorkRowLemmasInput {
+  rowId: number;
+  ord: number;
+  cite: string;
+}
+
+interface ScoredPassage {
+  rowId: number;
+  workId: number;
+  ord: number;
+  cite: string;
+  totalLemmas: number;
+  knownLemmas: number;
+  unknownIds: number[];
+  coverage: number;
+  score: number;
+}
+
+/** Prefer growth passages (one to three unfamiliar words), then fluent passages, then the easiest harder ones.
+ *  With no known words yet, lower lemma ids indicate more frequent vocabulary in the edition. */
+export function rankPassagesIPlusOne(
+  rows: readonly PassageCandidate[],
+  knownLemmaIds: ReadonlySet<number>,
+  options: { minLemmas?: number; maxUnknownTarget?: number; limit?: number } = {},
+): ScoredPassage[] {
+  const { minLemmas = 4, maxUnknownTarget = 3, limit = 30 } = options;
+  const scored: { row: PassageCandidate; score: number }[] = [];
+  for (const row of rows) {
+    const ids = decodeIdList(row.lemmasBlob);
+    const n = ids.length;
+    if (n < minLemmas) continue;
+    let score: number;
+    if (!knownLemmaIds.size) {
+      score = ids.reduce((sum, id) => sum + id, 0) / n + Math.max(0, n - 20) * 15;
+    } else {
+      let unknown = 0;
+      for (const id of ids) if (!knownLemmaIds.has(id)) unknown++;
+      if (unknown === 0) score = 200 - Math.min(n, 30) * 0.2;
+      else if (unknown <= maxUnknownTarget) score = (unknown / n) * 100 + unknown * 2 - Math.min(n, 25) * 0.15;
+      else score = 300 + (unknown / n) * 200 + (unknown - maxUnknownTarget) * 5;
+    }
+    scored.push({ row, score });
+  }
+  scored.sort((a, b) => a.score - b.score || a.row.rowId - b.row.rowId);
+
+  // Repeated formulas ("And the LORD spoke unto Moses, saying") should only appear once. Retain lemma sets
+  // for the few selected rows, not the whole edition, and skip variants with at least 60% Jaccard overlap.
+  const picked: ScoredPassage[] = [];
+  const pickedSets: Set<number>[] = [];
+  for (const { row, score } of scored) {
+    if (picked.length >= limit) break;
+    const ids = decodeIdList(row.lemmasBlob);
+    if (pickedSets.some((other) => {
+      let shared = 0;
+      for (const id of ids) if (other.has(id)) shared++;
+      return shared / (ids.length + other.size - shared) >= 0.6;
+    })) continue;
+    pickedSets.push(new Set(ids));
+    const unknownIds = ids.filter((id) => !knownLemmaIds.has(id));
+    const knownLemmas = ids.length - unknownIds.length;
+    picked.push({
+      rowId: row.rowId, workId: row.workId, ord: row.ord, cite: row.cite, score,
+      totalLemmas: ids.length, knownLemmas, unknownIds, coverage: knownLemmas / ids.length,
+    });
+  }
+  return picked;
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // In-context morphology parsing drill helpers (language-agnostic over corpus-validated UD `morphs.ud`)
 
 const INFLECTABLE_UPOS = new Set(["NOUN", "PROPN", "ADJ", "VERB", "AUX", "PRON", "DET", "NUM", "ADV"]);
-const INFLECTION_FEATS = new Set([
-  "Case",
-  "Number",
-  "Person",
+/**
+ * Inflectional features, in reading order: what parsing drills test and what learners can track. A noun's own gender
+ * and the unmarked values (finite verb form, positive degree) are lexical or default, never inflections.
+ * `Definite` is the state of a noun: Arabic and Hebrew construct state, Persian indefinite -ī, the Norse suffixed
+ * article.
+ */
+const INFLECTION_FEATS = [
   "Tense",
   "Aspect",
   "Mood",
   "Voice",
   "VerbForm",
+  "Person",
+  "Case",
+  "Gender",
+  "Number",
+  "Degree",
   "Definite",
   "Strength",
   "HebBinyan",
   "HebConj",
-]);
+] as const;
+const INFLECTION_FEAT_SET: ReadonlySet<string> = new Set(INFLECTION_FEATS);
+const isUnmarked = (name: string, values: readonly string[]) =>
+  values.length === 1 && ((name === "VerbForm" && values[0] === "Fin") || (name === "Degree" && values[0] === "Pos"));
 /** Token-specific or non-inflectional metadata features that should not appear in morphology drills. */
 const EXCLUDED_DRILL_FEATS = ["Ketiv", "Gloss", "Xpos"] as const;
 
@@ -519,14 +645,10 @@ export function inflectionSignature(ud: string): InflectionSignature | null {
   const isNoun = upos === "NOUN" || upos === "PROPN";
 
   for (const [name, values] of Object.entries(feats)) {
-    if (!values.length) continue;
-    let include = INFLECTION_FEATS.has(name);
-    if (name === "Gender" && !isNoun) include = true;
-    if (name === "Degree" && !(values.length === 1 && values[0] === "Pos")) include = true;
-    if (!include) continue;
+    if (!values.length || !INFLECTION_FEAT_SET.has(name) || (name === "Gender" && isNoun)) continue;
 
     // Skip pack-ignored or unmarked features so signatures match rendered `describeMorph().form`.
-    if (name === "VerbForm" && values.length === 1 && values[0] === "Fin") continue;
+    if (isUnmarked(name, values)) continue;
     if (name === "Aspect" && (isImperative || isGerSup)) continue;
     if (name === "Voice" && (isDeponent || isGerSup)) continue;
     if (name === "Case" && isCliticPron) continue;
@@ -706,13 +828,22 @@ export function paradigmDrillTier(
  */
 export function buildParadigmDrill(
   paradigm: Paradigm,
-  options: { maxTargets?: number; distractorCount?: number; rng?: () => number; priorityForms?: ReadonlySet<string> } = {},
+  options: {
+    maxTargets?: number;
+    distractorCount?: number;
+    rng?: () => number;
+    /** Learner-saved or looked-up forms, already in `fold`'s spelling. */
+    priorityForms?: ReadonlySet<string>;
+    /** The pack's spelling key, so variant spellings (diacritics, vowel signs) count as one form. Default: lower case. */
+    fold?: (text: string) => string;
+  } = {},
 ): ParadigmClozeCell[] {
   if (paradigm.label?.toLowerCase().includes("indeclinable")) return [];
   const maxTargets = Math.max(1, options.maxTargets ?? 3);
   const distractorCount = Math.max(1, options.distractorCount ?? 3);
   const rng = options.rng ?? Math.random;
   const priorityForms = options.priorityForms;
+  const fold = options.fold ?? ((text: string) => text.toLowerCase());
 
   const allKeys = [...new Set([...Object.keys(paradigm.cells), ...Object.keys(paradigm.attested)])];
   interface RawCell {
@@ -724,7 +855,7 @@ export function buildParadigmDrill(
   }
 
   const cells: RawCell[] = [];
-  const uniqueForms = new Map<string, string>(); // lowercased -> canonical display form
+  const uniqueForms = new Map<string, string>(); // folded -> canonical display form
 
   for (const cellKey of allKeys) {
     const tableForms = (paradigm.cells[cellKey] ?? []).map((f) => f.trim()).filter(Boolean);
@@ -742,7 +873,7 @@ export function buildParadigmDrill(
     if (!forms.length) continue;
 
     for (const f of forms) {
-      const k = f.toLowerCase();
+      const k = fold(f);
       if (!uniqueForms.has(k)) uniqueForms.set(k, f);
     }
     cells.push({
@@ -750,7 +881,7 @@ export function buildParadigmDrill(
       forms,
       acceptedForms,
       attestedCount,
-      primaryFold: forms[0]!.toLowerCase(),
+      primaryFold: fold(forms[0]!),
     });
   }
 
@@ -761,7 +892,7 @@ export function buildParadigmDrill(
   const ranked = cells
     .map((c) => {
       const hasPriority = Boolean(
-        priorityForms?.size && c.acceptedForms.some((f) => priorityForms.has(f.toLowerCase())),
+        priorityForms?.size && c.acceptedForms.some((f) => priorityForms.has(fold(f))),
       );
       return {
         cell: c,
@@ -789,8 +920,8 @@ export function buildParadigmDrill(
 
   const allDistinctForms = [...uniqueForms.values()];
   return chosen.map((c): ParadigmClozeCell => {
-    const acceptedLower = new Set(c.acceptedForms.map((f) => f.toLowerCase()));
-    const pool = allDistinctForms.filter((f) => !acceptedLower.has(f.toLowerCase()));
+    const acceptedFolds = new Set(c.acceptedForms.map(fold));
+    const pool = allDistinctForms.filter((f) => !acceptedFolds.has(fold(f)));
     shuffleInPlace(pool, rng);
     return {
       cellKey: c.cellKey,
@@ -820,22 +951,6 @@ export function checkParadigmAnswer(
 // A feature key is a canonical UD feature subset, e.g. "Mood=Opt", "Voice=Mid,Pass" or "Aspect=|Tense=Past",
 // where an empty value means the feature must be absent (the Greek aorist is Tense=Past without Aspect).
 
-/** Inflectional features offered for tracking, in reading order. Aspect travels with Tense: tense names combine both. */
-const GRAMMAR_FEATS = [
-  "Tense",
-  "Aspect",
-  "Mood",
-  "Voice",
-  "VerbForm",
-  "Person",
-  "Case",
-  "Gender",
-  "Number",
-  "Degree",
-  "Strength",
-  "HebBinyan",
-  "HebConj",
-] as const;
 const VERBAL_FEATS = new Set(["Tense", "Aspect", "Mood", "Voice", "VerbForm", "Person", "HebBinyan", "HebConj"]);
 
 function formatGrammarKey(pairs: Readonly<Record<string, readonly string[]>>): string {
@@ -855,29 +970,38 @@ export function parseGrammarKey(key: string): Record<string, string[]> {
   return out;
 }
 
-/** The heading a key files under in pickers: "Tense" for tense keys (with their Aspect), else the feature name. */
+/** The heading a key files under in pickers: "Tense" for tense keys (with their Aspect), "VerbForm" for state-scoped verb forms, else the feature name. */
 export function grammarDimension(key: string): string {
   const names = Object.keys(parseGrammarKey(key));
-  return names.includes("Tense") ? "Tense" : (names[0] ?? "");
+  if (names.includes("Tense")) return "Tense";
+  if (names.includes("VerbForm")) return "VerbForm";
+  return names[0] ?? "";
 }
 
 /**
- * Grammar feature keys a UD analysis carries, one per inflectional dimension. Unmarked values (finite verb form,
- * positive degree) and a noun's own gender are not inflections a learner tracks.
+ * Grammar feature keys a UD analysis carries, one per inflectional dimension (Aspect travels with Tense: tense names
+ * combine both). State is learned on nouns: an article is definiteness itself, and an adjective's state (or, in Old
+ * Norse, its weak or strong declension) agrees with its noun.
  */
 export function grammarFeaturesOf(ud: string): string[] {
   const { upos, feats } = parseMorph(ud);
   if (!INFLECTABLE_UPOS.has(upos)) return [];
   const isNoun = upos === "NOUN" || upos === "PROPN";
+  const isArticle = feats.PronType?.includes("Art") ?? false;
+  const isHebrewInf = Boolean(feats.HebBinyan?.length) && feats.VerbForm?.length === 1 && feats.VerbForm[0] === "Inf";
   const keys: string[] = [];
-  for (const name of GRAMMAR_FEATS) {
+  for (const name of INFLECTION_FEATS) {
     const values = feats[name];
-    if (!values?.length) continue;
+    if (!values?.length || isUnmarked(name, values)) continue;
     if (name === "Aspect" && feats.Tense?.length) continue;
     if (name === "Gender" && isNoun) continue;
-    if (name === "VerbForm" && values.length === 1 && values[0] === "Fin") continue;
-    if (name === "Degree" && values.length === 1 && values[0] === "Pos") continue;
-    keys.push(formatGrammarKey(name === "Tense" ? { Aspect: feats.Aspect ?? [], Tense: values } : { [name]: values }));
+    if (name === "Definite" && (isArticle || upos === "ADJ" || isHebrewInf)) continue;
+    const key: Record<string, readonly string[]> = name === "Tense"
+      ? { Aspect: feats.Aspect ?? [], Tense: values }
+      : name === "VerbForm" && isHebrewInf
+        ? { Definite: feats.Definite ?? [], VerbForm: values }
+        : { [name]: values };
+    keys.push(formatGrammarKey(key));
   }
   return keys;
 }
@@ -942,18 +1066,37 @@ export function packGrammarFeatureLabel(
   const verbal = Object.keys(pairs).some((name) => VERBAL_FEATS.has(name));
   if (verbal && !feats.VerbForm) feats.VerbForm = ["Fin"];
   let labelled = false;
-  // Probe PRON first for bare Number so packs that mark unmarked nominal state (e.g. Hebrew "singular absolute") yield pure number labels.
+  // Probe PRON first for bare Number so packs that mark unmarked nominal state (e.g. Hebrew "singular absolute") yield
+  // pure number labels, and NOUN first for state, which is learned on nouns.
   const probeClasses = verbal
     ? ["VERB"]
     : Object.keys(pairs).length === 1 && "Number" in pairs
       ? ["PRON", "ADJ", "NOUN"]
-      : ["ADJ", "NOUN", "PRON"];
+      : "Definite" in pairs ? ["NOUN", "ADJ", "PRON"] : ["ADJ", "NOUN", "PRON"];
   for (const upos of probeClasses) {
     try {
       const d = describe(formatMorph({ upos, feats }));
       labelled = true;
       const label = [d.form, ...d.props].join(" ").replace(/,/g, "").replace(/\s+/g, " ").trim();
-      if (label) return label;
+      if (label) {
+        // When a bare VerbForm key omits Definite, strip any unmarked state default (e.g. Hebrew "infinitive absolute" -> "infinitive").
+        if (!("Definite" in pairs) && feats.VerbForm?.length) {
+          try {
+            const cons = describe(formatMorph({ upos, feats: { ...feats, Definite: ["Cons"] } }));
+            const consLabel = [cons.form, ...cons.props].join(" ").replace(/,/g, "").replace(/\s+/g, " ").trim();
+            if (consLabel && consLabel !== label) {
+              const a = label.split(" ");
+              const b = consLabel.split(" ");
+              let i = 0;
+              while (i < a.length && i < b.length && a[i] === b[i]) i++;
+              if (i > 0) return a.slice(0, i).join(" ");
+            }
+          } catch {
+            // Pack does not combine Definite=Cons with this verb form.
+          }
+        }
+        return label;
+      }
     } catch {
       // The pack does not label this feature on this word class; try the next.
     }
@@ -1017,18 +1160,6 @@ export function truncateAtWord(text: string, maxChars: number, maxLines?: number
     out = out.trimEnd();
   }
   return { text: out, truncated };
-}
-
-/** Trims a trailing partial word left behind by a fixed-length `" …"` passage preview slice (e.g. `"shie …"`). */
-export function snapPreviewEllipsis(text: string): string {
-  if (!text.endsWith(" …")) return text;
-  const body = text.slice(0, -2);
-  if (body.length < 180) return text;
-  const lastSpace = body.lastIndexOf(" ");
-  if (lastSpace < Math.floor(body.length * 0.6)) return text;
-  const tail = body.slice(lastSpace + 1);
-  if (/[.!?؟।,:;]$/.test(tail) || /\p{Script=Han}/u.test(tail)) return text;
-  return `${body.slice(0, lastSpace).trimEnd()} …`;
 }
 
 /** Re-inserts a lapsed review card `offset` cards ahead of `idx` (or at the end of the queue). */

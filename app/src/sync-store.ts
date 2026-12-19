@@ -3,7 +3,7 @@
 // Items merge as on the server (server/sync.ts): the later change wins, at equal times the greater value, and a
 // deletion counts least.
 import { MAX_KEY_CHARS, MAX_VALUE_CHARS, type SyncItem } from "../../src/lib/sync-wire";
-import { VOCAB_LABELS, type VocabStatus } from "./study";
+import { nextSyncTimestamp, VOCAB_LABELS, type VocabStatus } from "./study";
 
 /** The user.db access sync needs: the worker's SQLite in the app, bun:sqlite in tests. */
 export interface SyncSql {
@@ -33,6 +33,8 @@ type CardState = {
   reviewed_at: number | null;
   created_at: number;
 };
+
+export type StoredCard = CardIdentity & CardState & { id: number };
 
 type Change =
   | { kind: "vocab"; lang: string; lemma: string; homograph: string; status: VocabStatus; at: number }
@@ -64,18 +66,32 @@ function cardValue(s: CardState): string {
   });
 }
 
-/** Deletes a card and keeps its tombstone for the next sync. */
-export function deleteCard(sql: SyncSql, cardId: number, at: number): void {
-  const card = sql.rows<CardIdentity>(
-    "SELECT lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind FROM cards WHERE id = ?",
-    [cardId],
-  )[0];
-  if (!card) return;
-  sql.exec("DELETE FROM cards WHERE id = ?", [cardId]);
-  sql.exec(
-    "INSERT INTO card_tombstones (key, at) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET at = excluded.at",
-    [cardKey(card), at],
-  );
+/** Deletes a card and retains both a sync tombstone and the complete state needed by Undo. */
+export function deleteCard(sql: SyncSql, cardId: number, now: number): { card: StoredCard | null; deletedAt: number } {
+  return transaction(sql, () => {
+    const card = sql.rows<StoredCard & { changed_at: number | null }>("DELETE FROM cards WHERE id = ? RETURNING *", [cardId])[0];
+    if (!card) return { card: null, deletedAt: now };
+    const deletedAt = nextSyncTimestamp(now, card.changed_at, readMetaNumber(sql, PUSHED_THROUGH));
+    sql.exec(
+      "INSERT INTO card_tombstones (key, at) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET at = excluded.at",
+      [cardKey(card), deletedAt],
+    );
+    return { card, deletedAt };
+  });
+}
+
+/** Revives a deleted card with a newer sync timestamp, even if SQLite has already reassigned its numeric id. */
+export function restoreCard(sql: SyncSql, card: StoredCard, deletedAt: number, now: number): number {
+  return transaction(sql, () => {
+    const key = cardKey(card);
+    const existing = sql.rows<{ id: number; changed_at: number | null }>(
+      `SELECT id, changed_at FROM cards WHERE ${CARD_WHERE} LIMIT 1`, identityBind(card),
+    )[0];
+    const tombstone = sql.rows<{ at: number }>("SELECT at FROM card_tombstones WHERE key = ?", [key])[0];
+    const at = nextSyncTimestamp(now, deletedAt, existing?.changed_at, tombstone?.at, readMetaNumber(sql, PUSHED_THROUGH));
+    const free = !existing && !sql.rows("SELECT 1 FROM cards WHERE id = ?", [card.id]).length;
+    return writeCard(sql, key, card, card, at, existing?.id, free ? card.id : undefined);
+  });
 }
 
 /** Every change made after `after` (ms), as items for the server. */
@@ -183,10 +199,29 @@ function supersedes(sql: SyncSql, next: { value: string | null; at: number }, cu
   return sql.rows<{ gt: number }>("SELECT ? > ? AS gt", [next.value ?? "", current.value ?? ""])[0]!.gt === 1;
 }
 
+function writeCard(
+  sql: SyncSql, key: string, card: CardIdentity, state: CardState, at: number, existingId?: number, preferredId?: number,
+): number {
+  sql.exec("DELETE FROM card_tombstones WHERE key = ?", [key]);
+  if (existingId !== undefined) {
+    sql.exec(
+      `UPDATE cards SET morph_ud = ?, user_note = ?, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, created_at = ?,
+       changed_at = ? WHERE id = ?`,
+      [...stateBind(state), at, existingId],
+    );
+    return existingId;
+  }
+  return sql.rows<{ id: number }>(
+    `INSERT INTO cards (id, lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, ${CARD_STATE_COLUMNS}, changed_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+    [preferredId ?? null, ...identityBind(card), ...stateBind(state), at],
+  )[0]!.id;
+}
+
 function applyCard(sql: SyncSql, change: Extract<Change, { kind: "card" }>): boolean {
   const identity = identityBind(change.card);
-  const local = sql.rows<CardState & { changed_at: number | null }>(
-    `SELECT ${CARD_STATE_COLUMNS}, changed_at FROM cards WHERE ${CARD_WHERE} LIMIT 1`,
+  const local = sql.rows<CardState & { id: number; changed_at: number | null }>(
+    `SELECT id, ${CARD_STATE_COLUMNS}, changed_at FROM cards WHERE ${CARD_WHERE} LIMIT 1`,
     identity,
   )[0];
   const tombstone = local ? undefined : sql.rows<{ at: number }>("SELECT at FROM card_tombstones WHERE key = ?", [change.key])[0];
@@ -204,20 +239,7 @@ function applyCard(sql: SyncSql, change: Extract<Change, { kind: "card" }>): boo
     );
     return local !== undefined;
   }
-  sql.exec("DELETE FROM card_tombstones WHERE key = ?", [change.key]);
-  if (local) {
-    sql.exec(
-      `UPDATE cards SET morph_ud = ?, user_note = ?, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, created_at = ?,
-       changed_at = ? WHERE ${CARD_WHERE}`,
-      [...stateBind(change.state), change.at, ...identity],
-    );
-  } else {
-    sql.exec(
-      `INSERT INTO cards (lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, ${CARD_STATE_COLUMNS}, changed_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [...identity, ...stateBind(change.state), change.at],
-    );
-  }
+  writeCard(sql, change.key, change.card, change.state, change.at, local?.id);
   return true;
 }
 
@@ -268,24 +290,31 @@ export function resetSyncMeta(sql: SyncSql): void {
   sql.exec("DELETE FROM meta WHERE k IN (?, ?)", [CURSOR, PUSHED_THROUGH]);
 }
 
+function transaction<T>(sql: SyncSql, run: () => T): T {
+  sql.exec("BEGIN");
+  try {
+    const result = run();
+    sql.exec("COMMIT");
+    return result;
+  } catch (err) {
+    sql.exec("ROLLBACK");
+    throw err;
+  }
+}
+
 /**
  * Merges pulled items into user.db and records the cursor they came with (and, after a sync's last push, the time
  * its changes reach) in the same transaction. Returns how many rows changed.
  */
 export function applyItems(sql: SyncSql, items: readonly SyncItem[], meta: { cursor: number; pushedThrough?: number }): number {
-  let changed = 0;
-  sql.exec("BEGIN");
-  try {
+  return transaction(sql, () => {
+    let changed = 0;
     for (const item of items) {
       const change = parseItem(item);
       if (change && applyChange(sql, change)) changed++;
     }
     writeMetaNumber(sql, CURSOR, meta.cursor);
     if (meta.pushedThrough !== undefined) writeMetaNumber(sql, PUSHED_THROUGH, meta.pushedThrough);
-    sql.exec("COMMIT");
-  } catch (err) {
-    sql.exec("ROLLBACK");
-    throw err;
-  }
-  return changed;
+    return changed;
+  });
 }
