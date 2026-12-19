@@ -1,0 +1,576 @@
+# Termbase for the English of Droysen's Geschichte des Hellenismus: one fixed rendering per German term or name whose
+# English could otherwise drift. Columns: German lemma (as UDPipe gives it) <TAB> English rendering(s), "|" between
+# allowed variants <TAB> note. Droysen writes Greek names in their Greek form (Ptolemaios, Phoinikien, Chaironeia); the
+# English gives the usual English form (Ptolemy, Phoenicia, Chaeronea). The audit (corpora/altertum/audit.test.ts) checks
+# that wherever a German term occurs in a paragraph, one of its renderings occurs in the English of that paragraph.
+Hellenismus	Hellenism|Hellenismus	the name Droysen gave the age after Alexander; "Hellenismus I" in the notes cites his first volume by its title and stays as printed
+Königthum	kingship|monarchy|king|kings|royal	the institution; "monarchy" where Droysen sets it against republics
+Großkönig	Great King|Great Kings	the Persian king
+Satrap	satrap|satraps|Satrapen	"Satrapen" in a German book title (H. Droysen) stays as printed
+Hetairen	Companions	the Macedonian king's noble horsemen and intimates
+Phalanx	phalanx|phalanxes
+Söldner	mercenary|mercenaries
+Hellene	Hellene|Hellenes|Greek|Greeks
+Hellenen	Hellenes|Greeks|Greek
+Athen	Athens|Athenian|Athenians|Athen	"Athen." in the notes cites Athenaeus, and "Athen" in a German book title (Wachsmuth) stays as printed
+Theben	Thebes|Theban|Thebans
+Philipp	Philip|Philipp	"Philipp" in a German book title (Nitsche) stays as printed
+Philippos	Philip|Philippos|Philippus	"Philippos" in a German book title (Pinder) stays as printed; the archon of 292/1 is Philippus
+Alexandros	Alexander
+Makedonien	Macedonia|Macedonian|Macedonians|Makedonien	"Makedonien" as a German book title (Abel) stays as printed
+Aegypten	Egypt|Egyptian
+Dareios	Darius|Dareios	"Dareios" in a German book title (Brugsch) stays as printed
+Korinth	Corinth|Corinthian
+Perdikkas	Perdiccas
+Kyros	Cyrus
+Thessalien	Thessaly|Thessalian|Thessalians
+Kleinasien	Asia Minor|Kleinasien	"Kleinasien" in a German book title (H. Droysen) stays as printed
+Kadmeia	Cadmea
+Peloponnes	Peloponnese|Peloponnesian|Peloponnesians
+Sicilien	Sicily|Sicilian
+Byzanz	Byzantium
+Chaironeia	Chaeronea
+Agesilaos	Agesilaus
+Donau	Danube
+Kypros	Cyprus|Cypriot|Cypriots
+Antipatros	Antipater
+Ochos	Ochus
+Boiotien	Boeotia|Boeotian|Boeotians
+Olynth	Olynthus|Olynth.	"Olynth." in the notes cites Demosthenes' Olynthiacs and stays as printed
+Ptolemaios	Ptolemy
+Syrakus	Syracuse
+Lysandros	Lysander
+Artabazos	Artabazus
+Epeiros	Epirus
+Pherai	Pherae
+Thrakien	Thrace|Thracian|Thracians
+Charidemos	Charidemus
+Archelaos	Archelaus
+Aeropos	Aeropus
+Kleitos	Cleitus
+Platon	Plato
+Perinth	Perinthus
+Aristoteles	Aristotle
+Euboia	Euboea|Euboean|Euboeans
+Attika	Attica
+Kilikien	Cilicia
+Chalkidike	Chalcidice
+Hebros	Hebrus
+Epameinondas	Epaminondas
+Illyrien	Illyria|Illyrian|Illyrians
+Lynkestier	Lyncestian|Lyncestians|Lyncestis
+Kleopatra	Cleopatra
+Rhodos	Rhodes|Rhodian|Rhodians
+Arkadien	Arcadia|Arcadian|Arcadians
+Sardes	Sardis|Sardes	"Sardes" in a Latin quotation (Eusebius) stays as printed
+Themistokles	Themistocles
+Mantineia	Mantinea
+Pharnabazos	Pharnabazus
+Messenien	Messenia|Messenian|Messenians
+Jonien	Ionia|Ionian|Ionians
+Arrhabaios	Arrhabaeus
+Plataiai	Plataea
+Thermopylen	Thermopylae
+Phrygien	Phrygia|Phrygian
+Granikos	Granicus
+Issos	Issus
+Tyros	Tyre|Tyrian|Tyrians|Tyros	"Tyros" for the Gulf island Tylos (Strabo) stays as printed
+Halikarnaß	Halicarnassus
+Ekbatana	Ecbatana
+Bessos	Bessus
+Hephaistion	Hephaestion
+Kallisthenes	Callisthenes
+Mazaios	Mazaeus
+Milet	Miletus|Milesian|Milesians
+Ephesos	Ephesus|Ephesian|Ephesians
+Gordion	Gordium
+Tarsos	Tarsus
+Phoinikien	Phoenicia|Phoenician|Phoenicians
+Lykien	Lycia|Lycian|Lycians
+Pamphylien	Pamphylia|Pamphylian|Pamphylians
+Pisidien	Pisidia|Pisidian|Pisidians
+Karien	Caria|Carian|Carians
+Lydien	Lydia|Lydian|Lydians
+Kappadokien	Cappadocia|Cappadocian|Cappadocians
+Hyrkanien	Hyrcania|Hyrcanian|Hyrcanians
+Parthien	Parthia|Parthian|Parthians
+Euphrat	Euphrates
+Zopyrion	Zopyrion
+Memnon	Memnon
+Parmenion	Parmenion
+Baktrien	Bactria|Bactrian|Bactrians|Bactriane	"Bactriane", the province, where Droysen writes Baktriana
+Baktra	Bactra
+Sogdiana	Sogdiana|Sogdian|Sogdians
+Arachosien	Arachosia|Arachosian|Arachosians
+Gedrosien	Gedrosia|Gedrosian|Gedrosians
+Oxos	Oxus
+Kaukasos	Caucasus|Kaukasos	"Kaukasos" in a German essay title (C. Ritter) stays as printed
+Paropamisos	Paropamisus
+Marakanda	Maracanda
+Nautaka	Nautaca
+Spitamenes	Spitamenes
+Roxane	Roxane
+Philotas	Philotas
+Poros	Porus
+Taxiles	Taxiles
+Hydaspes	Hydaspes
+Akesines	Acesines
+Hyphasis	Hyphasis
+Krateros	Craterus
+Nearchos	Nearchus
+Koinos	Coenus
+Indien	India|Indian|Indians|Indien	"Indien" in a German book title (Bohlen) stays as printed
+Maller	Malli|Mallian|Mallians
+Edelknabe	page|pages|noble boys	the royal pages (βασιλικοὶ παῖδες), not pages of a book; noble boys given as hostages
+Harpalos	Harpalus
+Karmanien	Carmania|Carmanian|Carmanians
+Persien	Persia|Persian|Persians
+Pasargadai	Pasargadae
+Peukestas	Peucestas
+Oreiten	Oreitae|Oreitan
+Leonnatos	Leonnatus
+Kalanos	Calanus
+Philoxenos	Philoxenus
+Sibyrtios	Sibyrtius
+Eulaios	Eulaeus
+Hypereides	Hyperides
+Phokion	Phocion
+Areiopag	Areopagus
+Tainaron	Taenarum
+Arabien	Arabia|Arabian|Arabians|Arabien	"Arabien" in a German map title (Berghaus) stays as printed
+Pallakopas	Pallacopas
+Kleandros	Cleander
+Lysimachos	Lysimachus
+Sitalkes	Sitalces
+Herakon	Heracon
+Nikanor	Nicanor
+Babylonien	Babylonia|Babylonian|Babylonians
+Iberien	Iberia|Iberian|Iberians
+Daisios	Daesius
+Kossaier	Cossaeans|Cossaean
+Meder	Medes|Median|Media
+Aitoler	Aetolians|Aetolian
+Kleitarchos	Clitarchus
+Kleitarch	Clitarchus
+Aristobulos	Aristobulus
+Aristobul	Aristobulus|Aristobul.	"Aristobul." in the notes cites his fragments and stays as printed
+Onesikritos	Onesicritus
+Antigonos	Antigonus
+Eusebios	Eusebius
+Agathokles	Agathocles
+Aischines	Aeschines
+Seleukos	Seleucus
+Poteidaia	Potidaea
+Hekatombaion	Hecatombaeon|Hecatombaeum	the Attic month; in the Epigonen also the Hecatombaeum near Dyme, where Cleomenes beat the Achaeans (224 BC)
+Eumenes	Eumenes
+Meleagros	Meleager
+Arrhidaios	Arrhidaeus
+Peithon	Peithon
+Kassandros	Cassander
+Polysperchon	Polysperchon|Polyperchon	the first volume's English mostly keeps Droysen's form
+Babylon	Babylon|Babylonian|Babylonians
+Ritterschaft	cavalry|horsemen|horse|knighthood|knights	Droysen's word for the Macedonian noble horse
+Fußvolk	infantry|foot	the phalanx and the rest of the foot, against the cavalry
+Reichsverweser	regent|regents|regency
+Satrapie	satrapy|satrapies
+Edelschaar	noble band	the corps of young nobles about the king, which Seleucus led
+Lustration	lustration|lustrations	the army's ritual purification
+Prostates	Prostates|prostates	Craterus' office over the kingship (προστάτης), kept as a title
+Archihypaspist	chief of the hypaspists
+Antiphilos	Antiphilus	Leosthenes' successor in the Lamian War
+Kranon	Crannon|Cranon	the battle of 322; Livy writes Cranon
+Kallimedon	Callimedon
+Aitolien	Aetolia|Aetolian|Aetolians
+Herakleia	Heraclea
+Aigina	Aegina
+Kynane	Cynane
+Alketas	Alcetas
+Attalos	Attalus
+Ophelas	Ophellas|Ophelas	the Cyrene governor; vol. I once keeps Droysen's form
+Kyrenaika	Cyrenaica
+Pelusion	Pelusium|Pelusiac
+Neoptolemos	Neoptolemus
+Triparadeisos	Triparadeisus
+Kelainai	Celaenae
+Kretopolis	Cretopolis
+Dokimos	Docimus
+Menandros	Menander
+Olympias	Olympias|Olympiad	the queen mother; "Olympias" also stands for an Olympiad in the chronological discussion
+Agnonides	Agnonides
+Teutamas	Teutamus	Droysen's Teutamas; the English gives the Greek Teutamus
+Kyinda	Cyinda
+Pydna	Pydna
+Aiakides	Aeacides
+Paraitakene	Paraetacene
+Gabiene	Gabiene
+Piraeus	Piraeus|Peiraeus	Droysen's Peiraieus
+Thessalonike	Thessalonice|Thessalonica	the woman, Philip's daughter, in Thessalonice; the city (Thessalonica) in the notes
+Eudemos	Eudemus
+Eudamos	Eudamus	Peithon's brother in Parthia, not the Indian satrap Eudemus
+Kopratas	Coprates
+Xenophilos	Xenophilus
+Atarrias	Atharrias
+Monimos	Monimus
+Damis	Damis
+Munychia	Munychia
+Megalopolis	Megalopolis
+Aristonus	Aristonus|Aristonous
+Gadamarta	Gadamarta
+Antigenes	Antigenes
+Eurydike	Eurydice
+Deidamia	Deidamia
+Perrhaibia	Perrhaebia|Perrhaebian
+Lykiskos	Lyciscus
+Panakton	Panactum
+Pella	Pella
+Aigai	Aegae
+Amphipolis	Amphipolis
+Susa	Susa
+Persepolis	Persepolis
+Karai	Carae
+Badaka	Badaca
+Stratonike	Stratonice
+Derkyllos	Dercyllus
+Philomelos	Philomelus
+Deinias	Dinias
+Nausikles	Nausicles
+Nikokles	Nicocles
+Polyainetos	Polyaenetus
+Thronion	Thronium
+Pharygai	Pharygae
+Bisaltien	Bisaltia
+Pallene	Pallene
+Onomarchos	Onomarchus
+Orontobates	Orontobates
+Hippostratos	Hippostratus
+Phaidimos	Phaedimus
+Sosigenes	Sosigenes
+Androbazos	Androbazus
+Menoitas	Menoetas
+Okranes	Ocranes
+Euitos	Euitus
+Aspisas	Aspisas
+Blitor	Blitor
+Molykos	Molycus
+Amisos	Amisus
+Salmydessos	Salmydessus
+Lysanias	Lysanias
+Kyzikos	Cyzicus|Cyzicene|Cyzicenes
+Argyraspiden	Argyraspids|Argyraspid
+Choinix	choenix|choenices
+Demetrios	Demetrius
+Kratesipolis	Cratesipolis
+Telesphoros	Telesphorus
+Prepelaos	Prepelaus
+Pleistarchos	Pleistarchus
+Nabataier	Nabataeans|Nabataean
+Gaza	Gaza
+Salamis	Salamis
+Lysimacheia	Lysimachia
+Antigoneia	Antigonia
+Magas	Magas
+Stratokles	Stratocles
+Demochares	Demochares
+Pyrrhos	Pyrrhus|Pyrrho	"Pyrrho" in a Latin quotation (Justin) stays as printed
+Helepolis	Helepolis
+Ipsos	Ipsus|ipsos	Latin "ipsos" in a quoted note stays
+Sandrakottos	Sandrocottus|Chandragupta	the Indian king, in the Indian form Chandragupta (German Tschandragupta, aliased to Sandrakottos)
+Menelaos	Menelaus
+Asandros	Asander
+Aristodemos	Aristodemus
+Nikokles	Nicocles
+Glaukias	Glaucias
+Mithradates	Mithradates|Mithridates
+Dioskorides	Dioscorides
+Medios	Medius
+Kallatis	Callatis
+Petra	Petra
+Lachares	Lachares
+Dromichaites	Dromichaetes
+Arsinoe	Arsinoe|Arsinoes
+Keraunos	Ceraunus
+Kelte	Celts|Celt|Celtic
+Brennos	Brennus
+Bolgios	Bolgius
+Akichorios	Acichorius
+Lutarios	Lutarius
+Leonnorios	Leonnorius
+Nikomedes	Nicomedes
+Zipoites	Zipoetes
+Philetairos	Philetaerus
+Kassandreia	Cassandrea|Cassandreia
+Lysandra	Lysandra
+Lanassa	Lanassa
+Pantauchos	Pantauchus
+Audoleon	Audoleon
+Kerethrios	Cerethrius
+Komontorios	Comontorius
+Bathanatos	Bathanatus
+Tylis	Tylis|Tyle
+Sosthenes	Sosthenes
+Monunios	Monunius
+Patrokles	Patrocles
+Poliorkete	Poliorcetes
+Areus	Areus
+Kleonymos	Cleonymus
+Olympiodoros	Olympiodorus|]iodoros	the fragmentary archon name ". . .]iodoros" of the Beilage stays as Droysen prints it
+Philippides	Philippides
+Apollodoros	Apollodorus|Apollodoros	"Arch. Apollodoros" (the archon of 319/8) in a note stays as printed
+Kineas	Cineas
+Seleukiden	Seleucids|Seleucid
+Lagiden	Lagids|Lagid
+Lagide	Lagid|Lagids|son of Lagus	"des Lagiden Ptolemaios" is rendered "the son of Lagus"
+Galater	Galatians|Galatian
+Triballer	Triballians|Triballian
+Geten	Getae|Getic|Getan
+Skythen	Scythians|Scythian|Scythia
+Paionen	Paeonians|Paeonian|Paeonia
+Paionien	Paeonia|Paeonian|Paeonians
+Molosser	Molossians|Molossian
+Autariaten	Autariatae
+Delphoi	Delphi|Delphian
+Phokier	Phocians|Phocian
+Achaier	Achaeans|Achaean
+Spartokos	Spartocus
+Telesarchos	Telesarchus
+Erasistratos	Erasistratus
+Philadelphos	Philadelphus
+Antiochos	Antiochus
+Nikaia	Nicaea
+Amastris	Amastris
+Ptolemais	Ptolemais
+Kaunos	Caunus
+Tarent	Tarentum|Tarent	"Tarent." in a Latin book title (Lorentz) stays as printed
+Tarentiner	Tarentines|Tarentine
+Dardaner	Dardanians|Dardanian
+Agonippos	Agonippus
+Eurysilaos	Eurysilaus|Eurysi(la)us
+Eresos	Eresus|Eresos	"Eresos" in a bibliographic citation (Conze) and in a note quoting it stays as printed
+Eresier	Eresians|Eresian
+Thersippos	Thersippus
+Aristodikides	Aristodicides
+Phaidros	Phaedrus
+Nikostratos	Nicostratus
+Melidoros	Melidorus
+Hermon	Hermon
+Heroidas	Heroidas
+Agesimenes	Agesimenes
+Hissarlyk	Hissarlik|Hissarlyk	"Hissarlyk" in the earlier books' notes stays as Droysen spells it
+Malusios	Malusius
+Gorgos	Gorgus
+Jasos	Iasus
+Gargara	Gargara
+Hekatonnesos	Hecatonnesus
+Nasioten	Nasiotes|Nasiotae	"Nasiotae" in the earlier books' notes
+Nikias	Nicias
+Kallias	Callias
+Thymochares	Thymochares
+Herodoros	Herodorus
+Lampsakos	Lampsacus
+Ilion	Ilium|Ilion
+Rom	Rome|Roman|Romans
+Italien	Italy|Italian|Italians
+Griechenland	Greece|Greek|Greeks|Griechenland	"Griechenland" in a German book title (Ross) stays as printed
+Syrien	Syria|Syrian|Syrians|Syrias	"the two Syrias" in one row
+Sparta	Sparta|Spartan|Spartans
+Alexandreia	Alexandria|Alexandrian|Alexandrians|Alexandrias
+Asien	Asia|Asiatic|Asien	"Ritter, Asien" in a citation stays as printed
+Karthago	Carthage|Carthaginian|Carthaginians
+Kyrene	Cyrene|Cyrenaic|Cyrenaean
+Armenien	Armenia|Armenian|Armenians
+Pontos	Pontus|Pontic
+Afrika	Africa|African|Africans
+Bithynien	Bithynia|Bithynian|Bithynians
+Argos	Argos|Argive|Argives
+Rhegion	Rhegium|Rhegian|Rhegians
+Lukaner	Lucanians|Lucanian
+Thurioi	Thurii|Thurians|Thurian
+Fabricius	Fabricius
+Aemilius	Aemilius|Papus|Barbula
+Patroklos	Patrocles|Patroclus	Patrocles the admiral in the Epigonen; also Homer’s Patroclus, whom Achilles loved
+Lukanien	Lucania|Lucanian|Lucanians
+Lävinus	Laevinus
+Lokroi	Locri|Locrians|Locrian
+Lilybaion	Lilybaeum
+Campanien	Campania|Campanian|Campanians
+Epeiroten	Epirotes|Epirote|Epirus	"the Epirote" and "the realm of the Epirotes" for Pyrrhus and his kingdom
+Helenos	Helenus
+Chremonides	Chremonides
+Apulien	Apulia|Apulian|Apulians
+Agrigent	Acragas|Agrigentum
+Kroton	Croton
+Curius	Curius
+Capua	Capua
+Akrotatos	Acrotatus
+Glaukon	Glaucon
+Atropatene	Atropatene
+Ausculum	Asculum
+Mamertiner	Mamertines|Mamertine
+Hiketas	Hicetas
+Thoinon	Thoenon
+Sostratos	Sostratus|Sosistratus
+Beneventum	Beneventum
+Milon	Milo
+Postumius	Postumius
+Papirius	Papirius
+Cornelius	Cornelius
+Coruncanius	Coruncanius
+Lentulus	Lentulus
+Marcius	Marcius
+Decius	Decius
+Metellus	Metellus
+Dolabella	Dolabella
+Rufinus	Rufinus
+Brutus	Brutus
+Gurges	Gurges
+Luscinus	Luscinus
+Siris	Siris
+Sena	Sena
+Meton	Meton|Metonic	the Metonic cycle ("the system of Meton")
+Italioten	Italiotes|Italiote
+Libyen	Libya|Libyan
+Sennonen	Senones|Senonian
+Nikomachos	Nicomachus
+Boier	Boii
+Volsinii	Volsinii
+Arretium	Arretium
+Apennin	Apennines|Apennine
+Mago	Mago
+Sentinum	Sentinum
+Anagnia	Anagnia
+Fregellä	Fregellae
+Panormos	Panormus|Panormos
+Phintias	Phintias
+Aristarch	Aristarchus
+Megakles	Megacles
+Korupedion	Corupedium
+Duumvir	duumvir|duumvirs
+Philocharis	Philocharis
+Philonides	Philonides
+Dyrrachion	Dyrrachium
+Plutarch	Plutarch
+Leukas	Leucas
+Pergamon	Pergamum|Pergamene
+Antiochien	Antioch
+Apollonia	Apollonia|Apolloniates
+Messana	Messana
+Berenike	Berenice
+Museion	Museum
+Hellespont	Hellespont|Hellespontine
+Zenon	Zeno
+Dionysios	Dionysius
+Sinope	Sinope
+Sarapis	Serapis|Sarapis	"Sarapis" in the translated inscription stays as printed
+Seleukeia	Seleucia
+Korkyra	Corcyra|Corcyraean
+Phylarch	Phylarchus|Phylarch	"Phylarch fr. 18" in a citation stays as printed
+Troizen	Troezen
+Akrokorinth	Acrocorinth
+Koilesyrien	Coele-Syria|Coele Syria
+Mesopotamien	Mesopotamia
+Magnesia	Magnesia
+Polybios	Polybius|Polybios|Polyb.	"Ueber Polybios Darstellung …" in a book title stays as printed; "Polyb." abbreviates the citation
+Perikles	Pericles
+Sikyon	Sicyon
+Megara	Megara
+Elis	Elis|Elean|Eleans
+Asoka	Asoka
+Tolistobojer	Tolistobogii
+Trokmer	Trocmi
+Tektosagen	Tectosages
+Gonatas	Gonatas
+Aristotimos	Aristotimus
+Halkyoneus	Halcyoneus
+Arkesilaos	Arcesilaus
+Kleanthes	Cleanthes
+Epikur	Epicurus
+Samnium	Samnium|Samnite|Samnites
+Kaulonia	Caulonia
+Etrurien	Etruria|Etruscan|Etruscans
+Etrusker	Etruscans|Etruscan
+Brettier	Bruttians|Bruttian
+Tauromenion	Tauromenium
+Katana	Catana
+Eryx	Eryx
+Egesta	Segesta
+Herkte	Hercte
+Poseidonia	Poseidonia|Paestum
+Venusia	Venusia
+Tigris	Tigris
+Indus	Indus
+Jaxartes	Jaxartes
+Orontes	Orontes
+Hellas	Hellas|Greece|Greek|Hellenic
+Timoleon	Timoleon
+Aratos	Aratus|Arat	"Arat." in the notes cites Plutarch's life of Aratus and stays as printed
+Kleomenes	Cleomenes
+Agis	Agis
+Lydiades	Lydiadas|Lydiades	"Lydiades" in a quotation or title stays as printed
+Hieron	Hiero|Hieron	"Hieron" in a German title stays as printed
+Lakonien	Laconia|Laconian|Laconians
+Tauros	Taurus
+Arsakes	Arsaces
+Diodotos	Diodotus
+Achaios	Achaeus|Achaios
+Aristomachos	Aristomachus
+Laodike	Laodice
+Aigion	Aegium
+Euthydemos	Euthydemus
+Sosibios	Sosibius
+Philopoimen	Philopoemen|Philopoimen	"Philopoimen" in a German book title stays as printed
+Andromachos	Andromachus
+Archidamos	Archidamus
+Xanthippos	Xanthippus
+Erginos	Erginus
+Kleombrotos	Cleombrotus
+Aristippos	Aristippus
+Phoinike	Phoenice
+Gorgylos	Gorgylus
+Ekdemos	Ecdemus
+Epidauros	Epidaurus
+Kleonai	Cleonae
+Kratesikleia	Cratesicleia
+Eukleidas	Eucleidas
+Akarnanien	Acarnania|Acarnanian|Acarnanians
+Sphairos	Sphaerus
+Xenoitas	Xenoetas
+Agasistrata	Agesistrata
+Kallinikon	Callinicum
+Stratonikeia	Stratonicea
+Kalydon	Calydon
+Mandrokleidas	Mandrocleidas
+Isthmos	Isthmus
+Medien	Media|Median
+Parther	Parthian|Parthians|Parthia
+Aegypter	Egyptian|Egyptians
+Illyrier	Illyrian|Illyrians|Illyria
+Spartaner	Spartan|Spartans|Sparta
+Makedone	Macedonian|Macedonians|Macedon|Macedonia
+Ladokeia	Ladocea
+Therykion	Therycion
+Kallinikos	Callinicus
+Perioike	perioeci|perioecus|perioecic
+Gerusia	gerousia|Gerusia
+Ephor	ephor|ephors|ephorate
+Skerdiladas	Scerdilaidas
+Açoka	Asoka	Droysen writes Açoka in the 1878 volume
+Nikagoras	Nicagoras
+Ladokia	Ladocea
+Eidgenossenschaft	confederacy|confederation|league|confederate
+Tyrann	tyrant|tyrants|tyranny
+Tyrannis	tyranny|tyrannies|tyrant|tyrants
+Oligarchie	oligarchy|oligarchs|oligarchic|oligarchical
+Politie	polity|polities|constitution|constitutions|state|states|city|cities
+Spartiat	Spartiate|Spartiates
+Phiditie	phiditia|phiditium
+Hegemonie	hegemony
+Keryneia	Cerynea
+Kreta	Crete|Cretan|Cretans
+Ambrakia	Ambracia
+Kambyses	Cambyses
+Mykenai	Mycenae
+Stymphalos	Stymphalus
+Leuktra	Leuctra
+Karthager	Carthaginian|Carthaginians
+Maiandros	Maeander
+Chersones	Chersonese|Chersonesus
