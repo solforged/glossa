@@ -1,51 +1,120 @@
 // Three-zone critical-edition Reading Desk:
 //   Left: collapsible Outline rail   Center: facing text (Parallel / Veil / Source)   Right: Scholia apparatus margin
 import { formatCite } from "../../../src/lib/cite";
-import { renderTopbar, wireTopbar } from "../chrome";
+import { renderTopbar, syncReadingBar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
 import {
-  applyManuscriptAttrs,
-  decorateOpeningDropCap,
+  decorateManuscriptText,
+  ensureManuscriptCss,
   hasManuscript,
-  renderCantoWoodcut,
+  manuscriptColophon,
+  renderColophonFigures,
+  renderColophonPlate,
   renderExplicitTailpiece,
   renderManuscriptDivider,
+  wireManuscriptInteractions,
 } from "../manuscript";
-import { applyDisplayScript, loadLanguagePack, readOriginalText } from "../packs";
-import type { AnalysisSummary } from "../protocol";
-import { esc, renderRowHtml, renderWordPanelBody } from "../render";
+import type { ViewHost } from "../view-host";
+import { activeDisplayScript, applyDisplayScript, loadLanguagePack, readOriginalText } from "../packs";
+import type { AnalysisSummary, CardKind, SectionVocab } from "../protocol";
+import {
+  cardButtonLabel,
+  esc,
+  escInlineHtml,
+  grammarChipTitle,
+  grammarInventoryGroups,
+  renderRowHtml,
+  renderSectionVocabBody,
+  renderWordPanelBody,
+} from "../render";
 import {
   appState,
-  getManuscriptEnabled,
+  collectionHash,
+  findCatalogReader,
   getMarksEnabled,
   getOutlineOpen,
   getReadingMode,
+  hasCollectionPages,
   libraryCrumbs,
   packIdForReader,
   setMarksEnabled,
   setOutlineOpen,
   setReadingMode,
   toast,
+  wireReadingScroll,
   type ReadingMode,
 } from "../state";
-import { VOCAB_KNOWN, VOCAB_LEARNING, VOCAB_NEW, type VocabStatus } from "../study";
+import {
+  createGrammarMatcher,
+  isRtlLang,
+  learningGrammarKeys,
+  nextVocabStatus,
+  scriptLangForText,
+  VOCAB_KNOWN,
+  VOCAB_LEARNING,
+  VOCAB_NEW,
+  type VocabStatus,
+} from "../study";
 
 const CHUNK_SIZE = 45;
+const UNANNOTATED_SKIP = ".w, .speaker, .slabel, .lnum, .chap, .prose-label, .note-btn, .source-notes, .hist-fig-btn";
+
+/** True when a click target inside `.col.source` sits on plain, unannotated letter text. */
+function clickedUnannotatedWord(target: HTMLElement, srcCol: HTMLElement, x: number, y: number): boolean {
+  const block = target.closest<HTMLElement>(".prose, .l, .rubric");
+  if (!block || !srcCol.contains(block)) return false;
+  const doc = document as Document & {
+    caretPositionFromPoint?: (px: number, py: number) => { offsetNode: Node; offset: number } | null;
+    caretRangeFromPoint?: (px: number, py: number) => Range | null;
+  };
+  let node: Node | null = null;
+  let offset = 0;
+  const pos = doc.caretPositionFromPoint?.(x, y);
+  if (pos) {
+    node = pos.offsetNode;
+    offset = pos.offset;
+  } else {
+    const range = doc.caretRangeFromPoint?.(x, y);
+    if (range) {
+      node = range.startContainer;
+      offset = range.startOffset;
+    }
+  }
+  if (node) {
+    if (node.nodeType !== Node.TEXT_NODE) return false;
+    if (node.parentElement?.closest(UNANNOTATED_SKIP)) return false;
+    const text = node.textContent ?? "";
+    const ch = text[offset] ?? "";
+    const prev = text[offset - 1] ?? "";
+    return /\p{L}/u.test(ch) || /\p{L}/u.test(prev);
+  }
+  const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const t = walker.currentNode as Text;
+    if (t.parentElement?.closest(UNANNOTATED_SKIP)) continue;
+    if (/\p{L}{2,}/u.test(t.data)) return true;
+  }
+  return false;
+}
 
 export async function renderWorkView(
-  root: HTMLElement,
+  host: ViewHost,
   readerId: string,
   slug: string,
   targetCite?: string,
   targetWord?: string,
 ): Promise<() => void> {
+  const { root } = host;
   const packId = packIdForReader(readerId);
-  const meta = await db.call("getWorkMeta", { readerId, packId, slug });
+  const [meta, inventory] = await Promise.all([
+    db.call("getWorkMeta", { readerId, packId, slug }),
+    db.call("getGrammarInventory", { readerId }),
+  ]);
   const pack = await loadLanguagePack(packId || meta.langCode);
 
-  document.title = `${meta.work.title} · ${meta.site.shortName}`;
-  const isManuscriptReader = hasManuscript(readerId);
-  applyManuscriptAttrs(readerId, getManuscriptEnabled(), meta.work.collection);
+  // The work's own collection may wear an edition of its own that the route did not know of (no catalogue).
+  await ensureManuscriptCss(readerId, meta.work.collection);
+  const isManuscriptReader = hasManuscript(readerId, meta.work.collection);
 
   const activeSideIds = meta.activeSideIds;
   const hasTranslation = activeSideIds.length > 1;
@@ -60,98 +129,182 @@ export async function renderWorkView(
   let marksOn = getMarksEnabled();
   let outlineOpen = hasOutline ? getOutlineOpen() : false;
   let scholiaOpen = false;
+  /** What the open scholia panel shows, so a script toggle re-inspects only a looked-up word. */
+  let scholiaMode: "closed" | "word" | "note" | "prep" = "closed";
 
+  /** Body classes of the page: set with the markup on commit, then toggled as the reader changes layout or Marks. */
+  const bodyFlags = (): Record<string, boolean> => ({
+    "mode-veil": hasTranslation && readingMode === "veil",
+    "mode-source": !hasTranslation || readingMode === "source",
+    "marks-on": marksOn,
+  });
   const syncBodyClasses = () => {
-    document.body.classList.toggle("mode-veil", hasTranslation && readingMode === "veil");
-    document.body.classList.toggle("mode-source", !hasTranslation || readingMode === "source");
-    document.body.classList.toggle("marks-on", marksOn);
+    for (const [name, on] of Object.entries(bodyFlags())) document.body.classList.toggle(name, on);
   };
-  syncBodyClasses();
 
-  // Resolve starting row window only when an explicit targetCite is requested.
-  let initialCite = targetCite;
-  let startOrd = 0;
-  if (initialCite) {
-    const found = await db.call("findRowOrd", { readerId, slug, cite: initialCite });
-    if (found) {
-      initialCite = found.cite;
-      startOrd = Math.max(0, found.ord - 6);
-    }
-  }
+  // Keep the requested citation distinct from the row that contains it.
+  const initialTarget = targetCite ? await db.call("findRowOrd", { readerId, slug, cite: targetCite }) : null;
+  const startOrd = initialTarget ? Math.max(0, initialTarget.ord - 6) : 0;
   const initialChunk = await db.call("getWorkRows", { readerId, slug, startOrd, limit: CHUNK_SIZE });
+  const catalogReader = findCatalogReader(readerId);
+  const catalogCol = catalogReader?.collections?.find((c) => c.id === meta.work.collection);
+  let workHasLemmas = Object.keys(initialChunk.analyses).length > 0;
+  if (!workHasLemmas && catalogCol?.lemmas !== 0 && catalogReader?.lemmas !== 0) {
+    const cov = await db.call("getWorkCoverage", { readerId, workSlug: slug, includePassages: false });
+    workHasLemmas = (cov[0]?.uniqueLemmas ?? 0) > 0;
+  }
 
   let loadedStart = startOrd;
   let loadedEnd = startOrd + initialChunk.rows.length;
   const analysesCache: Record<number, AnalysisSummary> = { ...initialChunk.analyses };
   const vocabStatuses: Record<number, VocabStatus> = { ...meta.vocabStatuses };
   const bookmarks = new Set(meta.bookmarkedCites);
+  const grammarStatuses: Record<string, VocabStatus> = { ...meta.grammar };
+  let grammarMatch = createGrammarMatcher(learningGrammarKeys(grammarStatuses));
+  /** The Highlight lens: one grammar feature marked strongly on the page, independent of Marks. */
+  let lensMatch: ((ud: string) => boolean) | null = null;
+
+  /**
+   * Flags tokens with a reading in grammar being learned (`data-g`), whatever the word's own status, and tokens
+   * the Highlight lens picks out (`data-lens`).
+   */
+  const markGrammar = (scope: ParentNode) => {
+    scope.querySelectorAll<HTMLElement>(".w[data-a]").forEach((el) => {
+      const morphs = (el.dataset.a ?? "").split(" ").flatMap((id) => {
+        const an = id ? analysesCache[Number(id)] : undefined;
+        return an ? [an.morph] : [];
+      });
+      el.toggleAttribute("data-g", morphs.some(grammarMatch));
+      el.toggleAttribute("data-lens", Boolean(lensMatch && morphs.some(lensMatch)));
+    });
+  };
+
+  const titleAttrsFor = (text: string): string => {
+    const lang = scriptLangForText(text, pack.code);
+    return lang ? ` lang="${esc(lang)}"${isRtlLang(lang) ? ' dir="auto"' : ""}` : "";
+  };
+  const { heading, shortCredit } = manuscriptColophon(readerId, meta.work);
+  const runningTitle = heading?.running ?? meta.work.title;
+  const displayTitle = heading?.title ?? meta.work.title;
+  const kicker = heading?.kicker ?? (collection ? `${collection.title} · ${meta.work.abbr}` : meta.work.abbr);
 
   // Outline HTML
   const outlineHtml = hasOutline
     ? `<aside class="outline-rail no-print" id="outline-rail" aria-label="Outline">
         ${meta.outline.length
-          ? `<p class="outline-label">${esc(meta.work.title)}</p>
+          ? `<p class="outline-label"${titleAttrsFor(runningTitle)}>${esc(runningTitle)}</p>
              <ol class="outline-entries">
-               ${meta.outline.map((entry) => `<li><a href="#" data-jump-cite="${esc(entry.cite)}" data-jump-ord="${entry.ord}">
-                 <span class="onum">${esc(entry.num)}</span>
-                 <span class="otext" lang="${esc(pack.code)}">${esc(entry.text)}</span>
-               </a></li>`).join("")}
+               ${meta.outline.map((entry, i) => {
+                 const entryLang = pack.dir === "rtl" && !scriptLangForText(entry.text, pack.code) ? "" : ` lang="${esc(pack.code)}"`;
+                 const prepBtn = workHasLemmas
+                   ? `<button type="button" class="outline-prep" data-prep="${i}" title="Words to learn before reading this section" aria-label="Words in ${esc(entry.num)}">Words</button>`
+                   : "";
+                 return `<li><a href="#" data-jump-cite="${esc(entry.cite)}" data-jump-ord="${entry.ord}">
+                   <span class="onum">${esc(entry.num)}</span>
+                   <span class="otext"${entryLang} dir="auto">${esc(entry.text)}</span>
+                 </a>${prepBtn}</li>`;
+               }).join("")}
              </ol>`
           : ""}
         ${siblings.length > 1
           ? `<p class="outline-label">${esc(collection?.title ?? meta.site.shortName)}</p>
              <ol class="outline-works">
-               ${siblings.map((w) => `<li><a href="#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(w.slug)}"${w.slug === slug ? ' aria-current="page"' : ""}>${esc(w.title)}</a></li>`).join("")}
+               ${siblings.map((w) => {
+                 const wLang = scriptLangForText(w.title, pack.code);
+                 return `<li><a href="#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(w.slug)}"${wLang ? ` lang="${esc(wLang)}"` : ""} dir="auto"${w.slug === slug ? ' aria-current="page"' : ""}>${esc(w.title)}</a></li>`;
+               }).join("")}
              </ol>`
           : ""}
       </aside>`
     : "";
-
-  const sourcesHtml = meta.site.sides.map((s) => {
-    const src = meta.work.sources[s.id];
-    return src ? `<dt>${esc(s.label)}</dt><dd>${esc(src)}</dd>` : "";
-  }).join("");
 
   const notes = collection?.notes ?? meta.site.notes;
   const introHtml = meta.work.intro?.length
     ? `<details class="work-intro"><summary>${esc(notes?.introLabel ?? "Introduction")}</summary>${meta.work.intro.map((p) => `<p>${p}</p>`).join("")}</details>`
     : "";
 
-  const crumbs = meta.works.length > 1
+  // Where a reader's collections have pages, the work sits under its collection's: Ancient Greek › Plutarch › Theseus.
+  const collectionCrumb = collection && hasCollectionPages(catalogReader)
+    ? [{ label: collection.title, href: collectionHash(readerId, collection.id) }]
+    : [];
+  const crumbs = meta.works.length > 1 || meta.site.collections.length > 1
     ? [
-      ...libraryCrumbs(readerId),
+      ...libraryCrumbs(),
       { label: meta.site.shortName, href: `#/${encodeURIComponent(readerId)}` },
-      { label: meta.work.title },
+      ...collectionCrumb,
+      { label: runningTitle },
     ]
-    : [...libraryCrumbs(readerId), { label: meta.work.title }];
+    : [...libraryCrumbs(), { label: runningTitle }];
 
-  root.innerHTML = `${renderTopbar({
+  const activeSides = meta.site.sides.filter((s) => activeSideIds.includes(s.id));
+  const activeTrSides = activeSides.filter((s) => s.role === "translation");
+  const isRtlFacing = hasTranslation && activeTrSides.some((s) => s.dir === "rtl" || isRtlLang(s.lang));
+  const isNonEnglishParallel = hasTranslation && activeTrSides.some((s) => {
+    const base = s.lang?.toLowerCase().split("-")[0];
+    return Boolean(base && base !== "en");
+  });
+  const useSourceRoles = activeTrSides.length === 1 && !isNonEnglishParallel && meta.langDir !== "rtl";
+  let sourcesHtml = "";
+  let briefSourcesHtml = "";
+  for (const side of activeSides) {
+    const src = meta.work.sources[side.id];
+    if (!src) continue;
+    const label = useSourceRoles ? (side.role === "source" ? "Edition" : "Translation") : side.label;
+    const start = `<dt>${esc(label)}</dt><dd dir="auto">`;
+    const row = `${start}${esc(src)}</dd>`;
+    sourcesHtml += row;
+    if (shortCredit) {
+      const brief = shortCredit(side.role, src);
+      briefSourcesHtml += brief && brief !== src ? `${start}${esc(brief)}</dd>` : row;
+    }
+  }
+  const hasBriefSources = briefSourcesHtml !== "" && briefSourcesHtml !== sourcesHtml;
+  const colHeadersHtml = isNonEnglishParallel
+    ? `<div class="col-headers" id="col-headers" style="--cols:${activeSideIds.length}"${meta.langDir ? ` dir="${meta.langDir}"` : ""}${readingMode === "source" ? " hidden" : ""}>${activeSides.map((s) => `<span class="col-head" lang="en">${esc(s.label)}</span>`).join("")}</div>`
+    : "";
+  const footLinkTitle = (title: string) => {
+    const lang = scriptLangForText(title, pack.code);
+    return `<bdi${lang ? ` lang="${esc(lang)}"` : ""}>${esc(title)}</bdi>`;
+  };
+  const colophonFiguresHtml = isManuscriptReader ? renderColophonFigures(readerId, meta.work.collection, slug) : "";
+  const deskCls = `desk${outlineOpen ? " has-outline" : ""}${meta.langDir === "rtl" ? " is-rtl" : ""}${isRtlFacing ? " is-rtl-facing" : ""}`;
+
+  host.commit(`${renderTopbar({
     crumbs,
     readerId,
     pack,
-    reading: { hasTranslation, mode: readingMode, marksOn, outlineOpen, hasOutline },
+    reading: { hasTranslation, mode: readingMode, marksOn, hasLearned: Object.values(vocabStatuses).some((st) => st !== VOCAB_NEW), outlineOpen, hasOutline, lens: grammarInventoryGroups(inventory, pack) },
   })}
-  <div class="desk${outlineOpen ? " has-outline" : ""}" id="reading-desk">
+  <div class="${deskCls}" id="reading-desk">
     ${outlineHtml}
     <main class="desk-main">
       <div class="desk-inner">
         <header class="work-colophon">
           <div class="work-colophon-text">
-            <p class="work-colophon-kicker">${esc(collection ? `${collection.title} · ` : "")}${esc(meta.work.abbr)}</p>
-            <h1>${esc(meta.work.title)}</h1>
-            ${meta.work.english && meta.work.english !== meta.work.title ? `<p class="english">${esc(meta.work.english)}</p>` : ""}
-            ${meta.work.summary ? `<p class="summary">${esc(meta.work.summary)}</p>` : ""}
-            ${sourcesHtml ? `<details class="work-sources"><summary>Text &amp; translation</summary><dl>${sourcesHtml}</dl></details>` : ""}
+            <div class="work-colophon-head">
+              <p class="work-colophon-kicker">${esc(kicker)}</p>
+              <h1${titleAttrsFor(displayTitle)}>${esc(displayTitle)}</h1>
+              ${meta.work.english && meta.work.english !== meta.work.title ? `<p class="english">${esc(meta.work.english)}</p>` : ""}
+            </div>
+            ${meta.work.summary ? `<p class="summary">${escInlineHtml(meta.work.summary)}</p>` : ""}
+            ${!workHasLemmas ? `<p class="ui-sans muted" style="margin-top:0.5rem">Word lookup is not annotated for this text.</p>` : ""}
+            <div class="work-sources">
+              ${sourcesHtml ? `<details${hasBriefSources ? "" : " open"}><summary>Text sources</summary><dl>${sourcesHtml}</dl></details>` : ""}
+              <a href="#/${encodeURIComponent(readerId)}?about=1" title="Reader sources and counting">Reader sources${hasBriefSources ? "" : " and counting"} →</a>
+              ${hasBriefSources ? `<dl>${briefSourcesHtml}</dl>` : ""}
+            </div>
             ${introHtml}
           </div>
-          ${isManuscriptReader ? renderCantoWoodcut(meta.work.collection) : ""}
+          ${isManuscriptReader ? renderColophonPlate(readerId, meta.work.collection, slug) : ""}
+          ${colophonFiguresHtml}
         </header>
-        ${isManuscriptReader ? renderManuscriptDivider(meta.work.collection) : ""}
+        ${isManuscriptReader ? renderManuscriptDivider(readerId, meta.work.collection, slug) : ""}
 
         <div class="chunk-bar" id="load-prev-bar"${loadedStart === 0 ? " hidden" : ""}>
           <button class="text-action" type="button" id="load-prev-btn">Load earlier passages</button>
         </div>
 
+        ${colHeadersHtml}
         <div class="text${hasTranslation ? "" : " single"}" id="text-container" style="--cols:${activeSideIds.length}"${meta.langDir ? ` dir="${meta.langDir}"` : ""}>
           ${initialChunk.rows.map((r) =>
             renderRowHtml(r, meta.site, pack, activeSideIds, analysesCache, vocabStatuses, bookmarks.has(r.cite), meta.work),
@@ -161,16 +314,16 @@ export async function renderWorkView(
         <div class="chunk-bar" id="load-next-bar"${loadedEnd >= meta.rowCount ? " hidden" : ""}>
           <button class="text-action" type="button" id="load-next-btn">Load more passages</button>
         </div>
-        ${isManuscriptReader ? renderExplicitTailpiece(meta.work.title) : ""}
+        ${isManuscriptReader ? renderExplicitTailpiece(readerId, meta.work.collection, meta.work.title, slug) : ""}
 
-        <div class="work-complete-bar no-print">
+        ${workHasLemmas ? `<div class="work-complete-bar no-print">
           <button class="rule-btn" type="button" id="mark-work-known">Mark remaining untouched words known</button>
-          <span class="ui-sans muted">Keeps Learning &amp; Familiar words untouched</span>
-        </div>
+          <span class="ui-sans muted">Keeps Learning words untouched</span>
+        </div>` : ""}
 
         <nav class="work-foot no-print" aria-label="Adjacent works">
-          <span>${prevWork ? `<a href="#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(prevWork.slug)}">← ${esc(prevWork.title)}</a>` : ""}</span>
-          <span>${nextWork ? `<a href="#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(nextWork.slug)}">${esc(nextWork.title)} →</a>` : ""}</span>
+          <span>${prevWork ? `<a href="#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(prevWork.slug)}">← ${footLinkTitle(prevWork.title)}</a>` : ""}</span>
+          <span>${nextWork ? `<a href="#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(nextWork.slug)}">${footLinkTitle(nextWork.title)} →</a>` : ""}</span>
         </nav>
       </div>
     </main>
@@ -181,12 +334,16 @@ export async function renderWorkView(
     <aside class="scholia no-print" id="scholia" aria-live="polite" aria-label="Word analysis">
       <div class="scholia-head">
         <button class="scholia-back" type="button" id="sc-back" hidden>‹ <span></span></button>
-        <h2 id="sc-title"></h2>
+        <h2 id="sc-title" lang="en"></h2>
         <button class="scholia-close" type="button" id="sc-close" aria-label="Close margin">×</button>
       </div>
       <div class="scholia-body" id="sc-body"></div>
     </aside>
-  </div>`;
+  </div>`, {
+    manuscript: { readerId, collectionId: meta.work.collection, workSlug: slug },
+    bodyClass: Object.entries(bodyFlags()).filter(([, on]) => on).map(([name]) => name).join(" "),
+  });
+  document.title = `${meta.work.title} · ${meta.site.shortName}`;
 
   const deskEl = document.getElementById("reading-desk")!;
   const textEl = document.getElementById("text-container")!;
@@ -195,57 +352,198 @@ export async function renderWorkView(
   const scholiaTitle = document.getElementById("sc-title")!;
   const scholiaBody = document.getElementById("sc-body")!;
   const scholiaBack = document.getElementById("sc-back") as HTMLButtonElement;
+  const packRtl = pack.dir === "rtl" || isRtlLang(pack.code);
   const loadPrevBar = document.getElementById("load-prev-bar")!;
   const loadNextBar = document.getElementById("load-next-bar")!;
   const loadPrevBtn = document.getElementById("load-prev-btn") as HTMLButtonElement;
   const loadNextBtn = document.getElementById("load-next-btn") as HTMLButtonElement;
 
-  applyDisplayScript(root, readerId, pack);
-  if (isManuscriptReader) decorateOpeningDropCap(textEl);
+  // Stacks translation under source in a squeezed column (.desk-main.is-narrow in app.css); 640px = the content width.
+  const deskMain = deskEl.querySelector<HTMLElement>(".desk-main")!;
+  const narrowObs = new ResizeObserver((entries) => deskMain.classList.toggle("is-narrow", entries[0]!.contentRect.width <= 640));
+  narrowObs.observe(deskMain);
 
-  const setDeskOutline = (open: boolean) => {
+  const sheetMq = window.matchMedia("(max-width: 1119px)");
+  const colHeadersEl = document.getElementById("col-headers");
+  const sideById = new Map(meta.site.sides.map((s) => [s.id, s]));
+  const credit = notes?.credit?.trim() ?? "";
+  const noteBtnTitle = credit || "Note";
+  const originalPositions = meta.work.collection === "rostam-and-sohrab" && hasTranslation
+    ? new WeakMap<HTMLElement, { anchor: HTMLElement; top: number }>()
+    : null;
+
+  const syncRowVeilAndNotes = (scope: ParentNode) => {
+    const veil = hasTranslation && readingMode === "veil";
+    const sourceOnly = hasTranslation && readingMode === "source";
+    scope.querySelectorAll<HTMLElement>(".col.translation").forEach((col) => {
+      const side = col.dataset.side ? sideById.get(col.dataset.side) : undefined;
+      if (side?.lang && !col.getAttribute("lang")) col.setAttribute("lang", side.lang);
+      if (side && (side.dir === "rtl" || isRtlLang(side.lang)) && col.dir !== "rtl") col.dir = "rtl";
+      const row = col.closest<HTMLElement>(".row");
+      if (veil) {
+        col.tabIndex = 0;
+        col.setAttribute("role", "button");
+        col.setAttribute("aria-label", "Toggle translation");
+        col.setAttribute("aria-expanded", String(Boolean(row?.classList.contains("is-peeked"))));
+      } else {
+        col.removeAttribute("tabindex");
+        col.removeAttribute("role");
+        col.removeAttribute("aria-label");
+        col.removeAttribute("aria-expanded");
+      }
+    });
+    scope.querySelectorAll<HTMLElement>(".source-notes").forEach((tray) => {
+      tray.hidden = !sourceOnly;
+    });
+  };
+
+  const renumberSourceNotes = (scope: ParentNode) => {
+    scope.querySelectorAll<HTMLElement>(".source-notes").forEach((tray) => {
+      tray.querySelectorAll<HTMLButtonElement>(".note-btn").forEach((btn, i) => {
+        btn.textContent = String(i + 1);
+      });
+    });
+  };
+
+  /** Decorate newly loaded rows, including passages inserted before the current one. */
+  const decorateRows = (scope: ParentNode) => {
+    scope.querySelectorAll<HTMLElement>(".row").forEach((row) => {
+      if (colHeadersEl) {
+        row.querySelectorAll<HTMLElement>(".col").forEach((col, i) => {
+          if (col.hasChildNodes()) col.prepend(colHeadersEl.children[i]!.cloneNode(true));
+        });
+      }
+      if (originalPositions && row.querySelector(".source .hemi") && row.querySelector(".translation:not(:empty)")) {
+        row.querySelector(".row-actions")!.insertAdjacentHTML("beforebegin",
+          `<div class="passage-jump" dir="ltr" role="group" aria-label="Jump within passage ${esc(row.dataset.cite!)}">
+            <button type="button" data-jump-side="source">Original</button>
+            <span aria-hidden="true">↔</span>
+            <button type="button" data-jump-side="translation">Translation</button>
+          </div>`);
+      }
+      const trNotes = [...row.querySelectorAll<HTMLButtonElement>(".col.translation .note-btn")];
+      trNotes.forEach((btn, i) => {
+        const num = String(i + 1);
+        btn.textContent = num;
+        btn.title = noteBtnTitle;
+        btn.setAttribute("aria-label", `Note ${num}`);
+      });
+      if (trNotes.length && !row.querySelector(".source-notes")) {
+        const srcCol = row.querySelector<HTMLElement>(".col.source");
+        if (srcCol) {
+          const tray = document.createElement("div");
+          tray.className = "source-notes no-print";
+          tray.hidden = !hasTranslation || readingMode !== "source";
+          trNotes.forEach((btn, i) => {
+            const num = String(i + 1);
+            const clone = document.createElement("button");
+            clone.type = "button";
+            clone.className = "note-btn";
+            clone.dataset.note = btn.dataset.note ?? "";
+            clone.title = noteBtnTitle;
+            clone.setAttribute("aria-label", `Note ${num}`);
+            clone.textContent = num;
+            tray.append(clone);
+          });
+          srcCol.append(tray);
+        }
+      }
+    });
+    syncRowVeilAndNotes(scope);
+  };
+
+  const scrollActiveOutlineIntoView = () => {
+    const rail = document.getElementById("outline-rail");
+    if (!rail || rail.scrollHeight <= rail.clientHeight) return;
+    const active = rail.querySelector<HTMLElement>(".outline-entries a.is-here, .outline-works a[aria-current='page']");
+    if (!active) return;
+    const rr = rail.getBoundingClientRect();
+    const ar = active.getBoundingClientRect();
+    if (ar.top < rr.top || ar.bottom > rr.bottom) {
+      rail.scrollTop += ar.top - rr.top - (rr.height - ar.height) / 2;
+    }
+  };
+
+  const togglePeek = (rowEl: HTMLElement, force?: boolean) => {
+    const peeked = force === undefined ? rowEl.classList.toggle("is-peeked") : (rowEl.classList.toggle("is-peeked", force), force);
+    rowEl.querySelectorAll<HTMLElement>(".col.translation").forEach((col) => {
+      if (col.hasAttribute("aria-expanded")) col.setAttribute("aria-expanded", String(peeked));
+    });
+    return peeked;
+  };
+
+  applyDisplayScript(root, readerId, pack);
+  markGrammar(textEl);
+  decorateRows(textEl);
+  if (isManuscriptReader) decorateManuscriptText(readerId, meta.work.collection, textEl, slug);
+
+  let lookupSeq = 0;
+  let unmounted = false;
+
+  const setScholiaOpen = (open: boolean, word?: HTMLElement | null) => {
+    if (scholiaOpen === open) return;
+    const top = !sheetMq.matches && word?.isConnected ? word.getBoundingClientRect().top : undefined;
+    scholiaOpen = open;
+    if (!open) scholiaMode = "closed";
+    if (open) {
+      if (outlineOpen && window.innerWidth < 1560) {
+        setDeskOutline(false, false);
+        if (!sheetMq.matches) deskEl.classList.add("outline-retracted");
+      }
+      deskEl.classList.toggle("is-rtl", textEl.dir === "rtl");
+    } else if (deskEl.classList.contains("outline-retracted")) {
+      setDeskOutline(true, false);
+    }
+    deskEl.classList.toggle("has-scholia", open);
+
+    // Correct any reflow at the word itself, not at the start of a multi-line passage.
+    if (word && top !== undefined) {
+      const delta = word.getBoundingClientRect().top - top;
+      if (delta) window.scrollBy({ top: delta, behavior: "instant" });
+    }
+  };
+
+  const closeScholia = () => {
+    lookupSeq++;
+    const word = textEl.querySelector<HTMLElement>(".w.is-active");
+    setScholiaOpen(false, word);
+    word?.classList.remove("is-active");
+  };
+
+  const setDeskOutline = (open: boolean, persist = true) => {
     outlineOpen = hasOutline && open;
-    setOutlineOpen(outlineOpen);
+    if (persist) setOutlineOpen(outlineOpen);
+    deskEl.classList.remove("outline-retracted");
     deskEl.classList.toggle("has-outline", outlineOpen);
     document.getElementById("tb-outline")?.setAttribute("aria-pressed", String(outlineOpen));
+    if (outlineOpen) {
+      if (sheetMq.matches && scholiaOpen) closeScholia();
+      requestAnimationFrame(scrollActiveOutlineIntoView);
+    }
   };
+
+  const onSheetChange = () => {
+    if (sheetMq.matches) setDeskOutline(false, false);
+  };
+  sheetMq.addEventListener("change", onSheetChange);
 
   const setDeskMode = (mode: ReadingMode) => {
     if (!hasTranslation) return;
     readingMode = mode;
     setReadingMode(mode);
     syncBodyClasses();
-    document.querySelectorAll<HTMLButtonElement>("[data-read-mode]").forEach((btn) => {
-      btn.setAttribute("aria-pressed", String(btn.dataset.readMode === mode));
-    });
+    syncReadingBar({ mode });
+    if (colHeadersEl) colHeadersEl.hidden = mode === "source";
+    syncRowVeilAndNotes(textEl);
+    if (mode === "veil") toast("Translation set to Peek — hover, focus, or tap a passage to reveal it");
+    else if (mode === "source") toast("Translation hidden — choose Shown in Aa to bring it back");
   };
 
   const toggleMarks = () => {
     marksOn = !marksOn;
     setMarksEnabled(marksOn);
     syncBodyClasses();
-    document.getElementById("tb-marks")?.setAttribute("aria-pressed", String(marksOn));
-    const menuMarks = document.getElementById("tb-menu-marks");
-    if (menuMarks) {
-      menuMarks.setAttribute("aria-pressed", String(marksOn));
-      const stateEl = menuMarks.querySelector(".tb-menu-state");
-      if (stateEl) stateEl.textContent = marksOn ? "On" : "Off";
-    }
-  };
-
-  let lookupSeq = 0;
-  let unmounted = false;
-
-  const openScholia = () => {
-    scholiaOpen = true;
-    deskEl.classList.add("has-scholia");
-  };
-
-  const closeScholia = () => {
-    lookupSeq++;
-    scholiaOpen = false;
-    deskEl.classList.remove("has-scholia");
-    textEl.querySelector(".w.is-active")?.classList.remove("is-active");
+    syncReadingBar({ marksOn });
   };
 
   // Refresh data-s attributes on rendered tokens & any open scholia pills whenever vocab statuses change.
@@ -269,6 +567,46 @@ export async function renderWorkView(
         b.setAttribute("aria-pressed", String(Number(b.dataset.setStatus) === st));
       });
     });
+    if (prepView && scholiaMode === "prep" && scholiaBody.querySelector(".prep")) renderPrep(prepView);
+    syncReadingBar({ hasLearned: Object.values(vocabStatuses).some((st) => st !== VOCAB_NEW) });
+  };
+
+  // Pre-reading list: the words of one outline section, shown in the scholia margin.
+  let prepView: SectionVocab | null = null;
+  const renderPrep = (vocab: SectionVocab) => {
+    scholiaBody.innerHTML = renderSectionVocabBody(readerId, pack, vocab, (id) => vocabStatuses[id] ?? VOCAB_NEW);
+    applyDisplayScript(scholiaEl, readerId, pack);
+  };
+  const showPrep = async (index: number) => {
+    const entry = meta.outline[index]!;
+    const next = meta.outline[index + 1];
+    const seq = ++lookupSeq;
+    textEl.querySelector(".w.is-active")?.classList.remove("is-active");
+    const label = entry.text || entry.num;
+    const labelAttrs = packRtl && !scriptLangForText(label, pack.code)
+      ? ""
+      : ` lang="${esc(pack.code)}"${packRtl ? ' dir="rtl"' : ""}`;
+    scholiaTitle.setAttribute("lang", "en");
+    scholiaTitle.removeAttribute("dir");
+    scholiaTitle.title = "";
+    scholiaTitle.innerHTML = `Words in <span${labelAttrs}>${esc(label)}</span>`;
+    scholiaBack.hidden = true;
+    scholiaBody.innerHTML = `<p class="wp-empty">Counting words…</p>`;
+    setScholiaOpen(true);
+    scholiaMode = "prep";
+    const vocab = await db.call("getSectionVocab", {
+      readerId,
+      slug,
+      fromOrd: entry.ord,
+      toOrd: next ? next.ord : Number.MAX_SAFE_INTEGER,
+    }).catch((err: unknown) => (err instanceof Error ? err : new Error(String(err))));
+    if (unmounted || seq !== lookupSeq || scholiaMode !== "prep") return;
+    if (vocab instanceof Error) {
+      scholiaBody.innerHTML = `<p class="wp-empty">Unable to load section words: ${esc(vocab.message)}</p>`;
+      return;
+    }
+    prepView = vocab;
+    renderPrep(vocab);
   };
 
   const applyBulkVocab = async (
@@ -276,27 +614,37 @@ export async function renderWorkView(
     emptyMsg: string,
     describeDone: (count: number) => string,
   ) => {
-    const { changes } = await db.call("bulkSetVocabStatus", args);
-    if (!changes.length) {
-      toast(emptyMsg);
-      return;
+    try {
+      const { changes } = await db.call("bulkSetVocabStatus", args);
+      if (unmounted) return;
+      if (!changes.length) {
+        toast(emptyMsg);
+        return;
+      }
+      for (const c of changes) vocabStatuses[c.lemmaId] = c.status;
+      refreshTokenMarks(changes.map((c) => c.lemmaId));
+      toast(describeDone(changes.length), {
+        actionLabel: "Undo",
+        onAction: () => {
+          void (async () => {
+            try {
+              const undone = await db.call("bulkSetVocabStatus", {
+                readerId,
+                restore: changes.map((c) => ({ lemmaId: c.lemmaId, status: c.prevStatus })),
+              });
+              if (unmounted) return;
+              for (const c of undone.changes) vocabStatuses[c.lemmaId] = c.status;
+              refreshTokenMarks(undone.changes.map((c) => c.lemmaId));
+              toast("Undid vocabulary change");
+            } catch (err) {
+              toast(`Undo failed: ${err instanceof Error ? err.message : String(err)}`);
+            }
+          })();
+        },
+      });
+    } catch (err) {
+      toast(`Could not update vocabulary: ${err instanceof Error ? err.message : String(err)}`);
     }
-    for (const c of changes) vocabStatuses[c.lemmaId] = c.status;
-    refreshTokenMarks(changes.map((c) => c.lemmaId));
-    toast(describeDone(changes.length), {
-      actionLabel: "Undo",
-      onAction: () => {
-        void (async () => {
-          const undone = await db.call("bulkSetVocabStatus", {
-            readerId,
-            restore: changes.map((c) => ({ lemmaId: c.lemmaId, status: c.prevStatus })),
-          });
-          for (const c of undone.changes) vocabStatuses[c.lemmaId] = c.status;
-          refreshTokenMarks(undone.changes.map((c) => c.lemmaId));
-          toast("Undid vocabulary change");
-        })();
-      },
-    });
   };
 
   // Word inspection history
@@ -317,7 +665,19 @@ export async function renderWorkView(
       const span = scholiaBack.querySelector("span")!;
       span.textContent = prev.word;
       span.setAttribute("lang", pack.code);
+      if (packRtl) span.setAttribute("dir", "rtl");
+      else span.removeAttribute("dir");
     }
+  };
+
+  /** Below 1120px the word panel is a bottom sheet: a word it would cover scrolls into the text left above it. Wider, the panel docks beside the text and covers nothing that matters. */
+  const keepAboveSheet = (el: HTMLElement) => {
+    if (!sheetMq.matches) return;
+    const sheetTop = scholiaEl.getBoundingClientRect().top;
+    const topbar = document.querySelector<HTMLElement>(".topbar")?.getBoundingClientRect().bottom ?? 0;
+    const word = el.getBoundingClientRect();
+    if (word.top >= topbar && word.bottom <= sheetTop - 8) return;
+    window.scrollBy({ top: word.top - (topbar + sheetTop) / 2 + word.height / 2, behavior: "smooth" });
   };
 
   const inspectWord = async (entry: WordEntry, pushHistory: boolean, recordLookup: boolean) => {
@@ -331,11 +691,23 @@ export async function renderWorkView(
     textEl.querySelector(".w.is-active")?.classList.remove("is-active");
     entry.el?.classList.add("is-active");
 
-    scholiaTitle.textContent = entry.word;
-    scholiaTitle.setAttribute("lang", pack.code);
+    const showTranslit = Boolean(activeDisplayScript(readerId, pack));
+    scholiaTitle.title = "";
+    if (showTranslit) {
+      scholiaTitle.setAttribute("lang", "en");
+      scholiaTitle.removeAttribute("dir");
+      scholiaTitle.innerHTML = `<span lang="${esc(pack.code)}"${packRtl ? ' dir="rtl"' : ""}>${esc(entry.word)}</span> <span class="title-translit">${esc(entry.word)}</span>`;
+    } else {
+      scholiaTitle.textContent = entry.word;
+      scholiaTitle.setAttribute("lang", pack.code);
+      if (packRtl) scholiaTitle.setAttribute("dir", "rtl");
+      else scholiaTitle.removeAttribute("dir");
+    }
     scholiaBody.innerHTML = `<p class="wp-empty">Looking up…</p>`;
     applyDisplayScript(scholiaEl, readerId, pack);
-    openScholia();
+    setScholiaOpen(true, entry.el);
+    scholiaMode = "word";
+    if (entry.el) keepAboveSheet(entry.el);
 
     const result = await db.call("lookupWord", {
       readerId,
@@ -345,19 +717,12 @@ export async function renderWorkView(
       tokIdx: entry.tokIdx,
       analysisIds: entry.analysisIds,
       recordLookup,
-    });
-    if (unmounted || seq !== lookupSeq || !scholiaOpen) return;
-
-    // Reflect quiet New → Learning auto-promotion immediately in local vocabStatuses.
-    const changedIds: number[] = [];
-    for (const an of result.analyses) {
-      const vState = result.vocab[`${an.lemma}\0${an.homograph}`];
-      if (vState && vocabStatuses[an.lemmaId] !== vState.status) {
-        vocabStatuses[an.lemmaId] = vState.status;
-        changedIds.push(an.lemmaId);
-      }
+    }).catch((err: unknown) => (err instanceof Error ? err : new Error(String(err))));
+    if (unmounted || seq !== lookupSeq || !scholiaOpen || scholiaMode !== "word") return;
+    if (result instanceof Error) {
+      scholiaBody.innerHTML = `<p class="wp-empty">Lookup failed: ${esc(result.message)}</p>`;
+      return;
     }
-    if (changedIds.length) refreshTokenMarks(changedIds);
 
     scholiaBody.innerHTML = renderWordPanelBody({
       readerId,
@@ -374,6 +739,9 @@ export async function renderWorkView(
       paradigms: result.paradigms,
       vocab: result.vocab,
       cards: result.cards,
+      grammar: grammarStatuses,
+      showTranslit,
+      sourceNotes: collection?.sourceNotes ? { ...meta.site.sourceNotes, ...collection.sourceNotes } : meta.site.sourceNotes,
     });
     applyDisplayScript(scholiaEl, readerId, pack);
   };
@@ -388,81 +756,152 @@ export async function renderWorkView(
     if (outlineOpen && window.innerWidth < 1120) setDeskOutline(false);
   });
 
-  // Delegate familiarity & save-card actions inside scholia margin.
+  // Delegate familiarity, save-card and pre-reading actions inside scholia margin.
   scholiaBody.addEventListener("click", async (e) => {
     const target = e.target as HTMLElement;
+    const prepAct = target.closest<HTMLButtonElement>("[data-prep-act], [data-prep-check]");
+    if (prepAct) {
+      const boxes = [...scholiaBody.querySelectorAll<HTMLInputElement>("[data-prep-lemma]")];
+      if (prepAct.dataset.prepCheck) {
+        boxes.forEach((b) => { b.checked = false; });
+        return;
+      }
+      const ids = boxes.filter((b) => b.checked).map((b) => Number(b.dataset.prepLemma));
+      if (!ids.length) {
+        toast("Check the words first");
+        return;
+      }
+      const status = Number(prepAct.dataset.prepAct) as VocabStatus;
+      const label = status === VOCAB_KNOWN ? "known" : "learning";
+      await applyBulkVocab(
+        { readerId, lemmaIds: ids, status },
+        `Checked words already ${label}`,
+        (n) => `Marked ${n} ${n === 1 ? "word" : "words"} ${label}`,
+      );
+      return;
+    }
+    const chip = target.closest<HTMLButtonElement>("[data-gfeat]");
+    if (chip) {
+      const feat = chip.dataset.gfeat!;
+      const label = chip.dataset.glabel!;
+      const status = nextVocabStatus(grammarStatuses[feat] ?? VOCAB_NEW);
+      try {
+        await db.call("setGrammarStatus", { lang: meta.langCode, feat, status });
+        if (unmounted) return;
+        if (status === VOCAB_NEW) delete grammarStatuses[feat];
+        else grammarStatuses[feat] = status;
+        scholiaBody.querySelectorAll<HTMLButtonElement>(`[data-gfeat="${CSS.escape(feat)}"]`).forEach((b) => {
+          b.dataset.gstate = String(status);
+          b.setAttribute("aria-pressed", String(status !== VOCAB_NEW));
+          b.title = grammarChipTitle(label, status);
+        });
+        grammarMatch = createGrammarMatcher(learningGrammarKeys(grammarStatuses));
+        markGrammar(textEl);
+        toast(
+          status === VOCAB_LEARNING
+            ? `Learning the ${label}${marksOn ? "" : ": turn on Marks (m) to see it in the text"}`
+            : status === VOCAB_KNOWN ? `Marked the ${label} known` : `Stopped tracking the ${label}`,
+        );
+      } catch (err) {
+        toast(`Could not update grammar: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      return;
+    }
     const statusBtn = target.closest<HTMLButtonElement>("[data-set-status]");
     if (statusBtn) {
       const group = statusBtn.closest<HTMLElement>(".vocab-pills")!;
       const status = Number(statusBtn.dataset.setStatus) as VocabStatus;
       const lemmaId = Number(group.dataset.lemmaId);
-      await db.call("setVocabStatus", {
-        lang: group.dataset.lang!,
-        lemma: group.dataset.lemma!,
-        homograph: group.dataset.homograph!,
-        status,
-      });
-      vocabStatuses[lemmaId] = status;
-      group.querySelectorAll<HTMLButtonElement>("[data-set-status]").forEach((b) => {
-        b.setAttribute("aria-pressed", String(Number(b.dataset.setStatus) === status));
-      });
-      refreshTokenMarks([lemmaId]);
+      try {
+        await db.call("setVocabStatus", {
+          lang: group.dataset.lang!,
+          lemma: group.dataset.lemma!,
+          homograph: group.dataset.homograph!,
+          status,
+        });
+        if (unmounted) return;
+        vocabStatuses[lemmaId] = status;
+        group.querySelectorAll<HTMLButtonElement>("[data-set-status]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(Number(b.dataset.setStatus) === status));
+        });
+        refreshTokenMarks([lemmaId]);
+      } catch (err) {
+        toast(`Could not update status: ${err instanceof Error ? err.message : String(err)}`);
+      }
       return;
     }
 
     const saveBtn = target.closest<HTMLButtonElement>("[data-save-card]");
     if (saveBtn) {
+      const kind = saveBtn.dataset.saveCard as CardKind;
       const existingId = Number(saveBtn.dataset.cardId);
       const otherCards = Number(saveBtn.dataset.otherCards ?? 0);
-      if (existingId) {
-        const res = await db.call("deleteCard", { cardId: existingId });
-        delete saveBtn.dataset.cardId;
-        saveBtn.classList.remove("is-saved");
-        saveBtn.setAttribute("aria-pressed", "false");
-        saveBtn.textContent = otherCards > 0 ? `Save passage (${otherCards})` : "Save passage";
-        appState.bootInfo.dueReviewCount = res.dueReviewCount;
-        toast("Removed from review");
-      } else {
-        const res = await db.call("saveCard", {
-          lang: pack.code,
-          lemma: saveBtn.dataset.lemma!,
-          homograph: saveBtn.dataset.homograph!,
-          corpusId: readerId,
-          workSlug: slug,
-          cite: saveBtn.dataset.cite!,
-          tokIdx: Number(saveBtn.dataset.tok),
-          morphUd: saveBtn.dataset.morph || null,
-        });
-        saveBtn.dataset.cardId = String(res.card.id);
-        saveBtn.classList.add("is-saved");
-        saveBtn.setAttribute("aria-pressed", "true");
-        saveBtn.textContent = "✓ Saved";
-        appState.bootInfo.dueReviewCount = res.dueReviewCount;
-        const lemmaId = Number(saveBtn.dataset.lemmaId);
-        if (!Number.isNaN(lemmaId) && (vocabStatuses[lemmaId] ?? VOCAB_NEW) === VOCAB_NEW) {
-          vocabStatuses[lemmaId] = VOCAB_LEARNING;
-          refreshTokenMarks([lemmaId]);
+      try {
+        if (existingId) {
+          const res = await db.call("deleteCard", { cardId: existingId });
+          if (unmounted) return;
+          delete saveBtn.dataset.cardId;
+          saveBtn.classList.remove("is-saved");
+          saveBtn.setAttribute("aria-pressed", "false");
+          saveBtn.textContent = cardButtonLabel(kind, false, otherCards);
+          appState.bootInfo.dueReviewCount = res.dueReviewCount;
+          window.dispatchEvent(new Event("glossa:review-updated"));
+          toast("Removed from review");
+        } else {
+          const res = await db.call("saveCard", {
+            lang: pack.code,
+            lemma: saveBtn.dataset.lemma!,
+            homograph: saveBtn.dataset.homograph!,
+            corpusId: readerId,
+            workSlug: slug,
+            cite: saveBtn.dataset.cite!,
+            tokIdx: Number(saveBtn.dataset.tok),
+            kind,
+            morphUd: saveBtn.dataset.morph || null,
+          });
+          if (unmounted) return;
+          saveBtn.dataset.cardId = String(res.card.id);
+          saveBtn.classList.add("is-saved");
+          saveBtn.setAttribute("aria-pressed", "true");
+          saveBtn.textContent = cardButtonLabel(kind, true, otherCards);
+          appState.bootInfo.dueReviewCount = res.dueReviewCount;
+          window.dispatchEvent(new Event("glossa:review-updated"));
+          // Saving a word puts it in Learning (as the worker did); a form card leaves the word alone.
+          const lemmaId = Number(saveBtn.dataset.lemmaId);
+          if (kind === "word" && !Number.isNaN(lemmaId) && (vocabStatuses[lemmaId] ?? VOCAB_NEW) === VOCAB_NEW) {
+            vocabStatuses[lemmaId] = VOCAB_LEARNING;
+            refreshTokenMarks([lemmaId]);
+          }
+          toast(kind === "word" ? "Word saved to review" : "Form saved to review: you will parse it");
         }
-        toast("Passage saved to review");
+      } catch (err) {
+        toast(`Could not update review card: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
   });
 
   // Chunk loaders (prev / next)
   let loadingChunk = false;
+  /** Bumped when jumpToCite re-windows the text, so a chunk load already in flight is dropped instead of spliced in. */
+  let windowEpoch = 0;
   const loadMore = async (direction: "prev" | "next") => {
-    if (loadingChunk) return;
+    if (loadingChunk || unmounted) return;
     loadingChunk = true;
+    const epoch = windowEpoch;
     try {
       if (direction === "next" && loadedEnd < meta.rowCount) {
         const chunk = await db.call("getWorkRows", { readerId, slug, startOrd: loadedEnd, limit: CHUNK_SIZE });
+        if (unmounted || epoch !== windowEpoch) return;
         Object.assign(analysesCache, chunk.analyses);
         const frag = document.createElement("div");
         frag.innerHTML = chunk.rows.map((r) =>
           renderRowHtml(r, meta.site, pack, activeSideIds, analysesCache, vocabStatuses, bookmarks.has(r.cite), meta.work),
         ).join("");
         applyDisplayScript(frag, readerId, pack);
+        markGrammar(frag);
+        decorateRows(frag);
         textEl.append(...frag.childNodes);
+        if (isManuscriptReader) decorateManuscriptText(readerId, meta.work.collection, textEl, slug);
         loadedEnd += chunk.rows.length;
         loadNextBar.hidden = loadedEnd >= meta.rowCount;
       } else if (direction === "prev" && loadedStart > 0) {
@@ -470,17 +909,24 @@ export async function renderWorkView(
         const count = loadedStart - prevStart;
         const prevHeight = document.documentElement.scrollHeight;
         const chunk = await db.call("getWorkRows", { readerId, slug, startOrd: prevStart, limit: count });
+        if (unmounted || epoch !== windowEpoch) return;
         Object.assign(analysesCache, chunk.analyses);
         const frag = document.createElement("div");
         frag.innerHTML = chunk.rows.map((r) =>
           renderRowHtml(r, meta.site, pack, activeSideIds, analysesCache, vocabStatuses, bookmarks.has(r.cite), meta.work),
         ).join("");
         applyDisplayScript(frag, readerId, pack);
+        markGrammar(frag);
+        decorateRows(frag);
         textEl.prepend(...frag.childNodes);
-        if (isManuscriptReader && prevStart === 0) decorateOpeningDropCap(textEl);
+        if (isManuscriptReader) decorateManuscriptText(readerId, meta.work.collection, textEl, slug);
         loadedStart = prevStart;
         loadPrevBar.hidden = loadedStart === 0;
         window.scrollBy(0, document.documentElement.scrollHeight - prevHeight);
+      }
+    } catch (err) {
+      if (!unmounted && epoch === windowEpoch) {
+        toast(`Could not load passages: ${err instanceof Error ? err.message : String(err)}`);
       }
     } finally {
       loadingChunk = false;
@@ -490,16 +936,63 @@ export async function renderWorkView(
   loadNextBtn.addEventListener("click", () => void loadMore("next"));
   loadPrevBtn.addEventListener("click", () => void loadMore("prev"));
 
+  // The row under the reading line, two fifths down, is the one being read: progress, the outline and `k` follow it.
+  const readingLineY = () => Math.max(140, window.innerHeight * 0.4);
+  let reaimToken = 0;
+  /** Center a short line on the reading line; keep the start of a longer passage just above it. */
+  const scrollToReadingLine = (el: HTMLElement, instant: boolean) => {
+    const topbar = document.querySelector<HTMLElement>(".topbar")?.getBoundingClientRect().bottom ?? 0;
+    const behavior = instant ? "auto" : "smooth";
+    const aim = () => {
+      const rect = el.getBoundingClientRect();
+      const offset = Math.max(topbar + 16, readingLineY() - Math.min(48, rect.height / 2));
+      return rect.top + window.scrollY - offset;
+    };
+    let aimed = aim();
+    window.scrollTo({ top: aimed, behavior });
+    // Rows skipped by content-visibility are laid out at an estimated height until they are first drawn; when the rows
+    // between here and the passage get their real heights it moves, so keep re-aiming until it holds still. A newer
+    // jump or the reader scrolling by hand ends it, so it never pulls the page back from under them.
+    const token = reaimToken;
+    let frames = 0;
+    let still = 0;
+    const reaim = () => {
+      if (unmounted || token !== reaimToken || ++frames > 90) return;
+      const now = aim();
+      if (Math.abs(now - aimed) > 1) {
+        aimed = now;
+        still = 0;
+        window.scrollTo({ top: aimed, behavior });
+      } else if (++still >= 15) return;
+      requestAnimationFrame(reaim);
+    };
+    requestAnimationFrame(reaim);
+  };
+
   // Jump to any citation in the current work (re-windowing if outside loaded range).
-  const jumpToCite = async (cite: string, highlightWord?: string, instant = false) => {
-    const found = await db.call("findRowOrd", { readerId, slug, cite });
+  const jumpToCite = (cite: string, initial = false): Promise<void> => {
+    const pending = moveToCite(cite, initial);
+    const token = reaimToken;
+    return pending.catch((err: unknown) => {
+      if (!unmounted && token === reaimToken) {
+        toast(`Could not jump to passage: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    });
+  };
+
+  const moveToCite = async (cite: string, initial: boolean) => {
+    const token = ++reaimToken;
+    const found = initial ? initialTarget : await db.call("findRowOrd", { readerId, slug, cite });
+    if (unmounted || token !== reaimToken) return;
     if (!found) {
       toast(`Passage “${cite}” not found`);
       return;
     }
     if (found.ord < loadedStart || found.ord >= loadedEnd) {
+      const epoch = ++windowEpoch;
       const winStart = Math.max(0, found.ord - 6);
       const chunk = await db.call("getWorkRows", { readerId, slug, startOrd: winStart, limit: CHUNK_SIZE });
+      if (unmounted || token !== reaimToken || epoch !== windowEpoch) return;
       Object.assign(analysesCache, chunk.analyses);
       loadedStart = winStart;
       loadedEnd = winStart + chunk.rows.length;
@@ -507,7 +1000,9 @@ export async function renderWorkView(
         renderRowHtml(r, meta.site, pack, activeSideIds, analysesCache, vocabStatuses, bookmarks.has(r.cite), meta.work),
       ).join("");
       applyDisplayScript(textEl, readerId, pack);
-      if (isManuscriptReader && winStart === 0) decorateOpeningDropCap(textEl);
+      markGrammar(textEl);
+      decorateRows(textEl);
+      if (isManuscriptReader) decorateManuscriptText(readerId, meta.work.collection, textEl, slug);
       loadPrevBar.hidden = loadedStart === 0;
       loadNextBar.hidden = loadedEnd >= meta.rowCount;
     }
@@ -520,9 +1015,11 @@ export async function renderWorkView(
         ? rowEl.querySelector<HTMLElement>(`.l[data-n="${CSS.escape(String(found.line))}"]`)
         : null;
       (lineEl ?? rowEl).classList.add("is-focus");
-      (lineEl ?? rowEl).scrollIntoView({ behavior: instant ? "auto" : "smooth", block: "center" });
-      if (highlightWord) {
-        const key = pack.searchKey(highlightWord);
+      pageScroll.reset();
+      recordProgress(rowEl, cite);
+      scrollToReadingLine(lineEl ?? rowEl, initial);
+      if (initial && targetWord) {
+        const key = pack.searchKey(targetWord);
         const searchIn = lineEl ?? rowEl;
         const wordEl = [...searchIn.querySelectorAll<HTMLElement>(".w")].find((w) => pack.searchKey(readOriginalText(w)) === key)
           ?? (lineEl ? [...rowEl.querySelectorAll<HTMLElement>(".w")].find((w) => pack.searchKey(readOriginalText(w)) === key) : undefined);
@@ -690,6 +1187,7 @@ export async function renderWorkView(
 
   // Delegate clicks inside the reading text (words, notes, veil peek, bookmarks, mark-known, copy cite).
   let focusedRowEl: HTMLElement | null = null;
+  let lastNoEntryToast = 0;
   textEl.addEventListener("click", async (e) => {
     const target = e.target as HTMLElement;
 
@@ -718,26 +1216,90 @@ export async function renderWorkView(
     if (noteBtn) {
       const seq = ++lookupSeq;
       const key = noteBtn.dataset.note!;
-      const html = await db.call("getNote", { readerId, workSlug: slug, key });
+      scholiaMode = "note";
+      const html = await db.call("getNote", { readerId, workSlug: slug, key })
+        .catch((err: unknown) => (err instanceof Error ? err : new Error(String(err))));
       if (unmounted || seq !== lookupSeq) return;
-      scholiaTitle.textContent = "Translator’s note";
-      scholiaTitle.removeAttribute("lang");
+      if (html instanceof Error) {
+        textEl.querySelector(".w.is-active")?.classList.remove("is-active");
+        scholiaTitle.textContent = "Translator’s note";
+        scholiaTitle.setAttribute("lang", "en");
+        scholiaTitle.removeAttribute("dir");
+        scholiaBack.hidden = true;
+        scholiaBody.innerHTML = `<p class="wp-empty">Unable to load note: ${esc(html.message)}</p>`;
+        setScholiaOpen(true);
+        return;
+      }
+      const row = noteBtn.closest<HTMLElement>(".row")!;
+      const cite = row.dataset.noteRange ?? row.dataset.cite!;
+      const passage = cite === "t" ? meta.work.title
+        : readerId === "edda" ? `${meta.work.title} ${cite}` : formatCite(meta.work, cite);
+      // An author, book and date fit on one line as “Bellows (1923)”. Retain the full citation below.
+      const attribution = credit.replace(/\.$/, "");
+      const byline = attribution.replace(/^(?:[^ ,;]+ )*([^ ,;]+), [^,;]+ (\(\d{4}\))$/, "$1 $2");
+      scholiaTitle.innerHTML = `<span class="note-heading">${esc(passage)} · Note ${esc(noteBtn.textContent!)}</span>`
+        + (byline ? `<span class="note-byline">${esc(byline)}</span>` : "");
+      scholiaTitle.title = credit;
+      scholiaTitle.setAttribute("lang", "en");
+      scholiaTitle.removeAttribute("dir");
       scholiaBack.hidden = true;
-      scholiaBody.innerHTML = html ? `<div class="wp-note">${html}</div>` : `<p class="wp-empty">Note unavailable.</p>`;
-      openScholia();
+      const creditLine = credit.length > 32 || byline !== attribution
+        ? `<p class="ui-sans muted" style="margin-top:0.75rem;font-size:0.76rem">${esc(credit)}</p>`
+        : "";
+      scholiaBody.innerHTML = html
+        ? `<div class="wp-note">${html}</div>${creditLine}`
+        : `<p class="wp-empty">Note unavailable.</p>${creditLine}`;
+      scholiaBody.scrollTop = 0;
+      applyDisplayScript(scholiaEl, readerId, pack);
+      setScholiaOpen(true);
+      return;
+    }
+
+    const jump = originalPositions && target.closest<HTMLButtonElement>("[data-jump-side]");
+    if (jump) {
+      // Warner is aligned to a run of bayts, not to individual lines. Remember the Persian
+      // reading line and its screen position, but always enter the English at the start of the run.
+      const row = jump.closest<HTMLElement>(".row")!;
+      const source = row.querySelector<HTMLElement>(".source")!;
+      const translation = row.querySelector<HTMLElement>(".translation")!;
+      const toEnglish = jump.dataset.jumpSide === "translation";
+      const saved = originalPositions.get(row);
+      const gutter = row.querySelector<HTMLElement>(".row-gutter")!;
+      const start = document.querySelector(".topbar")!.getBoundingClientRect().bottom + gutter.offsetHeight + 8;
+      if (toEnglish && source.getBoundingClientRect().bottom > start) {
+        const line = document.elementFromPoint(window.innerWidth / 2, readingLineY())?.closest<HTMLElement>(".l");
+        const anchor = line && source.contains(line) ? line : source;
+        originalPositions.set(row, { anchor, top: anchor.getBoundingClientRect().top });
+      } else if (!toEnglish) {
+        originalPositions.delete(row);
+      }
+      const dest = toEnglish ? translation : saved?.anchor ?? source;
+      const top = toEnglish ? start : saved?.top ?? start;
+      reaimToken++;
+      pageScroll.reset();
+      flushProgress();
+      if (focusedRowEl !== row) recordProgress(row);
+      if (readingMode === "veil") togglePeek(row, toEnglish);
+      window.scrollBy({ top: dest.getBoundingClientRect().top - top, behavior: "instant" });
       return;
     }
 
     const bmBtn = target.closest<HTMLButtonElement>("[data-bm]");
     if (bmBtn) {
       const cite = bmBtn.dataset.bm!;
-      const saved = await db.call("toggleBookmark", { corpusId: readerId, workSlug: slug, cite });
-      if (saved) bookmarks.add(cite);
-      else bookmarks.delete(cite);
-      bmBtn.classList.toggle("is-saved", saved);
-      bmBtn.setAttribute("aria-pressed", String(saved));
-      bmBtn.textContent = saved ? "★" : "☆";
-      toast(saved ? `Bookmarked ${cite}` : `Removed bookmark ${cite}`);
+      try {
+        const saved = await db.call("toggleBookmark", { corpusId: readerId, workSlug: slug, cite });
+        if (unmounted) return;
+        if (saved) bookmarks.add(cite);
+        else bookmarks.delete(cite);
+        bmBtn.classList.toggle("is-saved", saved);
+        bmBtn.setAttribute("aria-pressed", String(saved));
+        bmBtn.textContent = saved ? "★" : "☆";
+        const label = cite === "t" ? "title" : cite;
+        toast(saved ? `Bookmarked ${label}` : `Removed bookmark ${label}`);
+      } catch (err) {
+        toast(`Could not update bookmark: ${err instanceof Error ? err.message : String(err)}`);
+      }
       return;
     }
 
@@ -758,7 +1320,7 @@ export async function renderWorkView(
       const cite = citeLink.dataset.citeCopy!;
       const url = `${location.origin}${location.pathname}#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(slug)}?cite=${encodeURIComponent(cite)}`;
       navigator.clipboard?.writeText(url).catch(() => {});
-      toast(`Copied link to ${formatCite(meta.work, cite)}`);
+      toast(`Copied link to ${cite === "t" ? "title" : formatCite(meta.work, cite)}`);
       return;
     }
 
@@ -768,14 +1330,73 @@ export async function renderWorkView(
       const rowEl = trCol.closest<HTMLElement>(".row");
       if (rowEl) {
         focusedRowEl = rowEl;
-        rowEl.classList.toggle("is-peeked");
+        delete trCol.dataset.focusPeek;
+        togglePeek(rowEl);
       }
+      return;
+    }
+
+    // Quiet feedback when clicking an unannotated word in a partially annotated or unannotated text.
+    const srcCol = target.closest<HTMLElement>(".col.source");
+    if (srcCol && !target.closest("button, a")) {
+      const sel = window.getSelection();
+      if ((!sel || sel.isCollapsed) && clickedUnannotatedWord(target, srcCol, e.clientX, e.clientY)) {
+        const now = Date.now();
+        if (now - lastNoEntryToast > 4000) {
+          lastNoEntryToast = now;
+          toast("No word entry for this passage");
+        }
+      }
+    }
+  });
+
+  // Keyboard accessibility for veiled translation columns (Tab focus peek, Enter/Space toggle).
+  textEl.addEventListener("focusin", (e) => {
+    if (readingMode !== "veil") return;
+    const trCol = (e.target as HTMLElement | null)?.closest<HTMLElement>(".col.translation");
+    if (!trCol || !trCol.matches(":focus-visible")) return;
+    const rowEl = trCol.closest<HTMLElement>(".row");
+    if (rowEl) {
+      focusedRowEl = rowEl;
+      if (!rowEl.classList.contains("is-peeked")) {
+        trCol.dataset.focusPeek = "1";
+        togglePeek(rowEl, true);
+      }
+    }
+  });
+  textEl.addEventListener("focusout", (e) => {
+    const trCol = (e.target as HTMLElement | null)?.closest<HTMLElement>(".col.translation");
+    if (!trCol || !trCol.dataset.focusPeek || trCol.contains(e.relatedTarget as Node | null)) return;
+    delete trCol.dataset.focusPeek;
+    const rowEl = trCol.closest<HTMLElement>(".row");
+    if (rowEl) togglePeek(rowEl, false);
+  });
+  textEl.addEventListener("keydown", (e) => {
+    if (readingMode !== "veil" || (e.key !== "Enter" && e.key !== " ")) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("button, a")) return;
+    const trCol = target?.closest<HTMLElement>(".col.translation");
+    if (!trCol) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const rowEl = trCol.closest<HTMLElement>(".row");
+    if (rowEl) {
+      focusedRowEl = rowEl;
+      delete trCol.dataset.focusPeek;
+      togglePeek(rowEl);
     }
   });
 
   // Outline click navigation
   document.getElementById("outline-rail")?.addEventListener("click", (e) => {
-    const link = (e.target as HTMLElement).closest<HTMLAnchorElement>("[data-jump-cite]");
+    const target = e.target as HTMLElement;
+    const prep = target.closest<HTMLButtonElement>("[data-prep]");
+    if (prep) {
+      void showPrep(Number(prep.dataset.prep));
+      if (window.innerWidth < 1120) setDeskOutline(false);
+      return;
+    }
+    const link = target.closest<HTMLAnchorElement>("[data-jump-cite]");
     if (!link) return;
     e.preventDefault();
     void jumpToCite(link.dataset.jumpCite!);
@@ -791,46 +1412,64 @@ export async function renderWorkView(
   );
   nextObs.observe(loadNextBar);
 
-  let progressTimer: number | null = null;
-  let lastSavedCite = "";
-  const onScroll = () => {
-    if (!selBarEl.hidden) scheduleSelUpdate();
-    if (progressTimer !== null) return;
-    progressTimer = window.setTimeout(() => {
-      progressTimer = null;
-      const rows = textEl.querySelectorAll<HTMLElement>(".row");
-      let current: HTMLElement | null = null;
-      for (const r of rows) {
-        const top = r.getBoundingClientRect().top;
-        if (top <= 140) current = r;
-        else break;
-      }
-      if (!current) current = rows[0] ?? null;
-      if (!current) return;
-      focusedRowEl = current;
-      const cite = current.dataset.cite!;
-      const ord = Number(current.dataset.ord ?? 0);
-      if (cite !== lastSavedCite) {
-        lastSavedCite = cite;
-        void db.call("saveProgress", { corpusId: readerId, workSlug: slug, cite, ord });
-        const rec = { corpusId: readerId, workSlug: slug, lastCite: cite, furthestOrd: ord, updatedAt: Date.now() };
-        appState.bootInfo.latestProgress = rec;
-        appState.bootInfo.recentProgress = [
-          rec,
-          ...(appState.bootInfo.recentProgress ?? []).filter((p) => !(p.corpusId === readerId && p.workSlug === slug)),
-        ].slice(0, 5);
-      }
-      // Highlight matching outline entry
-      const outlineLinks = document.querySelectorAll<HTMLAnchorElement>("#outline-rail [data-jump-ord]");
-      let activeLink: HTMLAnchorElement | null = null;
-      outlineLinks.forEach((a) => {
-        a.classList.remove("is-here");
-        if (Number(a.dataset.jumpOrd) <= ord) activeLink = a;
-      });
-      (activeLink as HTMLAnchorElement | null)?.classList.add("is-here");
-    }, 350);
+  const rows = textEl.getElementsByClassName("row") as HTMLCollectionOf<HTMLElement>;
+  const rowAtReadingLine = () => {
+    let current = rows[0];
+    if (window.scrollY <= 8 && loadedStart === 0) return current;
+    const line = readingLineY();
+    const hit = document.elementFromPoint(window.innerWidth / 2, line)?.closest<HTMLElement>(".row");
+    if (hit && textEl.contains(hit)) return hit;
+    // Between passages (e.g. a plate) or behind a panel, use the last visible row above the line.
+    for (const row of rows) {
+      const rect = row.getBoundingClientRect();
+      if (rect.top > line) break;
+      if (rect.height) current = row;
+    }
+    return current;
   };
-  window.addEventListener("scroll", onScroll, { passive: true });
+
+  let progressTimer: number | undefined;
+  let pendingRow: HTMLElement | undefined;
+  let lastSavedCite = "";
+  let furthestOrd = meta.progress?.furthestOrd ?? 0;
+  const recordProgress = (current: HTMLElement, cite = current.dataset.cite!) => {
+    window.clearTimeout(progressTimer);
+    progressTimer = undefined;
+    pendingRow = undefined;
+    focusedRowEl = current;
+    if (cite === lastSavedCite) return;
+    lastSavedCite = cite;
+    const ord = Number(current.dataset.ord);
+    void db.call("saveProgress", { corpusId: readerId, workSlug: slug, cite, ord }).catch(() => {});
+    furthestOrd = Math.max(furthestOrd, ord);
+    const rec = { corpusId: readerId, workSlug: slug, lastCite: cite, furthestOrd, updatedAt: Date.now() };
+    appState.bootInfo.latestProgress = rec;
+    appState.bootInfo.recentProgress = [
+      rec,
+      ...(appState.bootInfo.recentProgress ?? []).filter((p) => !(p.corpusId === readerId && p.workSlug === slug)),
+    ].slice(0, 5);
+    // Highlight matching outline entry
+    const outlineLinks = document.querySelectorAll<HTMLAnchorElement>("#outline-rail [data-jump-ord]");
+    let activeLink: HTMLAnchorElement | null = null;
+    outlineLinks.forEach((a) => {
+      a.classList.remove("is-here");
+      if (Number(a.dataset.jumpOrd) <= ord) activeLink = a;
+    });
+    (activeLink as HTMLAnchorElement | null)?.classList.add("is-here");
+  };
+  const flushProgress = () => {
+    if (pendingRow) recordProgress(pendingRow);
+  };
+  const onScroll = (byHand: boolean) => {
+    if (!selBarEl.hidden) scheduleSelUpdate();
+    if (!byHand) return;
+    reaimToken++;
+    // Capture the row now. A later layout shift or programmatic scroll must not change what a pause saves.
+    pendingRow = rowAtReadingLine();
+    if (pendingRow) progressTimer ??= window.setTimeout(flushProgress, 350);
+  };
+  const unsubPause = db.onBeforePause(flushProgress);
+  const pageScroll = wireReadingScroll(onScroll);
 
   // Keyboard ergonomics on the reading desk
   const onDeskKey = (e: KeyboardEvent) => {
@@ -840,6 +1479,7 @@ export async function renderWorkView(
       return;
     }
     if (e.key === "Escape") {
+      if (document.querySelector(".tb-pop:not([hidden])")) return;
       if (!selBarEl.hidden) {
         window.getSelection()?.removeAllRanges();
         hideSelBar();
@@ -848,7 +1488,7 @@ export async function renderWorkView(
     } else if (e.key === "k" && !e.metaKey && !e.ctrlKey && !e.altKey) {
       const rowEl = focusedRowEl ?? textEl.querySelector<HTMLElement>(".row");
       const cite = rowEl?.dataset.cite;
-      if (cite) {
+      if (cite && cite !== "t") {
         void applyBulkVocab(
           { readerId, workSlug: slug, cite, status: VOCAB_KNOWN, onlyNew: true },
           `No untouched words left in ${cite}`,
@@ -861,10 +1501,15 @@ export async function renderWorkView(
       toggleMarks();
     } else if (e.key === "v" && !e.metaKey && !e.ctrlKey && !e.altKey && hasTranslation) {
       setDeskMode(readingMode === "veil" ? "parallel" : "veil");
-      toast(readingMode === "veil" ? "Translation veiled (click or hover to peek)" : "Parallel view");
-    } else if (e.key === " " && readingMode === "veil" && focusedRowEl) {
+    } else if (
+      e.key === " "
+      && !e.metaKey && !e.ctrlKey && !e.altKey
+      && readingMode === "veil"
+      && focusedRowEl
+      && !target?.closest("button, a[href], summary, [role='button'], [role='switch'], .tb-pop, .passage-jump")
+    ) {
       e.preventDefault();
-      focusedRowEl.classList.toggle("is-peeked");
+      togglePeek(focusedRowEl);
     }
   };
   document.addEventListener("keydown", onDeskKey);
@@ -886,28 +1531,45 @@ export async function renderWorkView(
     onModeChange: setDeskMode,
     onMarksToggle: toggleMarks,
     onOutlineToggle: () => setDeskOutline(!outlineOpen),
+    onLensChange: (key) => {
+      lensMatch = key ? createGrammarMatcher([key]) : null;
+      markGrammar(textEl);
+      if (key) syncReadingBar({ lensCount: textEl.querySelectorAll(".w[data-lens]").length });
+    },
     onScriptChange: () => {
       applyDisplayScript(root, readerId, pack);
-      if (currentWord) {
+      renumberSourceNotes(textEl);
+      if (scholiaMode === "word" && currentWord) {
         void inspectWord(currentWord, false, false);
       }
     },
   });
 
-  // Scroll to initial target citation if supplied in URL
+  // Ordinary readers can also have facsimiles, including in later chunks.
+  const unwireManuscript = wireManuscriptInteractions(root);
+
+  // Record the opening even when the destination is already in view and no scroll event fires.
   if (targetCite) {
-    requestAnimationFrame(() => void jumpToCite(targetCite, targetWord, true));
+    void jumpToCite(targetCite, true);
+  } else {
+    const openingRow = rowAtReadingLine();
+    if (openingRow) recordProgress(openingRow);
   }
+  if (outlineOpen) requestAnimationFrame(scrollActiveOutlineIntoView);
 
   return () => {
+    flushProgress();
     unmounted = true;
     lookupSeq++;
+    unsubPause();
     unwireTopbar();
+    unwireManuscript();
     nextObs.disconnect();
-    window.removeEventListener("scroll", onScroll);
+    narrowObs.disconnect();
+    sheetMq.removeEventListener("change", onSheetChange);
+    pageScroll.dispose();
     document.removeEventListener("keydown", onDeskKey);
     document.removeEventListener("selectionchange", scheduleSelUpdate);
     if (selRaf) cancelAnimationFrame(selRaf);
-    if (progressTimer !== null) clearTimeout(progressTimer);
   };
 }

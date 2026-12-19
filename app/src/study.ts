@@ -1,23 +1,25 @@
 // Pure learning, search, and i+1 passage scoring logic shared by the SQLite worker, UI, and unit tests.
 // Zero DOM or Web Worker dependencies.
 import type { LanguagePack } from "../../src/lang/types";
-import { parseMorph } from "../../src/lib/morph";
+export { isRtlLang } from "../../src/lib/entry-html";
+import { formatMorph, parseMorph } from "../../src/lib/morph";
 import { decodeIdList, SIDE_SEP, UNIT_SEP } from "../../src/lib/pack-codec";
 import type { Paradigm } from "../../src/lib/paradigm";
 import { foldTranslation, renderHighlightedSnippet } from "../../src/lib/search-highlight";
 
-/** Learner familiarity state stored in `user.db` `vocab.status`. */
+/**
+ * Learner state of a word stored in `user.db` `vocab.status` (and of a grammar feature in `grammar.status`).
+ * Known keeps the value 3 that stored databases already use; the former Familiar (2) migrates to Known.
+ */
 export const VOCAB_NEW = 0;
 export const VOCAB_LEARNING = 1;
-export const VOCAB_FAMILIAR = 2;
 export const VOCAB_KNOWN = 3;
 
-export type VocabStatus = 0 | 1 | 2 | 3;
+export type VocabStatus = typeof VOCAB_NEW | typeof VOCAB_LEARNING | typeof VOCAB_KNOWN;
 
 export const VOCAB_LABELS: Readonly<Record<VocabStatus, string>> = {
   0: "New",
   1: "Learning",
-  2: "Familiar",
   3: "Known",
 };
 
@@ -29,8 +31,7 @@ export interface BulkVocabChange {
 
 /**
  * Computes exact vocabulary status transitions for bulk mark/undo operations.
- * When `onlyNew` is true, only untouched (`VOCAB_NEW`) lemmas change so looked-up
- * `Learning` or `Familiar` words are preserved.
+ * When `onlyNew` is true, only untouched (`VOCAB_NEW`) lemmas change so `Learning` words are preserved.
  */
 export function planBulkVocabChanges(
   targets: readonly { lemmaId: number; status: VocabStatus }[],
@@ -95,7 +96,7 @@ export function scheduleReview(prev: ReviewState, rating: ReviewRating, nowMs = 
     const retrievability = 1 / (1 + elapsedDays / (9 * Math.max(0.1, prevS)));
     if (rating === 1) {
       difficulty = clamp(prevD + 1.1, 1, 10);
-      stability = clamp(prevS * 0.35, 0.25, 30);
+      stability = clamp(prevS * 0.35, 0.25, 3);
     } else {
       // Scale stability growth by elapsed fraction of the current interval so early cramming
       // ("Practice saved") cannot multiply stability or promote cards to Known in seconds.
@@ -114,11 +115,7 @@ export function scheduleReview(prev: ReviewState, rating: ReviewRating, nowMs = 
 
   const intervalDays = Math.round(stability * 100) / 100;
   const dueAt = Math.round(nowMs + intervalDays * DAY_MS);
-  const status: VocabStatus =
-    rating === 1 ? VOCAB_LEARNING
-      : stability >= 21 ? VOCAB_KNOWN
-        : stability >= 5 ? VOCAB_FAMILIAR
-          : VOCAB_LEARNING;
+  const status: VocabStatus = rating !== 1 && stability >= 21 ? VOCAB_KNOWN : VOCAB_LEARNING;
 
   return {
     stability: Math.round(stability * 1000) / 1000,
@@ -130,9 +127,9 @@ export function scheduleReview(prev: ReviewState, rating: ReviewRating, nowMs = 
 }
 
 /**
- * Merges a card's reviewed mastery state into the lemma's vocabulary status without ever demoting
- * `Familiar` or `Known` lemmas (so drilling an archaic or irregular form of a known word never
- * drags the lemma back into `Learning`).
+ * Merges a card's reviewed mastery state into the lemma's vocabulary status without ever demoting a
+ * `Known` lemma (so drilling an archaic or irregular form of a known word never drags the lemma back
+ * into `Learning`).
  */
 export function mergeVocabStatusAfterReview(current: VocabStatus, reviewed: VocabStatus): VocabStatus {
   return (reviewed > current ? reviewed : current) as VocabStatus;
@@ -187,10 +184,12 @@ export function rankPassagesIPlusOne(
   const limit = options.limit ?? 30;
   const coldStart = knownLemmaIds.size === 0;
   const scored: ScoredPassage[] = [];
+  const lemmaSets = new Map<number, Set<number>>();
 
   for (const row of rows) {
     const ids = decodeIdList(row.lemmasBlob);
     if (ids.length < minLemmas) continue;
+    lemmaSets.set(row.rowId, new Set(ids));
     const unknownIds: number[] = [];
     let idSum = 0;
     for (const id of ids) {
@@ -233,7 +232,28 @@ export function rankPassagesIPlusOne(
   }
 
   scored.sort((a, b) => a.score - b.score || a.rowId - b.rowId);
-  return scored.slice(0, limit);
+  // Formulaic verses recur with nearly the same words ("And the LORD spoke unto Moses, saying", "…unto me, saying",
+  // "…unto Moses and unto Aaron, saying"): a passage sharing most of its lemmas with one already picked is skipped.
+  const picked: ScoredPassage[] = [];
+  const pickedSets: Set<number>[] = [];
+  for (const p of scored) {
+    if (picked.length >= limit) break;
+    const set = lemmaSets.get(p.rowId)!;
+    if (pickedSets.some((other) => overlap(set, other) >= FORMULA_OVERLAP)) continue;
+    pickedSets.push(set);
+    picked.push(p);
+  }
+  return picked;
+}
+
+/** Jaccard overlap of two passages' lemma sets at which the later one only repeats the earlier formula: "And the LORD
+ * spoke unto Moses, saying" against "…unto me, saying" is 5 of 7, and against "And the LORD spake unto me" 5 of 8. */
+const FORMULA_OVERLAP = 0.6;
+
+function overlap(a: ReadonlySet<number>, b: ReadonlySet<number>): number {
+  let shared = 0;
+  for (const id of a) if (b.has(id)) shared++;
+  return shared / (a.size + b.size - shared);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -308,7 +328,8 @@ export function buildFtsQuery(
     }
   }
 
-  return { terms, trTerms, ftsQuery: clauses.join(" ") };
+  // FTS5 does not allow implicit AND next to a parenthesized column alternative.
+  return { terms, trTerms, ftsQuery: clauses.join(" AND ") };
 }
 
 /**
@@ -372,7 +393,6 @@ export interface WorkCoverageMetrics {
   workId: number;
   uniqueLemmas: number;
   knownUnique: number;
-  familiarUnique: number;
   learningUnique: number;
   totalTokens: number;
   knownTokens: number;
@@ -384,7 +404,7 @@ export interface WorkCoverageMetrics {
 }
 
 /**
- * Aggregates per-work unique-lemma breakdown, running-token coverage (`status >= VOCAB_FAMILIAR`),
+ * Aggregates per-work unique-lemma breakdown, running-token coverage (`status === VOCAB_KNOWN`),
  * and i+1 passage readiness from corpus postings and `rows.lemmas_blob`.
  */
 export function computeWorkCoverage(
@@ -402,7 +422,6 @@ export function computeWorkCoverage(
       workId,
       uniqueLemmas: 0,
       knownUnique: 0,
-      familiarUnique: 0,
       learningUnique: 0,
       totalTokens: 0,
       knownTokens: 0,
@@ -420,10 +439,12 @@ export function computeWorkCoverage(
     const status = lemmaStatusById.get(p.lemmaId) ?? VOCAB_NEW;
     m.uniqueLemmas++;
     m.totalTokens += p.count;
-    if (status === VOCAB_KNOWN) m.knownUnique++;
-    else if (status === VOCAB_FAMILIAR) m.familiarUnique++;
-    else if (status === VOCAB_LEARNING) m.learningUnique++;
-    if (status >= VOCAB_FAMILIAR) m.knownTokens += p.count;
+    if (status === VOCAB_KNOWN) {
+      m.knownUnique++;
+      m.knownTokens += p.count;
+    } else if (status === VOCAB_LEARNING) {
+      m.learningUnique++;
+    }
   }
 
   for (const row of rows) {
@@ -434,7 +455,7 @@ export function computeWorkCoverage(
     m.eligibleRows++;
     let unknown = 0;
     for (const id of ids) {
-      if ((lemmaStatusById.get(id) ?? VOCAB_NEW) < VOCAB_FAMILIAR) unknown++;
+      if (lemmaStatusById.get(id) !== VOCAB_KNOWN) unknown++;
     }
     if (unknown === 0) m.fluentRows++;
     else if (unknown <= maxUnknownTarget) m.iPlusOneRows++;
@@ -444,7 +465,7 @@ export function computeWorkCoverage(
   for (const workId of workIds) {
     const m = byWork.get(workId)!;
     m.tokenCoverage = m.totalTokens > 0 ? m.knownTokens / m.totalTokens : 0;
-    m.lemmaCoverage = m.uniqueLemmas > 0 ? (m.knownUnique + m.familiarUnique) / m.uniqueLemmas : 0;
+    m.lemmaCoverage = m.uniqueLemmas > 0 ? m.knownUnique / m.uniqueLemmas : 0;
     result.push(m);
   }
   return result;
@@ -642,7 +663,7 @@ export function morphDrillTier(
 ): number {
   const boost = source === "card" ? -2 : source === "lookup" ? -1 : 0;
   if (vocabFocus === "known") {
-    return status >= VOCAB_FAMILIAR ? boost : status === VOCAB_LEARNING ? 1 : 2;
+    return status === VOCAB_KNOWN ? boost : status === VOCAB_LEARNING ? 1 : 2;
   }
   if (vocabFocus === "learning") {
     if (status === VOCAB_LEARNING) return boost;
@@ -650,7 +671,7 @@ export function morphDrillTier(
     return 2;
   }
   if (source !== "sample") return boost;
-  return status === VOCAB_LEARNING || status === VOCAB_FAMILIAR ? 0 : 1;
+  return status === VOCAB_LEARNING ? 0 : 1;
 }
 
 /**
@@ -666,16 +687,16 @@ export function paradigmDrillTier(
 ): number {
   if (vocabFocus === "frequent") return 0;
   if (vocabFocus === "known") {
-    if (status >= VOCAB_FAMILIAR) return hasSavedCard ? -2 : hasRecentLookup || lookups > 0 ? -1 : 0;
+    if (status === VOCAB_KNOWN) return hasSavedCard ? -2 : hasRecentLookup || lookups > 0 ? -1 : 0;
     return 1;
   }
   if (vocabFocus === "learning") {
     if (status === VOCAB_LEARNING) return hasSavedCard ? -1 : 0;
-    if (status === VOCAB_FAMILIAR) return hasSavedCard ? 0 : 1;
-    return lookups > 0 || hasRecentLookup ? 2 : 3;
+    if (status === VOCAB_NEW) return lookups > 0 || hasRecentLookup ? 1 : 2;
+    return 3;
   }
   if (hasSavedCard) return -1;
-  return status === VOCAB_LEARNING || status === VOCAB_FAMILIAR || lookups > 0 || hasRecentLookup ? 0 : 1;
+  return status === VOCAB_LEARNING || lookups > 0 || hasRecentLookup ? 0 : 1;
 }
 
 /**
@@ -792,4 +813,259 @@ export function checkParadigmAnswer(
   const norm = (s: string) => (fold ? fold(s) : s.toLowerCase());
   const target = norm(clean);
   return acceptedForms.some((form) => norm(form.trim().replace(/\s+/gu, " ")) === target);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Grammar the learner tracks across all words (`user.db` `grammar`): "the optative", "the dative", "the aorist".
+// A feature key is a canonical UD feature subset, e.g. "Mood=Opt", "Voice=Mid,Pass" or "Aspect=|Tense=Past",
+// where an empty value means the feature must be absent (the Greek aorist is Tense=Past without Aspect).
+
+/** Inflectional features offered for tracking, in reading order. Aspect travels with Tense: tense names combine both. */
+const GRAMMAR_FEATS = [
+  "Tense",
+  "Aspect",
+  "Mood",
+  "Voice",
+  "VerbForm",
+  "Person",
+  "Case",
+  "Gender",
+  "Number",
+  "Degree",
+  "Strength",
+  "HebBinyan",
+  "HebConj",
+] as const;
+const VERBAL_FEATS = new Set(["Tense", "Aspect", "Mood", "Voice", "VerbForm", "Person", "HebBinyan", "HebConj"]);
+
+function formatGrammarKey(pairs: Readonly<Record<string, readonly string[]>>): string {
+  return Object.keys(pairs)
+    .sort()
+    .map((name) => `${name}=${[...new Set(pairs[name])].sort().join(",")}`)
+    .join("|");
+}
+
+/** Feature name → required values (empty: the feature must be absent). */
+export function parseGrammarKey(key: string): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const pair of key.split("|")) {
+    const eq = pair.indexOf("=");
+    if (eq > 0) out[pair.slice(0, eq)] = pair.slice(eq + 1).split(",").filter(Boolean);
+  }
+  return out;
+}
+
+/** The heading a key files under in pickers: "Tense" for tense keys (with their Aspect), else the feature name. */
+export function grammarDimension(key: string): string {
+  const names = Object.keys(parseGrammarKey(key));
+  return names.includes("Tense") ? "Tense" : (names[0] ?? "");
+}
+
+/**
+ * Grammar feature keys a UD analysis carries, one per inflectional dimension. Unmarked values (finite verb form,
+ * positive degree) and a noun's own gender are not inflections a learner tracks.
+ */
+export function grammarFeaturesOf(ud: string): string[] {
+  const { upos, feats } = parseMorph(ud);
+  if (!INFLECTABLE_UPOS.has(upos)) return [];
+  const isNoun = upos === "NOUN" || upos === "PROPN";
+  const keys: string[] = [];
+  for (const name of GRAMMAR_FEATS) {
+    const values = feats[name];
+    if (!values?.length) continue;
+    if (name === "Aspect" && feats.Tense?.length) continue;
+    if (name === "Gender" && isNoun) continue;
+    if (name === "VerbForm" && values.length === 1 && values[0] === "Fin") continue;
+    if (name === "Degree" && values.length === 1 && values[0] === "Pos") continue;
+    keys.push(formatGrammarKey(name === "Tense" ? { Aspect: feats.Aspect ?? [], Tense: values } : { [name]: values }));
+  }
+  return keys;
+}
+
+function featuresMatch(feats: Readonly<Record<string, string[]>>, want: Readonly<Record<string, string[]>>): boolean {
+  for (const [name, values] of Object.entries(want)) {
+    const have = feats[name] ?? [];
+    if (!values.length) {
+      if (have.length) return false;
+    } else if (!have.some((v) => values.includes(v))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Memoized test of whether a UD analysis carries any of `keys` (a Mood=Opt,Sub ambiguity matches Mood=Opt).
+ * With `all`, the analysis must carry every key, as in a search for aorist passive participles.
+ */
+export function createGrammarMatcher(keys: Iterable<string>, all = false): (ud: string) => boolean {
+  const wanted = [...new Set(keys)].map(parseGrammarKey);
+  const memo = new Map<string, boolean>();
+  return (ud) => {
+    if (!wanted.length) return false;
+    let hit = memo.get(ud);
+    if (hit === undefined) {
+      const { upos, feats } = parseMorph(ud);
+      hit = INFLECTABLE_UPOS.has(upos)
+        && (all ? wanted.every((w) => featuresMatch(feats, w)) : wanted.some((w) => featuresMatch(feats, w)));
+      memo.set(ud, hit);
+    }
+    return hit;
+  };
+}
+
+/**
+ * English name of a grammar feature key in the pack's own terms ("optative", "aorist", "past perfective"), from the
+ * pack's `describeMorph` over a word carrying only that feature. "" when the pack leaves the value unmarked (active
+ * voice in most packs); the key itself when the pack cannot label it.
+ */
+export function grammarFeatureLabel(
+  key: string,
+  describe: (morph: string) => { form: string; props: readonly string[] },
+): string {
+  return packGrammarFeatureLabel(key, describe) ?? rawFeatureLabel(key);
+}
+
+function rawFeatureLabel(key: string): string {
+  return Object.entries(parseGrammarKey(key)).filter(([, values]) => values.length)
+    .map(([name, values]) => `${name} ${values.join("/")}`).join(", ");
+}
+
+/** Like `grammarFeatureLabel`, but null when the pack cannot label the feature at all ("" still means unmarked). */
+export function packGrammarFeatureLabel(
+  key: string,
+  describe: (morph: string) => { form: string; props: readonly string[] },
+): string | null {
+  const pairs = parseGrammarKey(key);
+  const feats: Record<string, string[]> = {};
+  for (const [name, values] of Object.entries(pairs)) if (values.length) feats[name] = values;
+  const verbal = Object.keys(pairs).some((name) => VERBAL_FEATS.has(name));
+  if (verbal && !feats.VerbForm) feats.VerbForm = ["Fin"];
+  let labelled = false;
+  // Probe PRON first for bare Number so packs that mark unmarked nominal state (e.g. Hebrew "singular absolute") yield pure number labels.
+  const probeClasses = verbal
+    ? ["VERB"]
+    : Object.keys(pairs).length === 1 && "Number" in pairs
+      ? ["PRON", "ADJ", "NOUN"]
+      : ["ADJ", "NOUN", "PRON"];
+  for (const upos of probeClasses) {
+    try {
+      const d = describe(formatMorph({ upos, feats }));
+      labelled = true;
+      const label = [d.form, ...d.props].join(" ").replace(/,/g, "").replace(/\s+/g, " ").trim();
+      if (label) return label;
+    } catch {
+      // The pack does not label this feature on this word class; try the next.
+    }
+  }
+  return labelled ? "" : null;
+}
+
+/** Next state of a cycling status control (lexicon rows, grammar chips): new → learning → known → new. */
+export function nextVocabStatus(current: VocabStatus): VocabStatus {
+  return current === VOCAB_NEW ? VOCAB_LEARNING : current === VOCAB_LEARNING ? VOCAB_KNOWN : VOCAB_NEW;
+}
+
+/** The tracked features still being learned, the ones the reader marks in the text. */
+export function learningGrammarKeys(statuses: Readonly<Record<string, VocabStatus>>): string[] {
+  return Object.keys(statuses).filter((key) => statuses[key] === VOCAB_LEARNING);
+}
+
+/** RFC 4180 CSV: CRLF rows, fields quoted when they hold a comma, quote or line break, as spreadsheets and Anki expect. */
+export function toCsv(rows: readonly (readonly string[])[]): string {
+  return rows
+    .map((row) => row.map((field) => (/[",\r\n]/.test(field) ? `"${field.replace(/"/g, '""')}"` : field)).join(","))
+    .join("\r\n") + "\r\n";
+}
+
+/** BCP-47 lang tag for a title or name carrying a non-Latin script, or "" when purely Latin-script. */
+export function scriptLangForText(text: string, hintCode?: string): string {
+  if (/\p{Script=Hebrew}/u.test(text)) return "hbo";
+  if (/\p{Script=Arabic}/u.test(text)) return hintCode === "fa" ? "fa" : "ar";
+  if (/\p{Script=Han}/u.test(text)) return "lzh-Hant";
+  if (/\p{Script=Devanagari}/u.test(text)) return "sa-Deva";
+  if (/\p{Script=Gothic}/u.test(text)) return "got-Goth";
+  if (/\p{Script=Greek}/u.test(text)) return "grc";
+  if (/\p{Script=Cyrillic}/u.test(text)) return hintCode === "cu" ? "cu" : "ru";
+  return "";
+}
+
+/** Truncates text to at most `maxChars` characters and `maxLines` lines, snapping back to a whitespace boundary when available. */
+export function truncateAtWord(text: string, maxChars: number, maxLines?: number): { text: string; truncated: boolean } {
+  let out = text;
+  let truncated = false;
+  if (maxLines !== undefined) {
+    const lines = out.split(/\r?\n/);
+    if (lines.length > maxLines) {
+      out = lines.slice(0, maxLines).join("\n");
+      truncated = true;
+    }
+  }
+  if (out.length > maxChars) {
+    const slice = out.slice(0, maxChars);
+    const minBreak = Math.floor(maxChars * 0.5);
+    let breakAt = -1;
+    for (let i = slice.length - 1; i >= minBreak; i--) {
+      if (/\s/.test(slice[i]!)) {
+        breakAt = i;
+        break;
+      }
+    }
+    out = (breakAt >= minBreak ? slice.slice(0, breakAt) : slice).trimEnd();
+    truncated = true;
+  } else if (truncated) {
+    out = out.trimEnd();
+  }
+  return { text: out, truncated };
+}
+
+/** Trims a trailing partial word left behind by a fixed-length `" …"` passage preview slice (e.g. `"shie …"`). */
+export function snapPreviewEllipsis(text: string): string {
+  if (!text.endsWith(" …")) return text;
+  const body = text.slice(0, -2);
+  if (body.length < 180) return text;
+  const lastSpace = body.lastIndexOf(" ");
+  if (lastSpace < Math.floor(body.length * 0.6)) return text;
+  const tail = body.slice(lastSpace + 1);
+  if (/[.!?؟।,:;]$/.test(tail) || /\p{Script=Han}/u.test(tail)) return text;
+  return `${body.slice(0, lastSpace).trimEnd()} …`;
+}
+
+/** Re-inserts a lapsed review card `offset` cards ahead of `idx` (or at the end of the queue). */
+export function requeueReviewCard<T>(queue: readonly T[], idx: number, offset = 3, replacement?: T): T[] {
+  const item = replacement ?? queue[idx];
+  if (item === undefined) return [...queue];
+  const next = [...queue];
+  const insertAt = Math.min(next.length, idx + 1 + Math.max(0, offset));
+  next.splice(insertAt, 0, item);
+  return next;
+}
+
+const PARADIGM_KIND_PROBES: readonly [morph: string, lemma: string][] = [
+  ["NOUN Case=Nom|Number=Sing", ""],
+  ["VERB VerbForm=Fin", ""],
+  ["ADJ Case=Nom|Number=Sing|Gender=Masc", ""],
+  ["PRON Case=Nom|Person=1|Number=Sing|PronType=Prs", ""],
+  ["PRON Case=Nom|Number=Sing|PronType=Dem", ""],
+  ["DET Case=Nom|Number=Sing|PronType=Dem", ""],
+];
+
+/** Paradigm kinds declared by a language pack's table mapper, in filter-display order. */
+export function availableParadigmKinds(tables: LanguagePack["tables"]): string[] {
+  if (!tables) return [];
+  const kinds = new Set<string>();
+  for (const [morph, lemma] of PARADIGM_KIND_PROBES) {
+    try {
+      const kind = tables.kind(morph, lemma);
+      if (kind) kinds.add(kind);
+    } catch {
+      // Ignore probe combinations unsupported by this pack.
+    }
+  }
+  const order = ["noun", "verb", "adj", "personal", "pron"];
+  return [...kinds].sort((a, b) => {
+    const ia = order.indexOf(a);
+    const ib = order.indexOf(b);
+    return (ia === -1 ? order.length : ia) - (ib === -1 ? order.length : ib) || a.localeCompare(b);
+  });
 }

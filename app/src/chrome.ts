@@ -1,29 +1,65 @@
-// Shared top bar, unified ⌘K command/jump palette, and offline storage modal.
+// Shared top bar, unified command/jump palette, and offline storage modal.
 import type { LanguagePack } from "../../src/lang/types";
-import { resolveCite, type CiteWork } from "../../src/lib/cite";
+import { formatCite, resolveCite } from "../../src/lib/cite";
+import type { CatalogWork } from "../../src/lib/pack-codec";
+import { PACK_CODES, READERS, type ReaderId } from "../../src/sites/registry";
+import {
+  addPasskey,
+  createAccount,
+  deleteAccount,
+  onSyncStatus,
+  passkeysSupported,
+  signIn,
+  signOut,
+  syncNow,
+  syncStatus,
+  type SyncStatus,
+} from "./account";
 import { db } from "./db.client";
-import { hasManuscript, toggleManuscript } from "./manuscript";
 import { activeDisplayScript, setDisplayScript } from "./packs";
 import { esc, formatBytes } from "./render";
 import {
   appState,
-  getManuscriptEnabled,
+  authorLinks,
+  collectionHash,
+  downloadBytes,
+  findCollectionForWork,
+  getFontSize,
+  getLineHeight,
+  getTheme,
   go,
+  hasCollectionPages,
+  isCatalogSchemaIncompatible,
   isCollectionInstalled,
   isReaderInstalled,
   readerEntryHash,
+  reloadAppShell,
   removeCollectionPack,
+  requireStorage,
+  savedLabel,
+  setFontSize,
+  setLineHeight,
+  setTheme,
   syncInstalled,
   toast,
-  toggleTheme,
+  workHash,
+  type AuthorLink,
   type Crumb,
+  type FontSize,
+  type LineHeight,
   type ReadingMode,
+  type Theme,
 } from "./state";
+import { indexWorks, searchWorks, type WorkIndex, type WorkSeries } from "./work-search";
+import "./work-search.css";
 
 export interface TopbarOptions {
   crumbs: Crumb[];
+  library?: boolean;
   readerId?: string;
-  activeNav?: "lexicon" | "search" | "study" | "review";
+  /** Keep reader-scoped style controls visible while hiding the Lexicon/Study/My words links before any pack is installed. */
+  hideReaderNav?: boolean;
+  activeNav?: "lexicon" | "search" | "forms" | "study" | "words" | "review";
   pack?: LanguagePack;
   /** Reading-view inline controls (only rendered on the reading desk). */
   reading?: {
@@ -32,136 +68,379 @@ export interface TopbarOptions {
     marksOn: boolean;
     outlineOpen: boolean;
     hasOutline: boolean;
+    /** Whether any word is marked Learning or Known in this reader's language. */
+    hasLearned: boolean;
+    /** Grammar the Highlight lens offers, grouped by dimension; empty for readers without inflection. */
+    lens: readonly { label: string; options: readonly { key: string; label: string }[] }[];
   };
 }
 
+/** Mac and iOS get ⌘; everywhere else the shortcut is Ctrl. */
+const paletteKey = (() => {
+  const platform = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform;
+  return /^(Mac|iPhone|iPad|iPod)/i.test(platform) ? "⌘K" : "Ctrl K";
+})();
+
+const TRANSLATION = [
+  { mode: "parallel", label: "Shown", help: "Original and translation side by side" },
+  { mode: "veil", label: "Peek", help: "Translation blurred until you hover or tap a passage" },
+  { mode: "source", label: "Hidden", help: "Original only" },
+] as const satisfies readonly { mode: ReadingMode; label: string; help: string }[];
+
+const PAPER_THEMES = [
+  { id: "light", label: "Light" },
+  { id: "sepia", label: "Sepia" },
+  { id: "dark", label: "Dark" },
+] as const satisfies readonly { id: Theme; label: string }[];
+
+const FONT_SIZES = [
+  { id: "sm", label: "S", name: "Small" },
+  { id: "md", label: "M", name: "Medium" },
+  { id: "lg", label: "L", name: "Large" },
+  { id: "xl", label: "XL", name: "Extra large" },
+] as const satisfies readonly { id: FontSize; label: string; name: string }[];
+
+const LINE_HEIGHTS = [
+  { id: "tight", label: "Compact" },
+  { id: "normal", label: "Normal" },
+  { id: "loose", label: "Relaxed" },
+] as const satisfies readonly { id: LineHeight; label: string }[];
+
+const isPhone = () => window.matchMedia("(max-width: 760px)").matches;
+
+function translationHelp(mode: ReadingMode): string {
+  if (mode === "parallel" && isPhone()) return "Original with translation below";
+  return TRANSLATION.find((t) => t.mode === mode)?.help ?? "";
+}
+
+const readerLangCode = (readerId?: string): string | undefined =>
+  readerId && Object.hasOwn(READERS, readerId) ? PACK_CODES[READERS[readerId as ReaderId].pack] : undefined;
+
+function scriptLangFor(text: string, fallback?: string): string {
+  if (/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(text)) return fallback === "fa" ? "fa" : "ar";
+  if (/[\u0590-\u05FF]/u.test(text)) return "hbo";
+  if (/[\u4E00-\u9FFF\u3400-\u4DBF]/u.test(text)) return "lzh-Hant";
+  if (/[\u0900-\u097F]/u.test(text)) return "sa-Deva";
+  if (/[\u{10330}-\u{1034A}]/u.test(text)) return "got-Goth";
+  if (fallback === "cu" && /[\u0400-\u052F\u2DE0-\u2DFF\uA640-\uA69F]/u.test(text)) return "cu";
+  if (/[\u0370-\u03FF\u1F00-\u1FFF]/u.test(text)) return "grc";
+  return "";
+}
+
+function langAttrFor(text: string, fallback?: string): string {
+  const lang = scriptLangFor(text, fallback);
+  return lang ? ` lang="${lang}"` : "";
+}
+
+function applyTheme(theme: Theme): void {
+  setTheme(theme);
+  document.querySelectorAll<HTMLButtonElement>("[data-theme-set]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.themeSet === theme));
+  });
+}
+
+function applyFontSize(size: FontSize): void {
+  setFontSize(size);
+  document.querySelectorAll<HTMLButtonElement>("[data-size-set]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.sizeSet === size));
+  });
+}
+
+function applyLineHeight(leading: LineHeight): void {
+  setLineHeight(leading);
+  document.querySelectorAll<HTMLButtonElement>("[data-leading-set]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.leadingSet === leading));
+  });
+}
+
+/** The accent dot on Aa, which holds the Highlights and grammar controls, shows while Marks or a form is on. */
+function syncHighlightDots(): void {
+  const marks = document.getElementById("tb-hl-marks")?.getAttribute("aria-checked") === "true";
+  const lens = Boolean((document.getElementById("tb-lens") as HTMLSelectElement | null)?.value);
+  const aa = document.querySelector<HTMLElement>('.bar-pop[data-pop="aa"]');
+  if (aa) aa.dataset.active = String(marks || lens);
+}
+
+/** Brings the popover controls in step with reader state changed outside them (keys, palette, vocabulary edits). */
+export function syncReadingBar(s: { mode?: ReadingMode; marksOn?: boolean; hasLearned?: boolean; lensCount?: number | null }): void {
+  if (s.mode) {
+    document.querySelectorAll<HTMLButtonElement>("[data-read-mode]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.readMode === s.mode));
+    });
+    const help = document.getElementById("tb-tr-help");
+    if (help) help.textContent = translationHelp(s.mode);
+  }
+  if (s.marksOn !== undefined) document.getElementById("tb-hl-marks")?.setAttribute("aria-checked", String(s.marksOn));
+  const empty = document.getElementById("tb-hl-empty");
+  if (empty && s.hasLearned !== undefined) empty.hidden = s.hasLearned;
+  if (s.lensCount !== undefined) {
+    const count = document.getElementById("tb-hl-count");
+    const clear = document.getElementById("tb-hl-clear");
+    if (count) {
+      count.hidden = s.lensCount === null;
+      count.textContent = s.lensCount === null ? "" : `${s.lensCount || "None"} on this page`;
+    }
+    if (clear) clear.hidden = s.lensCount === null;
+  }
+  syncHighlightDots();
+}
+
+export async function claimStorageWithFeedback(btn?: HTMLButtonElement | null): Promise<boolean> {
+  const prevLabel = btn?.textContent ?? null;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Switching…";
+  }
+  const ok = await requireStorage("Still in use by another tab — close the other Glossa tab and try again.");
+  if (!ok && btn?.isConnected) {
+    btn.disabled = false;
+    if (prevLabel !== null) btn.textContent = prevLabel;
+  }
+  return ok;
+}
+
+function storageBannerHtml(): string {
+  const info = appState.bootInfo;
+  if (!info || (info.storageMode !== "memory" && info.storageReason !== "locked")) return "";
+  const locked = info.storageReason === "locked";
+  const text = locked
+    ? info.storageMode === "memory"
+      ? "Another tab or window is using offline storage. Your saved texts are unavailable here until you switch storage over."
+      : "Another tab or window took over offline storage. Lookups and changes wait until you switch it back here."
+    : "Offline storage (OPFS) is unavailable in this window — changes will not be saved after closing.";
+  const action = locked
+    ? `<button class="rule-btn primary" type="button" id="tb-retry-storage">Use storage here</button>`
+    : "";
+  return `<div class="storage-banner no-print" role="status"><span>${text}</span>${action}</div>`;
+}
+
+/** Updates or removes the storage-status banner in place without re-rendering the active reading view. */
+export function syncStorageBanner(): void {
+  const existing = document.querySelector<HTMLElement>(".storage-banner:not(.update-banner)");
+  const html = storageBannerHtml();
+  if (!html) {
+    existing?.remove();
+    return;
+  }
+  const header = document.querySelector<HTMLElement>("header.topbar");
+  if (!header) return;
+  existing?.remove();
+  header.insertAdjacentHTML("afterend", html);
+  wireStorageBannerButton();
+}
+
+function wireStorageBannerButton(): void {
+  const btn = document.getElementById("tb-retry-storage") as HTMLButtonElement | null;
+  btn?.addEventListener("click", () => void claimStorageWithFeedback(btn));
+}
+
+const PHONE_BACK_LABELS: Record<string, string> = {
+  [collectionHash("greek-bible", "septuagint")]: "LXX",
+  [collectionHash("greek-bible", "new-testament")]: "NT",
+  [collectionHash("vulgate", "old-testament")]: "Vulgate",
+  [collectionHash("vulgate", "new-testament")]: "Vulgate",
+  [collectionHash("latin", "vergil")]: "Latin",
+};
+
 export function renderTopbar(options: TopbarOptions): string {
+  // Ancestors carry "anc": CSS collapses them into the single ‹ parent link below 1100px.
+  const pageLang = options.pack?.code ?? readerLangCode(options.readerId);
+  const last = options.crumbs.length - 1;
   const crumbsHtml = options.crumbs.map((c, i) => {
-    const sep = i > 0 ? '<span class="sep" aria-hidden="true">›</span>' : "";
+    const anc = i < last ? " anc" : "";
+    const sep = i > 0 ? `<span class="sep${anc}" aria-hidden="true">›</span>` : "";
+    const langAttr = langAttrFor(c.label, pageLang);
     const inner = c.href
-      ? `<a href="${c.href}">${esc(c.label)}</a>`
-      : `<span class="here">${esc(c.label)}</span>`;
+      ? `<a${anc ? ' class="anc"' : ""} href="${c.href}" dir="auto"${langAttr} title="${esc(c.label)}">${esc(c.label)}</a>`
+      : `<span class="here${anc}" dir="auto"${langAttr} title="${esc(c.label)}">${esc(c.label)}</span>`;
     return `${sep}${inner}`;
   }).join("");
 
-  const parentCrumb = options.crumbs.length >= 2 ? options.crumbs[options.crumbs.length - 2] : undefined;
-  const backHtml = parentCrumb?.href
-    ? `<a class="crumb-back" href="${parentCrumb.href}">‹ <span>${esc(parentCrumb.label)}</span></a>`
-    : "";
-
-  const outlineBtn = options.reading?.hasOutline
-    ? `<button class="bar-btn" type="button" id="tb-outline" aria-pressed="${options.reading.outlineOpen}" title="Toggle outline (o)">Contents</button><span class="bar-sep"></span>`
-    : "";
-
-  const msSupported = hasManuscript(options.readerId);
-  const msOn = msSupported && getManuscriptEnabled();
-
-  let readingControls = "";
-  if (options.reading) {
-    const modeBtns = options.reading.hasTranslation
-      ? `<span class="bar-group wide-only" role="group" aria-label="Reading layout">`
-        + (["parallel", "veil", "source"] as const).map((m) => {
-          const label = m === "parallel" ? "Parallel" : m === "veil" ? "Veil" : "Source";
-          return `<button class="bar-btn" type="button" data-read-mode="${m}" aria-pressed="${options.reading!.mode === m}">${label}</button>`;
-        }).join("")
-        + `</span>`
-      : "";
-    const marksBtn = `<button class="bar-btn wide-only" type="button" id="tb-marks" aria-pressed="${options.reading.marksOn}" title="Subtle underlines on unlearned words (m)">Marks</button>`;
-    const msBtn = msSupported
-      ? `<button class="bar-btn wide-only" type="button" id="tb-manuscript" aria-pressed="${msOn}" title="Toggle manuscript illumination">Manuscript</button>`
-      : "";
-    readingControls = `${modeBtns}${modeBtns ? '<span class="bar-sep wide-only"></span>' : ""}${marksBtn}${msBtn}<span class="bar-sep wide-only"></span>`;
-  } else if (msSupported) {
-    readingControls = `<button class="bar-btn mobile-hide" type="button" id="tb-manuscript" aria-pressed="${msOn}" title="Toggle manuscript illumination">Manuscript</button><span class="bar-sep mobile-hide"></span>`;
+  const parentCrumb = options.crumbs.at(-2);
+  let backHtml = "";
+  if (parentCrumb?.href) {
+    const label = esc(parentCrumb.label);
+    const short = options.reading && PHONE_BACK_LABELS[parentCrumb.href];
+    const backLabel = short
+      ? `<span class="mobile-hide">${label}</span><span class="mobile-only">${short}</span>`
+      : `<span dir="auto"${langAttrFor(parentCrumb.label, pageLang)}>${label}</span>`;
+    backHtml = `<a class="crumb-back" href="${parentCrumb.href}" aria-label="Back to ${label}" title="${label}">‹ ${backLabel}</a>`;
   }
 
-  const readerNav = options.readerId
-    ? `<span class="bar-group mobile-hide">`
-      + `<a class="bar-link${options.activeNav === "lexicon" ? " is-active" : ""}" href="#/${esc(options.readerId)}/lexicon">Lexicon</a>`
-      + `<a class="bar-link${options.activeNav === "search" ? " is-active" : ""}" href="#/${esc(options.readerId)}/search">Search</a>`
-      + `<a class="bar-link${options.activeNav === "study" ? " is-active" : ""}" href="#/${esc(options.readerId)}/study">Study</a>`
-      + `</span>`
+  const reading = options.reading;
+  const outlineBtn = reading?.hasOutline
+    ? `<button class="bar-btn bar-toggle" type="button" id="tb-outline" aria-pressed="${reading.outlineOpen}" title="Outline (o)">Outline</button><span class="bar-sep"></span>`
     : "";
 
-  let scriptBtn = "";
-  if (options.readerId && options.pack?.scripts?.length) {
-    const cur = activeDisplayScript(options.readerId, options.pack);
-    const nextLabel = cur ? (options.pack.scriptLabel ?? options.pack.name) : options.pack.scripts[0]!.label;
-    scriptBtn = `<button class="bar-btn" type="button" id="tb-script" title="Switch script">${esc(nextLabel)}</button>`;
+  const popBtn = (name: string, haspopup: "dialog" | "menu", label: string, dot: boolean, active = false) =>
+    `<button class="bar-btn bar-pop" type="button" id="tb-btn-${name}" data-pop="${name}" data-active="${active}" aria-expanded="false" aria-haspopup="${haspopup}" aria-controls="tb-pop-${name}">`
+    + `<span class="bar-pop-label">${label}</span>${dot ? '<span class="tb-dot" aria-hidden="true"></span>' : ""}<span class="tb-caret" aria-hidden="true">▾</span></button>`;
+
+  // Highlights and grammar: Marks switch with its legend, and the grammatical-form picker, in Aa's closed expander.
+  let highlightBody = "";
+  if (reading) {
+    const lensHtml = reading.lens.length
+      ? `<div class="tb-pop-sec">
+          <label class="tb-pop-label" for="tb-lens">A grammatical form</label>
+          <span class="tb-select"><select id="tb-lens">
+            <option value="">None</option>
+            ${reading.lens.map((g) => `<optgroup label="${esc(g.label)}">${g.options.map((o) => `<option value="${esc(o.key)}">${esc(o.label)}</option>`).join("")}</optgroup>`).join("")}
+          </select></span>
+          <div class="tb-pop-foot"><span id="tb-hl-count" hidden></span><button class="text-action" type="button" id="tb-hl-clear" hidden>Clear ✕</button></div>
+        </div>`
+      : "";
+    highlightBody = `<div class="tb-hl-body">
+      <div class="tb-pop-sec">
+        <div class="tb-pop-row">
+          <button class="tb-switch" type="button" id="tb-hl-marks" role="switch" aria-checked="${reading.marksOn}" title="Underline words you haven't learned (m)"><span class="tb-switch-track" aria-hidden="true"></span>Words I haven't learned</button>
+          <kbd class="tb-key">m</kbd>
+        </div>
+        <ul class="tb-legend" aria-label="Underline styles">
+          <li><span class="lg lg-new">word</span> new</li>
+          <li><span class="lg lg-learning">word</span> learning</li>
+          <li><span class="lg lg-grammar">word</span> grammar you track</li>
+        </ul>
+        <p class="tb-pop-note" id="tb-hl-empty"${reading.hasLearned ? " hidden" : ""}>Nothing learned yet — click a word and mark it Learning or Known.</p>
+      </div>
+      ${lensHtml}
+    </div>`;
   }
 
-  // Compact mobile/narrow popover for reading layout, marks, manuscript mode, reader nav, and theme.
-  const hasMenu = Boolean(options.readerId || options.reading);
-  const menuClass = options.reading ? "compact-reading-only" : "mobile-only";
-  const menuBtn = hasMenu
-    ? `<button class="bar-btn ${menuClass}" type="button" id="tb-menu" aria-expanded="false" aria-haspopup="true" aria-controls="tb-menu-pop">${options.reading ? "Aa" : "Menu"}</button>`
+  const showReaderNav = Boolean(options.readerId && !options.hideReaderNav);
+  const hashView = options.readerId ? (location.hash.match(/^#\/[^/]+\/([^/?#]+)/)?.[1] ?? "") : "";
+  const activeNav = options.activeNav ?? (hashView === "search" || hashView === "forms" ? hashView : undefined);
+  const navItems = [
+    { key: "lexicon", label: "Lexicon", title: "" },
+    { key: "search", label: "Search", title: "Full-text search in this reader" },
+    { key: "forms", label: "Forms", title: "Search by grammatical form" },
+    { key: "study", label: "Study", title: "" },
+    { key: "words", label: "My words", title: "My words: what you are learning, tracked grammar and review cards" },
+  ] as const;
+  const readerNav = showReaderNav
+    ? `<nav class="bar-group bar-nav mobile-hide" aria-label="Reader">`
+      + navItems.map((n) => {
+        const on = activeNav === n.key;
+        return `<a class="bar-link${on ? " is-active" : ""}" href="#/${esc(options.readerId!)}/${n.key}"${on ? ' aria-current="page"' : ""}${n.title ? ` title="${esc(n.title)}"` : ""}>${n.label}</a>`;
+      }).join("")
+      + `</nav><span class="bar-sep mobile-hide"></span>`
     : "";
-  const menuPopHtml = hasMenu
-    ? `<div class="tb-menu-pop no-print" id="tb-menu-pop" hidden role="menu">
-        ${options.reading?.hasTranslation
-          ? `<div class="tb-menu-section">
-              <span class="tb-menu-label">Layout</span>
-              <div class="tb-menu-seg" role="group" aria-label="Reading layout">
-                ${(["parallel", "veil", "source"] as const).map((m) => {
-                  const label = m === "parallel" ? "Parallel" : m === "veil" ? "Veil" : "Source";
-                  return `<button type="button" class="tb-seg-btn" data-read-mode="${m}" aria-pressed="${options.reading!.mode === m}">${label}</button>`;
-                }).join("")}
-              </div>
-            </div>`
-          : ""}
-        ${options.reading
-          ? `<button type="button" class="tb-menu-row" id="tb-menu-marks" aria-pressed="${options.reading.marksOn}">
-              <span>Vocabulary marks</span>
-              <span class="tb-menu-state">${options.reading.marksOn ? "On" : "Off"}</span>
-            </button>`
-          : ""}
-        ${msSupported
-          ? `<button type="button" class="tb-menu-row" id="tb-menu-manuscript" aria-pressed="${msOn}">
-              <span>Manuscript style</span>
-              <span class="tb-menu-state">${msOn ? "On" : "Off"}</span>
-            </button>`
-          : ""}
-        ${options.readerId
-          ? `<div class="tb-menu-nav">
-              <a class="tb-menu-link${options.activeNav === "lexicon" ? " is-active" : ""}" href="#/${esc(options.readerId)}/lexicon">Lexicon</a>
-              <a class="tb-menu-link${options.activeNav === "search" ? " is-active" : ""}" href="#/${esc(options.readerId)}/search">Search</a>
-              <a class="tb-menu-link${options.activeNav === "study" ? " is-active" : ""}" href="#/${esc(options.readerId)}/study">Study</a>
-            </div>`
-          : ""}
-        <button type="button" class="tb-menu-row" id="tb-menu-theme">
-          <span>Appearance</span>
-          <span class="tb-menu-state">◐ Toggle</span>
-        </button>
+
+  // Aa: text settings only. Nothing in it navigates.
+  const pack = options.pack;
+  const scripts = showReaderNav && pack?.scripts?.length ? pack.scripts : undefined;
+  let scriptSec = "";
+  if (scripts) {
+    const cur = activeDisplayScript(options.readerId!, pack!);
+    const segs: readonly { id: string; label: string; tag?: string }[] = [
+      { id: "", label: pack!.scriptLabel ?? pack!.name },
+      { id: scripts[0]!.id, label: scripts[0]!.label, tag: scripts[0]!.tag },
+    ];
+    scriptSec = `<div class="tb-aa-row">
+      <span class="tb-pop-label" id="tb-script-label">Script</span>
+      <div class="tb-seg tb-seg-2" role="group" aria-labelledby="tb-script-label">
+        ${segs.map((s) => `<button type="button" class="tb-seg-btn" data-script="${esc(s.id)}"${s.tag ? ` lang="${esc(s.tag)}" data-script-lang="${esc(s.tag)}"` : ""} aria-pressed="${(cur?.id ?? "") === s.id}">${esc(s.label)}</button>`).join("")}
+      </div>
+    </div>`;
+  }
+  const translationSec = reading?.hasTranslation
+    ? `<div class="tb-aa-row">
+        <span class="tb-pop-label" id="tb-tr-label">Translation</span>
+        <div class="tb-seg tb-seg-3" role="group" aria-labelledby="tb-tr-label" aria-describedby="tb-tr-help">
+          ${TRANSLATION.map((t) => `<button type="button" class="tb-seg-btn" data-read-mode="${t.mode}" aria-pressed="${reading.mode === t.mode}">${t.label}</button>`).join("")}
+        </div>
+        <kbd class="tb-key tb-aa-key">v</kbd>
+        <p class="tb-pop-note tb-aa-note" id="tb-tr-help">${translationHelp(reading.mode)}</p>
+      </div>`
+    : "";
+  const curTheme = getTheme();
+  const curSize = getFontSize();
+  const curLeading = getLineHeight();
+  // One row per setting with its label on the left, so the panel stays short enough to preview the passage it changes.
+  // Highlighting waits in a closed expander below them. Phones show the panel as a bottom sheet.
+  const aaPop = `<div class="tb-pop tb-aa no-print" id="tb-pop-aa" role="dialog" aria-labelledby="tb-aa-title" hidden>
+      <div class="tb-aa-head"><h2 class="tb-pop-title" id="tb-aa-title">Reading settings</h2></div>
+      <div class="tb-aa-body">
+      ${translationSec}
+      ${scriptSec}
+      <div class="tb-aa-row">
+        <span class="tb-pop-label" id="tb-theme-label">Paper</span>
+        <div class="tb-seg tb-seg-3" role="group" aria-labelledby="tb-theme-label">
+          ${PAPER_THEMES.map((t) => `<button type="button" class="tb-seg-btn" data-theme-set="${t.id}" aria-pressed="${curTheme === t.id}">${t.label}</button>`).join("")}
+        </div>
+      </div>
+      <div class="tb-aa-row">
+        <span class="tb-pop-label" id="tb-size-label">Size</span>
+        <div class="tb-seg tb-seg-4" role="group" aria-labelledby="tb-size-label">
+          ${FONT_SIZES.map((s) => `<button type="button" class="tb-seg-btn" data-size-set="${s.id}" aria-label="${s.name}" aria-pressed="${curSize === s.id}">${s.label}</button>`).join("")}
+        </div>
+      </div>
+      <div class="tb-aa-row">
+        <span class="tb-pop-label" id="tb-leading-label">Spacing</span>
+        <div class="tb-seg tb-seg-3" role="group" aria-labelledby="tb-leading-label">
+          ${LINE_HEIGHTS.map((l) => `<button type="button" class="tb-seg-btn" data-leading-set="${l.id}" aria-pressed="${curLeading === l.id}">${l.label}</button>`).join("")}
+        </div>
+      </div>
+      ${reading ? `<details class="tb-aa-more" id="tb-aa-more"><summary>Highlights and grammar</summary>${highlightBody}</details>` : ""}
+      </div>
+      <button type="button" class="tb-aa-close mobile-only" id="tb-aa-close" aria-label="Close reading settings">×</button>
+    </div>`;
+
+  const due = appState.bootInfo.dueReviewCount;
+  const dueBadge = due ? ` <span class="due-count" aria-label="${due} due">${due}</span>` : "";
+
+  // Phones: ⋯ is the navigation menu, so the links that sit on the bar elsewhere stay reachable.
+  const navMenu = showReaderNav
+    ? `<div class="tb-pop tb-pop-menu no-print" id="tb-pop-nav" role="menu" aria-label="Go to" hidden>
+        ${[...navItems, { key: "review", label: "Review", title: "" }].map((n) =>
+          `<a class="tb-menu-link${activeNav === n.key ? " is-active" : ""}" role="menuitem" href="#/${n.key === "review" ? "review" : `${esc(options.readerId!)}/${n.key}`}"${activeNav === n.key ? ' aria-current="page"' : ""}>${n.label}${n.key === "review" ? dueBadge : ""}</a>`).join("")}
+        <a class="tb-menu-link" role="menuitem" href="#/">Library</a>
       </div>`
     : "";
 
-  const storageBanner = appState.bootInfo?.storageMode === "memory"
-    ? `<div class="storage-banner no-print" role="status">
-        <span>${appState.bootInfo.storageReason === "locked"
-          ? "Another tab is holding offline storage — this tab is in temporary memory mode and changes will not be saved."
-          : "Offline storage (OPFS) is unavailable in this window — changes will not be saved after closing."}</span>
-        ${appState.bootInfo.storageReason === "locked"
-          ? `<button class="text-action" type="button" id="tb-retry-storage">Retry storage</button>`
-          : ""}
+  const storageBanner = storageBannerHtml();
+  const updateBanner = isCatalogSchemaIncompatible()
+    ? `<div class="storage-banner update-banner no-print" role="status">
+        <span>A newer Glossa update is available; reload before downloading new packs.</span>
+        <button class="text-action" type="button" id="tb-reload-shell">Reload to update</button>
       </div>`
     : "";
 
+  const active = Boolean(reading?.marksOn);
+  const search = `<button class="bar-btn bar-search" type="button" id="tb-palette" aria-label="Search or jump" aria-keyshortcuts="Control+K Meta+K" title="Search the text, jump to a passage or run a command (${paletteKey} or /)">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5"/><path d="m10.25 10.25 4.5 4.5"/></svg>
+    <span class="bar-search-text">${options.library ? "Find an author, work, or citation…" : "Search or jump…"}</span><kbd class="kbd-hint">${paletteKey}</kbd>
+  </button>`;
+  const review = `<a class="bar-link" href="#/review">Review${dueBadge}</a>`;
+  if (options.library) {
+    return `<header class="topbar library-bar no-print">
+      <a class="wordmark" href="#/" aria-label="Glossa home">Glossa</a>
+      ${search}
+      <nav class="topbar-right" aria-label="Library tools">
+        ${review}
+        ${syncButtonHtml()}
+        <button type="button" class="bar-btn" id="cat-storage">Downloads</button>
+        ${popBtn("aa", "dialog", "Aa", false)}
+      </nav>
+      ${aaPop}
+    </header>${storageBanner}`;
+  }
   return `<header class="topbar no-print">
     <div class="topbar-left">
       ${outlineBtn}
       ${backHtml}
-      <nav class="crumbs${backHtml ? " has-mobile-back" : ""}" aria-label="Breadcrumb">${crumbsHtml}</nav>
+      <nav class="crumbs" aria-label="Breadcrumb">${crumbsHtml}</nav>
     </div>
     <div class="topbar-right">
-      ${readingControls}
       ${readerNav}
-      ${scriptBtn}
-      ${menuBtn}
-      <button class="bar-btn" type="button" id="tb-palette" aria-label="Jump or search" title="Jump to passage, work, or command (⌘K or /)"><span class="kbd-hint desktop-only">⌘K</span><span class="mobile-only icon-search" aria-hidden="true">⌕</span></button>
-      <button class="bar-btn icon-glyph${hasMenu ? " mobile-hide" : ""}" type="button" id="tb-theme" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
+      ${options.readerId && !reading ? `<span class="${showReaderNav ? "mobile-hide" : ""}">${review}</span>` : ""}
+      ${popBtn("aa", "dialog", "Aa", Boolean(reading), active)}
+      <span class="bar-sep"></span>
+      ${search}
+      ${showReaderNav ? `<button class="bar-btn bar-pop mobile-only" type="button" id="tb-btn-nav" data-pop="nav" aria-expanded="false" aria-haspopup="menu" aria-controls="tb-pop-nav" aria-label="Go to" title="Go to">⋯</button>` : ""}
     </div>
-    ${menuPopHtml}
-  </header>${storageBanner}`;
+    ${aaPop}
+    ${navMenu}
+  </header>${storageBanner}${updateBanner}`;
 }
 
 export function wireTopbar(options: {
@@ -171,75 +450,172 @@ export function wireTopbar(options: {
   onModeChange?: (mode: ReadingMode) => void;
   onMarksToggle?: () => void;
   onOutlineToggle?: () => void;
+  /** A Highlight lens choice: a grammar feature key, or "" for none. The handler reports the page count via syncReadingBar. */
+  onLensChange?: (key: string) => void;
 }): () => void {
-  const menuBtn = document.getElementById("tb-menu");
-  const menuPop = document.getElementById("tb-menu-pop");
-  const closeMenu = () => {
-    if (!menuPop) return;
-    menuPop.hidden = true;
-    menuBtn?.setAttribute("aria-expanded", "false");
+  // Popovers (Aa, ⋯): one open at a time, anchored under their trigger.
+  const triggers = [...document.querySelectorAll<HTMLButtonElement>(".bar-pop")];
+  const popOf = (btn: HTMLElement) => document.getElementById(btn.getAttribute("aria-controls")!)!;
+  const phone = window.matchMedia("(max-width: 760px)");
+  let openBtn: HTMLButtonElement | null = null;
+
+  const closePop = (returnFocus = false) => {
+    if (!openBtn) return;
+    const btn = openBtn;
+    openBtn = null;
+    popOf(btn).hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    if (returnFocus) btn.focus();
   };
-
-  menuBtn?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (!menuPop) return;
-    const nextOpen = menuPop.hidden;
-    menuPop.hidden = !nextOpen;
-    menuBtn.setAttribute("aria-expanded", String(nextOpen));
-  });
-  menuPop?.addEventListener("click", (e) => {
-    if ((e.target as HTMLElement).closest("a")) closeMenu();
-  });
-
+  const placePop = () => {
+    if (!openBtn) return;
+    const pop = popOf(openBtn);
+    if (phone.matches) {
+      pop.style.left = "";
+      return;
+    }
+    const bar = pop.offsetParent?.getBoundingClientRect();
+    const rect = openBtn.getBoundingClientRect();
+    if (!bar) return;
+    // Physical coordinates, so right-to-left pages anchor the same way.
+    const left = Math.min(Math.max(rect.right - pop.offsetWidth, 8), window.innerWidth - pop.offsetWidth - 8);
+    pop.style.left = `${left - bar.left}px`;
+  };
+  const openPop = (btn: HTMLButtonElement) => {
+    closePop();
+    openBtn = btn;
+    const pop = popOf(btn);
+    pop.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    placePop();
+    pop.querySelector<HTMLElement>("button:not([hidden]), select, a[href]")?.focus();
+  };
+  for (const btn of triggers) {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (openBtn === btn) closePop(true);
+      else openPop(btn);
+    });
+  }
   const onDocClick = (e: MouseEvent) => {
-    if (!menuPop || menuPop.hidden) return;
+    if (!openBtn) return;
     const t = e.target as Node;
-    if (!menuPop.contains(t) && !menuBtn?.contains(t)) closeMenu();
+    if (!popOf(openBtn).contains(t) && !openBtn.contains(t)) closePop();
   };
   document.addEventListener("click", onDocClick);
+  document.querySelectorAll(".tb-pop-menu a").forEach((a) => a.addEventListener("click", () => closePop()));
 
-  document.getElementById("tb-theme")?.addEventListener("click", toggleTheme);
-  document.getElementById("tb-retry-storage")?.addEventListener("click", () => location.reload());
-  document.getElementById("tb-menu-theme")?.addEventListener("click", () => {
-    toggleTheme();
-    closeMenu();
+  document.getElementById("tb-aa-close")?.addEventListener("click", () => closePop(true));
+
+  // Crossing the phone width moves the panel between popover and sheet, and phones stack the translation below.
+  const onViewportChange = () => {
+    closePop();
+    const activeMode = document.querySelector<HTMLButtonElement>('[data-read-mode][aria-pressed="true"]')?.dataset.readMode as ReadingMode | undefined;
+    const help = document.getElementById("tb-tr-help");
+    if (help && activeMode) help.textContent = translationHelp(activeMode);
+  };
+  phone.addEventListener("change", onViewportChange);
+  const aaMore = document.getElementById("tb-aa-more") as HTMLDetailsElement | null;
+  // When the panel is at its height cap, bring the opened controls up into view.
+  aaMore?.addEventListener("toggle", () => {
+    if (!aaMore.open) return;
+    const body = aaMore.parentElement!;
+    body.scrollTo({ top: aaMore.offsetTop - body.offsetTop, behavior: "smooth" });
   });
+  window.addEventListener("resize", placePop);
+
+  wireStorageBannerButton();
+  document.getElementById("tb-reload-shell")?.addEventListener("click", () => void reloadAppShell());
   document.getElementById("tb-palette")?.addEventListener("click", () => {
-    closeMenu();
+    closePop();
     openCommandPalette();
   });
   document.getElementById("tb-outline")?.addEventListener("click", () => {
-    closeMenu();
+    closePop();
     options.onOutlineToggle?.();
   });
-  document.getElementById("tb-marks")?.addEventListener("click", () => options.onMarksToggle?.());
-  document.getElementById("tb-menu-marks")?.addEventListener("click", () => options.onMarksToggle?.());
-  const onToggleManuscript = () => {
-    const next = toggleManuscript(options.readerId);
-    toast(next ? "Manuscript edition" : "Critical edition");
+  document.getElementById("tb-hl-marks")?.addEventListener("click", () => options.onMarksToggle?.());
+  const lens = document.getElementById("tb-lens") as HTMLSelectElement | null;
+  const chooseLens = () => {
+    options.onLensChange?.(lens!.value);
+    if (!lens!.value) syncReadingBar({ lensCount: null });
+    else syncHighlightDots();
   };
-  document.getElementById("tb-manuscript")?.addEventListener("click", onToggleManuscript);
-  document.getElementById("tb-menu-manuscript")?.addEventListener("click", onToggleManuscript);
+  lens?.addEventListener("change", chooseLens);
+  document.getElementById("tb-hl-clear")?.addEventListener("click", () => {
+    lens!.value = "";
+    chooseLens();
+    lens!.focus();
+  });
+  // "Highlight a form…" in the palette: Aa with Highlights and grammar open and the form picker focused.
+  const aaBtn = document.getElementById("tb-btn-aa") as HTMLButtonElement | null;
+  if (lens && aaBtn && aaMore) {
+    appState.paletteContext.onOpenHighlight = () => {
+      // After the click that chose the command has finished bubbling, or the outside-click handler would close the popover again.
+      setTimeout(() => {
+        if (openBtn !== aaBtn) openPop(aaBtn);
+        aaMore.open = true;
+        lens.focus();
+      });
+    };
+  } else {
+    delete appState.paletteContext.onOpenHighlight;
+  }
   document.querySelectorAll<HTMLButtonElement>("[data-read-mode]").forEach((btn) => {
     btn.addEventListener("click", () => options.onModeChange?.(btn.dataset.readMode as ReadingMode));
   });
-  document.getElementById("tb-script")?.addEventListener("click", () => {
-    if (!options.readerId || !options.pack?.scripts?.length) return;
-    const cur = activeDisplayScript(options.readerId, options.pack);
-    setDisplayScript(options.readerId, cur ? "" : options.pack.scripts[0]!.id);
-    const btn = document.getElementById("tb-script");
-    if (btn) btn.textContent = cur ? options.pack.scripts[0]!.label : (options.pack.scriptLabel ?? options.pack.name);
+  document.querySelectorAll<HTMLButtonElement>("[data-theme-set]").forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.themeSet as Theme));
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-size-set]").forEach((btn) => {
+    btn.addEventListener("click", () => applyFontSize(btn.dataset.sizeSet as FontSize));
+  });
+  document.querySelectorAll<HTMLButtonElement>("[data-leading-set]").forEach((btn) => {
+    btn.addEventListener("click", () => applyLineHeight(btn.dataset.leadingSet as LineHeight));
+  });
+
+  // applyDisplayScript(root, ...) rewrites [lang] across #app; keep the alternate-script label tagged in its own script.
+  const restoreScriptButtonLangs = () => {
+    document.querySelectorAll<HTMLButtonElement>("[data-script-lang]").forEach((btn) => {
+      btn.lang = btn.dataset.scriptLang!;
+    });
+  };
+  restoreScriptButtonLangs();
+
+  const scripts = options.pack?.scripts;
+  const setScript = (scriptId: string) => {
+    if (!options.readerId || !options.pack || !scripts?.length) return;
+    if ((activeDisplayScript(options.readerId, options.pack)?.id ?? "") === scriptId) return;
+    setDisplayScript(options.readerId, scriptId, options.pack);
+    document.querySelectorAll<HTMLButtonElement>("[data-script]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.script === scriptId));
+    });
+    appState.paletteContext.scriptNextLabel = scriptId ? (options.pack.scriptLabel ?? options.pack.name) : scripts[0]!.label;
     options.onScriptChange?.();
+    restoreScriptButtonLangs();
+  };
+  if (options.readerId && options.pack && scripts?.length) {
+    const cur = activeDisplayScript(options.readerId, options.pack);
+    appState.paletteContext.scriptNextLabel = cur ? (options.pack.scriptLabel ?? options.pack.name) : scripts[0]!.label;
+    appState.paletteContext.onToggleScript = () => {
+      setScript(activeDisplayScript(options.readerId!, options.pack!) ? "" : scripts[0]!.id);
+    };
+  } else {
+    delete appState.paletteContext.scriptNextLabel;
+    delete appState.paletteContext.onToggleScript;
+  }
+  document.querySelectorAll<HTMLButtonElement>("[data-script]").forEach((btn) => {
+    btn.addEventListener("click", () => setScript(btn.dataset.script!));
   });
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Escape" && menuPop && !menuPop.hidden) {
-      closeMenu();
+    if (e.key === "Escape" && openBtn) {
+      closePop(true);
       return;
     }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
-      closeMenu();
+      closePop();
       openCommandPalette();
       return;
     }
@@ -249,40 +625,106 @@ export function wireTopbar(options: {
     }
     if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
-      closeMenu();
+      closePop();
       openCommandPalette();
     }
   };
+  const refreshReviewBadge = () => {
+    const count = appState.bootInfo?.dueReviewCount ?? 0;
+    document.querySelectorAll<HTMLAnchorElement>('.topbar a[href="#/review"]').forEach((link) => {
+      let badge = link.querySelector<HTMLSpanElement>(".due-count");
+      if (count > 0) {
+        if (!badge) {
+          badge = document.createElement("span");
+          badge.className = "due-count";
+          link.append(" ", badge);
+        }
+        badge.textContent = String(count);
+        badge.setAttribute("aria-label", `${count} due`);
+      } else if (badge) {
+        const prev = badge.previousSibling;
+        if (prev?.nodeType === Node.TEXT_NODE && prev.textContent === " ") prev.remove();
+        badge.remove();
+      }
+    });
+  };
+  window.addEventListener("glossa:review-updated", refreshReviewBadge);
   document.addEventListener("keydown", onKey);
+  const syncBtn = document.getElementById("tb-sync");
+  syncBtn?.addEventListener("click", () => openSyncModal());
+  const unsubscribeSync = onSyncStatus((s) => {
+    if (!syncBtn) return;
+    const { label, title } = syncButton(s);
+    syncBtn.textContent = label;
+    syncBtn.title = title;
+  });
   return () => {
+    unsubscribeSync();
     document.removeEventListener("keydown", onKey);
     document.removeEventListener("click", onDocClick);
+    window.removeEventListener("resize", placePop);
+    window.removeEventListener("glossa:review-updated", refreshReviewBadge);
+    phone.removeEventListener("change", onViewportChange);
   };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Unified ⌘K Command & Citation Jump Palette
+// Unified Command & Citation Jump Palette
 
-interface PaletteAction {
-  title: string;
-  hint: string;
-  run: () => void;
+type PaletteAction = { title: string; titleHtml?: string; hint: string; lang?: string } & (
+  | { run: () => void }
+  | { series: WorkSeries }
+  | { href: string }
+);
+
+/** A labelled group of results. Each group is capped on its own, so a long one cannot push the others out. */
+interface PaletteSection {
+  label: string;
+  items: PaletteAction[];
+  picker?: WorkSeries;
 }
 
-export function openCommandPalette(): void {
-  document.getElementById("cr-palette-modal")?.remove();
-  const ctx = appState.paletteContext;
+/** Lowercase without accents, so "voluspa" finds Völuspá. */
+const foldCase = (text: string): string => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
+export function openCommandPalette(): void {
+  if (document.getElementById("cr-palette-modal")) return;
+  const ctx = appState.paletteContext;
+  const reader = appState.catalog?.readers.find((r) => r.id === ctx.readerId);
+  const readerHash = encodeURIComponent(ctx.readerId ?? "");
+  const hereWorks = reader?.works ?? ctx.works ?? [];
+  const others = appState.catalog?.readers.filter(r => r.id !== ctx.readerId) ?? [];
+  let otherWorks: CatalogWork[] | undefined;
+  let authors: AuthorLink[] | undefined;
+  let index: WorkIndex | undefined;
+  let expanded: WorkSeries | undefined;
+
+  // The reader's own citation format, in the hint under the input ("Il. 1.1"); none when the reader has no works to cite.
+  const sample = ctx.works?.[0] ?? reader?.works[0];
+  const example = sample?.levels.length ? formatCite(sample, sample.levels.map(() => "1").join(".")) : "";
+
+  // Only the keys that do something on this view.
+  const keys = [
+    ctx.onToggleOutline ? ["o", "outline"] : null,
+    ctx.onToggleMarks ? ["m", "words I haven't learned"] : null,
+    ctx.onToggleMode ? ["v", "peek"] : null,
+    ["/", "search"],
+  ].filter((k): k is string[] => k !== null);
+
+  const ctxLang = readerLangCode(ctx.readerId);
   const backdrop = document.createElement("div");
   backdrop.id = "cr-palette-modal";
   backdrop.className = "modal-backdrop";
-  backdrop.innerHTML = `<div class="modal-panel" role="dialog" aria-modal="true" aria-label="Jump or command">
+  backdrop.innerHTML = `<div class="modal-panel" role="dialog" aria-modal="true" aria-label="Search or jump">
     <div class="palette-input-wrap">
-      <input class="palette-input" id="cr-palette-input" type="search" autocomplete="off" spellcheck="false"
-        placeholder="Jump to citation (e.g. 1.23, Aen. 1.157), work, or search…" />
+      <input class="palette-input" id="cr-palette-input" type="search" dir="auto" autocomplete="off" spellcheck="false"
+        role="combobox" aria-label="Search or jump" aria-controls="cr-palette-list" aria-expanded="true" aria-autocomplete="list"
+        placeholder="Search, jump to a passage, or run a command"${example ? ' aria-describedby="cr-palette-tip"' : ""} />
       <button class="palette-close" type="button" id="cr-palette-close" aria-label="Close"><span class="kbd-hint desktop-only">Esc</span><span class="mobile-only" aria-hidden="true">×</span></button>
     </div>
-    <ul class="palette-list" id="cr-palette-list" role="listbox"></ul>
+    ${example ? `<p class="palette-tip" id="cr-palette-tip">Jump to a passage, e.g. ${esc(example)}</p>` : ""}
+    <ul class="palette-list" id="cr-palette-list" role="listbox" aria-label="Results"></ul>
+    <p class="palette-foot">${keys.map(([k, text]) => `<span><kbd class="tb-key">${esc(k!)}</kbd> ${esc(text!)}</span>`).join(" · ")}</p>
   </div>`;
   document.body.append(backdrop);
 
@@ -293,207 +735,361 @@ export function openCommandPalette(): void {
 
   const close = () => {
     document.removeEventListener("keydown", onKey);
+    window.removeEventListener("hashchange", close);
     backdrop.remove();
   };
 
-  const buildActions = (rawQuery: string): PaletteAction[] => {
+  const buildSections = (rawQuery: string): PaletteSection[] => {
     const q = rawQuery.trim();
-    const ql = q.toLowerCase();
-    const out: PaletteAction[] = [];
+    const tokens = foldCase(q).split(/\s+/).filter(Boolean);
+    const matches = (...parts: string[]) => {
+      const hay = foldCase(parts.join(" "));
+      return tokens.every((t) => hay.includes(t));
+    };
+    const out: PaletteSection[] = [];
+    /** Items are filtered by the query on title and hint, unless the caller has already decided they apply. */
+    const add = (label: string, items: PaletteAction[], cap: number, filter = true) => {
+      const shown = (filter ? items.filter((a) => matches(a.title, a.hint)) : items).slice(0, cap);
+      if (shown.length) out.push({ label, items: shown });
+    };
 
-    // 1. Direct citation match in current work / current reader, then across catalog readers.
+    const workResults: PaletteAction[] = [];
+    // Resolve citations against individual works, never a series or a synthetic book number.
     if (q) {
+      const jumps: PaletteAction[] = [];
       const here = ctx.works?.find((w) => w.slug === ctx.workSlug);
       if (here && ctx.onJumpWorkCite && /^\d/.test(q)) {
-        const normCite = q.trim().replace(/[\s:,]+/g, ".");
-        out.push({
+        const normCite = q.replace(/[\s:,]+/g, ".");
+        jumps.push({
           title: `Go to ${here.title} ${normCite}`,
+          titleHtml: `Go to <bdi${langAttrFor(here.title, ctxLang)}>${esc(here.title)}</bdi> ${esc(normCite)}`,
           hint: "Passage",
           run: () => ctx.onJumpWorkCite?.(normCite),
         });
       }
 
-      if (ctx.readerId && ctx.works?.length) {
-        const citeWorks: CiteWork[] = ctx.works.map((w) => ({ slug: w.slug, abbr: w.abbr, levels: w.levels }));
-        const res = resolveCite(q, citeWorks);
-        if (res) {
-          const targetWork = ctx.works.find((w) => w.slug === res.work.slug);
-          const label = `${targetWork?.title ?? res.work.slug}${res.cite ? ` ${res.cite}` : ""}`;
-          out.push({
-            title: `Go to ${label}`,
-            hint: "Citation",
-            run: () => {
-              if (res.work.slug === ctx.workSlug && res.cite && ctx.onJumpWorkCite) {
-                ctx.onJumpWorkCite(res.cite);
-              } else {
-                const qs = res.cite ? `?cite=${encodeURIComponent(res.cite)}` : "";
-                go(`#/${encodeURIComponent(ctx.readerId!)}/read/${encodeURIComponent(res.work.slug)}${qs}`);
-              }
-            },
-          });
-        }
+      const local = ctx.readerId ? resolveCite(q, hereWorks) : undefined;
+      if (local) {
+        const { work, cite } = local;
+        const label = cite ? formatCite(work, cite) : work.title;
+        jumps.push({
+          title: `Go to ${label}`,
+          titleHtml: `Go to <bdi${langAttrFor(label, ctxLang)}>${esc(label)}</bdi>`,
+          hint: cite ? work.title : "Citation",
+          run: () => {
+            if (work.slug === ctx.workSlug && cite && ctx.onJumpWorkCite) ctx.onJumpWorkCite(cite);
+            else go(workHash(ctx.readerId!, work.slug, cite));
+          },
+        });
       }
 
-      if (appState.catalog) {
-        const otherWorks = appState.catalog.readers
-          .filter((reader) => reader.id !== ctx.readerId)
-          .flatMap((reader) =>
-            reader.works.map((w) => ({
-              readerId: reader.id,
-              readerShortName: reader.shortName,
-              title: w.title,
-              slug: w.slug,
-              abbr: w.abbr,
-              levels: w.levels,
-            })),
-          );
-        const res = resolveCite(q, otherWorks);
-        if (res) {
-          out.push({
-            title: `Go to ${res.work.title}${res.cite ? ` ${res.cite}` : ""}`,
-            hint: res.work.readerShortName,
-            run: () => {
-              const qs = res.cite ? `?cite=${encodeURIComponent(res.cite)}` : "";
-              go(`#/${encodeURIComponent(res.work.readerId)}/read/${encodeURIComponent(res.work.slug)}${qs}`);
-            },
-          });
+      const remote = resolveCite(q, otherWorks ??= others.flatMap(r => r.works));
+      if (remote) {
+        const { work, cite } = remote;
+        const owner = others.find(r => r.works.includes(work))!;
+        const label = cite ? formatCite(work, cite) : work.title;
+        jumps.push({
+          title: `Go to ${label}`,
+          titleHtml: `Go to <bdi${langAttrFor(label, readerLangCode(owner.id))}>${esc(label)}</bdi>`,
+          hint: cite ? `${owner.shortName} · ${work.title}` : owner.shortName,
+          run: () => go(workHash(owner.id, work.slug, cite)),
+        });
+      }
+
+      if (!index) {
+        const current = reader ?? (ctx.readerId ? { id: ctx.readerId, shortName: ctx.readerId, works: hereWorks } : undefined);
+        index = indexWorks(current ? [current, ...others] : others);
+      }
+      const found = searchWorks(index, q);
+      for (const { reader, work, label } of found.direct) {
+        if (work === local?.work || work === remote?.work) continue;
+        jumps.push({
+          title: `Go to ${label}`,
+          titleHtml: `Go to <bdi${langAttrFor(label, readerLangCode(reader.id))}>${esc(label)}</bdi>`,
+          hint: reader.shortName,
+          run: () => go(workHash(reader.id, work.slug)),
+        });
+      }
+      const picker = expanded ?? (jumps.length ? undefined : found.featured);
+      if (picker) {
+        const owner = appState.catalog?.readers.find(r => r.id === picker.reader.id);
+        let label = picker.byline;
+        if (owner && picker.unit !== "volume") {
+          const collection = findCollectionForWork(owner, picker.parts[0]!.work.slug);
+          const installed = collection ? isCollectionInstalled(owner.id, collection.id) : isReaderInstalled(owner.id);
+          label += installed ? ` · ${savedLabel()}` : ` · ${formatBytes(downloadBytes(owner, collection))} on first open`;
         }
+        out.push({
+          label, picker,
+          items: picker.parts.map(p => ({
+            title: p.number,
+            hint: `${picker.title}, ${picker.unit} ${p.number} · ${picker.unit === "volume" ? p.label : p.work.english || p.work.title}`,
+            href: workHash(picker.reader.id, p.work.slug),
+          })),
+        });
+      }
+      add("Jump to", jumps, 3, false);
+      for (const series of found.groups) {
+        if (workResults.length >= 8) break;
+        if (series === picker) continue;
+        const n = series.parts.length;
+        workResults.push({ title: series.title, hint: `${n} ${series.unit}${n === 1 ? "" : "s"} · ${series.byline}`, lang: readerLangCode(series.reader.id), series });
+      }
+      for (const { reader, work } of found.rows) {
+        if (workResults.length >= 8) break;
+        if (work === local?.work || work === remote?.work) continue;
+        workResults.push({
+          title: work.title,
+          hint: `${reader.id === ctx.readerId ? "" : `${reader.shortName} · `}${work.english || work.abbr}`,
+          lang: readerLangCode(reader.id),
+          run: () => go(workHash(reader.id, work.slug)),
+        });
       }
 
       if (ctx.readerId) {
-        out.push({
-          title: `Search “${q}”`,
-          hint: "Full-text search",
-          run: () => go(`#/${encodeURIComponent(ctx.readerId!)}/search?q=${encodeURIComponent(q)}`),
-        });
-        out.push({
-          title: `Filter lexicon for “${q}”`,
-          hint: "Lexicon",
-          run: () => go(`#/${encodeURIComponent(ctx.readerId!)}/lexicon?q=${encodeURIComponent(q)}`),
-        });
-      }
-    }
-
-    // 2. Works in the active reader.
-    if (ctx.readerId && ctx.works?.length) {
-      for (const w of ctx.works) {
-        if (ql && !`${w.title} ${w.english} ${w.abbr}`.toLowerCase().includes(ql)) continue;
-        out.push({
-          title: w.title,
-          hint: w.english || w.abbr,
-          run: () => go(`#/${encodeURIComponent(ctx.readerId!)}/read/${encodeURIComponent(w.slug)}`),
-        });
-      }
-    }
-
-    // 3. Installed & catalog readers.
-    if (appState.catalog) {
-      for (const r of appState.catalog.readers) {
-        if (ql && !`${r.name} ${r.shortName} ${r.language}`.toLowerCase().includes(ql)) continue;
-        const cols = r.collections;
-        const offlineNote = cols?.length
-          ? (() => {
-            const n = cols.filter((c) => isCollectionInstalled(r.id, c.id)).length;
-            return n === cols.length ? " · Offline" : n > 0 ? ` · ${n}/${cols.length} offline` : "";
-          })()
-          : (isReaderInstalled(r.id) ? " · Offline" : "");
-        out.push({
-          title: r.name,
-          hint: `${r.language}${offlineNote}`,
-          run: () => go(cols?.length ? `#/${encodeURIComponent(r.id)}` : readerEntryHash(r)),
-        });
-      }
-    }
-
-    // 4. Navigation & mode commands.
-    const cmds: PaletteAction[] = [
-      ...(ctx.onToggleMode
-        ? [
-          { title: "Reading layout: Parallel", hint: "Facing text", run: () => ctx.onToggleMode?.("parallel") },
-          { title: "Reading layout: Veil translation", hint: "Peek on click/hover", run: () => ctx.onToggleMode?.("veil") },
-          { title: "Reading layout: Source only", hint: "Single column", run: () => ctx.onToggleMode?.("source") },
-        ]
-        : []),
-      ...(ctx.onToggleMarks ? [{ title: "Toggle vocabulary marks", hint: "m", run: () => ctx.onToggleMarks?.() }] : []),
-      ...(ctx.onToggleOutline ? [{ title: "Toggle outline rail", hint: "o", run: () => ctx.onToggleOutline?.() }] : []),
-      ...(hasManuscript(ctx.readerId)
-        ? [{
-          title: getManuscriptEnabled() ? "Switch to Critical edition" : "Switch to Manuscript edition",
-          hint: "Style",
-          run: () => {
-            const next = toggleManuscript(ctx.readerId);
-            toast(next ? "Manuscript edition" : "Critical edition");
+        const qBdi = `<bdi${langAttrFor(q, ctxLang)}>${esc(q)}</bdi>`;
+        add("Search", [
+          {
+            title: `Search “${q}” in ${reader?.shortName ?? ctx.readerId}`,
+            titleHtml: `Search “${qBdi}” in ${esc(reader?.shortName ?? ctx.readerId)}`,
+            hint: "Full-text search",
+            run: () => go(`#/${readerHash}/search?q=${encodeURIComponent(q)}`),
           },
-        }]
-        : []),
+          {
+            title: `Filter lexicon for “${q}”`,
+            titleHtml: `Filter lexicon for “${qBdi}”`,
+            hint: "Lexicon",
+            run: () => go(`#/${readerHash}/lexicon?q=${encodeURIComponent(q)}`),
+          },
+        ], 3, false);
+      }
+    }
+
+    // Navigation, in the bar's wording.
+    const readerEntry = reader ? readerEntryHash(reader) : "";
+    add("Go to", [
       ...(ctx.readerId
         ? [
-          { title: "Open Study room", hint: "Passages · Parsing · Review", run: () => go(`#/${encodeURIComponent(ctx.readerId!)}/study`) },
-          { title: "Open Lexicon", hint: "Frequency & vocabulary", run: () => go(`#/${encodeURIComponent(ctx.readerId!)}/lexicon`) },
+          { title: "Lexicon", hint: "Frequency & vocabulary", run: () => go(`#/${readerHash}/lexicon`) },
+          { title: "Search", hint: "Full-text search in this reader", run: () => go(`#/${readerHash}/search`) },
+          { title: "Study", hint: "Passages · Parsing · Review", run: () => go(`#/${readerHash}/study`) },
+          { title: "My words", hint: "Learning, tracked grammar, review cards", run: () => go(`#/${readerHash}/words`) },
         ]
         : []),
-      { title: "Open Library catalogue", hint: "All texts", run: () => go("#/") },
-      { title: "Open Review queue", hint: "All languages", run: () => go("#/review") },
-      { title: "Offline storage & backup", hint: "OPFS · user.db", run: () => openStorageModal() },
-      { title: "Toggle dark mode", hint: "Theme", run: toggleTheme },
-    ];
-    for (const c of cmds) {
-      if (ql && !`${c.title} ${c.hint}`.toLowerCase().includes(ql)) continue;
-      out.push(c);
+      { title: "Review", hint: "Cards due, all languages", run: () => go("#/review") },
+      { title: "Library", hint: "All texts", run: () => go("#/") },
+      // A one-work reader's entry is the work itself, which the Works group already lists.
+      ...(reader && !readerEntry.includes("/read/")
+        ? [{ title: `${reader.shortName} contents`, hint: "All works", run: () => go(readerEntry) }]
+        : []),
+      ...(ctx.readerId
+        ? [{ title: "Search by grammatical form", hint: "Every occurrence of a tense, case, mood…", run: () => go(`#/${readerHash}/forms`) }]
+        : []),
+    ], 9);
+
+    // The reading desk: the controls of Aa and the Outline button.
+    const curTheme = getTheme();
+    const themeActions: PaletteAction[] = PAPER_THEMES
+      .filter((t) => t.id !== curTheme)
+      .map((t) => ({ title: `Paper: ${t.label}`, hint: "Switch", run: () => applyTheme(t.id) }));
+    if (ctx.workSlug) {
+      const mode = document.querySelector<HTMLElement>("[data-read-mode][aria-pressed='true']")?.dataset.readMode;
+      add("This work", [
+        ...(ctx.onToggleOutline
+          ? [{
+            title: "Outline",
+            hint: `${document.getElementById("reading-desk")?.classList.contains("has-outline") ? "Hide" : "Show"} · o`,
+            run: () => ctx.onToggleOutline?.(),
+          }]
+          : []),
+        ...(ctx.onToggleMode
+          ? TRANSLATION.map((t) => ({ title: `Translation: ${t.label}`, hint: t.mode === mode ? "Current" : t.help, run: () => ctx.onToggleMode?.(t.mode) }))
+          : []),
+        ...(ctx.onToggleMarks
+          ? [{ title: `Words I haven't learned: ${document.body.classList.contains("marks-on") ? "off" : "on"}`, hint: "Underline them in the text · m", run: () => ctx.onToggleMarks?.() }]
+          : []),
+        ...(ctx.onOpenHighlight
+          ? [{ title: "Highlight a form…", hint: "Tint every word with a tense, case, mood…", run: () => ctx.onOpenHighlight?.() }]
+          : []),
+        ...(ctx.onToggleScript && ctx.scriptNextLabel
+          ? [{ title: `Script: ${ctx.scriptNextLabel}`, hint: "Switch the display script", run: () => ctx.onToggleScript?.() }]
+          : []),
+        ...themeActions,
+      ], 9);
     }
 
-    return out.slice(0, 14);
+    // Without a query keep the current work and its neighbours within reach.
+    if (!tokens.length && ctx.readerId && ctx.works?.length) {
+      const works = ctx.works;
+      const cur = Math.max(0, works.findIndex(w => w.slug === ctx.workSlug));
+      const nearby = works.slice(cur, cur + 6);
+      for (let i = cur - 1; i >= 0 && nearby.length < 6; i--) nearby.push(works[i]!);
+      add("Works", nearby.map(w => ({
+        title: w.title,
+        hint: w.english || w.abbr,
+        lang: ctxLang,
+        run: () => go(`#/${readerHash}/read/${encodeURIComponent(w.slug)}`),
+      })), 6, false);
+    }
+
+    // An author in an anthology may only have a single text, not a collection page.
+    if (appState.catalog && tokens.length) {
+      const picker = out[0]?.picker;
+      authors ??= authorLinks(appState.catalog.readers);
+      const byName = authors.filter(a => matches(a.name, a.native ?? "")).slice(0, 6);
+      add("Authors", byName.map(a => ({
+        title: a.name,
+        hint: a.name === a.title ? a.language : `${a.language} · ${a.title}`,
+        run: () => go(a.href),
+      })), 6, false);
+      add("Collections", appState.catalog.readers.filter(hasCollectionPages).flatMap((r) => r.collections!
+        .filter(c => !(picker?.unit === "volume" && picker.reader.id === r.id && c.title.startsWith(`${picker.title} · `))
+          && matches(c.title, c.subtitle ?? "") && !byName.some(a => a.href === collectionHash(r.id, c.id)))
+        .map((c) => ({
+          title: c.title,
+          hint: `${r.shortName}${isCollectionInstalled(r.id, c.id) ? ` · ${savedLabel()}` : ""}`,
+          lang: readerLangCode(r.id),
+          run: () => go(collectionHash(r.id, c.id)),
+        }))), 6, false);
+    }
+
+    if (tokens.length) add("Works", workResults, 8, false);
+
+    // Other readers: when typing, or on the Library where there is no reader to start from. Collection titles name
+    // authors ("Homer", "Spengler") that reader names do not.
+    if (appState.catalog && (tokens.length || !ctx.readerId)) {
+      add("Readers", appState.catalog.readers
+        .filter((r) => matches(r.name, r.shortName, r.language, r.eyebrow, ...(r.collections ?? []).map((c) => c.title)))
+        .map((r) => {
+          const cols = r.collections;
+          const offlineNote = cols?.length
+            ? (() => {
+              const n = cols.filter((c) => isCollectionInstalled(r.id, c.id)).length;
+              return n === cols.length ? ` · ${savedLabel()}` : n > 0 ? ` · ${n}/${cols.length} ${savedLabel().toLowerCase()}` : "";
+            })()
+            : (isReaderInstalled(r.id) ? ` · ${savedLabel()}` : "");
+          return {
+            title: r.name,
+            hint: `${r.language}${offlineNote}`,
+            run: () => go(cols?.length ? `#/${encodeURIComponent(r.id)}` : readerEntryHash(r)),
+          };
+        }), 8, false);
+    }
+
+    // App-wide commands, found by typing (the theme lives under This work on the reading desk).
+    if (tokens.length) {
+      add("App", [
+        ...(ctx.workSlug ? [] : themeActions),
+        { title: "Offline storage & backup", hint: "OPFS · user.db", run: () => openStorageModal() },
+        { title: "Sync across devices", hint: "Passkey", run: () => openSyncModal() },
+      ], 4);
+    }
+    return out;
+  };
+
+  const select = (idx: number) => {
+    listEl.querySelector('[aria-selected="true"]')?.setAttribute("aria-selected", "false");
+    selected = idx;
+    const option = listEl.querySelector<HTMLElement>(`[data-idx="${idx}"]`);
+    if (!option) {
+      input.removeAttribute("aria-activedescendant");
+      return;
+    }
+    option.setAttribute("aria-selected", "true");
+    input.setAttribute("aria-activedescendant", option.id);
+    if (selected === 0) listEl.scrollTop = 0;
+    else option.scrollIntoView({ block: "nearest" });
   };
 
   const renderList = () => {
-    actions = buildActions(input.value);
-    if (selected >= actions.length) selected = Math.max(0, actions.length - 1);
+    const sections = buildSections(input.value);
+    actions = sections.flatMap(s => s.items);
+    let idx = 0;
     listEl.innerHTML = actions.length
-      ? actions.map((a, i) => `<li class="palette-item" role="option" data-idx="${i}" aria-selected="${i === selected}">
-          <span class="palette-title">${esc(a.title)}</span>
-          <span class="palette-hint">${esc(a.hint)}</span>
+      ? sections.map((s, si) => `<li class="palette-group" role="presentation">
+          <div id="cr-palette-g${si}">
+            <div class="palette-group-label">${esc(s.label)}</div>
+            ${s.picker ? `<div class="palette-work-heading">
+              <span dir="auto"${langAttrFor(s.picker.title, readerLangCode(s.picker.reader.id))}>${esc(s.picker.title)}</span>
+              <span>${s.items.length} ${esc(s.picker.unit)}${s.items.length === 1 ? "" : "s"}</span>
+            </div>` : ""}
+          </div>
+          <ul role="group" aria-labelledby="cr-palette-g${si}"${s.picker ? ' class="palette-parts"' : ""}>
+            ${s.items.map(a => {
+              const i = idx++;
+              const attrs = `id="cr-palette-a${i}" role="option" data-idx="${i}" aria-selected="false"`;
+              if ("href" in a) return `<li role="presentation"><a class="palette-part" ${attrs} href="${esc(a.href)}"
+                tabindex="-1" title="${esc(a.hint)}" aria-label="${esc(a.hint)}">${esc(a.title)}</a></li>`;
+              return `<li class="palette-item" ${attrs}>
+                <span class="palette-title"${a.titleHtml ? "" : ` dir="auto"${langAttrFor(a.title, a.lang ?? ctxLang)}`}>${a.titleHtml ?? esc(a.title)}</span>
+                <span class="palette-hint">${esc(a.hint)}</span>
+              </li>`;
+            }).join("")}
+          </ul>
         </li>`).join("")
-      : `<li class="palette-item"><span class="muted">No matching passages or commands.</span></li>`;
+      : `<li class="palette-item" role="presentation"><span class="muted">No matching passages or commands.</span></li>`;
+    select(0);
   };
 
   const execute = (idx: number) => {
     const action = actions[idx];
     if (!action) return;
+    if ("series" in action) {
+      expanded = action.series;
+      renderList();
+      input.focus();
+      return;
+    }
     close();
-    action.run();
+    if ("href" in action) go(action.href);
+    else action.run();
   };
 
   const onKey = (e: KeyboardEvent) => {
+    if (e.isComposing) return;
     if (e.key === "Escape") {
       e.preventDefault();
       close();
-    } else if (e.key === "ArrowDown") {
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      selected = actions.length ? (selected + 1) % actions.length : 0;
-      renderList();
-    } else if (e.key === "ArrowUp") {
+      if (actions.length) select((selected + (e.key === "ArrowDown" ? 1 : -1) + actions.length) % actions.length);
+    } else if ((e.key === "PageDown" || e.key === "PageUp") && actions[0] && "href" in actions[0]) {
+      // Skip a long picker to reach full-text search and the rest of the palette.
       e.preventDefault();
-      selected = actions.length ? (selected - 1 + actions.length) % actions.length : 0;
-      renderList();
-    } else if (e.key === "Enter") {
+      const next = actions.findIndex(a => !("href" in a));
+      select(e.key === "PageUp" ? 0 : next < 0 ? actions.length - 1 : next);
+    } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey
+        && input.selectionStart === input.value.length) {
+      const next = selected + (e.key === "ArrowRight" ? 1 : -1);
+      const current = actions[selected];
+      const neighbour = actions[next];
+      if (current && "href" in current && neighbour && "href" in neighbour) {
+        e.preventDefault();
+        select(next);
+      }
+    } else if (e.key === "Enter" && e.target === input) {
       e.preventDefault();
       execute(selected);
     }
   };
 
   input.addEventListener("input", () => {
-    selected = 0;
+    expanded = undefined;
     renderList();
   });
   listEl.addEventListener("click", (e) => {
-    const item = (e.target as HTMLElement).closest<HTMLLIElement>("[data-idx]");
-    if (item) execute(Number(item.dataset.idx));
+    const item = (e.target as HTMLElement).closest<HTMLElement>("[data-idx]");
+    if (!item || (item instanceof HTMLAnchorElement && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey))) return;
+    e.preventDefault();
+    execute(Number(item.dataset.idx));
   });
   backdrop.querySelector("#cr-palette-close")?.addEventListener("click", close);
   backdrop.addEventListener("click", (e) => {
     if (e.target === backdrop) close();
   });
   document.addEventListener("keydown", onKey);
+  // A route change (Back, a link) leaves the page the palette was opened on.
+  window.addEventListener("hashchange", close);
   renderList();
   input.focus();
 }
@@ -501,21 +1097,37 @@ export function openCommandPalette(): void {
 // ---------------------------------------------------------------------------------------------------------------
 // Offline Storage & user.db Backup Modal
 
+let closeActiveStorage: (() => void) | null = null;
+
 export function openStorageModal(): void {
-  document.getElementById("cr-storage-modal")?.remove();
+  closeActiveStorage?.();
   const backdrop = document.createElement("div");
   backdrop.id = "cr-storage-modal";
   backdrop.className = "modal-backdrop";
 
   const renderInner = () => {
     const info = appState.bootInfo;
-    const totalBytes = info.installed.reduce((sum, p) => sum + p.bytes, 0);
-    const corpusPacks = info.installed.filter((p) => p.kind === "corpus");
-    const langPacks = info.installed.filter((p) => p.kind === "lang");
+    const { corpus: corpusPacks = [], lang: langPacks = [] } = Object.groupBy(info.installed, (p) => p.kind);
+    const sharedBytes = langPacks.reduce((sum, p) => sum + p.bytes, 0);
+    const totalBytes = corpusPacks.reduce((sum, p) => sum + p.bytes, sharedBytes);
 
-    const rowsHtml = corpusPacks.length
-      ? `<table class="ruled-table">
-          <thead><tr><th>Reader</th><th class="num">Size</th><th class="num"></th></tr></thead>
+    backdrop.innerHTML = `<div class="modal-panel" role="dialog" aria-modal="true" aria-label="Offline storage">
+      <div class="modal-head">
+        <h2>Offline storage &amp; backup</h2>
+        <button class="scholia-close" type="button" id="st-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="table-scroll"><table class="ruled-table storage-table" aria-label="Installed texts and language packs">
+          <thead>
+            <tr>
+              <th scope="row" title="Installed size, not compressed download size">${info.storageMode === "opfs" ? "On device" : "In memory"}</th>
+              <td class="num">${formatBytes(totalBytes)}</td>
+              <td class="num"></td>
+            </tr>
+            <tr><td colspan="3" class="ui-sans muted">
+              ${corpusPacks.length} text${corpusPacks.length === 1 ? "" : "s"}, ${langPacks.length} language pack${langPacks.length === 1 ? "" : "s"}
+            </td></tr>
+          </thead>
           <tbody>
             ${corpusPacks.map((p) => {
               const cat = appState.catalog?.readers.find((r) => r.id === p.packId);
@@ -526,78 +1138,100 @@ export function openStorageModal(): void {
                   return `<tr class="storage-sub-row">
                     <td>${esc(colInfo?.title ?? cid)}</td>
                     <td class="num muted">collection</td>
-                    <td class="num"><button class="text-action muted-action" type="button" data-rm-col-reader="${esc(p.packId)}" data-rm-col="${esc(cid)}" data-rm-pack="${esc(cat?.pack ?? "")}">Remove</button></td>
+                    <td class="num"><button class="rule-btn" type="button" data-rm-col-reader="${esc(p.packId)}" data-rm-col="${esc(cid)}" data-rm-pack="${esc(cat?.pack ?? "")}">Remove</button></td>
                   </tr>`;
                 }).join("")
                 : "";
               return `<tr>
-                <td>${esc(cat?.name ?? p.packId)}</td>
+                <th scope="row">${esc(cat?.name ?? p.packId)}</th>
                 <td class="num">${formatBytes(p.bytes)}</td>
-                <td class="num"><button class="text-action muted-action" type="button" data-rm-reader="${esc(p.packId)}" data-rm-pack="${esc(cat?.pack ?? "")}">${colIds.length > 1 ? "Remove all" : "Remove"}</button></td>
+                <td class="num"><button class="rule-btn" type="button" data-rm-reader="${esc(p.packId)}" data-rm-pack="${esc(cat?.pack ?? "")}">${colIds.length > 1 ? "Remove all" : "Remove"}</button></td>
               </tr>${colRows}`;
             }).join("")}
+            ${langPacks.length ? `<tr>
+              <th scope="row"><span class="ui-sans">Shared language data</span></th>
+              <td class="num">${formatBytes(sharedBytes)}</td>
+              <td></td>
+            </tr>` : ""}
+            ${corpusPacks.length ? "" : `<tr><td colspan="3" class="muted">No texts cached locally yet. Open any text from the catalog to download it automatically.</td></tr>`}
           </tbody>
-        </table>`
-      : `<p class="muted">No texts cached locally yet. Open any text from the catalogue to download it automatically.</p>`;
-
-    backdrop.innerHTML = `<div class="modal-panel" role="dialog" aria-modal="true" aria-label="Offline storage">
-      <div class="modal-head">
-        <h2>Offline storage &amp; backup</h2>
-        <button class="scholia-close" type="button" id="st-close" aria-label="Close">×</button>
-      </div>
-      <div class="modal-body">
-        <p class="ui-sans muted" style="margin:0 0 1rem">
-          SQLite ${esc(info.sqliteVersion)} · ${info.storageMode === "opfs" ? "OPFS persistent" : "Session memory"}
-          · ${corpusPacks.length} text${corpusPacks.length === 1 ? "" : "s"}, ${langPacks.length} language pack${langPacks.length === 1 ? "" : "s"} (${formatBytes(totalBytes)})
-        </p>
-        ${rowsHtml}
-        <div style="margin-top:1.4rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.75rem">
-          <span class="ui-sans muted">Learner database (progress, bookmarks, vocabulary, cards)</span>
-          <span style="display:inline-flex;gap:0.6rem">
+        </table></div>
+        <section class="storage-backup">
+          <h3>Learner database</h3>
+          <div class="ui-sans muted">Progress, bookmarks, vocabulary, cards</div>
+          <div class="storage-actions">
+            <button class="rule-btn" type="button" id="st-sync">Sync…</button>
             <button class="rule-btn" type="button" id="st-export">Export user.db</button>
             <button class="rule-btn" type="button" id="st-import">Import</button>
             <input type="file" id="st-import-file" accept=".db,.sqlite,.sqlite3" hidden />
-          </span>
+          </div>
+        </section>
+        <div class="ui-sans muted">
+          SQLite ${esc(info.sqliteVersion)} · ${info.storageReason === "locked"
+            ? info.storageMode === "opfs" ? "Paused (used by another tab)" : "Temporary memory (locked by another tab)"
+            : info.storageMode === "opfs" ? "OPFS persistent" : "Session memory"}
         </div>
       </div>
     </div>`;
 
     backdrop.querySelector("#st-close")?.addEventListener("click", close);
+    backdrop.querySelector("#st-sync")?.addEventListener("click", () => {
+      close();
+      openSyncModal();
+    });
     backdrop.querySelectorAll<HTMLButtonElement>("[data-rm-reader]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        const installed = await db.call("removeReader", {
-          readerId: btn.dataset.rmReader!,
-          packId: btn.dataset.rmPack ?? "",
-        });
-        syncInstalled(installed);
-        toast("Removed offline pack");
-        renderInner();
-        if (location.hash === "" || location.hash === "#/" || location.hash.startsWith("#/?") || location.hash.startsWith(`#/${encodeURIComponent(btn.dataset.rmReader!)}`)) {
-          void appState.renderRoute();
+        btn.disabled = true;
+        try {
+          const installed = await db.call("removeReader", {
+            readerId: btn.dataset.rmReader!,
+            packId: btn.dataset.rmPack ?? "",
+          });
+          syncInstalled(installed);
+          toast("Removed offline pack");
+          if (backdrop.isConnected) renderInner();
+          if (location.hash === "" || location.hash === "#/" || location.hash.startsWith("#/?") || location.hash.startsWith(`#/${encodeURIComponent(btn.dataset.rmReader!)}`)) {
+            void appState.renderRoute();
+          }
+        } catch (err) {
+          btn.disabled = false;
+          toast(`Remove failed: ${err instanceof Error ? err.message : String(err)}`);
         }
       });
     });
 
     backdrop.querySelectorAll<HTMLButtonElement>("[data-rm-col]").forEach((btn) => {
       btn.addEventListener("click", async () => {
+        btn.disabled = true;
         const ok = await removeCollectionPack(btn.dataset.rmColReader!, btn.dataset.rmCol!, btn.dataset.rmPack ?? "");
-        if (!ok) return;
+        if (!ok) {
+          btn.disabled = false;
+          return;
+        }
         toast("Removed collection");
-        renderInner();
+        if (backdrop.isConnected) renderInner();
         void appState.renderRoute();
       });
     });
 
-    backdrop.querySelector("#st-export")?.addEventListener("click", async () => {
-      const bytes = await db.call("exportUserDb");
-      const blob = new Blob([new Uint8Array(bytes)], { type: "application/x-sqlite3" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `glossa-user-${new Date().toISOString().slice(0, 10)}.db`;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast("Exported user.db");
+    backdrop.querySelector<HTMLButtonElement>("#st-export")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      btn.disabled = true;
+      try {
+        const bytes = await db.call("exportUserDb");
+        const blob = new Blob([new Uint8Array(bytes)], { type: "application/x-sqlite3" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `glossa-user-${new Date().toISOString().slice(0, 10)}.db`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast("Exported user.db");
+      } catch (err) {
+        toast(`Export failed: ${err instanceof Error ? err.message : String(err)}`);
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     const fileInput = backdrop.querySelector<HTMLInputElement>("#st-import-file");
@@ -605,6 +1239,10 @@ export function openStorageModal(): void {
     fileInput?.addEventListener("change", async () => {
       const file = fileInput.files?.[0];
       if (!file) return;
+      if (!(await requireStorage("Offline storage is in use by another tab — close it or tap “Use storage here” before importing."))) {
+        fileInput.value = "";
+        return;
+      }
       try {
         const bytes = new Uint8Array(await file.arrayBuffer());
         appState.bootInfo = await db.call("importUserDb", { bytes });
@@ -619,9 +1257,12 @@ export function openStorageModal(): void {
   };
 
   const close = () => {
+    if (closeActiveStorage === close) closeActiveStorage = null;
     document.removeEventListener("keydown", onKey);
+    window.removeEventListener("hashchange", close);
     backdrop.remove();
   };
+  closeActiveStorage = close;
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Escape") close();
   };
@@ -630,6 +1271,156 @@ export function openStorageModal(): void {
     if (e.target === backdrop) close();
   });
   document.addEventListener("keydown", onKey);
+  // Back or a link leaves the page; removing a pack re-renders the same route and keeps the modal open.
+  window.addEventListener("hashchange", close);
   renderInner();
+  document.body.append(backdrop);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Sync Modal: passkey sign-in and the account's devices
+
+const RELATIVE_TIME = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+
+function syncedAgo(at: number): string {
+  const minutes = Math.round((at - Date.now()) / 60_000);
+  if (minutes > -1) return "just now";
+  if (minutes > -60) return RELATIVE_TIME.format(minutes, "minute");
+  const hours = Math.round(minutes / 60);
+  return hours > -24 ? RELATIVE_TIME.format(hours, "hour") : RELATIVE_TIME.format(Math.round(hours / 24), "day");
+}
+
+/** The library bar's Sync button: a word or two, with the detail in its title. */
+function syncButton(s: SyncStatus): { label: string; title: string } {
+  switch (s.state) {
+    case "signed-out":
+      return { label: "Sign in", title: "Sign in with a passkey to sync your words and cards across devices" };
+    case "syncing":
+      return { label: "Syncing…", title: "Syncing your words and cards" };
+    case "failed":
+      return { label: "Not synced", title: `Sync failed: ${s.message}` };
+    case "idle":
+      return { label: "Synced", title: s.lastSyncedAt ? `Synced ${syncedAgo(s.lastSyncedAt)}` : "Signed in" };
+  }
+}
+
+function syncButtonHtml(): string {
+  const { label, title } = syncButton(syncStatus());
+  return `<button type="button" class="bar-btn" id="tb-sync" title="${esc(title)}">${esc(label)}</button>`;
+}
+
+let closeActiveSync: (() => void) | null = null;
+
+export function openSyncModal(): void {
+  closeActiveSync?.();
+  const backdrop = document.createElement("div");
+  backdrop.id = "cr-sync-modal";
+  backdrop.className = "modal-backdrop";
+  let busy = false;
+
+  const statusLine = (s: Exclude<SyncStatus, { state: "signed-out" }>): string => {
+    if (s.state === "syncing") return "Signed in · syncing…";
+    const last = s.lastSyncedAt ? `synced ${syncedAgo(s.lastSyncedAt)}` : "not synced yet";
+    return s.state === "failed" ? `Signed in · sync failed: ${esc(s.message)} (${last})` : `Signed in · ${last}`;
+  };
+
+  const render = () => {
+    const s = syncStatus();
+    let body: string;
+    if (!passkeysSupported()) {
+      body = `<p>This browser cannot use passkeys, so it cannot sign in to sync. Your words and cards stay on this device;
+        <em>Export user.db</em> under Offline storage moves them by hand.</p>`;
+    } else if (s.state === "signed-out") {
+      body = `<p>Sign in with a passkey to keep your words, tracked grammar and review cards the same on every device.
+          There is no email or password: the passkey stays in your password manager or on your phone.</p>
+        <div class="sync-actions">
+          <button class="rule-btn primary" type="button" data-sync="sign-in">Sign in with a passkey</button>
+          <button class="rule-btn" type="button" data-sync="create">Create an account</button>
+        </div>
+        <p class="ui-sans muted sync-note">On a device without the passkey, choose your phone when the browser asks for one.
+          Signing in merges this device's words and cards with the account's.</p>`;
+    } else {
+      body = `<p class="ui-sans" role="status">${statusLine(s)}</p>
+        <div class="sync-actions">
+          <button class="rule-btn" type="button" data-sync="now">Sync now</button>
+          <button class="rule-btn" type="button" data-sync="add">Add a passkey on this device</button>
+          <button class="rule-btn" type="button" data-sync="sign-out">Sign out</button>
+        </div>
+        <p class="ui-sans muted sync-note">Words, tracked grammar and review cards sync; reading progress and bookmarks stay
+          on each device. A card comes up for review once its text is downloaded here.</p>
+        <p class="sync-note"><button class="text-action muted-action" type="button" data-sync="delete">Delete account…</button></p>`;
+    }
+    backdrop.innerHTML = `<div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="sync-title">
+      <div class="modal-head">
+        <h2 id="sync-title">Sync across devices</h2>
+        <button class="scholia-close" type="button" id="sync-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">${body}</div>
+    </div>`;
+    backdrop.querySelector("#sync-close")?.addEventListener("click", close);
+    backdrop.querySelectorAll<HTMLButtonElement>("[data-sync]").forEach((btn) => {
+      btn.disabled = busy;
+      btn.addEventListener("click", () => void act(btn.dataset.sync!));
+    });
+  };
+
+  const act = async (action: string) => {
+    if (action === "delete") {
+      toast("Delete the account and everything synced to it? This device keeps its own copy.", {
+        actionLabel: "Delete",
+        onAction: () => void act("delete-confirmed"),
+      });
+      return;
+    }
+    busy = true;
+    render();
+    try {
+      if (action === "sign-in") {
+        await signIn();
+        toast("Signed in");
+      } else if (action === "create") {
+        await createAccount();
+        toast("Account created. Sign in with the same passkey on your other devices.", { durationMs: 5200 });
+      } else if (action === "now") {
+        await syncNow(true);
+      } else if (action === "add") {
+        await addPasskey();
+        toast("Added a passkey on this device");
+      } else if (action === "sign-out") {
+        await signOut();
+        toast("Signed out. Your words and cards stay on this device.");
+      } else if (action === "delete-confirmed") {
+        await deleteAccount();
+        toast("Deleted the account. Your words and cards stay on this device.");
+      }
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err), { durationMs: 5200 });
+    } finally {
+      busy = false;
+      if (backdrop.isConnected) render();
+    }
+  };
+
+  const unsubscribe = onSyncStatus(() => {
+    if (backdrop.isConnected) render();
+  });
+  const close = () => {
+    if (closeActiveSync === close) closeActiveSync = null;
+    unsubscribe();
+    document.removeEventListener("keydown", onKey);
+    window.removeEventListener("hashchange", close);
+    backdrop.remove();
+  };
+  closeActiveSync = close;
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "Escape") close();
+  };
+
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) close();
+  });
+  document.addEventListener("keydown", onKey);
+  window.addEventListener("hashchange", close);
+  render();
   document.body.append(backdrop);
 }

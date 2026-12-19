@@ -21,8 +21,10 @@ import { fold as foldOsp, searchKey as searchKeyOsp } from "../../packs/osp/spel
 import { fold as foldRus, searchKey as searchKeyRus } from "../../packs/rus/spelling";
 import { fold as foldSan, searchContext as searchContextSan, searchKey as searchKeySan } from "../../packs/san/spelling";
 import type { DictHit } from "../../src/lib/dict";
+import { parseMorph } from "../../src/lib/morph";
 import { buildWorkOutline } from "../../src/lib/outline";
 import {
+  assertPackSchemaVersion,
   decodeIdList,
   decodePostings,
   decodeRowSource,
@@ -50,16 +52,28 @@ import {
   type HydrationSpelling,
   type PackSqlQueryTarget,
 } from "../../src/lib/pack-wire";
-import type { Paradigm } from "../../src/lib/paradigm";
-import { MOVED } from "../../src/sites/registry";
+import { isParadigmSpellingCompatible, type Paradigm } from "../../src/lib/paradigm";
+import { MOVED, resolvePackId, type PackId } from "../../src/sites/registry";
 import { searchSql } from "./search-sql";
+import { createStorageGate } from "./storage-gate";
+import {
+  applyItems,
+  cardKey,
+  collectChanges,
+  deleteCard as deleteCardRow,
+  readSyncMeta,
+  resetSyncMeta,
+  type SyncSql,
+} from "./sync-store";
 import type {
   AnalysisSummary,
   BookmarkRecord,
   BootInfo,
+  CardsElsewhere,
   ConcordanceHit,
   DecodedRow,
   DueReviewItem,
+  FormSearchResponse,
   InstalledPackRecord,
   InstallProgress,
   LemmaDetailData,
@@ -67,6 +81,9 @@ import type {
   LexiconRow,
   MorphDrillItem,
   MorphDrillSet,
+  MyCardRow,
+  MyWordRow,
+  MyWordsData,
   OutlineEntry,
   ParadigmDrillItem,
   ProgressRecord,
@@ -76,6 +93,9 @@ import type {
   RpcResponse,
   SavedCardRecord,
   SearchResponse,
+  SectionVocab,
+  SectionWord,
+  StorageResumeResult,
   StudyPassageHit,
   VocabStateRecord,
   VocabSummary,
@@ -90,6 +110,8 @@ import type {
 import {
   buildParadigmDrill,
   computeWorkCoverage,
+  createGrammarMatcher,
+  grammarFeaturesOf,
   inflectionSignature,
   mergeVocabStatusAfterReview,
   morphDrillTier,
@@ -99,7 +121,6 @@ import {
   rankPassagesIPlusOne,
   scheduleReview,
   shuffleInPlace,
-  VOCAB_FAMILIAR,
   VOCAB_KNOWN,
   VOCAB_LEARNING,
   VOCAB_NEW,
@@ -114,7 +135,7 @@ let storageMode: "opfs" | "memory" = "memory";
 let storageReason: "locked" | "unsupported" | undefined;
 let userDb!: Database;
 
-/** Open pack handles keyed by filename (e.g. "corpus-machiavelli.db", "lang-ita.db"). */
+/** Open pack handles keyed by filename (e.g. "corpus-italian.db", "lang-ita.db"). */
 const openPacks = new Map<string, Database>();
 /** In-memory pack bytes (used only when OPFS is unavailable). */
 const memoryPackBytes = new Map<string, Uint8Array>();
@@ -135,37 +156,31 @@ interface CorpusHandleCache {
   worksBySlug: Map<string, { id: number; meta: PackedWorkMeta }>;
   hasSearchKey: boolean;
   lexiconTotals: { total: number; totalOccurrences: number } | null;
+  /** Unambiguous grammar feature keys the reader's analyses carry (`getGrammarInventory`). */
+  grammarInventory: string[] | null;
+  /** Every occurrence the last form search matched, so paging through it does not scan again. */
+  formSearch: { key: string; matches: { rowId: number; tokIdx: number; analysisId: number }[] } | null;
 }
 /** Cached parsed site/works/schema metadata per open corpus DB handle. */
 const corpusHandleCache = new Map<string, CorpusHandleCache>();
 
-const SPELLING_BY_LANG: Readonly<Record<string, HydrationSpelling>> = {
+const SPELLING_BY_PACK: Readonly<Record<PackId, HydrationSpelling>> = {
   ang: { fold: foldAng, searchKey: searchKeyAng },
-  ar: { fold: foldAra, searchKey: searchKeyAra },
   ara: { fold: foldAra, searchKey: searchKeyAra },
-  cu: { fold: foldChu, searchKey: searchKeyChu },
   chu: { fold: foldChu, searchKey: searchKeyChu },
-  de: { fold: foldDeu, searchKey: searchKeyDeu },
   deu: { fold: foldDeu, searchKey: searchKeyDeu },
-  fa: { fold: foldFas, searchKey: searchKeyFas },
   fas: { fold: foldFas, searchKey: searchKeyFas },
-  fr: { fold: foldFra, searchKey: searchKeyFra },
   fra: { fold: foldFra, searchKey: searchKeyFra },
   gmh: { fold: foldGmh, searchKey: searchKeyGmh },
   got: { fold: foldGot, searchKey: searchKeyGot },
   grc: { fold: foldGrc, searchKey: searchKeyGrc },
   hbo: { fold: foldHbo, searchKey: searchKeyHbo },
-  it: { fold: foldIta, searchKey: searchKeyIta },
   ita: { fold: foldIta, searchKey: searchKeyIta },
-  la: { fold: foldLat, searchKey: searchKeyLat },
   lat: { fold: foldLat, searchKey: searchKeyLat },
-  "lzh-Hant": { fold: foldLzh, searchKey: searchKeyLzh },
   lzh: { fold: foldLzh, searchKey: searchKeyLzh },
   non: { fold: foldNon, searchKey: searchKeyNon },
   osp: { fold: foldOsp, searchKey: searchKeyOsp },
-  ru: { fold: foldRus, searchKey: searchKeyRus },
   rus: { fold: foldRus, searchKey: searchKeyRus },
-  "sa-Latn": { fold: foldSan, searchKey: searchKeySan, searchContext: searchContextSan },
   san: { fold: foldSan, searchKey: searchKeySan, searchContext: searchContextSan },
 };
 
@@ -175,40 +190,58 @@ const DEFAULT_SPELLING: HydrationSpelling = {
 };
 
 function spellingForLang(langCode: string): HydrationSpelling {
-  return SPELLING_BY_LANG[langCode] ?? DEFAULT_SPELLING;
+  const id = resolvePackId(langCode);
+  return id ? SPELLING_BY_PACK[id] : DEFAULT_SPELLING;
 }
 
 function foldForLang(langCode: string, text: string): string {
   return spellingForLang(langCode).fold(text);
 }
 
-// Small LRU cache for inflated dictionary / paradigm blocks.
-const BLOCK_CACHE_LIMIT = 64;
-const blockCache = new Map<string, Record<string, unknown>>();
+// Small LRU cache for inflated dictionary / paradigm blocks, capped by inflated bytes because
+// language blocks (256 KB) are larger than corpus blocks (64 KB).
+const BLOCK_CACHE_BYTES = 8 * 1024 * 1024;
+const blockCache = new Map<string, { block: Record<string, unknown>; bytes: number }>();
+let blockCacheBytes = 0;
 const textDecoder = new TextDecoder();
 
 function emitProgress(progress: InstallProgress): void {
   self.postMessage({ event: "progress", progress } satisfies RpcResponse);
 }
 
+/**
+ * Pipes bytes through a (de)compression stream by writing them straight to it, where a `Blob` source would copy them
+ * first. A failure errors the readable side, which `arrayBuffer()` rethrows; the writer's copy of it is dropped.
+ */
+async function transformBytes(bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
+  const writer = stream.writable.getWriter();
+  writer.write(bytes as Uint8Array<ArrayBuffer>).then(() => writer.close()).catch(() => {});
+  return new Uint8Array(await new Response(stream.readable).arrayBuffer());
+}
+
+// Compression streams settle on microtasks, so a hydration would otherwise hold the worker's task queue for its whole
+// run and stall the next pack's download (installPacks) until it ends. A MessageChannel round trip yields one task
+// without setTimeout's nested-timer clamp.
+const yieldChannel = new MessageChannel();
+const yieldWaiters: (() => void)[] = [];
+yieldChannel.port1.onmessage = () => yieldWaiters.shift()?.();
+
+/** Compresses one dictionary/paradigm block during an install, first letting queued tasks (download reads) run. */
 async function deflateRaw(raw: Uint8Array): Promise<Uint8Array> {
-  const copy = new Uint8Array(raw);
-  const stream = new Blob([copy]).stream().pipeThrough(new CompressionStream("deflate-raw"));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  const { promise, resolve } = Promise.withResolvers<void>();
+  yieldWaiters.push(resolve);
+  yieldChannel.port2.postMessage(null);
+  await promise;
+  return transformBytes(raw, new CompressionStream("deflate-raw"));
 }
 
 async function inflateRaw(compressed: Uint8Array): Promise<Uint8Array> {
-  const copy = new Uint8Array(compressed);
-  const stream = new Blob([copy]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  return transformBytes(compressed, new DecompressionStream("deflate-raw"));
 }
 
 async function sha256Hex(data: Uint8Array): Promise<string | null> {
   if (!globalThis.crypto?.subtle) return null;
-  const buf = data.buffer instanceof ArrayBuffer && data.byteOffset === 0 && data.byteLength === data.buffer.byteLength
-    ? data.buffer
-    : new Uint8Array(data).buffer;
-  const digest = await crypto.subtle.digest("SHA-256", buf);
+  const digest = await crypto.subtle.digest("SHA-256", data as Uint8Array<ArrayBuffer>);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
@@ -228,6 +261,11 @@ function queryOne<T extends Record<string, unknown>>(db: Database, sql: string, 
 
 function execSql(db: Database, sql: string, bind?: unknown[]): void {
   db.exec({ sql, bind: bind as never });
+}
+
+/** A database as sync-store.ts reads and writes it. */
+function syncSqlOf(db: Database): SyncSql {
+  return { rows: (sql, bind) => queryRows(db, sql, bind), exec: (sql, bind) => execSql(db, sql, bind) };
 }
 
 function openMemoryDbFromBytes(bytes: Uint8Array, writable = false): Database {
@@ -265,9 +303,42 @@ function invalidatePackCache(file: string): void {
   paraCellKeysCache.delete(file);
   blockBoundariesCache.delete(`${file}:dict_blocks`);
   blockBoundariesCache.delete(`${file}:para_blocks`);
-  for (const key of blockCache.keys()) {
-    if (key.startsWith(`${file}:`)) blockCache.delete(key);
+  for (const [key, entry] of blockCache) {
+    if (key.startsWith(`${file}:`)) {
+      blockCache.delete(key);
+      blockCacheBytes -= entry.bytes;
+    }
   }
+}
+
+function invalidateFormSearchCache(langCode?: string): void {
+  for (const ctx of corpusHandleCache.values()) {
+    if (!langCode || ctx.meta.lang_code === langCode) ctx.formSearch = null;
+  }
+}
+
+function validateOpenPack(file: string, db: Database): Record<string, string> {
+  let meta: Record<string, string>;
+  try {
+    meta = readMetaMap(db);
+  } catch {
+    assertPackSchemaVersion(file, undefined);
+    throw new Error(`Pack "${file}" is missing metadata`);
+  }
+  assertPackSchemaVersion(file, meta.schema_version);
+  return meta;
+}
+
+/** A corpus DB being created has no meta table yet; an existing one must carry a schema this build understands. */
+function validateExistingCorpusPack(file: string, db: Database): void {
+  const hasMeta = queryOne<{ name: string }>(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'meta'");
+  if (!hasMeta) return;
+  validateOpenPack(file, db);
+}
+
+function ensureJournaled(db: Database): void {
+  db.exec("PRAGMA journal_mode = DELETE");
+  db.exec("PRAGMA synchronous = NORMAL");
 }
 
 function getPackDb(file: string): Database {
@@ -277,6 +348,12 @@ function getPackDb(file: string): Database {
   const db = poolUtil
     ? new poolUtil.OpfsSAHPoolDb(`/${file}`)
     : openMemoryDbFromBytes(memoryPackBytes.get(file)!);
+  try {
+    packMetaCache.set(file, validateOpenPack(file, db));
+  } catch (err) {
+    db.close();
+    throw err;
+  }
   openPacks.set(file, db);
   return db;
 }
@@ -336,7 +413,7 @@ function getCorpusCache(file: string): CorpusHandleCache {
     worksBySlug.set(w.slug, { id: w.id, meta: w.meta });
   }
   const hasSearchKey = queryRows<{ name: string }>(db, "PRAGMA table_info(lemmas)").some((r) => r.name === "search_key");
-  cached = { meta, site, worksList, worksById, worksBySlug, hasSearchKey, lexiconTotals: null };
+  cached = { meta, site, worksList, worksById, worksBySlug, hasSearchKey, lexiconTotals: null, grammarInventory: null, formSearch: null };
   corpusHandleCache.set(file, cached);
   return cached;
 }
@@ -361,19 +438,13 @@ function dbByteSize(db: Database): number {
 
 async function ensureWritableCorpusDb(file: string): Promise<Database> {
   const existing = openPacks.get(file);
-  if (existing) {
-    // In memory mode, openMemoryDbFromBytes(readonly) cannot be mutated: reopen resizeable if needed.
-    if (!poolUtil && memoryPackBytes.has(file)) {
-      const bytes = memoryPackBytes.get(file)!;
-      existing.close();
-      openPacks.delete(file);
-      const rw = openMemoryDbFromBytes(bytes, true);
-      memoryPackBytes.delete(file);
-      openPacks.set(file, rw);
-      return rw;
-    }
+  if (existing && (poolUtil || !memoryPackBytes.has(file))) {
+    validateExistingCorpusPack(file, existing);
+    ensureJournaled(existing);
     return existing;
   }
+
+  let db: Database;
   if (poolUtil) {
     if (!getOpfsFiles().has(`/${file}`)) {
       const needed = Number(poolUtil.getFileCount()) + 6;
@@ -381,23 +452,35 @@ async function ensureWritableCorpusDb(file: string): Promise<Database> {
         await poolUtil.reserveMinimumCapacity(needed);
       }
     }
-    const db = new poolUtil.OpfsSAHPoolDb(`/${file}`);
+    db = new poolUtil.OpfsSAHPoolDb(`/${file}`);
     cachedOpfsFiles = null;
-    openPacks.set(file, db);
-    return db;
+  } else if (memoryPackBytes.has(file)) {
+    // In memory mode, openMemoryDbFromBytes(readonly) cannot be mutated: reopen resizeable.
+    db = openMemoryDbFromBytes(memoryPackBytes.get(file)!, true);
+  } else {
+    db = new sqlite3.oo1.DB(":memory:", "ct");
   }
-  if (memoryPackBytes.has(file)) {
-    const rw = openMemoryDbFromBytes(memoryPackBytes.get(file)!, true);
-    memoryPackBytes.delete(file);
-    openPacks.set(file, rw);
-    return rw;
+
+  try {
+    validateExistingCorpusPack(file, db);
+    ensureJournaled(db);
+  } catch (err) {
+    db.close();
+    throw err;
   }
-  const db = new sqlite3.oo1.DB(":memory:", "ct");
+  existing?.close();
+  memoryPackBytes.delete(file);
   openPacks.set(file, db);
   return db;
 }
 
 async function storePackBytes(file: string, bytes: Uint8Array): Promise<number> {
+  const probe = openMemoryDbFromBytes(bytes);
+  try {
+    validateOpenPack(file, probe);
+  } finally {
+    probe.close();
+  }
   closePackDb(file);
   if (poolUtil) {
     const needed = Number(poolUtil.getFileCount()) + 6;
@@ -412,7 +495,7 @@ async function storePackBytes(file: string, bytes: Uint8Array): Promise<number> 
   return bytes.byteLength;
 }
 
-/** Hydrates a `CRPK` Wire v2 pack directly into a local OPFS (or in-memory) SQLite DB and returns its byte size. */
+/** Hydrates a `CRPK` wire pack directly into a local OPFS (or in-memory) SQLite DB and returns its byte size. */
 async function hydrateWirePackToStorage(
   file: string,
   kind: "corpus" | "lang",
@@ -486,7 +569,11 @@ function listInstalledPacks(): InstalledPackRecord[] {
       let collections: Record<string, string> | undefined;
       if (row.kind === "corpus") {
         try {
-          const rawCols = getPackMeta(row.file).installed_collections;
+          const db = getPackDb(row.file);
+          const meta = getPackMeta(row.file, db);
+          // Site metadata sync can grow the database after the installer records its size.
+          if (meta.site_sha256) row.bytes = dbByteSize(db);
+          const rawCols = meta.installed_collections;
           if (rawCols) collections = JSON.parse(rawCols) as Record<string, string>;
         } catch {
           // Ignore malformed/legacy metadata.
@@ -606,22 +693,30 @@ async function lookupBlockRecord<T>(file: string, table: "dict_blocks" | "para_b
   if (firstFold === null) return null;
 
   const cacheKey = `${file}:${table}:${firstFold}`;
-  let block = blockCache.get(cacheKey);
-  if (!block) {
+  let entry = blockCache.get(cacheKey);
+  if (!entry) {
     const hit = queryOne<{ body: Uint8Array }>(db, `SELECT body FROM ${table} WHERE first_fold = ?`, [firstFold]);
     if (!hit) return null;
     const raw = await inflateRaw(asBytes(hit.body));
-    block = JSON.parse(textDecoder.decode(raw)) as Record<string, unknown>;
-    if (blockCache.size >= BLOCK_CACHE_LIMIT) {
-      const oldest = blockCache.keys().next().value;
-      if (oldest !== undefined) blockCache.delete(oldest);
+    // A concurrent lookup may have filled this key while we inflated; keep the byte count exact.
+    entry = blockCache.get(cacheKey)
+      ?? { block: JSON.parse(textDecoder.decode(raw)) as Record<string, unknown>, bytes: raw.byteLength };
+    if (!blockCache.has(cacheKey)) {
+      for (const [oldKey, old] of blockCache) {
+        if (blockCacheBytes + entry.bytes <= BLOCK_CACHE_BYTES) break;
+        blockCache.delete(oldKey);
+        blockCacheBytes -= old.bytes;
+      }
+      blockCache.set(cacheKey, entry);
+      blockCacheBytes += entry.bytes;
     }
-    blockCache.set(cacheKey, block);
   } else {
     // Refresh LRU recency — zero SQL queries or WASM blob copies on warm hits.
     blockCache.delete(cacheKey);
-    blockCache.set(cacheKey, block);
+    blockCache.set(cacheKey, entry);
   }
+  const block = entry.block;
+  if (!Object.hasOwn(block, foldKey)) return null;
   const value = block[foldKey];
   if (value === undefined) return null;
   if (table === "para_blocks") {
@@ -661,7 +756,11 @@ function resolveLangFile(packId: string, langCode: string): string {
   const langs = queryRows<{ file: string }>(userDb, "SELECT file FROM installed_packs WHERE kind = 'lang'");
   for (const { file } of langs) {
     if (!hasPackFile(file)) continue;
-    if (getPackMeta(file).code === langCode) return file;
+    try {
+      if (getPackMeta(file).code === langCode) return file;
+    } catch {
+      // Ignore incompatible/unreadable unrelated language packs while searching for a match.
+    }
   }
   return `lang-${packId || langCode}.db`;
 }
@@ -706,9 +805,18 @@ function loadUserVocabMap(langCode: string): Map<string, VocabStateRecord> {
   return map;
 }
 
+/** Grammar feature key -> status for the features a learner tracks in this language (status-0 rows record a reset). */
+function loadGrammarStatuses(langCode: string): Record<string, VocabStatus> {
+  const out: Record<string, VocabStatus> = {};
+  for (const r of queryRows<{ feat: string; status: number }>(userDb, "SELECT feat, status FROM grammar WHERE lang = ? AND status <> 0", [langCode])) {
+    out[r.feat] = r.status as VocabStatus;
+  }
+  return out;
+}
+
 function firstTranslationText(trText: string | null): string | null {
   if (!trText) return null;
-  return trText.split(SIDE_SEP)[0]!.replaceAll(UNIT_SEP, " ").replace(/\n+/g, " ").trim();
+  return trText.split(SIDE_SEP).find(Boolean)?.replaceAll(UNIT_SEP, " ").replace(/\n+/g, " ").trim() ?? null;
 }
 
 async function lookupPartDicts(
@@ -758,34 +866,39 @@ function getVocabState(lang: string, lemma: string, homograph: string): VocabSta
     : defaultVocabState(lang, lemma, homograph);
 }
 
-function getLemmaCards(lang: string, lemma: string, homograph: string): SavedCardRecord[] {
-  return queryRows<{
-    id: number;
-    corpus_id: string;
-    work_slug: string;
-    cite: string;
-    tok_idx: number;
-    morph_ud: string | null;
-    user_note: string | null;
-    due_at: number | null;
-    stability: number | null;
-    difficulty: number | null;
-    reviewed_at: number | null;
-    created_at: number;
-  }>(
-    userDb,
-    "SELECT id, corpus_id, work_slug, cite, tok_idx, morph_ud, user_note, due_at, stability, difficulty, reviewed_at, created_at "
-    + "FROM cards WHERE lang = ? AND lemma = ? AND homograph = ? ORDER BY created_at DESC",
-    [lang, lemma, homograph],
-  ).map((c): SavedCardRecord => ({
+const CARD_COLUMNS = "id, lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, "
+  + "due_at, stability, difficulty, reviewed_at, created_at";
+
+type CardRow = {
+  id: number;
+  lang: string;
+  lemma: string;
+  homograph: string;
+  corpus_id: string;
+  work_slug: string;
+  cite: string;
+  tok_idx: number;
+  kind: string;
+  morph_ud: string | null;
+  user_note: string | null;
+  due_at: number | null;
+  stability: number | null;
+  difficulty: number | null;
+  reviewed_at: number | null;
+  created_at: number;
+};
+
+function cardRecord(c: CardRow): SavedCardRecord {
+  return {
     id: c.id,
-    lang,
-    lemma,
-    homograph,
+    lang: c.lang,
+    lemma: c.lemma,
+    homograph: c.homograph,
     corpusId: c.corpus_id,
     workSlug: c.work_slug,
     cite: c.cite,
     tokIdx: c.tok_idx,
+    kind: c.kind === "form" ? "form" : "word",
     morphUd: c.morph_ud,
     userNote: c.user_note,
     dueAt: c.due_at,
@@ -793,7 +906,25 @@ function getLemmaCards(lang: string, lemma: string, homograph: string): SavedCar
     difficulty: c.difficulty,
     reviewedAt: c.reviewed_at,
     createdAt: c.created_at,
-  }));
+  };
+}
+
+function getLemmaCards(lang: string, lemma: string, homograph: string): SavedCardRecord[] {
+  return queryRows<CardRow>(
+    userDb,
+    `SELECT ${CARD_COLUMNS} FROM cards WHERE lang = ? AND lemma = ? AND homograph = ? ORDER BY created_at DESC`,
+    [lang, lemma, homograph],
+  ).map(cardRecord);
+}
+
+/** Upserts even New, so a reset keeps the time it happened and can win over an older status from another device. */
+function writeGrammarStatus(lang: string, feat: string, status: VocabStatus): void {
+  execSql(
+    userDb,
+    "INSERT INTO grammar (lang, feat, status, updated_at) VALUES (?, ?, ?, ?) "
+    + "ON CONFLICT(lang, feat) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at",
+    [lang, feat, status, Date.now()],
+  );
 }
 
 function defaultVocabState(lang: string, lemma: string, homograph: string): VocabStateRecord {
@@ -816,39 +947,42 @@ class PackHttpError extends Error {
   }
 }
 
-function fetchWithProgress(url: string, file: string, expectedTotal: number): Promise<Uint8Array> {
-  return fetch(url).then(async (res) => {
-    if (!res.ok) throw new PackHttpError(res.status, url);
-    const total = Number(res.headers.get("content-length")) || expectedTotal;
-    if (!res.body) {
-      const buf = new Uint8Array(await res.arrayBuffer());
-      emitProgress({ file, phase: "download", loaded: buf.byteLength, total: buf.byteLength });
-      return buf;
+type StepProgress = (phase: InstallProgress["phase"], loaded: number, total: number) => void;
+
+/** Reads a response straight into a buffer sized from the catalog, growing it only if the server sends more. */
+async function fetchWithProgress(url: string, expectedTotal: number, signal: AbortSignal, report: StepProgress): Promise<Uint8Array> {
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new PackHttpError(res.status, url);
+  const total = expectedTotal || Number(res.headers.get("content-length")) || 0;
+  if (!res.body) {
+    const buf = new Uint8Array(await res.arrayBuffer());
+    report("download", buf.byteLength, buf.byteLength);
+    return buf;
+  }
+  const reader = res.body.getReader();
+  let out = new Uint8Array(total);
+  let loaded = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (loaded + value.byteLength > out.byteLength) {
+      const grown = new Uint8Array(Math.max(out.byteLength * 2, loaded + value.byteLength));
+      grown.set(out.subarray(0, loaded));
+      out = grown;
     }
-    const reader = res.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let loaded = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      loaded += value.byteLength;
-      emitProgress({ file, phase: "download", loaded, total });
-    }
-    const out = new Uint8Array(loaded);
-    let offset = 0;
-    for (const c of chunks) {
-      out.set(c, offset);
-      offset += c.byteLength;
-    }
-    return out;
-  });
+    out.set(value, loaded);
+    loaded += value.byteLength;
+    report("download", loaded, total);
+  }
+  return loaded === out.byteLength ? out : out.subarray(0, loaded);
 }
 
 async function downloadPackBytes(
   info: CompressedPackInfo,
   packsBaseUrl: string,
   progressLabel: string,
+  signal: AbortSignal,
+  report: StepProgress,
 ): Promise<Uint8Array> {
   const base = packsBaseUrl.replace(/\/?$/, "/");
   const zstHash = info.zstSha256?.slice(0, 12) ?? "";
@@ -858,12 +992,12 @@ async function downloadPackBytes(
   let rawBytes: Uint8Array;
   let zstBytes: Uint8Array | null = null;
   try {
-    zstBytes = await fetchWithProgress(`${base}${info.zstFile}${zstQuery}`, progressLabel, info.zstBytes);
+    zstBytes = await fetchWithProgress(`${base}${info.zstFile}${zstQuery}`, info.zstBytes, signal, report);
   } catch (err) {
     // Only fall back to uncompressed .db when the host specifically lacks .zst (404/405/501);
     // surface network errors and 5xx directly instead of masking them with a second 404.
     if (info.file && err instanceof PackHttpError && (err.status === 404 || err.status === 405 || err.status === 501)) {
-      rawBytes = await fetchWithProgress(`${base}${info.file}${rawQuery}`, progressLabel, info.bytes);
+      rawBytes = await fetchWithProgress(`${base}${info.file}${rawQuery}`, info.bytes, signal, report);
     } else {
       throw err;
     }
@@ -871,25 +1005,25 @@ async function downloadPackBytes(
   if (zstBytes) {
     let verifiedWire = false;
     if (info.zstSha256) {
-      emitProgress({ file: progressLabel, phase: "verify", loaded: zstBytes.byteLength, total: zstBytes.byteLength });
+      report("verify", zstBytes.byteLength, zstBytes.byteLength);
       const zstDigest = await sha256Hex(zstBytes);
       if (zstDigest && zstDigest !== info.zstSha256) {
         throw new Error(`Integrity check failed for ${info.zstFile} (expected ${info.zstSha256.slice(0, 12)}, got ${zstDigest.slice(0, 12)})`);
       }
       verifiedWire = Boolean(zstDigest);
     }
-    emitProgress({ file: progressLabel, phase: "decompress", loaded: info.zstBytes, total: info.zstBytes });
+    report("decompress", info.zstBytes, info.zstBytes);
     rawBytes = zstdDecompress(zstBytes);
     zstBytes = null;
     if (!verifiedWire && info.sha256) {
-      emitProgress({ file: progressLabel, phase: "verify", loaded: rawBytes.byteLength, total: rawBytes.byteLength });
+      report("verify", rawBytes.byteLength, rawBytes.byteLength);
       const digest = await sha256Hex(rawBytes);
       if (digest && digest !== info.sha256) {
         throw new Error(`Integrity check failed for ${progressLabel} (expected ${info.sha256.slice(0, 12)}, got ${digest.slice(0, 12)})`);
       }
     }
   } else if (info.sha256) {
-    emitProgress({ file: progressLabel, phase: "verify", loaded: rawBytes!.byteLength, total: rawBytes!.byteLength });
+    report("verify", rawBytes!.byteLength, rawBytes!.byteLength);
     const digest = await sha256Hex(rawBytes!);
     if (!digest) {
       console.warn(`[classics-reader] crypto.subtle unavailable; skipping SHA-256 verification for ${progressLabel}`);
@@ -900,91 +1034,165 @@ async function downloadPackBytes(
   return rawBytes!;
 }
 
-async function downloadAndInstallOne(
+/** One pack to install: its download, and the step that writes the downloaded wire bytes to storage. */
+interface PackStep {
+  file: string;
+  download: (signal: AbortSignal, report: StepProgress) => Promise<Uint8Array>;
+  install: (wireBytes: Uint8Array, report: StepProgress) => Promise<void>;
+}
+
+/**
+ * Installs packs in order, downloading the next one while the current one is written to storage (one ahead, so at
+ * most two packs' bytes are held at once). The first failure cancels the download still in flight.
+ */
+async function installPacks(steps: readonly (PackStep | null)[]): Promise<void> {
+  const todo = steps.filter((s): s is PackStep => s !== null);
+  const packCount = todo.length;
+  const abort = new AbortController();
+  const reportFor = (index: number): StepProgress => {
+    const file = todo[index]!.file;
+    const packIndex = index + 1;
+    return (phase, loaded, total) => emitProgress({ file, phase, loaded, total, packIndex, packCount });
+  };
+  const start = (index: number): Promise<Uint8Array> | undefined => {
+    const step = todo[index];
+    if (!step) return undefined;
+    const pending = step.download(abort.signal, reportFor(index));
+    // Awaited in order below; until then, a failed prefetch must not surface as an unhandled rejection.
+    pending.catch(() => {});
+    return pending;
+  };
+  try {
+    let next = start(0);
+    for (let i = 0; i < todo.length; i++) {
+      const wireBytes = await next!;
+      next = start(i + 1);
+      await todo[i]!.install(wireBytes, reportFor(i));
+    }
+  } catch (err) {
+    abort.abort();
+    throw err;
+  }
+}
+
+/** Installs a standalone lang or corpus pack; null when the installed copy is current. */
+function packStep(
   kind: "corpus" | "lang",
   packId: string,
   info: CompressedPackInfo,
   packsBaseUrl: string,
   langCode?: string,
-): Promise<void> {
+): PackStep | null {
   const existing = queryOne<{ sha256: string }>(userDb, "SELECT sha256 FROM installed_packs WHERE file = ?", [info.file]);
-  if (existing?.sha256 === info.sha256 && hasPackFile(info.file)) {
-    emitProgress({ file: info.file, phase: "done", loaded: info.bytes, total: info.bytes });
-    return;
-  }
-
-  const rawBytes = await downloadPackBytes(info, packsBaseUrl, info.file);
-  emitProgress({ file: info.file, phase: "import", loaded: rawBytes.byteLength, total: rawBytes.byteLength });
-  const installedBytes = await runExclusive(async () => {
-    const dbBytes = isWirePack(rawBytes)
-      ? await hydrateWirePackToStorage(info.file, kind, rawBytes, langCode)
-      : await storePackBytes(info.file, rawBytes);
-    execSql(
-      userDb,
-      "INSERT INTO installed_packs (file, kind, pack_id, sha256, bytes, installed_at) VALUES (?, ?, ?, ?, ?, ?) "
-      + "ON CONFLICT(file) DO UPDATE SET sha256 = excluded.sha256, bytes = excluded.bytes, installed_at = excluded.installed_at",
-      [info.file, kind, packId, info.sha256, dbBytes, Date.now()],
-    );
-    return dbBytes;
-  });
-  emitProgress({ file: info.file, phase: "done", loaded: installedBytes, total: installedBytes });
+  if (existing?.sha256 === info.sha256 && hasPackFile(info.file)) return null;
+  return {
+    file: info.file,
+    download: (signal, report) => downloadPackBytes(info, packsBaseUrl, info.file, signal, report),
+    async install(rawBytes, report) {
+      report("import", rawBytes.byteLength, rawBytes.byteLength);
+      const installedBytes = await runExclusive(async () => {
+        const dbBytes = isWirePack(rawBytes)
+          ? await hydrateWirePackToStorage(info.file, kind, rawBytes, langCode)
+          : await storePackBytes(info.file, rawBytes);
+        execSql(
+          userDb,
+          "INSERT INTO installed_packs (file, kind, pack_id, sha256, bytes, installed_at) VALUES (?, ?, ?, ?, ?, ?) "
+          + "ON CONFLICT(file) DO UPDATE SET sha256 = excluded.sha256, bytes = excluded.bytes, installed_at = excluded.installed_at",
+          [info.file, kind, packId, info.sha256, dbBytes, Date.now()],
+        );
+        return dbBytes;
+      });
+      report("done", installedBytes, installedBytes);
+    },
+  };
 }
 
-async function downloadAndIngestCollection(
+/** Ingests one collection into its reader's corpus DB; null when that version is installed. */
+function collectionStep(
   readerId: string,
   collection: CatalogCollection,
   packsBaseUrl: string,
   langCode: string,
-): Promise<void> {
+): PackStep | null {
   const corpusFile = `corpus-${readerId}.db`;
   const progressLabel = collection.title || `${readerId}/${collection.id}`;
   if (hasPackFile(corpusFile)) {
     try {
       const rawCols = getPackMeta(corpusFile).installed_collections;
       const installedCols = rawCols ? (JSON.parse(rawCols) as Record<string, string>) : null;
-      if (installedCols && installedCols[collection.id] === collection.sha256) {
-        emitProgress({ file: progressLabel, phase: "done", loaded: collection.bytes, total: collection.bytes });
-        return;
+      if (installedCols && Object.hasOwn(installedCols, collection.id) && installedCols[collection.id] === collection.sha256) {
+        return null;
       }
     } catch {
       // Proceed with ingest if metadata cannot be read.
     }
   }
 
-  const rawBytes = await downloadPackBytes(collection, packsBaseUrl, progressLabel);
-  emitProgress({ file: progressLabel, phase: "import", loaded: rawBytes.byteLength, total: rawBytes.byteLength });
-  const installedBytes = await runExclusive(async () => {
+  return {
+    file: progressLabel,
+    download: (signal, report) => downloadPackBytes(collection, packsBaseUrl, progressLabel, signal, report),
+    async install(rawBytes, report) {
+      report("import", rawBytes.byteLength, rawBytes.byteLength);
+      const installedBytes = await runExclusive(async () => {
+        const db = await ensureWritableCorpusDb(corpusFile);
+        invalidatePackCache(corpusFile);
+        try {
+          const { installedCollections } = await ingestCorpusCollection(
+            wasmSqlTarget(db),
+            rawBytes,
+            collection.sha256,
+            spellingForLang(langCode),
+            deflateRaw,
+            inflateRaw,
+            { includeFts: true },
+          );
+          invalidatePackCache(corpusFile);
+          const dbBytes = dbByteSize(db);
+          const aggSha = Object.entries(installedCollections).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+            .map(([k, v]) => `${k}:${v}`).join(",");
+          execSql(
+            userDb,
+            "INSERT INTO installed_packs (file, kind, pack_id, sha256, bytes, installed_at) VALUES (?, 'corpus', ?, ?, ?, ?) "
+            + "ON CONFLICT(file) DO UPDATE SET sha256 = excluded.sha256, bytes = excluded.bytes, installed_at = excluded.installed_at",
+            [corpusFile, readerId, aggSha, dbBytes, Date.now()],
+          );
+          return dbBytes;
+        } catch (err) {
+          // If initial creation failed before metadata was committed, remove the empty OPFS file cleanly.
+          const hasMeta = queryOne<{ name: string }>(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'meta'");
+          const hasMetaRow = hasMeta ? queryOne<{ n: number }>(db, "SELECT 1 AS n FROM meta LIMIT 1") : undefined;
+          if (!hasMetaRow) removePackFile(corpusFile);
+          throw err;
+        }
+      });
+      report("done", installedBytes, installedBytes);
+    },
+  };
+}
+
+async function syncReaderSiteMeta(
+  readerId: string,
+  siteFile: string | undefined,
+  siteSha256: string | undefined,
+  packsBaseUrl: string,
+): Promise<void> {
+  if (!siteFile || !siteSha256) return;
+  const corpusFile = `corpus-${readerId}.db`;
+  const needsSync = await runExclusive(() => hasPackFile(corpusFile) && getPackMeta(corpusFile).site_sha256 !== siteSha256);
+  if (!needsSync) return;
+  const url = `${packsBaseUrl.replace(/\/?$/, "/")}${encodeURIComponent(siteFile)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new PackHttpError(res.status, url);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  const digest = await sha256Hex(bytes);
+  if (digest && digest !== siteSha256) throw new Error(`Checksum mismatch for ${siteFile}`);
+  const text = new TextDecoder().decode(bytes);
+  await runExclusive(async () => {
     const db = await ensureWritableCorpusDb(corpusFile);
+    execSql(db, "INSERT INTO meta (k, v) VALUES ('site_json', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", [text]);
+    execSql(db, "INSERT INTO meta (k, v) VALUES ('site_sha256', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", [siteSha256]);
     invalidatePackCache(corpusFile);
-    try {
-      const { installedCollections } = await ingestCorpusCollection(
-        wasmSqlTarget(db),
-        rawBytes,
-        collection.sha256,
-        spellingForLang(langCode),
-        deflateRaw,
-        inflateRaw,
-        { includeFts: true },
-      );
-      invalidatePackCache(corpusFile);
-      const dbBytes = dbByteSize(db);
-      const aggSha = Object.entries(installedCollections).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-        .map(([k, v]) => `${k}:${v}`).join(",");
-      execSql(
-        userDb,
-        "INSERT INTO installed_packs (file, kind, pack_id, sha256, bytes, installed_at) VALUES (?, 'corpus', ?, ?, ?, ?) "
-        + "ON CONFLICT(file) DO UPDATE SET sha256 = excluded.sha256, bytes = excluded.bytes, installed_at = excluded.installed_at",
-        [corpusFile, readerId, aggSha, dbBytes, Date.now()],
-      );
-      return dbBytes;
-    } catch (err) {
-      // If initial creation failed before tables existed, remove the empty OPFS file cleanly.
-      const hasMeta = queryOne<{ name: string }>(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'meta'");
-      if (!hasMeta) removePackFile(corpusFile);
-      throw err;
-    }
   });
-  emitProgress({ file: progressLabel, phase: "done", loaded: installedBytes, total: installedBytes });
 }
 
 function cleanupMovedStandalonePacks(readerId: string): void {
@@ -1001,7 +1209,13 @@ function cleanupMovedStandalonePacks(readerId: string): void {
 function cleanupUnusedLangPack(packId: string): void {
   const langFile = `lang-${packId}.db`;
   if (!hasPackFile(langFile)) return;
-  const langCode = getPackMeta(langFile).code;
+  let langCode: string;
+  try {
+    langCode = getPackMeta(langFile).code ?? "";
+  } catch {
+    return;
+  }
+  if (!langCode) return;
   const remaining = listInstalledPacks();
   const langStillUsed = remaining.some((p) => {
     if (p.kind !== "corpus") return false;
@@ -1046,77 +1260,194 @@ function buildOutline(
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// OPFS acquisition
+
+const OPFS_POOL_OPTIONS = {
+  name: "opfs-sahpool",
+  directory: "/classics-reader-v1",
+  initialCapacity: 12,
+  // A failed init (handles still held by another page) must neither delete the pool's files nor stay cached, so
+  // acquisition can be retried. `forceReinitIfPreviouslyFailed` is missing from the library's typings.
+  preserveOnInitFailure: true,
+  forceReinitIfPreviouslyFailed: true,
+};
+
+/** Waits between acquisition attempts (~2.85 s total) for another tab/page to release OPFS sync access handles. */
+const OPFS_LOCK_BACKOFF_MS = [25, 75, 150, 300, 500, 800, 1000];
+
+/** Chromium and Firefox report a held handle as NoModificationAllowedError, WebKit as InvalidStateError. */
+function isOpfsLockError(err: unknown): boolean {
+  const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+  return /InvalidStateError|NoModificationAllowedError|AccessHandle|lock|already open|in use/i.test(msg);
+}
+
+async function withLockRetry<T>(
+  acquire: () => Promise<T>,
+  backoffMs: readonly number[],
+  shouldStop?: () => boolean,
+): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await acquire();
+    } catch (err) {
+      const delay = backoffMs[attempt];
+      if (delay === undefined || !isOpfsLockError(err) || shouldStop?.()) throw err;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      if (shouldStop?.()) throw err;
+    }
+  }
+}
+
+const isPoolPaused = (): boolean => Boolean(poolUtil?.isPaused());
+
+function closeUserDb(): void {
+  if (userDb?.pointer) userDb.close();
+}
+
+function buildBootInfo(): BootInfo {
+  const recentProgress = getRecentProgress();
+  return {
+    storageMode,
+    ...(storageReason ? { storageReason } : {}),
+    sqliteVersion: sqlite3.version.libVersion,
+    installed: listInstalledPacks(),
+    dueReviewCount: getDueReviewCount(),
+    latestProgress: recentProgress[0] ?? null,
+    recentProgress,
+  };
+}
+
+/** Acquires or unpauses OPFS SAHPool and opens `/user.db`. Returns false when a newer pause superseded opening. */
+async function openOpfsStorage(waitForLock: boolean, abortOnPause = false): Promise<boolean> {
+  const backoff = waitForLock ? OPFS_LOCK_BACKOFF_MS : [];
+  const shouldStop = () => gate.pauseRequested;
+  const freshPool = !poolUtil;
+  if (poolUtil) {
+    if (!poolUtil.isPaused()) return true;
+    await withLockRetry(() => poolUtil!.unpauseVfs(), backoff, shouldStop);
+  } else {
+    poolUtil = await withLockRetry(() => sqlite3.installOpfsSAHPoolVfs(OPFS_POOL_OPTIONS), backoff, shouldStop);
+    for (const file of [...openPacks.keys()]) closePackDb(file);
+    memoryPackBytes.clear();
+    closeUserDb();
+  }
+  cachedOpfsFiles = null;
+  if (abortOnPause && gate.pauseRequested) return false;
+  userDb = new poolUtil.OpfsSAHPoolDb("/user.db");
+  initUserDbSchema(userDb);
+  if (freshPool) pruneLookupLog(userDb);
+  storageMode = "opfs";
+  storageReason = undefined;
+  return true;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // RPC handlers
 
 const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0]) => Promise<ReturnType<WorkerMethods[K]>> | ReturnType<WorkerMethods[K]> } = {
-  async boot(): Promise<BootInfo> {
+  async boot({ waitForLock }): Promise<BootInfo> {
     if (!sqlite3) {
       sqlite3 = await sqlite3InitModule();
       try {
-        poolUtil = await sqlite3.installOpfsSAHPoolVfs({
-          name: "opfs-sahpool",
-          directory: "/classics-reader-v1",
-          initialCapacity: 12,
-        });
-        cachedOpfsFiles = null;
-        userDb = new poolUtil.OpfsSAHPoolDb("/user.db");
-        storageMode = "opfs";
-        storageReason = undefined;
+        await openOpfsStorage(waitForLock && !gate.pauseRequested);
       } catch (err) {
-        const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
-        storageReason = /NoModificationAllowedError|AccessHandle|lock|already open|in use/i.test(msg)
-          ? "locked"
-          : "unsupported";
+        storageReason = isOpfsLockError(err) ? "locked" : "unsupported";
         console.warn("[classics-reader] OPFS unavailable, using in-memory storage:", err);
         poolUtil = null;
         cachedOpfsFiles = null;
         userDb = new sqlite3.oo1.DB(":memory:", "ct");
         storageMode = "memory";
+        initUserDbSchema(userDb);
+        pruneLookupLog(userDb);
       }
-      initUserDbSchema(userDb);
-      pruneLookupLog(userDb);
     }
-    const recentProgress = getRecentProgress();
-    return {
-      storageMode,
-      ...(storageReason ? { storageReason } : {}),
-      sqliteVersion: sqlite3.version.libVersion,
-      installed: listInstalledPacks(),
-      dueReviewCount: getDueReviewCount(),
-      latestProgress: recentProgress[0] ?? null,
-      recentProgress,
-    };
+    if (!gate.pauseRequested) gate.open();
+    return buildBootInfo();
+  },
+
+  /** Close every DB and release OPFS handles so another tab or page can take them; returns whether OPFS was released. */
+  pauseStorage(): boolean {
+    if (!poolUtil) {
+      gate.cancelPause();
+      return false;
+    }
+    const wasHeld = !poolUtil.isPaused();
+    for (const file of [...openPacks.keys()]) closePackDb(file);
+    closeUserDb();
+    cachedOpfsFiles = null;
+    if (wasHeld) {
+      try {
+        poolUtil.pauseVfs();
+      } catch (err) {
+        console.warn("[classics-reader] could not release OPFS handles:", err);
+        return false;
+      }
+    }
+    return wasHeld;
+  },
+
+  /** Reacquire paused OPFS handles or upgrade from a locked in-memory boot without reloading the worker. */
+  async resumeStorage({ waitForLock }): Promise<StorageResumeResult> {
+    if (!sqlite3 || gate.pauseRequested) return { status: "paused" };
+    if (!poolUtil && storageReason !== "locked") {
+      gate.open();
+      return { status: "ready", boot: buildBootInfo() };
+    }
+    try {
+      const opened = await openOpfsStorage(waitForLock, true);
+      if (!opened || gate.pauseRequested) return { status: "paused" };
+      gate.open();
+      return { status: "ready", boot: buildBootInfo() };
+    } catch (err) {
+      if (gate.pauseRequested) return { status: "paused" };
+      if (isOpfsLockError(err)) {
+        if (poolUtil) gate.failParked(new Error("Offline storage is in use by another tab."));
+        else gate.open();
+        return { status: "locked" };
+      }
+      if (poolUtil) gate.failParked(err instanceof Error ? err : new Error(String(err)));
+      throw err;
+    }
   },
 
   async installReader({ reader, language, packsBaseUrl, onlyInstalled }): Promise<InstalledPackRecord[]> {
-    await downloadAndInstallOne("lang", language.id, language, packsBaseUrl, language.code);
-    if (reader.collections?.length) {
-      let installedCols: Record<string, string> | null = null;
-      const corpusFile = `corpus-${reader.id}.db`;
-      if (onlyInstalled && hasPackFile(corpusFile)) {
-        try {
-          const rawCols = getPackMeta(corpusFile).installed_collections;
-          installedCols = rawCols ? (JSON.parse(rawCols) as Record<string, string>) : null;
-        } catch {
-          installedCols = null;
+    const steps = await runExclusive(() => {
+      const planned = [packStep("lang", language.id, language, packsBaseUrl, language.code)];
+      if (reader.collections?.length) {
+        let installedCols: Record<string, string> | null = null;
+        const corpusFile = `corpus-${reader.id}.db`;
+        if (onlyInstalled && hasPackFile(corpusFile)) {
+          try {
+            const rawCols = getPackMeta(corpusFile).installed_collections;
+            installedCols = rawCols ? (JSON.parse(rawCols) as Record<string, string>) : null;
+          } catch {
+            installedCols = null;
+          }
         }
+        for (const col of reader.collections) {
+          if (onlyInstalled && installedCols && !Object.hasOwn(installedCols, col.id)) continue;
+          planned.push(collectionStep(reader.id, col, packsBaseUrl, language.code));
+        }
+      } else {
+        planned.push(packStep("corpus", reader.id, reader, packsBaseUrl, language.code));
       }
-      for (const col of reader.collections) {
-        if (onlyInstalled && installedCols && !Object.hasOwn(installedCols, col.id)) continue;
-        await downloadAndIngestCollection(reader.id, col, packsBaseUrl, language.code);
-      }
-    } else {
-      await downloadAndInstallOne("corpus", reader.id, reader, packsBaseUrl, language.code);
-    }
+      return planned;
+    });
+    await installPacks(steps);
+    await syncReaderSiteMeta(reader.id, reader.siteFile, reader.siteSha256, packsBaseUrl);
     return runExclusive(() => {
       cleanupMovedStandalonePacks(reader.id);
       return listInstalledPacks();
     });
   },
 
-  async installCollection({ readerId, collection, language, packsBaseUrl }): Promise<InstalledPackRecord[]> {
-    await downloadAndInstallOne("lang", language.id, language, packsBaseUrl, language.code);
-    await downloadAndIngestCollection(readerId, collection, packsBaseUrl, language.code);
+  async installCollection({ readerId, collection, language, packsBaseUrl, siteFile, siteSha256 }): Promise<InstalledPackRecord[]> {
+    const steps = await runExclusive(() => [
+      packStep("lang", language.id, language, packsBaseUrl, language.code),
+      collectionStep(readerId, collection, packsBaseUrl, language.code),
+    ]);
+    await installPacks(steps);
+    await syncReaderSiteMeta(readerId, siteFile, siteSha256, packsBaseUrl);
     return runExclusive(() => {
       cleanupMovedStandalonePacks(readerId);
       return listInstalledPacks();
@@ -1167,9 +1498,11 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const ctx = getCorpusCache(corpusFile);
     const { meta, site, worksList } = ctx;
     const langCode = meta.lang_code!;
-    const rowCounts = new Map(
-      queryRows<{ work_id: number; n: number }>(corpusDb, "SELECT work_id, COUNT(*) AS n FROM rows GROUP BY work_id")
-        .map((r) => [r.work_id, Number(r.n)]),
+    const rowStats = new Map(
+      queryRows<{ work_id: number; n: number; annotated: number }>(
+        corpusDb,
+        "SELECT work_id, COUNT(*) AS n, SUM(length(lemmas_blob) > 0) AS annotated FROM rows GROUP BY work_id",
+      ).map((r) => [r.work_id, { n: Number(r.n), annotated: Number(r.annotated) }]),
     );
     const progressRows = queryRows<{
       work_slug: string;
@@ -1185,7 +1518,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         id: w.id,
         slug: w.slug,
         meta: w.meta,
-        rowCount: rowCounts.get(w.id) ?? 0,
+        rowCount: rowStats.get(w.id)?.n ?? 0,
+        hasWordHelp: (rowStats.get(w.id)?.annotated ?? 0) > 0,
         progress: p
           ? { corpusId: readerId, workSlug: w.slug, lastCite: p.last_cite, furthestOrd: p.furthest_ord, updatedAt: p.updated_at }
           : null,
@@ -1196,7 +1530,6 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const vocab: VocabSummary = {
       totalLemmas: getCorpusLexiconTotals(corpusFile).total,
       known: 0,
-      familiar: 0,
       learning: 0,
     };
     if (userVocab.size > 0) {
@@ -1204,7 +1537,6 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       for (const l of corpusLemmas) {
         const st = userVocab.get(`${l.lemma}\0${l.homograph}`)?.status ?? VOCAB_NEW;
         if (st === VOCAB_KNOWN) vocab.known++;
-        else if (st === VOCAB_FAMILIAR) vocab.familiar++;
         else if (st === VOCAB_LEARNING) vocab.learning++;
       }
     }
@@ -1322,6 +1654,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         : null,
       bookmarkedCites,
       vocabStatuses,
+      grammar: loadGrammarStatuses(langCode),
     };
   },
 
@@ -1413,6 +1746,71 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     }
 
     return { rows, analyses };
+  },
+
+  getSectionVocab({ readerId, slug, fromOrd, toOrd }): SectionVocab {
+    const corpusFile = `corpus-${readerId}.db`;
+    const corpusDb = getPackDb(corpusFile);
+    const { meta, worksBySlug } = getCorpusCache(corpusFile);
+    const workRow = worksBySlug.get(slug);
+    if (!workRow) return { tokens: 0, words: [] };
+
+    // Count each word once per token; a written form that joins several words (a compound, an enclitic) counts for each.
+    const countByAnalysisSet = new Map<string, number>();
+    let tokens = 0;
+    for (const r of queryRows<{ tok_blob: Uint8Array }>(
+      corpusDb,
+      "SELECT tok_blob FROM rows WHERE work_id = ? AND ord >= ? AND ord < ?",
+      [workRow.id, fromOrd, toOrd],
+    )) {
+      for (const tok of decodeTokenStream(asBytes(r.tok_blob))) {
+        if (!tok.analyses.length) continue;
+        tokens++;
+        const key = tok.analyses.join(" ");
+        countByAnalysisSet.set(key, (countByAnalysisSet.get(key) ?? 0) + 1);
+      }
+    }
+    const analysisIds = [...new Set([...countByAnalysisSet.keys()].flatMap((key) => key.split(" ").map(Number)))];
+    const lemmaOfAnalysis = new Map<number, number>();
+    for (let i = 0; i < analysisIds.length; i += 400) {
+      const slice = analysisIds.slice(i, i + 400);
+      for (const a of queryRows<{ id: number; lemma_id: number }>(
+        corpusDb,
+        `SELECT id, lemma_id FROM analyses WHERE id IN (${slice.map(() => "?").join(",")})`,
+        slice,
+      )) lemmaOfAnalysis.set(a.id, a.lemma_id);
+    }
+    const sectionCount = new Map<number, number>();
+    for (const [key, n] of countByAnalysisSet) {
+      const lemmaIds = new Set(key.split(" ").map((id) => lemmaOfAnalysis.get(Number(id))).filter((id) => id !== undefined));
+      for (const id of lemmaIds) sectionCount.set(id, (sectionCount.get(id) ?? 0) + n);
+    }
+
+    const lemmaIds = [...sectionCount.keys()];
+    const words: SectionWord[] = [];
+    for (let i = 0; i < lemmaIds.length; i += 400) {
+      const slice = lemmaIds.slice(i, i + 400);
+      for (const l of queryRows<{ id: number; lemma: string; homograph: string; morph: string; gloss: string; count: number }>(
+        corpusDb,
+        `SELECT l.id, l.lemma, l.homograph, m.ud AS morph, l.gloss, l.count FROM lemmas l JOIN morphs m ON m.id = l.morph_id
+         WHERE l.id IN (${slice.map(() => "?").join(",")})`,
+        slice,
+      )) {
+        words.push({
+          lemmaId: l.id,
+          lemma: l.lemma,
+          homograph: l.homograph,
+          morph: l.morph,
+          gloss: l.gloss,
+          sectionCount: sectionCount.get(l.id)!,
+          count: l.count,
+        });
+      }
+    }
+    const locale = meta.lang_code === "hbo" ? "he" : meta.lang_code!;
+    const compare = new Intl.Collator(locale).compare;
+    words.sort((a, b) => b.sectionCount - a.sectionCount || b.count - a.count || compare(a.lemma, b.lemma));
+    return { tokens, words };
   },
 
   findRowOrd({ readerId, slug, cite }): { ord: number; cite: string; line?: number } | null {
@@ -1528,7 +1926,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       Object.values(dicts).flatMap((hit) => hit?.parts ?? []),
     );
 
-    // Optionally record lookup in user.db and return current vocab + saved cards for these lemmas.
+    // Optionally record lookup in user.db (a count only: looking a word up says nothing about knowing it)
+    // and return current vocab + saved cards for these lemmas.
     const now = Date.now();
     const vocab: Record<string, VocabStateRecord> = {};
     const cards: SavedCardRecord[] = [];
@@ -1536,9 +1935,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       if (recordLookup) {
         execSql(
           userDb,
-          "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at) VALUES (?, ?, ?, 1, 1, ?) "
-          + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET lookups = lookups + 1, "
-          + "status = CASE WHEN status = 0 THEN 1 ELSE status END, updated_at = excluded.updated_at",
+          "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at) VALUES (?, ?, ?, 0, 1, ?) "
+          + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET lookups = lookups + 1, updated_at = excluded.updated_at",
           [langCode, lemma, homograph, now],
         );
         execSql(
@@ -1589,7 +1987,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const totals = getCorpusLexiconTotals(corpusFile);
 
     // Fast short-circuit when filtering for non-new status with an empty user vocab table.
-    if (userVocab.size === 0 && (statusFilter === "learning" || statusFilter === "familiar" || statusFilter === "known")) {
+    if (userVocab.size === 0 && (statusFilter === "learning" || statusFilter === "known")) {
       return { total: totals.total, filtered: 0, totalOccurrences: totals.totalOccurrences, rows: [] };
     }
 
@@ -1683,7 +2081,6 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       const status: VocabStatus = uv?.status ?? VOCAB_NEW;
       if (statusFilter === "new" && status !== VOCAB_NEW) continue;
       if (statusFilter === "learning" && status !== VOCAB_LEARNING) continue;
-      if (statusFilter === "familiar" && status !== VOCAB_FAMILIAR) continue;
       if (statusFilter === "known" && status !== VOCAB_KNOWN) continue;
       if (
         q
@@ -1709,7 +2106,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     }
 
     if (sort === "alpha") {
-      filtered.sort((a, b) => a.lemma.localeCompare(b.lemma) || b.count - a.count);
+      const compare = new Intl.Collator(langCode === "hbo" ? "he" : langCode).compare;
+      filtered.sort((a, b) => compare(a.lemma, b.lemma) || b.count - a.count);
     }
 
     return {
@@ -1836,7 +2234,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       vocab,
       dict,
       partDicts,
-      paradigms: paras ?? [],
+      paradigms: paras.filter((p) => isParadigmSpellingCompatible(p, l.lemma)),
       byWork,
       totalPostings,
       concordance,
@@ -1858,7 +2256,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       corpusDb, sql.page, sql.pageBind,
     );
     return {
-      total: matched.length < sql.pageSize ? matched.length : Number(queryOne(corpusDb, sql.count, sql.bind)!.n),
+      total: matched.length < sql.pageSize ? sql.pageOffset + matched.length : Number(queryOne(corpusDb, sql.count, sql.bind)!.n),
       usedFts: sql.usedFts,
       hits: matched.map((r) => {
         const w = workMap.get(r.work_id)!;
@@ -1876,13 +2274,24 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
   },
 
   setVocabStatus({ lang, lemma, homograph, status }): VocabStateRecord {
+    const now = Date.now();
     execSql(
       userDb,
-      "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at) VALUES (?, ?, ?, ?, 0, ?) "
-      + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at",
-      [lang, lemma, homograph, status, Date.now()],
+      "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at, status_at) VALUES (?, ?, ?, ?, 0, ?, ?) "
+      + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at, "
+      + "status_at = excluded.status_at",
+      [lang, lemma, homograph, status, now, now],
     );
+    invalidateFormSearchCache(lang);
     return getVocabState(lang, lemma, homograph);
+  },
+
+  getGrammarStatuses({ lang }): Record<string, VocabStatus> {
+    return loadGrammarStatuses(lang);
+  },
+
+  setGrammarStatus({ lang, feat, status }): void {
+    writeGrammarStatus(lang, feat, status);
   },
 
   bulkSetVocabStatus({ readerId, status = VOCAB_KNOWN, onlyNew = false, lemmaIds, workSlug, cite, restore }): { changes: BulkVocabChange[] } {
@@ -1949,9 +2358,10 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         const l = lemmaById.get(ch.lemmaId)!;
         execSql(
           userDb,
-          "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at) VALUES (?, ?, ?, ?, 0, ?) "
-          + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at",
-          [langCode, l.lemma, l.homograph, ch.status, now],
+          "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at, status_at) VALUES (?, ?, ?, ?, 0, ?, ?) "
+          + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at, "
+          + "status_at = excluded.status_at",
+          [langCode, l.lemma, l.homograph, ch.status, now, now],
         );
       }
       userDb.exec("COMMIT");
@@ -1959,6 +2369,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       userDb.exec("ROLLBACK");
       throw err;
     }
+    invalidateFormSearchCache(langCode);
     return { changes };
   },
 
@@ -1990,95 +2401,307 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     return true;
   },
 
-  saveCard({ lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, morphUd, userNote }) {
+  saveCard({ lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote }) {
     const now = Date.now();
-    // Ensure a vocab row exists and promote untouched New -> Learning without touching Familiar/Known.
-    execSql(
-      userDb,
-      "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at) VALUES (?, ?, ?, 1, 0, ?) "
-      + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET status = CASE WHEN status = 0 THEN 1 ELSE status END, "
-      + "updated_at = excluded.updated_at",
-      [lang, lemma, homograph, now],
-    );
-    // Avoid duplicating the exact same passage token card.
-    const existing = queryOne<{
-      id: number;
-      morph_ud: string | null;
-      user_note: string | null;
-      due_at: number | null;
-      stability: number | null;
-      difficulty: number | null;
-      reviewed_at: number | null;
-      created_at: number;
-    }>(
-      userDb,
-      "SELECT id, morph_ud, user_note, due_at, stability, difficulty, reviewed_at, created_at FROM cards "
-      + "WHERE lang = ? AND lemma = ? AND homograph = ? AND corpus_id = ? AND work_slug = ? AND cite = ? AND tok_idx = ?",
-      [lang, lemma, homograph, corpusId, workSlug, cite, tokIdx],
-    );
-    if (existing) {
-      return {
-        card: {
-          id: existing.id,
-          lang,
-          lemma,
-          homograph,
-          corpusId,
-          workSlug,
-          cite,
-          tokIdx,
-          morphUd: existing.morph_ud,
-          userNote: existing.user_note,
-          dueAt: existing.due_at,
-          stability: existing.stability,
-          difficulty: existing.difficulty,
-          reviewedAt: existing.reviewed_at,
-          createdAt: existing.created_at,
-        },
-        dueReviewCount: getDueReviewCount(),
-      };
+    // A word card says the word is being learned: promote untouched New -> Learning without touching Known.
+    // A form card drills grammar, so the word keeps its status.
+    if (kind === "word") {
+      execSql(
+        userDb,
+        "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at, status_at) VALUES (?, ?, ?, 1, 0, ?, ?) "
+        + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET status = CASE WHEN status = 0 THEN 1 ELSE status END, "
+        + "status_at = CASE WHEN status = 0 THEN excluded.status_at ELSE status_at END, updated_at = excluded.updated_at",
+        [lang, lemma, homograph, now, now],
+      );
+      invalidateFormSearchCache(lang);
     }
-    execSql(
+    // Avoid duplicating the exact same passage token card of this kind.
+    let row = queryOne<CardRow>(
       userDb,
-      "INSERT INTO cards (lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, morph_ud, user_note, due_at, created_at) "
-      + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      [lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, morphUd, userNote ?? null, now, now],
+      `SELECT ${CARD_COLUMNS} FROM cards `
+      + "WHERE lang = ? AND lemma = ? AND homograph = ? AND corpus_id = ? AND work_slug = ? AND cite = ? AND tok_idx = ? AND kind = ?",
+      [lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind],
     );
-    const id = Number(queryOne<{ id: number }>(userDb, "SELECT last_insert_rowid() AS id")!.id);
-    return {
-      card: {
-        id,
-        lang,
-        lemma,
-        homograph,
-        corpusId,
-        workSlug,
-        cite,
-        tokIdx,
-        morphUd,
-        userNote: userNote ?? null,
-        dueAt: now,
-        stability: null,
-        difficulty: null,
-        reviewedAt: null,
-        createdAt: now,
-      },
-      dueReviewCount: getDueReviewCount(),
-    };
+    if (!row) {
+      execSql(
+        userDb,
+        "INSERT INTO cards (lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, due_at, created_at, "
+        + "changed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote ?? null, now, now, now],
+      );
+      row = queryOne<CardRow>(userDb, `SELECT ${CARD_COLUMNS} FROM cards WHERE id = last_insert_rowid()`)!;
+      const identity = { lang, lemma, homograph, corpus_id: corpusId, work_slug: workSlug, cite, tok_idx: tokIdx, kind };
+      execSql(userDb, "DELETE FROM card_tombstones WHERE key = ?", [cardKey(identity)]);
+    }
+    return { card: cardRecord(row), dueReviewCount: getDueReviewCount() };
   },
 
   deleteCard({ cardId }) {
-    execSql(userDb, "DELETE FROM cards WHERE id = ?", [cardId]);
+    deleteCardRow(syncSqlOf(userDb), cardId, Date.now());
     return { dueReviewCount: getDueReviewCount() };
+  },
+
+  setCardNote({ cardId, note }): void {
+    execSql(userDb, "UPDATE cards SET user_note = ?, changed_at = ? WHERE id = ?", [note.trim() || null, Date.now(), cardId]);
+  },
+
+  getGrammarInventory({ readerId }): string[] {
+    const corpusFile = `corpus-${readerId}.db`;
+    const ctx = getCorpusCache(corpusFile);
+    if (!ctx.grammarInventory) {
+      const keys = new Set<string>();
+      for (const m of queryRows<{ ud: string }>(getPackDb(corpusFile), "SELECT ud FROM morphs")) {
+        for (const key of grammarFeaturesOf(m.ud)) if (!key.includes(",")) keys.add(key);
+      }
+      ctx.grammarInventory = [...keys];
+    }
+    return ctx.grammarInventory;
+  },
+
+  searchForms({ readerId, feats, workSlug, upos, wordStatus = "any", offset, limit }): FormSearchResponse {
+    const corpusFile = `corpus-${readerId}.db`;
+    const corpusDb = getPackDb(corpusFile);
+    const ctx = getCorpusCache(corpusFile);
+    const workId = workSlug ? ctx.worksBySlug.get(workSlug)?.id : undefined;
+    if (!feats.length || (workSlug && workId === undefined)) return { total: 0, hits: [] };
+    const inList = (n: number) => Array.from({ length: n }, () => "?").join(",");
+
+    const key = JSON.stringify([feats, workId ?? null, upos ?? null, wordStatus]);
+    let matches = ctx.formSearch?.key === key ? ctx.formSearch.matches : null;
+    if (!matches) {
+      // 1. Analyses whose morphology carries every feature, of the wanted word class and word status.
+      const hasFeats = createGrammarMatcher(feats, true);
+      const allowedUpos = upos?.length ? new Set(upos) : null;
+      const morphIds = queryRows<{ id: number; ud: string }>(corpusDb, "SELECT id, ud FROM morphs")
+        .filter((m) => hasFeats(m.ud) && (!allowedUpos || allowedUpos.has(parseMorph(m.ud).upos)))
+        .map((m) => m.id);
+      const lemmaOfAnalysis = new Map<number, number>();
+      for (let i = 0; i < morphIds.length; i += 400) {
+        const slice = morphIds.slice(i, i + 400);
+        for (const a of queryRows<{ id: number; lemma_id: number }>(
+          corpusDb,
+          `SELECT id, lemma_id FROM analyses WHERE morph_id IN (${inList(slice.length)})`,
+          slice,
+        )) lemmaOfAnalysis.set(a.id, a.lemma_id);
+      }
+      let lemmaIds = [...new Set(lemmaOfAnalysis.values())];
+      if (wordStatus !== "any") {
+        const want = wordStatus === "known" ? VOCAB_KNOWN : wordStatus === "learning" ? VOCAB_LEARNING : VOCAB_NEW;
+        const userVocab = loadUserVocabMap(ctx.meta.lang_code!);
+        const keep = new Set<number>();
+        for (let i = 0; i < lemmaIds.length; i += 400) {
+          const slice = lemmaIds.slice(i, i + 400);
+          for (const l of queryRows<{ id: number; lemma: string; homograph: string }>(
+            corpusDb,
+            `SELECT id, lemma, homograph FROM lemmas WHERE id IN (${inList(slice.length)})`,
+            slice,
+          )) {
+            if ((userVocab.get(`${l.lemma}\0${l.homograph}`)?.status ?? VOCAB_NEW) === want) keep.add(l.id);
+          }
+        }
+        lemmaIds = lemmaIds.filter((id) => keep.has(id));
+        for (const [aid, lid] of lemmaOfAnalysis) if (!keep.has(lid)) lemmaOfAnalysis.delete(aid);
+      }
+
+      // 2. Their lemmas' occurrences, in text order.
+      const positions: { rowId: number; tokIdx: number }[] = [];
+      for (let i = 0; i < lemmaIds.length; i += 400) {
+        const slice = lemmaIds.slice(i, i + 400);
+        for (const pr of queryRows<{ postings: Uint8Array }>(
+          corpusDb,
+          `SELECT postings FROM lemma_postings WHERE lemma_id IN (${inList(slice.length)})${workId !== undefined ? " AND work_id = ?" : ""}`,
+          workId !== undefined ? [...slice, workId] : slice,
+        )) {
+          for (const p of decodePostings(asBytes(pr.postings))) positions.push({ rowId: p.rowId, tokIdx: p.tokIdx });
+        }
+      }
+      positions.sort((a, b) => a.rowId - b.rowId || a.tokIdx - b.tokIdx);
+
+      // 3. Keep the occurrences whose own reading is one of those analyses (the lemma has other forms too).
+      matches = [];
+      for (let i = 0; i < positions.length;) {
+        const rowIds: number[] = [];
+        let j = i;
+        while (j < positions.length && (rowIds.length < 400 || positions[j]!.rowId === rowIds.at(-1))) {
+          if (positions[j]!.rowId !== rowIds.at(-1)) rowIds.push(positions[j]!.rowId);
+          j++;
+        }
+        const toksByRow = new Map(queryRows<{ id: number; tok_blob: Uint8Array }>(
+          corpusDb,
+          `SELECT id, tok_blob FROM rows WHERE id IN (${inList(rowIds.length)})`,
+          rowIds,
+        ).map((r) => [r.id, decodeTokenStream(asBytes(r.tok_blob))]));
+        let last = "";
+        for (; i < j; i++) {
+          const p = positions[i]!;
+          const here = `${p.rowId}:${p.tokIdx}`;
+          if (here === last) continue;
+          last = here;
+          const analysisId = toksByRow.get(p.rowId)?.[p.tokIdx]?.analyses.find((a) => lemmaOfAnalysis.has(a));
+          if (analysisId !== undefined) matches.push({ ...p, analysisId });
+        }
+      }
+      ctx.formSearch = { key, matches };
+    }
+
+    const page = matches.slice(offset, offset + limit);
+    if (!page.length) return { total: matches.length, hits: [] };
+    const rowIds = [...new Set(page.map((m) => m.rowId))];
+    const rows = new Map(queryRows<{ id: number; work_id: number; cite: string; src_text: string; layout_json: string | null; tok_blob: Uint8Array }>(
+      corpusDb,
+      `SELECT id, work_id, cite, src_text, layout_json, tok_blob FROM rows WHERE id IN (${inList(rowIds.length)})`,
+      rowIds,
+    ).map((r) => [r.id, r]));
+    const analysisIds = [...new Set(page.map((m) => m.analysisId))];
+    const analyses = new Map(queryRows<{ id: number; lemma_id: number; lemma: string; gloss: string; ud: string }>(
+      corpusDb,
+      `SELECT a.id, a.lemma_id, l.lemma, l.gloss, m.ud FROM analyses a JOIN lemmas l ON l.id = a.lemma_id JOIN morphs m ON m.id = a.morph_id
+       WHERE a.id IN (${inList(analysisIds.length)})`,
+      analysisIds,
+    ).map((a) => [a.id, a]));
+    const hits = page.flatMap((m) => {
+      const row = rows.get(m.rowId);
+      const an = analyses.get(m.analysisId);
+      const work = row && ctx.worksById.get(row.work_id);
+      const tok = row && decodeTokenStream(asBytes(row.tok_blob))[m.tokIdx];
+      if (!row || !an || !work || !tok) return [];
+      return [{
+        workSlug: work.slug,
+        workTitle: work.meta.title,
+        workAbbr: work.meta.abbr,
+        workLevels: work.meta.levels,
+        rowCite: row.cite,
+        excerpt: extractTokenExcerpt(row.cite, row.src_text, row.layout_json, tok, 70),
+        lemmaId: an.lemma_id,
+        lemma: an.lemma,
+        gloss: an.gloss,
+        morph: an.ud,
+      }];
+    });
+    return { total: matches.length, hits };
+  },
+
+  getMyWords({ readerId }): MyWordsData {
+    const corpusFile = `corpus-${readerId}.db`;
+    const corpusDb = getPackDb(corpusFile);
+    const { meta, site, worksList, worksById, worksBySlug } = getCorpusCache(corpusFile);
+    const langCode = meta.lang_code!;
+
+    // Words the learner marked or looked up, as far as this reader's texts contain them.
+    const touched = new Map(queryRows<{ lemma: string; homograph: string; status: number; lookups: number; updated_at: number }>(
+      userDb,
+      "SELECT lemma, homograph, status, lookups, updated_at FROM vocab WHERE lang = ? AND (status <> 0 OR lookups > 0)",
+      [langCode],
+    ).map((v) => [`${v.lemma}\0${v.homograph}`, v]));
+    const words: MyWordRow[] = [];
+    if (touched.size) {
+      for (const l of queryRows<{ id: number; lemma: string; homograph: string; upos: string; morph: string; gloss: string; count: number }>(
+        corpusDb,
+        "SELECT l.id, l.lemma, l.homograph, l.upos, m.ud AS morph, l.gloss, l.count FROM lemmas l JOIN morphs m ON m.id = l.morph_id WHERE l.count > 0",
+      )) {
+        const v = touched.get(`${l.lemma}\0${l.homograph}`);
+        if (!v) continue;
+        words.push({
+          lemmaId: l.id,
+          lemma: l.lemma,
+          homograph: l.homograph,
+          upos: l.upos,
+          morph: l.morph,
+          gloss: l.gloss,
+          count: l.count,
+          status: v.status as VocabStatus,
+          lookups: v.lookups,
+          updatedAt: v.updated_at,
+          workSlugs: [],
+        });
+      }
+      const byId = new Map(words.map((w) => [w.lemmaId, w]));
+      const ids = [...byId.keys()];
+      for (let i = 0; i < ids.length; i += 400) {
+        const slice = ids.slice(i, i + 400);
+        for (const p of queryRows<{ lemma_id: number; work_id: number }>(
+          corpusDb,
+          `SELECT lemma_id, work_id FROM lemma_postings WHERE lemma_id IN (${slice.map(() => "?").join(",")})`,
+          slice,
+        )) {
+          const slug = worksById.get(p.work_id)?.slug;
+          if (slug) byId.get(p.lemma_id)!.workSlugs.push(slug);
+        }
+      }
+      words.sort((a, b) => b.updatedAt - a.updatedAt);
+    }
+
+    type ExcerptRow = { cite: string; src_text: string; layout_json: string | null; tok_blob: Uint8Array };
+    const rowCache = new Map<string, ExcerptRow | undefined>();
+    const cards = queryRows<CardRow>(
+      userDb,
+      `SELECT ${CARD_COLUMNS} FROM cards WHERE corpus_id = ? ORDER BY created_at DESC`,
+      [readerId],
+    ).map((c): MyCardRow => {
+      const work = worksBySlug.get(c.work_slug);
+      const lemmaRow = queryOne<{ id: number; gloss: string }>(
+        corpusDb,
+        "SELECT id, gloss FROM lemmas WHERE lemma = ? AND homograph = ? LIMIT 1",
+        [c.lemma, c.homograph],
+      );
+      let excerpt: MyCardRow["excerpt"] = null;
+      if (work) {
+        const key = `${work.id}\0${c.cite}`;
+        if (!rowCache.has(key)) {
+          rowCache.set(key, queryOne<ExcerptRow>(
+            corpusDb,
+            "SELECT cite, src_text, layout_json, tok_blob FROM rows WHERE work_id = ? AND cite = ?",
+            [work.id, c.cite],
+          ));
+        }
+        const row = rowCache.get(key);
+        const tok = row ? decodeTokenStream(asBytes(row.tok_blob))[c.tok_idx] : undefined;
+        if (row && tok) excerpt = extractTokenExcerpt(row.cite, row.src_text, row.layout_json, tok, 70);
+      }
+      return {
+        card: cardRecord(c),
+        lemmaId: lemmaRow?.id ?? null,
+        gloss: lemmaRow?.gloss ?? "",
+        workTitle: work?.meta.title ?? c.work_slug,
+        workAbbr: work?.meta.abbr ?? c.work_slug,
+        workLevels: work?.meta.levels ?? [],
+        excerpt,
+      };
+    });
+
+    return {
+      readerId,
+      langCode,
+      langName: meta.lang_name!,
+      ...(meta.lang_dir === "rtl" ? { langDir: "rtl" as const } : {}),
+      site,
+      works: worksList.map((w) => ({ slug: w.slug, title: w.meta.title })),
+      words,
+      grammar: queryRows<{ feat: string; status: number; updated_at: number }>(
+        userDb,
+        "SELECT feat, status, updated_at FROM grammar WHERE lang = ? AND status <> 0 ORDER BY updated_at DESC",
+        [langCode],
+      ).map((g) => ({ feat: g.feat, status: g.status as VocabStatus, updatedAt: g.updated_at })),
+      cards,
+    };
   },
 
   getDueReviews({ lang, limit = 25, includeAll = false }): ReviewQueueResult {
     const now = Date.now();
+    // Cards in works not downloaded here (saved on another device) wait for them, and the learner hears where.
+    const elsewhere = new Map<string, CardsElsewhere>();
     const scopeRows = queryRows<{ corpus_id: string; work_slug: string; due_at: number | null }>(
       userDb,
       lang ? "SELECT corpus_id, work_slug, due_at FROM cards WHERE lang = ?" : "SELECT corpus_id, work_slug, due_at FROM cards",
       lang ? [lang] : undefined,
-    ).filter((r) => isCardWorkInstalled(r.corpus_id, r.work_slug));
+    ).filter((r) => {
+      if (isCardWorkInstalled(r.corpus_id, r.work_slug)) return true;
+      const key = `${r.corpus_id}\0${r.work_slug}`;
+      const work = elsewhere.get(key);
+      if (work) work.count++;
+      else elsewhere.set(key, { corpusId: r.corpus_id, workSlug: r.work_slug, count: 1 });
+      return false;
+    });
     const totalSaved = scopeRows.length;
     const dueCount = scopeRows.filter((r) => r.due_at === null || r.due_at <= now).length;
 
@@ -2094,22 +2717,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     }
     const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
 
-    const cardRows = queryRows<{
-      id: number;
-      lang: string;
-      lemma: string;
-      homograph: string;
-      corpus_id: string;
-      work_slug: string;
-      cite: string;
-      tok_idx: number;
-      morph_ud: string | null;
-      user_note: string | null;
-      due_at: number | null;
-      stability: number | null;
-      difficulty: number | null;
-      reviewed_at: number | null;
-      created_at: number;
+    const cardRows = queryRows<CardRow & {
       status: number | null;
       lookups: number | null;
       vocab_due_at: number | null;
@@ -2118,8 +2726,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       updated_at: number | null;
     }>(
       userDb,
-      `SELECT c.id, c.lang, c.lemma, c.homograph, c.corpus_id, c.work_slug, c.cite, c.tok_idx, c.morph_ud, c.user_note,
-              c.due_at, c.stability, c.difficulty, c.reviewed_at, c.created_at,
+      `SELECT ${CARD_COLUMNS.split(", ").map((col) => `c.${col}`).join(", ")},
               v.status, v.lookups, v.due_at AS vocab_due_at, v.stability AS vocab_stability,
               v.difficulty AS vocab_difficulty, v.updated_at
        FROM cards c
@@ -2172,23 +2779,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         [c.lemma, c.homograph],
       );
       items.push({
-        card: {
-          id: c.id,
-          lang: c.lang,
-          lemma: c.lemma,
-          homograph: c.homograph,
-          corpusId: c.corpus_id,
-          workSlug: c.work_slug,
-          cite: c.cite,
-          tokIdx: c.tok_idx,
-          morphUd: c.morph_ud,
-          userNote: c.user_note,
-          dueAt: c.due_at,
-          stability: c.stability,
-          difficulty: c.difficulty,
-          reviewedAt: c.reviewed_at,
-          createdAt: c.created_at,
-        },
+        card: cardRecord(c),
         vocab: {
           lang: c.lang,
           lemma: c.lemma,
@@ -2213,24 +2804,12 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         packId: ctx.resolvedPackId,
       });
     }
-    return { items, totalSaved, dueCount };
+    return { items, totalSaved, dueCount, elsewhere: [...elsewhere.values()] };
   },
 
   submitReview({ cardId, rating }) {
     const now = Date.now();
-    const card = queryOne<{
-      lang: string;
-      lemma: string;
-      homograph: string;
-      due_at: number | null;
-      stability: number | null;
-      difficulty: number | null;
-      reviewed_at: number | null;
-    }>(
-      userDb,
-      "SELECT lang, lemma, homograph, due_at, stability, difficulty, reviewed_at FROM cards WHERE id = ?",
-      [cardId],
-    );
+    const card = queryOne<CardRow>(userDb, `SELECT ${CARD_COLUMNS} FROM cards WHERE id = ?`, [cardId]);
     if (!card) throw new Error(`Card #${cardId} not found`);
 
     const prevVocab = getVocabState(card.lang, card.lemma, card.homograph);
@@ -2247,18 +2826,31 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     );
     execSql(
       userDb,
-      "UPDATE cards SET due_at = ?, stability = ?, difficulty = ?, reviewed_at = ? WHERE id = ?",
-      [update.dueAt, update.stability, update.difficulty, now, cardId],
+      "UPDATE cards SET due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? WHERE id = ?",
+      [update.dueAt, update.stability, update.difficulty, now, now, cardId],
     );
 
-    const nextVocabStatus = mergeVocabStatusAfterReview(prevVocab.status, update.status);
-    if (nextVocabStatus !== prevVocab.status) {
-      execSql(
-        userDb,
-        "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at) VALUES (?, ?, ?, ?, 0, ?) "
-        + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at",
-        [card.lang, card.lemma, card.homograph, nextVocabStatus, now],
-      );
+    if (card.kind === "form") {
+      // A form card trains the tracked grammar it carries (the optative, the dative), never the word.
+      const tracked = loadGrammarStatuses(card.lang);
+      for (const feat of grammarFeaturesOf(card.morph_ud ?? "")) {
+        const current = tracked[feat];
+        if (current === undefined) continue;
+        const next = mergeVocabStatusAfterReview(current, update.status);
+        if (next !== current) writeGrammarStatus(card.lang, feat, next);
+      }
+    } else {
+      const nextVocabStatus = mergeVocabStatusAfterReview(prevVocab.status, update.status);
+      if (nextVocabStatus !== prevVocab.status) {
+        execSql(
+          userDb,
+          "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at, status_at) VALUES (?, ?, ?, ?, 0, ?, ?) "
+          + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at, "
+          + "status_at = excluded.status_at",
+          [card.lang, card.lemma, card.homograph, nextVocabStatus, now, now],
+        );
+        invalidateFormSearchCache(card.lang);
+      }
     }
     return { ...update, dueReviewCount: getDueReviewCount() };
   },
@@ -2278,7 +2870,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     )) {
       lemmaInfo.set(l.id, { lemma: l.lemma, gloss: l.gloss });
       const status = userVocab.get(`${l.lemma}\0${l.homograph}`)?.status ?? VOCAB_NEW;
-      if (status >= VOCAB_FAMILIAR) knownLemmaIds.add(l.id);
+      if (status === VOCAB_KNOWN) knownLemmaIds.add(l.id);
     }
 
     const targetWork = workSlug ? worksBySlug.get(workSlug)?.id : undefined;
@@ -2378,7 +2970,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     });
   },
 
-  getMorphDrills({ readerId, workSlug, upos, vocabFocus = "all", limit = 10, seed }): MorphDrillSet {
+  getMorphDrills({ readerId, workSlug, upos, vocabFocus = "all", grammar, grammarAll = false, limit = 10, seed }): MorphDrillSet {
     const empty: MorphDrillSet = { items: [], morphsByUpos: {} };
     const corpusFile = `corpus-${readerId}.db`;
     const corpusDb = getPackDb(corpusFile);
@@ -2386,6 +2978,9 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const langCode = meta.lang_code!;
     const rng = mulberry32(seed ?? Date.now());
     const allowedUpos = upos?.length ? new Set(upos) : null;
+    const grammarMatch = grammar?.length ? createGrammarMatcher(grammar, grammarAll) : null;
+    /** Morphs a prompt may test when a grammar filter is set; every morph still serves as a distractor. */
+    const targetMorphIds = grammarMatch ? new Set<number>() : null;
 
     const morphById = new Map<number, { ud: string; upos: string }>();
     const morphsByUpos = new Map<string, string[]>();
@@ -2394,11 +2989,12 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       if (!sig) continue;
       if (allowedUpos && !allowedUpos.has(sig.upos)) continue;
       morphById.set(m.id, { ud: m.ud, upos: sig.upos });
+      if (grammarMatch?.(m.ud)) targetMorphIds!.add(m.id);
       const list = morphsByUpos.get(sig.upos);
       if (list) list.push(m.ud);
       else morphsByUpos.set(sig.upos, [m.ud]);
     }
-    if (!morphById.size) return empty;
+    if (!morphById.size || targetMorphIds?.size === 0) return empty;
 
     const userVocab = loadUserVocabMap(langCode);
     const lemmaById = new Map<number, { lemma: string; homograph: string; upos: string; gloss: string; status: VocabStatus }>();
@@ -2467,7 +3063,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       const tok = tokensOf(row)[tokIdx];
       if (!tok || tok.analyses.length !== 1) return;
       const analysis = analysisById.get(tok.analyses[0]!);
-      if (!analysis) return;
+      if (!analysis || (targetMorphIds && !targetMorphIds.has(analysis.morphId))) return;
       const pairKey = `${analysis.lemmaId}:${analysis.morphId}`;
       if (seenPairs.has(pairKey)) return;
       seenPairs.add(pairKey);
@@ -2529,7 +3125,38 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       visitLocs(lookupLocs, "lookup");
     }
 
-    if (candidates.length < maxCandidates) {
+    if (candidates.length < maxCandidates && targetMorphIds) {
+      // A wanted form may be rare (the optative): walk only occurrences of lemmas that have it, a batch of rows at a time.
+      const lemmaIds = [...new Set([...analysisById.values()].filter((a) => targetMorphIds.has(a.morphId)).map((a) => a.lemmaId))];
+      const positions: { rowId: number; tokIdx: number }[] = [];
+      for (let i = 0; i < lemmaIds.length; i += 400) {
+        const slice = lemmaIds.slice(i, i + 400);
+        const postingRows = queryRows<{ postings: Uint8Array }>(
+          corpusDb,
+          `SELECT postings FROM lemma_postings WHERE lemma_id IN (${slice.map(() => "?").join(",")})`
+          + (targetWorkId !== undefined ? " AND work_id = ?" : ""),
+          targetWorkId !== undefined ? [...slice, targetWorkId] : slice,
+        );
+        for (const pr of postingRows) {
+          for (const p of decodePostings(asBytes(pr.postings))) positions.push({ rowId: p.rowId, tokIdx: p.tokIdx });
+        }
+      }
+      shuffleInPlace(positions, rng);
+      for (let i = 0; i < positions.length && candidates.length < maxCandidates; i += 400) {
+        const batch = positions.slice(i, i + 400);
+        const rowIds = [...new Set(batch.map((p) => p.rowId))];
+        const rowMap = new Map(queryRows<DrillRow>(
+          corpusDb,
+          `SELECT id, work_id, ord, cite, src_text, tr_text, layout_json, tok_blob FROM rows WHERE id IN (${rowIds.map(() => "?").join(",")})`,
+          rowIds,
+        ).map((r) => [r.id, r]));
+        for (const p of batch) {
+          const row = rowMap.get(p.rowId);
+          if (row) addCandidate(row, p.tokIdx, "sample");
+          if (candidates.length >= maxCandidates) break;
+        }
+      }
+    } else if (candidates.length < maxCandidates) {
       const sampledIds = shuffleInPlace(allRowIds, rng).slice(0, maxSampleRows);
       const sampledMap = new Map<number, DrillRow>();
       for (let i = 0; i < sampledIds.length; i += 400) {
@@ -2719,8 +3346,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     for (let i = 0; i < maxScan && items.length < limit; i++) {
       const l = prioritized[i]!;
       const paras = await lookupMergedParadigms(corpusFile, langFile, l.fold);
-      if (!paras.length) continue;
-      const filtered = kind ? paras.filter((p) => p.kind === kind) : paras;
+      const filtered = paras.filter((p) => (!kind || p.kind === kind) && isParadigmSpellingCompatible(p, l.lemma));
       if (!filtered.length) continue;
 
       const wantedKinds = preferredKindsForUpos(l.upos);
@@ -2750,6 +3376,25 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       });
     }
     return items;
+  },
+
+  getSyncChanges() {
+    // A change made once this returns is at least as late as `through`, so the next push still finds it.
+    const through = Date.now() - 1;
+    const sql = syncSqlOf(userDb);
+    const { cursor, pushedThrough } = readSyncMeta(sql);
+    return { cursor, through, items: collectChanges(sql, pushedThrough) };
+  },
+
+  applySyncItems({ items, cursor, pushedThrough }) {
+    const changed = applyItems(syncSqlOf(userDb), items, { cursor, pushedThrough });
+    // Pulled word statuses change which forms a status-filtered form search returns.
+    if (changed > 0) invalidateFormSearchCache();
+    return { changed, dueReviewCount: getDueReviewCount() };
+  },
+
+  resetSync(): void {
+    resetSyncMeta(syncSqlOf(userDb));
   },
 
   exportUserDb(): Uint8Array {
@@ -2789,6 +3434,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       // Apply migrations on the staged copy, then reconcile installed_packs with this device's local packs
       // so importing a backup from another device never orphans OPFS files or drops installed packs.
       initUserDbSchema(probe);
+      // Another device's backup carries its sync position; this device starts over and merges it with the account.
+      resetSyncMeta(syncSqlOf(probe));
       const localInstalled = listInstalledPacks();
       probe.exec("BEGIN");
       try {
@@ -2813,64 +3460,52 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
 
     // 2. Replace live user.db only after validation and reconciliation succeed.
     if (poolUtil) {
-      userDb.close();
-      await poolUtil.importDb("/user.db", validatedBytes);
+      closeUserDb();
+      let prevBytes: Uint8Array | null = null;
+      try {
+        try {
+          prevBytes = poolUtil.exportFile("/user.db");
+        } catch {
+          prevBytes = null;
+        }
+        await poolUtil.importDb("/user.db", validatedBytes);
+      } catch (err) {
+        if (prevBytes) {
+          try {
+            await poolUtil.importDb("/user.db", prevBytes);
+          } catch {
+            // Best-effort restore of previous bytes before reopening.
+          }
+        }
+        cachedOpfsFiles = null;
+        userDb = new poolUtil.OpfsSAHPoolDb("/user.db");
+        initUserDbSchema(userDb);
+        throw err;
+      }
       cachedOpfsFiles = null;
       userDb = new poolUtil.OpfsSAHPoolDb("/user.db");
     } else {
-      userDb.close();
-      userDb = openMemoryDbFromBytes(validatedBytes, true);
+      const next = openMemoryDbFromBytes(validatedBytes, true);
+      closeUserDb();
+      userDb = next;
     }
-    const recentProgress = getRecentProgress();
-    return {
-      storageMode,
-      ...(storageReason ? { storageReason } : {}),
-      sqliteVersion: sqlite3.version.libVersion,
-      installed: listInstalledPacks(),
-      dueReviewCount: getDueReviewCount(),
-      latestProgress: recentProgress[0] ?? null,
-      recentProgress,
-    };
+    invalidateFormSearchCache();
+    return buildBootInfo();
   },
 };
 
-// Serialize storage-mutating critical sections (boot, removeReader, removeCollection, importUserDb, pack swap)
-// against active queries without blocking reads during long network downloads inside installReader/installCollection.
-const EXCLUSIVE_METHODS = new Set<WorkerMethodName>(["boot", "removeReader", "removeCollection", "importUserDb"]);
-let exclusiveTail: Promise<void> = Promise.resolve();
-let activeShared = 0;
-let sharedDrainedResolve: (() => void) | null = null;
+// Serialize storage-mutating critical sections (removeReader, removeCollection, importUserDb, pack swaps) against
+// active queries and OPFS pause/resume without blocking reads during network downloads inside install*.
+const EXCLUSIVE_METHODS = new Set<WorkerMethodName>(["removeReader", "removeCollection", "importUserDb"]);
+const gate = createStorageGate();
+const runExclusive = <T>(work: () => Promise<T> | T): Promise<T> => gate.runExclusive(work, isPoolPaused);
 
-async function runExclusive<T>(work: () => Promise<T> | T): Promise<T> {
-  const prev = exclusiveTail;
-  let release!: () => void;
-  exclusiveTail = new Promise<void>((r) => { release = r; });
-  await prev;
-  if (activeShared > 0) {
-    await new Promise<void>((r) => { sharedDrainedResolve = r; });
-  }
-  try {
-    return await work();
-  } finally {
-    release();
-  }
-}
-
-async function runWithGate<T>(method: WorkerMethodName, work: () => Promise<T> | T): Promise<T> {
+function runWithGate<T>(method: WorkerMethodName, work: () => Promise<T> | T): Promise<T> {
+  if (method === "pauseStorage") return gate.pause(work);
+  if (method === "resumeStorage" || method === "boot") return gate.resume(work);
   if (EXCLUSIVE_METHODS.has(method)) return runExclusive(work);
-  if (method === "installReader" || method === "installCollection") return work();
-  await exclusiveTail;
-  activeShared++;
-  try {
-    return await work();
-  } finally {
-    activeShared--;
-    if (activeShared === 0 && sharedDrainedResolve) {
-      const resolve = sharedDrainedResolve;
-      sharedDrainedResolve = null;
-      resolve();
-    }
-  }
+  if (method === "installReader" || method === "installCollection") return Promise.resolve().then(work);
+  return gate.runShared(work, isPoolPaused);
 }
 
 self.onmessage = async (event: MessageEvent<RpcRequest>) => {

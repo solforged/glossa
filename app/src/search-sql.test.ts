@@ -32,6 +32,7 @@ for (const fts of [true, false]) {
     const odds = expected.filter(i => i % 2);
     expect(run(fts, [1])).toEqual({ total: odds.length, cites: odds.slice(0, 100).map(String) });
     expect(run(fts, [])).toEqual({ total: 0, cites: [] });
+    expect(run(fts, null, { offset: 100 })).toEqual({ total: expected.length, cites: expected.slice(100, 200).map(String) });
     expect(run(fts, null, { limit: 0 })).toEqual({ total: expected.length, cites: [] });
   });
 }

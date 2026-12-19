@@ -3,7 +3,7 @@ import type { WorkerMethods } from "./protocol";
 type Search = Parameters<WorkerMethods["searchCorpus"]>[0];
 
 /** Use the same predicate for the exact count and the bounded text page, including on pre-FTS packs. */
-export function searchSql({ ftsQuery, rawTerms, trTerms, sideFilter, limit }: Search, hasFts: boolean, workIds: number[] | null) {
+export function searchSql({ ftsQuery, rawTerms, trTerms, sideFilter, limit, offset }: Search, hasFts: boolean, workIds: number[] | null) {
   const usedFts = hasFts && !!ftsQuery;
   const plainTerms = trTerms?.length ? trTerms : rawTerms;
   if (!usedFts && !rawTerms.length && !plainTerms.length) return null;
@@ -36,10 +36,11 @@ export function searchSql({ ftsQuery, rawTerms, trTerms, sideFilter, limit }: Se
   }
   const match = `${from} WHERE ${where.join(" AND ")}`;
   const pageSize = Number.isSafeInteger(limit) ? Math.max(0, limit) : 0;
+  const pageOffset = offset !== undefined && Number.isSafeInteger(offset) ? Math.max(0, offset) : 0;
   return {
-    usedFts, bind, pageSize,
+    usedFts, bind, pageSize, pageOffset,
     count: `SELECT count(*) AS n ${match}`,
-    page: `SELECT r.work_id, r.cite, r.src_text, r.tr_text ${match} ORDER BY r.id LIMIT ?`,
-    pageBind: [...bind, pageSize],
+    page: `SELECT r.work_id, r.cite, r.src_text, r.tr_text ${match} ORDER BY r.id LIMIT ? OFFSET ?`,
+    pageBind: [...bind, pageSize, pageOffset],
   };
 }

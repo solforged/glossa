@@ -1,0 +1,212 @@
+/* Shared edition layout. Individual editions supply their display faces, inks, and paper. */
+:root[data-manuscript] :is([data-cantica], [data-realm]) {
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 42%, transparent);
+}
+
+/* ------------------------------------------------------------------ Woodblock Plates */
+:root[data-manuscript] .ms-woodcut-frame {
+  margin: 0;
+  border: 1px solid var(--border);
+  background: transparent;
+}
+:root[data-manuscript] .ms-woodcut-frame.is-unframed { border: 0; }
+:root[data-manuscript] .ms-plate-btn {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+  text-align: left;
+}
+:root[data-manuscript] .ms-woodcut {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+  filter: contrast(1.06);
+  opacity: 0.94;
+  transition: opacity 150ms ease;
+}
+:root[data-manuscript] .ms-plate-btn:hover .ms-woodcut { opacity: 1; }
+:root[data-theme="sepia"][data-manuscript] .ms-woodcut { filter: sepia(0.18) contrast(1.06); }
+:root[data-theme="dark"][data-manuscript] .ms-woodcut {
+  mix-blend-mode: screen;
+  filter: invert(0.88) contrast(1.06);
+  opacity: 0.86;
+}
+
+/* ------------------------------------------------------------------ Colophon & Contents Plates */
+:root[data-manuscript] .work-colophon {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(17.5rem, 36%);
+  align-items: start;
+  gap: 0.65rem 1.75rem;
+}
+:root[data-manuscript] .work-colophon:not(:has(.ms-woodcut-frame)) { grid-template-columns: minmax(0, 1fr); }
+:root[data-manuscript] .work-colophon-text { min-width: 0; }
+:root[data-manuscript] .work-colophon-figures { grid-column: 1 / -1; }
+:root[data-manuscript] .work-colophon h1 {
+  font-family: var(--ed-display, var(--serif));
+  font-size: var(--ed-title-size, 2.65rem);
+  overflow-wrap: anywhere;
+}
+:root[data-manuscript] :where(
+  .work-colophon-kicker, .index-title h1, .index-group h2, .index-collection-title,
+  .contents-tools h2, .toc-section .lib-main-head h2, .toc-group-head h3, .toc-siblings h3, .ms-cantica-rubric
+) {
+  font-family: var(--ed-display, var(--serif));
+  color: var(--accent);
+}
+
+:root[data-manuscript] .ms-cantica-plate {
+  display: grid;
+  grid-template-columns: min(9.5rem, 24%) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem 1.15rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--border);
+}
+:root[data-manuscript] .ms-cantica-rubric {
+  margin: 0 0 0.28rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  font-size: 0.88rem;
+}
+:root[data-manuscript] .ms-cantica-intro {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ Closing Mark */
+:root[data-manuscript] .ms-tailpiece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 2rem 0;
+  text-align: center;
+  color: var(--accent);
+}
+:root[data-manuscript] .ms-tailpiece + .work-complete-bar {
+  border-top: 0;
+  padding-top: 0;
+}
+:root[data-manuscript] .ms-mark svg { display: block; }
+:root[data-manuscript] .ms-explicit-label {
+  font-family: var(--ed-display, var(--serif));
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+/* ------------------------------------------------------------------ Text-Level Edition Craft */
+:root[data-manuscript] .rubric {
+  color: var(--ed-rubric-ink, var(--fg));
+  font-style: var(--ed-rubric-style, normal);
+}
+
+/* The word stays clickable. Native initial letters apply to the paragraph's first letter,
+   not to an inline span nested inside a word. A preceding label or quote stays body size. */
+:root[data-manuscript] .ms-init,
+:root[data-manuscript] .prose:has(> .w:first-child > .ms-init)::first-letter {
+  font-family: var(--ed-initial-font, var(--ed-display, var(--serif)));
+  color: var(--ed-initial-ink, var(--accent));
+  text-indent: 0;
+  margin-inline-end: 0.08em;
+  -webkit-initial-letter: 2;
+  initial-letter: 2;
+}
+:root[data-manuscript] .row.para .col.source > .prose:first-child:has(.ms-init)::before { content: none; }
+:root[data-manuscript] .ms-init-punct {
+  float: inline-start;
+  color: var(--ed-initial-ink, var(--accent));
+}
+
+/* Each verse line is its own block. Float across the first two blocks without their hanging indents. */
+:root[data-manuscript] .stanza .l:has(.ms-init),
+:root[data-manuscript] .stanza .l:has(.ms-init) + .l {
+  padding-inline-start: 0;
+  text-indent: 0;
+}
+:root[data-manuscript] .l .ms-init,
+:root[data-manuscript] .prose > .w:not(:first-child) > .ms-init {
+  float: inline-start;
+  font-size: 3em;
+  line-height: 0.9;
+}
+@supports not ((initial-letter: 2) or (-webkit-initial-letter: 2)) {
+  :root[data-manuscript] .ms-init {
+    float: inline-start;
+    font-size: 3em;
+    line-height: 0.9;
+  }
+}
+
+/* Whole-word initial panel (Tanakh teivat peticha & Gothic incipit) */
+:root[data-manuscript] .w.ms-init-word {
+  display: inline-block;
+  text-indent: 0;
+  line-height: 1.3;
+  padding: 0.04em 0.36em 0.08em;
+  margin-inline-end: 0.22em;
+  border: 1px solid color-mix(in srgb, var(--accent) 62%, var(--rule));
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* The short rule starts at the gutter and ends just inside the source, in either direction. */
+:root[data-manuscript="edda"][data-realm="snorri"] .row:has(> .col.source > .rubric:first-child),
+:root:is(
+  [data-manuscript="tanakh"], [data-manuscript="greek-bible"], [data-manuscript="vulgate"],
+  [data-manuscript="gothic"], [data-manuscript="slavonic"]
+) .row[data-cite$=".1"]:not([data-ord="0"]) {
+  border-top: 0;
+
+  & > .row-gutter .cite {
+    color: var(--ed-chapter-ink, var(--accent));
+    font-weight: 600;
+  }
+  & > .row-gutter .cite::before {
+    content: var(--ed-chapter-mark, "");
+    color: var(--ed-ink-2, currentColor);
+  }
+  @media (min-width: 761px) {
+    position: relative;
+    margin-top: 0.85rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      inline-size: 8.5rem;
+      border-block-start: var(--ed-chapter-rule, 3px double) var(--ed-chapter-ink, var(--accent));
+    }
+  }
+}
+
+/* Only the title group shares a row with the thumbnail. */
+@media (max-width: 760px) {
+  :root[data-manuscript] .work-colophon {
+    grid-template-columns: minmax(0, 1fr) var(--ed-thumbnail, 5.75rem);
+    gap: 0 0.85rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0;
+  }
+  :root[data-manuscript] .work-colophon-text { display: contents; }
+  :root[data-manuscript] .work-colophon-text > :not(.work-colophon-head) { grid-column: 1 / -1; }
+  :root[data-manuscript] .work-colophon-head { grid-area: 1 / 1; overflow-wrap: anywhere; }
+  :root[data-manuscript] .work-colophon h1 { font-size: var(--ed-title-size, 2rem); text-wrap: balance; }
+  :root[data-manuscript] .work-colophon-kicker { line-height: 1.3; margin-bottom: 0.12rem; }
+  :root[data-manuscript] .work-colophon .english { line-height: 1.3; }
+  :root[data-manuscript] .work-colophon .summary { margin-top: 0.4rem; line-height: 1.36; }
+  :root[data-manuscript] .work-colophon-figures { line-height: 1.4; }
+  :root[data-manuscript] .work-colophon .ms-woodcut-frame {
+    grid-area: 1 / 2;
+    max-height: 7.5rem;
+    overflow: hidden;
+  }
+  :root[data-manuscript] .ms-cantica-plate { display: flow-root; }
+  :root[data-manuscript] .ms-cantica-woodcut { float: left; width: 30%; margin: 0 0.8rem 0.3rem 0; }
+}

@@ -20,11 +20,12 @@ function walkRelativeFiles(root: string, rel = ""): string[] {
 }
 
 /** Excluded from eager SW install precache (still served & cached on first use via SW cache-first `/assets/`).
- *  Drops unused sqlite-wasm worker stubs and rare/corpus-specific font subsets from first-visit install. */
+ *  Skips unused sqlite-wasm worker stubs, display faces, script-specific fonts and Fontsource subsets.
+ *  The vendored EB Garamond Latin/Cyrillic faces stay precached. */
 const SKIP_PRECACHE_RE = new RegExp([
   "(?:^|/)sqlite3-(?:worker1|opfs-async-proxy)-",
-  "(?:^|/)(?:im-fell-english|uncial-antiqua|Monomakh-Regular|NotoSansGothic)-",
-  "(?:^|/)eb-garamond-(?:latin-ext|greek|greek-ext|cyrillic|cyrillic-ext|vietnamese)-",
+  "(?:^|/)(?:im-fell-english|uncial-antiqua|tiro-devanagari-sanskrit|amiri|reem-kufi|cinzel|Junicode|Monomakh|NotoSansGothic|EzraSIL)-",
+  "(?:^|/)eb-garamond-(?:latin|latin-ext|greek|greek-ext|cyrillic|cyrillic-ext|vietnamese)-",
 ].join("|"), "i");
 
 /** Stamps a build-unique CACHE_NAME and precache asset list into dist/app/sw.js so offline relaunch
@@ -80,10 +81,10 @@ function serveLocalPacks(): Plugin {
     res.setHeader("Content-Length", stat.size);
     res.setHeader(
       "Cache-Control",
-      ext === ".json"
-        ? "no-cache"
-        : rel.endsWith(".pack.zst")
-          ? "public, max-age=31536000, immutable"
+      rel.endsWith(".pack.zst") || (rel.startsWith("site-") && rel.endsWith(".json"))
+        ? "public, max-age=31536000, immutable"
+        : ext === ".json"
+          ? "no-cache"
           : "public, max-age=3600",
     );
     res.setHeader("Access-Control-Allow-Origin", "*");
@@ -124,6 +125,6 @@ export default defineConfig({
   build: {
     outDir: resolve(import.meta.dirname, "dist", "app"),
     emptyOutDir: true,
-    target: "es2022",
+    target: "es2024",
   },
 });

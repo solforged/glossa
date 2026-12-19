@@ -3,21 +3,46 @@
 // Binary packs (.db / .db.zst / .pack.zst) bypass HTTP caching because they are stored persistently in OPFS.
 // Production builds stamp a content-hashed CACHE_NAME and PRECACHE_URLS (vite.app.config.ts).
 const CACHE_NAME = "classics-reader-shell-dev";
+// Content-hashed lazy assets (script fonts, manuscript plates) live in a stable cache so pack-warmed
+// assets survive shell updates and remain available when opening a freshly downloaded pack offline.
+const ASSETS_CACHE = "classics-reader-assets-v1";
 const PRECACHE_URLS = [];
 
 const offlineResponse = () => new Response("Offline", { status: 503, statusText: "Service Unavailable" });
+
+function putCache(event, cacheName, req, res) {
+  if (!res.ok) return;
+  const copy = res.clone();
+  event.waitUntil(
+    caches.open(cacheName)
+      .then((cache) => cache.put(req, copy))
+      .catch(() => {}),
+  );
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => (PRECACHE_URLS.length ? cache.addAll(PRECACHE_URLS) : undefined))
-      .then(() => self.skipWaiting()),
+      .then(() => {
+        // Activate immediately on first install; on updates, wait so open tabs keep their hashed chunks.
+        if (!self.registration.active) return self.skipWaiting();
+      }),
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") {
+    void self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((k) => k !== CACHE_NAME && k !== ASSETS_CACHE).map((k) => caches.delete(k)),
+      ))
       .then(() => self.clients.claim()),
   );
 });
@@ -29,16 +54,15 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   // Let binary pack downloads stream straight from network without filling CacheStorage.
   if (url.pathname.endsWith(".db") || url.pathname.endsWith(".zst")) return;
+  // Account and sync responses are per learner and must be current; Pages Functions serve them from the site root.
+  if (url.pathname.startsWith("/api/")) return;
 
-  // Network-first for catalog.json and navigation HTML so updates land cleanly while staying offline-capable.
-  if (url.pathname.endsWith("catalog.json") || req.mode === "navigate") {
+  // Network-first for catalog.json, manifest.webmanifest, and navigation HTML so updates land cleanly while staying offline-capable.
+  if (url.pathname.endsWith("catalog.json") || url.pathname.endsWith("manifest.webmanifest") || req.mode === "navigate") {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
+          putCache(event, CACHE_NAME, req, res);
           return res;
         })
         .catch(() => caches.match(req).then((hit) => hit ?? (req.mode === "navigate" ? caches.match("./") : undefined)).then((hit) => hit ?? offlineResponse())),
@@ -46,31 +70,26 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for Vite content-hashed assets (JS chunks, CSS, sqlite3.wasm, fonts).
+  // Cache-first for Vite content-hashed assets (JS chunks, CSS, sqlite3.wasm, fonts, manuscript plates).
   // These filenames embed content hashes and never mutate in place.
   if (url.pathname.includes("/assets/")) {
     event.respondWith(
       caches.match(req).then((cached) => cached ?? fetch(req).then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
+        putCache(event, ASSETS_CACHE, req, res);
         return res;
       }).catch(() => offlineResponse())),
     );
     return;
   }
 
-  // Stale-while-revalidate for unhashed static shell assets (manifest, icons, etc.).
+  // Stale-while-revalidate for unhashed static shell assets (icons, etc.).
   event.respondWith(
     caches.match(req).then((cached) => {
       const fresh = fetch(req).then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
+        putCache(event, CACHE_NAME, req, res);
         return res;
       }).catch(() => cached ?? offlineResponse());
+      if (cached) event.waitUntil(fresh);
       return cached ?? fresh;
     }),
   );

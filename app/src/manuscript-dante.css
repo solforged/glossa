@@ -1,0 +1,96 @@
+/* Dante — cantiche and the closing realms of each journey. */
+@import "@fontsource/im-fell-english/400.css";
+@import "@fontsource/uncial-antiqua/400.css";
+
+:root[data-manuscript="dante"] {
+  --ed-display: "IM Fell English", var(--serif);
+  --ed-initial-font: "Uncial Antiqua", var(--ed-display);
+  --accent: #9c2820;
+  --ed-rubric-ink: #7f2620;
+  --ed-ink-2: #204076;
+}
+:root[data-theme="sepia"][data-manuscript="dante"] {
+  --accent: #8c231b;
+  --ed-rubric-ink: #73201b;
+  --ed-ink-2: #1c396b;
+}
+:root[data-theme="dark"][data-manuscript="dante"] {
+  --accent: #e2867a;
+  --ed-rubric-ink: #e2867a;
+  --ed-ink-2: #88aee4;
+}
+
+/* The collection and Inferno share the warm stock. */
+:root:not([data-theme])[data-manuscript="dante"] { --bg: #f3ead6; }
+:root:not([data-theme])[data-manuscript="dante"][data-cantica="purgatorio"] { --bg: #f4eee0; }
+:root:not([data-theme])[data-manuscript="dante"][data-cantica="eden"] { --bg: #f5f2e4; }
+:root:not([data-theme])[data-manuscript="dante"][data-cantica="paradiso"] { --bg: #f7f3e7; }
+:root:not([data-theme])[data-manuscript="dante"][data-cantica="empyrean"] { --bg: #faf6eb; }
+
+:root[data-manuscript="dante"][data-cantica="inferno"] { --ed-rubric-ink: var(--accent); }
+
+/* Cocytus keeps its slate paper and controls on all three themes. */
+:root:not([data-theme])[data-manuscript="dante"][data-cantica="cocytus"],
+:root:not([data-theme])[data-manuscript="dante"] [data-cantica="cocytus"] {
+  --accent: #2d4c64;
+  --bg: #eef1f3; --surface: #e4e9ec; --surface-2: #d9e0e4;
+  --fg: #1a1e22; --muted: #4b535b; --faint: #5c646d;
+  --border: #cbd3d8; --rule: #aeb9c1; --control-border: #798188;
+}
+:root[data-theme="sepia"][data-manuscript="dante"][data-cantica="cocytus"],
+:root[data-theme="sepia"][data-manuscript="dante"] [data-cantica="cocytus"] {
+  --accent: #29465c;
+  --bg: #eceee9; --surface: #e2e5de; --surface-2: #d7dbd2;
+  --fg: #1d201d; --muted: #4c514b; --faint: #5c625b;
+  --border: #c9cec4; --rule: #adb4a7; --control-border: #787e76;
+}
+:root[data-theme="dark"][data-manuscript="dante"][data-cantica="cocytus"],
+:root[data-theme="dark"][data-manuscript="dante"] [data-cantica="cocytus"] {
+  --accent: #8bb4cf;
+  --bg: #12171b; --surface: #182026; --surface-2: #202a32;
+  --fg: #e5eaee; --muted: #a2adb6; --faint: #88949e;
+  --border: #2a353e; --rule: #3e4d59; --control-border: #67737e;
+}
+
+:root[data-manuscript="dante"][data-cantica="purgatorio"],
+:root[data-manuscript="dante"] [data-cantica="purgatorio"] { --accent: #205248; }
+:root[data-theme="sepia"][data-manuscript="dante"][data-cantica="purgatorio"],
+:root[data-theme="sepia"][data-manuscript="dante"] [data-cantica="purgatorio"] { --accent: #1c4940; }
+:root[data-theme="dark"][data-manuscript="dante"][data-cantica="purgatorio"],
+:root[data-theme="dark"][data-manuscript="dante"] [data-cantica="purgatorio"] { --accent: #74baa5; }
+
+:root[data-manuscript="dante"][data-cantica="eden"],
+:root[data-manuscript="dante"] [data-cantica="eden"] { --accent: #1f563d; }
+:root[data-theme="sepia"][data-manuscript="dante"][data-cantica="eden"],
+:root[data-theme="sepia"][data-manuscript="dante"] [data-cantica="eden"] { --accent: #1b4d36; }
+:root[data-theme="dark"][data-manuscript="dante"][data-cantica="eden"],
+:root[data-theme="dark"][data-manuscript="dante"] [data-cantica="eden"] { --accent: #7dc09e; }
+
+:root[data-manuscript="dante"][data-cantica="paradiso"],
+:root[data-manuscript="dante"] [data-cantica="paradiso"] { --accent: var(--ed-ink-2); }
+
+:root[data-manuscript="dante"][data-cantica="empyrean"],
+:root[data-manuscript="dante"] [data-cantica="empyrean"] { --accent: #744e0c; }
+:root[data-theme="sepia"][data-manuscript="dante"][data-cantica="empyrean"],
+:root[data-theme="sepia"][data-manuscript="dante"] [data-cantica="empyrean"] { --accent: #684508; }
+:root[data-theme="dark"][data-manuscript="dante"][data-cantica="empyrean"],
+:root[data-theme="dark"][data-manuscript="dante"] [data-cantica="empyrean"] { --accent: #e2be68; }
+
+/* Two 410px measures at the default size, plus the citation gutter and column gaps. */
+@media (min-width: 761px) {
+  :root[data-manuscript="dante"] .desk { --parallel-w: 58.65rem; }
+  :root[data-manuscript="dante"]:not([data-leading]) .col { line-height: 1.58; }
+  :root[data-manuscript="dante"] .lnum {
+    left: auto;
+    right: calc(100% + 0.5rem);
+    width: auto;
+    text-indent: 0;
+  }
+}
+
+/* The alternate tercet ink follows the realm here; elsewhere it stays blue. */
+:root[data-manuscript="dante"]:is([data-cantica="cocytus"], [data-cantica="purgatorio"], [data-cantica="eden"]) {
+  --ed-ink-2: var(--accent);
+}
+:root[data-manuscript="dante"] .ms-tercet-a::first-letter { color: var(--ed-rubric-ink); font-weight: 600; }
+:root[data-manuscript="dante"] .ms-tercet-b::first-letter { color: var(--ed-ink-2); font-weight: 600; }

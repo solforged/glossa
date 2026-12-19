@@ -1,0 +1,26 @@
+/* Archaic terracotta and Stoa slate */
+:root[data-manuscript="greek"] {
+  --accent: #9c3b22;
+  --greek-stoa: #35504d;
+  --ed-rubric-ink: var(--accent);
+}
+:root[data-theme="sepia"][data-manuscript="greek"] {
+  --accent: #8c321d;
+  --greek-stoa: #2e4643;
+}
+:root[data-theme="dark"][data-manuscript="greek"] {
+  --accent: #e07b5d;
+  --greek-stoa: #7eb5ae;
+}
+:root[data-manuscript="greek"][data-realm="stoa"],
+:root[data-manuscript="greek"] [data-realm="stoa"] { --accent: var(--greek-stoa); }
+
+:root:not([data-theme])[data-manuscript="greek"] { --bg: #f6f1e6; }
+:root:not([data-theme])[data-manuscript="greek"][data-realm="stoa"] { --bg: #f3f1ec; }
+
+/* Preserve polytonic accents in plate captions, but keep speaker names in small caps. */
+:root[data-manuscript="greek"] .ms-cantica-rubric {
+  font-variant-caps: normal;
+  letter-spacing: 0.025em;
+}
+:root[data-manuscript="greek"] .speaker { color: var(--accent); }

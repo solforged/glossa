@@ -5,15 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Glossa</title>
     <meta name="description" content="Read original texts beside their translations, with the dictionary entry and grammar of every word. Works offline." />
-    <meta name="theme-color" content="#26466d" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" href="/icons/classics-192.png" type="image/png" />
-    <link rel="apple-touch-icon" href="/icons/classics-192.png" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#faf9f6" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/classics-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="./icons/classics-192.png" />
     <script>
       (() => {
-        const stored = localStorage.getItem("theme");
-        const dark = stored === "dark" || (!stored && matchMedia("(prefers-color-scheme: dark)").matches);
-        if (dark) document.documentElement.dataset.theme = "dark";
+        try {
+          const d = document.documentElement.dataset;
+          const theme = localStorage.getItem("theme");
+          const resolved = theme === "dark" || theme === "sepia"
+            ? theme
+            : !theme && matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          if (resolved !== "light") d.theme = resolved;
+          const colors = { light: "#faf9f6", sepia: "#f5efe2", dark: "#141618" };
+          document.querySelector('meta[name="theme-color"]')?.setAttribute("content", colors[resolved]);
+          const size = localStorage.getItem("cr-font-size");
+          if (size === "sm" || size === "lg" || size === "xl") d.size = size;
+          const leading = localStorage.getItem("cr-line-height");
+          if (leading === "tight" || leading === "loose") d.leading = leading;
+        } catch {}
       })();
     </script>
   </head>

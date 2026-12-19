@@ -1,3 +1,4 @@
+import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { pack as angPack } from "../../packs/ang/index";
 import { pack as araPack } from "../../packs/ara/index";
@@ -13,11 +14,17 @@ import type { Paradigm } from "../../src/lib/paradigm";
 import type { AnalysisSummary, DecodedRow } from "./protocol";
 import { renderRowHtml, renderWordPanelBody } from "./render";
 import {
+  availableParadigmKinds,
   buildFtsQuery,
   buildParadigmDrill,
   checkParadigmAnswer,
   computeWorkCoverage,
+  createGrammarMatcher,
   formatInterval,
+  grammarFeatureLabel,
+  isRtlLang,
+  packGrammarFeatureLabel,
+  grammarFeaturesOf,
   highlightSnippet,
   inflectionSignature,
   mergeVocabStatusAfterReview,
@@ -27,8 +34,12 @@ import {
   pickMorphDistractors,
   planBulkVocabChanges,
   rankPassagesIPlusOne,
+  requeueReviewCard,
   scheduleReview,
-  VOCAB_FAMILIAR,
+  scriptLangForText,
+  snapPreviewEllipsis,
+  toCsv,
+  truncateAtWord,
   VOCAB_KNOWN,
   VOCAB_LEARNING,
   VOCAB_NEW,
@@ -49,7 +60,8 @@ describe("spaced repetition scheduler", () => {
     expect(r2.intervalDays).toBeLessThan(r3.intervalDays);
     expect(r3.intervalDays).toBeLessThan(r4.intervalDays);
     expect(r1.status).toBe(VOCAB_LEARNING);
-    expect(r4.status).toBe(VOCAB_FAMILIAR);
+    // Even an Easy first review stays Learning: Known needs three weeks' stability.
+    expect(r4.status).toBe(VOCAB_LEARNING);
     expect(r3.dueAt).toBeGreaterThan(now);
   });
 
@@ -70,6 +82,13 @@ describe("spaced repetition scheduler", () => {
     expect(lapsed.status).toBe(VOCAB_LEARNING);
     expect(lapsed.stability).toBeLessThan(state.stability!);
     expect(lapsed.difficulty).toBeGreaterThan(state.difficulty!);
+
+    // Lapsing a mature card caps stability at 3 days instead of weeks out; short cards keep the 6h floor.
+    const matureLapse = scheduleReview({ stability: 100, difficulty: 4, dueAt: now, updatedAt: now - 100 * 86_400_000, status: VOCAB_KNOWN }, 1, now);
+    expect(matureLapse.stability).toBe(3);
+    expect(matureLapse.intervalDays).toBe(3);
+    const shortLapse = scheduleReview({ stability: 0.5, difficulty: 5, dueAt: now, updatedAt: now - 43_200_000, status: VOCAB_LEARNING }, 1, now);
+    expect(shortLapse.stability).toBe(0.25);
   });
 
   test("early same-day cramming (Practice saved) does not inflate stability or promote to Known", () => {
@@ -99,15 +118,12 @@ describe("spaced repetition scheduler", () => {
     expect(formatInterval(400)).toBe("1.1y");
   });
 
-  test("mergeVocabStatusAfterReview promotes upward without demoting Familiar or Known lemmas", () => {
+  test("mergeVocabStatusAfterReview promotes upward without demoting Known lemmas", () => {
     // Drilling an archaic form of a Known lemma (e.g. veggiendo -> vedere) never demotes it.
     expect(mergeVocabStatusAfterReview(VOCAB_KNOWN, VOCAB_LEARNING)).toBe(VOCAB_KNOWN);
-    expect(mergeVocabStatusAfterReview(VOCAB_KNOWN, VOCAB_FAMILIAR)).toBe(VOCAB_KNOWN);
-    expect(mergeVocabStatusAfterReview(VOCAB_FAMILIAR, VOCAB_LEARNING)).toBe(VOCAB_FAMILIAR);
-    // Learning/Familiar lemmas still graduate upward as card stability grows.
+    // New and Learning lemmas still graduate upward as card stability grows.
     expect(mergeVocabStatusAfterReview(VOCAB_NEW, VOCAB_LEARNING)).toBe(VOCAB_LEARNING);
-    expect(mergeVocabStatusAfterReview(VOCAB_LEARNING, VOCAB_FAMILIAR)).toBe(VOCAB_FAMILIAR);
-    expect(mergeVocabStatusAfterReview(VOCAB_FAMILIAR, VOCAB_KNOWN)).toBe(VOCAB_KNOWN);
+    expect(mergeVocabStatusAfterReview(VOCAB_LEARNING, VOCAB_KNOWN)).toBe(VOCAB_KNOWN);
   });
 });
 
@@ -125,7 +141,7 @@ describe("i+1 passage ranking", () => {
   test("surfaces 1–3 unknown-word passages ahead of 0-unknown and hard passages", () => {
     const known = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     const rows = [
-      { rowId: 1, workId: 1, ord: 0, cite: "1", lemmasBlob: encodeIdList([1, 2, 3, 4, 5]) }, // 0 unknown (fluent)
+      { rowId: 1, workId: 1, ord: 0, cite: "1", lemmasBlob: encodeIdList([1, 2, 8, 9, 10]) }, // 0 unknown (fluent)
       { rowId: 2, workId: 1, ord: 1, cite: "2", lemmasBlob: encodeIdList([1, 2, 3, 4, 5, 6, 7, 20]) }, // 1 unknown (87.5% -> best i+1!)
       { rowId: 3, workId: 1, ord: 2, cite: "3", lemmasBlob: encodeIdList([1, 2, 20, 21, 22, 23, 24]) }, // 5 unknown (hard)
       { rowId: 4, workId: 1, ord: 3, cite: "4", lemmasBlob: encodeIdList([1, 2, 3, 4, 20, 21]) }, // 2 unknown (66.7% -> i+1)
@@ -134,12 +150,26 @@ describe("i+1 passage ranking", () => {
     expect(ranked.map((r) => r.rowId)).toEqual([2, 4, 1, 3]);
     expect(ranked[0]!.unknownIds).toEqual([20]);
   });
+
+  test("recommends a recurring formula once, at its first occurrence, variants included", () => {
+    // וְ לְ יהוה אֶל אָמַר מֹשֶׁה: "And the LORD spoke unto Moses, saying".
+    const formula = encodeIdList([1, 2, 3, 4, 5, 6]);
+    const rows = [
+      { rowId: 1, workId: 1, ord: 0, cite: "1", lemmasBlob: formula },
+      { rowId: 2, workId: 1, ord: 1, cite: "2", lemmasBlob: encodeIdList([1, 2, 3, 7, 8]) },
+      { rowId: 3, workId: 2, ord: 0, cite: "1", lemmasBlob: formula },
+      // "…unto me, saying" (אֲנִי for מֹשֶׁה) and "…unto Moses and unto Aaron, saying" (+ אַהֲרֹן).
+      { rowId: 4, workId: 3, ord: 0, cite: "2.2", lemmasBlob: encodeIdList([1, 2, 3, 4, 5, 9]) },
+      { rowId: 5, workId: 2, ord: 1, cite: "7.8", lemmasBlob: encodeIdList([1, 2, 3, 4, 5, 6, 10]) },
+    ];
+    expect(rankPassagesIPlusOne(rows, new Set()).map((r) => r.rowId)).toEqual([1, 2]);
+  });
 });
 
 describe("FTS5 query builder & snippet highlighter", () => {
   test("escapes FTS5 operators, supports phrases, prefix matching, and CJK splitting", () => {
     const q1 = buildFtsQuery('NOT "principe nuovo" virtù', itaPack.searchKey, itaPack.searchContext, "src");
-    expect(q1.ftsQuery).toBe('src:"not" src:"principe nuovo" src:"virtu"*');
+    expect(q1.ftsQuery).toBe('src:"not" AND src:"principe nuovo" AND src:"virtu"*');
 
     const q2 = buildFtsQuery("學而", lzhPack.searchKey, lzhPack.searchContext, "src");
     expect(q2.ftsQuery).toBe('src:"學 而"');
@@ -148,10 +178,19 @@ describe("FTS5 query builder & snippet highlighter", () => {
     expect(q3.ftsQuery).toBe('"عمران"*');
   });
 
+  test("matches terms across columns when one term needs different source and translation folds", () => {
+    using db = new Database(":memory:");
+    db.exec(`CREATE VIRTUAL TABLE rows_fts USING fts5(src, tr, content='');
+      INSERT INTO rows_fts(src, tr) VALUES ('loue', 'song'), ('loue', 'other'), ('other', 'love song'), ('other', 'song');`);
+    const query = buildFtsQuery("love song", latPack.searchKey, latPack.searchContext);
+    expect(db.query("SELECT rowid FROM rows_fts WHERE rows_fts MATCH ? ORDER BY rowid").values(query.ftsQuery))
+      .toEqual([[1], [3]]);
+  });
+
   test("preserves unfolded English translation terms in Latin, Italian, and Old Norse queries", () => {
     // Latin folds v->u and j->i on src, but English translations stay unfolded.
     const latTr = buildFtsQuery("love Juno", latPack.searchKey, latPack.searchContext, "tr");
-    expect(latTr.ftsQuery).toBe('tr:"love" tr:"juno"*');
+    expect(latTr.ftsQuery).toBe('tr:"love" AND tr:"juno"*');
     expect(latTr.trTerms).toEqual(["love", "juno"]);
 
     const latBoth = buildFtsQuery("love", latPack.searchKey, latPack.searchContext);
@@ -161,7 +200,7 @@ describe("FTS5 query builder & snippet highlighter", () => {
 
     // Apostrophes and hyphens remain intact for unicode61 phrase matching on tr without trailing *.
     const itaTr = buildFtsQuery("God's grace", itaPack.searchKey, itaPack.searchContext, "tr");
-    expect(itaTr.ftsQuery).toBe('tr:"god\'s" tr:"grace"*');
+    expect(itaTr.ftsQuery).toBe('tr:"god\'s" AND tr:"grace"*');
     const nonTr = buildFtsQuery("well-known", nonPack.searchKey, nonPack.searchContext, "tr");
     expect(nonTr.ftsQuery).toBe('tr:"well-known"');
 
@@ -180,7 +219,7 @@ describe("FTS5 query builder & snippet highlighter", () => {
 
 describe("web shell pure HTML renderers", () => {
   const site: PackedSiteMeta = {
-    id: "machiavelli",
+    id: "italian",
     name: "Machiavelli",
     shortName: "Machiavelli",
     eyebrow: "Test",
@@ -199,9 +238,9 @@ describe("web shell pure HTML renderers", () => {
     sourceNotes: {},
   };
   /** A work's rows as renderRowHtml needs them: listed in the outline or not, with paragraph marks or not. */
-  const PROSE = { levels: [{ name: "Chapter" }], paragraphMarks: true } as const;
-  const UNLISTED = { levels: [{ name: "Line" }] };
-  const LISTED = { levels: [{ name: "Chapter", list: true }] };
+  const PROSE = { levels: [{ name: "Chapter" }], paragraphMarks: true, sources: {} } as const;
+  const UNLISTED = { levels: [{ name: "Line" }], sources: {} };
+  const LISTED = { levels: [{ name: "Chapter", list: true }], sources: {} };
 
   test("renderRowHtml emits vocab status attributes, token indices, and bookmark button", () => {
     const row: DecodedRow = {
@@ -218,6 +257,7 @@ describe("web shell pure HTML renderers", () => {
     };
     const html = renderRowHtml(row, site, itaPack, ["it", "en"], analyses, { 1: VOCAB_KNOWN, 10: VOCAB_LEARNING }, true, PROSE);
     expect(html).toContain('class="row para"');
+    expect(renderRowHtml({ ...row, continues: true }, site, itaPack, ["it", "en"], analyses, {}, false, PROSE)).toContain('class="row continues"');
     expect(renderRowHtml(row, site, itaPack, ["it"], analyses, {}, false, UNLISTED)).toContain('<section class="row" ');
     expect(html).toContain('data-t="0"');
     expect(html).toContain('data-context-gloss="all &quot;together&quot;">Tutti');
@@ -228,9 +268,24 @@ describe("web shell pure HTML renderers", () => {
     expect(html).toContain("All states.");
   });
 
+  test("renderRowHtml renders speaker cues above numbered verse on both source and translation sides", () => {
+    const row: DecodedRow = {
+      id: 2,
+      ord: 1,
+      cite: "354",
+      continues: false,
+      sourceUnits: [{ kind: "stanza", firstLine: 354, speaker: "Faust", lines: [[["Habe", [1]], " nun, ach!"], [["Philosophie", [2]]]] }],
+      translationSides: [[{ kind: "stanza", stichic: true, speaker: "Faust", lines: ["I’ve studied now Philosophy", "And Jurisprudence, Medicine,—"] }]],
+    };
+    const html = renderRowHtml(row, site, itaPack, ["it", "en"], {}, {}, false, UNLISTED);
+    expect(html).toContain('<div class="stanza stichic"><span class="speaker">Faust</span><div class="l" data-n="354">');
+    expect(html).toContain('<div class="stanza stichic"><span class="speaker">Faust</span><div class="l">I’ve studied now Philosophy</div>');
+    expect(html).toContain('<div class="l" data-n="355"><span class="lnum" aria-hidden="true">355</span>');
+  });
+
   test("renderWordPanelBody includes morphology, vocab pills, save button, and dictionary HTML", () => {
     const html = renderWordPanelBody({
-      readerId: "machiavelli",
+      readerId: "italian",
       workSlug: "principe",
       cite: "1.1",
       tokIdx: 0,
@@ -260,15 +315,17 @@ describe("web shell pure HTML renderers", () => {
     expect(html).toContain("stato");
     expect(html).toContain("looked up 2×");
     expect(html).toContain('data-set-status="3"');
-    expect(html).toContain("Save passage");
+    expect(html).toContain("Save word");
+    expect(html).toContain("Save form");
     expect(html).toContain('aria-pressed="false"');
     expect(html).toContain("state, polity");
     expect(html.startsWith('<p lang="en"><strong>In context:</strong> political &lt;entities&gt;</p>')).toBe(true);
 
-    // When a card is already saved at this token alongside another passage of the same lemma,
-    // render toggle metadata (`data-card-id`, `data-other-cards`, `aria-pressed="true"`).
+    // When a word card is already saved at this token alongside another passage of the same lemma,
+    // render toggle metadata (`data-card-id`, `data-other-cards`, `aria-pressed="true"`). A form card
+    // at the same token is its own toggle and does not count as one of the word's cards.
     const savedHtml = renderWordPanelBody({
-      readerId: "machiavelli",
+      readerId: "italian",
       workSlug: "principe",
       cite: "1.1",
       tokIdx: 0,
@@ -285,27 +342,49 @@ describe("web shell pure HTML renderers", () => {
         "stato\0": { lang: "it", lemma: "stato", homograph: "", status: VOCAB_KNOWN, lookups: 1, dueAt: null, stability: null, difficulty: null, updatedAt: 1 },
       },
       cards: [
-        { id: 42, lang: "it", lemma: "stato", homograph: "", corpusId: "machiavelli", workSlug: "principe", cite: "1.1", tokIdx: 0, morphUd: null, userNote: null, dueAt: 1, stability: null, difficulty: null, reviewedAt: null, createdAt: 1 },
-        { id: 43, lang: "it", lemma: "stato", homograph: "", corpusId: "machiavelli", workSlug: "principe", cite: "2.3", tokIdx: 4, morphUd: null, userNote: null, dueAt: 1, stability: null, difficulty: null, reviewedAt: null, createdAt: 2 },
+        { id: 42, lang: "it", lemma: "stato", homograph: "", corpusId: "italian", workSlug: "principe", cite: "1.1", tokIdx: 0, kind: "word", morphUd: null, userNote: null, dueAt: 1, stability: null, difficulty: null, reviewedAt: null, createdAt: 1 },
+        { id: 43, lang: "it", lemma: "stato", homograph: "", corpusId: "italian", workSlug: "principe", cite: "2.3", tokIdx: 4, kind: "word", morphUd: null, userNote: null, dueAt: 1, stability: null, difficulty: null, reviewedAt: null, createdAt: 2 },
+        { id: 44, lang: "it", lemma: "stato", homograph: "", corpusId: "italian", workSlug: "principe", cite: "1.1", tokIdx: 0, kind: "form", morphUd: "NOUN Gender=Masc|Number=Plur", userNote: null, dueAt: 1, stability: null, difficulty: null, reviewedAt: null, createdAt: 3 },
       ],
     });
-    expect(savedHtml).toContain('data-card-id="42"');
-    expect(savedHtml).toContain('data-other-cards="1"');
-    expect(savedHtml).toContain('aria-pressed="true"');
-    expect(savedHtml).toContain("✓ Saved");
+    expect(savedHtml).toContain('data-save-card="word" data-card-id="42" data-other-cards="1"');
+    expect(savedHtml).toContain('data-save-card="form" data-card-id="44" data-other-cards="0"');
+    expect(savedHtml).toContain("✓ Word saved");
+    expect(savedHtml).toContain("✓ Form saved");
+
+    const badgedHtml = renderWordPanelBody({
+      readerId: "italian",
+      workSlug: "principe",
+      cite: "1.1",
+      tokIdx: 0,
+      word: "stati",
+      site,
+      pack: itaPack,
+      analyses: [
+        { id: 1, lemmaId: 5, lemma: "stato", homograph: "", morph: "NOUN Gender=Masc|Number=Plur", src: "e", seg: null, count: 120 },
+      ],
+      dicts: {},
+      partDicts: {},
+      paradigms: {},
+      vocab: {},
+      cards: [],
+      sourceNotes: { e: '<span class="badge">machine-tagged</span>' },
+    });
+    expect(badgedHtml).toContain('<span class="badge">machine-tagged</span>');
+    expect(html).not.toContain("machine-tagged");
   });
 
   test("renderWordPanelBody renders multi-paragraph Toynbee names with clickable Commedia citations", () => {
     const danteSite: PackedSiteMeta = {
       ...site,
-      id: "dante",
+      id: "italian",
       sides: [
         { id: "it", role: "source", label: "Italian" },
         { id: "en", role: "translation", label: "English", lang: "en" },
       ],
     };
     const html = renderWordPanelBody({
-      readerId: "dante",
+      readerId: "italian",
       workSlug: "inferno-5",
       cite: "5.115",
       tokIdx: 0,
@@ -333,9 +412,9 @@ describe("web shell pure HTML renderers", () => {
     });
     expect(html).toContain('class="dict-article name-entry"');
     expect(html).not.toContain('<p class="name-gloss">');
-    expect(html).toContain('<a class="cite-ref" href="#/dante/read/inferno-5?cite=5.116">Inf. 5.116</a>');
-    expect(html).toContain('<a class="cite-ref" href="#/dante/read/purgatorio-12?cite=12.49">Purg. 12.49–51</a>');
-    expect(html).toContain('<a class="cite-ref" href="#/dante/read/paradiso-16?cite=16.112">Par. 16.112–14</a>');
+    expect(html).toContain('<a class="cite-ref" href="#/italian/read/inferno-5?cite=5.116">Inf. 5.116</a>');
+    expect(html).toContain('<a class="cite-ref" href="#/italian/read/purgatorio-12?cite=12.49">Purg. 12.49–51</a>');
+    expect(html).toContain('<a class="cite-ref" href="#/italian/read/paradiso-16?cite=16.112">Par. 16.112–14</a>');
     expect(html).toContain("<p>Second paragraph.</p>");
   });
 
@@ -377,11 +456,51 @@ describe("web shell pure HTML renderers", () => {
     expect(html).toContain("is-current");
   });
 
-  test("Sanskrit display script conversion and searchContext work in browser-safe pack", () => {
+  test("Sanskrit display script conversion, Devanagari default, and searchContext work in browser-safe pack", () => {
+    expect(sanPack.defaultScript).toBe("deva");
     expect(sanPack.scripts?.[0]?.convert("dharmakṣetre kurukṣetre")).toBe("धर्मक्षेत्रे कुरुक्षेत्रे");
+    expect(sanPack.scripts?.[0]?.convert("agnim īḻe purohitaṃ")).toBe("अग्निम् ईळे पुरोहितं");
     const q = buildFtsQuery("saṃjaya", sanPack.searchKey, sanPack.searchContext, "src");
     const q2 = buildFtsQuery("sañjaya", sanPack.searchKey, sanPack.searchContext, "src");
     expect(q.ftsQuery).toBe(q2.ftsQuery);
+  });
+
+  test("renderWordPanelBody renders Sanskrit sandhi strip, IAST transliteration, and lang-tagged dictionary headwords", () => {
+    const sanSite: PackedSiteMeta = {
+      ...site,
+      id: "sanskrit",
+      sides: [
+        { id: "sa", role: "source", label: "Sanskrit" },
+        { id: "en", role: "translation", label: "English", lang: "en" },
+      ],
+    };
+    const html = renderWordPanelBody({
+      readerId: "sanskrit",
+      workSlug: "mandala-1",
+      cite: "1.1",
+      tokIdx: 6,
+      word: "ratnadhātamam",
+      site: sanSite,
+      pack: sanPack,
+      analyses: [
+        { id: 1, lemmaId: 10, lemma: "ratna", homograph: "", morph: "NOUN Case=Cpd|Gender=Neut", src: "e", seg: "ratna", count: 42 },
+        { id: 2, lemmaId: 11, lemma: "dhātama", homograph: "", morph: "ADJ Case=Acc|Gender=Masc|Number=Sing", src: "e", seg: "dhātamam", count: 5 },
+      ],
+      dicts: {
+        ratna: { entries: { dcs: [{ head: "ratna", sections: [{ grammar: "n.", senses: [{ gloss: "treasure, jewel" }] }] }] } },
+        dhātama: { entries: { dcs: [{ head: "dhātama", sections: [{ grammar: "adj.", senses: [{ gloss: "bestowing most richly" }] }] }] } },
+      },
+      partDicts: {},
+      paradigms: {},
+      vocab: {},
+      cards: [],
+      showTranslit: true,
+    });
+    expect(html).toContain('class="sandhi-strip"');
+    expect(html).toContain('<span lang="sa-Latn">ratna</span><span class="sandhi-plus" aria-hidden="true"> + </span><span lang="sa-Latn">dhātamam</span>');
+    expect(html).toContain('<span class="sandhi-translit">ratna + dhātamam</span>');
+    expect(html).toContain('<span class="reading translit">ratna</span>');
+    expect(html).toContain('<b class="entry-headword" lang="sa-Latn" data-entry-ui>ratna</b>');
   });
 
   test("renderRowHtml handles Genesis empty-line chapter headings and single-side untranslated works", () => {
@@ -412,6 +531,20 @@ describe("web shell pure HTML renderers", () => {
     // Untranslated work (like Háttatal) with activeSideIds = ["hbo"] omits translation column cleanly.
     const single = renderRowHtml(genRow, hboSite, hboPack, ["hbo"], {}, {}, false, LISTED);
     expect(single).not.toContain('class="col translation"');
+
+    // The chapter number shows once, on the source side: the translation's matching "1" heading is dropped whole.
+    const bothHeads: DecodedRow = { ...genRow, translationSides: [[{ kind: "head", label: "1", lines: [] }, { kind: "prose", lines: ["In the beginning"] }]] };
+    expect(renderRowHtml(bothHeads, hboSite, hboPack, ["hbo", "en"], {}, {}, false, LISTED).match(/class="chap"/g)).toHaveLength(1);
+    expect(renderRowHtml(bothHeads, hboSite, hboPack, ["hbo", "en"], {}, {}, false, LISTED)).not.toContain('<h3 class="rubric"></h3>');
+
+    // Without the source column, the translation keeps its chapter number.
+    expect(renderRowHtml(bothHeads, hboSite, hboPack, ["en"], {}, {}, false, LISTED)).toContain('<span class="chap">1</span>');
+
+    // A titled hymn keeps its title but not the number (Rigveda 1.32.1: "32" / "32 Indra").
+    const hymn: DecodedRow = { ...genRow, cite: "32.1", sourceUnits: [{ kind: "head", label: "32", lines: [] }], translationSides: [[{ kind: "head", label: "32", lines: ["Indra"] }]] };
+    const hymnHtml = renderRowHtml(hymn, hboSite, hboPack, ["hbo", "en"], {}, {}, false, LISTED);
+    expect(hymnHtml.match(/class="chap"/g)).toHaveLength(1);
+    expect(hymnHtml).toContain('<h3 class="rubric">Indra</h3>');
   });
 
   test("renderRowHtml suppresses redundant stanza labels and colliding first-line numbers", () => {
@@ -433,7 +566,8 @@ describe("web shell pure HTML renderers", () => {
       sourceUnits: [{ kind: "stanza", label: "1", lines: [[["Hljóðs", [1]]]] }],
       translationSides: [[{ kind: "stanza", label: "1", lines: ["Hearing I ask"] }]],
     };
-    const dupHtml = renderRowHtml(dupStanza, nonSite, nonPack, ["non", "en"], {}, {}, false, UNLISTED);
+    const bellows = { ...UNLISTED, sources: { en: "Henry Adams Bellows (1923)" } };
+    const dupHtml = renderRowHtml(dupStanza, nonSite, nonPack, ["non", "en"], {}, {}, false, bellows);
     expect(dupHtml).not.toContain('class="slabel"');
 
     // Trailing verse number matching row.cite (Genesis 1.2 -> label "2") is also suppressed.
@@ -452,9 +586,12 @@ describe("web shell pure HTML renderers", () => {
       ],
       translationSides: [[{ kind: "stanza", label: "16", lines: ["translated"] }]],
     };
-    const shiftedHtml = renderRowHtml(shifted, nonSite, nonPack, ["non", "en"], {}, {}, false, UNLISTED);
+    const shiftedHtml = renderRowHtml(shifted, nonSite, nonPack, ["non", "en"], {}, {}, false, bellows);
     expect(shiftedHtml).toContain('<span class="slabel">15</span>');
     expect(shiftedHtml).toContain('<span class="slabel">16</span>');
+    expect(shiftedHtml).toContain('<span class="slabel">Bellows 16</span>');
+    const brodeur = { ...UNLISTED, sources: { en: "Arthur Gilchrist Brodeur (1916)" } };
+    expect(renderRowHtml(shifted, nonSite, nonPack, ["non", "en"], {}, {}, false, brodeur)).toContain("Brodeur 16");
 
     // Stichic tercet starting on a multiple of 5 that matches row.cite (Inf. 5.115) omits duplicate .lnum 115,
     // while mid-tercet multiples of 5 (Inf. 5.109 -> 110) remain visible.
@@ -477,13 +614,33 @@ describe("web shell pure HTML renderers", () => {
       translationSides: [[]],
     };
     expect(renderRowHtml(tercet109, site, itaPack, ["it"], {}, {}, false, UNLISTED)).toContain('<span class="lnum" aria-hidden="true">110</span>');
+
+    // A chapter heading numbered like its row (Gylfaginning 1, Bellows's "I") leaves the number to the gutter.
+    const chapter: DecodedRow = { ...dupStanza, sourceUnits: [{ kind: "head", label: "1", lines: [[["Frá", [1]]]] }], translationSides: [[{ kind: "head", label: "I", lines: [] }, { kind: "prose", lines: ["King Gylfi"] }]] };
+    const chapterHtml = renderRowHtml(chapter, nonSite, nonPack, ["non", "en"], {}, {}, false, LISTED);
+    expect(chapterHtml).not.toContain('class="chap"');
+    expect(chapterHtml).not.toContain('<h3 class="rubric"></h3>');
+
+    // Two source lines beside two translated paragraphs (Analects 2.5) share grid rows; a third paragraph does not pair.
+    const paired: DecodedRow = { ...dupStanza, cite: "5", sourceUnits: [{ kind: "stanza", label: "5", lines: [["a"], ["b"]] }], translationSides: [[{ kind: "prose", lines: ["1. A"] }, { kind: "prose", lines: ["2. B"] }]] };
+    expect(renderRowHtml(paired, nonSite, nonPack, ["non", "en"], {}, {}, false, UNLISTED)).toContain('class="row aligned" data-cite="5" data-ord="0" style="--pairs: 2"');
+    const unpaired: DecodedRow = { ...paired, translationSides: [[...paired.translationSides[0]!, { kind: "prose", lines: ["3. C"] }]] };
+    expect(renderRowHtml(unpaired, nonSite, nonPack, ["non", "en"], {}, {}, false, UNLISTED)).not.toContain("aligned");
+
+    // A translator's heading with nothing on the source side is marked so Source mode can hide it.
+    const titleOnly: DecodedRow = { ...dupStanza, cite: "t", sourceUnits: [], translationSides: [[{ kind: "head", lines: ["GYLFAGINNING"] }]] };
+    const titleHtml = renderRowHtml(titleOnly, nonSite, nonPack, ["non", "en"], {}, {}, false, UNLISTED);
+    expect(titleHtml).toContain('class="row no-source"');
+    expect(titleHtml).toContain(">Title</a>");
+    expect(titleHtml).not.toContain(">t</a>");
+    expect(titleHtml).not.toContain("data-mark-known");
   });
 });
 
 describe("per-work vocabulary coverage", () => {
   test("computes unique-lemma, token-weighted, and passage-readiness stats per work", () => {
     const postings = [
-      // Work 1: 100 running tokens across 4 lemmas (lemmas 1 & 2 known/familiar cover 85/100 tokens)
+      // Work 1: 100 running tokens across 4 lemmas (lemmas 1 & 2 known cover 85/100 tokens)
       { workId: 1, lemmaId: 1, count: 60 },
       { workId: 1, lemmaId: 2, count: 25 },
       { workId: 1, lemmaId: 3, count: 10 },
@@ -499,10 +656,10 @@ describe("per-work vocabulary coverage", () => {
     ];
     const statusById = new Map<number, VocabStatus>([
       [1, VOCAB_KNOWN],
-      [2, VOCAB_FAMILIAR],
+      [2, VOCAB_KNOWN],
       [3, VOCAB_LEARNING],
       [5, VOCAB_KNOWN],
-      [6, VOCAB_FAMILIAR],
+      [6, VOCAB_KNOWN],
     ]);
 
     const stats = computeWorkCoverage([1, 2, 3], postings, rows, statusById);
@@ -510,8 +667,7 @@ describe("per-work vocabulary coverage", () => {
 
     const w1 = stats[0]!;
     expect(w1.uniqueLemmas).toBe(4);
-    expect(w1.knownUnique).toBe(1);
-    expect(w1.familiarUnique).toBe(1);
+    expect(w1.knownUnique).toBe(2);
     expect(w1.learningUnique).toBe(1);
     expect(w1.totalTokens).toBe(100);
     expect(w1.knownTokens).toBe(85);
@@ -765,11 +921,11 @@ describe("paradigm-cell cloze drills", () => {
 });
 
 describe("bulk vocabulary status planning", () => {
-  test("onlyNew preserves Learning/Familiar words while promoting untouched New words and supports exact Undo", () => {
+  test("onlyNew preserves Learning words while promoting untouched New words and supports exact Undo", () => {
     const state = new Map<number, VocabStatus>([
       [1, VOCAB_NEW],
       [2, VOCAB_LEARNING],
-      [3, VOCAB_FAMILIAR],
+      [3, VOCAB_LEARNING],
       [4, VOCAB_KNOWN],
     ]);
     const get = (id: number) => state.get(id) ?? VOCAB_NEW;
@@ -786,7 +942,7 @@ describe("bulk vocabulary status planning", () => {
     ]);
     for (const c of swept) state.set(c.lemmaId, c.status);
 
-    // Explicit overwrite (onlyNew = false) updates Learning & Familiar too, skipping already-Known.
+    // Explicit overwrite (onlyNew = false) updates Learning words too, skipping already-Known.
     const forced = planBulkVocabChanges(
       [2, 3, 4].map((lemmaId) => ({ lemmaId, status: VOCAB_KNOWN })),
       get,
@@ -794,7 +950,7 @@ describe("bulk vocabulary status planning", () => {
     );
     expect(forced).toEqual([
       { lemmaId: 2, prevStatus: VOCAB_LEARNING, status: VOCAB_KNOWN },
-      { lemmaId: 3, prevStatus: VOCAB_FAMILIAR, status: VOCAB_KNOWN },
+      { lemmaId: 3, prevStatus: VOCAB_LEARNING, status: VOCAB_KNOWN },
     ]);
     for (const c of forced) state.set(c.lemmaId, c.status);
 
@@ -806,7 +962,128 @@ describe("bulk vocabulary status planning", () => {
     );
     expect(restored).toEqual([
       { lemmaId: 2, prevStatus: VOCAB_KNOWN, status: VOCAB_LEARNING },
-      { lemmaId: 3, prevStatus: VOCAB_KNOWN, status: VOCAB_FAMILIAR },
+      { lemmaId: 3, prevStatus: VOCAB_KNOWN, status: VOCAB_LEARNING },
     ]);
+  });
+});
+
+describe("grammar feature tracking", () => {
+  const aoristOpt = "VERB Mood=Opt|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Mid";
+  const imperfect = "VERB Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act";
+  const aoristPart = "VERB Case=Nom|Gender=Masc|Number=Sing|Tense=Past|VerbForm=Part|Voice=Mid,Pass";
+  const label = (key: string) => grammarFeatureLabel(key, (m) => grcPack.describeMorph(m));
+
+  test("a Greek tense key carries its aspect, so the aorist never matches the imperfect", () => {
+    const aorist = grammarFeaturesOf(aoristOpt).find((k) => k.includes("Tense"))!;
+    expect(label(aorist)).toBe("aorist");
+    const isAorist = createGrammarMatcher([aorist]);
+    expect(isAorist(aoristOpt)).toBe(true);
+    expect(isAorist(aoristPart)).toBe(true);
+    expect(isAorist(imperfect)).toBe(false);
+  });
+
+  test("tracking the optative marks optatives of any verb and nothing else", () => {
+    const isOptative = createGrammarMatcher(["Mood=Opt"]);
+    expect(label("Mood=Opt")).toBe("optative");
+    expect(isOptative(aoristOpt)).toBe(true);
+    expect(isOptative("VERB Mood=Opt|Number=Plur|Person=1|Tense=Pres|VerbForm=Fin|Voice=Act")).toBe(true);
+    expect(isOptative(imperfect)).toBe(false);
+    expect(isOptative("NOUN Case=Dat|Gender=Fem|Number=Plur")).toBe(false);
+  });
+
+  test("a form the edition leaves ambiguous counts for each of its readings", () => {
+    expect(createGrammarMatcher(["Voice=Mid"])(aoristPart)).toBe(true);
+    expect(createGrammarMatcher(["Voice=Pass"])(aoristPart)).toBe(true);
+    expect(createGrammarMatcher(["Voice=Act"])(aoristPart)).toBe(false);
+  });
+
+  test("a search for several features requires all of them", () => {
+    const aoristParticiple = createGrammarMatcher(["Aspect=|Tense=Past", "VerbForm=Part"], true);
+    expect(aoristParticiple(aoristPart)).toBe(true);
+    expect(aoristParticiple(aoristOpt)).toBe(false);
+  });
+
+  test("a noun's own gender and unmarked values are not offered as grammar to learn", () => {
+    expect(grammarFeaturesOf("NOUN Case=Dat|Gender=Fem|Number=Plur")).toEqual(["Case=Dat", "Number=Plur"]);
+    expect(grammarFeaturesOf(aoristOpt)).not.toContain("VerbForm=Fin");
+    // Old Norse leaves the active voice unsaid, so there is nothing to label.
+    expect(grammarFeatureLabel("Voice=Act", (m) => nonPack.describeMorph(m))).toBe("");
+  });
+
+  test("Hebrew Number feature labels omit unmarked nominal absolute state", () => {
+    const hboLabel = (key: string) => grammarFeatureLabel(key, (m) => hboPack.describeMorph(m));
+    expect(hboLabel("Number=Sing")).toBe("singular");
+    expect(hboLabel("Number=Plur")).toBe("plural");
+    expect(hboLabel("Number=Dual")).toBe("dual");
+    expect(hboPack.describeMorph("NOUN Number=Sing").form).toBe("singular absolute");
+  });
+
+  test("features the pack cannot label are dropped from the highlight menu, not shown as raw keys", () => {
+    const unlabelled = () => { throw new Error("no label"); };
+    expect(packGrammarFeatureLabel("Mood=Des", unlabelled)).toBe(null);
+    expect(grammarFeatureLabel("Mood=Des", unlabelled)).toBe("Mood Des");
+  });
+});
+
+describe("CSV export", () => {
+  test("quotes fields holding commas, quotes or line breaks and leaves the rest bare", () => {
+    expect(toCsv([
+      ["Front", "Back"],
+      ["μῆνιν <b>ἄειδε</b>", "sing, goddess"],
+      ['he said "no"', "line one\nline two"],
+      ['<div dir="rtl"><b>بِسْمِ</b></div>', "name"],
+    ])).toBe('Front,Back\r\nμῆνιν <b>ἄειδε</b>,"sing, goddess"\r\n"he said ""no""","line one\nline two"\r\n"<div dir=""rtl""><b>بِسْمِ</b></div>",name\r\n');
+  });
+});
+
+describe("review queue, truncation, paradigm kinds, and script tags", () => {
+  test("requeueReviewCard inserts lapsed card offset ahead or at queue end", () => {
+    expect(requeueReviewCard(["a", "b", "c", "d", "e"], 0, 3)).toEqual(["a", "b", "c", "d", "a", "e"]);
+    expect(requeueReviewCard(["a", "b"], 0, 3, "a2")).toEqual(["a", "b", "a2"]);
+    expect(requeueReviewCard(["a"], 0, 3)).toEqual(["a", "a"]);
+  });
+
+  test("truncateAtWord caps line count and snaps character limit to whitespace", () => {
+    expect(truncateAtWord("short line", 280, 3)).toEqual({ text: "short line", truncated: false });
+    expect(truncateAtWord("one\ntwo\nthree\nfour", 280, 3)).toEqual({ text: "one\ntwo\nthree", truncated: true });
+    expect(truncateAtWord("Sing, goddess, the wrath of Achilles", 22, 3)).toEqual({ text: "Sing, goddess, the", truncated: true });
+    // Giant unspaced token still truncates cleanly at maxChars.
+    expect(truncateAtWord("a".repeat(30), 20)).toEqual({ text: "a".repeat(20), truncated: true });
+  });
+
+  test("snapPreviewEllipsis drops trailing partial word from fixed-length slices", () => {
+    const base = `${"word ".repeat(43)}shie …`;
+    expect(snapPreviewEllipsis(base)).toBe(`${"word ".repeat(42)}word …`);
+    const complete = `${"word ".repeat(43)}end. …`;
+    expect(snapPreviewEllipsis(complete)).toBe(complete);
+    expect(snapPreviewEllipsis("short …")).toBe("short …");
+  });
+
+  test("availableParadigmKinds exposes only kinds each pack actually declares", () => {
+    expect(availableParadigmKinds(grcPack.tables)).toEqual(["noun", "verb", "adj"]);
+    expect(availableParadigmKinds(latPack.tables)).toEqual(["noun", "verb", "adj"]);
+    expect(availableParadigmKinds(itaPack.tables)).toEqual(["noun", "verb", "adj"]);
+    expect(availableParadigmKinds(angPack.tables)).toEqual(["noun", "verb", "adj", "personal"]);
+    expect(availableParadigmKinds(nonPack.tables)).toEqual(["noun", "verb", "adj", "personal", "pron"]);
+    expect(availableParadigmKinds(undefined)).toEqual([]);
+  });
+
+  test("scriptLangForText and isRtlLang tag non-Latin scripts without altering Latin titles", () => {
+    expect(scriptLangForText("道經 Dàojīng", "lzh-Hant")).toBe("lzh-Hant");
+    expect(scriptLangForText("مقدمة المؤلف", "ar")).toBe("ar");
+    expect(scriptLangForText("التفهیم", "fa")).toBe("fa");
+    expect(scriptLangForText("ישוע בן סירא", "grc")).toBe("hbo");
+    expect(scriptLangForText("कालिदास", "sa-Latn")).toBe("sa-Deva");
+    expect(scriptLangForText("Лекция I", "ru")).toBe("ru");
+    expect(scriptLangForText("Оть Матѳеа", "cu")).toBe("cu");
+    expect(scriptLangForText("Maṇḍala I", "sa-Latn")).toBe("");
+    expect(scriptLangForText("Matthew", "got")).toBe("");
+    expect(isRtlLang("ar")).toBe(true);
+    expect(isRtlLang("fa")).toBe(true);
+    expect(isRtlLang("hbo")).toBe(true);
+    expect(isRtlLang("he-IL")).toBe(true);
+    expect(isRtlLang("lzh-Hant")).toBe(false);
+    expect(isRtlLang("")).toBe(false);
+    expect(isRtlLang(undefined)).toBe(false);
   });
 });

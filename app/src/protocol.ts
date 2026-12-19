@@ -10,6 +10,7 @@ import type {
   TokenExcerpt,
 } from "../../src/lib/pack-codec";
 import type { Paradigm } from "../../src/lib/paradigm";
+import type { SyncItem } from "../../src/lib/sync-wire";
 import type { BulkVocabChange, ParadigmClozeCell, ReviewRating, ReviewUpdate, VocabStatus } from "./study";
 
 export interface InstalledPackRecord {
@@ -38,6 +39,10 @@ export interface InstallProgress {
   phase: "download" | "decompress" | "verify" | "import" | "done";
   loaded: number;
   total: number;
+  /** 1-based index of this pack within the current install batch. */
+  packIndex?: number;
+  /** Total number of packs to install in this batch. */
+  packCount?: number;
 }
 
 export interface ProgressRecord {
@@ -59,7 +64,6 @@ export interface BookmarkRecord {
 export interface VocabSummary {
   totalLemmas: number;
   known: number;
-  familiar: number;
   learning: number;
 }
 
@@ -68,6 +72,8 @@ export interface WorkSummary {
   slug: string;
   meta: PackedWorkMeta;
   rowCount: number;
+  /** Some row has words to click: front matter and untranslated tables have none. */
+  hasWordHelp: boolean;
   progress: ProgressRecord | null;
 }
 
@@ -108,6 +114,8 @@ export interface WorkMetaData {
   bookmarkedCites: string[];
   /** Corpus-local lemmaId -> VocabStatus (for non-zero statuses only, keeping payloads tiny). */
   vocabStatuses: Record<number, VocabStatus>;
+  /** Grammar feature key (study.ts `grammarFeaturesOf`) -> status, for the features the learner tracks. */
+  grammar: Record<string, VocabStatus>;
 }
 
 export interface AnalysisSummary {
@@ -136,6 +144,27 @@ export interface WorkRowsChunk {
   analyses: Record<number, AnalysisSummary>;
 }
 
+/** A word of one stretch of a work, for learning before reading it. */
+export interface SectionWord {
+  lemmaId: number;
+  lemma: string;
+  homograph: string;
+  /** The lemma's own analysis, for its word class label. */
+  morph: string;
+  gloss: string;
+  /** Occurrences in the section. */
+  sectionCount: number;
+  /** Occurrences in the whole reader. */
+  count: number;
+}
+
+export interface SectionVocab {
+  /** Running words (tokens with an analysis) in the section. */
+  tokens: number;
+  /** Most frequent in the section first. */
+  words: SectionWord[];
+}
+
 export interface VocabStateRecord {
   lang: string;
   lemma: string;
@@ -148,6 +177,9 @@ export interface VocabStateRecord {
   updatedAt: number | null;
 }
 
+/** A word card asks what the word means here; a form card asks how to parse this form of it. */
+export type CardKind = "word" | "form";
+
 export interface SavedCardRecord {
   id: number;
   lang: string;
@@ -157,6 +189,7 @@ export interface SavedCardRecord {
   workSlug: string;
   cite: string;
   tokIdx: number;
+  kind: CardKind;
   morphUd: string | null;
   userNote: string | null;
   dueAt: number | null;
@@ -268,6 +301,66 @@ export interface StudyPassageHit {
   unknownLemmas: { id: number; lemma: string; gloss: string }[];
 }
 
+/** A word the learner has marked or looked up, as it occurs in one reader. */
+export interface MyWordRow {
+  lemmaId: number;
+  lemma: string;
+  homograph: string;
+  upos: string;
+  /** The lemma's own analysis, for its word class label. */
+  morph: string;
+  gloss: string;
+  count: number;
+  status: VocabStatus;
+  lookups: number;
+  updatedAt: number;
+  /** Works of this reader the word occurs in. */
+  workSlugs: string[];
+}
+
+export interface MyCardRow {
+  card: SavedCardRecord;
+  lemmaId: number | null;
+  gloss: string;
+  workTitle: string;
+  workAbbr: string;
+  workLevels: PackedWorkMeta["levels"];
+  /** Null when the card's passage is not installed. */
+  excerpt: TokenExcerpt | null;
+}
+
+/** Everything the learner has collected in one reader's language: words, tracked grammar and review cards. */
+export interface MyWordsData {
+  readerId: string;
+  langCode: string;
+  langName: string;
+  langDir?: "rtl";
+  site: PackedSiteMeta;
+  works: { slug: string; title: string }[];
+  words: MyWordRow[];
+  grammar: { feat: string; status: VocabStatus; updatedAt: number }[];
+  cards: MyCardRow[];
+}
+
+/** One occurrence whose reading carries every searched grammar feature. */
+export interface FormSearchHit {
+  workSlug: string;
+  workTitle: string;
+  workAbbr: string;
+  workLevels: PackedWorkMeta["levels"];
+  rowCite: string;
+  excerpt: TokenExcerpt;
+  lemmaId: number;
+  lemma: string;
+  gloss: string;
+  morph: string;
+}
+
+export interface FormSearchResponse {
+  total: number;
+  hits: FormSearchHit[];
+}
+
 export interface DueReviewItem {
   card: SavedCardRecord;
   vocab: VocabStateRecord;
@@ -284,10 +377,18 @@ export interface DueReviewItem {
   packId: string;
 }
 
+/** Cards saved in a work this device has not downloaded, which review cannot show until it is. */
+export interface CardsElsewhere {
+  corpusId: string;
+  workSlug: string;
+  count: number;
+}
+
 export interface ReviewQueueResult {
   items: DueReviewItem[];
   totalSaved: number;
   dueCount: number;
+  elsewhere: CardsElsewhere[];
 }
 
 export interface WorkCoverageStats {
@@ -298,7 +399,6 @@ export interface WorkCoverageStats {
   collection: string;
   uniqueLemmas: number;
   knownUnique: number;
-  familiarUnique: number;
   learningUnique: number;
   totalTokens: number;
   knownTokens: number;
@@ -345,8 +445,17 @@ export interface ParadigmDrillItem {
   targets: ParadigmClozeCell[];
 }
 
+export type StorageResumeResult =
+  | { status: "ready"; boot: BootInfo }
+  | { status: "locked" }
+  | { status: "paused" };
+
 export interface WorkerMethods {
-  boot: () => BootInfo;
+  boot: (args: { waitForLock: boolean }) => BootInfo;
+  /** Close every DB and release OPFS handles so another tab or page can take them; returns whether OPFS was released. */
+  pauseStorage: () => boolean;
+  /** Reacquire paused OPFS handles or upgrade from a locked in-memory boot without reloading the worker. */
+  resumeStorage: (args: { waitForLock: boolean }) => StorageResumeResult;
   installReader: (args: {
     reader: CatalogReader;
     language: CatalogLanguage;
@@ -359,6 +468,8 @@ export interface WorkerMethods {
     collection: CatalogCollection;
     language: CatalogLanguage;
     packsBaseUrl: string;
+    siteFile?: string;
+    siteSha256?: string;
   }) => InstalledPackRecord[];
   removeReader: (args: { readerId: string; packId: string }) => InstalledPackRecord[];
   removeCollection: (args: { readerId: string; collectionId: string; packId: string }) => InstalledPackRecord[];
@@ -366,6 +477,8 @@ export interface WorkerMethods {
   getWorkMeta: (args: { readerId: string; packId: string; slug: string }) => WorkMetaData;
   getWorkRows: (args: { readerId: string; slug: string; startOrd: number; limit: number }) => WorkRowsChunk;
   findRowOrd: (args: { readerId: string; slug: string; cite: string }) => { ord: number; cite: string; line?: number } | null;
+  /** Words of the rows with `fromOrd <= ord < toOrd`. */
+  getSectionVocab: (args: { readerId: string; slug: string; fromOrd: number; toOrd: number }) => SectionVocab;
   lookupWord: (args: {
     readerId: string;
     packId: string;
@@ -383,7 +496,7 @@ export interface WorkerMethods {
     queryKey?: string;
     queryFold?: string;
     sort: "freq" | "alpha";
-    statusFilter: "all" | "new" | "learning" | "familiar" | "known";
+    statusFilter: "all" | "new" | "learning" | "known";
     offset: number;
     limit: number;
   }) => LexiconPage;
@@ -402,8 +515,13 @@ export interface WorkerMethods {
     sideFilter: "all" | "src" | "tr";
     collection: string;
     limit: number;
+    /** Rows to skip before the page: the hits already shown. */
+    offset?: number;
   }) => SearchResponse;
   setVocabStatus: (args: { lang: string; lemma: string; homograph: string; status: VocabStatus }) => VocabStateRecord;
+  getGrammarStatuses: (args: { lang: string }) => Record<string, VocabStatus>;
+  /** `VOCAB_NEW` stops tracking the feature. */
+  setGrammarStatus: (args: { lang: string; feat: string; status: VocabStatus }) => void;
   bulkSetVocabStatus: (args: {
     readerId: string;
     status?: VocabStatus;
@@ -423,10 +541,24 @@ export interface WorkerMethods {
     workSlug: string;
     cite: string;
     tokIdx: number;
+    kind: CardKind;
     morphUd: string | null;
     userNote?: string | null;
   }) => { card: SavedCardRecord; dueReviewCount: number };
   deleteCard: (args: { cardId: number }) => { dueReviewCount: number };
+  setCardNote: (args: { cardId: number; note: string }) => void;
+  getMyWords: (args: { readerId: string }) => MyWordsData;
+  /** Unambiguous grammar feature keys attested in the reader's analyses, for pickers. */
+  getGrammarInventory: (args: { readerId: string }) => string[];
+  searchForms: (args: {
+    readerId: string;
+    feats: string[];
+    workSlug?: string;
+    upos?: string[];
+    wordStatus?: "any" | "new" | "learning" | "known";
+    offset: number;
+    limit: number;
+  }) => FormSearchResponse;
   getDueReviews: (args: { lang?: string; limit?: number; includeAll?: boolean }) => ReviewQueueResult;
   submitReview: (args: { cardId: number; rating: ReviewRating }) => ReviewUpdate & { dueReviewCount: number };
   getStudyPassages: (args: { readerId: string; packId: string; workSlug?: string; limit?: number }) => StudyPassageHit[];
@@ -436,6 +568,9 @@ export interface WorkerMethods {
     workSlug?: string;
     upos?: string[];
     vocabFocus?: "known" | "learning" | "all";
+    /** Grammar feature keys; when given, every prompt carries at least one of them (all of them with `grammarAll`). */
+    grammar?: string[];
+    grammarAll?: boolean;
     limit?: number;
     seed?: number;
   }) => MorphDrillSet;
@@ -449,6 +584,12 @@ export interface WorkerMethods {
     limit?: number;
     seed?: number;
   }) => ParadigmDrillItem[];
+  /** What changed since the last push, the server cursor, and the time the next push starts from once this one is through. */
+  getSyncChanges: () => { cursor: number; through: number; items: SyncItem[] };
+  /** Merges pulled items and records their cursor; after a sync's last push, also how far its changes reached. */
+  applySyncItems: (args: { items: SyncItem[]; cursor: number; pushedThrough?: number }) => { changed: number; dueReviewCount: number };
+  /** Forgets the sync position: the next sync pushes every change and pulls every item. */
+  resetSync: () => void;
   exportUserDb: () => Uint8Array;
   importUserDb: (args: { bytes: Uint8Array }) => BootInfo;
 }

@@ -1,31 +1,40 @@
 // Offline-first Glossa v2 entry point & hash router.
 import "./app.css";
-import { MOVED } from "../../src/sites/registry";
-import { db } from "./db.client";
-import { applyManuscriptAttrs, clearManuscriptAttrs, hasManuscript } from "./manuscript";
+import { MOVED, READER_VIEWS } from "../../src/sites/registry";
+import { startSync } from "./account";
+import { syncStorageBanner } from "./chrome";
+import { db, type StorageChangeEvent } from "./db.client";
+import { applyManuscriptAttrs, clearManuscriptAttrs, ensureManuscriptCss } from "./manuscript";
+import type { BootInfo, InstalledPackRecord } from "./protocol";
 import { esc } from "./render";
 import {
   appState,
-  fetchCatalog,
+  loadCatalog,
   findCatalogReader,
-  getManuscriptEnabled,
+  findCollectionForWork,
+  hasCollectionPages,
   isReaderInstalled,
   isWorkInstalled,
+  readStorage,
+  requestPersistentStorage,
   syncInstalled,
-  toast,
+  syncThemeColor,
 } from "./state";
-import { renderAutoInstall, renderLibrary, renderReaderContents } from "./views/library";
+import { type CommitOptions, type ManuscriptSpec, StaleRoute, type ViewHost } from "./view-host";
+import { renderAutoInstall, renderLibrary, renderNeedsDownload, renderReaderContents } from "./views/library";
+
+/** The reader views that need its texts on the device, by route segment. */
+const REFERENCE_VIEWS: Readonly<Record<string, string>> = {
+  lexicon: "Lexicon", lemma: "Lexicon", search: "Search", study: "Study", words: "My words", forms: "Forms",
+};
 
 const root = document.getElementById("app")!;
 let activeCleanup: (() => void) | null = null;
 let routeSeq = 0;
-let manuscriptCssPromise: Promise<unknown> | null = null;
-
-function ensureManuscriptCss(readerId: string): Promise<unknown> | null {
-  if (!hasManuscript(readerId)) return null;
-  if (!manuscriptCssPromise) manuscriptCssPromise = import("./manuscript.css");
-  return manuscriptCssPromise;
-}
+/** The path last rendered: a new path starts at the top, while re-rendering the same one keeps the reader's place. */
+let renderedPath = "";
+let routeFailed = false;
+history.scrollRestoration = "manual";
 
 function parseHash(): { path: string; params: URLSearchParams } {
   const raw = location.hash.replace(/^#/, "") || "/";
@@ -35,52 +44,94 @@ function parseHash(): { path: string; params: URLSearchParams } {
   return { path, params };
 }
 
+/** Puts `html` on screen in one synchronous step: new markup, body classes, manuscript attributes and scroll. */
+function swapIn(path: string, html: string, options: CommitOptions, failed = false): void {
+  const ms = options.manuscript;
+  routeFailed = failed;
+  document.body.className = options.bodyClass ?? "";
+  if (ms) applyManuscriptAttrs(ms.readerId, ms.collectionId, ms.workSlug);
+  else clearManuscriptAttrs();
+  syncThemeColor();
+  root.innerHTML = html;
+  if (path !== renderedPath) {
+    renderedPath = path;
+    window.scrollTo(0, 0);
+  }
+}
+
 async function renderRoute(): Promise<void> {
   const seq = ++routeSeq;
+  appState.routeSeq = seq;
   activeCleanup?.();
   activeCleanup = null;
-  document.body.className = "";
-  clearManuscriptAttrs();
 
   const { path, params } = parseHash();
-  const segs = path.split("/").filter(Boolean).map(decodeURIComponent);
+  let committed = false;
+  /** The outgoing view stays untouched until a view commits its markup; a superseded route never does. */
+  const hostFor = (manuscript?: ManuscriptSpec): ViewHost => ({
+    root,
+    commit(html, options = {}) {
+      if (seq !== routeSeq) throw new StaleRoute();
+      if (committed) {
+        root.innerHTML = html;
+        return;
+      }
+      committed = true;
+      swapIn(path, html, { ...options, manuscript: options.manuscript ?? manuscript });
+    },
+  });
   const finish = (cleanup: (() => void) | null) => {
     if (seq !== routeSeq) cleanup?.();
     else activeCleanup = cleanup;
   };
 
   try {
+    let segs = path.split("/").filter(Boolean).map(decodeURIComponent);
     if (!segs.length) {
-      finish(await renderLibrary(root, params.get("section")));
+      finish(await renderLibrary(hostFor(), params));
       return;
     }
     if (segs[0] === "review") {
       const { renderGlobalReview } = await import("./views/study");
       if (seq !== routeSeq) return;
-      finish(await renderGlobalReview(root));
+      finish(await renderGlobalReview(hostFor()));
       return;
     }
     let readerId = segs[0]!;
     if (Object.hasOwn(MOVED, readerId)) {
-      readerId = MOVED[readerId]!.reader;
+      const moved = MOVED[readerId]!;
+      readerId = moved.reader;
+      const target = findCatalogReader(readerId);
+      // The old reader's own address opens the collection it became; if it was already multi-collection and the named
+      // collection still exists in the new reader (#/muqaddimah/ifada), keep it.
+      const own = segs.length === 1 || (segs.length === 2 && !READER_VIEWS.includes(segs[1]!));
+      const matchedCol = segs.length === 2 && target?.collections?.some((c) => c.id === segs[1]) ? segs[1]! : moved.collection;
+      const rest = !own ? segs.slice(1) : hasCollectionPages(target) ? [matchedCol] : [];
+      segs = [readerId, ...rest];
       const qs = params.toString();
-      const nextHash = `#/${[readerId, ...segs.slice(1)].map(encodeURIComponent).join("/")}${qs ? `?${qs}` : ""}`;
-      history.replaceState(null, "", nextHash);
+      history.replaceState(null, "", `#/${segs.map(encodeURIComponent).join("/")}${qs ? `?${qs}` : ""}`);
     }
 
     const catReader = findCatalogReader(readerId);
     const isSplit = Boolean(catReader?.collections?.length);
+    const indexMs: ManuscriptSpec = { readerId, collectionId: "index" };
+    // A collection's page, #/<reader>/<collection>: a view of the same name would win, but none shares one.
+    const collectionId = segs.length === 2 && !READER_VIEWS.includes(segs[1]!) && catReader?.collections?.some((c) => c.id === segs[1])
+      ? segs[1]
+      : undefined;
 
-    // Reader contents (#/<reader>) opens directly for collection-split readers even before downloading any part.
-    if (segs.length === 1) {
+    // Reader contents (#/<reader>) and collection pages open directly for collection-split readers even before
+    // downloading any part.
+    if (segs.length === 1 || collectionId) {
       if (!isReaderInstalled(readerId) && !isSplit) {
-        finish(await renderAutoInstall(root, readerId, location.hash));
+        finish(renderAutoInstall(hostFor(), readerId, location.hash));
         return;
       }
-      await ensureManuscriptCss(readerId);
+      await ensureManuscriptCss(readerId, collectionId);
       if (seq !== routeSeq) return;
-      applyManuscriptAttrs(readerId, getManuscriptEnabled(), "index");
-      finish(await renderReaderContents(root, readerId));
+      finish(await renderReaderContents(
+        hostFor(collectionId ? { readerId, collectionId } : indexMs), readerId, collectionId, params.get("order"), params.has("about"),
+      ));
       return;
     }
 
@@ -88,85 +139,198 @@ async function renderRoute(): Promise<void> {
     if (segs[1] === "read" && segs[2]) {
       const workSlug = segs[2];
       if (!isWorkInstalled(readerId, workSlug)) {
-        finish(await renderAutoInstall(root, readerId, location.hash, workSlug));
+        finish(renderAutoInstall(hostFor(), readerId, location.hash, workSlug));
         return;
       }
+      const initialCol = findCollectionForWork(catReader, workSlug)?.id;
       const [, { renderWorkView }] = await Promise.all([
-        ensureManuscriptCss(readerId),
+        ensureManuscriptCss(readerId, initialCol),
         import("./views/reader"),
       ]);
       if (seq !== routeSeq) return;
-      applyManuscriptAttrs(readerId, getManuscriptEnabled(), workSlug.split("-")[0]);
-      finish(await renderWorkView(root, readerId, workSlug, params.get("cite") ?? undefined, params.get("w") ?? undefined));
+      const host = hostFor({ readerId, collectionId: initialCol, workSlug });
+      finish(await renderWorkView(host, readerId, workSlug, params.get("cite") ?? undefined, params.get("w") ?? undefined));
       return;
     }
 
     // Reference & Study views require at least one installed pack/collection.
     if (!isReaderInstalled(readerId)) {
       if (isSplit) {
-        toast("Download a collection first to use lexicon, search, or study.");
-        await ensureManuscriptCss(readerId);
-        if (seq !== routeSeq) return;
-        applyManuscriptAttrs(readerId, getManuscriptEnabled(), "index");
-        finish(await renderReaderContents(root, readerId));
+        const view = REFERENCE_VIEWS[segs[1]!] ?? "Lexicon";
+        finish(renderNeedsDownload(hostFor(), readerId, location.hash, view));
         return;
       }
-      finish(await renderAutoInstall(root, readerId, location.hash));
+      finish(renderAutoInstall(hostFor(), readerId, location.hash));
       return;
     }
 
-    await ensureManuscriptCss(readerId);
+    await ensureManuscriptCss(readerId, indexMs.collectionId);
     if (seq !== routeSeq) return;
-    applyManuscriptAttrs(readerId, getManuscriptEnabled(), "index");
+    const host = hostFor(indexMs);
 
     if (segs[1] === "lexicon") {
       const { renderLexicon } = await import("./views/reference");
       if (seq !== routeSeq) return;
-      finish(await renderLexicon(root, readerId, params.get("q") ?? ""));
+      finish(await renderLexicon(host, readerId, params.get("q") ?? ""));
       return;
     }
     if (segs[1] === "lemma" && segs[2]) {
+      const lemmaId = Number(segs[2]);
+      if (!Number.isInteger(lemmaId) || lemmaId <= 0) {
+        throw new Error(`Invalid lemma ID “${segs[2]}”`);
+      }
       const { renderLemmaDetail } = await import("./views/reference");
       if (seq !== routeSeq) return;
-      finish(await renderLemmaDetail(root, readerId, Number(segs[2])));
+      finish(await renderLemmaDetail(host, readerId, lemmaId));
       return;
     }
     if (segs[1] === "search") {
       const { renderSearch } = await import("./views/reference");
       if (seq !== routeSeq) return;
-      finish(await renderSearch(root, readerId, params.get("q") ?? ""));
+      finish(await renderSearch(host, readerId, params.get("q") ?? ""));
       return;
     }
     if (segs[1] === "study") {
       const { renderStudyRoom } = await import("./views/study");
       if (seq !== routeSeq) return;
-      finish(await renderStudyRoom(root, readerId, params.get("tab") ?? undefined));
+      finish(await renderStudyRoom(host, readerId, params.get("tab") ?? undefined, params.getAll("g")));
       return;
     }
-    finish(await renderLibrary(root, null));
+    if (segs[1] === "words") {
+      const { renderMyWords } = await import("./views/words");
+      if (seq !== routeSeq) return;
+      finish(await renderMyWords(host, readerId));
+      return;
+    }
+    if (segs[1] === "forms") {
+      const { renderForms } = await import("./views/forms");
+      if (seq !== routeSeq) return;
+      finish(await renderForms(host, readerId, params));
+      return;
+    }
+    finish(await renderLibrary(hostFor()));
   } catch (err) {
     if (seq !== routeSeq) return;
-    root.innerHTML = `<main class="folio">
+    swapIn(path, `<main class="folio">
       <div class="folio-head"><h1>Unable to open view</h1></div>
       <p class="muted">${esc(err instanceof Error ? err.message : String(err))}</p>
       <p><a href="#/">Return to catalogue</a></p>
-    </main>`;
+    </main>`, {}, true);
   }
+}
+
+function sameInstalled(a: readonly InstalledPackRecord[], b: readonly InstalledPackRecord[]): boolean {
+  if (a.length !== b.length) return false;
+  const byFile = new Map(a.map((p) => [p.file, p.sha256]));
+  return b.every((p) => byFile.get(p.file) === p.sha256);
+}
+
+function handleStorageChange(event: StorageChangeEvent): void {
+  const prev: BootInfo | null = appState.bootInfo;
+  if (!prev) return;
+  if (event.status === "locked") {
+    if (prev.storageReason === "locked") return;
+    appState.bootInfo = { ...prev, storageReason: "locked" };
+    if (routeSeq) syncStorageBanner();
+    return;
+  }
+  const next = event.boot;
+  const modeChanged = prev.storageMode !== next.storageMode;
+  const installedChanged = !sameInstalled(prev.installed, next.installed);
+  const dueChanged = prev.dueReviewCount !== next.dueReviewCount;
+  const progressChanged = prev.latestProgress?.corpusId !== next.latestProgress?.corpusId
+    || prev.latestProgress?.workSlug !== next.latestProgress?.workSlug
+    || prev.latestProgress?.lastCite !== next.latestProgress?.lastCite;
+  appState.bootInfo = next;
+  syncInstalled(next.installed);
+  if (next.installed.length) requestPersistentStorage();
+  if (!routeSeq) return;
+
+  const segs = parseHash().path.split("/").filter(Boolean).map(decodeURIComponent);
+  const readingStillInstalled = Boolean(document.querySelector(".desk"))
+    && segs[1] === "read"
+    && Boolean(segs[0] && segs[2] && isWorkInstalled(segs[0], segs[2]))
+    && prev.installed.find((p) => p.kind === "corpus" && p.packId === segs[0])?.sha256
+      === next.installed.find((p) => p.kind === "corpus" && p.packId === segs[0])?.sha256;
+  if (readingStillInstalled && !modeChanged && !routeFailed) {
+    syncStorageBanner();
+    if (dueChanged) window.dispatchEvent(new Event("glossa:review-updated"));
+    return;
+  }
+  if (event.wasLocked || modeChanged || routeFailed || installedChanged || dueChanged || progressChanged) {
+    void renderRoute();
+  } else {
+    syncStorageBanner();
+  }
+}
+
+function wireLaunchQueue(): void {
+  const queue = (window as Window & {
+    launchQueue?: { setConsumer(cb: (params: { targetURL?: string }) => void): void };
+  }).launchQueue;
+  queue?.setConsumer(({ targetURL }) => {
+    if (!targetURL) return;
+    try {
+      const url = new URL(targetURL);
+      // Bare start_url launches simply focus the existing PWA without jumping away from an open book.
+      if (url.origin === location.origin && url.hash && url.hash !== "#/" && url.hash !== location.hash) {
+        location.hash = url.hash;
+      }
+    } catch {
+      // Ignore malformed launch URLs.
+    }
+  });
 }
 
 appState.renderRoute = renderRoute;
 
 async function main(): Promise<void> {
+  syncThemeColor();
+  wireLaunchQueue();
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+    if (readStorage("theme")) return;
+    if (e.matches) document.documentElement.dataset.theme = "dark";
+    else delete document.documentElement.dataset.theme;
+    syncThemeColor();
+  });
   if ("serviceWorker" in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
-  const [boot, cat] = await Promise.all([db.call("boot"), fetchCatalog()]);
-  appState.bootInfo = boot;
-  appState.catalog = cat;
-  syncInstalled(boot.installed);
+  db.onStorageChange(handleStorageChange);
+  // Paint from the saved catalog at once; the network copy replaces it when it differs.
+  const { cached, fresh } = loadCatalog();
+  appState.catalog = cached;
+  appState.catalogSettled = fresh.then((next) => {
+    if (next) appState.catalog = next;
+    return next !== null;
+  });
+  const bootPromise = db.boot().then((boot) => {
+    appState.bootInfo = boot;
+    syncInstalled(boot.installed);
+    return boot;
+  });
+  await Promise.all([bootPromise, cached ? null : appState.catalogSettled]);
+  // Returning readers already keep texts and learner data here; new ones are asked when they first download.
+  if (appState.bootInfo.installed.length) requestPersistentStorage();
 
   window.addEventListener("hashchange", () => void renderRoute());
   await renderRoute();
+  startSync();
+  // The library lists packs and their updates; other views pick up the new catalog on their next render.
+  if (cached) {
+    void appState.catalogSettled.then((changed) => {
+      if (changed && parseHash().path === "/") void renderRoute();
+    });
+  }
 }
 
-void main();
+void main().catch((err) => {
+  clearManuscriptAttrs();
+  document.body.className = "";
+  root.innerHTML = `<main class="folio">
+    <div class="folio-head"><h1>Unable to open Glossa</h1></div>
+    <p class="muted">${esc(err instanceof Error ? err.message : String(err))}</p>
+    <p><button class="rule-btn" type="button" id="boot-retry">Reload</button></p>
+  </main>`;
+  document.getElementById("boot-retry")?.addEventListener("click", () => location.reload());
+});

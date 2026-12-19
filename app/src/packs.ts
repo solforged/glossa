@@ -1,9 +1,11 @@
 // Lazy code-split registry of all language packs + per-reader display script helper (e.g. Sanskrit Devanagari).
 import type { DisplayScript, LanguagePack } from "../../src/lang/types";
+import { resolvePackId, type PackId } from "../../src/sites/registry";
+import { readStorage, writeStorage } from "./state";
 
 type PackLoader = () => Promise<{ pack: LanguagePack }>;
 
-const PACK_LOADERS: Readonly<Record<string, PackLoader>> = {
+const PACK_LOADERS: Readonly<Record<PackId, PackLoader>> = {
   non: () => import("../../packs/non/index"),
   san: () => import("../../packs/san/index"),
   lat: () => import("../../packs/lat/index"),
@@ -23,37 +25,16 @@ const PACK_LOADERS: Readonly<Record<string, PackLoader>> = {
   osp: () => import("../../packs/osp/index"),
 };
 
-/** Maps BCP-47 language codes stored in corpus/user DBs back to pack ids. */
-const CODE_TO_PACK: Readonly<Record<string, string>> = {
-  non: "non",
-  "sa-Latn": "san",
-  la: "lat",
-  grc: "grc",
-  ang: "ang",
-  "lzh-Hant": "lzh",
-  hbo: "hbo",
-  it: "ita",
-  ar: "ara",
-  cu: "chu",
-  got: "got",
-  gmh: "gmh",
-  ru: "rus",
-  fa: "fas",
-  de: "deu",
-  fr: "fra",
-  osp: "osp",
-};
-
-const loaded = new Map<string, Promise<LanguagePack>>();
+const loaded = new Map<PackId, Promise<LanguagePack>>();
 
 export function loadLanguagePack(packIdOrCode: string): Promise<LanguagePack> {
-  const id = PACK_LOADERS[packIdOrCode] ? packIdOrCode : CODE_TO_PACK[packIdOrCode];
-  if (!id || !PACK_LOADERS[id]) {
+  const id = resolvePackId(packIdOrCode);
+  if (!id) {
     return Promise.reject(new Error(`Unknown language pack "${packIdOrCode}"`));
   }
   let p = loaded.get(id);
   if (!p) {
-    p = PACK_LOADERS[id]!()
+    p = PACK_LOADERS[id]()
       .then((m) => m.pack)
       .catch((err) => {
         loaded.delete(id);
@@ -65,19 +46,24 @@ export function loadLanguagePack(packIdOrCode: string): Promise<LanguagePack> {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Display script switching, per reader at runtime
+// Display script switching, per language pack (with per-reader override fallback) at runtime
 
+const BASE_SCRIPT = "__base__";
 const originals = new WeakMap<Text, string>();
 
 export function activeDisplayScript(readerId: string, pack: LanguagePack): DisplayScript | undefined {
   if (!pack.scripts?.length) return undefined;
-  const saved = localStorage.getItem(`${readerId}-script`);
-  return pack.scripts.find((s) => s.id === saved);
+  const saved = readStorage(`${readerId}-script`) ?? readStorage(`script-${pack.code}`);
+  if (saved === BASE_SCRIPT) return undefined;
+  if (saved) return pack.scripts.find((s) => s.id === saved);
+  if (pack.defaultScript) return pack.scripts.find((s) => s.id === pack.defaultScript);
+  return undefined;
 }
 
-export function setDisplayScript(readerId: string, scriptId: string): void {
-  if (scriptId) localStorage.setItem(`${readerId}-script`, scriptId);
-  else localStorage.removeItem(`${readerId}-script`);
+export function setDisplayScript(readerId: string, scriptId: string, pack?: LanguagePack): void {
+  const value = scriptId || BASE_SCRIPT;
+  writeStorage(`${readerId}-script`, value);
+  if (pack) writeStorage(`script-${pack.code}`, value);
 }
 
 function collectTextNodes(el: Element): Text[] {

@@ -1,0 +1,36 @@
+/* Machiavelli — Cinquecento capitals and italic chapter rubrics. */
+@import "@fontsource/cinzel/400.css";
+
+:root[data-manuscript="machiavelli"] {
+  --ed-display: "Cinzel", var(--serif);
+  --ed-title-size: clamp(1.8rem, 3.3vw, 2.38rem);
+  --ed-rubric-style: italic;
+  --accent: #7f2620;
+  --ed-rubric-ink: #8c1f25;
+  /* Darkened from #8e6d2f for small numerals on the light stock. */
+  --ed-ink-2: #8b692d;
+}
+:root:not([data-theme])[data-manuscript="machiavelli"] { --bg: #f6f2ea; }
+:root[data-theme="sepia"][data-manuscript="machiavelli"] {
+  --accent: #73201b;
+  --ed-rubric-ink: #7e1c21;
+  --ed-ink-2: #7f6028;
+}
+:root[data-theme="dark"][data-manuscript="machiavelli"] {
+  --accent: #e2867a;
+  --ed-rubric-ink: var(--accent);
+  --ed-ink-2: #dfb05c;
+}
+
+:root[data-manuscript="machiavelli"] .rubric { font-weight: 400; }
+:root[data-manuscript="machiavelli"] .rubric .chap {
+  color: var(--ed-ink-2);
+  font-family: var(--ed-display);
+  font-style: normal;
+  font-size: 0.88em;
+  letter-spacing: 0.05em;
+}
+:root[data-manuscript="machiavelli"] .ms-explicit-label {
+  font-style: normal;
+  letter-spacing: 0.14em;
+}
