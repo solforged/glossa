@@ -98,6 +98,7 @@ export const READERS = {
   vulgate: { pack: "lat", shelf: "bible" },
   slavonic: { pack: "chu", shelf: "bible" },
   "french-history": { pack: "fra", shelf: "history" },
+  "french-scholarship": { pack: "fra", shelf: "scholarship" },
 } as const satisfies Readonly<Record<string, { pack: PackId; shelf: ShelfId }>>;
 
 export type ReaderId = keyof typeof READERS;
@@ -134,6 +135,8 @@ export const MOVED: Readonly<Record<string, { reader: ReaderId; collection: stri
   rigveda: { reader: "sanskrit", collection: "rigveda" },
   upanishads: { reader: "sanskrit", collection: "upanishads" },
   gita: { reader: "sanskrit", collection: "gita" },
+  fustel: { reader: "french-scholarship", collection: "cite-antique" },
+  sorel: { reader: "french-scholarship", collection: "ruine" },
   muqaddimah: { reader: "arabic", collection: "muqaddimah" },
   "wisdom-arabic": { reader: "arabic", collection: "house-of-wisdom" },
   shahnameh: { reader: "persian", collection: "rostam-and-sohrab" },
