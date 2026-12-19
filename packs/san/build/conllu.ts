@@ -25,7 +25,7 @@ export interface DcsSourceSentence {
   tokens: DcsToken[];
 }
 
-/** Citation resolution and source exceptions belong to corpora/sanskrit/gita/alignment.ts. */
+/** Citation resolution and source exceptions belong to corpora/san/sanskrit/gita/alignment.ts. */
 export interface DcsSentence extends DcsSourceSentence {
   verse: number;
   part: number;

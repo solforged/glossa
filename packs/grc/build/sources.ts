@@ -1,4 +1,4 @@
-// Pinned dictionaries every Ancient Greek reader (corpora/greek, corpora/greek-bible) shares, and the cache they live
+// Pinned dictionaries every Ancient Greek reader (corpora/grc/greek, corpora/grc/greek-bible) shares, and the cache they live
 // in: Autenrieth's Homeric Dictionary (Harper, 1891; Perseus text 1999.04.0073, which Perseus serves only from its
 // "hopper" and has no GitHub copy of); the Middle Liddell (canonical-pdlrefwk, CC BY-SA 4.0) and the LSJ
 // (PerseusDL/lexica, CC BY-SA 4.0). Each file is checked against its SHA-256 after download. The hopper gives no stable

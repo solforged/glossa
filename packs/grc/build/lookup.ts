@@ -1,8 +1,8 @@
 // Looks up a Greek reader's lemmas in the dictionaries (Autenrieth's Homeric Dictionary for Homer's words, the Middle
 // Liddell, the LSJ) and writes each lemma's dictionary record and lexicon gloss: AGDT's lemmas for Homer and GLAUx's
-// for the other collections of the Ancient Greek reader (corpora/greek/build.ts), the Tischendorf edition's for the
-// New Testament of the Greek Bible reader (corpora/greek-bible/new-testament/build.ts), which brings Dodson's entries
-// of its own, and lxx-morph's for its Septuagint (corpora/greek-bible/septuagint/build.ts), some of which the
+// for the other collections of the Ancient Greek reader (corpora/grc/greek/build.ts), the Tischendorf edition's for the
+// New Testament of the Greek Bible reader (corpora/grc/greek-bible/new-testament/build.ts), which brings Dodson's entries
+// of its own, and lxx-morph's for its Septuagint (corpora/grc/greek-bible/septuagint/build.ts), some of which the
 // dictionaries list under another headword; mergeLookups joins those two collections' lookups.
 import type { Article, DictHit } from "../../../src/lib/dict";
 import { abridge } from "../../../scripts/core/abridge";

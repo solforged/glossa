@@ -3,7 +3,7 @@
 // build counts, for each lemma of its text, the Greek lemmas its tokens translate, and shows them as a dictionary
 // (λέγω in 884 of 1,022 places), each glossed from Dodson's lexicon of the Greek New Testament: for languages whose
 // dictionaries are thin, the Greek says what a word means where it is used. The Vulgate edition counts the same way the
-// Hebrew's and the Septuagint's lemmas aligned with its Old Testament (corpora/vulgate/tools/align.ts).
+// Hebrew's and the Septuagint's lemmas aligned with its Old Testament (corpora/lat/vulgate/tools/align.ts).
 import type { Article } from "../../../src/lib/dict";
 import { esc } from "../../../scripts/core/html";
 

@@ -1,5 +1,5 @@
 // English labels for Latin morphology: LASLA's UD features as packs/lat/build/morph.ts keeps them, and PROIEL's tags as
-// the Vulgate edition restates them in LASLA's terms (corpora/vulgate/build.ts). Tense and aspect combine into the Latin
+// the Vulgate edition restates them in LASLA's terms (corpora/lat/vulgate/build.ts). Tense and aspect combine into the Latin
 // tense names (Aspect=Perf|Tense=Past is the perfect, Aspect=Imp|Tense=Past the imperfect).
 import { parseMorph } from "../../src/lib/morph";
 import type { MorphLabel } from "../../src/lang/types";

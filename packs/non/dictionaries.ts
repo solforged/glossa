@@ -1,4 +1,4 @@
-// The Old Norse dictionaries, in word-panel order. corpora/edda/build.ts writes their entries under these ids.
+// The Old Norse dictionaries, in word-panel order. corpora/non/edda/build.ts writes their entries under these ids.
 import { parseMorph } from "../../src/lib/morph";
 import type { Dictionary } from "../../src/lang/types";
 import type { DictHit } from "../../src/lib/dict";

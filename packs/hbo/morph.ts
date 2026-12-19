@@ -70,10 +70,10 @@ export function describeMorph(morph: string): MorphLabel {
     return labels.length > 1 ? `${labels.slice(0, -1).join(", ")} or ${labels.at(-1)}` : (labels[0] ?? "");
   };
   const suffix = feats.Clitic !== undefined;
-  const nominal = (upos === "NOUN" || upos === "ADJ" || upos === "NUM") && feats.Number !== undefined;
+  const nominal = (upos === "NOUN" || upos === "ADJ" || upos === "NUM") && (feats.Number !== undefined || feats.Definite !== undefined);
   const participle = feats.VerbForm?.includes("Part") ?? false;
-  // The absolute state is the unmarked one: it has no feature, but the form names it.
-  const state = v("Definite") || (nominal || participle ? "absolute" : "");
+  // The absolute state is the unmarked one: it has no feature, but an inflected nominal or participle names it.
+  const state = v("Definite") || (nominal || (participle && feats.Number !== undefined) ? "absolute" : "");
   const props: string[] = [];
   let pos = POS[upos]!;
   let form: string[] = [];
@@ -81,7 +81,7 @@ export function describeMorph(morph: string): MorphLabel {
   if (upos === "VERB") {
     const stem = v("HebBinyan");
     if (participle) form = [stem, v("Voice"), `participle,`, v("Gender"), v("Number"), state];
-    else if (feats.VerbForm?.includes("Inf")) form = [stem, `infinitive ${feats.Definite ? "construct" : "absolute"}`];
+    else if (feats.VerbForm?.includes("Inf")) form = [stem, `infinitive ${v("Definite") || "absolute"}`];
     else form = [stem, `${v("HebConj") || v("Mood") || v("Aspect")},`, v("Person"), v("Gender"), v("Number")];
   } else if (upos === "PRON") {
     pos = `${v("PronType")} pronoun`;

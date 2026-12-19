@@ -11,4 +11,11 @@ export const pack: LanguagePack = {
   searchKey,
   describeMorph,
   dictionaries: DICTIONARIES,
+  readingAid: {
+    label: "Reading",
+    modes: [
+      { id: "off", label: "Characters" },
+      { id: "translit", label: "Pinyin", note: "Citation pinyin" },
+    ],
+  },
 };

@@ -1,5 +1,5 @@
 // English labels for Old Spanish morphology: UD's word classes and features (src/lang/ud.ts) as the Cid's tagging
-// gives them (corpora/spanish/data/ANNOTATION.md). Spanish grammar names two tenses its own way: Tense=Past is the
+// gives them (corpora/osp/spanish/data/ANNOTATION.md). Spanish grammar names two tenses its own way: Tense=Past is the
 // preterite (fabló), Tense=Pqp the old pluperfect indicative in -ra (pararan, 'had arranged'). The future subjunctive
 // (fuéredes) is Mood=Sub with Tense=Fut, the conditional (podrié) Mood=Cnd; the gerund (llorando) is VerbForm=Ger,
 // as in the UD Spanish treebanks.

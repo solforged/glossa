@@ -101,10 +101,13 @@ const SHOWN_TAGS: Readonly<Record<string, string>> = {
   vulgar: "vulgar", slang: "slang", Quranic: "Quranic", Islam: "Islam",
 };
 const CLASSIFYING_TAGS: Readonly<Record<string, true>> = { "form-of": true, "alt-of": true };
+const ABBREV_TAGS: Readonly<Record<string, true>> = { abbreviation: true, initialism: true, acronym: true };
+const ABBREV_GLOSS = /^(?:abbreviation|initialism|acronym)\s+of\b/iu;
 
 /** The sense ids kaikki gives a word are not stable, so nothing here keys on them; the order of a page's senses is. */
 const keepTags = (tags: readonly string[] | undefined): string[] =>
-  (tags ?? []).filter((tag) => Object.hasOwn(SHOWN_TAGS, tag) || Object.hasOwn(CLASSIFYING_TAGS, tag));
+  (tags ?? []).filter((tag) =>
+    Object.hasOwn(SHOWN_TAGS, tag) || Object.hasOwn(CLASSIFYING_TAGS, tag) || Object.hasOwn(ABBREV_TAGS, tag));
 
 // ---------------------------------------------------------------------------------------------------------------
 // Extract
@@ -167,7 +170,15 @@ function slim(raw: KaikkiEntry): WiktEntry | undefined {
   return { word: raw.word, voc, pos: raw.pos, head, senses };
 }
 
-const redirects = (entry: WiktEntry): string[] => entry.senses.flatMap((sense) => [...sense.alt_of ?? [], ...sense.form_of ?? []]);
+const isAbbreviation = (sense: WiktSense): boolean =>
+  Boolean(sense.tags?.some((tag) => Object.hasOwn(ABBREV_TAGS, tag)))
+  || sense.glosses.some((gloss) => ABBREV_GLOSS.test(gloss));
+
+/** Redirect targets to follow, skipping abbreviations/initialisms/acronyms (such as ب "abbreviation of باب"). */
+const redirects = (entry: WiktEntry): string[] =>
+  entry.pos === "abbrev"
+    ? []
+    : entry.senses.flatMap((sense) => (isAbbreviation(sense) ? [] : [...sense.alt_of ?? [], ...sense.form_of ?? []]));
 
 /** The vocalized head words of an entry: a page that has several ways of vocalizing a word lists them ("إِصْبَع or إِصْبِع or إِصْبُع"). */
 const headWords = (entry: WiktEntry): string[] => entry.voc.split(" or ");
