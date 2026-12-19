@@ -99,6 +99,7 @@ export const READERS = {
   slavonic: { pack: "chu", shelf: "bible" },
   "french-history": { pack: "fra", shelf: "history" },
   klyuchevsky: { pack: "rus", shelf: "history" },
+  altertum: { pack: "deu", shelf: "scholarship" },
   "french-scholarship": { pack: "fra", shelf: "scholarship" },
   "russian-radicals": { pack: "rus", shelf: "left" },
   gcr: { pack: "deu", shelf: "conservative-revolution" },
