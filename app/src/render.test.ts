@@ -1,0 +1,350 @@
+import { describe, expect, it } from "bun:test";
+import { pack as araPack } from "../../packs/ara/index";
+import { pack as fasPack } from "../../packs/fas/index";
+import { pack as lzhPack } from "../../packs/lzh/index";
+import type { DictHit } from "../../src/lib/dict";
+import type { PackedSiteMeta } from "../../src/lib/pack-codec";
+import type { AnalysisSummary, DecodedRow } from "./protocol";
+import {
+  applyReadingAid,
+  formatReadingHtml,
+  isRowVocalized,
+  originalTokenText,
+  renderLemmaReadingHtml,
+  renderRowHtml,
+  renderWordPanelBody,
+  resolveTokenAid,
+} from "./render";
+
+const BASE_SITE: PackedSiteMeta = {
+  id: "test",
+  name: "Test",
+  shortName: "Test",
+  eyebrow: "",
+  lede: "",
+  credits: "",
+  corpus: "",
+  searchHint: "",
+  searchPlaceholder: "",
+  countNote: "",
+  collections: [],
+  groups: [],
+  sides: [
+    { id: "src", role: "source", label: "Source" },
+    { id: "en", role: "translation", label: "English", lang: "en" },
+  ],
+  sourceNotes: { e: "", a: "", w: "", n: "" },
+};
+
+const analysis = (overrides: Partial<AnalysisSummary> & Pick<AnalysisSummary, "id" | "lemma">): AnalysisSummary => ({
+  lemmaId: overrides.id,
+  homograph: "",
+  morph: "NOUN",
+  src: "e",
+  seg: null,
+  count: 1,
+  ...overrides,
+});
+
+describe("aligned row pair indexing", () => {
+  it("stamps sequential --pair indices on 1-to-1 stanza/prose aligned rows", () => {
+    const row: DecodedRow = {
+      id: 1,
+      ord: 0,
+      cite: "1",
+      continues: false,
+      sourceUnits: [{ kind: "stanza", lines: [[["子", [1]], ["曰", [2]]], [["有", [3]]]] }],
+      translationSides: [[{ kind: "prose", lines: ["The Master said."] }, { kind: "prose", lines: ["Is it not pleasant?"] }]],
+    };
+    const html = renderRowHtml(row, BASE_SITE, lzhPack, ["src", "en"], {}, {}, false, {
+      levels: [],
+      sources: {},
+    });
+    expect(html).toContain('class="row aligned"');
+    expect(html).toContain('style="--pairs: 2"');
+    expect(html).toContain('<div class="l" style="--pair:1">');
+    expect(html).toContain('<div class="l" style="--pair:2">');
+    expect(html).toContain('<p class="prose" style="--pair:1">The Master said.</p>');
+    expect(html).toContain('<p class="prose" style="--pair:2">Is it not pleasant?</p>');
+  });
+});
+
+describe("formatReadingHtml and lemma reading transliteration", () => {
+  it("wraps Arabic root runs with lang and dir=rtl", () => {
+    expect(formatReadingHtml("root ع.ب.د", araPack, true)).toBe('root <span lang="ar" dir="rtl">ع.ب.د</span>');
+    expect(formatReadingHtml("xué (MC haewk)", lzhPack, false)).toBe("xué (MC haewk)");
+  });
+
+  it("combines Arabic lemma transliteration with formatted root metadata", () => {
+    const hit: DictHit = { entries: {}, reading: "root ع.ب.د" };
+    const html = renderLemmaReadingHtml(araPack, "عَبْد", hit, true);
+    expect(html).toContain('<span class="translit" dir="ltr">ʿabd</span>');
+    expect(html).toContain('root <span lang="ar" dir="rtl">ع.ب.د</span>');
+  });
+
+  it("omits transliteration for unvocalized Arabic lemmas", () => {
+    expect(renderLemmaReadingHtml(araPack, "كتاب", undefined, true)).toBe("");
+  });
+
+  it("extracts Steingass Persian reading preferring the alif-madda-preserving match", () => {
+    const hit: DictHit = {
+      entries: {
+        steingass: [
+          { head: "آگر", sections: [{ grammar: "<i>āgar, āgir</i>", text: "First." }] },
+          { head: "اگر", sections: [{ grammar: "<i>agar</i>", text: "If." }] },
+        ],
+      },
+    };
+    expect(fasPack.readingAid?.extractReading?.(hit, "اگر")).toBe("agar");
+    expect(fasPack.readingAid?.extractReading?.(hit, "آگر")).toBe("āgar, āgir");
+    expect(renderLemmaReadingHtml(fasPack, "اگر", hit, true)).toBe('<span class="reading translit" dir="ltr">agar</span>');
+  });
+
+  it("prefers exact-madda match when Steingass uses tāʾ marbūṭa or falls back when absent", () => {
+    const asuda: DictHit = {
+      entries: {
+        steingass: [
+          { head: "آسودة", sections: [{ grammar: "<i>āsūda</i>", text: "At rest." }] },
+          { head: "اسوده", sections: [{ grammar: "<i>usūda</i>", text: "Other." }] },
+        ],
+      },
+    };
+    expect(fasPack.readingAid?.extractReading?.(asuda, "آسوده")).toBe("āsūda");
+    const awardan: DictHit = {
+      entries: {
+        steingass: [{ head: "اوردن", sections: [{ grammar: "<i>āwardan</i>", text: "To bring." }] }],
+      },
+    };
+    expect(fasPack.readingAid?.extractReading?.(awardan, "آوردن")).toBe("āwardan");
+  });
+
+  it("keeps the fitting gloss, collection, and saved notes with the right homograph", () => {
+    const html = renderWordPanelBody({
+      readerId: "persian",
+      collectionId: "poems",
+      workSlug: "ghazal",
+      cite: "4",
+      tokIdx: 0,
+      word: "از",
+      site: BASE_SITE,
+      pack: fasPack,
+      analyses: [
+        analysis({ id: 1, lemma: "از", homograph: "1", morph: "ADP", src: "a" }),
+        analysis({ id: 2, lemma: "از", homograph: "2", morph: "ADP", src: "a" }),
+      ],
+      dicts: {
+        "از": { entries: { wikt: [
+          { head: "آز", sections: [{ classes: ["NOUN"], senses: [{ gloss: "greed" }] }] },
+          { head: "از", sections: [{ classes: ["ADP"], senses: [{ gloss: "of, from" }] }] },
+        ] } },
+      },
+      partDicts: {},
+      paradigms: {},
+      vocab: {},
+      cards: [{
+        id: 81, lang: "fa", lemma: "از", homograph: "2", corpusId: "persian", workSlug: "ghazal", cite: "4", tokIdx: 0,
+        kind: "word", morphUd: "ADP", userNote: "first <note>\nsecond", dueAt: 1, stability: null, difficulty: null,
+        reviewedAt: null, createdAt: 1,
+      }],
+    });
+    const [first, second] = html.split('<div class="an"').slice(1);
+    expect(first).toContain('<span class="wp-gloss" lang="en">of, from</span>');
+    expect(first).toContain('class="dict-article other-homograph"');
+    expect(first).not.toContain("Edit note");
+    expect(second).toContain('#/persian/lemma/2?collection=poems');
+    expect(second).toContain("Edit note");
+    expect(second).toContain("first &lt;note&gt;…");
+    expect(second).not.toContain("<note>");
+  });
+
+  it("renders Arabic segment and sandhi-strip transliteration in the word panel", () => {
+    const html = renderWordPanelBody({
+      readerId: "arabic",
+      workSlug: "book-one",
+      cite: "1",
+      tokIdx: 0,
+      word: "والحضر",
+      site: BASE_SITE,
+      pack: araPack,
+      analyses: [
+        analysis({ id: 1, lemma: "وَ", morph: "CCONJ", seg: "وَ" }),
+        analysis({ id: 2, lemma: "حَضَر", morph: "NOUN", seg: "الحَضَرِ" }),
+      ],
+      dicts: { "حَضَر": { entries: {}, reading: "root ح.ض.ر" } },
+      partDicts: {},
+      paradigms: {},
+      vocab: {},
+      cards: [],
+    });
+    expect(html).toContain('<span class="sandhi-translit" dir="ltr">wa + al-ḥaḍari</span>');
+    expect(html).toContain('al-ḥaḍari');
+    expect(html).toContain('root <span lang="ar" dir="rtl">ح.ض.ر</span>');
+  });
+});
+
+describe("resolveTokenAid", () => {
+  it("vocalizes and transliterates Arabic via segments and skips unvocalized tokens", () => {
+    const segs = [
+      analysis({ id: 1, lemma: "وَ", morph: "CCONJ", seg: "وَ" }),
+      analysis({ id: 2, lemma: "عُمْران", seg: "العُمْرانِ" }),
+    ];
+    expect(resolveTokenAid("والعمران", segs, araPack, "off")).toEqual({ base: "والعمران" });
+    expect(resolveTokenAid("والعمران", segs, araPack, "vowels")).toEqual({ base: "وَالعُمْرانِ" });
+    expect(resolveTokenAid("والعمران", segs, araPack, "translit")).toEqual({ base: "وَالعُمْرانِ", ruby: "wa-l-ʿumrāni" });
+    expect(resolveTokenAid("الكتاب", [], araPack, "translit")).toEqual({ base: "الكتاب" });
+  });
+
+  it("transliterates vocalized Persian and skips unvocalized content words or punctuation", () => {
+    expect(resolveTokenAid("اَفگَنَد", [], fasPack, "translit")).toEqual({ base: "اَفگَنَد", ruby: "afganad" });
+    expect(resolveTokenAid("کتاب", [], fasPack, "translit")).toEqual({ base: "کتاب" });
+    expect(resolveTokenAid("،", [], fasPack, "translit")).toEqual({ base: "،" });
+  });
+
+  it("uses Classical Chinese analysis reading for pinyin ruby", () => {
+    const an = [analysis({ id: 1, lemma: "學", morph: "VERB", reading: "xué" })];
+    expect(resolveTokenAid("學", an, lzhPack, "translit")).toEqual({ base: "學", ruby: "xué" });
+    expect(resolveTokenAid("學", [analysis({ id: 2, lemma: "學" })], lzhPack, "translit")).toEqual({ base: "學" });
+  });
+});
+
+describe("applyReadingAid DOM round-trip", () => {
+  it("replaces with <ruby><rb><rt dir=ltr aria-hidden=true> and restores original plain text", () => {
+    type FakeEl = {
+      nodeType: number;
+      tagName: string;
+      className: string;
+      dataset: Record<string, string>;
+      dir: string;
+      attrs: Record<string, string>;
+      text: string;
+      parent: FakeEl | null;
+      children: FakeEl[];
+      readonly previousSibling: FakeEl | null;
+      readonly firstElementChild: FakeEl | null;
+      readonly lastElementChild: FakeEl | null;
+      readonly childNodes: FakeEl[];
+      readonly classList: { contains(c: string): boolean };
+      textContent: string;
+      setAttribute(k: string, v: string): void;
+      append(...nodes: FakeEl[]): void;
+      before(node: FakeEl): void;
+      remove(): void;
+      replaceChildren(...nodes: FakeEl[]): void;
+      querySelectorAll(sel: string): FakeEl[];
+    };
+    const makeEl = (tag: string, text = "", dataset: Record<string, string> = {}, className = ""): FakeEl => {
+      const el: FakeEl = {
+        nodeType: 1,
+        tagName: tag.toUpperCase(),
+        className,
+        dataset,
+        dir: "",
+        attrs: {},
+        text,
+        parent: null,
+        children: [],
+        get previousSibling() {
+          if (!el.parent) return null;
+          const idx = el.parent.children.indexOf(el);
+          return idx > 0 ? el.parent.children[idx - 1]! : null;
+        },
+        get firstElementChild() { return el.children[0] ?? null; },
+        get lastElementChild() { return el.children.at(-1) ?? null; },
+        get childNodes() { return el.children; },
+        classList: { contains: (c) => el.className.split(/\s+/).includes(c) },
+        get textContent() { return el.children.length ? el.children.map((c) => c.textContent).join("") : el.text; },
+        set textContent(v: string) { el.children = []; el.text = v; },
+        setAttribute(k, v) { el.attrs[k] = v; },
+        append(...nodes) { for (const n of nodes) { n.parent = el; el.children.push(n); } },
+        before(node) {
+          if (!el.parent) return;
+          node.parent = el.parent;
+          const idx = el.parent.children.indexOf(el);
+          if (idx >= 0) el.parent.children.splice(idx, 0, node);
+        },
+        remove() {
+          if (!el.parent) return;
+          const idx = el.parent.children.indexOf(el);
+          if (idx >= 0) el.parent.children.splice(idx, 1);
+          el.parent = null;
+        },
+        replaceChildren(...nodes) { el.children = []; el.text = ""; el.append(...nodes); },
+        querySelectorAll(sel) {
+          const out: FakeEl[] = [];
+          const walk = (n: FakeEl) => {
+            if (sel === "wbr.ruby-wbr" && n.tagName === "WBR" && n.classList.contains("ruby-wbr")) out.push(n);
+            else if (sel.includes(".w[data-a]") && n.classList.contains("w") && "a" in n.dataset) out.push(n);
+            for (const c of n.children) walk(c);
+          };
+          walk(el);
+          return out;
+        },
+      };
+      return el;
+    };
+    const prevDoc = globalThis.document;
+    (globalThis as unknown as { document: { createElement: (t: string) => FakeEl } }).document = {
+      createElement: (t: string) => makeEl(t),
+    };
+    try {
+      const word = makeEl("span", "والعمران", { a: "1 2" }, "w");
+      const plain = makeEl("span", "مجهول", { a: "" }, "w");
+      const scope = makeEl("div");
+      const space = { ...makeEl("#text", " "), nodeType: 3 };
+      scope.append(word, space, plain);
+      const analyses = {
+        1: analysis({ id: 1, lemma: "وَ", morph: "CCONJ", seg: "وَ" }),
+        2: analysis({ id: 2, lemma: "عُمْران", seg: "العُمْرانِ" }),
+      };
+
+      applyReadingAid(scope as unknown as Element, araPack, "vowels", analyses);
+      expect(word.textContent).toBe("وَالعُمْرانِ");
+      expect(word.firstElementChild).toBeNull();
+      expect(originalTokenText(word as unknown as Element)).toBe("والعمران");
+
+      applyReadingAid(scope as unknown as Element, araPack, "translit", analyses);
+      expect(word.firstElementChild?.tagName).toBe("RUBY");
+      expect(word.firstElementChild?.firstElementChild?.tagName).toBe("RB");
+      expect(word.firstElementChild?.firstElementChild?.textContent).toBe("وَالعُمْرانِ");
+      expect(word.firstElementChild?.lastElementChild?.tagName).toBe("RT");
+      expect(word.firstElementChild?.lastElementChild?.textContent).toBe("wa-l-ʿumrāni");
+      expect(word.firstElementChild?.lastElementChild?.dir).toBe("ltr");
+      expect(word.firstElementChild?.lastElementChild?.attrs["aria-hidden"]).toBe("true");
+      expect(plain.firstElementChild).toBeNull();
+      expect(plain.textContent).toBe("مجهول");
+      expect(scope.children.filter((c) => c.tagName === "WBR").length).toBe(0);
+
+      applyReadingAid(scope as unknown as Element, araPack, "off", analyses);
+      expect(word.firstElementChild).toBeNull();
+      expect(word.textContent).toBe("والعمران");
+
+      // Adjacent whitespace-less CJK .w tokens get a single <wbr class="ruby-wbr"> between them, removed on off.
+      const cjkScope = makeEl("div");
+      const c1 = makeEl("span", "子", { a: "10" }, "w");
+      const c2 = makeEl("span", "曰", { a: "11" }, "w");
+      const c3 = makeEl("span", "。", {}, "");
+      cjkScope.append(c1, c2, c3);
+      const cjkAn = {
+        10: analysis({ id: 10, lemma: "子", reading: "zǐ" }),
+        11: analysis({ id: 11, lemma: "曰", reading: "yuē" }),
+      };
+      applyReadingAid(cjkScope as unknown as Element, lzhPack, "translit", cjkAn);
+      applyReadingAid(cjkScope as unknown as Element, lzhPack, "translit", cjkAn);
+      expect(cjkScope.children.map((c) => c.tagName)).toEqual(["SPAN", "WBR", "SPAN", "SPAN"]);
+      applyReadingAid(cjkScope as unknown as Element, lzhPack, "off", cjkAn);
+      expect(cjkScope.children.map((c) => c.tagName)).toEqual(["SPAN", "SPAN", "SPAN"]);
+
+      // Unvocalized Persian/Arabic passages skip inline ruby so function/long-vowel words do not leak scattered glosses.
+      const unvocScope = makeEl("div");
+      const fasWords = ["و", "در", "بیت", "دار", "قصّه"].map((t, i) => makeEl("span", t, { a: String(i) }, "w"));
+      for (const fw of fasWords) unvocScope.append(fw);
+      expect(applyReadingAid(unvocScope as unknown as Element, fasPack, "translit", {})).toBe(0);
+      expect(fasWords.every((fw) => fw.firstElementChild === null)).toBe(true);
+      expect(isRowVocalized(unvocScope as unknown as Element, fasPack, {})).toBe(false);
+      expect(isRowVocalized(scope as unknown as Element, araPack, analyses)).toBe(true);
+      expect(isRowVocalized(cjkScope as unknown as Element, lzhPack, cjkAn)).toBe(true);
+    } finally {
+      (globalThis as unknown as { document: Document }).document = prevDoc;
+    }
+  });
+});

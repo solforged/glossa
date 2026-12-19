@@ -1,56 +1,61 @@
 // Shared top bar, unified command/jump palette, and offline storage modal.
 import type { LanguagePack } from "../../src/lang/types";
-import { formatCite, resolveCite } from "../../src/lib/cite";
+import { formatCite, isBareCite, resolveCite } from "../../src/lib/cite";
 import type { CatalogWork } from "../../src/lib/pack-codec";
 import { PACK_CODES, READERS, type ReaderId } from "../../src/sites/registry";
 import {
-  addPasskey,
-  createAccount,
-  deleteAccount,
-  onSyncStatus,
-  passkeysSupported,
-  signIn,
-  signOut,
-  syncNow,
-  syncStatus,
-  type SyncStatus,
+    addPasskey,
+    createAccount,
+    deleteAccount,
+    onSyncStatus,
+    passkeysSupported,
+    signIn,
+    signOut,
+    syncNow,
+    syncStatus,
+    type SyncStatus,
 } from "./account";
 import { db } from "./db.client";
 import { activeDisplayScript, setDisplayScript } from "./packs";
-import { esc, formatBytes } from "./render";
+import { esc, formatBytes, grammarInventoryGroups } from "./render";
 import {
-  appState,
-  authorLinks,
-  collectionHash,
-  downloadBytes,
-  findCollectionForWork,
-  getFontSize,
-  getLineHeight,
-  getTheme,
-  go,
-  hasCollectionPages,
-  isCatalogSchemaIncompatible,
-  isCollectionInstalled,
-  isReaderInstalled,
-  languageEditions,
-  packIdForReader,
-  readerEntryHash,
-  reloadAppShell,
-  removeCollectionPack,
-  requireStorage,
-  savedLabel,
-  setFontSize,
-  setLineHeight,
-  setTheme,
-  syncInstalled,
-  toast,
-  workHash,
-  type AuthorLink,
-  type Crumb,
-  type FontSize,
-  type LineHeight,
-  type ReadingMode,
-  type Theme,
+    appState,
+    authorLinks,
+    collectionHash,
+    downloadBytes,
+    findCatalogReader,
+    findCollectionForWork,
+    getFontSize,
+    getLineHeight,
+    getReadingAid,
+    getTheme,
+    go,
+    isCatalogSchemaIncompatible,
+    isCollectionInstalled,
+    isReaderInstalled,
+    isWorkInstalled,
+    languageEditions,
+    languageHash,
+    packIdForReader,
+    readerEntryHash,
+    reloadAppShell,
+    removeCollectionPack,
+    requireStorage,
+    savedLabel,
+    setFontSize,
+    setLineHeight,
+    setReadingAid,
+    setTheme,
+    syncInstalled,
+    toast,
+    workHash,
+    type AuthorLink,
+    type Crumb,
+    type FontSize,
+    type LineHeight,
+    type ReadingAidMode,
+    type ReadingMode,
+    type Theme
 } from "./state";
 import { indexWorks, searchWorks, type WorkIndex, type WorkSeries } from "./work-search";
 import "./work-search.css";
@@ -63,9 +68,13 @@ export interface TopbarOptions {
   hideReaderNav?: boolean;
   /** The language (pack id) of a page that belongs to no one edition, such as Words; an edition implies its own. */
   lang?: string;
+  /** The collection being read or browsed, used for the initial glossary and search scope. */
+  collectionId?: string;
   activeNav?: "glossary" | "search" | "forms" | "study" | "words" | "review";
+  /** Whether to offer Forms; defaults to checking `pack` and the reading lens when present. */
+  hasForms?: boolean;
   pack?: LanguagePack;
-  /** The open work's own contents (its outline and sibling works), set in the contents drawer between the way up and the back matter. */
+  /** The open work's outline and sibling works, below the edition links in the contents drawer. */
   contents?: string;
   /** Reading-view controls (only on the reading desk, which also gets the running citation). */
   reading?: {
@@ -110,7 +119,17 @@ const LINE_HEIGHTS = [
   { id: "loose", label: "Relaxed" },
 ] as const satisfies readonly { id: LineHeight; label: string }[];
 
-const isPhone = () => window.matchMedia("(max-width: 760px)").matches;
+const STATIC = import.meta.env.VITE_STATIC === "1";
+const PHONE_MQ = "(max-width: 760px)";
+const NAV_COLLAPSE_MQ = "(max-width: 900px)";
+const isPhone = () => window.matchMedia(PHONE_MQ).matches;
+
+/** True when the reader carries inflected grammatical forms worth offering in the Forms view. */
+export function readerHasForms(pack: LanguagePack | undefined, inventory?: readonly string[]): boolean {
+  if (pack?.code === "lzh" || pack?.code.startsWith("lzh-")) return false;
+  if (!inventory) return true;
+  return Boolean(pack && grammarInventoryGroups(inventory, pack).length > 0);
+}
 
 function translationHelp(mode: ReadingMode): string {
   if (mode === "parallel" && isPhone()) return "Original with translation below";
@@ -157,12 +176,13 @@ function applyLineHeight(leading: LineHeight): void {
   });
 }
 
-/** The accent dot on Aa, which holds the Highlights and grammar controls, shows while Marks or a form is on. */
+/** The accent dot on Aa shows while Marks, a grammatical-form lens, or an inline reading aid is active. */
 function syncHighlightDots(): void {
   const marks = document.getElementById("tb-hl-marks")?.getAttribute("aria-checked") === "true";
   const lens = Boolean((document.getElementById("tb-lens") as HTMLSelectElement | null)?.value);
+  const aid = document.querySelector<HTMLButtonElement>('[data-reading-aid][aria-pressed="true"]')?.dataset.readingAid;
   const aa = document.querySelector<HTMLElement>('.bar-pop[data-pop="aa"]');
-  if (aa) aa.dataset.active = String(marks || lens);
+  if (aa) aa.dataset.active = String(marks || lens || Boolean(aid && aid !== "off"));
 }
 
 /** Brings the popover controls in step with reader state changed outside them (keys, palette, vocabulary edits). */
@@ -251,25 +271,42 @@ export function setRunningCite(cite: string): void {
 /** The open contents drawer's toggle, for the palette; null on pages without one. */
 let contentsDrawer: { toggle: () => void } | null = null;
 
+type NavLink = { href: string; label: string; title?: string; on: boolean };
+
 /** A line of small-caps links, the current one marked, after an optional word that names what they choose between. */
-export function matterLineHtml(links: readonly { href: string; label: string; title?: string; on: boolean }[], lead = ""): string {
+export function matterLineHtml(links: readonly NavLink[], lead = ""): string {
   return `<p class="matter-line">${lead ? `<span>${esc(lead)}</span>` : ""}${links.map((l) =>
     `<a href="${l.href}"${l.on ? ' aria-current="page"' : ""}${l.title ? ` title="${esc(l.title)}"` : ""}>${esc(l.label)}</a>`,
   ).join('<span aria-hidden="true">·</span>')}</p>`;
 }
 
-/** An edition's back matter: its glossary, forms and full-text search, in the contents drawer and after its contents. */
-export function editionMatterHtml(readerId: string, active?: string): string {
+/** Keep the selected scope across the reference pages, but not a previous search term or filter. */
+function referenceQuery(collectionId?: string): string {
+  if (collectionId) return `?collection=${encodeURIComponent(collectionId)}`;
+  if (/^#\/(?:language|words|review)\//.test(location.hash)) return "?scope=language";
+  if (!location.hash.includes("?")) return "";
+  const params = new URLSearchParams(location.hash.split("?")[1]);
+  if (params.get("scope") === "language") return "?scope=language";
+  const collection = params.get("collection");
+  return collection ? `?collection=${encodeURIComponent(collection)}` : "";
+}
+
+function editionLinks(readerId: string, active: string | undefined, hasForms: boolean, query: string) {
   const base = `#/${encodeURIComponent(readerId)}`;
-  return matterLineHtml([
-    { href: `${base}/glossary`, label: "Glossary", title: "Every word of the edition, by frequency", on: active === "glossary" },
-    { href: `${base}/forms`, label: "Forms", title: "Search by grammatical form", on: active === "forms" },
-    { href: `${base}/search`, label: "Search", title: "Full-text search in this edition", on: active === "search" },
-  ]);
+  return [
+    { href: `${base}/glossary${query}`, label: "Glossary", title: "Words by frequency", on: active === "glossary" },
+    ...(hasForms ? [{ href: `${base}/forms${query}`, label: "Forms", title: "Search by grammatical form", on: active === "forms" }] : []),
+    { href: `${base}/search${query}`, label: "Search", title: "Full-text search", on: active === "search" },
+  ];
+}
+
+/** An edition's back matter, also available in the contents drawer. */
+export function editionMatterHtml(readerId: string, active?: string, hasForms = true, collectionId?: string): string {
+  return matterLineHtml(editionLinks(readerId, active, hasForms, referenceQuery(collectionId)));
 }
 
 /** A language's own pages, under the title of each: what you are learning, the drills, and the review queue. */
-export function languageLineHtml(packId: string, active: "words" | "study" | "review"): string {
+export function languageLineHtml(packId: string, active?: "words" | "study" | "review"): string {
   return matterLineHtml([
     { href: `#/words/${packId}`, label: "Words", on: active === "words" },
     { href: `#/words/${packId}/study`, label: "Study", on: active === "study" },
@@ -277,13 +314,26 @@ export function languageLineHtml(packId: string, active: "words" | "study" | "re
   ]);
 }
 
+function continueReadingFor(readerId: string): { href: string; title: string; langAttr: string } | null {
+  const info = appState.bootInfo;
+  const recent = info?.recentProgress?.length ? info.recentProgress : info?.latestProgress ? [info.latestProgress] : [];
+  const rec = recent.find((p) => p.corpusId === readerId && isWorkInstalled(p.corpusId, p.workSlug));
+  if (!rec) return null;
+  const reader = findCatalogReader(readerId);
+  const work = reader?.works.find((w) => w.slug === rec.workSlug);
+  const title = work
+    ? (work.english && /[\u0590-\u06FF]/u.test(work.title) ? work.english : work.title)
+    : rec.workSlug;
+  return {
+    href: workHash(readerId, rec.workSlug, rec.lastCite || undefined),
+    title,
+    langAttr: langAttrFor(title, readerLangCode(readerId)),
+  };
+}
+
 export function renderTopbar(options: TopbarOptions): string {
   const pageLang = options.pack?.code ?? readerLangCode(options.readerId);
   const reading = options.reading;
-
-  const popBtn = (name: string, haspopup: "dialog" | "menu", label: string, dot: boolean, active = false) =>
-    `<button class="bar-btn bar-pop" type="button" id="tb-btn-${name}" data-pop="${name}" data-active="${active}" aria-expanded="false" aria-haspopup="${haspopup}" aria-controls="tb-pop-${name}">`
-    + `<span class="bar-pop-label">${label}</span>${dot ? '<span class="tb-dot" aria-hidden="true"></span>' : ""}<span class="tb-caret" aria-hidden="true">▾</span></button>`;
 
   // Highlights and grammar: Marks switch with its legend, and the grammatical-form picker, in Aa's closed expander.
   let highlightBody = "";
@@ -315,27 +365,43 @@ export function renderTopbar(options: TopbarOptions): string {
     </div>`;
   }
 
-  const showReaderNav = Boolean(options.readerId && !options.hideReaderNav);
-  const hashView = options.readerId ? (location.hash.match(/^#\/[^/]+\/([^/?#]+)/)?.[1] ?? "") : "";
-  const activeNav = options.activeNav ?? (hashView === "search" || hashView === "forms" ? hashView : undefined);
+  const activeNav = options.activeNav;
   const langPack = options.lang ?? (options.readerId ? packIdForReader(options.readerId) : "");
+  const hasForms = options.hasForms ?? (readerHasForms(options.pack) && (!reading || reading.lens.length > 0));
 
   // Aa: text settings only. Nothing in it navigates. A language page keeps the script of its first edition.
   const pack = options.pack;
-  const scriptReader = options.readerId ?? (langPack ? languageEditions(langPack)[0] : undefined);
-  const scripts = scriptReader && !options.hideReaderNav && pack?.scripts?.length ? pack.scripts : undefined;
+  const scriptReader = !options.hideReaderNav && pack?.scripts?.length
+    ? options.readerId ?? languageEditions(langPack)[0] ?? appState.catalog?.readers.find((r) => r.pack === langPack)?.id
+    : undefined;
   let scriptSec = "";
-  if (scripts) {
-    const cur = activeDisplayScript(scriptReader!, pack!);
+  if (scriptReader && pack?.scripts?.length) {
+    const cur = activeDisplayScript(scriptReader, pack);
     const segs: readonly { id: string; label: string; tag?: string }[] = [
-      { id: "", label: pack!.scriptLabel ?? pack!.name },
-      { id: scripts[0]!.id, label: scripts[0]!.label, tag: scripts[0]!.tag },
+      { id: "", label: pack.scriptLabel ?? pack.name },
+      pack.scripts[0]!,
     ];
     scriptSec = `<div class="tb-aa-row">
       <span class="tb-pop-label" id="tb-script-label">Script</span>
       <div class="tb-seg tb-seg-2" role="group" aria-labelledby="tb-script-label">
         ${segs.map((s) => `<button type="button" class="tb-seg-btn" data-script="${esc(s.id)}"${s.tag ? ` lang="${esc(s.tag)}" data-script-lang="${esc(s.tag)}"` : ""} aria-pressed="${(cur?.id ?? "") === s.id}">${esc(s.label)}</button>`).join("")}
       </div>
+    </div>`;
+  }
+  let curAid: ReadingAidMode = "off";
+  let readingAidSec = "";
+  const aid = reading && pack?.readingAid?.modes.length ? pack.readingAid : undefined;
+  if (aid && pack) {
+    curAid = getReadingAid(pack.code, aid.modes.map((m) => m.id));
+    const hasNotes = aid.modes.some((m) => Boolean(m.note));
+    const curNote = aid.modes.find((m) => m.id === curAid)?.note ?? "";
+    const segCls = aid.modes.length >= 4 ? "tb-seg-4" : aid.modes.length === 3 ? "tb-seg-3" : "tb-seg-2";
+    readingAidSec = `<div class="tb-aa-row">
+      <span class="tb-pop-label" id="tb-aid-label">${esc(aid.label)}</span>
+      <div class="tb-seg ${segCls}" role="group" aria-labelledby="tb-aid-label"${hasNotes ? ' aria-describedby="tb-aid-help"' : ""}>
+        ${aid.modes.map((m) => `<button type="button" class="tb-seg-btn" data-reading-aid="${esc(m.id)}" aria-pressed="${curAid === m.id}">${esc(m.label)}</button>`).join("")}
+      </div>
+      ${hasNotes ? `<p class="tb-pop-note tb-aa-note" id="tb-aid-help"${curNote ? "" : " hidden"}>${esc(curNote)}</p>` : ""}
     </div>`;
   }
   const translationSec = reading?.hasTranslation
@@ -358,6 +424,7 @@ export function renderTopbar(options: TopbarOptions): string {
       <div class="tb-aa-body">
       ${translationSec}
       ${scriptSec}
+      ${readingAidSec}
       <div class="tb-aa-row">
         <span class="tb-pop-label" id="tb-theme-label">Paper</span>
         <div class="tb-seg tb-seg-3" role="group" aria-labelledby="tb-theme-label">
@@ -381,22 +448,21 @@ export function renderTopbar(options: TopbarOptions): string {
       <button type="button" class="tb-aa-close mobile-only" id="tb-aa-close" aria-label="Close reading settings">×</button>
     </div>`;
 
-  const due = appState.bootInfo.dueReviewCount;
+  const due = appState.bootInfo?.dueReviewCount ?? 0;
   const dueBadge = due ? ` <span class="due-count" aria-label="${due} due">${due}</span>` : "";
+  const syncDot = syncDotState();
+  const aaButton = `<button class="bar-btn bar-pop" type="button" id="tb-btn-aa" data-pop="aa" data-active="${Boolean(reading?.marksOn || curAid !== "off")}" aria-expanded="false" aria-haspopup="dialog" aria-controls="tb-pop-aa" aria-label="Reading settings">
+    <span class="bar-pop-label">Aa</span>${reading ? '<span class="tb-dot" aria-hidden="true"></span>' : ""}<span class="tb-caret" aria-hidden="true">▾</span></button>`;
 
-  // Library · Words · Review sit on the line; phones fold them into ⋯. Words opens the page's own language.
-  const links: readonly { key: string; label: string; href: string; title?: string }[] = [
-    { key: "library", label: "Library", href: "#/" },
-    { key: "words", label: "Words", href: langPack ? `#/words/${langPack}` : "#/words", title: "What you are learning, by language" },
-    { key: "review", label: "Review", href: "#/review" },
+  // Library · Words · Review sit on the running line. Words opens the page's own language.
+  const words = { href: langPack ? `#/words/${langPack}` : "#/words", label: "Words", on: activeNav === "words", title: "What you are learning, by language" };
+  const links: NavLink[] = [
+    { href: "#/", label: "Library", on: false },
+    words,
+    { href: "#/review", label: "Review", on: activeNav === "review" },
   ];
-  const linkHtml = (l: (typeof links)[number], cls: string, role = "") => {
-    const on = activeNav === l.key;
-    return `<a class="${cls}${on ? " is-active" : ""}"${role} href="${l.href}"${on ? ' aria-current="page"' : ""}${l.title ? ` title="${esc(l.title)}"` : ""}>${l.label}${l.key === "review" ? dueBadge : ""}</a>`;
-  };
-  const menuBtn = `<button class="bar-btn bar-pop mobile-only" type="button" id="tb-btn-nav" data-pop="nav" aria-expanded="false" aria-haspopup="menu" aria-controls="tb-pop-nav" aria-label="More" title="More">⋯</button>`;
-  const menu = (items: string) => `<div class="tb-pop tb-pop-menu no-print" id="tb-pop-nav" role="menu" aria-label="More" hidden>${items}</div>`;
-
+  const linkHtml = (l: NavLink, cls: string) =>
+    `<a class="${cls}${l.on ? " is-active" : ""}" href="${l.href}"${l.on ? ' aria-current="page"' : ""}${l.title ? ` title="${esc(l.title)}"` : ""}>${l.label}${l.href === "#/review" ? dueBadge : ""}</a>`;
   const storageBanner = storageBannerHtml();
   const updateBanner = isCatalogSchemaIncompatible()
     ? `<div class="storage-banner update-banner no-print" role="status">
@@ -405,65 +471,117 @@ export function renderTopbar(options: TopbarOptions): string {
       </div>`
     : "";
 
-  const search = `<button class="bar-btn bar-icon" type="button" id="tb-palette" aria-label="Search or jump" aria-keyshortcuts="Control+K Meta+K" title="Search, or jump to a passage (${paletteKey} or /)">
+  const search = `<button class="bar-btn bar-icon" type="button" id="tb-palette" aria-label="Search or jump" aria-keyshortcuts="Control+K Meta+K" title="Search, jump to a passage or run a command (${paletteKey} or /)">
     <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5"/><path d="m10.25 10.25 4.5 4.5"/></svg>
+    ${options.library ? '<span class="mobile-only">Find an author, work, or citation…</span>' : ""}
   </button>`;
   if (options.library) {
-    // The library home keeps the wordmark. Signing in and downloads live only here; phones fold them into ⋯.
-    const downloads = (cls: string, role = "") => `<button type="button" class="${cls}" data-open="storage"${role}>Downloads</button>`;
     return `<header class="topbar library-bar no-print">
       <a class="wordmark" href="#/" aria-label="Glossa home">Glossa</a>
       <div class="topbar-right">
-        ${links.filter((l) => l.key !== "library").map((l) => linkHtml(l, "bar-link")).join("")}
-        <span class="bar-tools mobile-hide">${syncButtonHtml("bar-btn")}${downloads("bar-btn")}</span>
-        ${search}
-        ${popBtn("aa", "dialog", "Aa", false)}
-        ${menuBtn}
+        <nav class="bar-group" aria-label="Library tools">
+          ${links.slice(1).map((l) => linkHtml(l, "bar-link")).join("")}
+          ${syncButtonHtml()}
+          <button type="button" class="bar-btn" id="cat-storage">Downloads</button>
+        </nav>
+        ${aaButton}
+        <button class="bar-btn bar-pop mobile-only" type="button" id="tb-btn-lib" data-pop="lib" data-active="${syncDot !== ""}" data-sync-dot="${syncDot}" aria-expanded="false" aria-haspopup="menu" aria-controls="tb-pop-lib" aria-label="More" title="More"><span aria-hidden="true">⋯</span><span class="tb-dot" aria-hidden="true"></span></button>
       </div>
+      ${search}
       ${aaPop}
-      ${menu(`${syncButtonHtml("tb-menu-link", ' role="menuitem"')}${downloads("tb-menu-link", ' role="menuitem"')}`)}
-    </header>${storageBanner}`;
+      <div class="tb-pop tb-pop-menu no-print" id="tb-pop-lib" role="menu" aria-label="${STATIC ? "Downloads" : "Account and downloads"}" hidden></div>
+    </header>${storageBanner}${updateBanner}`;
   }
 
-  // Where you are, on the left of the line. Library is on the right, so it is never named as the parent.
-  const here = options.crumbs.at(-1);
-  const parent = options.crumbs.length > 2 ? options.crumbs.at(-2) : undefined;
-  const hereLabel = (parent ? `<span class="run-parent" dir="auto"${langAttrFor(parent.label, pageLang)}>${esc(parent.label)}</span><span class="run-sep" aria-hidden="true">·</span>` : "")
-    + (here ? `<span class="run-title" dir="auto"${langAttrFor(here.label, pageLang)}>${esc(here.label)}</span>` : "");
-  // The contents drawer: the way back up, the edition's back matter, then the work's own contents.
-  const trail = options.crumbs.slice(0, -1).filter((c) => c.href);
-  const matter = showReaderNav ? editionMatterHtml(options.readerId!, activeNav) : "";
-  const hasDrawer = Boolean(options.contents || matter || trail.length > 1);
+  const query = referenceQuery(options.collectionId);
+  const matter = options.readerId && !options.hideReaderNav ? editionLinks(options.readerId, activeNav, hasForms, query) : [];
+  const { crumbs } = options;
+  const here = crumbs.at(-1);
+  const parent = crumbs.at(-2);
+  const trail = crumbs.slice(0, -1).filter((c) => c.href);
+  const trailHtml = trail.map((c) => `<a href="${c.href}" dir="auto"${langAttrFor(c.label, pageLang)}>${esc(c.label)}</a>`).join('<span aria-hidden="true">›</span>');
+  const title = here ? `<span class="run-title" dir="auto"${langAttrFor(here.label, pageLang)}>${esc(here.label)}</span>` : "";
+  const hereLabel = (parent && crumbs.length > 2 ? `<span class="run-parent" dir="auto"${langAttrFor(parent.label, pageLang)}>${esc(parent.label)}</span><span class="run-sep" aria-hidden="true">·</span>` : "") + title;
+  const hasDrawer = Boolean(options.contents || matter.length || trail.length > 1);
   const hereHtml = hasDrawer
-    ? `<button class="run-here" type="button" id="tb-here" aria-expanded="false" aria-controls="contents-drawer" title="Contents (o)">${hereLabel}<span class="tb-caret" aria-hidden="true">▾</span></button>`
-    : `<span class="run-here">${hereLabel}</span>`;
+    ? `<button class="run-here mobile-hide" type="button" id="tb-here" aria-expanded="false" aria-controls="contents-drawer" title="Contents (o)">${hereLabel}<span class="tb-caret" aria-hidden="true">▾</span></button>`
+    : `<span class="run-here mobile-hide">${hereLabel}</span>`;
   const drawer = hasDrawer
     ? `<div class="drawer-scrim" id="contents-scrim" hidden></div>
       <nav class="contents-drawer" id="contents-drawer" aria-label="Contents" hidden>
-        ${trail.length ? `<p class="matter-line">${trail.map((c) => `<a href="${c.href}" dir="auto"${langAttrFor(c.label, pageLang)}>${esc(c.label)}</a>`).join('<span aria-hidden="true">›</span>')}</p>` : ""}
-        ${matter}
+        ${trailHtml ? `<p class="matter-line">${trailHtml}</p>` : ""}
+        ${matter.length ? matterLineHtml(matter) : ""}
         ${options.contents ?? ""}
       </nav>`
     : "";
-  return `<header class="topbar no-print">
-    <div class="topbar-left">${hereHtml}</div>
+
+  // On phones the title opens Navigation. Keep a dedicated contents target beside it on the reading desk.
+  const back = parent?.href
+    ? `<a class="crumb-back mobile-only" href="${parent.href}" aria-label="Back to ${esc(parent.label)}" title="${esc(parent.label)}">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5 6.5 9l4.5 4.5"/></svg></a>`
+    : "";
+  const phoneTitle = here
+    ? `<button class="run-here crumb-trigger bar-pop mobile-only" type="button" id="tb-btn-title" data-pop="nav" aria-expanded="false" aria-haspopup="dialog" aria-controls="tb-pop-nav" title="${esc(here.label)}">${title}
+        <svg class="crumb-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg></button>`
+    : "";
+  const outline = options.contents
+    ? `<button class="bar-btn mobile-only" type="button" id="tb-outline" aria-expanded="false" aria-controls="contents-drawer" aria-label="Contents" title="Contents (o)">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5h12M3 9h9M3 13.5h12"/></svg></button>`
+    : "";
+
+  // The tablet popover and phone sheet share the same trail, reference scope and language destinations.
+  const isSecondary = activeNav === "glossary" || activeNav === "search" || activeNav === "forms";
+  const resume = isSecondary && options.readerId ? continueReadingFor(options.readerId) : null;
+  const study = langPack ? { href: `#/words/${langPack}/study${options.readerId ? `?ed=${encodeURIComponent(options.readerId)}` : ""}`, label: "Study", on: activeNav === "study" } : null;
+  const navMenu = `<div class="tb-pop tb-nav-sheet no-print" id="tb-pop-nav" role="dialog" aria-labelledby="tb-nav-title" hidden>
+    <div class="tb-aa-head tb-nav-head"><h2 class="tb-pop-title" id="tb-nav-title">Navigation</h2></div>
+    <div class="tb-nav-body">
+      <nav class="tb-nav-trail" aria-label="Current location">
+        ${trailHtml}${trailHtml && here ? '<span aria-hidden="true">›</span>' : ""}
+        ${here ? `<span class="here" aria-current="page" dir="auto"${langAttrFor(here.label, pageLang)}>${esc(here.label)}</span>` : ""}
+      </nav>
+      ${resume ? `<a class="tb-nav-continue" href="${resume.href}"><span>Continue reading <bdi${resume.langAttr}>${esc(resume.title)}</bdi></span><span class="tb-nav-arrow" aria-hidden="true">→</span></a>` : ""}
+      <div class="tb-nav-group">
+        ${matter.map((l) => linkHtml(l, "tb-menu-link")).join("")}
+        ${study ? linkHtml(study, "tb-menu-link") : ""}
+        ${links.filter((l) => l.href !== "#/" || !trailHtml).map((l) => linkHtml(l, "tb-menu-link")).join("")}
+      </div>
+      <div class="tb-nav-util">
+        <button type="button" class="tb-menu-link" id="cat-storage">Downloads</button>
+        ${syncButtonHtml("tb-menu-link")}
+      </div>
+    </div>
+    <button type="button" class="tb-aa-close mobile-only" id="tb-nav-close" aria-label="Close navigation">×</button>
+  </div>`;
+  const subnav = isSecondary && matter.length
+    ? `<nav class="reader-subnav no-print" aria-label="Reader sections">
+        ${matter.map((l) => linkHtml(l, "reader-subnav-link")).join("")}
+        ${study ? linkHtml(study, "reader-subnav-link") : ""}
+        ${linkHtml(words, "reader-subnav-link")}
+      </nav>`
+    : "";
+  return `<header class="topbar no-print" data-reference-query="${query}" data-has-forms="${hasForms}">
+    <div class="topbar-left">${back}${hereHtml}${phoneTitle}</div>
     <div class="topbar-right">
       ${reading ? `<button class="bar-btn run-cite" type="button" id="tb-cite" title="Go to a passage (/)" hidden></button>` : ""}
-      <nav class="bar-group mobile-hide" aria-label="Glossa">${links.map((l) => linkHtml(l, "bar-link")).join("")}</nav>
+      <nav class="bar-group nav-hide" aria-label="Glossa">${links.map((l) => linkHtml(l, "bar-link")).join("")}</nav>
+      ${outline}
       ${search}
-      ${popBtn("aa", "dialog", "Aa", Boolean(reading), Boolean(reading?.marksOn))}
-      ${menuBtn}
+      ${aaButton}
+      <button class="bar-btn bar-pop nav-only" type="button" id="tb-btn-nav" data-pop="nav" data-active="${due > 0 || syncDot !== ""}" data-sync-dot="${syncDot}" aria-expanded="false" aria-haspopup="dialog" aria-controls="tb-pop-nav" aria-label="Open navigation menu" title="Navigation"><span aria-hidden="true">⋯</span><span class="tb-dot" aria-hidden="true"></span></button>
     </div>
+    <div class="tb-scrim no-print" id="tb-scrim" hidden></div>
     ${aaPop}
-    ${menu(links.map((l) => linkHtml(l, "tb-menu-link", ' role="menuitem"')).join(""))}
+    ${navMenu}
     ${drawer}
-  </header>${storageBanner}${updateBanner}`;
+  </header>${subnav}${storageBanner}${updateBanner}`;
 }
 
 export function wireTopbar(options: {
   readerId?: string;
   pack?: LanguagePack;
   onScriptChange?: () => void;
+  onReadingAidChange?: (mode: ReadingAidMode) => void;
   onModeChange?: (mode: ReadingMode) => void;
   onMarksToggle?: () => void;
   /** The contents drawer has opened (the desk closes the word panel). */
@@ -471,34 +589,38 @@ export function wireTopbar(options: {
   /** A Highlight lens choice: a grammar feature key, or "" for none. The handler reports the page count via syncReadingBar. */
   onLensChange?: (key: string) => void;
 }): () => void {
-  // Popovers (Aa, ⋯): one open at a time, anchored under their trigger.
+  // Popovers (Aa, ⋯, library overflow): one open at a time, anchored under their trigger.
   const triggers = [...document.querySelectorAll<HTMLButtonElement>(".bar-pop")];
   const popOf = (btn: HTMLElement) => document.getElementById(btn.getAttribute("aria-controls")!)!;
-  const phone = window.matchMedia("(max-width: 760px)");
+  const triggersFor = (popId: string) => triggers.filter((t) => t.getAttribute("aria-controls") === popId);
+  const scrim = document.getElementById("tb-scrim");
+  const phone = window.matchMedia(PHONE_MQ);
+  const navCollapsed = window.matchMedia(NAV_COLLAPSE_MQ);
   let openBtn: HTMLButtonElement | null = null;
 
   // The contents drawer, opened from where you are on the left of the line. It and the popovers close each other.
-  const hereBtn = document.getElementById("tb-here");
+  const contentsButtons = document.querySelectorAll<HTMLButtonElement>('button[aria-controls="contents-drawer"]');
   const drawer = document.getElementById("contents-drawer");
-  const scrim = document.getElementById("contents-scrim");
+  const drawerScrim = document.getElementById("contents-scrim");
   let contentsOpen = false;
   const setContents = (open: boolean, returnFocus = false) => {
-    if (!hereBtn || !drawer || !scrim || contentsOpen === open) return;
+    if (!drawer || !drawerScrim || contentsOpen === open) return;
     contentsOpen = open;
     if (open) closePop();
     drawer.hidden = !open;
-    scrim.hidden = !open;
-    hereBtn.setAttribute("aria-expanded", String(open));
+    drawerScrim.hidden = !open;
+    contentsButtons.forEach((btn) => btn.setAttribute("aria-expanded", String(open)));
     if (open) {
       options.onContentsOpen?.();
       (drawer.querySelector<HTMLElement>(".is-here, [aria-current='page']") ?? drawer.querySelector<HTMLElement>("a[href]"))?.focus();
     } else if (returnFocus) {
-      hereBtn.focus();
+      const target = phone.matches ? document.getElementById("tb-outline") ?? document.getElementById("tb-btn-title") : document.getElementById("tb-here");
+      target?.focus();
     }
   };
   contentsDrawer = drawer ? { toggle: () => setContents(!contentsOpen) } : null;
-  hereBtn?.addEventListener("click", () => setContents(!contentsOpen));
-  scrim?.addEventListener("click", () => setContents(false));
+  contentsButtons.forEach((btn) => btn.addEventListener("click", () => setContents(!contentsOpen)));
+  drawerScrim?.addEventListener("click", () => setContents(false, true));
   // A chosen entry closes the drawer once the page has acted on it: the desk's jumps listen on the drawer too, first.
   drawer?.addEventListener("click", (e) => {
     if ((e.target as HTMLElement).closest("a[href], [data-prep]")) setContents(false);
@@ -507,13 +629,19 @@ export function wireTopbar(options: {
   const closePop = (returnFocus = false) => {
     if (!openBtn) return;
     const btn = openBtn;
+    const popId = btn.getAttribute("aria-controls")!;
     openBtn = null;
     popOf(btn).hidden = true;
-    btn.setAttribute("aria-expanded", "false");
+    if (scrim) scrim.hidden = true;
+    for (const t of triggersFor(popId)) t.setAttribute("aria-expanded", "false");
     if (returnFocus) btn.focus();
   };
   const placePop = () => {
     if (!openBtn) return;
+    if (openBtn.getClientRects().length === 0) {
+      closePop();
+      return;
+    }
     const pop = popOf(openBtn);
     if (phone.matches) {
       pop.style.left = "";
@@ -530,37 +658,69 @@ export function wireTopbar(options: {
     closePop();
     openBtn = btn;
     setContents(false);
+    const popId = btn.getAttribute("aria-controls")!;
     const pop = popOf(btn);
     pop.hidden = false;
-    btn.setAttribute("aria-expanded", "true");
+    if (scrim) scrim.hidden = !(phone.matches && popId === "tb-pop-nav");
+    for (const t of triggersFor(popId)) t.setAttribute("aria-expanded", "true");
     placePop();
     pop.querySelector<HTMLElement>("button:not([hidden]), select, a[href]")?.focus();
   };
   for (const btn of triggers) {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (openBtn === btn) closePop(true);
+      if (openBtn && openBtn.getAttribute("aria-controls") === btn.getAttribute("aria-controls")) closePop(true);
       else openPop(btn);
     });
   }
+  scrim?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    closePop(true);
+  });
   const onDocClick = (e: MouseEvent) => {
     if (!openBtn) return;
     const t = e.target as Node;
     if (!popOf(openBtn).contains(t) && !openBtn.contains(t)) closePop();
   };
   document.addEventListener("click", onDocClick);
-  document.querySelectorAll(".tb-pop-menu :is(a, button)").forEach((a) => a.addEventListener("click", () => closePop()));
+  document.querySelectorAll("#tb-pop-nav a").forEach((a) => a.addEventListener("click", () => closePop()));
 
   document.getElementById("tb-aa-close")?.addEventListener("click", () => closePop(true));
+  document.getElementById("tb-nav-close")?.addEventListener("click", () => closePop(true));
+
+  // Keep a single #tb-sync and #cat-storage element in the DOM, moving them between Row 1 and ⋯ across the phone breakpoint.
+  const syncBtn = document.getElementById("tb-sync");
+  const storageBtn = document.getElementById("cat-storage");
+  const libPop = document.getElementById("tb-pop-lib");
+  const libGroup = document.querySelector<HTMLElement>(".library-bar .bar-group");
+  const syncLibTools = () => {
+    if (!libPop || !libGroup) return;
+    const inMenu = phone.matches;
+    const target = inMenu ? libPop : libGroup;
+    // Match #tb-pop-nav's Downloads, Sync order inside the phone overflow menu while preserving the desktop inline order.
+    for (const el of inMenu ? [storageBtn, syncBtn] : [syncBtn, storageBtn]) {
+      if (!el) continue;
+      el.className = inMenu ? "tb-menu-link" : "bar-btn";
+      if (inMenu) el.setAttribute("role", "menuitem");
+      else el.removeAttribute("role");
+      if (el.parentElement !== target) target.append(el);
+    }
+  };
+  syncLibTools();
+  document.querySelector<HTMLElement>(".reader-subnav-link.is-active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 
   // Crossing the phone width moves the panel between popover and sheet, and phones stack the translation below.
   const onViewportChange = () => {
     closePop();
+    setContents(false);
+    syncLibTools();
     const activeMode = document.querySelector<HTMLButtonElement>('[data-read-mode][aria-pressed="true"]')?.dataset.readMode as ReadingMode | undefined;
     const help = document.getElementById("tb-tr-help");
     if (help && activeMode) help.textContent = translationHelp(activeMode);
   };
+  const onNavCollapseChange = () => closePop();
   phone.addEventListener("change", onViewportChange);
+  navCollapsed.addEventListener("change", onNavCollapseChange);
   const aaMore = document.getElementById("tb-aa-more") as HTMLDetailsElement | null;
   // When the panel is at its height cap, bring the opened controls up into view.
   aaMore?.addEventListener("toggle", () => {
@@ -572,11 +732,13 @@ export function wireTopbar(options: {
 
   wireStorageBannerButton();
   document.getElementById("tb-reload-shell")?.addEventListener("click", () => void reloadAppShell());
+  const showPalette = () => {
+    closePop();
+    setContents(false);
+    openCommandPalette();
+  };
   for (const id of ["tb-palette", "tb-cite"]) {
-    document.getElementById(id)?.addEventListener("click", () => {
-      closePop();
-      openCommandPalette();
-    });
+    document.getElementById(id)?.addEventListener("click", showPalette);
   }
   document.getElementById("tb-hl-marks")?.addEventListener("click", () => options.onMarksToggle?.());
   const lens = document.getElementById("tb-lens") as HTMLSelectElement | null;
@@ -652,6 +814,30 @@ export function wireTopbar(options: {
     btn.addEventListener("click", () => setScript(btn.dataset.script!));
   });
 
+  const aid = options.pack?.readingAid;
+  if (options.pack && aid?.modes.length) {
+    const packCode = options.pack.code;
+    const allowed = aid.modes.map((m) => m.id);
+    document.querySelectorAll<HTMLButtonElement>("[data-reading-aid]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.readingAid as ReadingAidMode;
+        if (!allowed.includes(mode) || getReadingAid(packCode, allowed) === mode) return;
+        setReadingAid(packCode, mode);
+        document.querySelectorAll<HTMLButtonElement>("[data-reading-aid]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.readingAid === mode));
+        });
+        const help = document.getElementById("tb-aid-help");
+        if (help) {
+          const note = aid.modes.find((m) => m.id === mode)?.note ?? "";
+          help.textContent = note;
+          help.hidden = !note;
+        }
+        syncHighlightDots();
+        options.onReadingAidChange?.(mode);
+      });
+    });
+  }
+
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Escape" && openBtn) {
       closePop(true);
@@ -661,10 +847,12 @@ export function wireTopbar(options: {
       setContents(false, true);
       return;
     }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    const commandK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
+    if (!commandK && e.key !== "/" && e.key !== "o") return;
+    if (document.querySelector(".modal-backdrop, dialog[open]")) return;
+    if (commandK) {
       e.preventDefault();
-      closePop();
-      openCommandPalette();
+      showPalette();
       return;
     }
     const target = e.target as HTMLElement | null;
@@ -673,15 +861,27 @@ export function wireTopbar(options: {
     }
     if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
-      closePop();
-      openCommandPalette();
-    } else if (e.key === "o" && !e.metaKey && !e.ctrlKey && !e.altKey && drawer && !document.getElementById("cr-palette-modal")) {
+      showPalette();
+    } else if (e.key === "o" && !e.metaKey && !e.ctrlKey && !e.altKey && drawer) {
       setContents(!contentsOpen, true);
+    }
+  };
+  const syncNavDots = (s?: SyncStatus) => {
+    const dot = syncDotState(s);
+    const libBtn = document.getElementById("tb-btn-lib");
+    if (libBtn) {
+      libBtn.dataset.syncDot = dot;
+      libBtn.dataset.active = String(dot !== "");
+    }
+    const navBtn = document.getElementById("tb-btn-nav");
+    if (navBtn) {
+      navBtn.dataset.syncDot = dot;
+      navBtn.dataset.active = String(dot !== "" || (appState.bootInfo?.dueReviewCount ?? 0) > 0);
     }
   };
   const refreshReviewBadge = () => {
     const count = appState.bootInfo?.dueReviewCount ?? 0;
-    document.querySelectorAll<HTMLAnchorElement>('.topbar a[href="#/review"]').forEach((link) => {
+    document.querySelectorAll<HTMLAnchorElement>('.topbar :is(.bar-link, .tb-menu-link)[href="#/review"]').forEach((link) => {
       let badge = link.querySelector<HTMLSpanElement>(".due-count");
       if (count > 0) {
         if (!badge) {
@@ -697,27 +897,34 @@ export function wireTopbar(options: {
         badge.remove();
       }
     });
+    syncNavDots();
   };
   window.addEventListener("glossa:review-updated", refreshReviewBadge);
   document.addEventListener("keydown", onKey);
-  const syncBtns = document.querySelectorAll<HTMLButtonElement>('[data-open="sync"]');
-  syncBtns.forEach((btn) => btn.addEventListener("click", () => openSyncModal()));
-  document.querySelectorAll('[data-open="storage"]').forEach((btn) => btn.addEventListener("click", () => openStorageModal()));
-  const unsubscribeSync = onSyncStatus((s) => {
+  storageBtn?.addEventListener("click", () => {
+    closePop();
+    openStorageModal();
+  });
+  syncBtn?.addEventListener("click", () => {
+    closePop();
+    openSyncModal();
+  });
+  const unsubscribeSync = syncBtn && onSyncStatus((s) => {
     const { label, title } = syncButton(s);
-    syncBtns.forEach((btn) => {
-      btn.textContent = label;
-      btn.title = title;
-    });
+    syncBtn.textContent = label;
+    syncBtn.title = title;
+    syncBtn.dataset.syncState = s.state;
+    syncNavDots(s);
   });
   return () => {
     contentsDrawer = null;
-    unsubscribeSync();
+    unsubscribeSync?.();
     document.removeEventListener("keydown", onKey);
     document.removeEventListener("click", onDocClick);
     window.removeEventListener("resize", placePop);
     window.removeEventListener("glossa:review-updated", refreshReviewBadge);
     phone.removeEventListener("change", onViewportChange);
+    navCollapsed.removeEventListener("change", onNavCollapseChange);
   };
 }
 
@@ -745,10 +952,20 @@ export function openCommandPalette(): void {
   const ctx = appState.paletteContext;
   const reader = appState.catalog?.readers.find((r) => r.id === ctx.readerId);
   const readerHash = encodeURIComponent(ctx.readerId ?? "");
+  // Use the same scope and grammar availability as the running line, including on language pages.
+  const bar = document.querySelector<HTMLElement>("header.topbar");
+  const query = bar?.dataset.referenceQuery ?? "";
+  const hasForms = bar?.dataset.hasForms !== "false";
+  const reference = (view: string, q?: string) =>
+    `#/${readerHash}/${view}${query}${q ? `${query ? "&" : "?"}q=${encodeURIComponent(q)}` : ""}`;
+  const scopeName = query === "?scope=language" && reader
+    ? appState.catalog?.languages[reader.pack]?.name ?? reader.language
+    : reader?.collections?.find((c) => query === `?collection=${encodeURIComponent(c.id)}`)?.title ?? reader?.shortName ?? ctx.readerId;
   const hereWorks = reader?.works ?? ctx.works ?? [];
   const others = appState.catalog?.readers.filter(r => r.id !== ctx.readerId) ?? [];
   let otherWorks: CatalogWork[] | undefined;
   let authors: AuthorLink[] | undefined;
+  let languages: PaletteAction[] | undefined;
   let index: WorkIndex | undefined;
   let expanded: WorkSeries | undefined;
 
@@ -811,8 +1028,8 @@ export function openCommandPalette(): void {
     if (q) {
       const jumps: PaletteAction[] = [];
       const here = ctx.works?.find((w) => w.slug === ctx.workSlug);
-      if (here && ctx.onJumpWorkCite && /^\d/.test(q)) {
-        const normCite = q.replace(/[\s:,]+/g, ".");
+      if (here && ctx.onJumpWorkCite && isBareCite(q)) {
+        const normCite = q.replace(/[\s.,:]+/g, ".");
         jumps.push({
           title: `Go to ${here.title} ${normCite}`,
           titleHtml: `Go to <bdi${langAttrFor(here.title, ctxLang)}>${esc(here.title)}</bdi> ${esc(normCite)}`,
@@ -903,16 +1120,16 @@ export function openCommandPalette(): void {
         const qBdi = `<bdi${langAttrFor(q, ctxLang)}>${esc(q)}</bdi>`;
         add("Search", [
           {
-            title: `Search “${q}” in ${reader?.shortName ?? ctx.readerId}`,
-            titleHtml: `Search “${qBdi}” in ${esc(reader?.shortName ?? ctx.readerId)}`,
+            title: `Search “${q}” in ${scopeName}`,
+            titleHtml: `Search “${qBdi}” in ${esc(scopeName ?? ctx.readerId)}`,
             hint: "Full-text search",
-            run: () => go(`#/${readerHash}/search?q=${encodeURIComponent(q)}`),
+            run: () => go(reference("search", q)),
           },
           {
             title: `Filter the glossary for “${q}”`,
             titleHtml: `Filter the glossary for “${qBdi}”`,
             hint: "Glossary",
-            run: () => go(`#/${readerHash}/glossary?q=${encodeURIComponent(q)}`),
+            run: () => go(reference("glossary", q)),
           },
         ], 3, false);
       }
@@ -923,8 +1140,8 @@ export function openCommandPalette(): void {
     add("Go to", [
       ...(ctx.readerId
         ? [
-          { title: "Glossary", hint: "Every word of the edition, by frequency", run: () => go(`#/${readerHash}/glossary`) },
-          { title: "Search", hint: "Full-text search in this edition", run: () => go(`#/${readerHash}/search`) },
+          { title: "Glossary", hint: `Words by frequency · ${scopeName}`, run: () => go(reference("glossary")) },
+          { title: "Search", hint: `Full-text search · ${scopeName}`, run: () => go(reference("search")) },
         ]
         : []),
       ...(reader
@@ -939,12 +1156,12 @@ export function openCommandPalette(): void {
       ...(reader && !readerEntry.includes("/read/")
         ? [{ title: `${reader.shortName} contents`, hint: "All works", run: () => go(readerEntry) }]
         : []),
-      ...(ctx.readerId
-        ? [{ title: "Search by grammatical form", hint: "Every occurrence of a tense, case, mood…", run: () => go(`#/${readerHash}/forms`) }]
+      ...(ctx.readerId && hasForms
+        ? [{ title: "Search by grammatical form", hint: "Every occurrence of a tense, case, mood…", run: () => go(reference("forms")) }]
         : []),
     ], 9);
 
-    // The reading desk: the controls of Aa and the Outline button.
+    // The reading desk: the controls of Aa and the contents drawer.
     const curTheme = getTheme();
     const themeActions: PaletteAction[] = PAPER_THEMES
       .filter((t) => t.id !== curTheme)
@@ -1000,7 +1217,7 @@ export function openCommandPalette(): void {
         hint: a.name === a.title ? a.language : `${a.language} · ${a.title}`,
         run: () => go(a.href),
       })), 6, false);
-      add("Collections", appState.catalog.readers.filter(hasCollectionPages).flatMap((r) => r.collections!
+      add("Collections", appState.catalog.readers.flatMap((r) => (r.collections ?? [])
         .filter(c => !(picker?.unit === "volume" && picker.reader.id === r.id && c.title.startsWith(`${picker.title} · `))
           && matches(c.title, c.subtitle ?? "") && !byName.some(a => a.href === collectionHash(r.id, c.id)))
         .map((c) => ({
@@ -1016,7 +1233,14 @@ export function openCommandPalette(): void {
     // Other readers: when typing, or on the Library where there is no reader to start from. Collection titles name
     // authors ("Homer", "Spengler") that reader names do not.
     if (appState.catalog && (tokens.length || !ctx.readerId)) {
-      add("Readers", appState.catalog.readers
+      const catalog = appState.catalog;
+      languages ??= Array.from(new Set(catalog.readers.map((r) => r.pack)), (id) => ({
+        title: catalog.languages[id]?.name ?? id,
+        hint: "Authors and collections",
+        run: () => go(languageHash(id)),
+      }));
+      add("Languages", languages, 8);
+      add("Readers", catalog.readers
         .filter((r) => matches(r.name, r.shortName, r.language, r.eyebrow, ...(r.collections ?? []).map((c) => c.title)))
         .map((r) => {
           const cols = r.collections;
@@ -1039,7 +1263,7 @@ export function openCommandPalette(): void {
       add("App", [
         ...(ctx.workSlug ? [] : themeActions),
         { title: "Offline storage & backup", hint: "OPFS · user.db", run: () => openStorageModal() },
-        { title: "Sync across devices", hint: "Passkey", run: () => openSyncModal() },
+        ...(STATIC ? [] : [{ title: "Sync across devices", hint: "Passkey", run: () => openSyncModal() }]),
       ], 4);
     }
     return out;
@@ -1218,7 +1442,7 @@ export function openStorageModal(): void {
           <h3>Learner database</h3>
           <div class="ui-text muted">Progress, bookmarks, vocabulary, cards</div>
           <div class="storage-actions">
-            <button class="rule-btn" type="button" id="st-sync">Sync…</button>
+            ${STATIC ? "" : '<button class="rule-btn" type="button" id="st-sync">Sync…</button>'}
             <button class="rule-btn" type="button" id="st-export">Export user.db</button>
             <button class="rule-btn" type="button" id="st-import">Import</button>
             <input type="file" id="st-import-file" accept=".db,.sqlite,.sqlite3" hidden />
@@ -1363,14 +1587,23 @@ function syncButton(s: SyncStatus): { label: string; title: string } {
   }
 }
 
-function syncButtonHtml(cls: string, role = ""): string {
-  const { label, title } = syncButton(syncStatus());
-  return `<button type="button" class="${cls}" data-open="sync"${role} title="${esc(title)}">${esc(label)}</button>`;
+function syncDotState(status?: SyncStatus): "syncing" | "failed" | "" {
+  if (STATIC) return "";
+  const { state } = status ?? syncStatus();
+  return state === "syncing" || state === "failed" ? state : "";
+}
+
+function syncButtonHtml(cls = "bar-btn"): string {
+  if (STATIC) return "";
+  const s = syncStatus();
+  const { label, title } = syncButton(s);
+  return `<button type="button" class="${cls}" id="tb-sync" data-sync-state="${s.state}" title="${esc(title)}">${esc(label)}</button>`;
 }
 
 let closeActiveSync: (() => void) | null = null;
 
 export function openSyncModal(): void {
+  if (STATIC) return;
   closeActiveSync?.();
   const backdrop = document.createElement("div");
   backdrop.id = "cr-sync-modal";

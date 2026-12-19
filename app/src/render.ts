@@ -1,18 +1,19 @@
 // Pure HTML renderers for the offline-first web shell, built on src/lib/entry-html.ts, src/lib/morph.ts and
 // src/lib/paradigm.ts.
 import type { Piece, SourceUnit, TextUnit } from "../../scripts/core/types";
-import type { LanguagePack } from "../../src/lang/types";
+import type { LanguagePack, ReadingAid, ReadingAidMode } from "../../src/lang/types";
 import type { DictHit } from "../../src/lib/dict";
 import { briefGlossFor, dictionaryHtmlFor, isRtlLang } from "../../src/lib/entry-html";
 import { readingForms } from "../../src/lib/morph";
 import type { PackedSiteMeta } from "../../src/lib/pack-codec";
 import { selectParadigm, type Paradigm } from "../../src/lib/paradigm";
 import type { WorkInfo } from "../../src/sites/types";
-import type { AnalysisSummary, DecodedRow, SectionVocab, VocabStateRecord } from "./protocol";
+import type { AnalysisSummary, CardKind, DecodedRow, SavedCardRecord, SectionVocab, VocabStateRecord } from "./protocol";
 import {
   grammarDimension,
   packGrammarFeatureLabel,
   grammarFeaturesOf,
+  truncateAtWord,
   VOCAB_KNOWN,
   VOCAB_LABELS,
   VOCAB_LEARNING,
@@ -76,6 +77,7 @@ function renderSourceUnit(
   tokCursor: { idx: number },
   analyses: Readonly<Record<number, AnalysisSummary>>,
   vocabStatuses: Readonly<Record<number, VocabStatus>>,
+  indexed = false,
 ): string {
   const renderPieces = (line: Piece[], textFn: (s: string) => string): string =>
     line.map((p) => {
@@ -124,7 +126,7 @@ function renderSourceUnit(
     }).join("")}</div>`;
   }
   if (u.hemistichs) return `<div class="stanza stichic">${label}${speaker}${u.lines.map((l) => `<div class="l">${line(l)}</div>`).join("")}</div>`;
-  return `<div class="stanza">${label}${speaker}${u.lines.map((l) => `<div class="l">${pieces(l)}</div>`).join("")}</div>`;
+  return `<div class="stanza">${label}${speaker}${u.lines.map((l, i) => `<div class="l"${indexed ? ` style="--pair:${i + 1}"` : ""}>${pieces(l)}</div>`).join("")}</div>`;
 }
 
 const proseLabel = (u: Pick<SourceUnit, "label">): string =>
@@ -170,6 +172,7 @@ function renderTextUnit(
   labeledStanzaCount: number,
   sourceHeadLabel?: string,
   stanzaTranslator?: string,
+  pairIndex?: number,
 ): string {
   const notes = (u.notes ?? [])
     .map((k) => `<button class="note-btn" type="button" data-note="${esc(k)}" title="Translator’s note">n</button>`)
@@ -182,7 +185,7 @@ function renderTextUnit(
     return `<h3 class="rubric">${label}${label && text ? " " : ""}${text}${notes}</h3>`;
   }
   if (u.kind === "prose") {
-    return `<p class="prose">${proseLabel(u)}${speakerCue(u)}${u.lines.map(plainTrText).join(" ")}${notes}</p>`;
+    return `<p class="prose"${pairIndex ? ` style="--pair:${pairIndex}"` : ""}>${proseLabel(u)}${speakerCue(u)}${u.lines.map(plainTrText).join(" ")}${notes}</p>`;
   }
   const credit = stanzaTranslator && u.label !== rowCite ? `${stanzaTranslator} ` : "";
   const label = u.label && !isRedundantStanzaLabel(u.label, rowCite, labeledStanzaCount)
@@ -218,12 +221,25 @@ export function renderRowHtml(
     ? row.sourceUnits.find((u) => u.kind === "head" && u.label && u.label !== row.cite)
     : undefined;
 
+  // A source of N plain lines beside N translated paragraphs (Legge's numbered Analects paragraphs) lines up pair by
+  // pair: the columns share the row's grid rows (and interleave pair-by-pair when stacked via `--pair`).
+  const only = row.sourceUnits.length === 1 ? row.sourceUnits[0] : undefined;
+  const activeTr = trSides.filter((s) => activeSideIds.includes(s.id));
+  const trUnits = activeTr.length === 1 ? row.translationSides[trSides.indexOf(activeTr[0]!)] ?? [] : [];
+  const sourceShown = !!sourceSide && activeSideIds.includes(sourceSide.id);
+  // The stanza's own label may be set only when the gutter already shows it (and so it is not rendered).
+  const pairs = sourceShown && only?.kind === "stanza" && (!only.label || isRedundantStanzaLabel(only.label, row.cite, 1))
+    && !only.speaker && only.firstLine === undefined
+    && !only.hemistichs && only.lines.length > 1 && trUnits.length === only.lines.length && trUnits.every((u) => u.kind === "prose")
+    ? trUnits.length
+    : 0;
+
   for (const side of site.sides) {
     if (!activeSideIds.includes(side.id)) continue;
     if (side.role === "source") {
       const srcLabeled = row.sourceUnits.filter((u) => u.kind === "stanza" && u.label).length;
       const inner = row.sourceUnits.map((u) =>
-        renderSourceUnit(u, listed, row.cite, srcLabeled, site.id === "latin", tokCursor, analyses, vocabStatuses),
+        renderSourceUnit(u, listed, row.cite, srcLabeled, site.id === "latin", tokCursor, analyses, vocabStatuses, pairs > 0),
       ).join("");
       const srcDirAttr = pack.dir || isRtlLang(pack.code) ? ' dir="rtl"' : "";
       cols.push(`<div class="col source" data-side="${esc(side.id)}" lang="${esc(pack.code)}"${srcDirAttr}>${inner}</div>`);
@@ -238,23 +254,10 @@ export function renderRowHtml(
       const stanzaTranslator = site.id === "edda" && trLabeled
         ? work.sources[side.id]?.match(/\b(?:Bellows|Brodeur)\b/)?.[0]
         : undefined;
-      const inner = units.map((u) => renderTextUnit(u, row.cite, trLabeled, sourceHead?.label, stanzaTranslator)).join("");
+      const inner = units.map((u, i) => renderTextUnit(u, row.cite, trLabeled, sourceHead?.label, stanzaTranslator, pairs > 0 ? i + 1 : undefined)).join("");
       cols.push(`<div class="col translation" data-side="${esc(side.id)}"${langAttr}${dirAttr}>${inner}</div>`);
     }
   }
-
-  // A source of N plain lines beside N translated paragraphs (Legge's numbered Analects paragraphs) lines up pair by
-  // pair: the columns share the row's grid rows.
-  const only = row.sourceUnits.length === 1 ? row.sourceUnits[0] : undefined;
-  const activeTr = trSides.filter((s) => activeSideIds.includes(s.id));
-  const trUnits = activeTr.length === 1 ? row.translationSides[trSides.indexOf(activeTr[0]!)] ?? [] : [];
-  const sourceShown = !!sourceSide && activeSideIds.includes(sourceSide.id);
-  // The stanza's own label may be set only when the gutter already shows it (and so it is not rendered).
-  const pairs = sourceShown && only?.kind === "stanza" && (!only.label || isRedundantStanzaLabel(only.label, row.cite, 1))
-    && !only.speaker && only.firstLine === undefined
-    && !only.hemistichs && only.lines.length > 1 && trUnits.length === only.lines.length && trUnits.every((u) => u.kind === "prose")
-    ? trUnits.length
-    : 0;
 
   const isTitle = row.cite === "t";
   const cite = esc(row.cite);
@@ -301,6 +304,24 @@ export function statusDotTitle(status: VocabStatus, lookups: number): string {
   return `${VOCAB_LABELS[status]}${lookups > 0 ? `, looked up ${lookups}×` : ""}. Click to change it; k marks the word known.`;
 }
 
+const CARD_BUTTON_TEXT: Readonly<Record<CardKind, { save: string; saved: string; title: string }>> = {
+  word: {
+    save: "Save word",
+    saved: "✓ Word saved",
+    title: "Review what this word means here. New words become Learning; Known words stay out of review.",
+  },
+  form: {
+    save: "Save form",
+    saved: "✓ Form saved",
+    title: "Review how to parse this form, in this passage. Trains the grammar you track, not the word.",
+  },
+};
+
+/** `others` counts this lemma's cards of the same kind at other passages. */
+export function cardButtonLabel(kind: CardKind, saved: boolean, others: number): string {
+  return saved ? CARD_BUTTON_TEXT[kind].saved : `${CARD_BUTTON_TEXT[kind].save}${others > 0 ? ` (${others})` : ""}`;
+}
+
 /**
  * The apparatus head line's status: a dot in the status color with its name. A click moves it on and `k` makes it Known;
  * Learning starts the word's review with a card at this line, which carries `morph`.
@@ -319,6 +340,20 @@ export function renderStatusDot(
     + `title="${esc(statusDotTitle(status, lookups))}">${VOCAB_LABELS[status]}</button>`;
 }
 
+/** Compact note toggle strip shown beneath saved word-panel cards (empty when no card is saved at this token). */
+export function renderWordPanelNoteRow(
+  savedCards: readonly { id: number; kind: CardKind; userNote: string | null }[],
+): string {
+  if (!savedCards.length) return "";
+  const multi = savedCards.length > 1;
+  return `<div class="wp-note-row">${savedCards.map((c) => {
+    const label = multi ? `${c.userNote ? "Edit" : "Add"} ${c.kind} note` : (c.userNote ? "Edit note" : "Add note");
+    const preview = c.userNote ? truncateAtWord(c.userNote, 72, 1) : null;
+    return `<button type="button" class="text-action muted-action wp-note-toggle" data-wp-note-card="${c.id}" data-wp-note-kind="${c.kind}">${label}</button>`
+      + (preview ? `<span class="wp-note-preview muted" dir="auto">${esc(preview.text)}${preview.truncated ? "…" : ""}</span>` : "");
+  }).join("")}</div>`;
+}
+
 /** Hover text of a grammar chip in each tracking state. */
 export function grammarChipTitle(label: string, status: VocabStatus): string {
   if (status === VOCAB_LEARNING) return `Learning the ${label}: marked in every word. Click once you know it.`;
@@ -335,6 +370,7 @@ export function renderSectionVocabBody(
   pack: LanguagePack,
   vocab: SectionVocab,
   statusOf: (lemmaId: number) => VocabStatus,
+  collectionId?: string,
 ): string {
   const unknown = vocab.words.filter((w) => statusOf(w.lemmaId) !== VOCAB_KNOWN);
   const knownTokens = vocab.words.reduce((n, w) => n + (statusOf(w.lemmaId) === VOCAB_KNOWN ? w.sectionCount : 0), 0);
@@ -346,12 +382,13 @@ export function renderSectionVocabBody(
     return `<div class="prep">${summary}<p class="wp-empty">${vocab.words.length ? "You know every word here." : "No annotated words in this section."}</p></div>`;
   }
   const dirAttr = pack.dir || isRtlLang(pack.code) ? ' dir="rtl"' : "";
+  const collectionQuery = collectionId ? `?collection=${encodeURIComponent(collectionId)}` : "";
   const rows = unknown.map((w) => {
     const status = statusOf(w.lemmaId);
     const pos = pack.describeMorph(w.morph).pos;
     return `<li><label>
         <input type="checkbox" data-prep-lemma="${w.lemmaId}"${status === VOCAB_NEW ? " checked" : ""} />
-        <span class="prep-word"><a href="#/${esc(readerId)}/lemma/${w.lemmaId}" lang="${esc(pack.code)}"${dirAttr}>${esc(w.lemma)}</a>`
+        <span class="prep-word"><a href="#/${encodeURIComponent(readerId)}/lemma/${w.lemmaId}${collectionQuery}" lang="${esc(pack.code)}"${dirAttr}>${esc(w.lemma)}</a>`
       + `${w.homograph ? `<sup>${esc(w.homograph)}</sup>` : ""}${pos ? ` <span class="pos">${esc(pos)}</span>` : ""}`
       + `${w.gloss ? ` <span class="prep-gloss">${esc(w.gloss)}</span>` : ""}</span>
         <span class="prep-count" title="${w.sectionCount}× here, ${w.count}× in the reader">${w.sectionCount}×</span>
@@ -380,6 +417,7 @@ const DIMENSION_LABELS: Readonly<Record<string, string>> = {
   Gender: "Gender",
   Number: "Number",
   Degree: "Degree",
+  Definite: "State",
   Strength: "Declension",
   HebBinyan: "Stem",
   HebConj: "Conjugation",
@@ -446,7 +484,10 @@ export function renderGrammarChips(
 
 export interface WordPanelRenderInput {
   readerId: string;
+  collectionId?: string;
   workSlug: string;
+  cite: string;
+  tokIdx: number;
   word: string;
   contextGloss?: string;
   site: PackedSiteMeta;
@@ -456,6 +497,7 @@ export interface WordPanelRenderInput {
   partDicts: Readonly<Record<string, DictHit | null>>;
   paradigms: Readonly<Record<string, Paradigm[]>>;
   vocab: Readonly<Record<string, VocabStateRecord>>;
+  cards: readonly SavedCardRecord[];
   /** Tracked grammar feature statuses; omitted, the panel offers no grammar chips. */
   grammar?: Readonly<Record<string, VocabStatus>>;
   /** Show the stored spelling (e.g. IAST) quietly beside display-script text (e.g. Devanagari). */
@@ -488,24 +530,197 @@ function displayLemmaFor(pack: LanguagePack, lemma: string, hit: DictHit | undef
 }
 
 /** Tags RTL runs inside a mixed reading (such as Arabic `root ع.ب.د`) with `lang` and `dir="rtl"`. */
-function formatReadingHtml(reading: string, pack: LanguagePack, rtl: boolean): string {
+export function formatReadingHtml(reading: string, pack: LanguagePack, rtl: boolean): string {
   const escaped = esc(reading);
   return rtl ? escaped.replace(RTL_RUN, (run) => `<span lang="${esc(pack.code)}" dir="rtl">${run}</span>`) : escaped;
 }
 
+function transliterateText(aid: ReadingAid | undefined, text: string): string {
+  if (!aid?.transliterate || !text) return "";
+  const out = aid.transliterate(text);
+  return out && out !== text ? out : "";
+}
+
+/** Resolves the base text and optional interlinear transliteration for one token under `mode`. */
+export function resolveTokenAid(
+  surface: string,
+  analyses: readonly AnalysisSummary[],
+  pack: LanguagePack,
+  mode: ReadingAidMode,
+): { base: string; ruby?: string } {
+  const aid = pack.readingAid;
+  if (!aid || mode === "off") return { base: surface };
+  const segs = analyses.map((a) => a.seg).filter((s): s is string => Boolean(s));
+  const vocalized = segs.length && aid.vocalize ? aid.vocalize(surface, segs) : surface;
+  if (mode === "vowels") return { base: vocalized };
+  if (aid.transliterate) {
+    const ruby = transliterateText(aid, vocalized);
+    return ruby ? { base: vocalized, ruby } : { base: surface };
+  }
+  const reading = analyses.find((a) => a.reading)?.reading ?? "";
+  return reading ? { base: surface, ruby: reading } : { base: surface };
+}
+
+const tokenOriginals = new WeakMap<Element, string>();
+
+/** Returns the original surface text of a `.w` element prior to `applyReadingAid` (excluding `<rt>`). */
+export function originalTokenText(el: Element): string | undefined {
+  return tokenOriginals.get(el);
+}
+
+const isWordEl = (node: Node | null): node is HTMLElement =>
+  Boolean(node && node.nodeType === 1 && (node as Element).classList.contains("w"));
+
+function ensureRubyBreakBefore(el: HTMLElement): void {
+  const wbr = document.createElement("wbr");
+  wbr.className = "ruby-wbr";
+  el.before(wbr);
+}
+
+function tokenAnalysesFor(el: HTMLElement, analyses: Readonly<Record<number, AnalysisSummary>>): AnalysisSummary[] {
+  return (el.dataset.a ?? "").split(" ").flatMap((id) => {
+    const an = id ? analyses[Number(id)] : undefined;
+    return an ? [an] : [];
+  });
+}
+
+function hasEnoughVowels(aid: ReadingAid, bases: readonly string[]): boolean {
+  if (!aid.hasVowels) return true;
+  return bases.length > 0 && bases.filter((b) => aid.hasVowels!(b)).length * 4 >= bases.length;
+}
+
+/** True when `group` meets the pack's row-level explicit-vocalization threshold (>= 25% of tokens). */
+export function isRowVocalized(
+  group: Element,
+  pack: LanguagePack,
+  analyses: Readonly<Record<number, AnalysisSummary>>,
+): boolean {
+  const aid = pack.readingAid;
+  if (!aid?.hasVowels) return true;
+  const bases = [...group.querySelectorAll<HTMLElement>(".col.source .w[data-a]")].map((el) => {
+    const surface = tokenOriginals.get(el) ?? el.textContent ?? "";
+    return resolveTokenAid(surface, tokenAnalysesFor(el, analyses), pack, "vowels").base;
+  });
+  return hasEnoughVowels(aid, bases);
+}
+
+/**
+ * Applies or clears inline vocalization and interlinear `<ruby>` transliteration on `.col.source .w[data-a]` tokens
+ * within `scope`, preserving token attributes and restoring exact plain text nodes when `mode === "off"`.
+ * When `pack.readingAid.hasVowels` is defined, each `.row` (or `scope` if ungrouped) must have at least 25% explicitly
+ * vocalized tokens before emitting inline `<ruby>`, preventing stray romanizations on unvocalized prose.
+ * Inserts zero-text `<wbr class="ruby-wbr">` between directly adjacent `.w` tokens in `translit` mode so browsers
+ * wrap between whitespace-less CJK ruby boxes without breaking opening/closing punctuation or compounds.
+ * Returns the number of `<ruby>` tokens active in `scope`.
+ */
+export function applyReadingAid(
+  scope: Element,
+  pack: LanguagePack,
+  mode: ReadingAidMode,
+  analyses: Readonly<Record<number, AnalysisSummary>>,
+): number {
+  const aid = pack.readingAid;
+  if (!aid) return 0;
+  if (mode !== "translit") {
+    for (const wbr of scope.querySelectorAll("wbr.ruby-wbr")) wbr.remove();
+  }
+  const rows = [...scope.querySelectorAll<Element>(".row")];
+  const groups: readonly Element[] = rows.length ? rows : [scope];
+  let rubyCount = 0;
+
+  for (const group of groups) {
+    const words = [...group.querySelectorAll<HTMLElement>(".col.source .w[data-a]")];
+    const prepared = words.map((el) => {
+      let original = tokenOriginals.get(el);
+      if (original === undefined) {
+        original = el.textContent ?? "";
+        tokenOriginals.set(el, original);
+      }
+      if (mode === "off") return { el, original, base: original, ruby: undefined as string | undefined };
+      const resolved = resolveTokenAid(original, tokenAnalysesFor(el, analyses), pack, mode);
+      return { el, original, base: resolved.base, ruby: resolved.ruby };
+    });
+
+    const allowRuby = mode === "translit" && hasEnoughVowels(aid, prepared.map((p) => p.base));
+    if (mode === "translit" && !allowRuby) {
+      for (const wbr of group.querySelectorAll("wbr.ruby-wbr")) wbr.remove();
+    }
+
+    for (const { el, base, ruby: rubyText } of prepared) {
+      const prev = el.previousSibling;
+      if (allowRuby && rubyText) {
+        rubyCount++;
+        const existing = el.firstElementChild;
+        if (
+          !(
+            existing?.tagName === "RUBY"
+            && el.childNodes.length === 1
+            && existing.firstElementChild?.textContent === base
+            && existing.lastElementChild?.textContent === rubyText
+          )
+        ) {
+          const ruby = document.createElement("ruby");
+          const rb = document.createElement("rb");
+          rb.textContent = base;
+          const rt = document.createElement("rt");
+          rt.dir = "ltr";
+          rt.setAttribute("aria-hidden", "true");
+          rt.textContent = rubyText;
+          ruby.append(rb, rt);
+          el.replaceChildren(ruby);
+        }
+        if (isWordEl(prev)) ensureRubyBreakBefore(el);
+      } else {
+        const shown = mode === "off" || (mode === "translit" && !allowRuby) ? tokenOriginals.get(el)! : base;
+        if (el.firstElementChild || el.textContent !== shown) el.textContent = shown;
+        if (allowRuby && isWordEl(prev) && prev.firstElementChild?.tagName === "RUBY") {
+          ensureRubyBreakBefore(el);
+        }
+      }
+    }
+  }
+  return rubyCount;
+}
+
+/** Renders a lemma's reading metadata alongside any lazy-pack transliteration (or stored spelling under `showTranslit`). */
+export function renderLemmaReadingHtml(
+  pack: LanguagePack,
+  lemma: string,
+  hit: DictHit | undefined,
+  rtl: boolean,
+  showTranslit = false,
+): string {
+  const aid = pack.readingAid;
+  const extracted = !showTranslit && !hit?.reading && hit && aid?.extractReading
+    ? (aid.extractReading(hit, lemma) ?? "")
+    : "";
+  const aidTranslit = extracted || (!showTranslit ? transliterateText(aid, lemma) : "");
+  const translitDir = rtl ? ' dir="ltr"' : "";
+  if (hit?.reading) {
+    const readingHtml = formatReadingHtml(hit.reading, pack, rtl);
+    return aidTranslit
+      ? `<span class="reading"><span class="translit"${translitDir}>${esc(aidTranslit)}</span> · ${readingHtml}</span>`
+      : `<span class="reading">${readingHtml}</span>`;
+  }
+  if (aidTranslit) return `<span class="reading translit"${translitDir}>${esc(aidTranslit)}</span>`;
+  if (showTranslit) return `<span class="reading translit">${esc(lemma)}</span>`;
+  return "";
+}
+
 export function renderWordPanelBody(input: WordPanelRenderInput): string {
-  const { readerId, workSlug, word, contextGloss, site, pack, analyses, dicts, partDicts, paradigms, vocab, grammar, showTranslit, sourceNotes } = input;
+  const { readerId, collectionId, workSlug, cite, tokIdx, word, contextGloss, site, pack, analyses, dicts, partDicts, paradigms, vocab, cards, grammar, showTranslit, sourceNotes } = input;
+  const collectionQuery = collectionId ? `?collection=${encodeURIComponent(collectionId)}` : "";
   const sourceBadges = sourceNotes ?? site.sourceNotes;
   const glossHtml = contextGloss ? `<p lang="en"><strong>In context:</strong> ${esc(contextGloss)}</p>` : "";
   if (!analyses.length) {
-    const q = encodeURIComponent(word);
+    const query = `${collectionQuery ? `${collectionQuery}&amp;` : "?"}q=${encodeURIComponent(word)}`;
     return glossHtml + `<p class="wp-empty">No analysis is available for this form.</p>`
-      + `<p><a href="#/${esc(readerId)}/glossary?q=${q}">Search the glossary</a> · <a href="#/${esc(readerId)}/search?q=${q}">Find other passages</a></p>`;
+      + `<p><a href="#/${encodeURIComponent(readerId)}/glossary${query}">Search the glossary</a> · <a href="#/${encodeURIComponent(readerId)}/search${query}">Find other passages</a></p>`;
   }
 
   const grouped = new Map<string, AnalysisSummary[]>();
   for (const item of analyses) {
-    const key = `${item.lemma}\t${pack.describeMorph(item.morph).pos}`;
+    const key = `${item.lemmaId}\t${pack.describeMorph(item.morph).pos}`;
     const list = grouped.get(key);
     if (list) list.push(item);
     else grouped.set(key, [item]);
@@ -518,6 +733,7 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
   const candidates = analyses.some((a) => a.src === "a" || a.src === "w");
   const rtl = pack.dir === "rtl" || isRtlLang(pack.code);
   const dirAttr = rtl ? ' dir="rtl"' : "";
+  const translitDir = rtl ? ' dir="ltr"' : "";
   const partsMap = new Map<string, DictHit | undefined>(Object.entries(partDicts).map(([k, v]) => [k, v ?? undefined]));
 
   const blocks = groups.map((readings, i) => {
@@ -560,17 +776,36 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
       ? `<details class="candidate-dictionary"><summary>Dictionary</summary><div class="dict">${dictHtml}</div></details>`
       : `<div class="dict">${dictHtml}</div>`;
 
-    const lemmaHref = `#/${esc(readerId)}/lemma/${first.lemmaId}`;
+    const savedAtToken: SavedCardRecord[] = [];
+    const cardButton = (kind: CardKind) => {
+      let saved: SavedCardRecord | undefined;
+      let others = 0;
+      for (const card of cards) {
+        if (card.kind !== kind || card.lemma !== first.lemma || card.homograph !== first.homograph) continue;
+        if (card.corpusId === readerId && card.workSlug === workSlug && card.cite === cite && card.tokIdx === tokIdx) saved = card;
+        else others++;
+      }
+      if (saved) savedAtToken.push(saved);
+      return `<button type="button" class="card-save-btn${saved ? " is-saved" : ""}" data-save-card="${kind}" `
+        + `${saved ? `data-card-id="${saved.id}" ` : ""}data-other-cards="${others}"`
+        + `${saved ? ` data-card-note="${esc(saved.userNote ?? "")}"` : ""} aria-pressed="${Boolean(saved)}" title="${esc(CARD_BUTTON_TEXT[kind].title)}">`
+        + `${cardButtonLabel(kind, Boolean(saved), others)}</button>`;
+    };
+    const cardBtns = `<span class="card-save-group">${cardButton("word")}${grammarFeaturesOf(first.morph).length ? cardButton("form") : ""}</span>`;
+
+    const lemmaHref = `#/${encodeURIComponent(readerId)}/lemma/${first.lemmaId}${collectionQuery}`;
     const displayLemma = displayLemmaFor(pack, first.lemma, hit);
-    const readingTag = hit?.reading
-      ? ` <span class="reading">${formatReadingHtml(hit.reading, pack, rtl)}</span>`
-      : (showTranslit ? ` <span class="reading translit">${esc(first.lemma)}</span>` : "");
+    const readingHtml = renderLemmaReadingHtml(pack, first.lemma, hit, rtl, Boolean(showTranslit));
+    const readingTag = readingHtml ? ` ${readingHtml}` : "";
     const quickGloss = i === 0 && contextGloss
       ? ""
       : briefGlossFor(pack, hit, { lemma: first.lemma, morph: first.morph, work: workSlug, properNoun: first.src === "n" });
     const quickGlossHtml = quickGloss ? `<span class="wp-gloss" lang="en">${esc(quickGloss)}</span>` : "";
+    const segTranslit = showTranslit
+      ? words.join(" / ")
+      : words.map((w) => transliterateText(pack.readingAid, w!)).filter(Boolean).join(" / ");
     const seg = words.length
-      ? `<div class="seg"><span lang="${esc(pack.code)}"${dirAttr}>${esc(words.join(" / "))}</span>${showTranslit ? ` <span class="translit">${esc(words.join(" / "))}</span>` : ""}</div>`
+      ? `<div class="seg"><span lang="${esc(pack.code)}"${dirAttr}>${esc(words.join(" / "))}</span>${segTranslit ? ` <span class="translit"${translitDir}>${esc(segTranslit)}</span>` : ""}</div>`
       : "";
     // Readings of several classes already name theirs ("noun: …"), so the parse leaves the joined classes out.
     const { forms, others } = readingForms(readings.map((r) => r.morph), (m) => pack.describeMorph(m));
@@ -585,12 +820,14 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
         + `${first.count.toLocaleString("en")}×</a>`
       : "";
 
-    return `<div class="an" data-i="${i}">
+    return `<div class="an" data-i="${i}" data-cite="${esc(cite)}" data-tok="${tokIdx}">
       ${seg}<div class="an-head"><span class="lemma" lang="${esc(pack.code)}"${dirAttr}><a href="${lemmaHref}">${esc(displayLemma)}</a></span>${readingTag}${sourceBadges[first.src] ?? ""}
         ${quickGlossHtml}${parse ? `<span class="an-parse">${esc(parse)}</span>` : ""}${count}
         ${renderStatusDot(pack.code, first.lemma, first.homograph, first.lemmaId, first.morph, status, lookups)}
       </div>
       ${otherReadings}
+      <div class="wp-learn-bar">${cardBtns}</div>
+      ${renderWordPanelNoteRow(savedAtToken)}
       ${dictBlock}
       ${grammar ? renderGrammarChips(readings.map((r) => r.morph), pack, grammar) : ""}
       ${paradigmHtml}
@@ -600,10 +837,16 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
   const segParts = enclitic && !candidates
     ? analyses.map((a) => a.seg || a.lemma).filter(Boolean)
     : [];
+  const sandhiTranslitParts = !showTranslit && pack.readingAid?.transliterate
+    ? segParts.map((p) => transliterateText(pack.readingAid, p))
+    : [];
+  const sandhiTranslit = showTranslit
+    ? segParts.join(" + ")
+    : (sandhiTranslitParts.length && sandhiTranslitParts.every(Boolean) ? sandhiTranslitParts.join(" + ") : "");
   const sandhiStrip = segParts.length > 1
     ? `<div class="sandhi-strip" aria-label="Word breakdown"${dirAttr}>
         <span class="sandhi-parts">${segParts.map((p) => `<span lang="${esc(pack.code)}"${dirAttr}>${esc(p)}</span>`).join('<span class="sandhi-plus" aria-hidden="true"> + </span>')}</span>
-        ${showTranslit ? `<span class="sandhi-translit">${esc(segParts.join(" + "))}</span>` : ""}
+        ${sandhiTranslit ? `<span class="sandhi-translit"${translitDir}>${esc(sandhiTranslit)}</span>` : ""}
       </div>`
     : "";
 
