@@ -1,16 +1,18 @@
 import { describe, expect, test } from "bun:test";
+import { pack as araPack } from "../../packs/ara";
 import { pack as fasPack } from "../../packs/fas";
 import { pack as latPack } from "../../packs/lat";
 import { pack as nonPack } from "../../packs/non";
 import { pack as sanPack } from "../../packs/san";
 import { dictionaryHtmlFor } from "./entry-html";
-import { renderReadingsHtml } from "./morph";
+import { readingForms } from "./morph";
 import { buildWorkOutline } from "./outline";
+import { isParadigmSpellingCompatible, selectParadigm, type Paradigm } from "./paradigm";
 import { foldTranslation, renderHighlightedSnippet } from "./search-highlight";
 
-describe("shared renderReadingsHtml", () => {
-  test("merges single-feature variations and folds secondary readings", () => {
-    const html = renderReadingsHtml(
+describe("shared readingForms", () => {
+  test("merges single-feature variations and counts the readings after the first form", () => {
+    const readings = readingForms(
       [
         "NOUN Case=Acc|Gender=Masc|Number=Sing",
         "NOUN Case=Dat|Gender=Masc|Number=Sing",
@@ -18,18 +20,7 @@ describe("shared renderReadingsHtml", () => {
       ],
       (m) => nonPack.describeMorph(m),
     );
-    expect(html).toContain('<p class="form">accusative or dative singular</p>');
-    expect(html).toContain('<details class="other-readings"><summary>other readings (1)</summary>');
-    expect(html).toContain('<p class="form">genitive plural</p>');
-  });
-
-  test("supports custom form formatter for linking grammar terms", () => {
-    const html = renderReadingsHtml(
-      ["VERB Aspect=Perf|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act"],
-      (m) => latPack.describeMorph(m),
-      (text) => `[${text}]`,
-    );
-    expect(html).toBe('<p class="form">[3rd person singular perfect indicative active]</p>');
+    expect(readings).toEqual({ forms: ["accusative or dative singular", "genitive plural"], others: 1 });
   });
 });
 
@@ -47,6 +38,18 @@ describe("shared buildWorkOutline", () => {
       { id: "1.1", ord: 0, num: "1", text: "Opening Rubric" },
       { id: "2.1", ord: 2, num: "2", text: "子曰學而時習之不亦說乎" },
     ]);
+  });
+
+  test("numbers a listed level that restarts by its whole division (Kaṭha 1.1–2.3)", () => {
+    const out = buildWorkOutline(
+      [{ name: "Adhyāya" }, { name: "Vallī", list: true }, { name: "Verse" }],
+      [
+        { id: "1.1.1", ord: 0, headText: "Adhyāya 1 · Vallī 1" },
+        { id: "1.2.1", ord: 1, headText: "Adhyāya 1 · Vallī 2" },
+        { id: "2.1.1", ord: 2, headText: "Adhyāya 2 · Vallī 1" },
+      ],
+    );
+    expect(out.map((o) => o.num)).toEqual(["1.1", "1.2", "2.1"]);
   });
 
   test("outlines long verse paragraphs but omits short uniform stanzas (tercets/quatrains)", () => {
@@ -70,6 +73,23 @@ describe("shared buildWorkOutline", () => {
       { id: "1.1", ord: 0, num: "1", text: "Arma virumque cano" },
       { id: "1.12", ord: 1, num: "12", text: "Urbs antiqua fuit" },
     ]);
+
+    const drama = buildWorkOutline(
+      [{ name: "Line" }],
+      [
+        { id: "zueignung", ord: 0, headText: "Zueignung" },
+        { id: "1", ord: 1, firstLine: 1, lineCount: 8, firstBodyLine: "Ihr naht euch wieder," },
+        { id: "truber-tag", ord: 2, headText: "Trüber Tag. Feld." },
+        { id: "truber-tag.1", ord: 3, firstBodyLine: "Im Elend! Verzweifelnd!" },
+        { id: "kerker", ord: 4, headText: "Kerker" },
+        { id: "4405", ord: 5, firstLine: 4405, lineCount: 7, firstBodyLine: "Mich faßt ein längst entwohnter Schauer," },
+      ],
+    );
+    expect(drama).toEqual([
+      { id: "zueignung", ord: 0, num: "1", text: "Zueignung" },
+      { id: "truber-tag", ord: 2, num: "", text: "Trüber Tag. Feld." },
+      { id: "kerker", ord: 4, num: "4405", text: "Kerker" },
+    ]);
   });
 });
 
@@ -91,6 +111,72 @@ describe("shared search-highlight", () => {
   test("keeps a matched letter's trailing vowel signs inside the highlight", () => {
     const hit = renderHighlightedSnippet("سُهرابِ گُرد", ["سهراب"], { foldFn: fasPack.searchKey });
     expect(hit).toBe("<mark>سُهرابِ</mark> گُرد");
+  });
+
+  test("expands Arabic-script matches to whole words automatically without swallowing punctuation", () => {
+    expect(renderHighlightedSnippet("قال العلماء في ذلك", ["علم"], {
+      foldFn: araPack.searchKey,
+    })).toBe("قال <mark>العلماء</mark> في ذلك");
+
+    expect(renderHighlightedSnippet("و بِخاکِ، افتاد", [fasPack.searchKey("خاک")], {
+      foldFn: fasPack.searchKey,
+    })).toBe("و <mark>بِخاکِ</mark>، افتاد");
+
+    expect(renderHighlightedSnippet("العلماء", ["علم", "ماء"], {
+      foldFn: araPack.searchKey,
+    })).toBe("<mark>العلماء</mark>");
+
+    expect(renderHighlightedSnippet("beginnings of conquest", ["con"], {
+      foldFn: foldTranslation,
+    })).toBe("beginnings of <mark>con</mark>quest");
+  });
+
+  test("snaps truncated snippet boundaries to whitespace and bounds giant tokens", () => {
+    expect(renderHighlightedSnippet("والحكم العادل في البلاد", ["غيرموجود"], {
+      foldFn: araPack.searchKey,
+      maxChars: 8,
+    })).toBe("والحكم …");
+
+    expect(renderHighlightedSnippet("beginnings of conquest", ["beg"], {
+      foldFn: foldTranslation,
+      maxChars: 17,
+    })).toBe("<mark>beg</mark>innings of …");
+
+    const giant = "a".repeat(120);
+    const trimmed = renderHighlightedSnippet(giant, ["zzz"], { foldFn: foldTranslation, maxChars: 20 });
+    expect(trimmed).toBe(`${"a".repeat(20)} …`);
+
+    const afterGiant = renderHighlightedSnippet(`${"a".repeat(100)} target tail`, ["target"], {
+      foldFn: foldTranslation,
+      maxChars: 60,
+    });
+    expect(afterGiant.startsWith("… ")).toBe(true);
+    expect(afterGiant).toContain("<mark>target</mark>");
+    expect(afterGiant.length).toBeLessThan(100);
+
+    const midMark = renderHighlightedSnippet("سُهراب", ["zzz"], { foldFn: fasPack.searchKey, maxChars: 1 });
+    expect(midMark).toBe("سُ …");
+
+    expect(renderHighlightedSnippet("hello world", ["zzz"], {
+      foldFn: foldTranslation,
+      maxChars: 8,
+      wholeWords: true,
+    })).toBe("hello world");
+  });
+});
+
+describe("paradigm spelling", () => {
+  test("keeps names and common nouns separate in a folded bucket", () => {
+    const common: Paradigm = { lemma: "scyld", kind: "noun", cells: {}, attested: {}, source: "wiktionary" };
+    const name = { ...common, lemma: "Scyld" };
+    const variant = { ...name, lemma: "Scȳld" };
+
+    expect(selectParadigm([common], name.lemma, "noun")).toBeUndefined();
+    expect(selectParadigm([name], common.lemma, "noun")).toBeUndefined();
+    expect(selectParadigm([common, variant], name.lemma, "noun")).toBe(variant);
+    expect(selectParadigm([common, variant, name], name.lemma, "noun")).toBe(name);
+    expect([common, variant, name].filter((record) => isParadigmSpellingCompatible(record, name.lemma)))
+      .toEqual([variant, name]);
   });
 });
 

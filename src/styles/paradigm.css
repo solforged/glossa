@@ -9,9 +9,9 @@
 }
 .para-label,
 .para-source {
-  font-family: var(--sans);
+  font-family: var(--ui);
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   margin: 0.5rem 0;
 }
 .para-label {
@@ -28,19 +28,19 @@
   font-variant-numeric: tabular-nums;
 }
 .para-table caption {
-  text-align: left;
-  font-family: var(--sans);
-  font-size: 0.7rem;
+  text-align: start;
+  font-family: var(--ui);
+  font-size: 0.72rem;
   font-weight: 600;
   color: var(--muted);
   padding-bottom: 0.2rem;
 }
 .para-table th {
-  font-family: var(--sans);
-  font-size: 0.62rem;
+  font-family: var(--ui);
+  font-size: 0.72rem;
   font-weight: 400;
   color: var(--muted);
-  text-align: left;
+  text-align: start;
 }
 .para-table th:first-child {
   width: 24%;
@@ -83,17 +83,23 @@
   display: block;
   margin-top: 0.15rem;
   color: var(--muted);
-  font-family: var(--sans);
+  font-family: var(--ui);
   font-size: 0.64rem;
   font-weight: 400;
 }
 .para-attested {
   display: inline-block;
   color: var(--accent);
-  font-family: var(--sans);
+  font-family: var(--ui);
   font-weight: 700;
   margin-left: 0.12rem;
   cursor: help;
+}
+.para-attested.is-count {
+  font-size: 0.62rem;
+  font-weight: 600;
+  vertical-align: super;
+  line-height: 0;
 }
 .para-tabs {
   display: flex;
@@ -105,8 +111,8 @@
 .para-tab {
   position: relative;
   cursor: pointer;
-  font-family: var(--sans);
-  font-size: 0.65rem;
+  font-family: var(--ui);
+  font-size: 0.72rem;
   line-height: 1.5;
 }
 .para-tab input {
@@ -119,8 +125,8 @@
 .para-tab > .para-tab-chip {
   display: block;
   padding: 0.15rem 0.4rem;
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  border: 1px solid var(--control-border, var(--border));
+  border-radius: var(--radius-md, 4px);
   color: var(--muted);
 }
 .para-tab:has(input:checked) > .para-tab-chip {
@@ -161,7 +167,7 @@
 .para-participle > summary,
 .word-panel .paradigm-details > summary {
   cursor: pointer;
-  font-family: var(--sans);
+  font-family: var(--ui);
   color: var(--accent);
   font-size: 0.72rem;
   margin-top: 0.5rem;
@@ -184,8 +190,8 @@
 }
 .para-principal dt,
 .para-extra dt {
-  font-family: var(--sans);
-  font-size: 0.62rem;
+  font-family: var(--ui);
+  font-size: 0.72rem;
   color: var(--muted);
   font-weight: 400;
   margin: 0 0 0.12rem;
@@ -221,6 +227,6 @@
     padding: 0.28rem 0.16rem;
   }
   .para-table th {
-    font-size: 0.6rem;
+    font-size: 0.72rem;
   }
 }

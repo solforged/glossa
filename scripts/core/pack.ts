@@ -1,4 +1,4 @@
-// Builds offline-first Wire v2 columnar packs (`.pack.zst`) and hydrated local SQLite packs from reader data:
+// Builds offline-first columnar wire packs (`.pack.zst`) and hydrated local SQLite packs from reader data:
 //   corpus-<id>.pack.zst   irreducible columnar wire pack hydrated into local OPFS `corpus-<id>.db` on install
 //   lang-<pack>.pack.zst   single-stream dictionaries & compact paradigms hydrated into local OPFS `lang-<pack>.db`
 //   catalog.json           manifest of every language and corpus pack (hashes, sizes, works and citation abbreviations)
@@ -7,17 +7,17 @@
 // across packs, joins use stable natural keys (`fold` for dictionaries, `(lang, lemma, homograph)` for user state)
 // so rebuilding or adding a reader never renumbers another pack or invalidates user data.
 import { Database } from "bun:sqlite";
-import { mkdir, rename, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdir, readdir, rename, rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import type { LanguagePack } from "../../src/lang/types";
-import { EPIC as GRC_EPIC, sameForm as grcSameForm } from "../../packs/grc/paradigm";
-import { sameForm as itaSameForm } from "../../packs/ita/paradigm";
-import type { DictHit } from "../../src/lib/dict";
+import type { Article, DictHit } from "../../src/lib/dict";
 import { parseMorph } from "../../src/lib/morph";
 import { buildWorkOutline } from "../../src/lib/outline";
 import {
+  compareCodePoints,
   CORPUS_DB_SCHEMA,
   decodeCompressedBlock,
   encodeRowSource,
@@ -33,6 +33,7 @@ import {
   type CatalogWork,
   type CompressedPackInfo,
   type PackCatalog,
+  type PackedSiteMeta,
   type PackedWorkMeta,
 } from "../../src/lib/pack-codec";
 import {
@@ -47,6 +48,7 @@ import {
 } from "../../src/lib/pack-wire";
 import type { Paradigm } from "../../src/lib/paradigm";
 import type { ReaderSite } from "../../src/sites/types";
+import { writeFileAtomic } from "./outputs";
 import { sourceUnits, textUnits, type Analysis, type LemmaStat, type Work } from "./types";
 
 export {
@@ -65,6 +67,18 @@ export {
 const deflateFast = (raw: Uint8Array): Uint8Array => deflateRawSync(raw, { level: 6 });
 export const inflateBlock = <T>(body: Uint8Array): Record<string, T> =>
   decodeCompressedBlock<T>(body, (buf) => inflateRawSync(buf));
+
+/** The records of every .json shard in a directory (generated/<id>/public/lex, para), merged; an absent directory is empty. */
+export async function readShardDir<T>(dir: string): Promise<Map<string, T>> {
+  const out = new Map<string, T>();
+  if (!existsSync(dir)) return out;
+  const files = (await readdir(dir)).filter((name) => name.endsWith(".json")).sort();
+  for (const name of files) {
+    const rec = (await Bun.file(join(dir, name)).json()) as Record<string, T>;
+    for (const [key, value] of Object.entries(rec)) out.set(key, value);
+  }
+  return out;
+}
 
 /** Wraps a `bun:sqlite` `Database` as a `PackSqlQueryTarget` for shared wire hydration & collection ingest. */
 export function bunSqlTarget(db: Database): PackSqlQueryTarget {
@@ -93,9 +107,9 @@ export function bunSqlTarget(db: Database): PackSqlQueryTarget {
 // ---------------------------------------------------------------------------------------------------------------
 // Splitting & merging language-shared vs corpus-specific dictionaries and paradigms
 
-/** Dictionary ids that belong to one corpus rather than the shared language (currently proper-name indices). */
+/** Dictionary ids that belong to one corpus rather than the shared language (proper-name indices and corpus-only glosses). */
 export function corpusDictionaryIds(pack: LanguagePack): Set<string> {
-  return new Set(pack.dictionaries.filter((d) => d.style === "names").map((d) => d.id));
+  return new Set(pack.dictionaries.filter((d) => d.style === "names" || d.corpusOnly).map((d) => d.id));
 }
 
 /** Splits a reader's dictionary records into shared language entries and corpus-local entries (e.g. Toynbee, Bellows). */
@@ -140,79 +154,143 @@ export function splitDictRecords(
   return { langRecords, corpusRecords };
 }
 
-/** Keep distinct articles under the same headword, including reader-specific senses and examples. */
+const INITIAL_CAPITAL = /^\p{Lu}/u;
+
+function compareArticles(a: Article, b: Article): number {
+  const capDiff = Number(INITIAL_CAPITAL.test(a.head)) - Number(INITIAL_CAPITAL.test(b.head));
+  return capDiff || compareCodePoints(a.head, b.head);
+}
+
+function sortedRecord<T>(rec: Readonly<Record<string, T>>): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const key of Object.keys(rec).sort(compareCodePoints)) out[key] = rec[key]!;
+  return out;
+}
+
+function dedupeSortArticles(articles: readonly Article[]): Article[] {
+  const unique: Article[] = [];
+  for (const article of articles) {
+    if (!unique.some((a) => a.head === article.head && isDeepStrictEqual(a, article))) unique.push(article);
+  }
+  return unique.sort(compareArticles);
+}
+
+function sortedAttestedCounts(counts: Readonly<Record<string, number>>): Record<string, number> {
+  const out: Record<string, number> = {};
+  const entries = Object.entries(counts).sort(
+    ([formA, countA], [formB, countB]) => countB - countA || compareCodePoints(formA, formB),
+  );
+  for (const [form, count] of entries) out[form] = count;
+  return out;
+}
+
+function normalizeParadigm(para: Paradigm): Paradigm {
+  const cells: Record<string, string[]> = {};
+  for (const cell of Object.keys(para.cells).sort(compareCodePoints)) {
+    // Preserve primary-first alternative form order (table renderers show the first two, cloze tests forms[0]).
+    cells[cell] = [...new Set(para.cells[cell]!)];
+  }
+  const attested: Record<string, Record<string, number>> = {};
+  for (const cell of Object.keys(para.attested).sort(compareCodePoints)) {
+    attested[cell] = sortedAttestedCounts(para.attested[cell]!);
+  }
+  return {
+    lemma: para.lemma,
+    kind: para.kind,
+    ...(para.label !== undefined ? { label: para.label } : {}),
+    cells,
+    attested,
+    source: para.source,
+    ...(para.note !== undefined ? { note: para.note } : {}),
+  };
+}
+
+/** Keep distinct articles under the same headword with sorted keys and headwords. */
 export function mergeDictRecords(target: Map<string, DictHit>, incoming: ReadonlyMap<string, DictHit>): void {
-  for (const [key, hit] of incoming) {
+  const incomingEntries = [...incoming.entries()].sort(([a], [b]) => compareCodePoints(a, b));
+  for (const [key, hit] of incomingEntries) {
     const existing = target.get(key);
     if (!existing) {
+      const entries: DictHit["entries"] = {};
+      for (const dictId of Object.keys(hit.entries).sort(compareCodePoints)) {
+        entries[dictId] = dedupeSortArticles(hit.entries[dictId]!);
+      }
       target.set(key, {
-        entries: Object.fromEntries(Object.entries(hit.entries).map(([id, list]) => [id, [...list]])),
+        entries,
         ...(hit.via ? { via: hit.via } : {}),
         ...(hit.parts?.length ? { parts: [...hit.parts] } : {}),
         ...(hit.reading ? { reading: hit.reading } : {}),
-        ...(hit.notes ? { notes: { ...hit.notes } } : {}),
+        ...(hit.notes && Object.keys(hit.notes).length ? { notes: sortedRecord(hit.notes) } : {}),
       });
       continue;
     }
-    for (const [dictId, articles] of Object.entries(hit.entries)) {
-      const current = existing.entries[dictId];
-      if (!current) {
-        existing.entries[dictId] = [...articles];
-        continue;
-      }
-      for (const article of articles) {
-        if (!current.some((a) => a.head === article.head && isDeepStrictEqual(a, article))) current.push(article);
-      }
+    const mergedEntries: DictHit["entries"] = {};
+    const dictIds = [...new Set([...Object.keys(existing.entries), ...Object.keys(hit.entries)])].sort(compareCodePoints);
+    for (const dictId of dictIds) {
+      mergedEntries[dictId] = dedupeSortArticles([...(existing.entries[dictId] ?? []), ...(hit.entries[dictId] ?? [])]);
     }
+    existing.entries = mergedEntries;
+
     if (!existing.via && hit.via) existing.via = hit.via;
-    if (!existing.parts && hit.parts?.length) existing.parts = [...hit.parts];
+    if (!existing.parts?.length && hit.parts?.length) existing.parts = [...hit.parts];
     if (!existing.reading && hit.reading) existing.reading = hit.reading;
-    if (hit.notes) existing.notes = { ...hit.notes, ...existing.notes };
+    if (hit.notes && Object.keys(hit.notes).length) {
+      existing.notes = sortedRecord({ ...hit.notes, ...existing.notes });
+    }
   }
 }
 
 /**
  * Merges paradigm records from another reader of the same language: prefers non-edition sources
- * (e.g. Wiktionary) over attested-only edition tables, unions distinct cell forms across readers
- * so extra/variant cells survive regardless of merge order, and sums attested form counts.
+ * (e.g. Wiktionary) over attested-only edition tables, deduplicates cell forms in primary-first
+ * order across readers, and sums attested form counts sorted by descending frequency.
  */
 export function mergeParadigmRecords(target: Map<string, Paradigm[]>, incoming: ReadonlyMap<string, Paradigm[]>): void {
-  for (const [key, list] of incoming) {
-    const existing = target.get(key);
+  const incomingEntries = [...incoming.entries()].sort(([a], [b]) => compareCodePoints(a, b));
+  for (const [key, list] of incomingEntries) {
+    let existing = target.get(key);
     if (!existing) {
-      target.set(key, structuredClone(list));
+      existing = list.map(normalizeParadigm).sort((a, b) => compareCodePoints(a.lemma, b.lemma) || compareCodePoints(a.kind, b.kind));
+      target.set(key, existing);
       continue;
     }
     for (const para of list) {
       const match = existing.find((p) => p.lemma === para.lemma && p.kind === para.kind);
       if (!match) {
-        existing.push(structuredClone(para));
+        existing.push(normalizeParadigm(para));
         continue;
       }
       const promoteIncoming = match.source === "edition" && para.source !== "edition";
+      const mergedCells: Record<string, string[]> = {};
+      const cellKeys = [...new Set([...Object.keys(match.cells), ...Object.keys(para.cells)])].sort(compareCodePoints);
+      for (const cell of cellKeys) {
+        const base = promoteIncoming ? para.cells[cell] ?? [] : match.cells[cell] ?? [];
+        const extra = promoteIncoming ? match.cells[cell] ?? [] : para.cells[cell] ?? [];
+        mergedCells[cell] = [...new Set([...base, ...extra])];
+      }
+      match.cells = mergedCells;
+
       if (promoteIncoming) {
-        const prevCells = match.cells;
-        match.cells = structuredClone(para.cells);
         match.source = para.source;
-        if (para.label) match.label = para.label;
-        if (para.note) match.note = para.note;
-        for (const [cell, forms] of Object.entries(prevCells)) {
-          const dst = (match.cells[cell] ??= []);
-          for (const form of forms) if (!dst.includes(form)) dst.push(form);
-        }
+        if (para.label !== undefined) match.label = para.label;
+        if (para.note !== undefined) match.note = para.note;
       } else {
-        for (const [cell, forms] of Object.entries(para.cells)) {
-          const dst = (match.cells[cell] ??= []);
-          for (const form of forms) if (!dst.includes(form)) dst.push(form);
-        }
         if (!match.label && para.label) match.label = para.label;
         if (!match.note && para.note) match.note = para.note;
       }
-      for (const [cell, forms] of Object.entries(para.attested)) {
-        const dst = (match.attested[cell] ??= {});
-        for (const [form, count] of Object.entries(forms)) dst[form] = (dst[form] ?? 0) + count;
+
+      const mergedAttested: Record<string, Record<string, number>> = {};
+      const attCellKeys = [...new Set([...Object.keys(match.attested), ...Object.keys(para.attested)])].sort(compareCodePoints);
+      for (const cell of attCellKeys) {
+        const counts: Record<string, number> = { ...(match.attested[cell] ?? {}) };
+        for (const [form, count] of Object.entries(para.attested[cell] ?? {})) {
+          counts[form] = (counts[form] ?? 0) + count;
+        }
+        mergedAttested[cell] = sortedAttestedCounts(counts);
       }
+      match.attested = mergedAttested;
     }
+    existing.sort((a, b) => compareCodePoints(a.lemma, b.lemma) || compareCodePoints(a.kind, b.kind));
   }
 }
 
@@ -278,76 +356,50 @@ export function collectCollectionParadigmAttestations(
   if (!sourceSideIds.length) return out;
 
   // Map (fold -> lemma -> kind -> attested)
+  const rules = pack.tables.attestation;
   const byFold = new Map<string, Map<string, Paradigm["attested"]>>();
-  const personalAttested: Paradigm["attested"] = {};
-  const usedPersonalLemmas = new Set<string>();
+  const sharedAttested: Paradigm["attested"] = {};
+  const sharedLemmas = new Set<string>();
 
   const refOf = (lemma: string, kind: string): Paradigm | undefined =>
     readerPara.get(pack.fold(lemma))?.find((p) => p.lemma === lemma && p.kind === kind);
 
-  const disambiguateCells = (cells: string[], form: string, ref: Paradigm | undefined): string[] => {
-    if (!ref || cells.length <= 1 || !Object.keys(ref.cells).length) return cells;
-    if (pack.code === "grc") {
-      const formsOf = (c: string) => [...(ref.cells[c] ?? []), ...(ref.cells[GRC_EPIC + c] ?? [])];
-      const filled = cells.filter((c) => formsOf(c).length > 0);
-      const listed = filled.filter((c) => formsOf(c).some((f) => grcSameForm(f, form)));
-      return listed.length ? listed : filled.length ? filled : cells;
-    }
-    if (pack.code === "it") {
-      const filled = cells.filter((c) => (ref.cells[c]?.length ?? 0) > 0);
-      const listed = filled.filter((c) => ref.cells[c]!.some((f) => itaSameForm(form, f)));
-      return listed.length ? listed : filled.length ? filled : cells;
-    }
-    if (pack.code === "ang") {
-      const filled = cells.filter((c) => (ref.cells[c]?.length ?? 0) > 0);
-      const listed = filled.filter((c) => ref.cells[c]!.some((f) => pack.fold(f) === pack.fold(form)));
-      return listed.length ? listed : filled.length ? filled : cells;
-    }
-    return cells;
-  };
+  const disambiguateCells = (cells: string[], form: string, ref: Paradigm | undefined): string[] =>
+    !ref || cells.length <= 1 || !Object.keys(ref.cells).length || !rules?.disambiguate
+      ? cells
+      : rules.disambiguate(cells, form, ref);
 
   const normalizeForm = (lemma: string, kind: string, surface: string, seg?: string): string | null => {
+    if (rules?.normalizeForm) return rules.normalizeForm(lemma, kind, surface, seg);
     const own = seg ?? surface;
-    if (pack.code === "it") {
-      const form = own.toLowerCase().replace(/[\u2019\u2018\u02bc]/gu, "'");
-      if (!/\p{L}/u.test(form)) return null;
-      if (seg !== undefined && !pack.searchKey(surface).includes(pack.searchKey(seg))) return null;
-      return form;
-    }
-    if (pack.code === "ang") {
-      return /^\p{Lu}/u.test(lemma) && kind === "noun" ? own : own.toLowerCase();
-    }
     return /^\p{Lu}/u.test(lemma) ? own : own.toLowerCase();
   };
 
   const attestToken = (surface: string, work: Work, ids: readonly number[]): void => {
-    const seen = pack.code === "non" ? new Set<string>() : null;
+    const seen = rules?.dedupePerToken ? new Set<string>() : null;
     for (const localId of ids) {
       const an = work.analyses[localId];
       if (!an || an[2] !== "e") continue;
       const [lemma, morph, , seg] = an;
-      if (pack.code === "non" && (seg === "" || (seg === undefined && morph.includes("Clitic=Yes")))) continue;
+      if (rules?.skip?.(morph, seg)) continue;
       const kind = pack.tables!.kind(morph, lemma);
       if (!kind) continue;
       let cells = [...new Set(pack.tables!.cells(morph, lemma))];
       if (!cells.length) continue;
       const form = normalizeForm(lemma, kind, surface, seg);
       if (!form) continue;
-      // Old Norse proper names map definite tags onto plain indefinite cells.
-      if (pack.code === "non" && kind === "noun" && /^\p{Lu}/u.test(lemma)) {
-        cells = [...new Set(cells.map((c) => (/^\|[nadg][sp]d$/.test(c) ? `${c.slice(0, -1)}i` : c)))];
-      }
+      if (rules?.mapCells) cells = rules.mapCells(cells, lemma, kind);
       const ref = refOf(lemma, kind);
       cells = disambiguateCells(cells, form, ref);
-      if (pack.code === "non" && kind === "personal") {
-        usedPersonalLemmas.add(lemma);
+      if (rules?.sharedKind && kind === rules.sharedKind) {
+        sharedLemmas.add(lemma);
         for (const cell of cells) {
           if (seen) {
-            const pk = `personal\t${cell}`;
+            const pk = `${kind}\t${cell}`;
             if (seen.has(pk)) continue;
             seen.add(pk);
           }
-          const counts = (personalAttested[cell] ??= {});
+          const counts = (sharedAttested[cell] ??= {});
           counts[form] = (counts[form] ?? 0) + 1;
         }
         continue;
@@ -420,14 +472,16 @@ export function collectCollectionParadigmAttestations(
     flushPending();
   }
 
-  for (const lemma of usedPersonalLemmas) {
-    const foldKey = pack.fold(lemma);
-    let map = byFold.get(foldKey);
-    if (!map) {
-      map = new Map();
-      byFold.set(foldKey, map);
+  if (rules?.sharedKind) {
+    for (const lemma of sharedLemmas) {
+      const foldKey = pack.fold(lemma);
+      let map = byFold.get(foldKey);
+      if (!map) {
+        map = new Map();
+        byFold.set(foldKey, map);
+      }
+      map.set(`${lemma}\0${rules.sharedKind}`, structuredClone(sharedAttested));
     }
-    map.set(`${lemma}\0personal`, structuredClone(personalAttested));
   }
 
   for (const [foldKey, map] of byFold) {
@@ -489,10 +543,15 @@ export function sliceCollectionData(
       }
     }
     if (count > 0 || usedLemmas.has(stat.lemma)) {
-      slicedLex.push({ ...stat, count, works: subWorks, occ: [] });
+      slicedLex.push({ ...stat, count, works: subWorks });
     }
   }
-  slicedLex.sort((a, b) => b.count - a.count || (a.lemma < b.lemma ? -1 : a.lemma > b.lemma ? 1 : 0));
+  slicedLex.sort(
+    (a, b) =>
+      b.count - a.count
+      || (a.lemma < b.lemma ? -1 : a.lemma > b.lemma ? 1 : 0)
+      || ((a.homograph ?? "") < (b.homograph ?? "") ? -1 : (a.homograph ?? "") > (b.homograph ?? "") ? 1 : 0),
+  );
 
   const slicedDict = new Map<string, DictHit>();
   if (corpusDict.size) {
@@ -555,7 +614,7 @@ interface LemmaEntry {
   count: number;
 }
 
-/** Builds a lossless columnar `CRPK` v2 wire payload for one corpus, verifying posting counts against `lexicon.json`. */
+/** Builds a lossless columnar `CRPK` v3 wire payload for one corpus, verifying posting counts against `lexicon.json`. */
 export function buildCorpusWirePack(input: CorpusWireBuildInput): {
   wireBytes: Uint8Array;
   stats: Omit<CorpusPackStats, "dictBlocks" | "bytes"> & { wireBytes: number };
@@ -793,7 +852,7 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
         trText: encodedTr.trText,
         layoutJson: encodedSrc.layoutJson,
         trLayoutJson: encodedTr.trLayoutJson,
-        tokBlob: encodedSrc.tokBlob,
+        tokens: encodedSrc.tokens,
       });
     }
 
@@ -826,23 +885,28 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
     }
   }
 
-  const siteMeta = {
-    id: site.id,
-    name: site.name,
-    shortName: site.shortName,
-    eyebrow: site.eyebrow,
-    lede: site.lede,
-    credits: site.credits,
-    corpus: site.corpus,
-    searchHint: site.searchHint,
-    searchPlaceholder: site.searchPlaceholder,
-    countNote: site.countNote,
-    sides: site.sides,
-    collections: site.collections,
-    groups: site.groups,
-    sourceNotes: site.sourceNotes,
-    ...(site.notes ? { notes: site.notes } : {}),
-  };
+  const siteMeta: PackedSiteMeta = collectionId
+    ? (() => {
+        const ownGroups = new Set(packedWorks.map((w) => w.group));
+        return {
+          id: site.id,
+          name: site.name,
+          shortName: site.shortName,
+          eyebrow: "",
+          lede: "",
+          credits: "",
+          corpus: site.corpus,
+          searchHint: "",
+          searchPlaceholder: "",
+          countNote: "",
+          sides: site.sides,
+          collections: site.collections.filter((c) => c.id === collectionId),
+          groups: site.groups.filter((g) => ownGroups.has(g)),
+          sourceNotes: site.sourceNotes,
+          ...(site.notes ? { notes: site.notes } : {}),
+        };
+      })()
+    : buildSiteMeta(site);
 
   const lemmaTuples: CorpusWireLemmaTuple[] = lemmas.map((l) => [
     l.lemma,
@@ -893,32 +957,48 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
   };
 }
 
-/** Builds a self-contained `corpus-<id>.db` SQLite pack by encoding Wire v2 and hydrating it locally. */
+async function buildSqliteAtomic<T>(outPath: string, hydrate: (db: Database) => Promise<T>): Promise<T> {
+  await mkdir(dirname(outPath), { recursive: true });
+  const tmpPath = `${outPath}.tmp-${process.pid}-${Date.now()}-${crypto.randomUUID()}`;
+  await rm(tmpPath, { force: true });
+
+  try {
+    const db = new Database(tmpPath, { create: true });
+    let stats: T;
+    try {
+      stats = await hydrate(db);
+      db.run("VACUUM");
+      db.run("PRAGMA optimize");
+    } finally {
+      db.close();
+    }
+    await rename(tmpPath, outPath);
+    return stats;
+  } catch (error) {
+    await Promise.all([
+      rm(tmpPath, { force: true }),
+      rm(`${tmpPath}-wal`, { force: true }),
+      rm(`${tmpPath}-shm`, { force: true }),
+      rm(`${tmpPath}-journal`, { force: true }),
+    ]);
+    throw error;
+  }
+}
+
+/** Builds a self-contained `corpus-<id>.db` SQLite pack by encoding the corpus wire pack and hydrating it locally. */
 export async function buildCorpusPack(input: CorpusPackInput): Promise<CorpusPackStats> {
   const { pack, outPath, includeFts = true, targetBlockBytes = 65_536 } = input;
   const { wireBytes } = buildCorpusWirePack(input);
 
-  await mkdir(dirname(outPath), { recursive: true });
-  const tmpPath = `${outPath}.tmp-${process.pid}-${Date.now()}`;
-  await rm(tmpPath, { force: true });
-
-  const db = new Database(tmpPath, { create: true });
-  let stats: Awaited<ReturnType<typeof hydrateCorpusPack>>;
-  try {
-    stats = await hydrateCorpusPack(
+  const stats = await buildSqliteAtomic(outPath, (db) =>
+    hydrateCorpusPack(
       bunSqlTarget(db),
       wireBytes,
       { fold: pack.fold, searchKey: pack.searchKey, searchContext: pack.searchContext },
       deflateFast,
       { includeFts, targetBlockBytes },
-    );
-    db.run("VACUUM");
-    db.run("PRAGMA optimize");
-  } finally {
-    db.close();
-  }
-
-  await rename(tmpPath, outPath);
+    ),
+  );
   return { ...stats, bytes: Bun.file(outPath).size };
 }
 
@@ -983,24 +1063,12 @@ export function buildLangWirePack(input: LangWireBuildInput): {
 
 /** Builds a local `lang-<pack>.db` SQLite pack by encoding Wire v2 and hydrating it locally. */
 export async function buildLangPack(input: LangPackInput): Promise<LangPackStats> {
-  const { outPath, targetBlockBytes = 65_536 } = input;
+  const { outPath, targetBlockBytes } = input;
   const { wireBytes } = buildLangWirePack(input);
 
-  await mkdir(dirname(outPath), { recursive: true });
-  const tmpPath = `${outPath}.tmp-${process.pid}-${Date.now()}`;
-  await rm(tmpPath, { force: true });
-
-  const db = new Database(tmpPath, { create: true });
-  let stats: Awaited<ReturnType<typeof hydrateLangPack>>;
-  try {
-    stats = await hydrateLangPack(bunSqlTarget(db), wireBytes, deflateFast, { targetBlockBytes });
-    db.run("VACUUM");
-    db.run("PRAGMA optimize");
-  } finally {
-    db.close();
-  }
-
-  await rename(tmpPath, outPath);
+  const stats = await buildSqliteAtomic(outPath, (db) =>
+    hydrateLangPack(bunSqlTarget(db), wireBytes, deflateFast, { targetBlockBytes }),
+  );
   return { ...stats, bytes: Bun.file(outPath).size };
 }
 
@@ -1015,7 +1083,7 @@ const sha256Hex = (data: Uint8Array): string => {
 
 /**
  * Writes `<stem>.<hash12>.pack.zst` (or `<stem>.pack.zst` when `contentAddressed` is false) at zstd level 19
- * from an uncompressed `CRPK` v2 wire payload and returns exact sizes & digests.
+ * from an uncompressed `CRPK` wire payload and returns exact sizes & digests.
  */
 export async function writeWirePackFile(
   wireBytes: Uint8Array,
@@ -1031,7 +1099,10 @@ export async function writeWirePackFile(
   const compressed = new Uint8Array(await Bun.zstdCompress(wireBytes, { level }));
   const zstSha256 = sha256Hex(compressed);
   const zstFile = contentAddressed ? `${stem}.${zstSha256.slice(0, 12)}.pack.zst` : `${stem}.pack.zst`;
-  await Bun.write(join(outDir, zstFile), compressed);
+  const targetPath = join(outDir, zstFile);
+  if (!contentAddressed || !existsSync(targetPath) || Bun.file(targetPath).size !== compressed.byteLength) {
+    await writeFileAtomic(targetPath, compressed);
+  }
   return {
     file: dbFileName,
     zstFile,
@@ -1047,7 +1118,7 @@ export async function compressPackFile(dbPath: string, level = 19): Promise<Comp
   const raw = new Uint8Array(await Bun.file(dbPath).arrayBuffer());
   const compressed = new Uint8Array(await Bun.zstdCompress(raw, { level }));
   const zstPath = `${dbPath}.zst`;
-  await Bun.write(zstPath, compressed);
+  await writeFileAtomic(zstPath, compressed);
   return {
     file: basename(dbPath),
     zstFile: basename(zstPath),
@@ -1058,9 +1129,54 @@ export async function compressPackFile(dbPath: string, level = 19): Promise<Comp
   };
 }
 
-/** Writes `catalog.json` into `packsDir`. */
+/** Extracts reader-level metadata stored in `corpus-<id>.db` (`meta['site_json']`) or `site-<id>.<hash>.json`. */
+export function buildSiteMeta(site: ReaderSite): PackedSiteMeta {
+  return {
+    id: site.id,
+    name: site.name,
+    shortName: site.shortName,
+    eyebrow: site.eyebrow,
+    lede: site.lede,
+    credits: site.credits,
+    corpus: site.corpus,
+    searchHint: site.searchHint,
+    searchPlaceholder: site.searchPlaceholder,
+    countNote: site.countNote,
+    sides: site.sides,
+    collections: site.collections,
+    groups: site.groups,
+    sourceNotes: site.sourceNotes,
+    ...(site.notes ? { notes: site.notes } : {}),
+  };
+}
+
+/** Writes content-addressed `site-<id>.<hash12>.json` so editing reader prose or siblings does not bust collection packs. */
+export async function writeSiteMetaFile(
+  site: ReaderSite,
+  outDir: string,
+): Promise<{ siteFile: string; siteSha256: string }> {
+  await mkdir(outDir, { recursive: true });
+  const bytes = new TextEncoder().encode(JSON.stringify(buildSiteMeta(site)));
+  const siteSha256 = sha256Hex(bytes);
+  const siteFile = `site-${site.id}.${siteSha256.slice(0, 12)}.json`;
+  const targetPath = join(outDir, siteFile);
+  if (!existsSync(targetPath) || Bun.file(targetPath).size !== bytes.byteLength) {
+    await writeFileAtomic(targetPath, bytes);
+  }
+  return { siteFile, siteSha256 };
+}
+
+/** Writes `catalog.json` into `packsDir`, omitting duplicate top-level `works` on collection-split readers. */
 export async function writePackCatalog(packsDir: string, catalog: PackCatalog): Promise<string> {
   const path = join(packsDir, "catalog.json");
-  await Bun.write(path, JSON.stringify(catalog, null, 2) + "\n");
+  const compact = {
+    ...catalog,
+    readers: catalog.readers.map((r) => {
+      if (!r.collections?.length) return r;
+      const { works: _omit, ...rest } = r;
+      return rest;
+    }),
+  };
+  await writeFileAtomic(path, JSON.stringify(compact) + "\n");
   return path;
 }

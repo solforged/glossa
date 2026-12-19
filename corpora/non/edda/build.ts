@@ -3,22 +3,22 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { WORKS, type WorkDef } from "./catalog";
-import { Concordance, Outputs, ROOT, statsLine } from "../../scripts/core/outputs";
-import { suffixEntry, zoegaFits, zoegaGrammarPattern } from "../../packs/non/dictionaries";
-import { fold } from "../../packs/non/spelling";
-import { describeMorph } from "../../packs/non/morph";
-import type { ArticleSection, DictEntry as PrintedEntry, DictHit } from "../../src/lib/dict";
-import { parseMorph } from "../../src/lib/morph";
-import type { NorseParadigm as Paradigm } from "../../packs/non/paradigm";
-import { glossArticle, plainArticle, zoegaArticle } from "../../packs/non/build/articles";
-import { FormIndex } from "../../packs/non/build/forms";
-import { pronounMorph } from "../../packs/non/build/menota";
-import { AnalysisTable } from "../../scripts/core/analyses";
+import { Concordance, Outputs, ROOT, statsLine } from "../../../scripts/core/outputs";
+import { suffixEntry, zoegaFits, zoegaGrammarPattern } from "../../../packs/non/dictionaries";
+import { fold } from "../../../packs/non/spelling";
+import { describeMorph } from "../../../packs/non/morph";
+import type { ArticleSection, DictEntry as PrintedEntry, DictHit } from "../../../src/lib/dict";
+import { parseMorph } from "../../../src/lib/morph";
+import type { NorseParadigm as Paradigm } from "../../../packs/non/paradigm";
+import { glossArticle, plainArticle, zoegaArticle } from "../../../packs/non/build/articles";
+import { FormIndex } from "../../../packs/non/build/forms";
+import { pronounMorph } from "../../../packs/non/build/menota";
+import { AnalysisTable } from "../../../scripts/core/analyses";
 import { parseBellows } from "./lib/bellows";
 import { parseBugge } from "./lib/bugge";
 import { NameIndex, inflectedNameMorph, nameArticle, nameMorph, type NameGloss } from "./lib/names";
 import { eaeUnits, headText, parseEae } from "./lib/eae";
-import { ParadigmBuilder } from "../../packs/non/build/paradigms";
+import { ParadigmBuilder } from "../../../packs/non/build/paradigms";
 import {
   dictionaryHeadword,
   indexDictionary,
@@ -28,9 +28,9 @@ import {
   sanitizeDef,
   type DictEntry,
   type WiktGloss,
-} from "../../packs/non/build/lexicon";
+} from "../../../packs/non/build/lexicon";
 import { parseBrodeur, parseSnorra } from "./lib/snorra";
-import { sourceUnits, type TextUnit, type SourceUnit, type Row, type Work } from "../../scripts/core/types";
+import { sourceUnits, type TextUnit, type SourceUnit, type Row, type Work } from "../../../scripts/core/types";
 import type { RawWork } from "./raw";
 import { site } from "./site";
 import { checkedSource } from "./sources";

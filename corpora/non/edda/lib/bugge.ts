@@ -1,8 +1,8 @@
 // Parses Sophus Bugge, Norrœn fornkvæði (1867), as transcribed at etext.old.no/Bugge.
 import * as cheerio from "cheerio";
-import type { AnalysisTable } from "../../../scripts/core/analyses";
-import { inline } from "../../../scripts/core/html";
-import type { SourceUnit, Piece } from "../../../scripts/core/types";
+import type { AnalysisTable } from "../../../../scripts/core/analyses";
+import { inline } from "../../../../scripts/core/html";
+import type { SourceUnit, Piece } from "../../../../scripts/core/types";
 
 const WORD = /[\p{L}\p{M}]+/gu;
 

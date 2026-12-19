@@ -49,18 +49,14 @@ export function withoutFeature(morph: string, name: string): string {
   return formatMorph(parsed);
 }
 
-const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
 /**
- * Formats a lemma card's morphological readings as HTML paragraphs, collapsing readings that differ in only one
- * feature ("accusative or dative") and folding secondary readings under `<details class="other-readings">`.
- * Used by the offline app's word panel (app/src/render.ts).
+ * A word's morphological readings as text, collapsing readings that differ in only one feature ("accusative or
+ * dative"); `others` counts the readings folded into every form after the first.
  */
-export function renderReadingsHtml(
+export function readingForms(
   morphs: readonly string[],
   describeMorph: (morph: string) => { pos: string; form: string },
-  formatForm: (text: string) => string = escHtml,
-): string {
+): { forms: string[]; others: number } {
   const seen = new Set<string>();
   // An ambiguous reading ("Case=Acc,Nom") lists as one reading per value, so it merges with readings it overlaps.
   const unique = morphs.flatMap((m) => expandMorph(m)).map((morph) => {
@@ -98,10 +94,5 @@ export function renderReadingsHtml(
     const form = describeMorph(formatMorph({ upos: group[0]!.upos, feats })).form;
     return `${severalClasses ? `${group[0]!.morph.pos}: ` : ""}${form}`;
   }).filter(Boolean);
-
-  const first = forms[0] ? `<p class="form">${formatForm(forms[0])}</p>` : "";
-  if (forms.length < 2) return first;
-  const others = groups.slice(1).reduce((count, g) => count + g.length, 0);
-  return `${first}<details class="other-readings"><summary>other readings (${others})</summary>`
-    + `${forms.slice(1).map((form) => `<p class="form">${formatForm(form)}</p>`).join("")}</details>`;
+  return { forms, others: groups.slice(1).reduce((count, g) => count + g.length, 0) };
 }

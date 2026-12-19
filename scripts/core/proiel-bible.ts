@@ -376,7 +376,8 @@ export async function buildBibleReader(config: BibleReader): Promise<void> {
   }
   const glossFor = (lemma: string, morph: string): string => {
     const key = pack.fold(lemma);
-    return config.wiktionary.gloss(key, parseMorph(morph).upos === "PROPN") || greek.gloss(key, dodsonGloss) ||
+    const upos = parseMorph(morph).upos;
+    return config.wiktionary.gloss(key, upos === "PROPN", upos) || greek.gloss(key, dodsonGloss) ||
       parallels.map((parallel) => parallel.equivalents.gloss(key, parallel.gloss)).find(Boolean) || "";
   };
 

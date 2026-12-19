@@ -5,6 +5,30 @@ import type { CitationLevel, CollectionInfo, ReaderSite, SideSpec, WorkInfo } fr
 
 export const PACK_SCHEMA_VERSION = 2;
 
+/**
+ * Checks a pack DB's `meta.schema_version` against `PACK_SCHEMA_VERSION`, throwing an actionable
+ * error when a pack is missing metadata, outdated, or built for a newer app version.
+ */
+export function assertPackSchemaVersion(file: string, rawVersion: string | undefined): number {
+  if (rawVersion === undefined || !/^\d+$/.test(rawVersion)) {
+    throw new Error(
+      `Pack "${file}" is missing a valid schema version (expected v${PACK_SCHEMA_VERSION}); reinstall this pack or reload the app.`,
+    );
+  }
+  const version = Number(rawVersion);
+  if (version > PACK_SCHEMA_VERSION) {
+    throw new Error(
+      `Pack "${file}" uses schema v${version}, which is newer than this app (v${PACK_SCHEMA_VERSION}); reload the app to update.`,
+    );
+  }
+  if (version !== PACK_SCHEMA_VERSION) {
+    throw new Error(
+      `Pack "${file}" uses incompatible schema v${version} (expected v${PACK_SCHEMA_VERSION}); update or reinstall this pack.`,
+    );
+  }
+  return version;
+}
+
 /** SQLite DDL for a local corpus database (`corpus-<reader>.db`). */
 export const CORPUS_DB_SCHEMA = `
 CREATE TABLE meta (
@@ -140,6 +164,8 @@ CREATE TABLE IF NOT EXISTS vocab (
   stability REAL,
   difficulty REAL,
   updated_at INTEGER NOT NULL,
+  -- When the learner (or a review) last chose status; NULL while only lookups touched the row. Sync merges status by it.
+  status_at INTEGER,
   PRIMARY KEY (lang, lemma, homograph)
 ) WITHOUT ROWID;
 
@@ -152,15 +178,33 @@ CREATE TABLE IF NOT EXISTS cards (
   work_slug TEXT NOT NULL,
   cite TEXT NOT NULL,
   tok_idx INTEGER NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'word',
   morph_ud TEXT,
   user_note TEXT,
   due_at INTEGER,
   stability REAL,
   difficulty REAL,
   reviewed_at INTEGER,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  -- When the card was last saved, reviewed or annotated. Sync merges cards by it.
+  changed_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_cards_lemma ON cards(lang, lemma, homograph);
+
+-- A deleted card's sync key (app/src/sync-store.ts) and when it was deleted, so the deletion reaches other devices.
+CREATE TABLE IF NOT EXISTS card_tombstones (
+  key TEXT PRIMARY KEY,
+  at INTEGER NOT NULL
+) WITHOUT ROWID;
+
+-- A reset to New stays as a status-0 row, so its updated_at can win over an older status from another device.
+CREATE TABLE IF NOT EXISTS grammar (
+  lang TEXT NOT NULL,
+  feat TEXT NOT NULL,
+  status INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (lang, feat)
+) WITHOUT ROWID;
 
 CREATE TABLE IF NOT EXISTS progress (
   corpus_id TEXT NOT NULL,
@@ -241,8 +285,10 @@ export function migrateMovedCorpora(
 
 /**
  * Applies `USER_DB_SCHEMA`, idempotently migrates legacy `user.db` databases whose `cards` table
- * predates per-card FSRS columns (`due_at`, `stability`, `difficulty`, `reviewed_at`), and
- * optionally migrates `corpus_id` references for moved readers.
+ * predates per-card FSRS columns (`due_at`, `stability`, `difficulty`, `reviewed_at`) or card kinds
+ * (`kind`, word or form), adds any missing `vocab` schedule columns, `vocab.status_at` and `cards.changed_at`,
+ * folds the retired Familiar word status (2) into Known (3), and optionally migrates `corpus_id` references for
+ * moved readers.
  */
 export function ensureUserDbSchema(
   adapter: UserDbSqlAdapter,
@@ -250,21 +296,46 @@ export function ensureUserDbSchema(
 ): void {
   adapter.exec(USER_DB_SCHEMA);
   const cardCols = new Set(adapter.tableColumns("cards"));
+  const vocabCols = new Set(adapter.tableColumns("vocab"));
   const addedDueAt = !cardCols.has("due_at");
-  if (addedDueAt) adapter.exec("ALTER TABLE cards ADD COLUMN due_at INTEGER");
-  if (!cardCols.has("stability")) adapter.exec("ALTER TABLE cards ADD COLUMN stability REAL");
-  if (!cardCols.has("difficulty")) adapter.exec("ALTER TABLE cards ADD COLUMN difficulty REAL");
-  if (!cardCols.has("reviewed_at")) adapter.exec("ALTER TABLE cards ADD COLUMN reviewed_at INTEGER");
-  if (addedDueAt) {
-    adapter.exec(
-      "UPDATE cards SET "
-      + "due_at = COALESCE((SELECT v.due_at FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph), cards.created_at), "
-      + "stability = (SELECT v.stability FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph), "
-      + "difficulty = (SELECT v.difficulty FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph), "
-      + "reviewed_at = CASE WHEN (SELECT v.stability FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph) IS NOT NULL "
-      + "THEN (SELECT v.updated_at FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph) ELSE NULL END "
-      + "WHERE due_at IS NULL",
-    );
+  const addedStatusAt = !vocabCols.has("status_at");
+  adapter.exec("BEGIN");
+  try {
+    // A vocab table without its schedule columns (seen in a user.db written by an uncommitted build) would
+    // otherwise fail the cards backfill below and every later vocab query.
+    if (!vocabCols.has("due_at")) adapter.exec("ALTER TABLE vocab ADD COLUMN due_at INTEGER");
+    if (!vocabCols.has("stability")) adapter.exec("ALTER TABLE vocab ADD COLUMN stability REAL");
+    if (!vocabCols.has("difficulty")) adapter.exec("ALTER TABLE vocab ADD COLUMN difficulty REAL");
+    if (addedDueAt) adapter.exec("ALTER TABLE cards ADD COLUMN due_at INTEGER");
+    if (!cardCols.has("stability")) adapter.exec("ALTER TABLE cards ADD COLUMN stability REAL");
+    if (!cardCols.has("difficulty")) adapter.exec("ALTER TABLE cards ADD COLUMN difficulty REAL");
+    if (!cardCols.has("reviewed_at")) adapter.exec("ALTER TABLE cards ADD COLUMN reviewed_at INTEGER");
+    if (!cardCols.has("kind")) adapter.exec("ALTER TABLE cards ADD COLUMN kind TEXT NOT NULL DEFAULT 'word'");
+    if (!cardCols.has("changed_at")) adapter.exec("ALTER TABLE cards ADD COLUMN changed_at INTEGER");
+    if (addedDueAt) {
+      adapter.exec(
+        "UPDATE cards SET "
+        + "due_at = COALESCE((SELECT v.due_at FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph), cards.created_at), "
+        + "stability = (SELECT v.stability FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph), "
+        + "difficulty = (SELECT v.difficulty FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph), "
+        + "reviewed_at = CASE WHEN (SELECT v.stability FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph) IS NOT NULL "
+        + "THEN (SELECT v.updated_at FROM vocab v WHERE v.lang = cards.lang AND v.lemma = cards.lemma AND v.homograph = cards.homograph) ELSE NULL END "
+        + "WHERE due_at IS NULL",
+      );
+    }
+    // The last review is the latest change a card without changed_at shows; the backfill above may have just set it.
+    if (!cardCols.has("changed_at")) adapter.exec("UPDATE cards SET changed_at = COALESCE(reviewed_at, created_at)");
+    if (addedStatusAt) {
+      adapter.exec("ALTER TABLE vocab ADD COLUMN status_at INTEGER");
+      // updated_at is the best surviving guess, late when lookups followed the choice. A status-0 row without lookups
+      // was written only by choosing New; one with lookups may never have had a status chosen, so it stays unset.
+      adapter.exec("UPDATE vocab SET status_at = updated_at WHERE status <> 0 OR lookups = 0");
+    }
+    adapter.exec("UPDATE vocab SET status = 3 WHERE status = 2");
+    adapter.exec("COMMIT");
+  } catch (err) {
+    adapter.exec("ROLLBACK");
+    throw err;
   }
   if (moved) migrateMovedCorpora(adapter, moved);
 }
@@ -293,18 +364,31 @@ export interface CatalogWork {
   title: string;
   english: string;
   levels: readonly CitationLevel[];
+  /** The work's heading on its reader's contents page; given for a collection's works, so the page groups them before download. */
+  group?: string;
+}
+
+/** A heading within a catalogue section; one without a title shows its readers without a heading. */
+export interface CatalogShelf {
+  id: string;
+  title?: string;
+  subtitle?: string;
 }
 
 export interface CatalogSection {
   id: string;
   title: string;
   subtitle?: string;
+  /** In order; absent from catalogues packed before shelves, which list a section's readers under no heading. */
+  shelves?: CatalogShelf[];
 }
 
 export interface CatalogCollection extends CompressedPackInfo {
   id: string;
   title: string;
   subtitle?: string;
+  /** Heading on the reader's index of collections: CollectionInfo.group. */
+  group?: string;
   rows: number;
   tokens: number;
   lemmas: number;
@@ -315,6 +399,7 @@ export interface CatalogReader extends CompressedPackInfo {
   id: string;
   pack: string;
   section?: string;
+  shelf?: string;
   name: string;
   shortName: string;
   language: string;
@@ -326,6 +411,19 @@ export interface CatalogReader extends CompressedPackInfo {
   works: CatalogWork[];
   /** Present when this reader is split into per-collection wire packs instead of one monolithic pack. */
   collections?: CatalogCollection[];
+  /** Content-addressed `site-<id>.<hash>.json` holding full reader-level `PackedSiteMeta` for split readers. */
+  siteFile?: string;
+  siteSha256?: string;
+}
+
+/** Populates `reader.works` from `reader.collections` when omitted on disk to avoid duplicating work lists in `catalog.json`. */
+export function hydrateCatalogWorks(catalog: PackCatalog): PackCatalog {
+  for (const reader of catalog.readers) {
+    if (reader.collections?.length && (!reader.works || !reader.works.length)) {
+      reader.works = reader.collections.flatMap((c) => c.works);
+    }
+  }
+  return catalog;
 }
 
 export interface PackCatalog {
@@ -374,8 +472,8 @@ export const UNIT_SEP = "\x1e";
 /** ASCII group separator between multiple translation sides in Row.tr_text. */
 export const SIDE_SEP = "\x1d";
 
-const KIND_TO_CODE: Readonly<Record<UnitKind, number>> = { prose: 0, stanza: 1, head: 2 };
-const CODE_TO_KIND: readonly UnitKind[] = ["prose", "stanza", "head"];
+const KIND_TO_CODE: Readonly<Record<UnitKind, number>> = { prose: 0, stanza: 1, head: 2, figure: 3 };
+const CODE_TO_KIND: readonly UnitKind[] = ["prose", "stanza", "head", "figure"];
 
 // ---------------------------------------------------------------------------------------------------------------
 // UTF-8 / Unicode code-point order (matches SQLite BINARY collation across the entire Unicode range)
@@ -417,8 +515,13 @@ export function findBlockKey(firstFolds: readonly string[], foldKey: string): st
 // ---------------------------------------------------------------------------------------------------------------
 // ULEB128 varints (safe up to Number.MAX_SAFE_INTEGER)
 
+/** Multiplier for the 8th varint byte (bit 49): safe 53-bit integers fit in at most 8 bytes with low <= 0x0f. */
+const MAX_VARINT_MUL = 2 ** 49;
+
 export function pushVarint(out: number[], value: number): void {
-  if (!Number.isInteger(value) || value < 0) throw new RangeError(`varint requires a non-negative integer, got ${value}`);
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new RangeError(`varint requires a non-negative safe integer, got ${value}`);
+  }
   let n = value;
   while (n >= 0x80) {
     out.push((n % 0x80) | 0x80);
@@ -434,7 +537,11 @@ export function readVarint(data: Uint8Array, offset: number): [value: number, ne
   while (true) {
     if (pos >= data.length) throw new RangeError("truncated varint");
     const byte = data[pos++]!;
-    value += (byte & 0x7f) * mul;
+    const low = byte & 0x7f;
+    if (mul === MAX_VARINT_MUL && (low > 0x0f || (byte & 0x80) !== 0)) {
+      throw new RangeError("varint overflow");
+    }
+    value += low * mul;
     if ((byte & 0x80) === 0) return [value, pos];
     mul *= 128;
   }
@@ -587,10 +694,11 @@ export function decodeIdList(blob: Uint8Array): number[] {
  * Compact unit descriptor stored in `rows.layout_json` only when a row departs from the default
  * (a single plain prose unit with lines split on "\n").
  *
- * Tuple shape: [kindCode, lineCount, label?, firstLine?, speaker?, flags?, glosses?]
- *   kindCode: 0=prose, 1=stanza, 2=head
+ * Tuple shape: [kindCode, lineCount, label?, firstLine?, speaker?, flags?, glosses?, figure?]
+ *   kindCode: 0=prose, 1=stanza, 2=head, 3=figure
  *   flags: bit 0 = hemistichs (source)
  *   glosses: sparse [0-based unit-local token index, English gloss] pairs
+ *   figure: [src, alt] of a figure unit
  */
 export type SourceUnitLayout = [
   kind: number,
@@ -600,14 +708,16 @@ export type SourceUnitLayout = [
   speaker?: string,
   flags?: number,
   glosses?: [number, string][],
+  figure?: [src: string, alt: string],
 ];
 
 /**
  * Compact translation unit descriptor stored in `rows.tr_layout_json` only when non-default.
  *
- * Tuple shape: [kindCode, lineCount, label?, speaker?, flags?, notes?]
- *   kindCode: 0=prose, 1=stanza, 2=head
+ * Tuple shape: [kindCode, lineCount, label?, speaker?, flags?, notes?, figure?]
+ *   kindCode: 0=prose, 1=stanza, 2=head, 3=figure
  *   flags: bit 0 = stichic
+ *   figure: [src, alt] of a figure unit
  */
 export type TextUnitLayout = [
   kind: number,
@@ -616,6 +726,7 @@ export type TextUnitLayout = [
   speaker?: string,
   flags?: number,
   notes?: string[],
+  figure?: [src: string, alt: string],
 ];
 
 function trimTuple<T extends unknown[]>(tuple: T): T {
@@ -689,6 +800,7 @@ export function encodeRowSource(
       unit.speaker,
       flags,
       glosses,
+      unit.figure && [unit.figure.src, unit.figure.alt],
     ] as SourceUnitLayout));
   }
 
@@ -725,7 +837,7 @@ export function decodeRowSource(
 
   for (let u = 0; u < layouts.length; u++) {
     if (u > 0) offset += 1; // UNIT_SEP
-    const [kindCode, lineCount, label, firstLine, speaker, flags, glosses] = layouts[u]!;
+    const [kindCode, lineCount, label, firstLine, speaker, flags, glosses, figure] = layouts[u]!;
     const unitStart = tokCursor;
     const glossByToken = glosses && new Map(glosses);
     const unitStr = unitStrings[u] ?? "";
@@ -758,6 +870,7 @@ export function decodeRowSource(
     if (firstLine != null) unit.firstLine = firstLine;
     if (speaker != null) unit.speaker = speaker;
     if (flags && (flags & 1)) unit.hemistichs = true;
+    if (figure) unit.figure = { src: figure[0], alt: figure[1] };
     units.push(unit);
   }
   return units;
@@ -790,6 +903,7 @@ function encodeOneTranslationSide(units: readonly TextUnit[]): { text: string; l
       unit.speaker,
       flags,
       unit.notes?.length ? unit.notes : undefined,
+      unit.figure && [unit.figure.src, unit.figure.alt],
     ] as TextUnitLayout));
   }
   const isDefault = units.length === 1
@@ -820,7 +934,7 @@ function decodeOneTranslationSide(text: string, layouts: TextUnitLayout[] | null
   const list: TextUnitLayout[] = layouts ?? [[0, text.split("\n").length]];
   if (!list.length) return [];
   const unitStrings = text.split(UNIT_SEP);
-  return list.map(([kindCode, lineCount, label, speaker, flags, notes], u) => {
+  return list.map(([kindCode, lineCount, label, speaker, flags, notes, figure], u) => {
     const raw = unitStrings[u] ?? "";
     const unit: Omit<TextUnit, "key"> = {
       kind: CODE_TO_KIND[kindCode]!,
@@ -830,6 +944,7 @@ function decodeOneTranslationSide(text: string, layouts: TextUnitLayout[] | null
     if (speaker != null) unit.speaker = speaker;
     if (flags && (flags & 1)) unit.stichic = true;
     if (notes?.length) unit.notes = notes;
+    if (figure) unit.figure = { src: figure[0], alt: figure[1] };
     return unit;
   });
 }
@@ -1017,10 +1132,7 @@ export function decodeCompressedBlock<T>(
 /** True when text uses CJK characters without spaces (e.g. Classical Chinese), where FTS5 unicode61 needs char breaks. */
 const CJK_RUN = /\p{Script=Han}/gu;
 
-/**
- * Produces the folded search string for a row's source text plus any segmented/unsandhied forms
- * (matching `scripts/core/outputs.ts` `sourceSearchText`).
- */
+/** Produces the folded search string for a row's source text plus any segmented/unsandhied forms. */
 export function rowSearchSource(
   row: Row,
   sourceSideIds: readonly string[],

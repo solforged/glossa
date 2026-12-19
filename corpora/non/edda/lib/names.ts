@@ -1,9 +1,9 @@
 import * as cheerio from "cheerio";
-import type { Article } from "../../../src/lib/dict";
-import { esc } from "../../../packs/non/build/articles";
-import { fold } from "../../../packs/non/spelling";
-import type { NorseParadigm } from "../../../packs/non/paradigm";
-import { formatMorph, parseMorph } from "../../../src/lib/morph";
+import type { Article } from "../../../../src/lib/dict";
+import { esc } from "../../../../packs/non/build/articles";
+import { fold } from "../../../../packs/non/spelling";
+import type { NorseParadigm } from "../../../../packs/non/paradigm";
+import { formatMorph, parseMorph } from "../../../../src/lib/morph";
 
 /** An entry in Bellows's "Pronouncing Index of Proper Names" (1923). */
 export interface NameGloss {

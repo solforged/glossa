@@ -7,6 +7,83 @@ import { parseMorph } from "./morph";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+const RTL_LANGS = new Set(["ar", "fa", "hbo", "he"]);
+/** Language tags for cross-lingual dictionaries whose headwords differ from the active pack's language. */
+const ALIGNMENT_DICT_LANG: Readonly<Record<string, string>> = {
+  greek: "grc",
+  hebrew: "hbo",
+  lxx: "grc",
+  "wikt-es": "es",
+};
+const CASED_LETTER = /\p{Cased_Letter}/u;
+const INITIAL_UPPER = /^\p{Lu}/u;
+const MAX_BRIEF_GLOSS = 72;
+const HTML_ENTITIES: Readonly<Record<string, string>> = {
+  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", mdash: "—", ndash: "–", hellip: "…",
+};
+/** Packs whose bare headwords (names, compound parts) need `lang` for a script font (Monomakh for OCS) or Traditional Chinese glyphs. */
+const LANG_TAGGED_CODES = new Set(["cu", "lzh-Hant"]);
+/** Packs whose underlying script has no letter case even when headwords are stored in Latin transliteration. */
+const CASELESS_PACK_CODES = new Set(["got", "sa-Latn"]);
+/** Persian alef-with-madda vs. plain alef skeleton (`packs/fas/spelling.ts` folds آ into ا for lookup). */
+const persianAlefs = (s: string): string => s.normalize("NFC").replace(/[^آا]/gu, "");
+
+/** Decodes named (see `HTML_ENTITIES`) and numeric character references; anything else stays as written. */
+export const unescapeHtml = (s: string): string =>
+  s.replace(/&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|([a-zA-Z]+));/g, (m, dec?: string, hex?: string, named?: string) => {
+    if (named) return Object.hasOwn(HTML_ENTITIES, named) ? HTML_ENTITIES[named]! : m;
+    const cp = dec ? Number(dec) : parseInt(hex!, 16);
+    return cp <= 0x10ffff ? String.fromCodePoint(cp) : m;
+  });
+/** Plain text of an HTML fragment, so truncating it and escaping the result does not escape its entities twice. */
+const stripHtml = (html: string): string => unescapeHtml(html.replace(/<[^>]+>/g, ""));
+
+/** True for RTL BCP 47 language tags (covers cross-lingual entries where `pack.dir` belongs to an LTR pack). */
+export const isRtlLang = (lang?: string): boolean => (lang ? RTL_LANGS.has(lang.split("-", 1)[0]!.toLowerCase()) : false);
+
+function headLangAttrs(pack: LanguagePack, dict?: Dictionary): string {
+  const lang = (dict && ALIGNMENT_DICT_LANG[dict.id]) || pack.code;
+  const rtl = lang === pack.code ? pack.dir === "rtl" || isRtlLang(lang) : isRtlLang(lang);
+  return ` lang="${esc(lang)}"${rtl ? ' dir="rtl"' : ""}`;
+}
+
+function sectionFits(dict: Dictionary, section: ArticleSection, upos: string, morph?: string): boolean {
+  if (section.classes) return section.classes.includes(upos);
+  const grammar = (section.grammar || section.text || "").replace(/\([^)]*\)/g, "");
+  return Boolean(morph && dict.fits?.(morph, grammar));
+}
+
+/** True when headwords outside an article, which carry no `lang` of their own, still need one on this pack. */
+const tagsBareHeadwords = (pack: LanguagePack): boolean =>
+  Boolean(pack.dir || pack.scripts?.length) || LANG_TAGGED_CODES.has(pack.code);
+
+/** Unicameral scripts lack case, so only demote lowercase entries when both lemma (if given) and headword are cased. */
+function headFitsProper(pack: LanguagePack, article: Article, lemma?: string): boolean {
+  return CASELESS_PACK_CODES.has(pack.code)
+    || (Boolean(lemma) && !CASED_LETTER.test(lemma!))
+    || !CASED_LETTER.test(article.head)
+    || INITIAL_UPPER.test(article.head);
+}
+
+function applicableNames(
+  dict: Dictionary,
+  all: readonly Article[],
+  lemma: string | undefined,
+  upos: string | undefined,
+  work: string | undefined,
+): Article[] {
+  // Contextual glossary entries share folded keys (e.g. Eofor the warrior and eofor “boar”).
+  // A class-tagged identification is only an entry for its own reading, not a general name fallback.
+  const applicable = dict.anyPos ? all.filter((article) => {
+    const classes = article.sections[0]?.classes;
+    return !classes || ((!lemma || article.head === lemma)
+      && (!upos || classes.includes(upos)) && (!work || article.works?.includes(work)));
+  }) : [...all];
+  if (!applicable.length) return [];
+  const inWork = work ? applicable.filter((article) => article.works?.includes(work)) : [];
+  return inWork.length ? inWork : applicable;
+}
+
 const abbreviationPatterns = new Map<string, RegExp | undefined>();
 /** One pattern for all of a dictionary's abbreviations, longest first, not inside a longer word. */
 function abbreviationPattern(packCode: string, dict: Dictionary): RegExp | undefined {
@@ -41,7 +118,9 @@ function enrich(packCode: string, dict: Dictionary, html: string, headword: stri
 const repeatedHead = (article: Article) => article.head.replace(/[-‑·.]/g, "");
 
 function senseHtml(packCode: string, dict: Dictionary, sense: Sense, headword: string): string {
-  const marker = sense.marker ? `<span class="sense-number">${sense.marker}</span>` : "";
+  // The gutter fits "12." or "b."; Toller's nested markers ("(a α)") would run into the gloss, so they go inline.
+  const cls = sense.marker && sense.marker.length > 3 ? "sense-number is-long" : "sense-number";
+  const marker = sense.marker ? `<span class="${cls}">${sense.marker}</span>` : "";
   const gloss = `<span class="sense-gloss">${enrich(packCode, dict, sense.gloss, headword)}</span>`;
   const examples = sense.examples ? `<span class="sense-examples">${enrich(packCode, dict, sense.examples, headword)}</span>` : "";
   return marker + gloss + examples;
@@ -69,23 +148,21 @@ function articleHtml(pack: LanguagePack, dict: Dictionary, article: Article, mor
   const headword = repeatedHead(article);
   const upos = morph ? parseMorph(morph).upos : "";
   const byClass = article.sections.some((section) => section.classes);
-  const fits = article.sections.map((section) => {
-    if (section.classes) return section.classes.includes(upos);
-    const grammar = (section.grammar || section.text || "").replace(/\([^)]*\)/g, "");
-    return morph && dict.fits ? dict.fits(morph, grammar) : false;
-  });
+  const fits = article.sections.map((section) => sectionFits(dict, section, upos, morph));
   // A dictionary's `fits` test collapses the other sections only when one section alone fits; build-time classes
   // collapse every section that does not list the reading's class.
   const fitting = fits.filter(Boolean).length;
   const collapse = (i: number) => fitting > 0 && !fits[i] && (byClass || fitting === 1);
+  // A Wiktionary head line opens with the headword printed just above it ("даръ • (darŭ) m", "а! • (a!)"): show what follows.
+  const repeated = new RegExp(`^${escapeRegExp(esc(article.head))}[!?]?(?: •)?(?:\\s+|$)`);
   const blocks = article.sections.map((section, i) => {
-    const label = `${section.label ?? ""}${enrich(pack.code, dict, section.grammar ?? "", headword, true)}`;
+    const label = `${section.label ?? ""}${enrich(pack.code, dict, (section.grammar ?? "").replace(repeated, ""), headword, true)}`;
     const source = `${label ? `<div class="entry-grammar">${label}</div>` : ""}${sectionContent(pack.code, dict, section, headword)}`;
     if (collapse(i)) {
       const firstGloss = /<i>[^]*?<\/i>/.exec(section.senses?.[0]?.gloss ?? section.text ?? "")?.[0] ?? "";
-      const textLabel = section.text?.split("<i>")[0]?.replace(/<[^>]+>/g, "").slice(0, 120) ?? "";
+      const textLabel = section.text ? stripHtml(section.text.split("<i>")[0] ?? "").slice(0, 120) : "";
       // Sections with build-time classes (Frieze) have plain glosses, not italic ones: show the start of the first.
-      const plainLabel = byClass && !firstGloss ? (section.senses?.[0]?.gloss ?? "").replace(/<[^>]+>/g, "") : "";
+      const plainLabel = byClass && !firstGloss ? stripHtml(section.senses?.[0]?.gloss ?? "") : "";
       const plainSummary = plainLabel.length > 80 ? `${plainLabel.slice(0, 80).trimEnd()}…` : plainLabel;
       const summary = label + (section.grammar ? "" : esc(textLabel)) +
         (firstGloss ? ` <span class="homograph-gloss">${enrich(pack.code, dict, firstGloss, headword)}</span>` : "") +
@@ -95,9 +172,8 @@ function articleHtml(pack: LanguagePack, dict: Dictionary, article: Article, mor
     }
     return `<section class="entry-section">${source}</section>`;
   }).join("");
-  // A right-to-left language's headword carries its code, which sets its direction and font (app/src/app.css).
-  const attrs = pack.dir ? ` lang="${pack.code}"` : "";
-  return `<article class="dict-article"><b class="entry-headword"${attrs} data-entry-ui>${esc(article.head)}</b>${blocks}</article>`;
+  // HTML `lang` selects font shaping and script conversion, not bidi direction; emit `dir="rtl"` explicitly.
+  return `<article class="dict-article"><b class="entry-headword"${headLangAttrs(pack, dict)} data-entry-ui>${esc(article.head)}</b>${blocks}</article>`;
 }
 
 /** First gloss of an "article" entry, for a compound's component. */
@@ -114,17 +190,45 @@ const COMMEDIA_CANTICA: Readonly<Record<string, string>> = {
   Par: "paradiso",
 };
 const COMMEDIA_CITE = /\b(Inf|Purg|Par)\.\s*(\d+)\.(\d+)(?:–\d+(?:\.\d+)?)?/gu;
+const RIGVEDA_CITE = /\bRV\s*(\d+)\.(\d+)(?:\.(\d+))?(?:–\d+(?:\.\d+)?)?/gu;
+const GITA_CITE = /\bBhG\s*(\d+)\.(\d+)(?:–\d+)?/gu;
+const UPANISHAD_CITE = /\b(Kena|Kaṭha|Muṇḍ|ChU)\s*(\d+)\.(\d+)(?:\.(\d+))?(?:–\d+(?:\.\d+)?)?/gu;
 
-/** Turns normalized Commedia citations ("Inf. 5.116", "Purg. 12.49–51") into links outside HTML tags. */
-function linkCitations(html: string, citeHref: (workSlug: string, cite: string) => string): string {
+/** Turns normalized Commedia, Rigveda, Upaniṣad, and Bhagavadgītā citations into links outside HTML tags. */
+function linkCitations(html: string, citeHref: (workSlug: string, cite: string, targetReader?: string) => string): string {
   return html.split(/(<[^>]+>)/).map((part) => {
     if (part.startsWith("<")) return part;
-    return part.replace(COMMEDIA_CITE, (match, abbr: string, canto: string, line: string) => {
-      const cantica = COMMEDIA_CANTICA[abbr];
-      if (!cantica) return match;
-      return `<a class="cite-ref" href="${esc(citeHref(`${cantica}-${canto}`, `${canto}.${line}`))}">${match}</a>`;
-    });
+    return part
+      .replace(COMMEDIA_CITE, (match, abbr: string, canto: string, line: string) => {
+        const cantica = COMMEDIA_CANTICA[abbr];
+        if (!cantica) return match;
+        return `<a class="cite-ref" href="${esc(citeHref(`${cantica}-${canto}`, `${canto}.${line}`))}">${match}</a>`;
+      })
+      .replace(RIGVEDA_CITE, (match, mandala: string, hymn: string, stanza?: string) => {
+        const cite = `${hymn}.${stanza ?? "1"}`;
+        return `<a class="cite-ref" href="${esc(citeHref(`mandala-${mandala}`, cite, "sanskrit"))}">${match}</a>`;
+      })
+      .replace(GITA_CITE, (match, chapter: string, verse: string) =>
+        `<a class="cite-ref" href="${esc(citeHref(`bhagavad-gita-${chapter}`, verse, "sanskrit"))}">${match}</a>`)
+      .replace(UPANISHAD_CITE, (match, abbr: string, a: string, b: string, c?: string) => {
+        if (abbr === "Kena") return `<a class="cite-ref" href="${esc(citeHref("kena", `${a}.${b}`, "sanskrit"))}">${match}</a>`;
+        if (abbr === "Kaṭha") return `<a class="cite-ref" href="${esc(citeHref("katha", `${a}.${b}.${c ?? "1"}`, "sanskrit"))}">${match}</a>`;
+        if (abbr === "Muṇḍ") return `<a class="cite-ref" href="${esc(citeHref("mundaka", `${a}.${b}.${c ?? "1"}`, "sanskrit"))}">${match}</a>`;
+        return `<a class="cite-ref" href="${esc(citeHref(`chandogya-${a}`, `${b}.${c ?? "1"}`, "sanskrit"))}">${match}</a>`;
+      });
   }).join("");
+}
+
+/** Compact closed block for a sibling article whose tagged word classes do not fit the reading. */
+function collapsedArticleHtml(pack: LanguagePack, dict: Dictionary, article: Article): string {
+  const first = article.sections[0];
+  const label = first?.label?.trimEnd() ?? "";
+  const plain = stripHtml(first?.senses?.[0]?.gloss ?? first?.text ?? "");
+  const gloss = plain.length > 80 ? `${plain.slice(0, 80).trimEnd()}…` : plain;
+  const summary = `<b${headLangAttrs(pack, dict)}>${esc(article.head)}</b>`
+    + (label ? ` ${label}` : "")
+    + (gloss ? ` <span class="homograph-gloss">${esc(gloss)}</span>` : "");
+  return `<details class="dict-article other-homograph"><summary data-entry-ui>${summary}</summary>${articleHtml(pack, dict, article)}</details>`;
 }
 
 function entriesHtml(
@@ -132,26 +236,45 @@ function entriesHtml(
   dict: Dictionary,
   articles: Article[],
   morph?: string,
-  citeHref?: (workSlug: string, cite: string) => string,
+  citeHref?: (workSlug: string, cite: string, targetReader?: string) => string,
 ): string {
   switch (dict.style) {
-    case "article":
+    case "article": {
+      const upos = morph ? parseMorph(morph).upos : "";
+      if (upos && articles.length > 1 && articles.some((a) => a.sections.some((s) => s.classes?.includes(upos)))) {
+        const shown: string[] = [];
+        const collapsed: string[] = [];
+        for (const article of articles) {
+          const allClassed = article.sections.length > 0 && article.sections.every((s) => Boolean(s.classes?.length));
+          if (allClassed && !article.sections.some((s) => s.classes!.includes(upos))) {
+            collapsed.push(collapsedArticleHtml(pack, dict, article));
+          } else {
+            shown.push(articleHtml(pack, dict, article, morph));
+          }
+        }
+        return shown.join("") + collapsed.join("");
+      }
       return articles.map((article) => articleHtml(pack, dict, article, morph)).join("");
-    case "plain":
+    }
+    case "plain": {
+      const attrs = headLangAttrs(pack, dict);
       return articles.map((article) =>
-        `<p><b>${esc(article.head)}</b> ${article.sections.map((s) => s.text ?? "").join(" ")}</p>`).join("");
+        `<p><b${attrs}>${esc(article.head)}</b> ${article.sections.map((s) => s.text ?? "").join(" ")}</p>`).join("");
+    }
     case "glosses":
       return articles.flatMap((article) => article.sections.map((s) =>
         `<p><i>${s.grammar ?? ""}</i> ${(s.senses ?? []).map((sense) => sense.gloss).join("; ")}</p>`)).join("");
-    case "names":
+    case "names": {
+      const attrs = tagsBareHeadwords(pack) ? headLangAttrs(pack, dict) : "";
       return articles.map((article) => {
         const desc = article.sections[0]?.senses?.[0]?.gloss ?? "";
         const body = citeHref && desc ? linkCitations(desc, citeHref) : desc;
         if (desc.startsWith("<p>")) {
-          return `<article class="dict-article name-entry"><b class="entry-headword" data-entry-ui>${esc(article.head)}</b>${body}</article>`;
+          return `<article class="dict-article name-entry"><b class="entry-headword"${attrs} data-entry-ui>${esc(article.head)}</b>${body}</article>`;
         }
-        return `<p class="name-gloss"><b>${esc(article.head)}</b>${body ? ` — ${body}` : ""}</p>`;
+        return `<p class="name-gloss"><b${attrs}>${esc(article.head)}</b>${body ? ` — ${body}` : ""}</p>`;
       }).join("");
+    }
   }
 }
 
@@ -165,10 +288,77 @@ export interface DictionaryOptions {
   properNoun?: boolean;
   parts?: ReadonlyMap<string, DictHit | undefined>;
   fullTitles?: boolean;
-  /** Turns a normalized passage citation into an href in the app. */
-  citeHref?: (workSlug: string, cite: string) => string;
+  /** Turns a normalized passage citation into an href in the app (optional targetReader for cross-corpus links). */
+  citeHref?: (workSlug: string, cite: string, targetReader?: string) => string;
   /** Optional link target for a compound part's own lemma page. */
   lemmaHref?: (lemma: string) => string | undefined;
+}
+
+const stripGlossHtml = (html: string): string =>
+  unescapeHtml(html.replace(/<span class="gloss-count">[^]*?<\/span>/g, "").replace(/<[^>]+>/g, " "))
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** Concise plain-text 1-line gloss from the highest-ranked matching entry, or `""` when none applies. */
+export function briefGlossFor(
+  pack: LanguagePack,
+  hit: DictHit | undefined,
+  options: Pick<DictionaryOptions, "lemma" | "morph" | "work" | "properNoun"> = {},
+): string {
+  if (options.lemma) hit = pack.dictionaryEntry?.(options.lemma) ?? hit;
+  if (!hit) return "";
+  const upos = options.morph === undefined ? undefined : parseMorph(options.morph).upos;
+  const proper = options.properNoun || upos === "PROPN";
+  const capitalized = (article: Article) => headFitsProper(pack, article, options.lemma);
+  const lemmaAlefs = pack.code === "fa" && options.lemma ? persianAlefs(options.lemma) : undefined;
+
+  for (const dict of pack.dictionaries) {
+    const all = hit.entries[dict.id];
+    if (!all?.length) continue;
+    const primary = dict.fallbackFor ? hit.entries[dict.fallbackFor] : undefined;
+    if (primary?.some((a) => (!proper || capitalized(a))
+      && (!upos || a.sections.some((s) => !s.classes || s.classes.includes(upos))))) continue;
+    const baseArticles = dict.style === "names"
+      ? (proper || dict.anyPos ? applicableNames(dict, all, options.lemma, upos, options.work) : [])
+      : (proper ? all.filter(capitalized) : all);
+    // Prefer articles with a section fitting the reading's POS (skipping unrelated homographs or affixes),
+    // and in Persian break ties on آ vs. ا spelling so folded headwords (آگر/اگر, آبرو/ابرو) stay distinct.
+    const rankArticle = (article: Article): number =>
+      (upos && article.sections.some((s) => sectionFits(dict, s, upos, options.morph)) ? 0 : 2)
+      + (lemmaAlefs !== undefined && persianAlefs(article.head) === lemmaAlefs ? 0 : 1);
+    const articles = dict.style !== "names" && baseArticles.length > 1 && (upos || lemmaAlefs !== undefined)
+      ? [...baseArticles].sort((a, b) => rankArticle(a) - rankArticle(b))
+      : baseArticles;
+    for (const article of articles) {
+      const section = (upos ? article.sections.find((s) => sectionFits(dict, s, upos, options.morph)) : undefined)
+        ?? article.sections[0];
+      if (!section) continue;
+      const raw = section.senses?.[0]?.gloss ?? section.text ?? "";
+      if (!raw) continue;
+      // Classic sense-structured lexicons italicize the head gloss; names entries italicize foreign terms in
+      // English prose, running-text entries (Steingass) italicize transliterations, and class-tagged entries
+      // (Wiktionary/Frieze) use plain glosses with parenthetical labels.
+      let picked: string | undefined;
+      if (dict.style !== "names" && section.senses?.length && !section.classes) {
+        for (const match of raw.matchAll(/<i>([^]*?)<\/i>/g)) {
+          const candidate = stripGlossHtml(match[1]!);
+          if (candidate && !candidate.startsWith("(")) {
+            picked = candidate;
+            break;
+          }
+        }
+      }
+      let text = (picked ?? stripGlossHtml(raw)).replace(/^[\s,;:.—–-]+|[\s,;:.—–-]+$/g, "");
+      if (!text) continue;
+      if (text.length > MAX_BRIEF_GLOSS) {
+        const cut = text.slice(0, MAX_BRIEF_GLOSS);
+        const space = cut.lastIndexOf(" ");
+        text = `${(space > 24 ? cut.slice(0, space) : cut).replace(/[\s,;:.—–-]+$/g, "")}…`;
+      }
+      return text;
+    }
+  }
+  return "";
 }
 
 /** Renders dictionary source blocks for a given language pack. */
@@ -177,49 +367,55 @@ export function dictionaryHtmlFor(pack: LanguagePack, hit: DictHit | undefined, 
   if (!hit) return `<p class="wp-empty">No dictionary entry found.</p>`;
   const blocks: string[] = [];
   const common: string[] = [];
-  const proper = options.properNoun || (options.morph !== undefined && parseMorph(options.morph).upos === "PROPN");
+  const upos = options.morph === undefined ? undefined : parseMorph(options.morph).upos;
+  const proper = options.properNoun || upos === "PROPN";
   const heading = options.fullTitles ? "h2" : "h4";
-  const via = hit.via ? `<p class="dict-via">Listed as <i>${esc(hit.via)}</i>.</p>` : "";
-  const capitalized = (article: Article) => /^\p{Lu}/u.test(article.head);
+  const via = hit.via
+    ? `<p class="dict-via">Listed as ${pack.dir ? `<span${headLangAttrs(pack)}>${esc(hit.via)}</span>` : `<i>${esc(hit.via)}</i>`}.</p>`
+    : "";
+  const capitalized = (article: Article) => headFitsProper(pack, article, options.lemma);
   let defines = false;
   for (const dict of pack.dictionaries) {
     const all = hit.entries[dict.id];
     if (!all?.length) continue;
-    if (dict.fallbackFor && hit.entries[dict.fallbackFor]?.length) continue;
+    const primary = dict.fallbackFor ? hit.entries[dict.fallbackFor] : undefined;
+    // An entry for a common homograph, or only for a different word class, cannot replace the fallback.
+    if (primary?.some((a) => (!proper || capitalized(a))
+      && (!upos || a.sections.some((s) => !s.classes || s.classes.includes(upos))))) continue;
     // A collapsed dictionary opens when it is the first to define the word (Lewis and Short beside Frieze).
     const collapsed = dict.collapsed && defines;
-    if (dict.style !== "names") defines = true;
     const title = options.fullTitles ? dict.fullTitle : dict.title;
     if (dict.style === "names") {
-      if (!proper) continue;
-      const work = options.work;
-      const inWork = work ? all.filter((article) => article.works?.includes(work)) : [];
-      blocks.push(`<${heading}>${title}</${heading}>${entriesHtml(pack, dict, inWork.length ? inWork : all, undefined, options.citeHref)}`);
+      if (!proper && !dict.anyPos) continue;
+      const shown = applicableNames(dict, all, options.lemma, upos, options.work);
+      if (!shown.length) continue;
+      const html = entriesHtml(pack, dict, shown, undefined, options.citeHref);
+      blocks.push(collapsed
+        ? `<details class="dict-collapsed"><summary>${title}</summary>${html}</details>`
+        : `<section class="dict-source"><${heading}>${title}</${heading}>${html}</section>`);
       continue;
     }
     const noteText = hit.notes?.[dict.id];
     const note = noteText ? `<p class="dict-via">${esc(noteText)}</p>` : "";
     // For a proper noun, entries for the common word that shares its spelling go into a closed section.
     const own = proper ? all.filter(capitalized) : all;
-    const others = proper ? all.filter((article) => !capitalized(article)) : [];
+    const others = proper && !primary?.length ? all.filter((article) => !capitalized(article)) : [];
+    if (own.length) defines = true;
     for (const [articles, target] of [[own, blocks], [others, common]] as const) {
       if (!articles.length) continue;
       const html = entriesHtml(pack, dict, articles, options.morph);
       target.push(collapsed
         ? `<details class="dict-collapsed"><summary>${title}</summary>${via}${note}${html}</details>`
-        : `<${heading}>${title}</${heading}>${via}${note}${html}`);
+        : `<section class="dict-source"><${heading}>${title}</${heading}>${via}${note}${html}</section>`);
     }
   }
-  if (common.length) {
-    blocks.push(`<details class="common-dictionary"><summary>Dictionary entries for the common word</summary>` +
-      `${common.join("")}</details>`);
-  }
-  const defined = pack.dictionaries.some((dict) => dict.style !== "names" && hit.entries[dict.id]?.length);
-  const glossary = pack.dictionaries.find((dict) => dict.style === "article");
-  if (hit.parts?.length && !defined && glossary) {
+  const glossaries = pack.dictionaries.filter((dict) => dict.style === "article");
+  const fallbackGlossary = glossaries.find((dict) => !dict.corpusOnly) ?? glossaries[0];
+  if (hit.parts?.length && !defines && fallbackGlossary) {
+    const partAttrs = tagsBareHeadwords(pack) ? headLangAttrs(pack) : "";
     const partHead = (part: string) => {
       const href = options.lemmaHref?.(part);
-      return href ? `<a href="${esc(href)}"><b>${esc(part)}</b></a>` : `<b>${esc(part)}</b>`;
+      return href ? `<a href="${esc(href)}"><b${partAttrs}>${esc(part)}</b></a>` : `<b${partAttrs}>${esc(part)}</b>`;
     };
     // A right-to-left pack's line runs from the right edge; the English label is isolated so its colon stays with it.
     const line = pack.dir
@@ -227,7 +423,9 @@ export function dictionaryHtmlFor(pack: LanguagePack, hit: DictHit | undefined, 
       : `<p class="compound">Compound: `;
     blocks.push(`${line}${hit.parts.map(partHead).join(" + ")}</p>`);
     for (const part of hit.parts) {
-      const articles = options.parts?.get(part)?.entries[glossary.id] ?? [];
+      const partEntries = options.parts?.get(part)?.entries;
+      const glossary = glossaries.find((dict) => partEntries?.[dict.id]?.length) ?? fallbackGlossary;
+      const articles = partEntries?.[glossary.id] ?? [];
       // A running text (Steingass) holds several senses, and its first homograph is often not the compound's: the
       // part's entries are shown whole, folded, where a sense-structured entry (Zoëga) gives its first gloss.
       if (articles[0] && !articles[0].sections[0]?.senses) {
@@ -240,6 +438,10 @@ export function dictionaryHtmlFor(pack: LanguagePack, hit: DictHit | undefined, 
         : `<span class="wp-empty">No ${esc(glossary.title)} entry found.</span>`;
       blocks.push(`<p class="compound-part">${partHead(part)} — ${gloss}</p>`);
     }
+  }
+  if (common.length) {
+    blocks.push(`<details class="common-dictionary"><summary>Dictionary entries for the common word</summary>` +
+      `${common.join("")}</details>`);
   }
   return blocks.join("") || `<p class="wp-empty">No dictionary entry found.</p>`;
 }

@@ -1,0 +1,2 @@
+*.conllu.zst binary -diff -merge
+*.conllu linguist-generated=true

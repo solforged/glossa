@@ -5,7 +5,14 @@ export type Piece = string | WordPiece;
 /** Analysis ids index Work.analyses. Flags: 1 = editorially supplied text. The gloss is for this occurrence only. */
 export type WordPiece = [surface: string, analyses: number[], flags?: number, contextGloss?: string];
 
-export type UnitKind = "stanza" | "prose" | "head";
+export type UnitKind = "stanza" | "prose" | "head" | "figure";
+
+/** The image a unit of kind "figure" shows in place of lines (which it has none of), and its text alternative. */
+export interface Figure {
+  /** A data: URI for inline figures, or a shell asset path for on-demand facsimiles. */
+  src: string;
+  alt: string;
+}
 
 /** A unit of a source side: lines of pieces, whose words open the word panel. */
 export interface SourceUnit {
@@ -25,11 +32,13 @@ export interface SourceUnit {
    */
   hemistichs?: true;
   /**
-   * A dialogue's speaker whose turn this prose unit opens ("Fabrizio"). The page prints it before the text as a small-caps
-   * cue, outside the words: it has no analysis, and the search text and the concordance read only `lines`.
+   * A dialogue or drama speaker whose turn this unit opens ("Fabrizio", "Faust"). The page prints it before the text
+   * as a small-caps cue (inline on prose, above the first line on verse), outside the words: it has no analysis, and
+   * the search text and the concordance read only `lines`.
    */
   speaker?: string;
   lines: Piece[][];
+  figure?: Figure;
 }
 
 /** A unit of a translation side. */
@@ -48,13 +57,14 @@ export interface TextUnit {
   speaker?: string;
   /** Translator's note keys attached to this unit. */
   notes?: string[];
+  figure?: Figure;
 }
 
 /** A row's units on one side; the side's role (src/sites/types.ts SideSpec) says which kind. */
 export type SideUnits = SourceUnit[] | TextUnit[];
 
 /** Source of a word analysis. e = the edition's own annotation for this occurrence;
- * a = attested elsewhere in the annotated edition with this spelling; w = Wiktionary form table;
+ * a = matching form attested elsewhere; w = dictionary candidate (Wiktionary inflected form or a headword match);
  * n = proper-name match from a names index (Bellows's for the Edda); its morph carries case and number only when
  * the written form matches a cell of the name's table. */
 export type AnalysisSource = "e" | "a" | "w" | "n";
@@ -91,13 +101,6 @@ export interface Work {
   intro?: string[];
 }
 
-/** A written form's separate words: [start, end, words] over its side's text (scripts/core/outputs.ts). */
-export type Segment = [number, number, string];
-/** One side's search text, with segments when written forms differ from their words. */
-export type SearchText = string | [string, Segment[]];
-/** [slug, row id, text per side in ReaderSite.sides order] */
-export type SearchRow = [string, string, SearchText[]];
-
 /** A lexicon entry (data/lexicon.json). */
 export interface LemmaStat {
   lemma: string;
@@ -109,11 +112,6 @@ export interface LemmaStat {
   homograph?: string;
   count: number;
   works: Record<string, number>;
-  /**
-   * Concordance lines: slug, citation (the row id, or the line's own number in numbered verse: "1.742"), line with
-   * the word marked ⟦…⟧, 1 = probable (not edition-annotated).
-   */
-  occ: [string, string, string, number][];
   /** Short gloss for the lexicon list. */
   gloss: string;
 }

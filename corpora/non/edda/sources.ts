@@ -8,12 +8,14 @@
 // exports), and Wiktionary's Old Norse entries via kaikki.org (CC BY-SA 4.0). Live exports and rolling dumps are
 // pinned to the snapshot this build was verified against.
 
+import { sha256 } from "../../../scripts/core/pins";
+
 const ws = (host: string, title: string, revision: number, action: "render" | "raw") =>
   `https://${host}/w/index.php?title=${encodeURIComponent(title)}&oldid=${revision}&action=${action}`;
 
 const BRODEUR = "The Prose Edda (1916 translation by Arthur Gilchrist Brodeur)";
 
-/** Cache path under .cache/sources/ → [URL, SHA-256]. Brodeur hashes exclude HTML comments (see checkedSource). */
+/** Cache path under .cache/sources/ → [URL, SHA-256]. Brodeur hashes exclude HTML comments (see pinnedPart). */
 export const SOURCES: Readonly<Record<string, readonly [url: string, sha256: string]>> = {
   // Poetic Edda, Old Norse: Eddukvæði electronic edition (EAE, 2024), CC BY-SA 4.0
   "eae/codex-regius.xml": [
@@ -22,7 +24,7 @@ export const SOURCES: Readonly<Record<string, readonly [url: string, sha256: str
   ],
   "eae/menota-entities.txt": [
     "https://www.menota.org/menota-entities.txt",
-    "88187801d3fb7591401872f777f56ea9822abe847d268b8c9a921d022514f263",
+    "12e56c0474517d1bd650902fbb145671b743e02f39c30958311784a8ceabbf78",
   ],
   // Poetic Edda, Old Norse, poems outside Codex Regius: Sophus Bugge 1867 (transcription by Tor Gjerde)
   "bugge/vegtams.html": [
@@ -103,14 +105,21 @@ export const SOURCES: Readonly<Record<string, readonly [url: string, sha256: str
   ],
 };
 
-/** MediaWiki emits fresh cache timestamps and timing reports in HTML comments even for the very same revision.
- * Hash the comment-free Brodeur HTML and hand exactly those bytes to the build; all other inputs are byte-exact. */
-export function checkedSource(rel: string, bytes: Uint8Array): Uint8Array {
-  const body = rel.startsWith("brodeur/") ? new TextEncoder().encode(
+/**
+ * The part of a source its pin covers. MediaWiki emits fresh cache timestamps and timing reports in HTML comments even
+ * for the very same revision, so Brodeur's pins are of the comment-free HTML; all other inputs are byte-exact.
+ */
+export function pinnedPart(rel: string, bytes: Uint8Array): Uint8Array {
+  return rel.startsWith("brodeur/") ? new TextEncoder().encode(
     new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/<!--[\s\S]*?-->/g, ""),
   ) : bytes;
+}
+
+/** A source's bytes as the build reads them (see pinnedPart), after they are checked against the pin. */
+export function checkedSource(rel: string, bytes: Uint8Array): Uint8Array {
+  const body = pinnedPart(rel, bytes);
   const expected = SOURCES[rel]?.[1];
-  const actual = new Bun.CryptoHasher("sha256").update(body).digest("hex");
+  const actual = sha256(body);
   if (actual !== expected) throw new Error(`${rel}: SHA-256 ${actual}, expected ${expected ?? "(no pin)"}`);
   return body;
 }

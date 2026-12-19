@@ -1,7 +1,16 @@
 import { expect, test } from "bun:test";
-import { pack } from "../../packs/lat";
+import { pack as oldEnglish } from "../../packs/ang";
+import { pack as arabic } from "../../packs/ara";
+import { pack as slavonic } from "../../packs/chu";
 import { pack as persian } from "../../packs/fas";
-import { dictionaryHtmlFor } from "./entry-html";
+import { pack as gothic } from "../../packs/got";
+import { pack as greek } from "../../packs/grc";
+import { pack as hebrew } from "../../packs/hbo";
+import { pack } from "../../packs/lat";
+import { pack as chinese } from "../../packs/lzh";
+import { pack as sanskrit } from "../../packs/san";
+import type { DictHit } from "./dict";
+import { briefGlossFor, dictionaryHtmlFor, isRtlLang, unescapeHtml } from "./entry-html";
 
 test("collapsed plain homograph summaries strip formatting, truncate, then escape text", () => {
   const plain = 'a & b "quoted" ' + "x".repeat(80);
@@ -13,6 +22,18 @@ test("collapsed plain homograph summaries strip formatting, truncate, then escap
     .toBe(`a &amp; b &quot;quoted&quot; ${"x".repeat(80 - plain.indexOf("x"))}…`);
 });
 
+test("a Wiktionary head line drops the headword printed above it", () => {
+  const html = dictionaryHtmlFor(pack, { entries: { wikt: [{ head: "arma", sections: [
+    { label: "<i>noun</i> ", grammar: "arma • (árma) n pl", senses: [{ gloss: "arms" }] },
+  ] }] } });
+  expect(html).toContain('<div class="entry-grammar"><i>noun</i> (árma) n pl</div>');
+
+  const interj = dictionaryHtmlFor(pack, { entries: { wikt: [{ head: "а", sections: [
+    { label: "<i>interjection</i> ", grammar: "а! • (a!)", senses: [{ gloss: "ah!" }] },
+  ] }] } });
+  expect(interj).toContain('<div class="entry-grammar"><i>interjection</i> (a!)</div>');
+});
+
 test("a compound's parts in a running-text dictionary show all their entries, not a first gloss of the wrong sense", () => {
   const part = (...texts: string[]) => ({ entries: { steingass: texts.map((text) => ({ head: "کوه", sections: [{ text }] })) } });
   const html = dictionaryHtmlFor(persian, { entries: {}, parts: ["تیره", "کوه"] }, { parts: new Map([
@@ -20,6 +41,365 @@ test("a compound's parts in a running-text dictionary show all their entries, no
     ["کوه", part("A window.", "A mountain, hill")],
   ]) });
   const parts = [...html.matchAll(/<details class="compound-part"><summary>(.*?)<\/summary>(.*?)<\/details>/g)];
-  expect(parts.map((m) => m[1])).toEqual(["<b>تیره</b>", "<b>کوه</b>"]);
+  expect(parts.map((m) => m[1])).toEqual(['<b lang="fa" dir="rtl">تیره</b>', '<b lang="fa" dir="rtl">کوه</b>']);
   expect(parts[1]![2]).toContain("A mountain, hill");
+});
+
+test("Wiktionary fills a missing Old English name without repeating the primary common-word entry", () => {
+  const entries = {
+    bt: [{ head: "scyld", sections: [{ classes: ["NOUN", "PROPN"], senses: [{ gloss: "a shield." }] }] }],
+    wikt: [
+      { head: "scyld", sections: [{ label: "<i>noun</i> ", senses: [{ gloss: "alternative form of sċield" }] }] },
+      { head: "Scyld", sections: [{ label: "<i>proper noun</i> ", senses: [{ gloss: "legendary ancestor of the Scyldings" }] }] },
+    ],
+  };
+  const morph = "PROPN Case=Nom|Number=Sing";
+  const html = dictionaryHtmlFor(oldEnglish, { entries }, { morph });
+  const [visible, common] = html.split('<details class="common-dictionary">', 2);
+  expect(visible).toContain("<h4>Wiktionary</h4>");
+  expect(visible).toContain("legendary ancestor of the Scyldings");
+  expect(visible).not.toContain("a shield.");
+  expect(common).toContain("<h4>Bosworth–Toller</h4>");
+  expect(common).toContain("a shield.");
+  expect(html).not.toContain("alternative form of sċield");
+
+  const commonReading = dictionaryHtmlFor(oldEnglish, { entries }, { morph: "NOUN" });
+  expect(commonReading).toContain("a shield.");
+  expect(commonReading).not.toContain("Wiktionary");
+
+  const bt = [...entries.bt, { head: "Scyld", sections: [{ classes: ["PROPN"], senses: [{ gloss: "Danish king" }] }] }];
+  const coveredName = dictionaryHtmlFor(oldEnglish, { entries: { ...entries, bt } }, { morph });
+  expect(coveredName).toContain("Danish king");
+  expect(coveredName).not.toContain("Wiktionary");
+});
+
+test("a collapsed secondary dictionary opens for a proper noun when the primary only defines the common word", () => {
+  const fallback = dictionaryHtmlFor(pack, {
+    entries: {
+      frieze: [{ head: "ceres", sections: [{ senses: [{ gloss: "grain, bread" }] }] }],
+      "lewis-short": [{ head: "Ceres", sections: [{ senses: [{ gloss: "<i>the goddess of agriculture</i>" }] }] }],
+      wikt: [{ head: "Ceres", sections: [{ senses: [{ gloss: "Ceres" }] }] }],
+    },
+  }, { lemma: "Ceres", morph: "PROPN" });
+  const [visible, common] = fallback.split('<details class="common-dictionary">', 2);
+  expect(visible).toContain("<h4>Lewis & Short</h4>");
+  expect(visible).not.toContain('<details class="dict-collapsed"><summary>Lewis & Short</summary>');
+  expect(visible).toContain('<details class="dict-collapsed"><summary>Wiktionary</summary>');
+  expect(common).toContain("<h4>Frieze–Dennison</h4>");
+  expect(common).toContain("grain, bread");
+
+  const covered = dictionaryHtmlFor(pack, {
+    entries: {
+      frieze: [{ head: "Ceres", sections: [{ senses: [{ gloss: "goddess of agriculture" }] }] }],
+      "lewis-short": [{ head: "Ceres", sections: [{ senses: [{ gloss: "<i>the goddess of agriculture</i>" }] }] }],
+    },
+  }, { lemma: "Ceres", morph: "PROPN" });
+  expect(covered).toContain("<h4>Frieze–Dennison</h4>");
+  expect(covered).toContain('<details class="dict-collapsed"><summary>Lewis & Short</summary>');
+});
+
+test("unicameral proper nouns stay visible while bicameral lowercase entries remain collapsed", () => {
+  const heHtml = dictionaryHtmlFor(hebrew, {
+    entries: { bdb: [{ head: "יהוה", sections: [{ senses: [{ gloss: "<i>Yahweh</i>" }] }] }] },
+  }, { lemma: "יְהוָה", morph: "PROPN" });
+  expect(heHtml).not.toContain("common-dictionary");
+  expect(heHtml).toContain("Yahweh");
+
+  const arHtml = dictionaryHtmlFor(arabic, {
+    entries: { lane: [{ head: "اللّٰهُ", sections: [{ senses: [{ gloss: "<i>God</i>" }] }] }] },
+  }, { lemma: "اللَّه", morph: "PROPN" });
+  expect(arHtml).not.toContain("common-dictionary");
+  expect(arHtml).toContain("God");
+
+  const zhHtml = dictionaryHtmlFor(chinese, {
+    entries: { wiktionary: [{ head: "孟子", sections: [{ senses: [{ gloss: "Mencius" }] }] }] },
+  }, { lemma: "孟子", properNoun: true });
+  expect(zhHtml).not.toContain("common-dictionary");
+  expect(zhHtml).toContain("Mencius");
+
+  const latHtml = dictionaryHtmlFor(pack, {
+    entries: {
+      wikt: [
+        { head: "rosa", sections: [{ senses: [{ gloss: "rose" }] }] },
+        { head: "Roma", sections: [{ senses: [{ gloss: "Rome" }] }] },
+      ],
+      hebrew: [{ head: "יִשְׂרָאֵל", sections: [{ senses: [{ gloss: "Israel" }] }] }],
+    },
+  }, { lemma: "Roma", morph: "PROPN" });
+  const [visible, common] = latHtml.split('<details class="common-dictionary">', 2);
+  expect(visible).toContain("Rome");
+  expect(visible).toContain("יִשְׂרָאֵל");
+  expect(visible).not.toContain("rose");
+  expect(common).toContain("rose");
+});
+
+test("lowercase transliterated proper nouns stay visible in packs whose script has no case", () => {
+  const cases = [
+    { lang: gothic, dictId: "wikt", head: "𐌰𐌱𐍂𐌰𐌷𐌰𐌼", gloss: "Abraham" },
+    { lang: gothic, dictId: "wikt", head: "abraham", gloss: "Abraham (Streitberg)" },
+    { lang: sanskrit, dictId: "dcs", head: "rāma", gloss: "Rāma" },
+  ];
+  for (const { lang, dictId, head, gloss } of cases) {
+    const html = dictionaryHtmlFor(
+      lang,
+      { entries: { [dictId]: [{ head, sections: [{ senses: [{ gloss }] }] }] } },
+      { morph: "PROPN" },
+    );
+    expect(html).not.toContain('class="common-dictionary"');
+    expect(html).toContain(gloss);
+  }
+});
+
+test("names and compound parts carry lang where script conversion or a script font needs it", () => {
+  const names = dictionaryHtmlFor(sanskrit, {
+    entries: { names: [{ head: "rāma", sections: [{ senses: [{ gloss: "hero of the Rāmāyaṇa" }] }] }] },
+  });
+  expect(names).toContain('<p class="name-gloss"><b lang="sa-Latn">rāma</b>');
+
+  const lzhCompound = dictionaryHtmlFor(chinese, { entries: {}, parts: ["君", "子"] }, {
+    parts: new Map([
+      ["君", { entries: { wiktionary: [{ head: "君", sections: [{ senses: [{ gloss: "ruler" }] }] }] } }],
+      ["子", { entries: { wiktionary: [{ head: "子", sections: [{ senses: [{ gloss: "child; master" }] }] }] } }],
+    ]),
+  });
+  expect(lzhCompound).toContain('<b lang="lzh-Hant">君</b>');
+  expect(lzhCompound).toContain('<b lang="lzh-Hant">子</b>');
+
+  const oldEnglishNames = dictionaryHtmlFor(oldEnglish, {
+    entries: { beowulf: [{ head: "Scyld", sections: [{ senses: [{ gloss: "founder of the Danish line" }] }] }] },
+  }, { properNoun: true });
+  expect(oldEnglishNames).toContain('<p class="name-gloss"><b>Scyld</b>');
+});
+
+test("collapsed homograph summaries do not double-escape existing HTML entities", () => {
+  const html = dictionaryHtmlFor(pack, {
+    entries: {
+      frieze: [{
+        head: "test",
+        sections: [
+          { classes: ["NOUN"], senses: [{ gloss: "matching sense" }] },
+          { classes: ["VERB"], senses: [{ gloss: "<b>arms</b> &amp; &lt;armor&gt; &quot;iron&quot; &#39;s &mdash; war" }] },
+        ],
+      }],
+    },
+  }, { morph: "NOUN" });
+  expect(html.match(/<span class="homograph-gloss">(.*?)<\/span>/)?.[1])
+    .toBe("arms &amp; &lt;armor&gt; &quot;iron&quot; 's — war");
+
+  const textHtml = dictionaryHtmlFor(pack, {
+    entries: {
+      "lewis-short": [{
+        head: "test",
+        sections: [
+          { classes: ["NOUN"], text: "<b>n.</b> <i>a test</i>" },
+          { classes: ["VERB"], text: "<b>m.</b> &amp; <b>f.</b> &lt;arch.&gt; <i>to test</i>" },
+        ],
+      }],
+    },
+  }, { morph: "NOUN" });
+  expect(textHtml.match(/<summary data-entry-ui>(.*?)<\/summary>/)?.[1]).toContain("m. &amp; f. &lt;arch.&gt;");
+});
+
+test("unescapeHtml decodes named and numeric entities and leaves unknown or out-of-range ones intact", () => {
+  expect(unescapeHtml("&amp;&lt;&gt;&quot;&apos;&#39;&nbsp;&mdash;&ndash;&hellip;")).toBe(`&<>"'' —–…`);
+  expect(unescapeHtml("&#257; &#x101; &#X12B; &#99999999; &#x110000; &unknown; &toString;"))
+    .toBe("ā ā ī &#99999999; &#x110000; &unknown; &toString;");
+});
+
+test("headwords emit explicit lang and dir attributes including cross-script alignments", () => {
+  expect(isRtlLang("ar")).toBe(true);
+  expect(isRtlLang("fa")).toBe(true);
+  expect(isRtlLang("hbo")).toBe(true);
+  expect(isRtlLang("he-IL")).toBe(true);
+  expect(isRtlLang("grc")).toBe(false);
+
+  const arHtml = dictionaryHtmlFor(arabic, {
+    via: "دَرْس",
+    entries: { lane: [{ head: "دَرْس", sections: [{ senses: [{ gloss: "study" }] }] }] },
+  });
+  expect(arHtml).toContain('<b class="entry-headword" lang="ar" dir="rtl" data-entry-ui>دَرْس</b>');
+  expect(arHtml).toContain('Listed as <span lang="ar" dir="rtl">دَرْس</span>.');
+
+  const cuHtml = dictionaryHtmlFor(slavonic, {
+    entries: {
+      wikt: [{ head: "бꙑти", sections: [{ senses: [{ gloss: "to be" }] }] }],
+      greek: [{ head: "εἰμί", sections: [{ senses: [{ gloss: "to be" }] }] }],
+    },
+  });
+  expect(cuHtml).toContain('<b class="entry-headword" lang="cu" data-entry-ui>бꙑти</b>');
+  expect(cuHtml).toContain('<b class="entry-headword" lang="grc" data-entry-ui>εἰμί</b>');
+
+  const vulgHtml = dictionaryHtmlFor(pack, {
+    entries: {
+      hebrew: [{ head: "שָׁמַיִם", sections: [{ senses: [{ gloss: "heavens" }] }] }],
+      lxx: [{ head: "οὐρανός", sections: [{ senses: [{ gloss: "heaven" }] }] }],
+    },
+  });
+  expect(vulgHtml).toContain('<b class="entry-headword" lang="hbo" dir="rtl" data-entry-ui>שָׁמַיִם</b>');
+  expect(vulgHtml).toContain('<b class="entry-headword" lang="grc" data-entry-ui>οὐρανός</b>');
+
+  const gotHtml = dictionaryHtmlFor(gothic, {
+    entries: {
+      wikt: [{ head: "anastodeins", sections: [{ senses: [{ gloss: "beginning" }] }] }],
+      greek: [{ head: "ἀρχή", sections: [{ senses: [{ gloss: "beginning" }] }] }],
+    },
+  });
+  expect(gotHtml).toContain('<b class="entry-headword" lang="got" data-entry-ui>anastodeins</b>');
+  expect(gotHtml).toContain('<b class="entry-headword" lang="grc" data-entry-ui>ἀρχή</b>');
+
+  const zhHtml = dictionaryHtmlFor(chinese, {
+    entries: { unihan: [{ head: "學", sections: [{ text: "learning" }] }] },
+  });
+  expect(zhHtml).toContain('<b lang="lzh-Hant">學</b>');
+});
+
+test("briefGlossFor picks concise head glosses without italic qualifiers or running-text transliterations", () => {
+  expect(briefGlossFor(greek, {
+    entries: { autenrieth: [{ head: "ἀείδω", sections: [{ senses: [{ gloss: "<i>sing</i>—I. trans." }] }] }] },
+  })).toBe("sing");
+
+  expect(briefGlossFor(arabic, {
+    entries: { wikt: [{ head: "طَوَّق", sections: [{ classes: ["VERB"], senses: [{ gloss: "<i>(transitive)</i> to put a hoop around" }] }] }] },
+  }, { morph: "VERB" })).toBe("(transitive) to put a hoop around");
+
+  expect(briefGlossFor(persian, {
+    entries: { steingass: [{ head: "رستم", sections: [{ text: "Rustam, hero; also <i>rustami dastān</i>." }] }] },
+  })).toBe("Rustam, hero; also rustami dastān");
+
+  expect(briefGlossFor(chinese, {
+    entries: { kyoto: [{ head: "學", sections: [{ senses: [{ gloss: 'study <span class="gloss-count">×85</span>' }] }] }] },
+  })).toBe("study");
+
+  expect(briefGlossFor(greek, undefined)).toBe("");
+});
+
+test("briefGlossFor does not pull italicized terms out of names entries as the head gloss", () => {
+  expect(briefGlossFor(sanskrit, {
+    entries: {
+      names: [{ head: "Agni", sections: [{ senses: [{ gloss: "<p>God of fire and the sacrificial hearth, priest (<i>hotṛ</i>) and messenger.</p>" }] }] }],
+    },
+  }, { lemma: "agni", morph: "NOUN" })).toBe("God of fire and the sacrificial hearth, priest ( hotṛ ) and messenger");
+
+  expect(briefGlossFor(sanskrit, {
+    entries: {
+      names: [{ head: "Indra", sections: [{ senses: [{ gloss: "<p>Warrior king, wielder of the thunderbolt (<i>vajra</i>).</p>" }] }] }],
+    },
+  }, { lemma: "indra", morph: "NOUN" })).toBe("Warrior king, wielder of the thunderbolt ( vajra )");
+});
+
+test("briefGlossFor and dictionaryHtmlFor rank Persian glossary, Wiktionary, POS fits, and alef-madda", () => {
+  // Reading glossary leads when present, followed by Wiktionary, then Steingass (matching Arabic).
+  expect(briefGlossFor(persian, {
+    entries: {
+      steingass: [{ head: "دار", sections: [{ text: "A house, dwelling." }] }],
+      wikt: [{ head: "دار", sections: [{ classes: ["NOUN"], senses: [{ gloss: "tree" }] }] }],
+      glossary: [{ head: "دار", sections: [{ senses: [{ gloss: "gallows" }] }] }],
+    },
+  }, { lemma: "دار", morph: "NOUN" })).toBe("gallows");
+
+  // POS-fitting article wins over an earlier unrelated homograph or affix article.
+  expect(briefGlossFor(persian, {
+    entries: {
+      steingass: [
+        { head: "آز", sections: [{ text: "Desire, love, passion." }] },
+        { head: "از", sections: [{ text: "From; of." }] },
+      ],
+      wikt: [
+        { head: "آز", sections: [{ classes: ["NOUN"], senses: [{ gloss: "greed, avidity" }] }] },
+        { head: "از", sections: [{ classes: ["ADP"], senses: [{ gloss: "of, from" }] }] },
+      ],
+    },
+  }, { lemma: "از", morph: "ADP" })).toBe("of, from");
+
+  // POS match beats literal vowel-mark equality (نَه ADV "not" over نه NUM "nine").
+  expect(briefGlossFor(persian, {
+    entries: {
+      wikt: [
+        { head: "نَه", sections: [{ classes: ["ADV"], senses: [{ gloss: "not" }] }] },
+        { head: "نه", sections: [{ classes: ["NUM"], senses: [{ gloss: "nine" }] }] },
+      ],
+    },
+  }, { lemma: "نه", morph: "ADV" })).toBe("not");
+
+  // When POS ties (or is absent, as in Steingass), Persian matches آ vs. ا spelling.
+  expect(briefGlossFor(persian, {
+    entries: {
+      wikt: [
+        { head: "آبرو", sections: [{ classes: ["NOUN"], senses: [{ gloss: "face" }] }] },
+        { head: "ابرو", sections: [{ classes: ["NOUN"], senses: [{ gloss: "eyebrow" }] }] },
+      ],
+    },
+  }, { lemma: "ابرو", morph: "NOUN" })).toBe("eyebrow");
+
+  expect(briefGlossFor(persian, {
+    entries: {
+      steingass: [
+        { head: "آگر", sections: [{ text: "The buttocks." }] },
+        { head: "اگر", sections: [{ text: "If; although." }] },
+      ],
+    },
+  }, { lemma: "اگر", morph: "SCONJ" })).toBe("If; although");
+
+  // Same-POS tie without a literal match preserves source order for other scripts (e.g., Latin macrons).
+  expect(briefGlossFor(pack, {
+    entries: {
+      wikt: [
+        { head: "dē", sections: [{ classes: ["ADP"], senses: [{ gloss: "of; concerning" }] }] },
+        { head: "de", sections: [{ classes: ["ADP"], senses: [{ gloss: "on this side" }] }] },
+      ],
+    },
+  }, { lemma: "de", morph: "ADP" })).toBe("of; concerning");
+
+  // Persian compound parts prefer Wiktionary when present, fall back to Steingass, and skip corpus-only titles.
+  const html = dictionaryHtmlFor(persian, { entries: {}, parts: ["تیره", "بیکلاه", "ناشناس"] }, {
+    parts: new Map<string, DictHit>([
+      ["تیره", { entries: { wikt: [{ head: "تیره", sections: [{ senses: [{ gloss: "dark; dim" }] }] }] } }],
+      ["بیکلاه", { entries: { steingass: [{ head: "بی", sections: [{ text: "Without." }] }] } }],
+    ]),
+  });
+  expect(html).toContain('<p class="compound-part"><b lang="fa" dir="rtl">تیره</b> — dark; dim</p>');
+  expect(html).toContain('<details class="compound-part"><summary><b lang="fa" dir="rtl">بیکلاه</b></summary>');
+  expect(html).toContain("No Wiktionary entry found.");
+});
+
+test("entriesHtml folds mismatched-class sibling articles while leaving unclassed articles open", () => {
+  const biHtml = dictionaryHtmlFor(arabic, {
+    entries: {
+      wikt: [
+        { head: "بِـ", sections: [{ label: "<i>preposition</i> ", classes: ["ADP"], senses: [{ gloss: "with, by" }] }] },
+        { head: "بَاب", sections: [{ label: "<i>noun</i> ", classes: ["NOUN"], senses: [{ gloss: "door, gate" }] }] },
+      ],
+    },
+  }, { lemma: "بِ", morph: "ADP" });
+  expect(biHtml).toContain('<article class="dict-article"><b class="entry-headword" lang="ar" dir="rtl" data-entry-ui>بِـ</b>');
+  expect(biHtml).toContain(
+    '<details class="dict-article other-homograph"><summary data-entry-ui><b lang="ar" dir="rtl">بَاب</b> <i>noun</i> <span class="homograph-gloss">door, gate</span></summary>',
+  );
+
+  // Fitting sibling precedes a collapsed non-matching sibling (e.g. Persian از ADP before آز NOUN).
+  const azHtml = dictionaryHtmlFor(persian, {
+    entries: {
+      wikt: [
+        { head: "آز", sections: [{ label: "<i>noun</i> ", classes: ["NOUN"], senses: [{ gloss: "greed, avidity" }] }] },
+        { head: "از", sections: [{ label: "<i>preposition</i> ", classes: ["ADP"], senses: [{ gloss: "of, from" }] }] },
+      ],
+    },
+  }, { lemma: "از", morph: "ADP" });
+  const azPos = azHtml.indexOf('<article class="dict-article"><b class="entry-headword" lang="fa" dir="rtl" data-entry-ui>از</b>');
+  const foldedPos = azHtml.indexOf('<details class="dict-article other-homograph">');
+  expect(azPos).toBeGreaterThan(-1);
+  expect(foldedPos).toBeGreaterThan(azPos);
+
+  // Unclassed articles (e.g. Steingass or Lewis & Short tōtus beside classed tŏtus) never collapse.
+  const totusHtml = dictionaryHtmlFor(pack, {
+    entries: {
+      "lewis-short": [
+        { head: "tōtus", sections: [{ text: "<i>all, whole</i>" }] },
+        { head: "tŏtus", sections: [{ classes: ["ADJ", "DET"], text: "<i>so many</i>" }] },
+      ],
+    },
+  }, { lemma: "totus", morph: "DET" });
+  expect(totusHtml).not.toContain("other-homograph");
+  expect(totusHtml).toContain("tōtus");
+  expect(totusHtml).toContain("tŏtus");
 });

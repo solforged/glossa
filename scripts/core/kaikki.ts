@@ -9,7 +9,9 @@
 export async function* scanKaikki<T>(path: string, language: string, fold: (word: string) => string,
   keys: ReadonlySet<string>): AsyncGenerator<T> {
   const decoder = new TextDecoder();
-  const pattern = new RegExp(`"word": "((?:[^"\\\\]|\\\\.)*)", "lang": "${language}"`, "u");
+  const escapedLang = language.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  const wordPattern = /"word"\s*:\s*"((?:[^"\\]|\\.)*)"/gu;
+  const langPattern = new RegExp(`"lang"\\s*:\\s*"${escapedLang}"`, "u");
   let rest = "";
   const lines = async function* () {
     for await (const chunk of Bun.file(path).stream()) {
@@ -20,11 +22,29 @@ export async function* scanKaikki<T>(path: string, language: string, fold: (word
         rest = rest.slice(end + 1);
       }
     }
+    rest += decoder.decode();
+    let end: number;
+    while ((end = rest.indexOf("\n")) >= 0) {
+      yield rest.slice(0, end);
+      rest = rest.slice(end + 1);
+    }
     if (rest) yield rest;
   };
   for await (const line of lines()) {
-    const word = pattern.exec(line)?.[1];
-    if (word !== undefined && keys.has(fold(JSON.parse(`"${word}"`) as string))) yield JSON.parse(line) as T;
+    if (!line.trim() || !langPattern.test(line)) continue;
+    let candidate = false;
+    wordPattern.lastIndex = 0;
+    for (let match = wordPattern.exec(line); match; match = wordPattern.exec(line)) {
+      if (keys.has(fold(JSON.parse(`"${match[1]!}"`) as string))) {
+        candidate = true;
+        break;
+      }
+    }
+    if (!candidate) continue;
+    const parsed = JSON.parse(line) as { word?: unknown; lang?: unknown };
+    if (parsed.lang === language && typeof parsed.word === "string" && keys.has(fold(parsed.word))) {
+      yield parsed as T;
+    }
   }
 }
 

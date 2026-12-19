@@ -1,8 +1,8 @@
 // Parses Henry Adams Bellows, The Poetic Edda (1923), Project Gutenberg #73533 HTML.
 import * as cheerio from "cheerio";
 import type { Element } from "domhandler";
-import { hasClass, inline } from "../../../scripts/core/html";
-import type { TextUnit } from "../../../scripts/core/types";
+import { hasClass, inline } from "../../../../scripts/core/html";
+import type { TextUnit } from "../../../../scripts/core/types";
 
 export interface BellowsPoem {
   intro: string[];

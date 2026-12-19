@@ -39,7 +39,34 @@ const POS: Record<string, string> = {
   article: "article", phrase: "phrase", prefix: "prefix", suffix: "suffix", postp: "postposition",
 };
 
+/** UD word classes for a Wiktionary part of speech, so the word panel collapses unrelated homographs. */
+const POS_CLASSES: Readonly<Record<string, readonly string[]>> = {
+  noun: ["NOUN"], verb: ["VERB", "AUX"], adj: ["ADJ"], adv: ["ADV"], prep: ["ADP"], postp: ["ADP"],
+  conj: ["CCONJ", "SCONJ"], pron: ["PRON", "DET"], det: ["DET", "PRON"], article: ["DET"], num: ["NUM"],
+  name: ["PROPN"], particle: ["PART"], intj: ["INTJ"],
+};
+
+/** Wiktionary parts of speech matching a UD word class, for disambiguating lexicon glosses (и conj vs. noun, sein verb vs. Sein noun). */
+const UPOS_POS: Readonly<Record<string, readonly string[]>> = {
+  NOUN: ["noun"], PROPN: ["name", "noun"], VERB: ["verb"], AUX: ["verb"], ADJ: ["adj"], ADV: ["adv"],
+  ADP: ["prep", "postp"], CCONJ: ["conj"], SCONJ: ["conj"], PRON: ["pron", "det"], DET: ["det", "article", "pron"],
+  NUM: ["num"], PART: ["particle"], INTJ: ["intj"],
+};
+
+const BRACKET_ONLY = /^\[[^\]]+\]$/u;
+const isUpper = (text: string): boolean => /^\p{Lu}/u.test(text);
+const isAllCaps = (text: string): boolean => text.length >= 2 && text === text.toUpperCase() && text !== text.toLowerCase();
 const esc = (text: string): string => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
+
+/** Last substantive gloss of a sense: skips bare case-governance headers like "[with prepositional]". */
+function senseGloss(sense: RawSense): string | undefined {
+  const list = sense.glosses ?? [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const text = list[i]!.trim();
+    if (text && !BRACKET_ONLY.test(text)) return text;
+  }
+  return undefined;
+}
 
 export class Wiktionary {
   private readonly byKey = new Map<string, WiktEntry[]>();
@@ -50,8 +77,14 @@ export class Wiktionary {
     for (const line of jsonl.split("\n")) {
       if (!line) continue;
       const raw = JSON.parse(line) as RawEntry;
+      // Bare Arabic numerals ("1", "200", "300") in Wiktionary are slang or abbreviations, never lexical words.
+      if (/^\d+$/u.test(raw.word)) continue;
       const senses = (raw.senses ?? []).filter((sense) => !lemmasOnly || !sense.tags?.some((tag) => tag === "form-of" || tag === "alt-of"));
-      const glosses = senses.flatMap((sense) => (sense.glosses ?? []).slice(-1));
+      const glosses: string[] = [];
+      for (const sense of senses) {
+        const gloss = senseGloss(sense);
+        if (gloss && glosses.at(-1) !== gloss) glosses.push(gloss);
+      }
       if (!glosses.length) continue;
       const expansion = raw.head_templates?.[0]?.expansion ?? "";
       const head = display((expansion.split(/\s+/u)[0] ?? "") || raw.word);
@@ -71,16 +104,32 @@ export class Wiktionary {
     return this.byKey.has(key);
   }
 
-  /** The entries under a key, a capitalized name before a common word when `name` is set. */
-  entries(key: string, name = false): WiktEntry[] {
+  /**
+   * The entries under a key, ordered for the reading: capitalized names when `name` is set; otherwise common words
+   * before proper nouns, matching `upos` (when given) first, and normal/lowercase heads before acronyms and capitals.
+   */
+  entries(key: string, name = false, upos?: string): WiktEntry[] {
     const all = this.byKey.get(key) ?? [];
-    const proper = all.filter((entry) => /^\p{Lu}/u.test(entry.head));
-    return name && proper.length ? proper : all;
+    if (all.length <= 1) return all;
+    if (name) {
+      const proper = all.filter((entry) => isUpper(entry.head) || entry.pos === "name");
+      const pool = proper.length ? proper : all;
+      return [...pool].sort((a, b) =>
+        (a.pos === "name" ? 0 : 1) - (b.pos === "name" ? 0 : 1)
+        || (isAllCaps(a.head) ? 1 : 0) - (isAllCaps(b.head) ? 1 : 0));
+    }
+    const wanted = upos ? UPOS_POS[upos] : undefined;
+    const rank = (entry: WiktEntry): number =>
+      (entry.pos === "name" ? 8 : 0)
+      + (wanted ? (wanted.includes(entry.pos) ? 0 : 4) : 0)
+      + (isAllCaps(entry.head) ? 2 : 0)
+      + (isUpper(entry.head) ? 1 : 0);
+    return [...all].sort((a, b) => rank(a) - rank(b));
   }
 
   /** The lemma as shown: the first entry's head, capitalized as the entry is. */
-  headword(key: string, name = false): string | undefined {
-    return this.entries(key, name)[0]?.head;
+  headword(key: string, name = false, upos?: string): string | undefined {
+    return this.entries(key, name, upos)[0]?.head;
   }
 
   /** An article per printed headword, a section per entry. */
@@ -92,10 +141,12 @@ export class Wiktionary {
       const senses: Sense[] = entry.glosses.slice(0, 8).map((gloss, i, all) => ({
         ...(all.length > 1 ? { marker: `${i + 1}.` } : {}), gloss: esc(gloss),
       }));
+      const classes = POS_CLASSES[entry.pos];
       const section: ArticleSection = {
         label: `<i>${esc(POS[entry.pos] ?? entry.pos)}</i> `,
         ...(entry.grammar && entry.grammar !== entry.head ? { grammar: esc(entry.grammar) } : {}),
         senses,
+        ...(classes ? { classes: [...classes] } : {}),
       };
       const sections = byHead.get(entry.head);
       if (sections) sections.push(section);
@@ -105,7 +156,7 @@ export class Wiktionary {
   }
 
   /** A short gloss for the lexicon. */
-  gloss(key: string, name = false): string {
-    return this.entries(key, name)[0]?.glosses[0] ?? "";
+  gloss(key: string, name = false, upos?: string): string {
+    return this.entries(key, name, upos)[0]?.glosses[0] ?? "";
   }
 }

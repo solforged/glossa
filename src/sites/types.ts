@@ -14,7 +14,7 @@ export interface CitationLevel {
   example?: string;
 }
 
-/** One column of the reader: a source text in the site's language or a translation. */
+/** One column of the reader: an annotated source or a plain facing text (translation or parallel witness). */
 export interface SideSpec {
   /** Key under Row.sides and WorkInfo.sources, and the column's view value, e.g. "non", "en". */
   id: string;
@@ -24,6 +24,8 @@ export interface SideSpec {
   label: string;
   /** BCP 47 tag of a translation side, e.g. "en"; source sides use the pack's code. */
   lang?: string;
+  /** Base direction of the facing text; English and other unmarked facing texts read left to right. */
+  dir?: "rtl" | "ltr";
 }
 
 export interface WorkInfo {
@@ -51,8 +53,9 @@ export interface WorkInfo {
 }
 
 /**
- * A body of works with its own title, e.g. the Poetic Edda. A site with several collections gives each a page at
- * `<id>/`, so an id must not be a work slug; a site with one collection uses its home page instead.
+ * A body of works with its own title, e.g. the Poetic Edda. A site with several collections lists each as a section
+ * of its contents page and packs it as corpus-<site>-<id>; works are addressed by slug alone (#/<site>/read/<slug>), so a
+ * collection's id may also be one of its work's slugs; a site with one collection uses its home page instead.
  */
 export interface CollectionInfo {
   /** URL slug, e.g. "poetic-edda". */
@@ -65,6 +68,13 @@ export interface CollectionInfo {
   intro?: string;
   /** Translator's notes of this collection's English, in place of the site's (ReaderSite.notes). */
   notes?: NotesInfo;
+  /** Badge (HTML) after the lemma of an analysis for this collection, overriding ReaderSite.sourceNotes. */
+  sourceNotes?: Readonly<Record<string, string>>;
+  /**
+   * Heading this collection sits under on the reader's index of collections, e.g. "Drama". A reader's collections all
+   * name one or none do.
+   */
+  group?: string;
 }
 
 /** How a translation's notes and work introductions are labelled. */
@@ -76,7 +86,7 @@ export interface NotesInfo {
 }
 
 /**
- * One collection of a reader made of several (corpora/<reader>/<collection>/site.ts): its works, its home-page groups
+ * One collection of a reader made of several (corpora/<pack>/<reader>/<collection>/site.ts): its works, its home-page groups
  * and its credits. The reader's site.ts lists them in order and joins their parts.
  */
 export interface Collection {

@@ -1,6 +1,6 @@
 // Eddas: the Poetic and Prose Eddas in Old Norse with Bellows's and Brodeur's English.
 import { GROUPS, WORKS, type WorkDef } from "./catalog";
-import type { ReaderSite } from "../../src/sites/types";
+import type { ReaderSite } from "../../../src/sites/types";
 
 function sources(def: WorkDef): { non: string; en: string } {
   const on = def.snorra

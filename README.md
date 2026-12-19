@@ -1,11 +1,7 @@
 # Glossa
 
-Read the Poetic and Prose Eddas in Old Norse alongside English.
+Read annotated texts with a facing English translation.
 
-```sh
-nix store add --name glossa-edda-sources /path/to/edda
-nix build
-nix run
-```
-
-The source archive contains `eae/`, `bugge/`, `bellows/`, `snorra/`, `brodeur/`, and `lex/`. Use `nix develop` for Bun.
+In `nix develop`, run `bun install --frozen-lockfile`, then `bun run fetch`,
+`bun run data`, `bun run pack`, and `bun run dev`. Set `READER` for another
+edition. The default is the Eddas.

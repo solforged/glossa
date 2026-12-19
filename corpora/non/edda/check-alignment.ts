@@ -1,15 +1,15 @@
 // Alignment review helper.
-//   bun corpora/edda/check-alignment.ts dump <slug>    print every unit (key, label, text) of both sides
-//   bun corpora/edda/check-alignment.ts check <slug>   validate corpora/edda/alignment/<slug>.json and print the rows side by side
-// Reads .cache/raw/<slug>.json (written by corpora/edda/build.ts).
+//   bun corpora/non/edda/check-alignment.ts dump <slug>    print every unit (key, label, text) of both sides
+//   bun corpora/non/edda/check-alignment.ts check <slug>   validate corpora/non/edda/alignment/<slug>.json and print the rows side by side
+// Reads .cache/raw/<slug>.json (written by corpora/non/edda/build.ts).
 import { join } from "node:path";
-import { ROOT } from "../../scripts/core/outputs";
-import type { TextUnit, SourceUnit, Piece } from "../../scripts/core/types";
+import { ROOT } from "../../../scripts/core/outputs";
+import type { TextUnit, SourceUnit, Piece } from "../../../scripts/core/types";
 import type { RawWork } from "./raw";
 
 const [cmd, slug] = process.argv.slice(2);
 if (!cmd || !slug) {
-  console.error("usage: bun corpora/edda/check-alignment.ts dump|check <slug>");
+  console.error("usage: bun corpora/non/edda/check-alignment.ts dump|check <slug>");
   process.exit(2);
 }
 const raw = (await Bun.file(join(ROOT, ".cache", "raw", `${slug}.json`)).json()) as RawWork;
@@ -27,7 +27,7 @@ if (cmd === "dump") {
 
 const file = Bun.file(join(import.meta.dir, "alignment", `${slug}.json`));
 if (!(await file.exists())) {
-  console.error(`corpora/edda/alignment/${slug}.json does not exist`);
+  console.error(`corpora/non/edda/alignment/${slug}.json does not exist`);
   process.exit(1);
 }
 const spec = (await file.json()) as {

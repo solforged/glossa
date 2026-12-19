@@ -1,8 +1,8 @@
 // Parses the EAE Codex Regius TEI (normalized level, with lemma + Menota morphosyntax, converted to UD).
 import { DOMParser, type Element } from "@xmldom/xmldom";
-import type { SourceUnit, Piece, UnitKind } from "../../../scripts/core/types";
-import type { AnalysisTable } from "../../../scripts/core/analyses";
-import { menotaLemma, menotaToUd } from "../../../packs/non/build/menota";
+import type { SourceUnit, Piece, UnitKind } from "../../../../scripts/core/types";
+import type { AnalysisTable } from "../../../../scripts/core/analyses";
+import { menotaLemma, menotaToUd } from "../../../../packs/non/build/menota";
 
 const TEI = "http://www.tei-c.org/ns/1.0";
 const ME = "http://www.menota.org/ns/1.0";

@@ -1,7 +1,8 @@
-// Inline HTML helpers for cheerio-parsed sources.
+// Inline HTML helpers for cheerio-parsed sources, and the escape of text set into HTML.
 import type { AnyNode, Element } from "domhandler";
 
-const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/** Text as HTML text content: &, < and > escaped (not quotes, so not for attribute values). */
+export const esc = (text: string): string => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
 
 export interface InlineOptions {
   /** Keep <i>/<em> as <i>. Otherwise everything becomes plain text. */
@@ -15,7 +16,7 @@ export function inline(node: AnyNode | AnyNode[], opts: InlineOptions = {}): str
   const out: string[] = [];
   const walk = (n: AnyNode) => {
     if (n.type === "text") {
-      out.push(opts.italics ? escape(n.data) : n.data);
+      out.push(opts.italics ? esc(n.data) : n.data);
       return;
     }
     if (n.type !== "tag" && n.type !== "script" && n.type !== "style") return;

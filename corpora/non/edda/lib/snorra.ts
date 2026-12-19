@@ -1,10 +1,10 @@
 // Prose Edda: Old Norse from Icelandic Wikisource wikitext; English from Brodeur (1916) rendered Wikisource HTML.
 import * as cheerio from "cheerio";
 import type { AnyNode, Element } from "domhandler";
-import type { AnalysisTable } from "../../../scripts/core/analyses";
+import type { AnalysisTable } from "../../../../scripts/core/analyses";
 import { tokenize } from "./bugge";
-import { hasClass, inline } from "../../../scripts/core/html";
-import type { TextUnit, SourceUnit } from "../../../scripts/core/types";
+import { hasClass, inline } from "../../../../scripts/core/html";
+import type { TextUnit, SourceUnit } from "../../../../scripts/core/types";
 
 function cleanWiki(s: string): string {
   return s
@@ -88,10 +88,11 @@ export function parseBrodeur(html: string): TextUnit[] {
     if ($(el).find("#dynamic_layout_overrider").length) continue;
     if (el.name === "div") continue; // centered titles are handled through their <p> children
     if (el.name === "dl") {
+      // Nested <dl> blocks hold the following verse lines, which `find("dd")` returns in their own right.
       const lines = $(el)
         .find("dd")
         .toArray()
-        .map((dd) => inline(dd, { skip: skipWs }).replace(/\u200b/g, "").replace(/\s{2,}/g, "  ").trim())
+        .map((dd) => inline(dd, { skip: (c) => skipWs(c) || c.name === "dl" }).replace(/\u200b/g, "").replace(/\s{2,}/g, "  ").trim())
         .filter(Boolean);
       if (lines.length) units.push({ key: `c${chapter}.s${++n}`, kind: "stanza", lines });
       continue;

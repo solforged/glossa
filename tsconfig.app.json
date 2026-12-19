@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["app/src/**/*", "src/**/*", "packs/*.ts", "packs/*/*.ts", "server/**/*", "functions/**/*"],
+  "exclude": ["dist", ".cache", "generated", "**/*.test.ts", "server/testing.ts", "packs/*/build/**"],
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable", "WebWorker"],
+    "types": []
+  }
+}

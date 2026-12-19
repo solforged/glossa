@@ -1,11 +1,28 @@
 .cache/
+node_modules/
+dist/
+.wrangler/
+.vercel/
 .direnv/
 /result
 /result-*
-node_modules/
-dist/
-.vercel/
 .DS_Store
+.env.production
+fnox.local.toml
+.fnox.local.toml
 
 # Written by each reader's data build (scripts/core/outputs.ts)
 generated/
+app/public/assets/facsimiles/
+
+# Content-addressed source blobs hosted in R2 (sources/sha256/<sha256>.zst)
+*.conllu.zst
+packs/grc/data/wiktionary.jsonl.zst
+packs/lat/data/wiktionary.jsonl.zst
+
+# Local roadmap / working backlog
+TODO.md
+
+# Python bytecode
+__pycache__/
+*.pyc

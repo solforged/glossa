@@ -36,6 +36,10 @@ export interface Dictionary {
   collapsed?: boolean;
   /** Shown only when the dictionary with this id has no entries. */
   fallbackFor?: string;
+  /** Entries belong to one corpus rather than the shared language pack (e.g. corpus-specific gloss counts). */
+  corpusOnly?: boolean;
+  /** For `style: "names"`, render even when the corpus tags proper names as common nouns/adjectives (e.g. DCS Sanskrit). */
+  anyPos?: boolean;
   /** Abbreviation → expansion, marked up with <abbr> in grammar notes, glosses and examples. */
   abbreviations?: Readonly<Record<string, string>>;
   /** Abbreviations expanded only in grammar notes (where "m." means masculine, not something else). */
@@ -56,6 +60,24 @@ export interface TableOptions {
   highlight?: readonly string[];
   /** Written form of this word, excluding any other words joined to it. */
   form?: string;
+  /** Show how often each cell is attested (lemma pages) instead of only whether it is. */
+  counts?: boolean;
+}
+
+/** Language-specific rules for tallying per-collection paradigm attestations during packing (`scripts/core/pack.ts`). */
+export interface TableAttestation {
+  /** Picks the matching cells when an analysis spans several and `ref` has canonical forms. */
+  disambiguate?(cells: string[], form: string, ref: Paradigm): string[];
+  /** Normalizes a surface form (or `seg`) before tallying; returns null to skip. */
+  normalizeForm?(lemma: string, kind: string, surface: string, seg?: string): string | null;
+  /** Skips an analysis before tallying (e.g. empty or clitic segments). */
+  skip?(morph: string, seg?: string): boolean;
+  /** Rewrites resolved cells before disambiguation (e.g. proper-noun definite -> indefinite). */
+  mapCells?(cells: string[], lemma: string, kind: string): string[];
+  /** Deduplicate `(lemma, kind, cell)` within one written token. */
+  dedupePerToken?: boolean;
+  /** Shares one attested table across every lemma of this kind. */
+  sharedKind?: string;
 }
 
 /** Inflection tables (src/lib/paradigm.ts shards) for packs whose build writes them. */
@@ -67,6 +89,7 @@ export interface Tables {
   /** Heading of the panel's table block, e.g. "Declension". */
   heading(kind: string): string;
   html(paradigm: Paradigm, options: TableOptions): string;
+  attestation?: TableAttestation;
 }
 
 /** Another writing system the reader can show source-language text in (app/src/packs.ts). */
@@ -79,6 +102,32 @@ export interface DisplayScript {
   tag: string;
   /** Converts text from the stored spelling (the pack's `code`). */
   convert(text: string): string;
+}
+
+/** Sync-independent inline reading-aid mode rendered over native script (app/src/render.ts). */
+export type ReadingAidMode = "off" | "vowels" | "translit";
+
+export interface ReadingAidOption {
+  id: ReadingAidMode;
+  label: string;
+  /** Optional quiet caption shown below the Aa toggle while this mode is active. */
+  note?: string;
+}
+
+/** Optional inline vocalization and/or interlinear transliteration provided lazily by a language pack. */
+export interface ReadingAid {
+  /** Row label in Aa (e.g. "Reading"). */
+  label: string;
+  /** Ordered options for the segmented control, beginning with `"off"`. */
+  modes: readonly ReadingAidOption[];
+  /** Reconstructs a vocalized surface form from a token's morphological segments, when available. */
+  vocalize?(surface: string, segs: readonly string[]): string;
+  /** Transliterates vocalized source-script text to Latin, or returns "" when unvocalized. */
+  transliterate?(text: string): string;
+  /** Returns true when `text` carries explicit vowel marks; gates inline ruby away from unvocalized passages. */
+  hasVowels?(text: string): boolean;
+  /** Extracts a lemma reading from a dictionary entry when `DictHit.reading` is absent (e.g. Steingass). */
+  extractReading?(hit: DictHit, lemma: string): string | undefined;
 }
 
 export interface LanguagePack {
@@ -109,4 +158,8 @@ export interface LanguagePack {
   scriptLabel?: string;
   /** Other scripts the reader can display; absent when text is shown only as stored. */
   scripts?: readonly DisplayScript[];
+  /** DisplayScript `id` to activate by default when the reader has no saved script preference. */
+  defaultScript?: string;
+  /** Optional inline reading aid (vocalization / interlinear ruby) and panel transliteration. */
+  readingAid?: ReadingAid;
 }

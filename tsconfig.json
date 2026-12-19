@@ -1,6 +1,6 @@
 {
   "include": ["**/*"],
-  "exclude": ["dist", ".cache"],
+  "exclude": ["dist", ".cache", "generated"],
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",

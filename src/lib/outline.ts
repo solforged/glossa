@@ -63,7 +63,32 @@ export function buildWorkOutline(
       if (leadingNum && leadingNum[1] === parts[listedDepth]) text = text.slice(leadingNum[0].length);
       outline.push({ id: r.id, ord: r.ord, num: parts[listedDepth]!, text });
     }
+    // A listed level below the top restarts its numbers (Kaṭha's vallīs 1–3 in each adhyāya): number by the division.
+    if (new Set(outline.map((o) => o.num)).size < outline.length) {
+      for (const o of outline) o.num = o.id.split(".").slice(0, listedDepth + 1).join(".");
+    }
     return outline;
+  }
+
+  // Verse works divided by standalone scene/section heading rows (e.g. drama cited continuously by line number).
+  const hasVerse = rows.some((r) => r.firstLine !== undefined);
+  if (hasVerse) {
+    const headings: OutlineItem[] = [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i]!;
+      if (!r.headText || r.firstLine !== undefined) continue;
+      let num = "";
+      for (let j = i + 1; j < rows.length; j++) {
+        const next = rows[j]!;
+        if (next.headText && next.firstLine === undefined) break;
+        if (next.firstLine !== undefined) {
+          num = String(next.firstLine);
+          break;
+        }
+      }
+      headings.push({ id: r.id, ord: r.ord, num, text: r.headText });
+    }
+    if (headings.length) return headings;
   }
 
   let maxLines = 0;

@@ -28,11 +28,11 @@ const VALUE: Labels = {
   },
   // Every finite verb is active unless marked otherwise; saying so would only add a word.
   Voice: { Act: "", Mid: "middle", Pass: "passive" },
-  NumType: { Card: "cardinal", Ord: "ordinal", Sets: "collective" },
+  NumType: { Card: "cardinal", Ord: "ordinal", Sets: "collective", Frac: "fractional" },
   NumForm: { Digit: "written in digits", Roman: "Roman numeral", Word: "" },
   PronType: {
     Prs: "personal", Dem: "demonstrative", Int: "interrogative", Ind: "indefinite", Tot: "universal", Neg: "negative",
-    Rel: "relative", Rcp: "reciprocal", Art: "article", Emp: "intensive",
+    Rel: "relative", Rcp: "reciprocal", Art: "article", Emp: "intensive", Exc: "exclamative",
   },
   // Shown in an article's word class: "definite article".
   Definite: { Def: "definite", Ind: "indefinite" },
@@ -45,7 +45,7 @@ const VALUE: Labels = {
   InflClass: { Ind: "indeclinable" },
   Abbr: { Yes: "abbreviation" },
   Foreign: { Yes: "foreign word" },
-  NameType: { Giv: "given name", Sur: "surname", Geo: "place name", Pat: "patronymic", Oth: "" },
+  NameType: { Giv: "given name", Sur: "surname", Geo: "place name", Pat: "patronymic", Pro: "title of a work", Oth: "" },
   "Person[psor]": { "1": "1st person", "2": "2nd person", "3": "3rd person" },
   "Number[psor]": { Sing: "singular", Plur: "plural", Dual: "dual" },
 };
