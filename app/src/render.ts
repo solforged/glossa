@@ -4,11 +4,11 @@ import type { Piece, SourceUnit, TextUnit } from "../../scripts/core/types";
 import type { LanguagePack } from "../../src/lang/types";
 import type { DictHit } from "../../src/lib/dict";
 import { briefGlossFor, dictionaryHtmlFor, isRtlLang } from "../../src/lib/entry-html";
-import { renderReadingsHtml as renderSharedReadingsHtml } from "../../src/lib/morph";
+import { readingForms } from "../../src/lib/morph";
 import type { PackedSiteMeta } from "../../src/lib/pack-codec";
 import { selectParadigm, type Paradigm } from "../../src/lib/paradigm";
 import type { WorkInfo } from "../../src/sites/types";
-import type { AnalysisSummary, CardKind, DecodedRow, SavedCardRecord, SectionVocab, VocabStateRecord } from "./protocol";
+import type { AnalysisSummary, DecodedRow, SectionVocab, VocabStateRecord } from "./protocol";
 import {
   grammarDimension,
   packGrammarFeatureLabel,
@@ -189,8 +189,10 @@ function renderTextUnit(
     ? `<span class="slabel">${credit}${esc(u.label)}</span>`
     : "";
   const speaker = u.speaker ? `<span class="speaker">${esc(u.speaker)}</span>` : "";
-  return `<div class="${u.stichic ? "stanza stichic" : "stanza"}">${label}${speaker}${u.lines.map((l) =>
-    `<div class="l">${plainTrText(l)}</div>`).join("")}${notes}</div>`;
+  // A stanza's note markers close its last line, as superior figures do in print.
+  const last = u.lines.length - 1;
+  return `<div class="${u.stichic ? "stanza stichic" : "stanza"}">${label}${speaker}${u.lines.map((l, i) =>
+    `<div class="l">${plainTrText(l)}${i === last ? notes : ""}</div>`).join("")}${last < 0 ? notes : ""}</div>`;
 }
 
 export function renderRowHtml(
@@ -277,11 +279,7 @@ export function renderRowHtml(
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Word panel rendering (morphology, vocab status bar, review card capture, paradigms, dictionaries)
-
-export function renderReadingsHtml(readings: readonly AnalysisSummary[], pack: LanguagePack): string {
-  return renderSharedReadingsHtml(readings.map((r) => r.morph), (morph) => pack.describeMorph(morph));
-}
+// Word panel rendering: the apparatus at the foot of the page (head line, dictionaries, forms)
 
 export function renderVocabStatusBar(
   langCode: string,
@@ -298,18 +296,27 @@ export function renderVocabStatusBar(
     + `</div>`;
 }
 
-const CARD_BUTTON_TEXT: Readonly<Record<CardKind, { save: string; saved: string; title: string }>> = {
-  word: { save: "Save word", saved: "✓ Word saved", title: "Review what this word means, in this passage" },
-  form: {
-    save: "Save form",
-    saved: "✓ Form saved",
-    title: "Review how to parse this form, in this passage. Trains the grammar you track, not the word.",
-  },
-};
+/** Hover text of the apparatus status dot. */
+export function statusDotTitle(status: VocabStatus, lookups: number): string {
+  return `${VOCAB_LABELS[status]}${lookups > 0 ? `, looked up ${lookups}×` : ""}. Click to change it; k marks the word known.`;
+}
 
-/** Text of a word panel's save button; `others` counts the lemma's cards of this kind elsewhere. */
-export function cardButtonLabel(kind: CardKind, saved: boolean, others: number): string {
-  return saved ? CARD_BUTTON_TEXT[kind].saved : `${CARD_BUTTON_TEXT[kind].save}${others > 0 ? ` (${others})` : ""}`;
+/**
+ * The apparatus head line's status: a dot in the status color with its name. A click moves it on and `k` makes it Known;
+ * Learning starts the word's review with a card at this line, which carries `morph`.
+ */
+export function renderStatusDot(
+  langCode: string,
+  lemma: string,
+  homograph: string,
+  lemmaId: number,
+  morph: string,
+  status: VocabStatus,
+  lookups: number,
+): string {
+  return `<button type="button" class="an-dot" data-cycle-status="${status}" data-lang="${esc(langCode)}" data-lemma="${esc(lemma)}" `
+    + `data-homograph="${esc(homograph)}" data-lemma-id="${lemmaId}" data-morph="${esc(morph)}" data-lookups="${lookups}" `
+    + `title="${esc(statusDotTitle(status, lookups))}">${VOCAB_LABELS[status]}</button>`;
 }
 
 /** Hover text of a grammar chip in each tracking state. */
@@ -440,8 +447,6 @@ export function renderGrammarChips(
 export interface WordPanelRenderInput {
   readerId: string;
   workSlug: string;
-  cite: string;
-  tokIdx: number;
   word: string;
   contextGloss?: string;
   site: PackedSiteMeta;
@@ -451,7 +456,6 @@ export interface WordPanelRenderInput {
   partDicts: Readonly<Record<string, DictHit | null>>;
   paradigms: Readonly<Record<string, Paradigm[]>>;
   vocab: Readonly<Record<string, VocabStateRecord>>;
-  cards: readonly SavedCardRecord[];
   /** Tracked grammar feature statuses; omitted, the panel offers no grammar chips. */
   grammar?: Readonly<Record<string, VocabStatus>>;
   /** Show the stored spelling (e.g. IAST) quietly beside display-script text (e.g. Devanagari). */
@@ -490,13 +494,13 @@ function formatReadingHtml(reading: string, pack: LanguagePack, rtl: boolean): s
 }
 
 export function renderWordPanelBody(input: WordPanelRenderInput): string {
-  const { readerId, workSlug, cite, tokIdx, word, contextGloss, site, pack, analyses, dicts, partDicts, paradigms, vocab, cards, grammar, showTranslit, sourceNotes } = input;
+  const { readerId, workSlug, word, contextGloss, site, pack, analyses, dicts, partDicts, paradigms, vocab, grammar, showTranslit, sourceNotes } = input;
   const sourceBadges = sourceNotes ?? site.sourceNotes;
   const glossHtml = contextGloss ? `<p lang="en"><strong>In context:</strong> ${esc(contextGloss)}</p>` : "";
   if (!analyses.length) {
     const q = encodeURIComponent(word);
     return glossHtml + `<p class="wp-empty">No analysis is available for this form.</p>`
-      + `<p><a href="#/${esc(readerId)}/lexicon?q=${q}">Search the lexicon</a> · <a href="#/${esc(readerId)}/search?q=${q}">Find other passages</a></p>`;
+      + `<p><a href="#/${esc(readerId)}/glossary?q=${q}">Search the glossary</a> · <a href="#/${esc(readerId)}/search?q=${q}">Find other passages</a></p>`;
   }
 
   const grouped = new Map<string, AnalysisSummary[]>();
@@ -556,19 +560,6 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
       ? `<details class="candidate-dictionary"><summary>Dictionary</summary><div class="dict">${dictHtml}</div></details>`
       : `<div class="dict">${dictHtml}</div>`;
 
-    const sameLemmaCards = cards.filter((c) => c.lemma === first.lemma && c.homograph === first.homograph);
-    const cardBtn = (kind: CardKind) => {
-      const saved = sameLemmaCards.find((c) => c.kind === kind && c.corpusId === readerId && c.workSlug === workSlug && c.cite === cite && c.tokIdx === tokIdx);
-      const others = sameLemmaCards.filter((c) => c.kind === kind).length - (saved ? 1 : 0);
-      return `<button type="button" class="card-save-btn${saved ? " is-saved" : ""}" data-save-card="${kind}" `
-        + `${saved ? `data-card-id="${saved.id}" ` : ""}`
-        + `data-other-cards="${others}" data-lemma-id="${first.lemmaId}" `
-        + `data-lemma="${esc(first.lemma)}" data-homograph="${esc(first.homograph)}" data-morph="${esc(first.morph)}" `
-        + `data-cite="${esc(cite)}" data-tok="${tokIdx}" aria-pressed="${Boolean(saved)}" title="${esc(CARD_BUTTON_TEXT[kind].title)}">`
-        + `${cardButtonLabel(kind, Boolean(saved), others)}</button>`;
-    };
-    const cardBtns = `<span class="card-save-group">${cardBtn("word")}${grammarFeaturesOf(first.morph).length ? cardBtn("form") : ""}</span>`;
-
     const lemmaHref = `#/${esc(readerId)}/lemma/${first.lemmaId}`;
     const displayLemma = displayLemmaFor(pack, first.lemma, hit);
     const readingTag = hit?.reading
@@ -577,30 +568,31 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
     const quickGloss = i === 0 && contextGloss
       ? ""
       : briefGlossFor(pack, hit, { lemma: first.lemma, morph: first.morph, work: workSlug, properNoun: first.src === "n" });
-    const quickGlossHtml = quickGloss
-      ? `<span class="wp-gloss" lang="en">${pos ? " — " : " "}${esc(quickGloss)}</span>`
-      : "";
+    const quickGlossHtml = quickGloss ? `<span class="wp-gloss" lang="en">${esc(quickGloss)}</span>` : "";
     const seg = words.length
       ? `<div class="seg"><span lang="${esc(pack.code)}"${dirAttr}>${esc(words.join(" / "))}</span>${showTranslit ? ` <span class="translit">${esc(words.join(" / "))}</span>` : ""}</div>`
       : "";
-    const occurs = first.count
-      ? `<div class="meta">${first.count.toLocaleString("en")} occurrence${first.count === 1 ? "" : "s"} · `
-        + `<a href="${lemmaHref}">concordance</a>`
-        + (lookups > 0 ? ` · looked up ${lookups}×` : "")
-        + `</div>`
-      : (lookups > 0 ? `<div class="meta">looked up ${lookups}×</div>` : "");
+    // Readings of several classes already name theirs ("noun: …"), so the parse leaves the joined classes out.
+    const { forms, others } = readingForms(readings.map((r) => r.morph), (m) => pack.describeMorph(m));
+    const severalClasses = new Set(morphs.map((m) => m.pos)).size > 1;
+    const parse = [severalClasses ? "" : pos, forms[0] ?? "", props.join(", ")].filter(Boolean).join(" · ");
+    const otherReadings = forms.length > 1
+      ? `<details class="other-readings"><summary>other readings (${others})</summary>`
+        + `${forms.slice(1).map((form) => `<p class="form">${esc(form)}</p>`).join("")}</details>`
+      : "";
+    const count = first.count
+      ? `<a class="an-count" href="${lemmaHref}" title="${first.count.toLocaleString("en")} occurrence${first.count === 1 ? "" : "s"} in ${esc(site.shortName)}: the concordance">`
+        + `${first.count.toLocaleString("en")}×</a>`
+      : "";
 
     return `<div class="an" data-i="${i}">
-      ${seg}<div><span class="lemma" lang="${esc(pack.code)}"${dirAttr}><a href="${lemmaHref}">${esc(displayLemma)}</a></span>${readingTag} <span class="pos">${esc(pos)}</span>${sourceBadges[first.src] ?? ""}${quickGlossHtml}</div>
-      ${renderReadingsHtml(readings, pack)}
-      ${props.length ? `<div class="props">${esc(props.join(" · "))}</div>` : ""}
-      ${grammar ? renderGrammarChips(readings.map((r) => r.morph), pack, grammar) : ""}
-      ${occurs}
-      <div class="wp-learn-bar">
-        ${renderVocabStatusBar(pack.code, first.lemma, first.homograph, first.lemmaId, status)}
-        ${cardBtns}
+      ${seg}<div class="an-head"><span class="lemma" lang="${esc(pack.code)}"${dirAttr}><a href="${lemmaHref}">${esc(displayLemma)}</a></span>${readingTag}${sourceBadges[first.src] ?? ""}
+        ${quickGlossHtml}${parse ? `<span class="an-parse">${esc(parse)}</span>` : ""}${count}
+        ${renderStatusDot(pack.code, first.lemma, first.homograph, first.lemmaId, first.morph, status, lookups)}
       </div>
+      ${otherReadings}
       ${dictBlock}
+      ${grammar ? renderGrammarChips(readings.map((r) => r.morph), pack, grammar) : ""}
       ${paradigmHtml}
     </div>`;
   });

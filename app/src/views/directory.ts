@@ -27,7 +27,7 @@ function readerLink(reader: CatalogReader, offline: boolean, expanded: string | 
   const preview = links.length > 4 ? 3 : links.length;
   const open = expanded === reader.id;
   const contents = links.map((c, i) =>
-    `<a${i >= preview ? ` data-extra${open ? "" : " hidden"}` : ""} href="${collectionHash(reader.id, c.id)}">${esc(collectionLabel(reader.name, c.title))}</a>`);
+    `<span${i >= preview ? ` data-extra${open ? "" : " hidden"}` : ""}><a href="${collectionHash(reader.id, c.id)}">${esc(collectionLabel(reader.name, c.title))}</a></span>`);
   if (links.length > preview) {
     contents.push(`<button type="button" data-expand="${esc(reader.id)}" aria-label="All collections in ${esc(reader.name)}"
       aria-expanded="${open}">${open ? "Less" : `+${links.length - preview}`}</button>`);

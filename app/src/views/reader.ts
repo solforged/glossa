@@ -1,24 +1,22 @@
-// Three-zone critical-edition Reading Desk:
-//   Left: collapsible Outline rail   Center: facing text (Parallel / Veil / Source)   Right: Scholia apparatus margin
+// Critical-edition Reading Desk: facing text (Parallel / Veil / Source) with the Scholia apparatus margin on the right.
+// The work's contents open as a drawer from the running line.
 import { formatCite } from "../../../src/lib/cite";
-import { renderTopbar, syncReadingBar, wireTopbar } from "../chrome";
+import { renderTopbar, setRunningCite, syncReadingBar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
 import {
   decorateManuscriptText,
   ensureManuscriptCss,
   hasManuscript,
-  manuscriptColophon,
-  renderColophonFigures,
-  renderColophonPlate,
+  manuscriptHeading,
   renderExplicitTailpiece,
   renderManuscriptDivider,
+  renderOpeningWitness,
   wireManuscriptInteractions,
 } from "../manuscript";
 import type { ViewHost } from "../view-host";
 import { activeDisplayScript, applyDisplayScript, loadLanguagePack, readOriginalText } from "../packs";
-import type { AnalysisSummary, CardKind, SectionVocab } from "../protocol";
+import type { AnalysisSummary, SectionVocab, WordLookupResult, WordPlace } from "../protocol";
 import {
-  cardButtonLabel,
   esc,
   escInlineHtml,
   grammarChipTitle,
@@ -26,19 +24,18 @@ import {
   renderRowHtml,
   renderSectionVocabBody,
   renderWordPanelBody,
+  statusDotTitle,
 } from "../render";
 import {
   appState,
   collectionHash,
   findCatalogReader,
   getMarksEnabled,
-  getOutlineOpen,
   getReadingMode,
   hasCollectionPages,
   libraryCrumbs,
   packIdForReader,
   setMarksEnabled,
-  setOutlineOpen,
   setReadingMode,
   toast,
   wireReadingScroll,
@@ -51,6 +48,7 @@ import {
   nextVocabStatus,
   scriptLangForText,
   VOCAB_KNOWN,
+  VOCAB_LABELS,
   VOCAB_LEARNING,
   VOCAB_NEW,
   type VocabStatus,
@@ -127,7 +125,6 @@ export async function renderWorkView(
 
   let readingMode: ReadingMode = hasTranslation ? getReadingMode() : "source";
   let marksOn = getMarksEnabled();
-  let outlineOpen = hasOutline ? getOutlineOpen() : false;
   let scholiaOpen = false;
   /** What the open scholia panel shows, so a script toggle re-inspects only a looked-up word. */
   let scholiaMode: "closed" | "word" | "note" | "prep" = "closed";
@@ -183,15 +180,14 @@ export async function renderWorkView(
     const lang = scriptLangForText(text, pack.code);
     return lang ? ` lang="${esc(lang)}"${isRtlLang(lang) ? ' dir="auto"' : ""}` : "";
   };
-  const { heading, shortCredit } = manuscriptColophon(readerId, meta.work);
+  const heading = manuscriptHeading(readerId, meta.work);
   const runningTitle = heading?.running ?? meta.work.title;
   const displayTitle = heading?.title ?? meta.work.title;
   const kicker = heading?.kicker ?? (collection ? `${collection.title} · ${meta.work.abbr}` : meta.work.abbr);
 
-  // Outline HTML
-  const outlineHtml = hasOutline
-    ? `<aside class="outline-rail no-print" id="outline-rail" aria-label="Outline">
-        ${meta.outline.length
+  // The work's contents, set in the running line's contents drawer.
+  const contentsHtml = hasOutline
+    ? `${meta.outline.length
           ? `<p class="outline-label"${titleAttrsFor(runningTitle)}>${esc(runningTitle)}</p>
              <ol class="outline-entries">
                ${meta.outline.map((entry, i) => {
@@ -214,8 +210,7 @@ export async function renderWorkView(
                  return `<li><a href="#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(w.slug)}"${wLang ? ` lang="${esc(wLang)}"` : ""} dir="auto"${w.slug === slug ? ' aria-current="page"' : ""}>${esc(w.title)}</a></li>`;
                }).join("")}
              </ol>`
-          : ""}
-      </aside>`
+          : ""}`
     : "";
 
   const notes = collection?.notes ?? meta.site.notes;
@@ -245,20 +240,12 @@ export async function renderWorkView(
   });
   const useSourceRoles = activeTrSides.length === 1 && !isNonEnglishParallel && meta.langDir !== "rtl";
   let sourcesHtml = "";
-  let briefSourcesHtml = "";
   for (const side of activeSides) {
     const src = meta.work.sources[side.id];
     if (!src) continue;
     const label = useSourceRoles ? (side.role === "source" ? "Edition" : "Translation") : side.label;
-    const start = `<dt>${esc(label)}</dt><dd dir="auto">`;
-    const row = `${start}${esc(src)}</dd>`;
-    sourcesHtml += row;
-    if (shortCredit) {
-      const brief = shortCredit(side.role, src);
-      briefSourcesHtml += brief && brief !== src ? `${start}${esc(brief)}</dd>` : row;
-    }
+    sourcesHtml += `<dt>${esc(label)}</dt><dd dir="auto">${esc(src)}</dd>`;
   }
-  const hasBriefSources = briefSourcesHtml !== "" && briefSourcesHtml !== sourcesHtml;
   const colHeadersHtml = isNonEnglishParallel
     ? `<div class="col-headers" id="col-headers" style="--cols:${activeSideIds.length}"${meta.langDir ? ` dir="${meta.langDir}"` : ""}${readingMode === "source" ? " hidden" : ""}>${activeSides.map((s) => `<span class="col-head" lang="en">${esc(s.label)}</span>`).join("")}</div>`
     : "";
@@ -266,17 +253,16 @@ export async function renderWorkView(
     const lang = scriptLangForText(title, pack.code);
     return `<bdi${lang ? ` lang="${esc(lang)}"` : ""}>${esc(title)}</bdi>`;
   };
-  const colophonFiguresHtml = isManuscriptReader ? renderColophonFigures(readerId, meta.work.collection, slug) : "";
-  const deskCls = `desk${outlineOpen ? " has-outline" : ""}${meta.langDir === "rtl" ? " is-rtl" : ""}${isRtlFacing ? " is-rtl-facing" : ""}`;
+  const deskCls = `desk${meta.langDir === "rtl" ? " is-rtl" : ""}${isRtlFacing ? " is-rtl-facing" : ""}`;
 
   host.commit(`${renderTopbar({
     crumbs,
     readerId,
     pack,
-    reading: { hasTranslation, mode: readingMode, marksOn, hasLearned: Object.values(vocabStatuses).some((st) => st !== VOCAB_NEW), outlineOpen, hasOutline, lens: grammarInventoryGroups(inventory, pack) },
+    contents: contentsHtml,
+    reading: { hasTranslation, mode: readingMode, marksOn, hasLearned: Object.values(vocabStatuses).some((st) => st !== VOCAB_NEW), lens: grammarInventoryGroups(inventory, pack) },
   })}
   <div class="${deskCls}" id="reading-desk">
-    ${outlineHtml}
     <main class="desk-main">
       <div class="desk-inner">
         <header class="work-colophon">
@@ -287,16 +273,14 @@ export async function renderWorkView(
               ${meta.work.english && meta.work.english !== meta.work.title ? `<p class="english">${esc(meta.work.english)}</p>` : ""}
             </div>
             ${meta.work.summary ? `<p class="summary">${escInlineHtml(meta.work.summary)}</p>` : ""}
-            ${!workHasLemmas ? `<p class="ui-sans muted" style="margin-top:0.5rem">Word lookup is not annotated for this text.</p>` : ""}
+            ${!workHasLemmas ? `<p class="ui-text muted" style="margin-top:0.5rem">Word lookup is not annotated for this text.</p>` : ""}
             <div class="work-sources">
-              ${sourcesHtml ? `<details${hasBriefSources ? "" : " open"}><summary>Text sources</summary><dl>${sourcesHtml}</dl></details>` : ""}
-              <a href="#/${encodeURIComponent(readerId)}?about=1" title="Reader sources and counting">Reader sources${hasBriefSources ? "" : " and counting"} →</a>
-              ${hasBriefSources ? `<dl>${briefSourcesHtml}</dl>` : ""}
+              ${sourcesHtml ? `<details><summary>Text sources</summary><dl>${sourcesHtml}</dl></details>` : ""}
+              <a href="#/${encodeURIComponent(readerId)}?about=1" title="Reader sources and counting">Reader sources and counting →</a>
             </div>
             ${introHtml}
           </div>
-          ${isManuscriptReader ? renderColophonPlate(readerId, meta.work.collection, slug) : ""}
-          ${colophonFiguresHtml}
+          ${isManuscriptReader ? renderOpeningWitness(readerId, meta.work.collection, slug) : ""}
         </header>
         ${isManuscriptReader ? renderManuscriptDivider(readerId, meta.work.collection, slug) : ""}
 
@@ -318,7 +302,7 @@ export async function renderWorkView(
 
         ${workHasLemmas ? `<div class="work-complete-bar no-print">
           <button class="rule-btn" type="button" id="mark-work-known">Mark remaining untouched words known</button>
-          <span class="ui-sans muted">Keeps Learning words untouched</span>
+          <span class="ui-text muted">Keeps Learning words untouched</span>
         </div>` : ""}
 
         <nav class="work-foot no-print" aria-label="Adjacent works">
@@ -328,7 +312,6 @@ export async function renderWorkView(
       </div>
     </main>
 
-    <div class="desk-scrim no-print" id="desk-scrim" aria-hidden="true"></div>
     <div class="sel-bar no-print" id="sel-bar" hidden role="toolbar" aria-label="Mark selected words"></div>
 
     <aside class="scholia no-print" id="scholia" aria-live="polite" aria-label="Word analysis">
@@ -363,7 +346,6 @@ export async function renderWorkView(
   const narrowObs = new ResizeObserver((entries) => deskMain.classList.toggle("is-narrow", entries[0]!.contentRect.width <= 640));
   narrowObs.observe(deskMain);
 
-  const sheetMq = window.matchMedia("(max-width: 1119px)");
   const colHeadersEl = document.getElementById("col-headers");
   const sideById = new Map(meta.site.sides.map((s) => [s.id, s]));
   const credit = notes?.credit?.trim() ?? "";
@@ -452,18 +434,6 @@ export async function renderWorkView(
     syncRowVeilAndNotes(scope);
   };
 
-  const scrollActiveOutlineIntoView = () => {
-    const rail = document.getElementById("outline-rail");
-    if (!rail || rail.scrollHeight <= rail.clientHeight) return;
-    const active = rail.querySelector<HTMLElement>(".outline-entries a.is-here, .outline-works a[aria-current='page']");
-    if (!active) return;
-    const rr = rail.getBoundingClientRect();
-    const ar = active.getBoundingClientRect();
-    if (ar.top < rr.top || ar.bottom > rr.bottom) {
-      rail.scrollTop += ar.top - rr.top - (rr.height - ar.height) / 2;
-    }
-  };
-
   const togglePeek = (rowEl: HTMLElement, force?: boolean) => {
     const peeked = force === undefined ? rowEl.classList.toggle("is-peeked") : (rowEl.classList.toggle("is-peeked", force), force);
     rowEl.querySelectorAll<HTMLElement>(".col.translation").forEach((col) => {
@@ -480,52 +450,18 @@ export async function renderWorkView(
   let lookupSeq = 0;
   let unmounted = false;
 
-  const setScholiaOpen = (open: boolean, word?: HTMLElement | null) => {
+  const setScholiaOpen = (open: boolean) => {
     if (scholiaOpen === open) return;
-    const top = !sheetMq.matches && word?.isConnected ? word.getBoundingClientRect().top : undefined;
     scholiaOpen = open;
     if (!open) scholiaMode = "closed";
-    if (open) {
-      if (outlineOpen && window.innerWidth < 1560) {
-        setDeskOutline(false, false);
-        if (!sheetMq.matches) deskEl.classList.add("outline-retracted");
-      }
-      deskEl.classList.toggle("is-rtl", textEl.dir === "rtl");
-    } else if (deskEl.classList.contains("outline-retracted")) {
-      setDeskOutline(true, false);
-    }
     deskEl.classList.toggle("has-scholia", open);
-
-    // Correct any reflow at the word itself, not at the start of a multi-line passage.
-    if (word && top !== undefined) {
-      const delta = word.getBoundingClientRect().top - top;
-      if (delta) window.scrollBy({ top: delta, behavior: "instant" });
-    }
   };
 
   const closeScholia = () => {
     lookupSeq++;
-    const word = textEl.querySelector<HTMLElement>(".w.is-active");
-    setScholiaOpen(false, word);
-    word?.classList.remove("is-active");
+    setScholiaOpen(false);
+    textEl.querySelector(".w.is-active")?.classList.remove("is-active");
   };
-
-  const setDeskOutline = (open: boolean, persist = true) => {
-    outlineOpen = hasOutline && open;
-    if (persist) setOutlineOpen(outlineOpen);
-    deskEl.classList.remove("outline-retracted");
-    deskEl.classList.toggle("has-outline", outlineOpen);
-    document.getElementById("tb-outline")?.setAttribute("aria-pressed", String(outlineOpen));
-    if (outlineOpen) {
-      if (sheetMq.matches && scholiaOpen) closeScholia();
-      requestAnimationFrame(scrollActiveOutlineIntoView);
-    }
-  };
-
-  const onSheetChange = () => {
-    if (sheetMq.matches) setDeskOutline(false, false);
-  };
-  sheetMq.addEventListener("change", onSheetChange);
 
   const setDeskMode = (mode: ReadingMode) => {
     if (!hasTranslation) return;
@@ -559,13 +495,13 @@ export async function renderWorkView(
       }
       el.dataset.s = String(worst);
     });
-    scholiaBody.querySelectorAll<HTMLElement>(".vocab-pills[data-lemma-id]").forEach((group) => {
-      const lid = Number(group.dataset.lemmaId);
+    scholiaBody.querySelectorAll<HTMLButtonElement>(".an-dot[data-lemma-id]").forEach((dot) => {
+      const lid = Number(dot.dataset.lemmaId);
       if (!idSet.has(lid)) return;
       const st: VocabStatus = vocabStatuses[lid] ?? VOCAB_NEW;
-      group.querySelectorAll<HTMLButtonElement>("[data-set-status]").forEach((b) => {
-        b.setAttribute("aria-pressed", String(Number(b.dataset.setStatus) === st));
-      });
+      dot.dataset.cycleStatus = String(st);
+      dot.textContent = VOCAB_LABELS[st];
+      dot.title = statusDotTitle(st, Number(dot.dataset.lookups ?? 0));
     });
     if (prepView && scholiaMode === "prep" && scholiaBody.querySelector(".prep")) renderPrep(prepView);
     syncReadingBar({ hasLearned: Object.values(vocabStatuses).some((st) => st !== VOCAB_NEW) });
@@ -609,14 +545,25 @@ export async function renderWorkView(
     renderPrep(vocab);
   };
 
+  const setDueReviewCount = (count: number) => {
+    if (appState.bootInfo.dueReviewCount === count) return;
+    appState.bootInfo.dueReviewCount = count;
+    window.dispatchEvent(new Event("glossa:review-updated"));
+  };
+  /** " · in review from Monday, Dec 21" for a card the daily cap of new cards holds back; nothing for one due now. */
+  const reviewFrom = (dueAt: number) => dueAt > Date.now()
+    ? ` · in review from ${new Date(dueAt).toLocaleDateString("en", { weekday: "long", month: "short", day: "numeric" })}`
+    : "";
+
   const applyBulkVocab = async (
     args: Parameters<typeof db.call<"bulkSetVocabStatus">>[1],
     emptyMsg: string,
     describeDone: (count: number) => string,
   ) => {
     try {
-      const { changes } = await db.call("bulkSetVocabStatus", args);
+      const { changes, dueReviewCount } = await db.call("bulkSetVocabStatus", args);
       if (unmounted) return;
+      setDueReviewCount(dueReviewCount);
       if (!changes.length) {
         toast(emptyMsg);
         return;
@@ -633,6 +580,7 @@ export async function renderWorkView(
                 restore: changes.map((c) => ({ lemmaId: c.lemmaId, status: c.prevStatus })),
               });
               if (unmounted) return;
+              setDueReviewCount(undone.dueReviewCount);
               for (const c of undone.changes) vocabStatuses[c.lemmaId] = c.status;
               refreshTokenMarks(undone.changes.map((c) => c.lemmaId));
               toast("Undid vocabulary change");
@@ -670,14 +618,13 @@ export async function renderWorkView(
     }
   };
 
-  /** Below 1120px the word panel is a bottom sheet: a word it would cover scrolls into the text left above it. Wider, the panel docks beside the text and covers nothing that matters. */
-  const keepAboveSheet = (el: HTMLElement) => {
-    if (!sheetMq.matches) return;
-    const sheetTop = scholiaEl.getBoundingClientRect().top;
+  /** The word panel is an apparatus at the foot of the page: a word it would cover scrolls into the text left above it. */
+  const keepAboveApparatus = (el: HTMLElement) => {
+    const bandTop = scholiaEl.getBoundingClientRect().top;
     const topbar = document.querySelector<HTMLElement>(".topbar")?.getBoundingClientRect().bottom ?? 0;
     const word = el.getBoundingClientRect();
-    if (word.top >= topbar && word.bottom <= sheetTop - 8) return;
-    window.scrollBy({ top: word.top - (topbar + sheetTop) / 2 + word.height / 2, behavior: "smooth" });
+    if (word.top >= topbar && word.bottom <= bandTop - 8) return;
+    window.scrollBy({ top: word.top - (topbar + bandTop) / 2 + word.height / 2, behavior: "smooth" });
   };
 
   const inspectWord = async (entry: WordEntry, pushHistory: boolean, recordLookup: boolean) => {
@@ -705,9 +652,9 @@ export async function renderWorkView(
     }
     scholiaBody.innerHTML = `<p class="wp-empty">Looking up…</p>`;
     applyDisplayScript(scholiaEl, readerId, pack);
-    setScholiaOpen(true, entry.el);
+    setScholiaOpen(true);
     scholiaMode = "word";
-    if (entry.el) keepAboveSheet(entry.el);
+    if (entry.el) keepAboveApparatus(entry.el);
 
     const result = await db.call("lookupWord", {
       readerId,
@@ -718,7 +665,10 @@ export async function renderWorkView(
       analysisIds: entry.analysisIds,
       recordLookup,
     }).catch((err: unknown) => (err instanceof Error ? err : new Error(String(err))));
-    if (unmounted || seq !== lookupSeq || !scholiaOpen || scholiaMode !== "word") return;
+    if (unmounted) return;
+    // The lookup may have made the word Learning: the text's marks follow even if the reader has clicked on since.
+    if (!(result instanceof Error)) noteLookupLearning(result);
+    if (seq !== lookupSeq || !scholiaOpen || scholiaMode !== "word") return;
     if (result instanceof Error) {
       scholiaBody.innerHTML = `<p class="wp-empty">Lookup failed: ${esc(result.message)}</p>`;
       return;
@@ -727,8 +677,6 @@ export async function renderWorkView(
     scholiaBody.innerHTML = renderWordPanelBody({
       readerId,
       workSlug: slug,
-      cite: entry.cite,
-      tokIdx: entry.tokIdx,
       word: entry.word,
       contextGloss: entry.el?.dataset.contextGloss,
       site: meta.site,
@@ -738,7 +686,6 @@ export async function renderWorkView(
       partDicts: result.partDicts,
       paradigms: result.paradigms,
       vocab: result.vocab,
-      cards: result.cards,
       grammar: grammarStatuses,
       showTranslit,
       sourceNotes: collection?.sourceNotes ? { ...meta.site.sourceNotes, ...collection.sourceNotes } : meta.site.sourceNotes,
@@ -751,12 +698,50 @@ export async function renderWorkView(
     if (prev) void inspectWord(prev, false, false);
   });
   document.getElementById("sc-close")?.addEventListener("click", closeScholia);
-  document.getElementById("desk-scrim")?.addEventListener("click", () => {
-    if (scholiaOpen) closeScholia();
-    if (outlineOpen && window.innerWidth < 1120) setDeskOutline(false);
-  });
 
-  // Delegate familiarity, save-card and pre-reading actions inside scholia margin.
+  /** Takes in what a lookup changed: a second lookup makes an untouched word Learning and starts its review here. */
+  function noteLookupLearning(result: WordLookupResult): void {
+    const changed = new Set<number>();
+    const learned = new Set<string>();
+    for (const a of result.analyses) {
+      const status = result.vocab[`${a.lemma}\0${a.homograph}`]?.status;
+      if (status === undefined || (vocabStatuses[a.lemmaId] ?? VOCAB_NEW) === status) continue;
+      vocabStatuses[a.lemmaId] = status;
+      changed.add(a.lemmaId);
+      if (status === VOCAB_LEARNING) learned.add(a.lemma);
+    }
+    if (changed.size) refreshTokenMarks([...changed]);
+    if (result.review) setDueReviewCount(result.review.dueReviewCount);
+    if (learned.size) toast(`Learning ${[...learned].join(", ")}: looked up twice${result.review ? reviewFrom(result.review.dueAt) : ""}`);
+  }
+
+  /** Sets a looked-up word's status from its apparatus dot; Learning starts its review at this line. */
+  const setWordStatus = async (dot: HTMLElement, status: VocabStatus): Promise<boolean> => {
+    const lemmaId = Number(dot.dataset.lemmaId);
+    const place: WordPlace | undefined = currentWord
+      ? { corpusId: readerId, workSlug: slug, cite: currentWord.cite, tokIdx: currentWord.tokIdx, morphUd: dot.dataset.morph || null }
+      : undefined;
+    try {
+      const res = await db.call("setVocabStatus", {
+        lang: dot.dataset.lang!,
+        lemma: dot.dataset.lemma!,
+        homograph: dot.dataset.homograph!,
+        status,
+        place,
+      });
+      if (unmounted) return false;
+      vocabStatuses[lemmaId] = status;
+      refreshTokenMarks([lemmaId]);
+      setDueReviewCount(res.dueReviewCount);
+      if (res.reviewDueAt !== null && res.reviewDueAt > Date.now()) toast(`${dot.dataset.lemma}${reviewFrom(res.reviewDueAt)}`);
+      return true;
+    } catch (err) {
+      toast(`Could not update status: ${err instanceof Error ? err.message : String(err)}`);
+      return false;
+    }
+  };
+
+  // Delegate familiarity, save-card and pre-reading actions inside the apparatus.
   scholiaBody.addEventListener("click", async (e) => {
     const target = e.target as HTMLElement;
     const prepAct = target.closest<HTMLButtonElement>("[data-prep-act], [data-prep-check]");
@@ -807,77 +792,8 @@ export async function renderWorkView(
       }
       return;
     }
-    const statusBtn = target.closest<HTMLButtonElement>("[data-set-status]");
-    if (statusBtn) {
-      const group = statusBtn.closest<HTMLElement>(".vocab-pills")!;
-      const status = Number(statusBtn.dataset.setStatus) as VocabStatus;
-      const lemmaId = Number(group.dataset.lemmaId);
-      try {
-        await db.call("setVocabStatus", {
-          lang: group.dataset.lang!,
-          lemma: group.dataset.lemma!,
-          homograph: group.dataset.homograph!,
-          status,
-        });
-        if (unmounted) return;
-        vocabStatuses[lemmaId] = status;
-        group.querySelectorAll<HTMLButtonElement>("[data-set-status]").forEach((b) => {
-          b.setAttribute("aria-pressed", String(Number(b.dataset.setStatus) === status));
-        });
-        refreshTokenMarks([lemmaId]);
-      } catch (err) {
-        toast(`Could not update status: ${err instanceof Error ? err.message : String(err)}`);
-      }
-      return;
-    }
-
-    const saveBtn = target.closest<HTMLButtonElement>("[data-save-card]");
-    if (saveBtn) {
-      const kind = saveBtn.dataset.saveCard as CardKind;
-      const existingId = Number(saveBtn.dataset.cardId);
-      const otherCards = Number(saveBtn.dataset.otherCards ?? 0);
-      try {
-        if (existingId) {
-          const res = await db.call("deleteCard", { cardId: existingId });
-          if (unmounted) return;
-          delete saveBtn.dataset.cardId;
-          saveBtn.classList.remove("is-saved");
-          saveBtn.setAttribute("aria-pressed", "false");
-          saveBtn.textContent = cardButtonLabel(kind, false, otherCards);
-          appState.bootInfo.dueReviewCount = res.dueReviewCount;
-          window.dispatchEvent(new Event("glossa:review-updated"));
-          toast("Removed from review");
-        } else {
-          const res = await db.call("saveCard", {
-            lang: pack.code,
-            lemma: saveBtn.dataset.lemma!,
-            homograph: saveBtn.dataset.homograph!,
-            corpusId: readerId,
-            workSlug: slug,
-            cite: saveBtn.dataset.cite!,
-            tokIdx: Number(saveBtn.dataset.tok),
-            kind,
-            morphUd: saveBtn.dataset.morph || null,
-          });
-          if (unmounted) return;
-          saveBtn.dataset.cardId = String(res.card.id);
-          saveBtn.classList.add("is-saved");
-          saveBtn.setAttribute("aria-pressed", "true");
-          saveBtn.textContent = cardButtonLabel(kind, true, otherCards);
-          appState.bootInfo.dueReviewCount = res.dueReviewCount;
-          window.dispatchEvent(new Event("glossa:review-updated"));
-          // Saving a word puts it in Learning (as the worker did); a form card leaves the word alone.
-          const lemmaId = Number(saveBtn.dataset.lemmaId);
-          if (kind === "word" && !Number.isNaN(lemmaId) && (vocabStatuses[lemmaId] ?? VOCAB_NEW) === VOCAB_NEW) {
-            vocabStatuses[lemmaId] = VOCAB_LEARNING;
-            refreshTokenMarks([lemmaId]);
-          }
-          toast(kind === "word" ? "Word saved to review" : "Form saved to review: you will parse it");
-        }
-      } catch (err) {
-        toast(`Could not update review card: ${err instanceof Error ? err.message : String(err)}`);
-      }
-    }
+    const dot = target.closest<HTMLButtonElement>(".an-dot");
+    if (dot) await setWordStatus(dot, nextVocabStatus(Number(dot.dataset.cycleStatus) as VocabStatus));
   });
 
   // Chunk loaders (prev / next)
@@ -1244,7 +1160,7 @@ export async function renderWorkView(
       scholiaTitle.removeAttribute("dir");
       scholiaBack.hidden = true;
       const creditLine = credit.length > 32 || byline !== attribution
-        ? `<p class="ui-sans muted" style="margin-top:0.75rem;font-size:0.76rem">${esc(credit)}</p>`
+        ? `<p class="ui-text muted" style="margin-top:0.75rem;font-size:0.76rem">${esc(credit)}</p>`
         : "";
       scholiaBody.innerHTML = html
         ? `<div class="wp-note">${html}</div>${creditLine}`
@@ -1387,20 +1303,18 @@ export async function renderWorkView(
     }
   });
 
-  // Outline click navigation
-  document.getElementById("outline-rail")?.addEventListener("click", (e) => {
+  // Contents drawer: jumps within the work and pre-reading lists. The drawer closes itself after either.
+  document.getElementById("contents-drawer")?.addEventListener("click", (e) => {
     const target = e.target as HTMLElement;
     const prep = target.closest<HTMLButtonElement>("[data-prep]");
     if (prep) {
       void showPrep(Number(prep.dataset.prep));
-      if (window.innerWidth < 1120) setDeskOutline(false);
       return;
     }
     const link = target.closest<HTMLAnchorElement>("[data-jump-cite]");
     if (!link) return;
     e.preventDefault();
     void jumpToCite(link.dataset.jumpCite!);
-    if (window.innerWidth < 1120) setDeskOutline(false);
   });
 
   // Automatic chunk loading & reading progress tracking
@@ -1448,8 +1362,9 @@ export async function renderWorkView(
       rec,
       ...(appState.bootInfo.recentProgress ?? []).filter((p) => !(p.corpusId === readerId && p.workSlug === slug)),
     ].slice(0, 5);
+    setRunningCite(cite === "t" ? "" : formatCite(meta.work, cite));
     // Highlight matching outline entry
-    const outlineLinks = document.querySelectorAll<HTMLAnchorElement>("#outline-rail [data-jump-ord]");
+    const outlineLinks = document.querySelectorAll<HTMLAnchorElement>("#contents-drawer [data-jump-ord]");
     let activeLink: HTMLAnchorElement | null = null;
     outlineLinks.forEach((a) => {
       a.classList.remove("is-here");
@@ -1484,8 +1399,22 @@ export async function renderWorkView(
         window.getSelection()?.removeAllRanges();
         hideSelBar();
       } else if (scholiaOpen) closeScholia();
-      else if (window.innerWidth < 1120 && outlineOpen) setDeskOutline(false);
     } else if (e.key === "k" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      // With a word in the apparatus, k marks that word Known; otherwise every untouched word in the line read.
+      const dot = scholiaOpen && scholiaMode === "word" ? scholiaBody.querySelector<HTMLButtonElement>(".an-dot") : null;
+      if (dot) {
+        const prev = Number(dot.dataset.cycleStatus) as VocabStatus;
+        const lemma = dot.dataset.lemma!;
+        if (prev === VOCAB_KNOWN) {
+          toast(`${lemma} is already known`);
+          return;
+        }
+        void setWordStatus(dot, VOCAB_KNOWN).then((stored) => {
+          if (!stored) return;
+          toast(`Marked ${lemma} known`, { actionLabel: "Undo", onAction: () => void setWordStatus(dot, prev) });
+        });
+        return;
+      }
       const rowEl = focusedRowEl ?? textEl.querySelector<HTMLElement>(".row");
       const cite = rowEl?.dataset.cite;
       if (cite && cite !== "t") {
@@ -1495,8 +1424,6 @@ export async function renderWorkView(
           (n) => `Marked ${n} untouched ${n === 1 ? "word" : "words"} in ${cite} known`,
         );
       }
-    } else if (e.key === "o" && !e.metaKey && !e.ctrlKey && !e.altKey) {
-      if (hasOutline) setDeskOutline(!outlineOpen);
     } else if (e.key === "m" && !e.metaKey && !e.ctrlKey && !e.altKey) {
       toggleMarks();
     } else if (e.key === "v" && !e.metaKey && !e.ctrlKey && !e.altKey && hasTranslation) {
@@ -1522,7 +1449,6 @@ export async function renderWorkView(
     onJumpWorkCite: (cite) => void jumpToCite(cite),
     onToggleMode: hasTranslation ? setDeskMode : undefined,
     onToggleMarks: toggleMarks,
-    onToggleOutline: hasOutline ? () => setDeskOutline(!outlineOpen) : undefined,
   };
 
   const unwireTopbar = wireTopbar({
@@ -1530,7 +1456,9 @@ export async function renderWorkView(
     pack,
     onModeChange: setDeskMode,
     onMarksToggle: toggleMarks,
-    onOutlineToggle: () => setDeskOutline(!outlineOpen),
+    onContentsOpen: () => {
+      if (scholiaOpen) closeScholia();
+    },
     onLensChange: (key) => {
       lensMatch = key ? createGrammarMatcher([key]) : null;
       markGrammar(textEl);
@@ -1555,7 +1483,6 @@ export async function renderWorkView(
     const openingRow = rowAtReadingLine();
     if (openingRow) recordProgress(openingRow);
   }
-  if (outlineOpen) requestAnimationFrame(scrollActiveOutlineIntoView);
 
   return () => {
     flushProgress();
@@ -1566,7 +1493,6 @@ export async function renderWorkView(
     unwireManuscript();
     nextObs.disconnect();
     narrowObs.disconnect();
-    sheetMq.removeEventListener("change", onSheetChange);
     pageScroll.dispose();
     document.removeEventListener("keydown", onDeskKey);
     document.removeEventListener("selectionchange", scheduleSelUpdate);

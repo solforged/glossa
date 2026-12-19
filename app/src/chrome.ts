@@ -32,6 +32,8 @@ import {
   isCatalogSchemaIncompatible,
   isCollectionInstalled,
   isReaderInstalled,
+  languageEditions,
+  packIdForReader,
   readerEntryHash,
   reloadAppShell,
   removeCollectionPack,
@@ -57,17 +59,19 @@ export interface TopbarOptions {
   crumbs: Crumb[];
   library?: boolean;
   readerId?: string;
-  /** Keep reader-scoped style controls visible while hiding the Lexicon/Study/My words links before any pack is installed. */
+  /** Keep reader-scoped style controls visible while hiding the edition's back matter before any pack is installed. */
   hideReaderNav?: boolean;
-  activeNav?: "lexicon" | "search" | "forms" | "study" | "words" | "review";
+  /** The language (pack id) of a page that belongs to no one edition, such as Words; an edition implies its own. */
+  lang?: string;
+  activeNav?: "glossary" | "search" | "forms" | "study" | "words" | "review";
   pack?: LanguagePack;
-  /** Reading-view inline controls (only rendered on the reading desk). */
+  /** The open work's own contents (its outline and sibling works), set in the contents drawer between the way up and the back matter. */
+  contents?: string;
+  /** Reading-view controls (only on the reading desk, which also gets the running citation). */
   reading?: {
     hasTranslation: boolean;
     mode: ReadingMode;
     marksOn: boolean;
-    outlineOpen: boolean;
-    hasOutline: boolean;
     /** Whether any word is marked Learning or Known in this reader's language. */
     hasLearned: boolean;
     /** Grammar the Highlight lens offers, grouped by dimension; empty for readers without inflection. */
@@ -207,7 +211,9 @@ function storageBannerHtml(): string {
     ? info.storageMode === "memory"
       ? "Another tab or window is using offline storage. Your saved texts are unavailable here until you switch storage over."
       : "Another tab or window took over offline storage. Lookups and changes wait until you switch it back here."
-    : "Offline storage (OPFS) is unavailable in this window — changes will not be saved after closing.";
+    : info.storageReason === "unreadable"
+      ? "Your saved progress could not be opened, so this window is using temporary storage — changes will not be saved after closing."
+      : "Offline storage (OPFS) is unavailable in this window — changes will not be saved after closing.";
   const action = locked
     ? `<button class="rule-btn primary" type="button" id="tb-retry-storage">Use storage here</button>`
     : "";
@@ -234,43 +240,46 @@ function wireStorageBannerButton(): void {
   btn?.addEventListener("click", () => void claimStorageWithFeedback(btn));
 }
 
-const PHONE_BACK_LABELS: Record<string, string> = {
-  [collectionHash("greek-bible", "septuagint")]: "LXX",
-  [collectionHash("greek-bible", "new-testament")]: "NT",
-  [collectionHash("vulgate", "old-testament")]: "Vulgate",
-  [collectionHash("vulgate", "new-testament")]: "Vulgate",
-  [collectionHash("latin", "vergil")]: "Latin",
-};
+/** The citation being read, on the right of the running line; empty hides it (the title row has none). */
+export function setRunningCite(cite: string): void {
+  const el = document.getElementById("tb-cite");
+  if (!el) return;
+  el.textContent = cite;
+  el.hidden = !cite;
+}
+
+/** The open contents drawer's toggle, for the palette; null on pages without one. */
+let contentsDrawer: { toggle: () => void } | null = null;
+
+/** A line of small-caps links, the current one marked, after an optional word that names what they choose between. */
+export function matterLineHtml(links: readonly { href: string; label: string; title?: string; on: boolean }[], lead = ""): string {
+  return `<p class="matter-line">${lead ? `<span>${esc(lead)}</span>` : ""}${links.map((l) =>
+    `<a href="${l.href}"${l.on ? ' aria-current="page"' : ""}${l.title ? ` title="${esc(l.title)}"` : ""}>${esc(l.label)}</a>`,
+  ).join('<span aria-hidden="true">·</span>')}</p>`;
+}
+
+/** An edition's back matter: its glossary, forms and full-text search, in the contents drawer and after its contents. */
+export function editionMatterHtml(readerId: string, active?: string): string {
+  const base = `#/${encodeURIComponent(readerId)}`;
+  return matterLineHtml([
+    { href: `${base}/glossary`, label: "Glossary", title: "Every word of the edition, by frequency", on: active === "glossary" },
+    { href: `${base}/forms`, label: "Forms", title: "Search by grammatical form", on: active === "forms" },
+    { href: `${base}/search`, label: "Search", title: "Full-text search in this edition", on: active === "search" },
+  ]);
+}
+
+/** A language's own pages, under the title of each: what you are learning, the drills, and the review queue. */
+export function languageLineHtml(packId: string, active: "words" | "study" | "review"): string {
+  return matterLineHtml([
+    { href: `#/words/${packId}`, label: "Words", on: active === "words" },
+    { href: `#/words/${packId}/study`, label: "Study", on: active === "study" },
+    { href: `#/review/${packId}`, label: "Review", on: active === "review" },
+  ]);
+}
 
 export function renderTopbar(options: TopbarOptions): string {
-  // Ancestors carry "anc": CSS collapses them into the single ‹ parent link below 1100px.
   const pageLang = options.pack?.code ?? readerLangCode(options.readerId);
-  const last = options.crumbs.length - 1;
-  const crumbsHtml = options.crumbs.map((c, i) => {
-    const anc = i < last ? " anc" : "";
-    const sep = i > 0 ? `<span class="sep${anc}" aria-hidden="true">›</span>` : "";
-    const langAttr = langAttrFor(c.label, pageLang);
-    const inner = c.href
-      ? `<a${anc ? ' class="anc"' : ""} href="${c.href}" dir="auto"${langAttr} title="${esc(c.label)}">${esc(c.label)}</a>`
-      : `<span class="here${anc}" dir="auto"${langAttr} title="${esc(c.label)}">${esc(c.label)}</span>`;
-    return `${sep}${inner}`;
-  }).join("");
-
-  const parentCrumb = options.crumbs.at(-2);
-  let backHtml = "";
-  if (parentCrumb?.href) {
-    const label = esc(parentCrumb.label);
-    const short = options.reading && PHONE_BACK_LABELS[parentCrumb.href];
-    const backLabel = short
-      ? `<span class="mobile-hide">${label}</span><span class="mobile-only">${short}</span>`
-      : `<span dir="auto"${langAttrFor(parentCrumb.label, pageLang)}>${label}</span>`;
-    backHtml = `<a class="crumb-back" href="${parentCrumb.href}" aria-label="Back to ${label}" title="${label}">‹ ${backLabel}</a>`;
-  }
-
   const reading = options.reading;
-  const outlineBtn = reading?.hasOutline
-    ? `<button class="bar-btn bar-toggle" type="button" id="tb-outline" aria-pressed="${reading.outlineOpen}" title="Outline (o)">Outline</button><span class="bar-sep"></span>`
-    : "";
 
   const popBtn = (name: string, haspopup: "dialog" | "menu", label: string, dot: boolean, active = false) =>
     `<button class="bar-btn bar-pop" type="button" id="tb-btn-${name}" data-pop="${name}" data-active="${active}" aria-expanded="false" aria-haspopup="${haspopup}" aria-controls="tb-pop-${name}">`
@@ -309,28 +318,15 @@ export function renderTopbar(options: TopbarOptions): string {
   const showReaderNav = Boolean(options.readerId && !options.hideReaderNav);
   const hashView = options.readerId ? (location.hash.match(/^#\/[^/]+\/([^/?#]+)/)?.[1] ?? "") : "";
   const activeNav = options.activeNav ?? (hashView === "search" || hashView === "forms" ? hashView : undefined);
-  const navItems = [
-    { key: "lexicon", label: "Lexicon", title: "" },
-    { key: "search", label: "Search", title: "Full-text search in this reader" },
-    { key: "forms", label: "Forms", title: "Search by grammatical form" },
-    { key: "study", label: "Study", title: "" },
-    { key: "words", label: "My words", title: "My words: what you are learning, tracked grammar and review cards" },
-  ] as const;
-  const readerNav = showReaderNav
-    ? `<nav class="bar-group bar-nav mobile-hide" aria-label="Reader">`
-      + navItems.map((n) => {
-        const on = activeNav === n.key;
-        return `<a class="bar-link${on ? " is-active" : ""}" href="#/${esc(options.readerId!)}/${n.key}"${on ? ' aria-current="page"' : ""}${n.title ? ` title="${esc(n.title)}"` : ""}>${n.label}</a>`;
-      }).join("")
-      + `</nav><span class="bar-sep mobile-hide"></span>`
-    : "";
+  const langPack = options.lang ?? (options.readerId ? packIdForReader(options.readerId) : "");
 
-  // Aa: text settings only. Nothing in it navigates.
+  // Aa: text settings only. Nothing in it navigates. A language page keeps the script of its first edition.
   const pack = options.pack;
-  const scripts = showReaderNav && pack?.scripts?.length ? pack.scripts : undefined;
+  const scriptReader = options.readerId ?? (langPack ? languageEditions(langPack)[0] : undefined);
+  const scripts = scriptReader && !options.hideReaderNav && pack?.scripts?.length ? pack.scripts : undefined;
   let scriptSec = "";
   if (scripts) {
-    const cur = activeDisplayScript(options.readerId!, pack!);
+    const cur = activeDisplayScript(scriptReader!, pack!);
     const segs: readonly { id: string; label: string; tag?: string }[] = [
       { id: "", label: pack!.scriptLabel ?? pack!.name },
       { id: scripts[0]!.id, label: scripts[0]!.label, tag: scripts[0]!.tag },
@@ -388,14 +384,18 @@ export function renderTopbar(options: TopbarOptions): string {
   const due = appState.bootInfo.dueReviewCount;
   const dueBadge = due ? ` <span class="due-count" aria-label="${due} due">${due}</span>` : "";
 
-  // Phones: ⋯ is the navigation menu, so the links that sit on the bar elsewhere stay reachable.
-  const navMenu = showReaderNav
-    ? `<div class="tb-pop tb-pop-menu no-print" id="tb-pop-nav" role="menu" aria-label="Go to" hidden>
-        ${[...navItems, { key: "review", label: "Review", title: "" }].map((n) =>
-          `<a class="tb-menu-link${activeNav === n.key ? " is-active" : ""}" role="menuitem" href="#/${n.key === "review" ? "review" : `${esc(options.readerId!)}/${n.key}`}"${activeNav === n.key ? ' aria-current="page"' : ""}>${n.label}${n.key === "review" ? dueBadge : ""}</a>`).join("")}
-        <a class="tb-menu-link" role="menuitem" href="#/">Library</a>
-      </div>`
-    : "";
+  // Library · Words · Review sit on the line; phones fold them into ⋯. Words opens the page's own language.
+  const links: readonly { key: string; label: string; href: string; title?: string }[] = [
+    { key: "library", label: "Library", href: "#/" },
+    { key: "words", label: "Words", href: langPack ? `#/words/${langPack}` : "#/words", title: "What you are learning, by language" },
+    { key: "review", label: "Review", href: "#/review" },
+  ];
+  const linkHtml = (l: (typeof links)[number], cls: string, role = "") => {
+    const on = activeNav === l.key;
+    return `<a class="${cls}${on ? " is-active" : ""}"${role} href="${l.href}"${on ? ' aria-current="page"' : ""}${l.title ? ` title="${esc(l.title)}"` : ""}>${l.label}${l.key === "review" ? dueBadge : ""}</a>`;
+  };
+  const menuBtn = `<button class="bar-btn bar-pop mobile-only" type="button" id="tb-btn-nav" data-pop="nav" aria-expanded="false" aria-haspopup="menu" aria-controls="tb-pop-nav" aria-label="More" title="More">⋯</button>`;
+  const menu = (items: string) => `<div class="tb-pop tb-pop-menu no-print" id="tb-pop-nav" role="menu" aria-label="More" hidden>${items}</div>`;
 
   const storageBanner = storageBannerHtml();
   const updateBanner = isCatalogSchemaIncompatible()
@@ -405,41 +405,58 @@ export function renderTopbar(options: TopbarOptions): string {
       </div>`
     : "";
 
-  const active = Boolean(reading?.marksOn);
-  const search = `<button class="bar-btn bar-search" type="button" id="tb-palette" aria-label="Search or jump" aria-keyshortcuts="Control+K Meta+K" title="Search the text, jump to a passage or run a command (${paletteKey} or /)">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5"/><path d="m10.25 10.25 4.5 4.5"/></svg>
-    <span class="bar-search-text">${options.library ? "Find an author, work, or citation…" : "Search or jump…"}</span><kbd class="kbd-hint">${paletteKey}</kbd>
+  const search = `<button class="bar-btn bar-icon" type="button" id="tb-palette" aria-label="Search or jump" aria-keyshortcuts="Control+K Meta+K" title="Search, or jump to a passage (${paletteKey} or /)">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5"/><path d="m10.25 10.25 4.5 4.5"/></svg>
   </button>`;
-  const review = `<a class="bar-link" href="#/review">Review${dueBadge}</a>`;
   if (options.library) {
+    // The library home keeps the wordmark. Signing in and downloads live only here; phones fold them into ⋯.
+    const downloads = (cls: string, role = "") => `<button type="button" class="${cls}" data-open="storage"${role}>Downloads</button>`;
     return `<header class="topbar library-bar no-print">
       <a class="wordmark" href="#/" aria-label="Glossa home">Glossa</a>
-      ${search}
-      <nav class="topbar-right" aria-label="Library tools">
-        ${review}
-        ${syncButtonHtml()}
-        <button type="button" class="bar-btn" id="cat-storage">Downloads</button>
+      <div class="topbar-right">
+        ${links.filter((l) => l.key !== "library").map((l) => linkHtml(l, "bar-link")).join("")}
+        <span class="bar-tools mobile-hide">${syncButtonHtml("bar-btn")}${downloads("bar-btn")}</span>
+        ${search}
         ${popBtn("aa", "dialog", "Aa", false)}
-      </nav>
+        ${menuBtn}
+      </div>
       ${aaPop}
+      ${menu(`${syncButtonHtml("tb-menu-link", ' role="menuitem"')}${downloads("tb-menu-link", ' role="menuitem"')}`)}
     </header>${storageBanner}`;
   }
+
+  // Where you are, on the left of the line. Library is on the right, so it is never named as the parent.
+  const here = options.crumbs.at(-1);
+  const parent = options.crumbs.length > 2 ? options.crumbs.at(-2) : undefined;
+  const hereLabel = (parent ? `<span class="run-parent" dir="auto"${langAttrFor(parent.label, pageLang)}>${esc(parent.label)}</span><span class="run-sep" aria-hidden="true">·</span>` : "")
+    + (here ? `<span class="run-title" dir="auto"${langAttrFor(here.label, pageLang)}>${esc(here.label)}</span>` : "");
+  // The contents drawer: the way back up, the edition's back matter, then the work's own contents.
+  const trail = options.crumbs.slice(0, -1).filter((c) => c.href);
+  const matter = showReaderNav ? editionMatterHtml(options.readerId!, activeNav) : "";
+  const hasDrawer = Boolean(options.contents || matter || trail.length > 1);
+  const hereHtml = hasDrawer
+    ? `<button class="run-here" type="button" id="tb-here" aria-expanded="false" aria-controls="contents-drawer" title="Contents (o)">${hereLabel}<span class="tb-caret" aria-hidden="true">▾</span></button>`
+    : `<span class="run-here">${hereLabel}</span>`;
+  const drawer = hasDrawer
+    ? `<div class="drawer-scrim" id="contents-scrim" hidden></div>
+      <nav class="contents-drawer" id="contents-drawer" aria-label="Contents" hidden>
+        ${trail.length ? `<p class="matter-line">${trail.map((c) => `<a href="${c.href}" dir="auto"${langAttrFor(c.label, pageLang)}>${esc(c.label)}</a>`).join('<span aria-hidden="true">›</span>')}</p>` : ""}
+        ${matter}
+        ${options.contents ?? ""}
+      </nav>`
+    : "";
   return `<header class="topbar no-print">
-    <div class="topbar-left">
-      ${outlineBtn}
-      ${backHtml}
-      <nav class="crumbs" aria-label="Breadcrumb">${crumbsHtml}</nav>
-    </div>
+    <div class="topbar-left">${hereHtml}</div>
     <div class="topbar-right">
-      ${readerNav}
-      ${options.readerId && !reading ? `<span class="${showReaderNav ? "mobile-hide" : ""}">${review}</span>` : ""}
-      ${popBtn("aa", "dialog", "Aa", Boolean(reading), active)}
-      <span class="bar-sep"></span>
+      ${reading ? `<button class="bar-btn run-cite" type="button" id="tb-cite" title="Go to a passage (/)" hidden></button>` : ""}
+      <nav class="bar-group mobile-hide" aria-label="Glossa">${links.map((l) => linkHtml(l, "bar-link")).join("")}</nav>
       ${search}
-      ${showReaderNav ? `<button class="bar-btn bar-pop mobile-only" type="button" id="tb-btn-nav" data-pop="nav" aria-expanded="false" aria-haspopup="menu" aria-controls="tb-pop-nav" aria-label="Go to" title="Go to">⋯</button>` : ""}
+      ${popBtn("aa", "dialog", "Aa", Boolean(reading), Boolean(reading?.marksOn))}
+      ${menuBtn}
     </div>
     ${aaPop}
-    ${navMenu}
+    ${menu(links.map((l) => linkHtml(l, "tb-menu-link", ' role="menuitem"')).join(""))}
+    ${drawer}
   </header>${storageBanner}${updateBanner}`;
 }
 
@@ -449,7 +466,8 @@ export function wireTopbar(options: {
   onScriptChange?: () => void;
   onModeChange?: (mode: ReadingMode) => void;
   onMarksToggle?: () => void;
-  onOutlineToggle?: () => void;
+  /** The contents drawer has opened (the desk closes the word panel). */
+  onContentsOpen?: () => void;
   /** A Highlight lens choice: a grammar feature key, or "" for none. The handler reports the page count via syncReadingBar. */
   onLensChange?: (key: string) => void;
 }): () => void {
@@ -458,6 +476,33 @@ export function wireTopbar(options: {
   const popOf = (btn: HTMLElement) => document.getElementById(btn.getAttribute("aria-controls")!)!;
   const phone = window.matchMedia("(max-width: 760px)");
   let openBtn: HTMLButtonElement | null = null;
+
+  // The contents drawer, opened from where you are on the left of the line. It and the popovers close each other.
+  const hereBtn = document.getElementById("tb-here");
+  const drawer = document.getElementById("contents-drawer");
+  const scrim = document.getElementById("contents-scrim");
+  let contentsOpen = false;
+  const setContents = (open: boolean, returnFocus = false) => {
+    if (!hereBtn || !drawer || !scrim || contentsOpen === open) return;
+    contentsOpen = open;
+    if (open) closePop();
+    drawer.hidden = !open;
+    scrim.hidden = !open;
+    hereBtn.setAttribute("aria-expanded", String(open));
+    if (open) {
+      options.onContentsOpen?.();
+      (drawer.querySelector<HTMLElement>(".is-here, [aria-current='page']") ?? drawer.querySelector<HTMLElement>("a[href]"))?.focus();
+    } else if (returnFocus) {
+      hereBtn.focus();
+    }
+  };
+  contentsDrawer = drawer ? { toggle: () => setContents(!contentsOpen) } : null;
+  hereBtn?.addEventListener("click", () => setContents(!contentsOpen));
+  scrim?.addEventListener("click", () => setContents(false));
+  // A chosen entry closes the drawer once the page has acted on it: the desk's jumps listen on the drawer too, first.
+  drawer?.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("a[href], [data-prep]")) setContents(false);
+  });
 
   const closePop = (returnFocus = false) => {
     if (!openBtn) return;
@@ -484,6 +529,7 @@ export function wireTopbar(options: {
   const openPop = (btn: HTMLButtonElement) => {
     closePop();
     openBtn = btn;
+    setContents(false);
     const pop = popOf(btn);
     pop.hidden = false;
     btn.setAttribute("aria-expanded", "true");
@@ -503,7 +549,7 @@ export function wireTopbar(options: {
     if (!popOf(openBtn).contains(t) && !openBtn.contains(t)) closePop();
   };
   document.addEventListener("click", onDocClick);
-  document.querySelectorAll(".tb-pop-menu a").forEach((a) => a.addEventListener("click", () => closePop()));
+  document.querySelectorAll(".tb-pop-menu :is(a, button)").forEach((a) => a.addEventListener("click", () => closePop()));
 
   document.getElementById("tb-aa-close")?.addEventListener("click", () => closePop(true));
 
@@ -526,14 +572,12 @@ export function wireTopbar(options: {
 
   wireStorageBannerButton();
   document.getElementById("tb-reload-shell")?.addEventListener("click", () => void reloadAppShell());
-  document.getElementById("tb-palette")?.addEventListener("click", () => {
-    closePop();
-    openCommandPalette();
-  });
-  document.getElementById("tb-outline")?.addEventListener("click", () => {
-    closePop();
-    options.onOutlineToggle?.();
-  });
+  for (const id of ["tb-palette", "tb-cite"]) {
+    document.getElementById(id)?.addEventListener("click", () => {
+      closePop();
+      openCommandPalette();
+    });
+  }
   document.getElementById("tb-hl-marks")?.addEventListener("click", () => options.onMarksToggle?.());
   const lens = document.getElementById("tb-lens") as HTMLSelectElement | null;
   const chooseLens = () => {
@@ -613,6 +657,10 @@ export function wireTopbar(options: {
       closePop(true);
       return;
     }
+    if (e.key === "Escape" && contentsOpen) {
+      setContents(false, true);
+      return;
+    }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       closePop();
@@ -627,6 +675,8 @@ export function wireTopbar(options: {
       e.preventDefault();
       closePop();
       openCommandPalette();
+    } else if (e.key === "o" && !e.metaKey && !e.ctrlKey && !e.altKey && drawer && !document.getElementById("cr-palette-modal")) {
+      setContents(!contentsOpen, true);
     }
   };
   const refreshReviewBadge = () => {
@@ -650,15 +700,18 @@ export function wireTopbar(options: {
   };
   window.addEventListener("glossa:review-updated", refreshReviewBadge);
   document.addEventListener("keydown", onKey);
-  const syncBtn = document.getElementById("tb-sync");
-  syncBtn?.addEventListener("click", () => openSyncModal());
+  const syncBtns = document.querySelectorAll<HTMLButtonElement>('[data-open="sync"]');
+  syncBtns.forEach((btn) => btn.addEventListener("click", () => openSyncModal()));
+  document.querySelectorAll('[data-open="storage"]').forEach((btn) => btn.addEventListener("click", () => openStorageModal()));
   const unsubscribeSync = onSyncStatus((s) => {
-    if (!syncBtn) return;
     const { label, title } = syncButton(s);
-    syncBtn.textContent = label;
-    syncBtn.title = title;
+    syncBtns.forEach((btn) => {
+      btn.textContent = label;
+      btn.title = title;
+    });
   });
   return () => {
+    contentsDrawer = null;
     unsubscribeSync();
     document.removeEventListener("keydown", onKey);
     document.removeEventListener("click", onDocClick);
@@ -705,7 +758,7 @@ export function openCommandPalette(): void {
 
   // Only the keys that do something on this view.
   const keys = [
-    ctx.onToggleOutline ? ["o", "outline"] : null,
+    contentsDrawer ? ["o", "contents"] : null,
     ctx.onToggleMarks ? ["m", "words I haven't learned"] : null,
     ctx.onToggleMode ? ["v", "peek"] : null,
     ["/", "search"],
@@ -856,10 +909,10 @@ export function openCommandPalette(): void {
             run: () => go(`#/${readerHash}/search?q=${encodeURIComponent(q)}`),
           },
           {
-            title: `Filter lexicon for “${q}”`,
-            titleHtml: `Filter lexicon for “${qBdi}”`,
-            hint: "Lexicon",
-            run: () => go(`#/${readerHash}/lexicon?q=${encodeURIComponent(q)}`),
+            title: `Filter the glossary for “${q}”`,
+            titleHtml: `Filter the glossary for “${qBdi}”`,
+            hint: "Glossary",
+            run: () => go(`#/${readerHash}/glossary?q=${encodeURIComponent(q)}`),
           },
         ], 3, false);
       }
@@ -870,13 +923,17 @@ export function openCommandPalette(): void {
     add("Go to", [
       ...(ctx.readerId
         ? [
-          { title: "Lexicon", hint: "Frequency & vocabulary", run: () => go(`#/${readerHash}/lexicon`) },
-          { title: "Search", hint: "Full-text search in this reader", run: () => go(`#/${readerHash}/search`) },
-          { title: "Study", hint: "Passages · Parsing · Review", run: () => go(`#/${readerHash}/study`) },
-          { title: "My words", hint: "Learning, tracked grammar, review cards", run: () => go(`#/${readerHash}/words`) },
+          { title: "Glossary", hint: "Every word of the edition, by frequency", run: () => go(`#/${readerHash}/glossary`) },
+          { title: "Search", hint: "Full-text search in this edition", run: () => go(`#/${readerHash}/search`) },
         ]
         : []),
-      { title: "Review", hint: "Cards due, all languages", run: () => go("#/review") },
+      ...(reader
+        ? [
+          { title: "Words", hint: `What you are learning in ${appState.catalog?.languages[reader.pack]?.name ?? reader.language}`, run: () => go(`#/words/${reader.pack}`) },
+          { title: "Study", hint: "Passages · Parsing · Paradigms", run: () => go(`#/words/${reader.pack}/study?ed=${readerHash}`) },
+        ]
+        : [{ title: "Words", hint: "What you are learning, by language", run: () => go("#/words") }]),
+      { title: "Review", hint: "Cards due, by language", run: () => go("#/review") },
       { title: "Library", hint: "All texts", run: () => go("#/") },
       // A one-work reader's entry is the work itself, which the Works group already lists.
       ...(reader && !readerEntry.includes("/read/")
@@ -895,11 +952,12 @@ export function openCommandPalette(): void {
     if (ctx.workSlug) {
       const mode = document.querySelector<HTMLElement>("[data-read-mode][aria-pressed='true']")?.dataset.readMode;
       add("This work", [
-        ...(ctx.onToggleOutline
+        ...(contentsDrawer
           ? [{
-            title: "Outline",
-            hint: `${document.getElementById("reading-desk")?.classList.contains("has-outline") ? "Hide" : "Show"} · o`,
-            run: () => ctx.onToggleOutline?.(),
+            title: "Contents",
+            hint: "Open · o",
+            // After the palette has closed and handed focus back, so the drawer keeps it.
+            run: () => setTimeout(() => contentsDrawer?.toggle()),
           }]
           : []),
         ...(ctx.onToggleMode
@@ -1124,7 +1182,7 @@ export function openStorageModal(): void {
               <td class="num">${formatBytes(totalBytes)}</td>
               <td class="num"></td>
             </tr>
-            <tr><td colspan="3" class="ui-sans muted">
+            <tr><td colspan="3" class="ui-text muted">
               ${corpusPacks.length} text${corpusPacks.length === 1 ? "" : "s"}, ${langPacks.length} language pack${langPacks.length === 1 ? "" : "s"}
             </td></tr>
           </thead>
@@ -1149,7 +1207,7 @@ export function openStorageModal(): void {
               </tr>${colRows}`;
             }).join("")}
             ${langPacks.length ? `<tr>
-              <th scope="row"><span class="ui-sans">Shared language data</span></th>
+              <th scope="row"><span class="ui-text">Shared language data</span></th>
               <td class="num">${formatBytes(sharedBytes)}</td>
               <td></td>
             </tr>` : ""}
@@ -1158,7 +1216,7 @@ export function openStorageModal(): void {
         </table></div>
         <section class="storage-backup">
           <h3>Learner database</h3>
-          <div class="ui-sans muted">Progress, bookmarks, vocabulary, cards</div>
+          <div class="ui-text muted">Progress, bookmarks, vocabulary, cards</div>
           <div class="storage-actions">
             <button class="rule-btn" type="button" id="st-sync">Sync…</button>
             <button class="rule-btn" type="button" id="st-export">Export user.db</button>
@@ -1166,10 +1224,11 @@ export function openStorageModal(): void {
             <input type="file" id="st-import-file" accept=".db,.sqlite,.sqlite3" hidden />
           </div>
         </section>
-        <div class="ui-sans muted">
+        <div class="ui-text muted">
           SQLite ${esc(info.sqliteVersion)} · ${info.storageReason === "locked"
             ? info.storageMode === "opfs" ? "Paused (used by another tab)" : "Temporary memory (locked by another tab)"
-            : info.storageMode === "opfs" ? "OPFS persistent" : "Session memory"}
+            : info.storageMode === "opfs" ? "OPFS persistent"
+            : info.storageReason === "unreadable" ? "Session memory (saved progress could not be opened)" : "Session memory"}
         </div>
       </div>
     </div>`;
@@ -1304,9 +1363,9 @@ function syncButton(s: SyncStatus): { label: string; title: string } {
   }
 }
 
-function syncButtonHtml(): string {
+function syncButtonHtml(cls: string, role = ""): string {
   const { label, title } = syncButton(syncStatus());
-  return `<button type="button" class="bar-btn" id="tb-sync" title="${esc(title)}">${esc(label)}</button>`;
+  return `<button type="button" class="${cls}" data-open="sync"${role} title="${esc(title)}">${esc(label)}</button>`;
 }
 
 let closeActiveSync: (() => void) | null = null;
@@ -1337,16 +1396,16 @@ export function openSyncModal(): void {
           <button class="rule-btn primary" type="button" data-sync="sign-in">Sign in with a passkey</button>
           <button class="rule-btn" type="button" data-sync="create">Create an account</button>
         </div>
-        <p class="ui-sans muted sync-note">On a device without the passkey, choose your phone when the browser asks for one.
+        <p class="ui-text muted sync-note">On a device without the passkey, choose your phone when the browser asks for one.
           Signing in merges this device's words and cards with the account's.</p>`;
     } else {
-      body = `<p class="ui-sans" role="status">${statusLine(s)}</p>
+      body = `<p class="ui-text" role="status">${statusLine(s)}</p>
         <div class="sync-actions">
           <button class="rule-btn" type="button" data-sync="now">Sync now</button>
           <button class="rule-btn" type="button" data-sync="add">Add a passkey on this device</button>
           <button class="rule-btn" type="button" data-sync="sign-out">Sign out</button>
         </div>
-        <p class="ui-sans muted sync-note">Words, tracked grammar and review cards sync; reading progress and bookmarks stay
+        <p class="ui-text muted sync-note">Words, tracked grammar and review cards sync; reading progress and bookmarks stay
           on each device. A card comes up for review once its text is downloaded here.</p>
         <p class="sync-note"><button class="text-action muted-action" type="button" data-sync="delete">Delete account…</button></p>`;
     }

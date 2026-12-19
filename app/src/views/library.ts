@@ -3,9 +3,9 @@ import { formatCite, type CiteWork } from "../../../src/lib/cite";
 import type { CatalogCollection, CatalogReader } from "../../../src/lib/pack-codec";
 import { PACK_CODES, resolvePackId } from "../../../src/sites/registry";
 import { authorsFor, periodFor } from "../authors";
-import { bookplate } from "../bookplates";
-import { claimStorageWithFeedback, openStorageModal, renderTopbar, wireTopbar } from "../chrome";
+import { claimStorageWithFeedback, editionMatterHtml, openStorageModal, renderTopbar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
+import { firstWordHtml } from "../first-words";
 import {
   collectionContents,
   hasManuscript,
@@ -13,8 +13,8 @@ import {
   manuscriptSectionAttr,
   manuscriptUnitLabel,
   readerContents,
-  renderCollectionPlate,
-  renderPlateBanner,
+  renderCollectionHead,
+  renderHeadNote,
   wireManuscriptInteractions,
 } from "../manuscript";
 import type { ContentsGroupSpec } from "../manuscript/types";
@@ -48,7 +48,7 @@ import {
   wireReadingScroll,
   workHash,
 } from "../state";
-import { isRtlLang, scriptLangForText } from "../study";
+import { isRtlLang, READABLE_NOW_COVERAGE, scriptLangForText } from "../study";
 import type { ViewHost } from "../view-host";
 import { collectionLabel, renderDirectory } from "./directory";
 
@@ -233,11 +233,20 @@ function gloss(i: number): string {
   return `<strong lang="grc">${lemma}</strong> <span>${meaning}</span><div>${grammar}</div>`;
 }
 
-function readingDesk(offline: boolean): string {
+/** A language with review cards due, by pack id. */
+interface DueLanguage {
+  id: string;
+  due: number;
+}
+
+/**
+ * The desk atop the library: the works being read, each at its citation, then what is due today; the catalogue follows.
+ * A first visit, with no reading history at all, gets a sample of the Iliad instead.
+ */
+function readingDesk(offline: boolean, due: readonly DueLanguage[]): string {
   const info = appState.bootInfo;
-  const recent = (info.recentProgress ?? (info.latestProgress ? [info.latestProgress] : []))
-    .filter((p) => isWorkInstalled(p.corpusId, p.workSlug)).slice(0, 4);
-  if (!recent.length) {
+  const history = info.recentProgress ?? (info.latestProgress ? [info.latestProgress] : []);
+  if (!history.length) {
     const reader = findCatalogReader("greek");
     const work = reader?.works.find((w) => w.slug === "iliad-1");
     const installed = isWorkInstalled("greek", "iliad-1");
@@ -252,13 +261,21 @@ function readingDesk(offline: boolean): string {
         <a class="reading-cta" href="${workHash(reader.id, work.slug, "1.1")}">Read the Iliad →</a>
         ${installed ? "" : `<small>download ${formatBytes(bytes)}</small>`}
       </div>
-      ${bookplate(reader.id, work.slug)}
       <div class="reading-side">
         <h2 class="lib-kicker">Select a Greek word</h2>
         <div class="sample-gloss" aria-live="polite" aria-atomic="true">${gloss(0)}</div>
       </div>
     </section>`;
   }
+  const dueHtml = due.length
+    ? `<h2 class="lib-kicker">Due today</h2>
+      <ul class="ribbon-list">${due.map((d) => `<li><a class="ribbon-link" href="#/review/${esc(d.id)}">
+        <span class="ribbon-title">${esc(appState.catalog?.languages[d.id]?.name ?? d.id)}</span>
+        <span class="ribbon-cite">${d.due.toLocaleString("en")} ${d.due === 1 ? "card" : "cards"} →</span>
+      </a></li>`).join("")}</ul>`
+    : "";
+  const recent = history.filter((p) => isWorkInstalled(p.corpusId, p.workSlug));
+  if (!recent.length) return dueHtml ? `<section class="reading-strip" aria-label="Your desk"><div>${dueHtml}</div></section>` : "";
   const [current, ...others] = recent.map((p) => {
     const reader = findCatalogReader(p.corpusId);
     const work = reader?.works.find((w) => w.slug === p.workSlug);
@@ -273,20 +290,20 @@ function readingDesk(offline: boolean): string {
       subtitle: esc([reader?.language, work?.english !== work?.title && !isRtlTitle(work?.title ?? "") && work?.english].filter(Boolean).join(" · ")),
     };
   });
-  return `<section class="reading-strip" aria-label="Recent reading">
-    <a class="reading-lead" href="${current!.href}">
-      <h2 class="lib-kicker">Continue reading</h2>
-      <div class="reading-title"><bdi${current!.langAttr}>${current!.title}</bdi></div>
-      <p class="reading-sub">${current!.subtitle}</p>
-      <span class="reading-cta">${current!.cite} →</span>
-    </a>
-    ${bookplate(recent[0]!.corpusId, recent[0]!.workSlug)}
-    ${others.length ? `<div class="reading-side">
-      <h2 class="lib-kicker">Recently opened</h2>
+  return `<section class="reading-strip" aria-label="Your desk">
+    <div>
+      <a class="reading-lead" href="${current!.href}">
+        <h2 class="lib-kicker">Continue reading</h2>
+        <div class="reading-title"><bdi${current!.langAttr}>${current!.title}</bdi></div>
+        <p class="reading-sub">${current!.subtitle}</p>
+        <span class="reading-cta">${current!.cite} →</span>
+      </a>
+      ${others.length ? `<h2 class="lib-kicker desk-also">Also reading</h2>
       <ul class="ribbon-list">${others.map((item) => `<li><a class="ribbon-link" href="${item.href}">
         <bdi class="ribbon-title"${item.langAttr}>${item.title}</bdi><span class="ribbon-cite">${item.cite} →</span>
-      </a></li>`).join("")}</ul>
-    </div>` : ""}
+      </a></li>`).join("")}</ul>` : ""}
+    </div>
+    ${dueHtml ? `<div class="reading-side">${dueHtml}</div>` : ""}
   </section>`;
 }
 
@@ -306,14 +323,21 @@ export async function renderLibrary(host: ViewHost, params = new URLSearchParams
       `<a class="directory-link" href="#/${encodeURIComponent(p.packId)}">${esc(p.packId)} <small>${formatBytes(p.bytes)}</small></a>`).join("")}`
     : `<p class="muted">Catalogue unavailable. No texts saved on this device.</p>`;
 
+  // What is due, by language; only asked for when something is.
+  const due: DueLanguage[] = !params.has("view") && appState.bootInfo.dueReviewCount > 0
+    ? (await db.call("getLanguageSummary")).flatMap((s) => {
+      const id = resolvePackId(s.lang);
+      return id && s.due > 0 ? [{ id, due: s.due }] : [];
+    }).sort((a, b) => b.due - a.due)
+    : [];
+
   host.commit(`${renderTopbar({ library: true, crumbs: [] })}
     <main class="library-home">
-      ${params.has("view") ? "" : readingDesk(params.has("offline"))}
+      ${params.has("view") ? "" : readingDesk(params.has("offline"), due)}
       ${directory}
       ${updates ? `<section class="library-updates"><h2 class="lib-kicker">Available updates</h2>${updates}</section>` : ""}
     </main>`);
 
-  document.getElementById("cat-storage")?.addEventListener("click", () => openStorageModal());
   const words = root.querySelectorAll<HTMLButtonElement>("[data-sample]");
   words.forEach((btn, index) => btn.addEventListener("click", () => {
     words.forEach((word) => word.setAttribute("aria-pressed", String(word === btn)));
@@ -322,7 +346,7 @@ export async function renderLibrary(host: ViewHost, params = new URLSearchParams
 
   // Keep the expanded reader on Back without adding an entry for each disclosure.
   root.querySelectorAll<HTMLButtonElement>("[data-expand]").forEach((btn) => {
-    const more = btn.parentElement!.querySelectorAll<HTMLAnchorElement>("[data-extra]");
+    const more = btn.parentElement!.querySelectorAll<HTMLElement>("[data-extra]");
     btn.addEventListener("click", () => {
       const open = btn.getAttribute("aria-expanded") !== "true";
       btn.setAttribute("aria-expanded", String(open));
@@ -744,6 +768,9 @@ export async function renderReaderContents(
       const metaBits: string[] = [];
       if (w.progress && w.progress.furthestOrd > 0) metaBits.push(`at ${w.progress.lastCite}`);
       if (hasVocabProgress && cov && cov.totalTokens > 0) metaBits.push(`${Math.round(cov.tokenCoverage * 100)}% known`);
+      const readable = hasVocabProgress && cov && cov.totalTokens > 0 && cov.tokenCoverage >= READABLE_NOW_COVERAGE
+        ? `<span class="toc-readable" title="You know ${Math.round(READABLE_NOW_COVERAGE * 100)}% of its running words or more">readable now</span>`
+        : "";
       if (!compact && !metaBits.length && w.rowCount) metaBits.push(`${w.rowCount} passages`);
       const href = workHash(readerId, w.slug, w.progress?.lastCite);
       const subtitle = w.english && w.english !== w.title ? w.english : "";
@@ -756,9 +783,9 @@ export async function renderReaderContents(
       const metaHtml = metaBits.length ? `<span class="toc-meta">${esc(metaBits.join(" · "))}</span>` : "";
       const enHtml = subtitle ? `<span class="toc-en"${inlineLangAttr(subtitle, true)} title="${esc(subtitle)}">${esc(subtitle)}</span>` : "";
       return compact
-        ? `<li><a class="${rowCls}" href="${href}"${colAttr}>${titleHtml}${enHtml}${metaHtml}</a></li>`
+        ? `<li><a class="${rowCls}" href="${href}"${colAttr}>${titleHtml}${enHtml}${readable}${metaHtml}</a></li>`
         : `<li><a class="${rowCls}" href="${href}"${colAttr}>
-          <span class="toc-row-top">${titleHtml}${metaHtml}</span>
+          <span class="toc-row-top">${titleHtml}${readable}${metaHtml}</span>
           ${enHtml}
         </a></li>`;
     }).join("");
@@ -972,7 +999,7 @@ export async function renderReaderContents(
   const contentsMainHtml = isIndex ? "" : (page ? [page] : sections).map((sec) => {
     const sectionAttr = manuscriptSectionAttr(readerId, sec.id);
     const workCountLabel = countLabel(sec.works, sec.id);
-    let colControlsHtml = `<span class="ui-sans muted">${workCountLabel}</span>`;
+    let colControlsHtml = `<span class="ui-text muted">${workCountLabel}</span>`;
     if (isSplit && sec.catalogCol && catalogReader) {
       const colUpdate = sec.installed ? collectionUpdateBytes(catalogReader, sec.catalogCol) : 0;
       const parts: string[] = [];
@@ -980,7 +1007,7 @@ export async function renderReaderContents(
         if (colUpdate > 0) {
           parts.push(`<button class="text-action" type="button" data-col-install="${esc(sec.id)}">Update · ${formatBytes(colUpdate)}</button>`);
         } else {
-          parts.push(`<span class="ui-sans cat-state">${savedLabel()}</span>`);
+          parts.push(`<span class="ui-text cat-state">${savedLabel()}</span>`);
         }
         parts.push(`<button class="text-action muted-action" type="button" data-col-remove="${esc(sec.id)}">Remove</button>`);
       } else {
@@ -1005,7 +1032,7 @@ export async function renderReaderContents(
         colControlsHtml = `<span class="toc-col-actions">${colControlsHtml} · ${parts.join(" · ")}</span>`;
       }
     }
-    // Headings within a collection: the edition's own, with their plates, else the groups its works name.
+    // Headings within a collection: the edition's own, with their notes, else the groups its works name.
     const editionGroups = (isManuscriptReader ? manuscriptGroupsForCollection(readerId, sec.id) : undefined)
       ?.map((spec) => ({ id: spec.id, title: spec.title, spec, works: sec.works.filter((w) => spec.match(w.slug)) }))
       .filter((g) => g.works.length > 0);
@@ -1017,8 +1044,8 @@ export async function renderReaderContents(
       if (byGroup.size > 1) groups = [...byGroup].map(([title, works], i) => ({ id: `g${i + 1}`, title, works }));
     }
     if (multiCol) jumps.push(jump(`toc-col-${sec.id}`, sec.title, workCountLabel, false));
-    const collectionPlate = isManuscriptReader && !groups.some((g) => g.spec) ? renderCollectionPlate(readerId, sec.id, sec.intro) : "";
-    if (!collectionPlate && sec.intro) {
+    const collectionHead = isManuscriptReader && !groups.some((g) => g.spec) ? renderCollectionHead(readerId, sec.id, sec.intro) : "";
+    if (!collectionHead && sec.intro) {
       if (multiCol) introsHtml += `<h3 class="lib-kicker">${esc(sec.title)}</h3>`;
       introsHtml += `<p>${sec.intro}</p>`;
     }
@@ -1030,8 +1057,8 @@ export async function renderReaderContents(
       ? groups.map(({ id, title, spec, works }, i) => {
         const gAttr = spec?.section ? manuscriptSectionAttr(readerId, sec.id, spec.section) : "";
         const gCount = countLabel(works, sec.id, sec.works);
-        const gPlate = spec?.plate
-          ? renderPlateBanner(readerId, sec.id, spec.plate, spec.section ?? sec.id, undefined, true)
+        const gHead = spec?.head
+          ? renderHeadNote(readerId, sec.id, spec.head, spec.section ?? sec.id, undefined, true)
           : "";
         const groupId = `toc-grp-${sec.id}-${id}`;
         jumps.push(jump(groupId, title, multiCol ? "" : gCount, multiCol));
@@ -1040,9 +1067,9 @@ export async function renderReaderContents(
         return `<details class="toc-group" id="${esc(groupId)}"${gAttr}${exclusiveGroups ? ` name="toc-${esc(sec.id)}"` : ""}${open ? " open" : ""}>
           <summary class="toc-group-head">
             <h3>${esc(title)}</h3>
-            <span class="ui-sans muted">${gCount}</span>
+            <span class="ui-text muted">${gCount}</span>
           </summary>
-          ${gPlate}
+          ${gHead}
           ${renderWorks(sec, works, true)}
         </details>`;
       }).join("")
@@ -1053,7 +1080,7 @@ export async function renderReaderContents(
         ${colControlsHtml}
       </header>`}
       ${isSplit && !page ? dlSlot(sec.id) : ""}
-      ${collectionPlate}
+      ${collectionHead}
       ${bodyHtml}
     </section>`;
   }).join("");
@@ -1091,7 +1118,6 @@ export async function renderReaderContents(
     !page && hasVocabProgress && home ? `${home.vocab.known.toLocaleString("en")} known` : "",
   ].filter(Boolean);
   const subtitle = page ? page.subtitle : readerEyebrow && readerEyebrow.length <= 100 ? readerEyebrow : "";
-  const plateSlug = page?.works[0]?.slug;
 
   host.commit(`${renderTopbar({
     crumbs: page
@@ -1108,7 +1134,7 @@ export async function renderReaderContents(
         ${subtitle ? `<div class="index-sub"${inlineLangAttr(subtitle, true)}>${esc(subtitle)}</div>` : ""}
         ${facts.length ? `<p>${esc(facts.join(" · "))}</p>` : ""}
       </div>
-      ${bookplate(readerId, plateSlug)}
+      ${firstWordHtml(readerId)}
       ${pageControls}
     </header>
     ${readingBlockHtml || bookmarksAsideHtml ? `<div class="index-recent">${readingBlockHtml}${bookmarksAsideHtml}</div>` : ""}
@@ -1121,6 +1147,7 @@ export async function renderReaderContents(
       </div>
     </div>`}
     ${isIndex ? edition : ""}
+    ${home ? `<nav class="edition-matter" aria-label="Back matter">${editionMatterHtml(readerId)}</nav>` : ""}
   </main>`);
 
   const unwireShortIndex = shortIndex ? wireShortIndex(root) : null;
