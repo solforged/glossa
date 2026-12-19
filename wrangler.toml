@@ -1,0 +1,10 @@
+name = "classics-reader"
+pages_build_output_dir = "dist/cloudflare"
+compatibility_date = "2026-12-01"
+
+# Bind a new passkey database before publishing. Never attach the old reader's accounts.
+[[d1_databases]]
+binding = "SYNC_DB"
+database_name = "glossa-sync"
+database_id = "local-only"
+migrations_dir = "server/migrations"
