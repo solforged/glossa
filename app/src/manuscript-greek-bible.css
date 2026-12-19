@@ -1,30 +1,11 @@
-/* Septuagint ochre and New Testament porphyry */
-:root[data-manuscript="greek-bible"] {
-  --accent: #944022;
-  --gnt-porphyry: #6d2347;
-  --ed-chapter-ink: var(--accent);
-  --ed-rubric-ink: var(--accent);
-}
-:root[data-theme="sepia"][data-manuscript="greek-bible"] {
-  --accent: #843719;
-  --gnt-porphyry: #601e3f;
-}
-:root[data-theme="dark"][data-manuscript="greek-bible"] {
-  --accent: #df7d5e;
-  --gnt-porphyry: #d97ca2;
-}
-:root[data-manuscript="greek-bible"]:is([data-realm="gospels"], [data-realm="epistles"], [data-realm="revelation"]),
-:root[data-manuscript="greek-bible"] :is([data-realm="gospels"], [data-realm="epistles"], [data-realm="revelation"]) {
-  --accent: var(--gnt-porphyry);
-}
-
+/* Septuagint and New Testament paper */
 :root:not([data-theme])[data-manuscript="greek-bible"] { --bg: #f6f0e2; }
 :root:not([data-theme])[data-manuscript="greek-bible"]:is([data-realm="gospels"], [data-realm="epistles"], [data-realm="revelation"]) {
   --bg: #f6f0e7;
 }
 
 /* Preserve polytonic accents and breathings in headings. */
-:root[data-manuscript="greek-bible"] :is(.ms-cantica-rubric, .outline-label, .rubric) {
+:root[data-manuscript="greek-bible"] :is(.ms-head-rubric, .outline-label, .rubric) {
   font-variant-caps: normal;
   letter-spacing: 0.04em;
 }

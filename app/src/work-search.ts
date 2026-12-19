@@ -62,7 +62,9 @@ export function indexWorks(readers: readonly SearchReader[]): WorkIndex {
       }
       row.series = group;
       if (unit === "volume" && group.parts.some(p => p.number === part)) continue;
+      const tome = unit === "volume" && /^Mich\. ([IVX]+)\b/.exec(work.abbr);
       const label = unit !== "volume" ? work.title
+        : tome ? `${title} · Tome ${tome[1]}`
         : collection && collection !== title ? collection : `${title}, volume ${part}`;
       group.parts.push({ number: part, label, work });
     }

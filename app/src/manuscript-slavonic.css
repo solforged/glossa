@@ -1,9 +1,6 @@
-/* Codex Marianus: cinnabar rubrics, chapter rules and opening initial. */
+/* Codex Marianus: rubrics, chapter rules and opening initial on its paper. */
 :root[data-manuscript="slavonic"] {
   --ed-initial-font: "Monomakh", var(--serif);
-  --ed-rubric-ink: var(--accent);
   --ed-chapter-rule: 1px solid;
 }
-:root:not([data-theme])[data-manuscript="slavonic"] { --bg: #f5eee0; --accent: #9c271e; }
-:root[data-theme="sepia"][data-manuscript="slavonic"] { --accent: #8b2119; }
-:root[data-theme="dark"][data-manuscript="slavonic"] { --accent: #e06d5c; }
+:root:not([data-theme])[data-manuscript="slavonic"] { --bg: #f5eee0; }

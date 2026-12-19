@@ -1,41 +1,9 @@
-@import "@fontsource/cinzel/400.css";
-
-/* Augustan red, Republican porphyry, Ravenna lapis and scholastic vermilion */
-:root[data-manuscript="latin"] {
-  --accent: #7f2620;
-  --latin-republic: #6e2d2c;
-  --latin-ravenna: #23496e;
-  --latin-scholastic: #7b2620;
-  --ed-display: "Cinzel", var(--serif);
-  --ed-thumbnail: 6rem;
-  --ed-rubric-ink: var(--accent);
-}
-:root[data-theme="sepia"][data-manuscript="latin"] {
-  --accent: #73201b;
-  --latin-republic: #622625;
-  --latin-ravenna: #1e4062;
-  --latin-scholastic: #6d211b;
-}
-:root[data-theme="dark"][data-manuscript="latin"] {
-  --accent: #e2867a;
-  --latin-republic: #d67a6f;
-  --latin-ravenna: #8ab0d8;
-  --latin-scholastic: #d97364;
-}
-:root[data-manuscript="latin"][data-realm="republic"],
-:root[data-manuscript="latin"] [data-realm="republic"] { --accent: var(--latin-republic); }
-:root[data-manuscript="latin"][data-realm="ravenna"],
-:root[data-manuscript="latin"] [data-realm="ravenna"] { --accent: var(--latin-ravenna); }
-:root[data-manuscript="latin"][data-realm="scholastic"],
-:root[data-manuscript="latin"] [data-realm="scholastic"] { --accent: var(--latin-scholastic); }
-
+/* Augustan, Republican, Ravenna and scholastic paper */
 :root:not([data-theme])[data-manuscript="latin"] { --bg: #f6f0e4; }
 :root:not([data-theme])[data-manuscript="latin"][data-realm="republic"] { --bg: #f4f1ea; }
 :root:not([data-theme])[data-manuscript="latin"][data-realm="ravenna"] { --bg: #f3f1eb; }
 :root:not([data-theme])[data-manuscript="latin"][data-realm="scholastic"] { --bg: #f5efe2; }
 
-/* Reserve the lapidary capitals for titles, kickers and the opening initial. */
-:root[data-manuscript="latin"] .ms-explicit-label { font-family: var(--serif); }
 @media (min-width: 761px) {
   :root[data-manuscript="latin"]:not([data-leading]) .stanza.stichic { line-height: calc(30 / 19); }
 }

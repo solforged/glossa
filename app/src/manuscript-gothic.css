@@ -1,42 +1,20 @@
-/* Codex Argenteus: Tyrian purple with gold rubrics on light and sepia paper. */
-:root:not([data-theme])[data-manuscript="gothic"]:not([data-realm="palimpsest"]) {
-  --bg: #f5eff4; --accent: #5c224f; --ed-ink-2: #805c16;
-}
-:root[data-theme="sepia"][data-manuscript="gothic"]:not([data-realm="palimpsest"]) {
-  --accent: #521c46; --ed-ink-2: #745210;
-}
-:root[data-manuscript="gothic"]:not([data-realm="palimpsest"], [data-theme="dark"]) {
-  --ed-rubric-ink: var(--ed-ink-2);
-}
-
-/* Silver text on plum paper, with gold chapter rules. */
+/* Codex Argenteus: gold rubrics on lilac paper, and on plum paper with silver text in dark mode.
+   These are the codex's own inks, so its rubric is gold, not the red of the other editions. */
+:root:not([data-theme])[data-manuscript="gothic"]:not([data-realm="palimpsest"]) { --bg: #f5eff4; --rubric: #805c16; }
+:root[data-theme="sepia"][data-manuscript="gothic"]:not([data-realm="palimpsest"]) { --rubric: #745210; }
 :root[data-theme="dark"][data-manuscript="gothic"]:not([data-realm="palimpsest"]) {
   --bg: #19111b; --surface: #221726; --surface-2: #2c1e31;
   --fg: #eeeaf3; --muted: #b7abc2; --faint: #9a8da6;
   --border: #3f2c46; --rule: #5f456a; --control-border: #7a6686;
-  --accent: #c8bfe0; --ed-ink-2: #e0bc66; --ed-chapter-ink: var(--ed-ink-2);
-  --mark-learning: #e0bc66; --mark-grammar-fg: #94d4b0;
+  --rubric: #e0bc66; --mark-grammar-fg: #94d4b0;
   --hit: #54431f; --ok: #78c09d; --err: #e68591;
 }
-:root[data-theme="dark"][data-manuscript="gothic"]:not([data-realm="palimpsest"]) .ms-woodcut {
-  filter: invert(0.92) contrast(1.08);
-  opacity: 0.9;
-}
-:root[data-manuscript="gothic"]:not([data-realm="palimpsest"]) .w.ms-init-word {
-  color: var(--ed-ink-2);
-  border-color: color-mix(in srgb, var(--ed-ink-2) 65%, var(--rule));
-}
-:root[data-manuscript="gothic"]:not([data-realm="palimpsest"]) .row[data-cite$=".1"]:not([data-ord="0"]) .row-gutter .cite {
-  color: var(--ed-ink-2);
-}
 
-/* The Bobbio palimpsests retain their own ink and dark paper. */
-:root:not([data-theme])[data-manuscript="gothic"][data-realm="palimpsest"] { --accent: #63401c; }
-:root[data-theme="sepia"][data-manuscript="gothic"][data-realm="palimpsest"] { --accent: #583717; }
+/* The Bobbio palimpsests keep their own dark paper. */
 :root[data-theme="dark"][data-manuscript="gothic"][data-realm="palimpsest"] {
   --bg: #161412; --surface: #1f1c18; --surface-2: #29251f;
   --fg: #ece5d8; --muted: #b2a99a; --faint: #968d7f;
   --border: #353028; --rule: #50483b; --control-border: #756d61;
-  --accent: #d8b262; --mark-learning: #d8b262; --mark-grammar-fg: #92d2ae;
+  --mark-grammar-fg: #92d2ae;
   --hit: #54431f; --ok: #76bc96; --err: #e2847c;
 }

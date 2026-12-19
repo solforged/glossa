@@ -1,44 +1,14 @@
-/* Muqaddimah — Kufic headings above the Amiri text. */
-@import "@fontsource/reem-kufi/500.css";
-
-:root[data-manuscript="muqaddimah"] {
-  --ed-display: "Reem Kufi", "Amiri", var(--serif);
-  --ed-rubric-ink: var(--accent);
-  --accent: #1c416e;
-}
+/* Muqaddimah — Amiri for Arabic headings and text. Its range in fonts.css leaves Latin headings in Alegreya. */
+:root[data-manuscript="muqaddimah"] [lang="ar"] { --ed-display: "Amiri", var(--serif); }
 :root:not([data-theme])[data-manuscript="muqaddimah"] { --bg: #f6f0e3; }
-:root[data-theme="sepia"][data-manuscript="muqaddimah"] { --accent: #193a63; }
-:root[data-theme="dark"][data-manuscript="muqaddimah"] { --accent: #8ab0d8; }
 
-:root[data-manuscript="muqaddimah"][data-realm="climes"],
-:root[data-manuscript="muqaddimah"] [data-realm="climes"] { --accent: #1e5c5a; }
-:root[data-theme="sepia"][data-manuscript="muqaddimah"][data-realm="climes"],
-:root[data-theme="sepia"][data-manuscript="muqaddimah"] [data-realm="climes"] { --accent: #1b5250; }
-:root[data-theme="dark"][data-manuscript="muqaddimah"][data-realm="climes"],
-:root[data-theme="dark"][data-manuscript="muqaddimah"] [data-realm="climes"] { --accent: #78bdb9; }
-
-:root[data-manuscript="muqaddimah"] .work-colophon {
-  position: relative;
-  border-bottom: 0;
-}
-:root[data-manuscript="muqaddimah"] .work-colophon::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  margin-inline: auto;
-  width: min(13rem, 40%);
-  border-bottom: 1px solid var(--accent);
-}
 :root[data-manuscript="muqaddimah"] .work-colophon h1[lang="ar"] {
   color: var(--accent);
   font-weight: 500;
   letter-spacing: 0;
   text-align: start;
 }
-:root[data-manuscript="muqaddimah"] .col.source[lang="ar"] .rubric {
-  font-family: var(--ed-display);
-  font-weight: 500;
-}
+:root[data-manuscript="muqaddimah"] .col.source[lang="ar"] .rubric { font-weight: 700; }
 :root[data-manuscript="muqaddimah"] .col.translation .rubric {
   font-size: 1em;
   font-weight: 400;

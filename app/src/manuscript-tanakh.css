@@ -1,11 +1,8 @@
-/* Blue chapter numerals and a single rule above the opening verse. */
+/* Rubric chapter numerals and a single rule above the opening verse. */
 :root[data-manuscript="tanakh"] {
-  --ed-rubric-ink: var(--accent);
   --ed-chapter-rule: 1px solid;
 }
-:root:not([data-theme])[data-manuscript="tanakh"] { --bg: #f6f0e2; --accent: #1d3e6e; }
-:root[data-theme="sepia"][data-manuscript="tanakh"] { --accent: #183760; }
-:root[data-theme="dark"][data-manuscript="tanakh"] { --accent: #82aee0; }
+:root:not([data-theme])[data-manuscript="tanakh"] { --bg: #f6f0e2; }
 
 /* Keep the opening word attached to a following maqaf. */
 :root[data-manuscript="tanakh"] .w.ms-init-word.has-maqaf {

@@ -1,42 +1,22 @@
-@import "@fontsource/uncial-antiqua/400.css";
-
-/* Poetic Edda: the mythological and heroic poems share the same ash paper. */
+/* Poetic Edda: the mythological and heroic poems share the same ash paper. Titles and rubrics take the Old Norse face. */
 :root[data-manuscript="edda"] {
   --ed-display: "Junicode", var(--serif);
-  --ed-initial-font: "Uncial Antiqua", var(--ed-display);
-  --ed-rubric-ink: var(--accent);
   --ed-rubric-style: italic;
 }
-:root:not([data-theme])[data-manuscript="edda"] { --bg: #f0ece2; --accent: #8a2e23; }
-:root[data-theme="sepia"][data-manuscript="edda"] { --accent: #79271d; }
-:root[data-theme="dark"][data-manuscript="edda"] { --accent: #d76e5d; }
+:root:not([data-theme])[data-manuscript="edda"] { --bg: #f0ece2; }
 
-/* Snorri's Prose Edda: green kicker, red rubrics and initial. */
-:root:not([data-theme])[data-manuscript="edda"][data-realm="snorri"] {
-  --bg: #eff0e5; --accent: #8c3424; --ed-ink-2: #2d5446;
-}
-:root[data-theme="sepia"][data-manuscript="edda"][data-realm="snorri"] {
-  --accent: #7e2d1f; --ed-ink-2: #254b3d;
-}
-:root[data-theme="dark"][data-manuscript="edda"][data-realm="snorri"] {
-  --accent: #d6725f; --ed-ink-2: #74b099;
-}
-:root[data-manuscript="edda"][data-realm="snorri"] {
-  --ed-chapter-ink: var(--ed-ink-2);
-}
-:root[data-manuscript="edda"][data-realm="snorri"] .work-colophon-kicker {
-  color: var(--ed-ink-2);
-}
+/* Snorri's Prose Edda: its own paper, and a chapter rule before each rubric. */
+:root:not([data-theme])[data-manuscript="edda"][data-realm="snorri"] { --bg: #eff0e5; }
 :root[data-manuscript="edda"] :is(.outline-label, .rubric) {
   font-family: var(--ed-display);
 }
 :root[data-manuscript="edda"] .col.translation .slabel {
-  color: var(--ed-rubric-ink);
+  color: var(--rubric);
   font-weight: 600;
 }
 
 /* Poetic Edda prose bridges */
 :root[data-manuscript="edda"]:is([data-realm="myth"], [data-realm="hero"]) .col.source > .prose {
   padding-inline-start: 0.8rem;
-  border-inline-start: 2px solid color-mix(in srgb, var(--accent) 45%, var(--rule));
+  border-inline-start: 2px solid color-mix(in srgb, var(--rubric) 45%, var(--rule));
 }

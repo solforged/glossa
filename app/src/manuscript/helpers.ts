@@ -1,6 +1,6 @@
-// Shared helpers for lazy edition CSS, edition initials, closing marks, and historical figures.
+// Shared helpers for lazy edition CSS, edition initials, closing marks, and witnesses.
 import { esc } from "../render";
-import type { HistoricalFigureSpec } from "./types";
+import type { WitnessSpec } from "./types";
 
 /** Memoizes a lazy CSS import and clears the cache on rejection so transient offline failures can retry. */
 export function memoizeCssLoader(load: () => Promise<unknown>): () => Promise<unknown> {
@@ -112,33 +112,20 @@ export function decorateTercetInitials(textEl: HTMLElement): void {
   }
 }
 
-/** Renders a compact expandable `<details class="hist-figure">` disclosure for a historical plate or map. */
-export function renderHistoricalFigureHtml(fig: HistoricalFigureSpec, inline: boolean): string {
-  const monoCls = fig.kind === "monochrome" ? " is-mono" : "";
-  const rotateBtn = fig.rotatable
-    ? `<button type="button" class="hist-fig-btn hist-fig-rotate" data-fig-rotate="${esc(fig.id)}" data-label-a="${esc(fig.rotatable.initialLabel)}" data-label-b="${esc(fig.rotatable.rotatedLabel)}" aria-pressed="false">${esc(fig.rotatable.initialLabel)}</button>`
+/**
+ * A witness as a printed plate: the image over its shelfmark, opening the work or standing below its passage. Clicking
+ * enlarges it with its description and credit.
+ */
+export function renderWitnessHtml(w: WitnessSpec, place: "opening" | "passage"): string {
+  const rotate = w.rotatable
+    ? ` data-zoom-rotate-a="${esc(w.rotatable.initialLabel)}" data-zoom-rotate-b="${esc(w.rotatable.rotatedLabel)}"`
     : "";
-  return `<details class="hist-figure${inline ? " hist-figure-inline" : ""}" dir="ltr" data-hist-fig="${esc(fig.id)}">
-    <summary>
-      <span class="hist-fig-caret" aria-hidden="true">▸</span>
-      <span class="hist-fig-label"><span class="hist-fig-title">${esc(fig.summary)}</span></span>
-    </summary>
-    <div class="hist-fig-body">
-      <figure class="hist-fig-frame">
-        <img class="hist-fig-img${monoCls}" src="${fig.src}" alt="${esc(fig.alt)}" loading="lazy" decoding="async"
-          data-zoom-src="${fig.src}" data-zoom-title="${esc(fig.title)}" data-zoom-caption="${esc(fig.caption)}"
-          data-zoom-credit="${esc(fig.credit)}" data-zoom-kind="${fig.kind}"${fig.rotatable ? ` data-zoom-rotate-a="${esc(fig.rotatable.initialLabel)}" data-zoom-rotate-b="${esc(fig.rotatable.rotatedLabel)}"` : ""} />
-      </figure>
-      <div class="hist-fig-meta">
-        <div>
-          <p class="hist-fig-caption">${esc(fig.caption)}</p>
-          <p class="hist-fig-credit">${esc(fig.credit)}</p>
-        </div>
-        <div class="hist-fig-actions">
-          ${rotateBtn}
-          <button type="button" class="hist-fig-btn hist-fig-zoom" data-fig-zoom="${esc(fig.id)}">Enlarge</button>
-        </div>
-      </div>
-    </div>
-  </details>`;
+  return `<figure class="witness witness-${place}" dir="ltr" data-witness="${esc(w.id)}">
+    <button type="button" class="witness-zoom" aria-label="Enlarge: ${esc(w.title)}" data-zoom-src="${w.src}"
+      data-zoom-title="${esc(w.title)}" data-zoom-caption="${esc(w.caption)}" data-zoom-credit="${esc(w.credit)}"
+      data-zoom-kind="${w.kind}"${rotate}>
+      <img class="witness-img${w.kind === "monochrome" ? " is-mono" : ""}" src="${w.src}" alt="${esc(w.alt)}"${place === "passage" ? ' loading="lazy"' : ""} decoding="async" />
+    </button>
+    <figcaption>${esc(w.shelfmark)}</figcaption>
+  </figure>`;
 }

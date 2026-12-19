@@ -1,9 +1,8 @@
-// Edition manuscripts: lazy-loaded historical bookcraft registry, monochrome woodblock plates,
-// expandable historical figures, and zoom lightbox.
+// Edition manuscripts: lazy-loaded historical bookcraft registry, heading notes, real witnesses, and zoom lightbox.
 import { READERS, type ReaderId } from "../../src/sites/registry";
 import type { WorkInfo } from "../../src/sites/types";
-import { renderHistoricalFigureHtml } from "./manuscript/helpers";
-import type { CollectionContentsSpec, ContentsGroupSpec, EditionVisuals, PlateSpec, ReaderContentsSpec } from "./manuscript/types";
+import { renderWitnessHtml } from "./manuscript/helpers";
+import type { CollectionContentsSpec, ContentsGroupSpec, EditionVisuals, HeadSpec, ReaderContentsSpec } from "./manuscript/types";
 import { esc, escInlineHtml } from "./render";
 
 /** One edition: how it counts a reader's works and, if it has a manuscript look, how its visuals load. */
@@ -179,7 +178,7 @@ export function ensureManuscriptCss(readerId: string | undefined, collectionId?:
   return pending;
 }
 
-/** Collects manuscript plate and historical figure URLs a newly installed reader or collection needs offline. */
+/** Collects the witness images a newly installed reader or collection needs offline. */
 export async function manuscriptOfflineAssets(
   readerId: string,
   targets: readonly { collectionId?: string; slugs: readonly string[] }[],
@@ -189,18 +188,9 @@ export async function manuscriptOfflineAssets(
     const meta = editionMeta(readerId, target.collectionId);
     if (!meta?.load) continue;
     const ed = loadedEditions.get(meta) ?? await meta.load();
-    const colKey = target.collectionId ?? readerId;
-    const colPlate = ed.plateForCollection(colKey);
-    if (colPlate?.src) urls.add(colPlate.src);
-    for (const g of ed.groupsForCollection?.(colKey) ?? []) {
-      if (g.plate?.src) urls.add(g.plate.src);
-    }
+    if (!ed.witnessesForWork) continue;
     for (const slug of target.slugs) {
-      const p = ed.plateForWork(target.collectionId, slug);
-      if (p?.src) urls.add(p.src);
-      for (const fig of ed.figuresForWork?.(slug) ?? []) {
-        if (fig.src) urls.add(fig.src);
-      }
+      for (const w of ed.witnessesForWork(slug)) urls.add(w.src);
     }
   }
   return [...urls];
@@ -210,12 +200,9 @@ export function manuscriptUnitLabel(readerId: string | undefined, collectionId?:
   return editionMeta(readerId, collectionId)?.unitLabel ?? "work";
 }
 
-export function manuscriptColophon(readerId: string, work: WorkInfo) {
-  const ed = loadedEdition(readerId, work.collection);
-  return {
-    heading: ed?.headingForWork?.(work.slug, work.title, work.abbr),
-    shortCredit: ed?.shortCredit,
-  };
+/** The work's title page and running head where its edition sets them apart from the catalog title. */
+export function manuscriptHeading(readerId: string, work: WorkInfo) {
+  return loadedEdition(readerId, work.collection)?.headingForWork?.(work.slug, work.title, work.abbr);
 }
 
 export function manuscriptSectionAttr(readerId: string | undefined, collectionId: string, sectionOverride?: string): string {
@@ -237,11 +224,6 @@ export function applyManuscriptAttrs(readerId: string | undefined, collectionId?
   const ed = loadedEdition(readerId, collectionId);
   delete html.dataset.cantica;
   delete html.dataset.realm;
-  if (readerId && Object.hasOwn(READERS, readerId)) {
-    html.dataset.shelf = READERS[readerId as ReaderId].shelf;
-  } else {
-    delete html.dataset.shelf;
-  }
   if (ed) {
     html.dataset.manuscript = ed.theme;
     html.dataset[ed.sectionAttr] = ed.resolveSection(collectionId, workSlug);
@@ -251,69 +233,40 @@ export function applyManuscriptAttrs(readerId: string | undefined, collectionId?
 }
 
 export function clearManuscriptAttrs(): void {
-  delete document.documentElement.dataset.shelf;
   delete document.documentElement.dataset.manuscript;
   delete document.documentElement.dataset.cantica;
   delete document.documentElement.dataset.realm;
 }
 
-function plateFrameClasses(plate: PlateSpec, extra = ""): string {
-  const mod = plate.frame === "unframed" ? " is-unframed" : "";
-  return `ms-only ms-woodcut-frame${mod}${extra ? ` ${extra}` : ""}`;
+/** The work's opening image: its first witness, captioned with the shelfmark. A work without one opens on type alone. */
+export function renderOpeningWitness(readerId: string | undefined, collectionId: string | undefined, workSlug: string): string {
+  const first = loadedEdition(readerId, collectionId)?.witnessesForWork?.(workSlug)[0];
+  return first ? renderWitnessHtml(first, "opening") : "";
 }
 
-/** Framed bookplate vignette for a work colophon. */
-export function renderColophonPlate(readerId: string | undefined, collectionId?: string, workSlug?: string): string {
-  const art = loadedEdition(readerId, collectionId)?.plateForWork(collectionId, workSlug);
-  if (!art) return "";
-  return `<figure class="${plateFrameClasses(art)}">
-    <button type="button" class="ms-plate-btn" aria-label="Enlarge plate: ${esc(art.rubric)}"
-      data-zoom-src="${art.src}" data-zoom-title="${esc(art.rubric)}" data-zoom-caption="${esc(art.alt)}" data-zoom-kind="monochrome">
-      <img class="ms-woodcut" src="${art.src}" alt="${esc(art.alt)}" decoding="async" />
-    </button>
-  </figure>`;
-}
-
-/** Expandable historical figures surfaced in the work colophon. */
-export function renderColophonFigures(readerId: string | undefined, collectionId: string | undefined, workSlug: string): string {
-  const figs = loadedEdition(readerId, collectionId)?.figuresForWork?.(workSlug)
-    ?.filter((f) => f.inColophon);
-  if (!figs?.length) return "";
-  return `<div class="work-colophon-figures no-print">${figs.map((f) => renderHistoricalFigureHtml(f, false)).join("")}</div>`;
-}
-
-/** Shared illuminated banner used for collection headers and thematic work groups on #/<reader>. */
-export function renderPlateBanner(
+/** A collection's or group's typographic opening on #/<reader>: the rubric, then the intro or the edition's note. */
+export function renderHeadNote(
   readerId: string | undefined,
   collectionId: string | undefined,
-  art: PlateSpec | undefined,
+  head: HeadSpec | undefined,
   section: string,
   intro?: string,
   isGroup = false,
 ): string {
   const ed = loadedEdition(readerId, collectionId);
-  if (!ed || !art) return "";
-  const text = intro || art.blurb;
-  const bodyHtml = text ? escInlineHtml(text) : "";
-  return `<div class="ms-only ms-cantica-plate${isGroup ? " is-group" : ""}" data-${ed.sectionAttr}="${esc(section)}">
-    <figure class="${plateFrameClasses(art, "ms-cantica-woodcut")}">
-      <button type="button" class="ms-plate-btn" aria-label="Enlarge plate: ${esc(art.rubric)}"
-        data-zoom-src="${art.src}" data-zoom-title="${esc(art.rubric)}" data-zoom-caption="${esc(art.alt)}" data-zoom-kind="monochrome">
-        <img class="ms-woodcut" src="${art.src}" alt="${esc(art.alt)}" loading="lazy" decoding="async" />
-      </button>
-    </figure>
-    <div class="ms-cantica-note">
-      <p class="ms-cantica-rubric">${esc(art.rubric)}</p>
-      ${bodyHtml ? `<p class="ms-cantica-intro">${bodyHtml}</p>` : ""}
-    </div>
+  if (!ed || !head) return "";
+  const text = intro || head.blurb;
+  return `<div class="ms-only ms-head${isGroup ? " is-group" : ""}" data-${ed.sectionAttr}="${esc(section)}">
+    <p class="ms-head-rubric">${esc(head.rubric)}</p>
+    ${text ? `<p class="ms-head-note">${escInlineHtml(text)}</p>` : ""}
   </div>`;
 }
 
-/** Illuminated collection plate shown on #/<reader> above a collection's contents. */
-export function renderCollectionPlate(readerId: string | undefined, collectionId: string, intro: string | undefined): string {
+/** The collection's typographic opening on #/<reader>, above its contents. */
+export function renderCollectionHead(readerId: string | undefined, collectionId: string, intro: string | undefined): string {
   const ed = loadedEdition(readerId, collectionId);
   if (!ed) return "";
-  return renderPlateBanner(readerId, collectionId, ed.plateForCollection(collectionId), ed.resolveSection(collectionId, collectionId), intro);
+  return renderHeadNote(readerId, collectionId, ed.headForCollection?.(collectionId), ed.resolveSection(collectionId, collectionId), intro);
 }
 
 /** Subtle inline SVG folio ornament separating the colophon from the opening text. */
@@ -329,24 +282,24 @@ export function renderExplicitTailpiece(readerId: string | undefined, collection
   return ed ? ed.renderTailpiece(workTitle, ed.resolveSection(collectionId, workSlug), collectionId) : "";
 }
 
-/** Applies opening text ornaments and injects inline expandable historical figures anchored to rendered citations. */
+/** Applies opening text ornaments and sets the work's later witnesses below the passages they show. */
 export function decorateManuscriptText(readerId: string | undefined, collectionId: string | undefined, textEl: HTMLElement, workSlug?: string): void {
   const ed = loadedEdition(readerId, collectionId);
   if (!ed) return;
   ed.decorateText?.(textEl, workSlug);
-  if (!workSlug || !ed.figuresForWork) return;
-  for (const fig of ed.figuresForWork(workSlug)) {
-    if (!fig.cite) continue;
-    const rowEl = textEl.querySelector<HTMLElement>(`.row[data-cite="${CSS.escape(fig.cite)}"]`);
+  if (!workSlug || !ed.witnessesForWork) return;
+  // The first witness opens the work.
+  for (const w of ed.witnessesForWork(workSlug).slice(1)) {
+    if (!w.cite) continue;
+    const rowEl = textEl.querySelector<HTMLElement>(`.row[data-cite="${CSS.escape(w.cite)}"]`);
     if (!rowEl) continue;
-    const next = rowEl.nextElementSibling;
-    if (next?.matches(`.hist-figure-inline[data-hist-fig="${CSS.escape(fig.id)}"]`)) continue;
-    rowEl.insertAdjacentHTML("afterend", renderHistoricalFigureHtml(fig, true));
+    if (rowEl.nextElementSibling?.matches(`.witness[data-witness="${CSS.escape(w.id)}"]`)) continue;
+    rowEl.insertAdjacentHTML("afterend", renderWitnessHtml(w, "passage"));
   }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Plate & Historical Figure Lightbox + Rotation Controls
+// Witness and facsimile lightbox
 
 function openFigureLightbox(opts: {
   src: string;
@@ -354,7 +307,6 @@ function openFigureLightbox(opts: {
   caption?: string;
   credit?: string;
   kind: "monochrome" | "color";
-  rotated?: boolean;
   rotateA?: string;
   rotateB?: string;
 }): void {
@@ -363,9 +315,8 @@ function openFigureLightbox(opts: {
   dlg.id = "cr-fig-lightbox";
   dlg.className = "fig-lightbox";
   const monoCls = opts.kind === "monochrome" ? " is-mono" : "";
-  const rotCls = opts.rotated ? " is-rotated" : "";
   const rotBtn = opts.rotateA && opts.rotateB
-    ? `<button type="button" class="hist-fig-btn" id="fig-lb-rot" aria-pressed="${Boolean(opts.rotated)}">${esc(opts.rotated ? opts.rotateB : opts.rotateA)}</button>`
+    ? `<button type="button" class="hist-fig-btn" id="fig-lb-rot" aria-pressed="false">${esc(opts.rotateA)}</button>`
     : "";
   dlg.innerHTML = `<div class="fig-lb-wrap">
     <div class="fig-lb-head">
@@ -376,7 +327,7 @@ function openFigureLightbox(opts: {
       </div>
     </div>
     <div class="fig-lb-stage">
-      <img class="fig-lb-img${monoCls}${rotCls}" id="fig-lb-img" src="${esc(opts.src)}" alt="${esc(opts.caption || opts.title)}" />
+      <img class="fig-lb-img${monoCls}" id="fig-lb-img" src="${esc(opts.src)}" alt="${esc(opts.caption || opts.title)}" />
     </div>
     ${opts.caption || opts.credit
       ? `<div class="fig-lb-foot">
@@ -424,38 +375,18 @@ function openFigureLightbox(opts: {
   dlg.showModal();
 }
 
-/** Wires click-to-zoom lightboxes on plates/figures and rotation controls inside `root`. */
+/** Wires click-to-zoom lightboxes on witnesses and facsimiles inside `root`. */
 export function wireManuscriptInteractions(root: HTMLElement): () => void {
   const onClick = (e: MouseEvent) => {
-    const target = e.target as HTMLElement;
-
-    const rotBtn = target.closest<HTMLButtonElement>("[data-fig-rotate]");
-    if (rotBtn) {
-      const figEl = rotBtn.closest<HTMLElement>(".hist-figure");
-      const img = figEl?.querySelector<HTMLImageElement>(".hist-fig-img");
-      if (img) {
-        const next = img.classList.toggle("is-rotated");
-        rotBtn.setAttribute("aria-pressed", String(next));
-        rotBtn.textContent = next ? (rotBtn.dataset.labelB ?? "") : (rotBtn.dataset.labelA ?? "");
-      }
-      return;
-    }
-
-    const zoomBtn = target.closest<HTMLElement>("[data-fig-zoom]");
-    const zoomTarget = zoomBtn
-      ? zoomBtn.closest<HTMLElement>(".hist-figure")?.querySelector<HTMLElement>("[data-zoom-src]")
-      : target.closest<HTMLElement>("[data-zoom-src]");
-    if (!zoomTarget) return;
-
-    const src = zoomTarget.dataset.zoomSrc;
-    if (!src) return;
+    const zoomTarget = (e.target as HTMLElement).closest<HTMLElement>("[data-zoom-src]");
+    const src = zoomTarget?.dataset.zoomSrc;
+    if (!zoomTarget || !src) return;
     openFigureLightbox({
       src,
       title: zoomTarget.dataset.zoomTitle ?? "",
       caption: zoomTarget.dataset.zoomCaption,
       credit: zoomTarget.dataset.zoomCredit,
       kind: zoomTarget.dataset.zoomKind === "color" ? "color" : "monochrome",
-      rotated: zoomTarget.classList.contains("is-rotated"),
       rotateA: zoomTarget.dataset.zoomRotateA,
       rotateB: zoomTarget.dataset.zoomRotateB,
     });

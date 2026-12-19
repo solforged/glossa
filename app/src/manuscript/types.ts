@@ -1,4 +1,4 @@
-// Shared types for edition visuals (plates, historical figures, and subtle section accents).
+// Shared types for edition visuals (heading notes, witnesses, and subtle section accents).
 
 export type ManuscriptTheme =
   | "dante"
@@ -14,34 +14,36 @@ export type ManuscriptTheme =
   | "gothic"
   | "slavonic";
 
-export interface PlateSpec {
-  src: string;
-  alt: string;
+/** A collection's or group's typographic opening on #/<reader>: a rubric line and a note under it. */
+export interface HeadSpec {
   rubric: string;
-  /** Text under the rubric where the plate heads a collection or group (inline HTML: `<i>` and `<em>` only). */
+  /** The note under the rubric (inline HTML: `<i>` and `<em>` only). A collection's own intro replaces it. */
   blurb?: string;
-  /** Frame treatment around the monochrome engraving (defaults to "ruled"). */
-  frame?: "ruled" | "unframed";
 }
 
-export interface HistoricalFigureSpec {
+/**
+ * A real public-domain witness from the work's own history: a manuscript leaf, an early print or an object. A work's
+ * first witness is its opening image; a later one stands at the passage it shows.
+ */
+export interface WitnessSpec {
   id: string;
-  /** Target work slug (e.g. "arte-della-guerra", "discussion-2", "inferno-11"). */
+  /** The work it belongs to (e.g. "arte-della-guerra", "iliad-1"). */
   workSlug: string;
-  /** Optional passage citation to anchor an expandable inline figure below that row. */
+  /** The passage a later witness stands below. The first witness opens the work and has none. */
   cite?: string;
-  /** Also expose this figure in the work colophon header so readers can inspect it upfront. */
-  inColophon?: boolean;
+  /** The caption: holder, shelfmark and leaf, and date, as a printed plate gives them. */
+  shelfmark: string;
+  /** The enlarged view's heading. */
   title: string;
-  /** Short one-line disclosure label shown when collapsed. */
-  summary: string;
+  /** The enlarged view's description. */
   caption: string;
+  /** The enlarged view's credit: holder and rights. */
   credit: string;
   src: string;
   alt: string;
-  /** "monochrome" applies multiply/invert blend modes; "color" preserves original manuscript pigments. */
+  /** "monochrome" blends a print into the paper and inverts it in the dark theme; "color" keeps the pigments. */
   kind: "monochrome" | "color";
-  /** Optional 180-degree rotation control (e.g. al-Idrīsī's authentic south-up circular world map). */
+  /** A 180-degree turn in the enlarged view (al-Idrīsī's south-up world map). */
   rotatable?: { initialLabel: string; rotatedLabel: string };
 }
 
@@ -52,8 +54,8 @@ export interface ContentsGroupSpec {
   section?: string;
   /** Matches works belonging to this group by work slug. */
   match: (slug: string) => boolean;
-  /** Optional monochrome engraving plate rendered above this group on #/<reader>. */
-  plate?: PlateSpec;
+  /** The rubric and note under this group's heading on #/<reader>. */
+  head?: HeadSpec;
 }
 
 /** How a collection's contents page and its entry on the reader index arrange its works. */
@@ -90,13 +92,12 @@ export interface EditionVisuals {
   resolveSection: (collectionId?: string, workSlug?: string) => string;
   /** A title page and running head that differ from the catalog title. */
   headingForWork?: (slug: string, title: string, abbr: string) => { kicker: string; title: string; running: string } | undefined;
-  /** A short attribution for the opening. Text sources always provides the full credit. */
-  shortCredit?: (role: "source" | "translation", credit: string) => string | undefined;
-  plateForWork: (collectionId?: string, workSlug?: string) => PlateSpec | undefined;
-  plateForCollection: (collectionId: string) => PlateSpec | undefined;
+  /** The rubric and note atop a collection's contents when its edition gives the collection no groups. */
+  headForCollection?: (collectionId: string) => HeadSpec | undefined;
   /** Optional thematic work groups within a collection on #/<reader> contents pages. */
   groupsForCollection?: (collectionId: string) => readonly ContentsGroupSpec[] | undefined;
-  figuresForWork?: (workSlug: string) => readonly HistoricalFigureSpec[];
+  /** The work's witnesses, the opening one first. */
+  witnessesForWork?: (workSlug: string) => readonly WitnessSpec[];
   renderDivider: (section: string) => string;
   renderTailpiece: (workTitle: string, section: string, collectionId?: string) => string;
   decorateText?: (textEl: HTMLElement, workSlug: string | undefined) => void;

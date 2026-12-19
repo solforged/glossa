@@ -1,24 +1,15 @@
 /* The Ṛgveda, Bhagavadgītā, and Upaniṣads share the Tiro Devanagari face and paper. */
 :root[data-manuscript="sanskrit"] {
   --ed-display: "Tiro Devanagari Sanskrit", var(--serif);
-  --ed-rubric-ink: var(--accent);
-  --accent: #a33222;
 }
 :root:not([data-theme])[data-manuscript="sanskrit"] { --bg: #f6efe0; }
-:root[data-theme="sepia"][data-manuscript="sanskrit"] { --accent: #922d1e; }
-:root[data-theme="dark"][data-manuscript="sanskrit"] { --accent: #e2867a; }
-
-/* The middle six chapters of the Gītā include the vision of the universal form. */
-:root[data-manuscript="sanskrit"][data-realm="vishvarupa"] { --accent: #23476e; }
-:root[data-theme="sepia"][data-manuscript="sanskrit"][data-realm="vishvarupa"] { --accent: #1f4063; }
-:root[data-theme="dark"][data-manuscript="sanskrit"][data-realm="vishvarupa"] { --accent: #88aee4; }
 
 :root[data-manuscript="sanskrit"] :is(.rubric, .speaker) {
   font-size: 1em;
   font-weight: 400;
 }
 :root[data-manuscript="sanskrit"] .speaker {
-  color: var(--accent);
+  color: var(--rubric);
   font-variant-caps: normal;
   letter-spacing: 0;
 }
