@@ -1,0 +1,165 @@
+{
+  "format": "okf-provenance/0.1",
+  "description": "OKF v0.3-aligned provenance metadata for translations drafted for Glossa. Public-domain and published external editions are omitted; \"unspecified\" marks drafts whose specific model ID is not attested in repository history.",
+  "translations": {
+    "french-history": {
+      "generated": { "by": "claude-opus", "at": "2026-11-30" },
+      "reviewed": { "by": "claude-opus" },
+      "trust": "machine-confirmed",
+      "note": "Tomes I–XII drafted 2026-11-28..30; tome I drafter unspecified, tome II Livre IV partly openai; separate-agent review per part (plus ~10% random recheck from tome IV); no human review (REVIEW*.md)."
+    },
+    "arabic/muqaddimah": {
+      "generated": { "by": "unspecified", "at": "2026-11-03" },
+      "reviewed": { "by": "unspecified" },
+      "trust": "machine-confirmed",
+      "note": "Revised 2026-11-27..30; second-reader AI check against the Arabic (plus de Slane); no human review."
+    },
+    "arabic/ifada": {
+      "generated": { "by": "unspecified", "at": "2026-12-05" },
+      "reviewed": { "by": "unspecified" },
+      "trust": "machine-confirmed",
+      "note": "Second-reader AI check against the Arabic (plus de Sacy); no human review."
+    },
+    "arabic/futuh": {
+      "generated": { "by": "unspecified", "at": "2026-12-05" },
+      "reviewed": { "by": "unspecified" },
+      "trust": "machine-confirmed",
+      "note": "Second-reader AI check against the Arabic; no human review."
+    },
+    "altertum": {
+      "generated": { "by": "unspecified", "at": "2026-12-06" },
+      "trust": "unverified",
+      "note": "Mommsen (2026-11-28), Rohde (2026-11-30), Droysen (2026-12-03..04), Usener (2026-12-03..06); automated termbase/ratio audits and targeted fixes only; no independent full review recorded."
+    },
+    "french-scholarship/cite-antique": {
+      "generated": { "by": "unspecified", "at": "2026-12-04" },
+      "trust": "unverified",
+      "note": "Books I–V drafted 2026-12-03..04; no independent review recorded."
+    },
+    "gcr": {
+      "generated": { "by": "unspecified", "at": "2026-11-28" },
+      "trust": "unverified",
+      "note": "Waves 1–11 drafted 2026-11-27..28; Stage 1 checklist fix passes 2026-11-29..30; no independent full review recorded."
+    },
+    "klyuchevsky": {
+      "generated": { "by": "unspecified", "at": "2026-11-30" },
+      "trust": "unverified",
+      "note": "Lectures I–II drafted 2026-11-30 with Stage 1 fix pass; no independent full review recorded."
+    },
+    "arabic/house-of-wisdom": {
+      "generated": { "by": "unspecified", "at": "2026-12-06" },
+      "trust": "unverified",
+      "works": ["hunayn", "medina", "kindi"],
+      "note": "Shared bilingual tafhim tracked separately."
+    },
+    "persian/house-of-wisdom": {
+      "generated": { "by": "unspecified", "at": "2026-12-12" },
+      "trust": "unverified",
+      "works": ["hasanak", "daneshnama"],
+      "note": "Drafted 2026-12-06; Hasanak 26.3–30.30 re-edited 2026-12-12; shared bilingual tafhim tracked separately."
+    },
+    "tafhim": {
+      "generated": { "by": "unspecified", "at": "2026-12-06" },
+      "trust": "unverified",
+      "note": "Shared bilingual module (arabic/house-of-wisdom, persian/house-of-wisdom); independent English drafts from Arabic and Persian witnesses."
+    },
+    "russian-radicals/bogdanov": {
+      "generated": { "by": "unspecified", "at": "2026-11-30" },
+      "reviewed": { "by": "unspecified" },
+      "trust": "machine-confirmed",
+      "note": "Empiriomonism (2026-11-27, targeted fixes 2026-11-29) and Tektology + Marx essay (2026-11-28..30); 1–3 independent AI reviews per slice on Tektology; no human review."
+    },
+    "russian-radicals/mikhailovsky": {
+      "generated": { "by": "unspecified", "at": "2026-11-28" },
+      "trust": "unverified",
+      "note": "Sections I–X drafted 2026-11-28; Stage 1 fix pass 2026-11-30; no independent full review recorded."
+    },
+    "russian-radicals/tkachev": {
+      "generated": { "by": "unspecified", "at": "2026-11-30" },
+      "trust": "unverified",
+      "note": "Four Nabat articles drafted 2026-11-30 with Stage 1 fix pass; no independent full review recorded."
+    },
+    "chinese/daodejing": { "generated": { "by": "unspecified", "at": "2026-11-30" }, "trust": "unverified" },
+    "chinese/zhuangzi": { "generated": { "by": "unspecified", "at": "2026-11-30" }, "trust": "unverified" },
+    "chinese/hanfeizi": { "generated": { "by": "unspecified", "at": "2026-11-30" }, "trust": "unverified" },
+    "chinese/zhanguoce": { "generated": { "by": "unspecified", "at": "2026-11-30" }, "trust": "unverified" },
+    "greek/hymns": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "greek/aeschylus": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "greek/sophocles": {
+      "generated": { "by": "unspecified", "at": "2026-12-01" },
+      "reviewed": { "by": "unspecified" },
+      "trust": "machine-confirmed",
+      "note": "Antigone 2026-11-30; remaining 6 plays 2026-12-01; multi-agent review in REVIEW*.md, no human review."
+    },
+    "greek/euripides": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "greek/lysias": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "greek/plato": {
+      "generated": { "by": "unspecified", "at": "2026-12-01" },
+      "reviewed": { "by": "unspecified" },
+      "trust": "machine-confirmed",
+      "note": "Apology 2026-11-30; Euthyphro, Crito, Ion 2026-12-01; multi-agent review in REVIEW*.md, no human review."
+    },
+    "greek/theocritus": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "greek/longinus": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "greek/lucian": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "latin/vergil": {
+      "generated": { "by": "unspecified", "at": "2026-12-01" },
+      "reviewed": { "by": "unspecified" },
+      "trust": "machine-confirmed",
+      "works": ["eclogues", "georgics-4"],
+      "note": "Aeneid uses Williams (1910); multi-agent review in REVIEW*.md, no human review."
+    },
+    "latin/horace": {
+      "generated": { "by": "unspecified", "at": "2026-12-01" },
+      "reviewed": { "by": "unspecified" },
+      "trust": "machine-confirmed",
+      "works": ["ars-poetica"],
+      "note": "Odes use Conington (1882); multi-agent review in REVIEW-ars-poetica.md, no human review."
+    },
+    "latin/tibullus": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "latin/propertius": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "latin/ovid": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "latin/lucretius": { "generated": { "by": "unspecified", "at": "2026-11-30" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "latin/catullus": { "generated": { "by": "unspecified", "at": "2026-11-30" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "latin/cicero": {
+      "generated": { "by": "unspecified", "at": "2026-12-01" },
+      "reviewed": { "by": "unspecified" },
+      "trust": "machine-confirmed",
+      "works": ["pro-archia"],
+      "note": "Catilinarians use Yonge (1856) and treatises Falconer (1923); multi-agent review in REVIEW-pro-archia.md, no human review."
+    },
+    "latin/caesar": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "latin/sallust": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "latin/tacitus": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "latin/juvenal": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "latin/alchemy": {
+      "generated": { "by": "unspecified", "at": "2026-12-05" },
+      "trust": "unverified",
+      "works": [
+        "pseudo-geber-de-fusione",
+        "asclepius-23-24",
+        "augustine-civ-8-23",
+        "liber-de-causis",
+        "rupescissa-quinta-essentia"
+      ],
+      "note": "Emerald Tablet, Hortulanus, and Speculum use The Mirror of Alchimy (1597); no independent review recorded."
+    },
+    "sanskrit/vyasa": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "sanskrit/valmiki": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "sanskrit/kalidasa": {
+      "generated": { "by": "unspecified", "at": "2026-12-01" },
+      "reviewed": { "by": "unspecified" },
+      "trust": "machine-confirmed",
+      "note": "Meghadūta 2026-11-30; Kumārasaṃbhava and Ṛtusaṃhāra 2026-12-01; multi-agent review in REVIEW*.md, no human review."
+    },
+    "sanskrit/asvaghosa": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "sanskrit/nagarjuna": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "sanskrit/bharavi": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "sanskrit/bhartrhari": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "sanskrit/amaru": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "sanskrit/bilhana": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "sanskrit/jayadeva": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "sanskrit/narayana": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" },
+    "sanskrit/somadeva": { "generated": { "by": "unspecified", "at": "2026-12-01" }, "reviewed": { "by": "unspecified" }, "trust": "machine-confirmed" }
+  }
+}

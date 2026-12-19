@@ -1,0 +1,238 @@
+[
+  {
+    "reader": "latin", "work": "aeneid-1", "cite": "1.1", "side": "la", "unit": 0, "line": 0,
+    "words": [
+      {"surface": "Arma", "parts": [{"lemmas": ["arma"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Plur", "Gender": "Neut"}}]},
+      {"surface": "virumque", "parts": [{"lemmas": ["vir"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Sing", "Gender": "Masc"}}, {"lemmas": ["-que", "que"], "upos": "CCONJ"}]},
+      {"surface": "cano", "parts": [{"lemmas": ["canō", "cano"], "upos": "VERB", "features": {"Person": "1", "Number": "Sing", "Tense": "Pres", "Mood": "Ind"}}]},
+      {"surface": "Troiae", "parts": [{"lemmas": ["Trōia", "Troia"], "upos": "PROPN", "features": {"Case": "Gen", "Number": "Sing"}}]},
+      {"surface": "qui", "parts": [{"lemmas": ["quī", "qui"], "upos": "PRON", "features": {"Case": "Nom", "Number": "Sing", "Gender": "Masc", "PronType": "Rel"}}]},
+      {"surface": "primus", "parts": [{"lemmas": ["prīmus", "primus"], "upos": "ADJ", "features": {"Case": "Nom", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "ab", "parts": [{"lemmas": ["ab", "ā", "a"], "upos": "ADP"}]},
+      {"surface": "oris", "parts": [{"lemmas": ["ōra", "ora"], "upos": "NOUN", "features": {"Case": "Abl", "Number": "Plur", "Gender": "Fem"}}]}
+    ]
+  },
+  {
+    "reader": "latin", "work": "aeneid-1", "cite": "1.1", "side": "la", "unit": 0, "line": 1,
+    "words": [
+      {"surface": "Italiam", "parts": [{"lemmas": ["Ītalia", "Italia"], "upos": "PROPN", "features": {"Case": "Acc", "Number": "Sing"}}]},
+      {"surface": "fato", "parts": [{"lemmas": ["fātum", "fatum"], "upos": "NOUN", "features": {"Case": "Abl", "Number": "Sing", "Gender": "Neut"}}]},
+      {"surface": "profugus", "parts": [{"lemmas": ["profugus"], "upos": "ADJ", "features": {"Case": "Nom", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "Laviniaque", "parts": [{"lemmas": ["Lāvīnius", "Lavinius"], "upos": "ADJ", "features": {"Case": "Acc", "Number": "Plur", "Gender": "Neut"}}, {"lemmas": ["-que", "que"], "upos": "CCONJ"}]},
+      {"surface": "venit", "parts": [{"lemmas": ["veniō", "venio"], "upos": "VERB", "features": {"Person": "3", "Number": "Sing", "Mood": "Ind"}}]}
+    ]
+  },
+  {
+    "reader": "latin", "work": "aeneid-1", "cite": "1.1", "side": "la", "unit": 0, "line": 2,
+    "words": [
+      {"surface": "litora", "parts": [{"lemmas": ["lītus", "litus"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Plur", "Gender": "Neut"}}]},
+      {"surface": "multum", "parts": [{"lemmas": ["multum", "multus"], "upos": "ADV"}]},
+      {"surface": "ille", "parts": [{"lemmas": ["ille"], "upos": "PRON", "features": {"Case": "Nom", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "et", "parts": [{"lemmas": ["et"], "upos": "CCONJ"}]},
+      {"surface": "terris", "parts": [{"lemmas": ["terra"], "upos": "NOUN", "features": {"Case": "Abl", "Number": "Plur", "Gender": "Fem"}}]},
+      {"surface": "iactatus", "parts": [{"lemmas": ["iactō", "iacto", "jacto"], "upos": "VERB", "features": {"VerbForm": "Part", "Voice": "Pass", "Case": "Nom", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "et", "parts": [{"lemmas": ["et"], "upos": "CCONJ"}]},
+      {"surface": "alto", "parts": [{"lemmas": ["altum", "altus"], "features": {"Case": "Abl", "Number": "Sing", "Gender": "Neut"}}]}
+    ]
+  },
+  {
+    "reader": "latin", "work": "aeneid-1", "cite": "1.1", "side": "la", "unit": 0, "line": 3,
+    "words": [
+      {"surface": "vi", "parts": [{"lemmas": ["vīs", "vis"], "upos": "NOUN", "features": {"Case": "Abl", "Number": "Sing", "Gender": "Fem"}}]},
+      {"surface": "superum", "parts": [{"lemmas": ["superus", "superī", "superi"], "features": {"Case": "Gen", "Number": "Plur", "Gender": "Masc"}}]},
+      {"surface": "saevae", "parts": [{"lemmas": ["saevus"], "upos": "ADJ", "features": {"Case": "Gen", "Number": "Sing", "Gender": "Fem"}}]},
+      {"surface": "memorem", "parts": [{"lemmas": ["memor"], "upos": "ADJ", "features": {"Case": "Acc", "Number": "Sing", "Gender": "Fem"}}]},
+      {"surface": "Iunonis", "parts": [{"lemmas": ["Iūnō", "Iuno", "Juno"], "upos": "PROPN", "features": {"Case": "Gen", "Number": "Sing"}}]},
+      {"surface": "ob", "parts": [{"lemmas": ["ob"], "upos": "ADP"}]},
+      {"surface": "iram", "parts": [{"lemmas": ["īra", "ira"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Sing", "Gender": "Fem"}}]}
+    ]
+  },
+  {
+    "reader": "latin", "work": "aeneid-1", "cite": "1.8", "side": "la", "unit": 0, "line": 0,
+    "words": [
+      {"surface": "Musa", "parts": [{"lemmas": ["Mūsa", "Musa"], "upos": "NOUN", "features": {"Case": "Voc", "Number": "Sing", "Gender": "Fem"}}]},
+      {"surface": "mihi", "parts": [{"lemmas": ["ego"], "upos": "PRON", "features": {"Case": "Dat", "Number": "Sing", "Person": "1"}}]},
+      {"surface": "causas", "parts": [{"lemmas": ["causa"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Plur", "Gender": "Fem"}}]},
+      {"surface": "memora", "parts": [{"lemmas": ["memorō", "memoro"], "upos": "VERB", "features": {"Mood": "Imp", "Person": "2", "Number": "Sing"}}]},
+      {"surface": "quo", "parts": [{"lemmas": ["quī", "qui", "quis"], "upos": "DET", "features": {"Case": "Abl", "Number": "Sing", "Gender": "Neut", "PronType": "Int"}}]},
+      {"surface": "numine", "parts": [{"lemmas": ["nūmen", "numen"], "upos": "NOUN", "features": {"Case": "Abl", "Number": "Sing", "Gender": "Neut"}}]},
+      {"surface": "laeso", "parts": [{"lemmas": ["laedō", "laedo"], "upos": "VERB", "features": {"VerbForm": "Part", "Voice": "Pass", "Case": "Abl", "Number": "Sing", "Gender": "Neut"}}]}
+    ]
+  },
+  {
+    "reader": "latin", "work": "aeneid-1", "cite": "1.8", "side": "la", "unit": 0, "line": 1,
+    "words": [
+      {"surface": "quidve", "parts": [{"lemmas": ["quis", "quid"], "upos": "PRON", "features": {"Case": "Acc", "Number": "Sing", "Gender": "Neut", "PronType": "Int"}}, {"lemmas": ["-ve", "ve"], "upos": "CCONJ"}]},
+      {"surface": "dolens", "parts": [{"lemmas": ["doleō", "doleo"], "upos": "VERB", "features": {"VerbForm": "Part", "Tense": "Pres", "Case": "Nom", "Number": "Sing", "Gender": "Fem"}}]},
+      {"surface": "regina", "parts": [{"lemmas": ["rēgīna", "regina"], "upos": "NOUN", "features": {"Case": "Nom", "Number": "Sing", "Gender": "Fem"}}]},
+      {"surface": "deum", "parts": [{"lemmas": ["deus"], "upos": "NOUN", "features": {"Case": "Gen", "Number": "Plur", "Gender": "Masc"}}]},
+      {"surface": "tot", "parts": [{"lemmas": ["tot"]}]},
+      {"surface": "volvere", "parts": [{"lemmas": ["volvō", "volvo"], "upos": "VERB", "features": {"VerbForm": "Inf", "Voice": "Act"}}]},
+      {"surface": "casus", "parts": [{"lemmas": ["cāsus", "casus"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Plur", "Gender": "Masc"}}]}
+    ]
+  },
+  {
+    "reader": "latin", "work": "aeneid-1", "cite": "1.8", "side": "la", "unit": 0, "line": 2,
+    "words": [
+      {"surface": "insignem", "parts": [{"lemmas": ["īnsignis", "insignis"], "upos": "ADJ", "features": {"Case": "Acc", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "pietate", "parts": [{"lemmas": ["pietās", "pietas"], "upos": "NOUN", "features": {"Case": "Abl", "Number": "Sing", "Gender": "Fem"}}]},
+      {"surface": "virum", "parts": [{"lemmas": ["vir"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "tot", "parts": [{"lemmas": ["tot"]}]},
+      {"surface": "adire", "parts": [{"lemmas": ["adeō", "adeo"], "upos": "VERB", "features": {"VerbForm": "Inf", "Voice": "Act"}}]},
+      {"surface": "labores", "parts": [{"lemmas": ["labor"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Plur", "Gender": "Masc"}}]}
+    ]
+  },
+  {
+    "reader": "latin", "work": "aeneid-1", "cite": "1.8", "side": "la", "unit": 0, "line": 3,
+    "words": [
+      {"surface": "impulerit", "parts": [{"lemmas": ["impellō", "impello"], "upos": "VERB", "features": {"Mood": "Sub", "Person": "3", "Number": "Sing"}}]},
+      {"surface": "Tantaene", "parts": [{"lemmas": ["tantus"], "features": {"Case": "Nom", "Number": "Plur", "Gender": "Fem"}}, {"lemmas": ["-ne", "ne"], "upos": "PART"}]},
+      {"surface": "animis", "parts": [{"lemmas": ["animus"], "upos": "NOUN", "features": {"Case": "Dat", "Number": "Plur", "Gender": "Masc"}}]},
+      {"surface": "caelestibus", "parts": [{"lemmas": ["caelestis"], "upos": "ADJ", "features": {"Case": "Dat", "Number": "Plur", "Gender": "Masc"}}]},
+      {"surface": "irae", "parts": [{"lemmas": ["īra", "ira"], "upos": "NOUN", "features": {"Case": "Nom", "Number": "Plur", "Gender": "Fem"}}]}
+    ]
+  },
+  {
+    "reader": "sanskrit", "work": "bhagavad-gita-1", "cite": "1", "side": "sa", "unit": 0, "line": 0,
+    "words": [
+      {"surface": "dhṛtarāṣṭra", "parts": [{"lemmas": ["dhṛtarāṣṭra"], "upos": "PROPN", "features": {"Case": "Nom", "Number": "Sing"}}]},
+      {"surface": "uvāca", "parts": [{"lemmas": ["vac"], "upos": "VERB", "features": {"Person": "3", "Number": "Sing", "Mood": "Ind"}}]}
+    ]
+  },
+  {
+    "reader": "sanskrit", "work": "bhagavad-gita-1", "cite": "1", "side": "sa", "unit": 1, "line": 0,
+    "words": [
+      {"surface": "dharmakṣetre", "parts": [{"lemmas": ["dharma"], "upos": "NOUN"}, {"lemmas": ["kṣetra"], "upos": "NOUN", "features": {"Case": "Loc", "Number": "Sing", "Gender": "Neut"}}]},
+      {"surface": "kurukṣetre", "parts": [{"lemmas": ["kurukṣetra"], "upos": "PROPN", "features": {"Case": "Loc", "Number": "Sing"}}]},
+      {"surface": "samavetā", "parts": [{"lemmas": ["samaveta", "sam-ava-i"], "features": {"Case": "Nom", "Number": "Plur", "Gender": "Masc"}}]},
+      {"surface": "yuyutsavaḥ", "parts": [{"lemmas": ["yuyutsu"], "upos": "ADJ", "features": {"Case": "Nom", "Number": "Plur", "Gender": "Masc"}}]}
+    ]
+  },
+  {
+    "reader": "sanskrit", "work": "bhagavad-gita-1", "cite": "1", "side": "sa", "unit": 1, "line": 1,
+    "words": [
+      {"surface": "māmakāḥ", "parts": [{"lemmas": ["māmaka"], "features": {"Case": "Nom", "Number": "Plur", "Gender": "Masc"}}]},
+      {"surface": "pāṇḍavāścaiva", "parts": [{"lemmas": ["pāṇḍava"], "features": {"Case": "Nom", "Number": "Plur", "Gender": "Masc"}}, {"lemmas": ["ca"], "upos": "CCONJ"}, {"lemmas": ["eva"], "upos": "PART"}]},
+      {"surface": "kimakurvata", "parts": [{"lemmas": ["kim"], "upos": "PRON", "features": {"Case": "Acc", "Number": "Sing", "Gender": "Neut", "PronType": "Int"}}, {"lemmas": ["kṛ"], "upos": "VERB", "features": {"Person": "3", "Number": "Plur", "Mood": "Ind"}}]},
+      {"surface": "sañjaya", "parts": [{"lemmas": ["sañjaya", "saṃjaya"], "upos": "PROPN", "features": {"Case": "Voc", "Number": "Sing"}}]}
+    ]
+  },
+  {
+    "reader": "sanskrit", "work": "bhagavad-gita-1", "cite": "2", "side": "sa", "unit": 0, "line": 0,
+    "words": [
+      {"surface": "sañjaya", "parts": [{"lemmas": ["sañjaya", "saṃjaya"], "upos": "PROPN", "features": {"Case": "Nom", "Number": "Sing"}}]},
+      {"surface": "uvāca", "parts": [{"lemmas": ["vac"], "upos": "VERB", "features": {"Person": "3", "Number": "Sing", "Mood": "Ind"}}]}
+    ]
+  },
+  {
+    "reader": "sanskrit", "work": "bhagavad-gita-1", "cite": "2", "side": "sa", "unit": 1, "line": 0,
+    "words": [
+      {"surface": "dṛṣṭvā", "parts": [{"lemmas": ["dṛś"], "upos": "VERB", "features": {"VerbForm": "Conv"}}]},
+      {"surface": "tu", "parts": [{"lemmas": ["tu"]}]},
+      {"surface": "pāṇḍavānīkaṃ", "parts": [{"lemmas": ["pāṇḍava"]}, {"lemmas": ["anīka"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Sing", "Gender": "Neut"}}]},
+      {"surface": "vyūḍhaṃ", "parts": [{"lemmas": ["vyūḍha", "vi-vah", "vivah"], "features": {"Case": "Acc", "Number": "Sing", "Gender": "Neut"}}]},
+      {"surface": "duryodhanastadā", "parts": [{"lemmas": ["duryodhana"], "upos": "PROPN", "features": {"Case": "Nom", "Number": "Sing"}}, {"lemmas": ["tadā"], "upos": "ADV"}]}
+    ]
+  },
+  {
+    "reader": "sanskrit", "work": "bhagavad-gita-1", "cite": "2", "side": "sa", "unit": 1, "line": 1,
+    "words": [
+      {"surface": "ācāryamupasaṅgamya", "parts": [{"lemmas": ["ācārya"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Sing", "Gender": "Masc"}}, {"lemmas": ["upa-saṃ-gam", "upasaṃgam", "upasaṅgam"], "upos": "VERB", "features": {"VerbForm": "Conv"}}]},
+      {"surface": "rājā", "parts": [{"lemmas": ["rājan"], "upos": "NOUN", "features": {"Case": "Nom", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "vacanamabravīt", "parts": [{"lemmas": ["vacana"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Sing", "Gender": "Neut"}}, {"lemmas": ["brū"], "upos": "VERB", "features": {"Person": "3", "Number": "Sing", "Mood": "Ind"}}]}
+    ]
+  },
+  {
+    "reader": "sanskrit", "work": "bhagavad-gita-2", "cite": "22", "side": "sa", "unit": 0, "line": 0,
+    "words": [
+      {"surface": "vāsāṃsi", "parts": [{"lemmas": ["vāsas"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Plur", "Gender": "Neut"}}]},
+      {"surface": "jīrṇāni", "parts": [{"lemmas": ["jīrṇa"], "upos": "ADJ", "features": {"Case": "Acc", "Number": "Plur", "Gender": "Neut"}}]},
+      {"surface": "yathā", "parts": [{"lemmas": ["yathā"]}]},
+      {"surface": "vihāya", "parts": [{"lemmas": ["vi-hā", "vihā"], "upos": "VERB", "features": {"VerbForm": "Conv"}}]},
+      {"surface": "navāni", "parts": [{"lemmas": ["nava"], "upos": "ADJ", "features": {"Case": "Acc", "Number": "Plur", "Gender": "Neut"}}]},
+      {"surface": "gṛhṇāti", "parts": [{"lemmas": ["grah"], "upos": "VERB", "features": {"Person": "3", "Number": "Sing", "Tense": "Pres"}}]},
+      {"surface": "naro'parāṇi", "parts": [{"lemmas": ["nara"], "upos": "NOUN", "features": {"Case": "Nom", "Number": "Sing", "Gender": "Masc"}}, {"lemmas": ["apara"], "upos": "ADJ", "features": {"Case": "Acc", "Number": "Plur", "Gender": "Neut"}}]}
+    ]
+  },
+  {
+    "reader": "sanskrit", "work": "bhagavad-gita-2", "cite": "22", "side": "sa", "unit": 0, "line": 1,
+    "words": [
+      {"surface": "tathā", "parts": [{"lemmas": ["tathā"], "upos": "ADV"}]},
+      {"surface": "śarīrāṇi", "parts": [{"lemmas": ["śarīra"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Plur", "Gender": "Neut"}}]},
+      {"surface": "vihāya", "parts": [{"lemmas": ["vi-hā", "vihā"], "upos": "VERB", "features": {"VerbForm": "Conv"}}]},
+      {"surface": "jīrṇānyanyāni", "parts": [{"lemmas": ["jīrṇa"], "upos": "ADJ", "features": {"Case": "Acc", "Number": "Plur", "Gender": "Neut"}}, {"lemmas": ["anya"], "features": {"Case": "Acc", "Number": "Plur", "Gender": "Neut"}}]},
+      {"surface": "saṃyāti", "parts": [{"lemmas": ["saṃ-yā", "saṃyā"], "upos": "VERB", "features": {"Person": "3", "Number": "Sing", "Tense": "Pres"}}]},
+      {"surface": "navāni", "parts": [{"lemmas": ["nava"], "upos": "ADJ", "features": {"Case": "Acc", "Number": "Plur", "Gender": "Neut"}}]},
+      {"surface": "dehī", "parts": [{"lemmas": ["dehin"], "features": {"Case": "Nom", "Number": "Sing", "Gender": "Masc"}}]}
+    ]
+  },
+  {
+    "reader": "sanskrit", "work": "bhagavad-gita-2", "cite": "23", "side": "sa", "unit": 0, "line": 0,
+    "words": [
+      {"surface": "nainaṃ", "parts": [{"lemmas": ["na"]}, {"lemmas": ["enad", "ena"], "upos": "PRON", "features": {"Case": "Acc", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "chindanti", "parts": [{"lemmas": ["chid"], "upos": "VERB", "features": {"Person": "3", "Number": "Plur", "Tense": "Pres"}}]},
+      {"surface": "śastrāṇi", "parts": [{"lemmas": ["śastra"], "upos": "NOUN", "features": {"Case": "Nom", "Number": "Plur", "Gender": "Neut"}}]},
+      {"surface": "nainaṃ", "parts": [{"lemmas": ["na"]}, {"lemmas": ["enad", "ena"], "upos": "PRON", "features": {"Case": "Acc", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "dahati", "parts": [{"lemmas": ["dah"], "upos": "VERB", "features": {"Person": "3", "Number": "Sing", "Tense": "Pres"}}]},
+      {"surface": "pāvakaḥ", "parts": [{"lemmas": ["pāvaka"], "upos": "NOUN", "features": {"Case": "Nom", "Number": "Sing", "Gender": "Masc"}}]}
+    ]
+  },
+  {
+    "reader": "sanskrit", "work": "bhagavad-gita-2", "cite": "23", "side": "sa", "unit": 0, "line": 1,
+    "words": [
+      {"surface": "na", "parts": [{"lemmas": ["na"]}]},
+      {"surface": "cainaṃ", "parts": [{"lemmas": ["ca"], "upos": "CCONJ"}, {"lemmas": ["enad", "ena"], "upos": "PRON", "features": {"Case": "Acc", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "kledayantyāpo", "parts": [{"lemmas": ["klid", "kleday"], "upos": "VERB", "features": {"Person": "3", "Number": "Plur", "Tense": "Pres"}}, {"lemmas": ["ap", "āp"], "upos": "NOUN", "features": {"Case": "Nom", "Number": "Plur", "Gender": "Fem"}}]},
+      {"surface": "na", "parts": [{"lemmas": ["na"]}]},
+      {"surface": "śoṣayati", "parts": [{"lemmas": ["śuṣ", "śoṣay"], "upos": "VERB", "features": {"Person": "3", "Number": "Sing", "Tense": "Pres"}}]},
+      {"surface": "mārutaḥ", "parts": [{"lemmas": ["māruta"], "upos": "NOUN", "features": {"Case": "Nom", "Number": "Sing", "Gender": "Masc"}}]}
+    ]
+  },
+  {
+    "reader": "muqaddimah", "work": "preface", "cite": "3", "side": "ar", "unit": 0, "line": 0,
+    "words": [
+      {"surface": "يقول", "parts": [{"lemmas": ["قَالَ", "قال"], "upos": "VERB", "features": {"Aspect": "Imp", "Person": "3", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "العبد", "parts": [{"lemmas": ["عَبْد", "عبد"], "upos": "NOUN", "features": {"Case": "Nom", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "الفقير", "parts": [{"lemmas": ["فَقِير", "فقير"], "upos": "ADJ", "features": {"Case": "Nom", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "إلى", "parts": [{"lemmas": ["إِلَى", "إلى"], "upos": "ADP"}]},
+      {"surface": "الله", "parts": [{"lemmas": ["اللَّه", "الله"], "upos": "PROPN", "features": {"Case": "Gen", "Number": "Sing"}}]},
+      {"surface": "تعالى", "parts": [{"lemmas": ["تَعَالَى", "تعالى"], "upos": "VERB", "features": {"Aspect": "Perf", "Person": "3", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "الغني", "parts": [{"lemmas": ["غَنِيّ", "غني"], "upos": "ADJ", "features": {"Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "بلطفه", "parts": [{"lemmas": ["بِ", "ب"], "upos": "ADP"}, {"lemmas": ["لُطْف", "لطف"], "upos": "NOUN", "features": {"Case": "Gen", "Number": "Sing"}}, {"lemmas": ["هُوَ", "هو"], "upos": "PRON", "features": {"Person": "3", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "عبد", "parts": [{"lemmas": ["عَبْد", "عبد"], "features": {"Case": "Nom", "Number": "Sing"}}]},
+      {"surface": "الرحمن", "parts": [{"lemmas": ["الرَّحْمَن", "الرحمن", "رَحْمَن", "رحمن"], "features": {"Case": "Gen", "Number": "Sing"}}]},
+      {"surface": "بن", "parts": [{"lemmas": ["اِبْن", "ابن", "بن"], "upos": "NOUN", "features": {"Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "محمد", "parts": [{"lemmas": ["مُحَمَّد", "محمد"], "upos": "PROPN", "features": {"Case": "Gen", "Number": "Sing"}}]},
+      {"surface": "بن", "parts": [{"lemmas": ["اِبْن", "ابن", "بن"], "upos": "NOUN", "features": {"Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "خلدون", "parts": [{"lemmas": ["خَلْدُون", "خلدون"], "upos": "PROPN", "features": {"Case": "Gen", "Number": "Sing"}}]},
+      {"surface": "الحضرمي", "parts": [{"lemmas": ["حَضْرَمِيّ", "حضرمي"], "features": {"Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "وفقه", "parts": [{"lemmas": ["وَفَّقَ", "وفق"], "upos": "VERB", "features": {"Aspect": "Perf", "Person": "3", "Number": "Sing", "Gender": "Masc"}}, {"lemmas": ["هُوَ", "هو"], "upos": "PRON", "features": {"Person": "3", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "الله", "parts": [{"lemmas": ["اللَّه", "الله"], "upos": "PROPN", "features": {"Case": "Nom", "Number": "Sing"}}]}
+    ]
+  },
+  {
+    "reader": "muqaddimah", "work": "preface", "cite": "5", "side": "ar", "unit": 0, "line": 0, "prefix": true,
+    "words": [
+      {"surface": "أما", "parts": [{"lemmas": ["أَمَّا", "أما"]}]},
+      {"surface": "بعد", "parts": [{"lemmas": ["بَعْد", "بعد"], "upos": "ADV"}]},
+      {"surface": "فإن", "parts": [{"lemmas": ["فَ", "ف"]}, {"lemmas": ["إِنَّ", "إن"]}]},
+      {"surface": "فن", "parts": [{"lemmas": ["فَنّ", "فن"], "upos": "NOUN", "features": {"Case": "Acc", "Number": "Sing"}}]},
+      {"surface": "التاريخ", "parts": [{"lemmas": ["تَارِيخ", "تاريخ"], "upos": "NOUN", "features": {"Case": "Gen", "Number": "Sing"}}]},
+      {"surface": "من", "parts": [{"lemmas": ["مِنْ", "من"], "upos": "ADP"}]},
+      {"surface": "الفنون", "parts": [{"lemmas": ["فَنّ", "فن"], "upos": "NOUN", "features": {"Case": "Gen", "Number": "Plur"}}]},
+      {"surface": "التي", "parts": [{"lemmas": ["الَّتِي", "التي", "الَّذِي", "الذي"], "upos": "PRON", "features": {"Number": "Sing", "Gender": "Fem"}}]},
+      {"surface": "تتداوله", "parts": [{"lemmas": ["تَدَاوَلَ", "تداول"], "upos": "VERB", "features": {"Aspect": "Imp", "Person": "3", "Number": "Sing", "Gender": "Fem"}}, {"lemmas": ["هُوَ", "هو"], "upos": "PRON", "features": {"Person": "3", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "الأمم", "parts": [{"lemmas": ["أُمَّة", "أمة"], "upos": "NOUN", "features": {"Case": "Nom", "Number": "Plur"}}]},
+      {"surface": "والأجيال", "parts": [{"lemmas": ["وَ", "و"], "upos": "CCONJ"}, {"lemmas": ["جِيل", "جيل"], "upos": "NOUN", "features": {"Case": "Nom", "Number": "Plur"}}]},
+      {"surface": "وتشد", "parts": [{"lemmas": ["وَ", "و"], "upos": "CCONJ"}, {"lemmas": ["شَدَّ", "شد"], "upos": "VERB", "features": {"Aspect": "Imp", "Person": "3", "Number": "Sing", "Gender": "Fem"}}]},
+      {"surface": "إليه", "parts": [{"lemmas": ["إِلَى", "إلى"], "upos": "ADP"}, {"lemmas": ["هُوَ", "هو"], "upos": "PRON", "features": {"Person": "3", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "الركائب", "parts": [{"lemmas": ["رَكُوبَة", "ركوبة", "رَكِيبَة", "ركيبة"], "upos": "NOUN", "features": {"Case": "Nom", "Number": "Plur"}}]},
+      {"surface": "والرحال", "parts": [{"lemmas": ["وَ", "و"], "upos": "CCONJ"}, {"lemmas": ["رَحْل", "رحل"], "upos": "NOUN", "features": {"Case": "Nom", "Number": "Plur"}}]},
+      {"surface": "وتسمو", "parts": [{"lemmas": ["وَ", "و"], "upos": "CCONJ"}, {"lemmas": ["سَمَا", "سما"], "upos": "VERB", "features": {"Aspect": "Imp", "Person": "3", "Number": "Sing", "Gender": "Fem"}}]},
+      {"surface": "إلى", "parts": [{"lemmas": ["إِلَى", "إلى"], "upos": "ADP"}]},
+      {"surface": "معرفته", "parts": [{"lemmas": ["مَعْرِفَة", "معرفة"], "upos": "NOUN", "features": {"Case": "Gen", "Number": "Sing", "Gender": "Fem"}}, {"lemmas": ["هُوَ", "هو"], "upos": "PRON", "features": {"Person": "3", "Number": "Sing", "Gender": "Masc"}}]},
+      {"surface": "السوقة", "parts": [{"lemmas": ["سُوقَة", "سوقة"], "upos": "NOUN", "features": {"Case": "Nom"}}]},
+      {"surface": "والأغفال", "parts": [{"lemmas": ["وَ", "و"], "upos": "CCONJ"}, {"lemmas": ["غُفْل", "غفل"], "features": {"Case": "Nom", "Number": "Plur"}}]}
+    ]
+  }
+]
