@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove old reader data · Glossa</title>
+<style>
+  :root { color-scheme: light dark; font: 1.15rem/1.5 system-ui, sans-serif }
+  main { max-width: 34rem; margin: 10vh auto; padding: 1rem }
+  button { padding: .65em 1em; font: inherit }
+</style>
+<main>
+  <a href="./">Glossa</a>
+  <h1>Remove old reader data</h1>
+  <p>This permanently deletes the former reader’s offline books, progress, bookmarks, study cards, preferences, and session from this browser. It leaves the new library and your online account alone.</p>
+  <p>Close other reader tabs first. This cannot be undone.</p>
+  <button type="button" id="remove">Remove old data from this device</button>
+  <p role="status" id="result"></p>
+</main>
+<script type="module">
+  const button = document.querySelector("#remove");
+  const result = document.querySelector("#result");
+  button.onclick = async () => {
+    if (!confirm("Permanently delete the former reader’s data in this browser?")) return;
+    button.disabled = true;
+    try {
+      const root = await navigator.storage.getDirectory();
+      try {
+        await root.removeEntry("classics-reader-v1", { recursive: true });
+      } catch (error) {
+        if (error.name !== "NotFoundError") throw error;
+      }
+      for (const name of await caches.keys()) {
+        if (/^classics-reader-(shell-|assets-v)/.test(name)) await caches.delete(name);
+      }
+      for (const key of Object.keys(localStorage)) {
+        if (/^(theme|classics-catalog-cache|cr-(font-size|line-height|reading-mode|marks|outline|sync-session|sync-last)|(?:script|aid)-[a-zA-Z-]+|[a-z-]+-script)$/.test(key)) {
+          localStorage.removeItem(key);
+        }
+      }
+      result.textContent = "Old reader data removed from this browser.";
+    } catch (error) {
+      result.textContent = `Cleanup incomplete. Close other reader tabs and try again. ${error.message}`;
+      button.disabled = false;
+    }
+  };
+</script>
+</html>

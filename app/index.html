@@ -14,7 +14,7 @@
       (() => {
         try {
           const d = document.documentElement.dataset;
-          const theme = localStorage.getItem("theme");
+          const theme = localStorage.getItem("glossa:theme");
           const resolved = theme === "dark" || theme === "sepia"
             ? theme
             : !theme && matchMedia("(prefers-color-scheme: dark)").matches
@@ -23,9 +23,9 @@
           if (resolved !== "light") d.theme = resolved;
           const colors = { light: "#faf9f6", sepia: "#f5efe2", dark: "#141618" };
           document.querySelector('meta[name="theme-color"]')?.setAttribute("content", colors[resolved]);
-          const size = localStorage.getItem("cr-font-size");
+          const size = localStorage.getItem("glossa:cr-font-size");
           if (size === "sm" || size === "lg" || size === "xl") d.size = size;
-          const leading = localStorage.getItem("cr-line-height");
+          const leading = localStorage.getItem("glossa:cr-line-height");
           if (leading === "tight" || leading === "loose") d.leading = leading;
         } catch {}
       })();

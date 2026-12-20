@@ -51,7 +51,7 @@ function stampServiceWorker(): Plugin {
       }
       const version = hash.digest("hex").slice(0, 10);
       const src = readFileSync(swPath, "utf8")
-        .replace('const CACHE_NAME = "classics-reader-shell-dev";', `const CACHE_NAME = "classics-reader-shell-${version}";`)
+        .replace('const CACHE_NAME = "glossa-shell-dev";', `const CACHE_NAME = "glossa-shell-${version}";`)
         .replace("const PRECACHE_URLS = [];", `const PRECACHE_URLS = ${JSON.stringify(precache)};`);
       writeFileSync(swPath, src);
     },
