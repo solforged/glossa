@@ -994,7 +994,8 @@ export const bogdanovHedges = (ru: string, en: string): string[] => unlicensedHe
 interface RussianNoteFileSpec {
   path: string;
   allowNonRowKeys?: RegExp | ((key: string, validRowKeys: ReadonlySet<string>) => boolean);
-  allowSoCalledKeys?: ReadonlySet<string>;
+  /** Literal excerpts from the pinned FB2 notes, which are absent from the paragraph CoNLL-U. */
+  sourceExcerpts?: Readonly<Record<string, string>>;
 }
 
 interface RussianCorpusSpec {
@@ -1094,7 +1095,7 @@ function auditRussianCorpus(spec: RussianCorpusSpec): CheckResult {
         lang: "ru",
         checkPunctuation: false,
         checkQuotes: true,
-        allowSourceDependentHedges: nf.allowSoCalledKeys?.has(key) ?? false,
+        source: nf.sourceExcerpts?.[key],
       });
       // Verify unquoted/quoted Cyrillic "prints ..." claims against the anchored row's CoNLL-U Russian.
       const rowRu = ruBySlugRow.get(key);
@@ -1130,9 +1131,6 @@ export function isValidTektologyNonRowNoteKey(key: string, validRowKeys: Readonl
   return kind === "par" || validRowKeys.has(`${slug}:${num}`);
 }
 
-/** Tektology footnotes whose Russian source literally prints «так называемый» (verified in FB2). */
-const TEKTOLOGY_SO_CALLED_NOTES: ReadonlySet<string> = new Set(["n11", "n67"]);
-
 /** Audit the Bogdanov edition's English against the vendored Russian CoNLL-U. */
 export function auditBogdanov(strictCache = false): CheckResult {
   return auditRussianCorpus({
@@ -1157,11 +1155,22 @@ export function auditBogdanov(strictCache = false): CheckResult {
       })),
     ],
     noteFiles: [
-      { path: join(BOGDANOV_DATA, "notes.tsv"), allowNonRowKeys: /^n_[1-9]\d*$/u },
+      {
+        path: join(BOGDANOV_DATA, "notes.tsv"),
+        allowNonRowKeys: /^n_[1-9]\d*$/u,
+        sourceExcerpts: {
+          n_34: "Так называемый «безразличный чувственный тон»",
+          n_61: "так называемая «интроекция»",
+          n_72: "так называемые «критические» аргументы против психоэнергетики",
+        },
+      },
       {
         path: join(BOGDANOV_DATA, "tektology", "notes.tsv"),
         allowNonRowKeys: isValidTektologyNonRowNoteKey,
-        allowSoCalledKeys: TEKTOLOGY_SO_CALLED_NOTES,
+        sourceExcerpts: {
+          n11: "так называемого «хемотропизма»",
+          n67: "так называемого «двойного» или «множественного» сознания",
+        },
       },
     ],
   });
