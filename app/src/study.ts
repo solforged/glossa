@@ -825,6 +825,8 @@ export function paradigmDrillTier(
  * Selects target cells to blank/quiz from a `Paradigm` record, preferring cells containing
  * learner-saved/looked-up `priorityForms` and corpus-attested cells with distinct forms, and
  * populates each target with same-paradigm distractor forms for multiple-choice mode.
+ * When `allowedCells` is supplied, only cells whose key (or bare key after a dialect prefix like `epic:`)
+ * appears in `allowedCells` can be blanked, while distractors still draw from the full paradigm.
  */
 export function buildParadigmDrill(
   paradigm: Paradigm,
@@ -834,6 +836,8 @@ export function buildParadigmDrill(
     rng?: () => number;
     /** Learner-saved or looked-up forms, already in `fold`'s spelling. */
     priorityForms?: ReadonlySet<string>;
+    /** Restrict blanked target cells to these cell keys (dialect prefixes stripped automatically). */
+    allowedCells?: ReadonlySet<string>;
     /** The pack's spelling key, so variant spellings (diacritics, vowel signs) count as one form. Default: lower case. */
     fold?: (text: string) => string;
   } = {},
@@ -843,7 +847,14 @@ export function buildParadigmDrill(
   const distractorCount = Math.max(1, options.distractorCount ?? 3);
   const rng = options.rng ?? Math.random;
   const priorityForms = options.priorityForms;
+  const allowedCells = options.allowedCells;
   const fold = options.fold ?? ((text: string) => text.toLowerCase());
+  const isAllowed = (cellKey: string): boolean => {
+    if (!allowedCells) return true;
+    if (allowedCells.has(cellKey)) return true;
+    const colon = cellKey.indexOf(":");
+    return colon >= 0 && allowedCells.has(cellKey.slice(colon + 1));
+  };
 
   const allKeys = [...new Set([...Object.keys(paradigm.cells), ...Object.keys(paradigm.attested)])];
   interface RawCell {
@@ -876,6 +887,7 @@ export function buildParadigmDrill(
       const k = fold(f);
       if (!uniqueForms.has(k)) uniqueForms.set(k, f);
     }
+    if (!isAllowed(cellKey)) continue;
     cells.push({
       cellKey,
       forms,
@@ -885,8 +897,8 @@ export function buildParadigmDrill(
     });
   }
 
-  // Need at least 2 distinct surface forms in the paradigm for a meaningful drill.
-  if (uniqueForms.size < 2) return [];
+  // Need at least 2 distinct surface forms in the paradigm for a meaningful drill and at least one eligible target cell.
+  if (uniqueForms.size < 2 || !cells.length) return [];
 
   // Rank cells: saved/looked-up priority forms first, then attested forms, lightly jittered for variety.
   const ranked = cells
@@ -1112,6 +1124,48 @@ export function nextVocabStatus(current: VocabStatus): VocabStatus {
 /** The tracked features still being learned, the ones the reader marks in the text. */
 export function learningGrammarKeys(statuses: Readonly<Record<string, VocabStatus>>): string[] {
   return Object.keys(statuses).filter((key) => statuses[key] === VOCAB_LEARNING);
+}
+
+/**
+ * Picks the grammar feature(s) that Find / Drill links from a word should target:
+ * - whichever chips on this word are marked Learning (so links follow what the learner is actively tracking),
+ * - otherwise the single most distinctive feature (non-indicative Mood > HebConj/HebBinyan > VerbForm > non-present
+ *   Tense > non-nominative Case > non-active Voice > fallback first chip).
+ */
+export function selectFocusGrammarFeatures<T extends { key: string; label: string }>(
+  chips: readonly T[],
+  statuses: Readonly<Record<string, VocabStatus>>,
+): T[] {
+  const learning = chips.filter((c) => statuses[c.key] === VOCAB_LEARNING);
+  if (learning.length) return learning;
+  if (!chips.length) return [];
+
+  const rank = (key: string): number => {
+    const pairs = parseGrammarKey(key);
+    const dim = grammarDimension(key);
+    if (dim === "Mood") return pairs.Mood?.length === 1 && pairs.Mood[0] === "Ind" ? 60 : 10;
+    if (dim === "HebConj") return 12;
+    if (dim === "HebBinyan") return pairs.HebBinyan?.length === 1 && pairs.HebBinyan[0] === "PAAL" ? 35 : 15;
+    if (dim === "VerbForm") return 20;
+    if (dim === "Tense") return pairs.Tense?.length === 1 && pairs.Tense[0] === "Pres" && !pairs.Aspect?.length ? 55 : 25;
+    if (dim === "Case") return pairs.Case?.length === 1 && pairs.Case[0] === "Nom" ? 45 : 30;
+    if (dim === "Voice") return pairs.Voice?.length === 1 && pairs.Voice[0] === "Act" ? 65 : 40;
+    if (dim === "Aspect") return 32;
+    if (dim === "Degree") return 42;
+    if (dim === "Definite" || dim === "Strength") return 48;
+    return 70;
+  };
+
+  let best = chips[0]!;
+  let bestRank = rank(best.key);
+  for (let i = 1; i < chips.length; i++) {
+    const r = rank(chips[i]!.key);
+    if (r < bestRank) {
+      best = chips[i]!;
+      bestRank = r;
+    }
+  }
+  return [best];
 }
 
 /** RFC 4180 CSV: CRLF rows, fields quoted when they hold a comma, quote or line break, as spreadsheets and Anki expect. */

@@ -2582,6 +2582,13 @@ body.mode-veil .col.translation[aria-expanded="true"] > * {
 .an .wp-gloss { font-style: normal; }
 .an .reading { color: var(--muted); font-size: 0.92rem; }
 .an-parse { font-style: italic; color: var(--muted); }
+.an-parse-btn {
+  padding: 0;
+  border-bottom: 1px dotted var(--rule);
+  text-align: start;
+  cursor: pointer;
+}
+.an-parse-btn:hover { color: var(--fg); border-bottom-color: var(--accent); }
 .an-count {
   color: var(--muted);
   text-decoration: none;
@@ -2678,6 +2685,100 @@ body.mode-veil .col.translation[aria-expanded="true"] > * {
   text-overflow: ellipsis;
 }
 
+/* On-demand Form card above the dictionaries: verb type, construction cue, contrastive slice, tracking, and full table. */
+.form-card {
+  margin: 0.15rem 0 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 4px);
+  background: color-mix(in srgb, var(--surface-2) 45%, var(--bg));
+}
+.form-card > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.65rem;
+  padding: 0.42rem 0.65rem;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--ui);
+  font-size: 0.74rem;
+}
+.form-card > summary::-webkit-details-marker { display: none; }
+.form-card > summary::before {
+  content: "▸";
+  color: var(--accent);
+  font-size: 0.72rem;
+  transition: transform 120ms ease;
+}
+.form-card[open] > summary::before { content: "▾"; }
+.fc-summary-label {
+  color: var(--accent);
+  font-weight: 500;
+}
+.fc-type {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.fc-body {
+  padding: 0.1rem 0.7rem 0.65rem;
+  border-top: 1px solid var(--border);
+}
+.fc-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  margin: 0.45rem 0 0.4rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+.fc-parts > div {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.32rem;
+}
+.fc-parts dt {
+  font-family: var(--ui);
+  font-size: 0.68rem;
+  color: var(--faint);
+}
+.fc-parts dd {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--fg);
+}
+.fc-construction {
+  margin: 0.45rem 0 0.2rem;
+  font-size: 0.92rem;
+  line-height: 1.46;
+  color: var(--fg);
+}
+.fc-use {
+  margin: 0 0 0.45rem;
+  font-size: 0.86rem;
+  font-style: italic;
+  line-height: 1.44;
+  color: var(--muted);
+}
+.para-slice {
+  margin: 0.45rem 0 0.35rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.para-slice .para-table {
+  margin: 0.25rem 0 0.35rem;
+  max-width: 34rem;
+}
+.form-card .gchips {
+  margin: 0.5rem 0 0.25rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+}
+.form-card .paradigm-details {
+  margin-top: 0.4rem;
+}
+
 /* The grammar of the form, with its paradigm: each feature a toggle, untracked → learning → known. */
 .gchips {
   display: flex;
@@ -2699,6 +2800,23 @@ body.mode-veil .col.translation[aria-expanded="true"] > * {
 .gchip[data-gstate="1"] { color: var(--mark-grammar-fg); background: var(--mark-grammar); border-bottom-color: transparent; padding-inline: 0.2em; }
 .gchip[data-gstate="3"] { color: var(--accent); border-bottom-color: transparent; }
 .gchip[data-gstate="3"]::before { content: "✓ "; }
+.gchips-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.65rem;
+  margin-inline-start: auto;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+  font-size: 0.72rem;
+}
+.gchips-actions a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.gchips-actions a:hover {
+  text-decoration: underline;
+}
 
 /* Dictionary rendering inside the apparatus & lemma pages */
 .dict { margin-top: 0.5rem; }

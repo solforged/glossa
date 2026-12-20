@@ -8,11 +8,13 @@ import { readingForms } from "../../src/lib/morph";
 import type { PackedSiteMeta } from "../../src/lib/pack-codec";
 import { selectParadigm, type Paradigm } from "../../src/lib/paradigm";
 import type { WorkInfo } from "../../src/sites/types";
+import { resolvePackId } from "../../src/sites/registry";
 import type { AnalysisSummary, CardKind, DecodedRow, SavedCardRecord, SectionVocab, VocabStateRecord } from "./protocol";
 import {
   grammarDimension,
   packGrammarFeatureLabel,
   grammarFeaturesOf,
+  selectFocusGrammarFeatures,
   truncateAtWord,
   VOCAB_KNOWN,
   VOCAB_LABELS,
@@ -463,22 +465,57 @@ export function formSearchExamples(groups: readonly GrammarGroup[]): string[] {
   return [...groups].sort((a, b) => rank(a) - rank(b)).slice(0, 2).map((g) => g.options[0]!.label);
 }
 
+export interface GrammarLinkContext {
+  readerId: string;
+  packId: string;
+  workSlug?: string;
+  hasTables?: boolean;
+}
+
+/** Reactive Find / Drill links for a word's grammar chips, targeting Learning features or the most distinctive feature. */
+export function renderGrammarActionLinks(
+  chips: readonly { key: string; label: string }[],
+  statuses: Readonly<Record<string, VocabStatus>>,
+  ctx: GrammarLinkContext,
+): string {
+  const focus = selectFocusGrammarFeatures(chips, statuses);
+  if (!focus.length) return "";
+  const label = focus.map((c) => c.label).join(" + ");
+  const findQs = new URLSearchParams();
+  for (const c of focus) findQs.append("f", c.key);
+  if (ctx.workSlug) findQs.set("work", ctx.workSlug);
+  const findHref = `#/${encodeURIComponent(ctx.readerId)}/forms?${findQs}`;
+  const drillQs = (tab: "parsing" | "paradigms") => {
+    const qs = new URLSearchParams({ tab, ed: ctx.readerId });
+    for (const c of focus) qs.append("g", c.key);
+    return `#/words/${encodeURIComponent(ctx.packId)}/study?${qs}`;
+  };
+  return `<span class="gchips-actions">`
+    + `<a href="${findHref}" title="Every ${esc(label)} in ${ctx.workSlug ? "this work" : "these texts"}">Find ${esc(label)}</a>`
+    + `<a href="${drillQs("parsing")}" title="Parse ${esc(label)} forms in context">Drill parsing</a>`
+    + (ctx.hasTables ? `<a href="${drillQs("paradigms")}" title="Inflection cloze for ${esc(label)} forms">Drill forms</a>` : "")
+    + `</span>`;
+}
+
 /** One toggle per grammar feature the readings carry ("aorist", "optative", "middle"), cycling untracked → learning → known. */
 export function renderGrammarChips(
   morphs: readonly string[],
   pack: LanguagePack,
   statuses: Readonly<Record<string, VocabStatus>>,
+  linkContext?: GrammarLinkContext,
 ): string {
   const chips = [...new Set(morphs.flatMap((m) => grammarFeaturesOf(m)))]
     .map((key) => ({ key, label: packGrammarFeatureLabel(key, (m) => pack.describeMorph(m)) }))
     .filter((c): c is { key: string; label: string } => !!c.label);
   if (!chips.length) return "";
+  const actionsHtml = linkContext ? renderGrammarActionLinks(chips, statuses, linkContext) : "";
   return `<div class="gchips" role="group" aria-label="Grammar you are learning"><span class="gchips-label">Learn the form</span>`
     + chips.map(({ key, label }) => {
       const st = statuses[key] ?? VOCAB_NEW;
       return `<button type="button" class="gchip" data-gfeat="${esc(key)}" data-glabel="${esc(label)}" data-gstate="${st}" `
         + `aria-pressed="${st !== VOCAB_NEW}" title="${esc(grammarChipTitle(label, st))}">${esc(label)}</button>`;
     }).join("")
+    + actionsHtml
     + `</div>`;
 }
 
@@ -748,20 +785,62 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
 
     const hit = dicts[first.lemma] ?? undefined;
     const tables = pack.tables;
+    const dialect = tables?.dialect?.(collectionId);
     const paradigm = tables && selectParadigm(paradigms[first.lemma] ?? [], first.lemma, tables.kind(first.morph, first.lemma));
     const props = paradigm?.label
       ? [...new Set(readings.flatMap((r) => pack.describeMorph(r.morph, { tableLabel: paradigm.label }).props))]
       : [...new Set(morphs.flatMap((m) => m.props))];
 
-    const openParadigm = i === 0 && paradigm?.kind !== "verb";
+    const writtenForm = enclitic ? undefined : (words.length === 1 ? words[0]! : word);
+    const highlightCells = tables ? readings.flatMap((r) => tables.cells(r.morph, r.lemma)) : [];
+    const explanation = pack.explainForm?.(first.morph, first.lemma, { paradigm, form: writtenForm, dialect }) ?? null;
+    const sliceHtml = tables?.sliceHtml && paradigm
+      ? tables.sliceHtml(paradigm, { id: `word-slice-${i}`, highlight: highlightCells, form: writtenForm, dialect })
+      : "";
+    const hasFormCard = Boolean(explanation || sliceHtml);
+
+    const readingMorphs = readings.map((r) => r.morph);
+    const readingFeatKeys = [...new Set(readingMorphs.flatMap((m) => grammarFeaturesOf(m)))];
+    const hasLearningGrammar = Boolean(grammar && readingFeatKeys.some((k) => grammar[k] === VOCAB_LEARNING));
+    const packId = resolvePackId(pack.code) ?? pack.code;
+    const grammarHtml = grammar
+      ? renderGrammarChips(readingMorphs, pack, grammar, {
+          readerId,
+          packId,
+          workSlug,
+          hasTables: Boolean(tables),
+        })
+      : "";
+
+    const openParadigm = !hasFormCard && i === 0 && paradigm?.kind !== "verb";
     const paradigmHtml = tables && paradigm
-      ? `<details class="paradigm-details"${openParadigm ? " open" : ""}><summary>${tables.heading(paradigm.kind)}</summary>`
+      ? `<details class="paradigm-details"${openParadigm ? " open" : ""}><summary>${hasFormCard ? `Full ${tables.heading(paradigm.kind).toLowerCase()}` : tables.heading(paradigm.kind)}</summary>`
         + tables.html(paradigm, {
           id: `word-paradigm-${i}`,
-          highlight: readings.flatMap((r) => tables.cells(r.morph, r.lemma)),
-          form: enclitic ? undefined : (words.length === 1 ? words[0]! : word),
+          highlight: highlightCells,
+          form: writtenForm,
+          dialect,
         })
         + "</details>"
+      : "";
+
+    const formCardHtml = hasFormCard
+      ? (() => {
+          const summaryMeta = explanation?.wordType ? `<span class="fc-type">${esc(explanation.wordType)}</span>` : "";
+          const partsHtml = explanation?.principalParts?.length
+            ? `<dl class="fc-parts">${explanation.principalParts.map(([label, form]) =>
+                `<div><dt>${esc(label)}</dt><dd lang="${esc(pack.code)}"${dirAttr}>${esc(form)}</dd></div>`,
+              ).join("")}</dl>`
+            : "";
+          const noteHtml = explanation
+            ? `<p class="fc-construction">${esc(explanation.construction)}</p>`
+              + (explanation.use ? `<p class="fc-use">${esc(explanation.use)}</p>` : "")
+            : "";
+          return `<details class="form-card"${hasLearningGrammar ? " open" : ""}>`
+            + `<summary><span class="fc-summary-label">How it’s formed</span>${summaryMeta}</summary>`
+            + `<div class="fc-body">${partsHtml}${noteHtml}${sliceHtml}${grammarHtml}${paradigmHtml}</div>`
+            + `</details>`;
+        })()
       : "";
 
     const dictHtml = dictionaryHtmlFor(pack, hit, {
@@ -820,17 +899,24 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
         + `${first.count.toLocaleString("en")}×</a>`
       : "";
 
+    const parseHtml = parse
+      ? hasFormCard
+        ? `<button type="button" class="an-parse an-parse-btn" data-toggle-form-card title="Show or hide how this form is built">${esc(parse)}</button>`
+        : `<span class="an-parse">${esc(parse)}</span>`
+      : "";
+
     return `<div class="an" data-i="${i}" data-cite="${esc(cite)}" data-tok="${tokIdx}">
       ${seg}<div class="an-head"><span class="lemma" lang="${esc(pack.code)}"${dirAttr}><a href="${lemmaHref}">${esc(displayLemma)}</a></span>${readingTag}${sourceBadges[first.src] ?? ""}
-        ${quickGlossHtml}${parse ? `<span class="an-parse">${esc(parse)}</span>` : ""}${count}
+        ${quickGlossHtml}${parseHtml}${count}
         ${renderStatusDot(pack.code, first.lemma, first.homograph, first.lemmaId, first.morph, status, lookups)}
       </div>
       ${otherReadings}
       <div class="wp-learn-bar">${cardBtns}</div>
       ${renderWordPanelNoteRow(savedAtToken)}
+      ${formCardHtml}
       ${dictBlock}
-      ${grammar ? renderGrammarChips(readings.map((r) => r.morph), pack, grammar) : ""}
-      ${paradigmHtml}
+      ${hasFormCard ? "" : grammarHtml}
+      ${hasFormCard ? "" : paradigmHtml}
     </div>`;
   });
 

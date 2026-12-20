@@ -1,20 +1,24 @@
 import { describe, expect, it } from "bun:test";
 import { pack as araPack } from "../../packs/ara/index";
 import { pack as fasPack } from "../../packs/fas/index";
+import { pack as grcPack } from "../../packs/grc/index";
 import { pack as lzhPack } from "../../packs/lzh/index";
 import type { DictHit } from "../../src/lib/dict";
 import type { PackedSiteMeta } from "../../src/lib/pack-codec";
+import type { Paradigm } from "../../src/lib/paradigm";
 import type { AnalysisSummary, DecodedRow } from "./protocol";
 import {
   applyReadingAid,
   formatReadingHtml,
   isRowVocalized,
   originalTokenText,
+  renderGrammarActionLinks,
   renderLemmaReadingHtml,
   renderRowHtml,
   renderWordPanelBody,
   resolveTokenAid,
 } from "./render";
+import { VOCAB_LEARNING, VOCAB_NEW } from "./study";
 
 const BASE_SITE: PackedSiteMeta = {
   id: "test",
@@ -346,5 +350,98 @@ describe("applyReadingAid DOM round-trip", () => {
     } finally {
       (globalThis as unknown as { document: Document }).document = prevDoc;
     }
+  });
+});
+
+describe("word panel Form card and reactive grammar links", () => {
+  const dokeoPara: Paradigm = {
+    lemma: "δοκέω",
+    kind: "verb",
+    cells: {
+      "act|pres_ind_1sg": ["δοκέω", "δοκῶ"],
+      "act|pres_ind_3sg": ["δοκεῖ"],
+      "act|pres_opt_3sg": ["δοκοίη"],
+      "act|fut_ind_1sg": ["δόξω"],
+    },
+    attested: { "act|pres_opt_3sg": { "δοκοίη": 2 } },
+    source: "wiktionary",
+  };
+
+  it("places the Form card above dictionaries, collapses by default, auto-opens on Learning grammar, and avoids duplicate bottom blocks", () => {
+    const baseInput = {
+      readerId: "greek",
+      collectionId: "plato",
+      workSlug: "euthyphro",
+      cite: "2b",
+      tokIdx: 4,
+      word: "δοκοίη",
+      site: BASE_SITE,
+      pack: grcPack,
+      analyses: [
+        analysis({ id: 1, lemma: "δοκέω", morph: "VERB Mood=Opt|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act" }),
+      ],
+      dicts: { "δοκέω": { entries: { lsj: [{ head: "δοκέω", sections: [{ senses: [{ gloss: "seem" }] }] }] } } },
+      partDicts: {},
+      paradigms: { "δοκέω": [dokeoPara] },
+      vocab: {},
+      cards: [],
+    };
+
+    const closed = renderWordPanelBody({ ...baseInput, grammar: {} });
+    expect(closed).toContain('<details class="form-card"><summary>');
+    expect(closed).toContain('data-toggle-form-card');
+    expect(closed.indexOf('<details class="form-card"')).toBeLessThan(closed.indexOf('<div class="dict">'));
+    expect(closed).toContain("Indicative vs. Optative");
+    expect(closed).toContain("Full conjugation");
+    expect(closed).toContain("#/greek/forms?f=Mood%3DOpt&work=euthyphro");
+    expect(closed).toContain("#/words/grc/study?tab=parsing&ed=greek&g=Mood%3DOpt");
+    expect(closed).toContain("#/words/grc/study?tab=paradigms&ed=greek&g=Mood%3DOpt");
+    // Only one gchips block (inside the Form card) and no duplicate bottom block.
+    expect(closed.match(/class="gchips"/g)?.length).toBe(1);
+
+    const autoOpen = renderWordPanelBody({ ...baseInput, grammar: { "Mood=Opt": VOCAB_LEARNING } });
+    expect(autoOpen).toContain('<details class="form-card" open>');
+  });
+
+  it("renders reactive Find and Drill links on non-Greek inflected packs without tables", () => {
+    const html = renderWordPanelBody({
+      readerId: "arabic",
+      workSlug: "muqaddimah",
+      cite: "1",
+      tokIdx: 0,
+      word: "كتب",
+      site: BASE_SITE,
+      pack: araPack,
+      analyses: [
+        analysis({ id: 1, lemma: "كَتَبَ", morph: "VERB Aspect=Perf|Gender=Masc|Mood=Ind|Number=Sing|Person=3|VerbForm=Fin|Voice=Act" }),
+      ],
+      dicts: {},
+      partDicts: {},
+      paradigms: {},
+      vocab: {},
+      cards: [],
+      grammar: {},
+    });
+    expect(html).not.toContain('class="form-card"');
+    expect(html).toContain("#/arabic/forms?f=Aspect%3DPerf&work=muqaddimah");
+    expect(html).toContain("#/words/ara/study?tab=parsing&ed=arabic&g=Aspect%3DPerf");
+    expect(html).not.toContain("tab=paradigms");
+  });
+
+  it("updates Find/Drill link targets to follow whichever chips are marked Learning", () => {
+    const chips = [
+      { key: "Aspect=|Tense=Past", label: "aorist" },
+      { key: "Mood=Opt", label: "optative" },
+      { key: "Voice=Act", label: "active" },
+    ];
+    const untouched = renderGrammarActionLinks(chips, {}, { readerId: "greek", packId: "grc", workSlug: "euthyphro", hasTables: true });
+    expect(untouched).toContain("Find optative");
+    const learningBoth = renderGrammarActionLinks(
+      chips,
+      { "Aspect=|Tense=Past": VOCAB_LEARNING, "Mood=Opt": VOCAB_LEARNING, "Voice=Act": VOCAB_NEW },
+      { readerId: "greek", packId: "grc", workSlug: "euthyphro", hasTables: true },
+    );
+    expect(learningBoth).toContain("Find aorist + optative");
+    expect(learningBoth).toContain("f=Aspect%3D%7CTense%3DPast&f=Mood%3DOpt&work=euthyphro");
   });
 });

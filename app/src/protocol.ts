@@ -527,6 +527,14 @@ export interface MorphDrillSet {
   morphsByUpos: Record<string, string[]>;
 }
 
+export interface ParadigmDrillPassage {
+  workSlug: string;
+  workAbbr: string;
+  workLevels: PackedWorkMeta["levels"];
+  rowCite: string;
+  match: string;
+}
+
 export interface ParadigmDrillItem {
   lemmaId: number;
   lemma: string;
@@ -536,6 +544,8 @@ export interface ParadigmDrillItem {
   vocabStatus: VocabStatus;
   paradigm: Paradigm;
   targets: ParadigmClozeCell[];
+  /** One attested passage per target cellKey (exact form match, or lemma occurrence fallback). */
+  passages?: Record<string, ParadigmDrillPassage>;
 }
 
 export type StorageResumeResult =
@@ -690,12 +700,22 @@ export interface WorkerMethods {
     limit?: number;
     seed?: number;
   }) => MorphDrillSet;
+  getMatchingMorphs: (args: {
+    readerId: string;
+    grammar: string[];
+    grammarAll?: boolean;
+  }) => string[];
   getParadigmDrills: (args: {
     readerId: string;
     packId: string;
     lemmaId?: number;
     kind?: string;
     vocabFocus?: "learning" | "known" | "frequent" | "all";
+    /** Grammar feature keys used to prioritize lemmas attested with matching forms. */
+    grammar?: string[];
+    grammarAll?: boolean;
+    /** Pack-defined cell keys eligible for blanking (computed from matching UD morphs). */
+    allowedCells?: string[];
     cellsPerParadigm?: number;
     limit?: number;
     seed?: number;

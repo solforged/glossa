@@ -129,7 +129,7 @@ export async function renderStudyRoom(
   const studyHash = (tab: StudyTab | undefined, edition: string) => {
     const qs = new URLSearchParams(tab ? { tab } : {});
     if (editions.length > 1) qs.set("ed", edition);
-    if (tab === "parsing") for (const g of initialGrammar) qs.append("g", g);
+    if (tab === "parsing" || tab === "paradigms") for (const g of initialGrammar) qs.append("g", g);
     return `#/words/${packId}/study?${qs}`;
   };
   const editionLine = (tab: StudyTab | undefined) => matterLineHtml(editions.map((id) => ({
@@ -197,7 +197,7 @@ export async function renderStudyRoom(
     } else if (tab === "parsing") {
       nextCleanup = await renderParsingTab(pane, readerId, home, pack, initialGrammar, isActive);
     } else {
-      nextCleanup = await renderParadigmsTab(pane, readerId, packId, pack, isActive);
+      nextCleanup = await renderParadigmsTab(pane, readerId, packId, home, pack, initialGrammar, isActive);
     }
     if (!isActive()) {
       nextCleanup?.();
@@ -307,6 +307,28 @@ async function renderPassagesTab(
   await loadPassages();
 }
 
+/** Shared Grammar <select> filter for Parsing and Paradigms tabs. */
+function grammarSelectHtml(
+  id: string,
+  pack: LanguagePack,
+  grammarStatuses: Readonly<Record<string, number>>,
+  searchedGrammar: readonly string[],
+  learningKeys: readonly string[],
+): string {
+  const trackedKeys = Object.keys(grammarStatuses)
+    .sort((a, b) => Number(grammarStatuses[b] === VOCAB_LEARNING) - Number(grammarStatuses[a] === VOCAB_LEARNING));
+  if (!trackedKeys.length && !searchedGrammar.length) return "";
+  const label = (key: string) => grammarFeatureLabel(key, (m) => pack.describeMorph(m)) || key;
+  return `<label>Grammar
+    <select id="${id}">
+      <option value="">Any form</option>
+      ${searchedGrammar.length ? `<option value="@search" selected>${esc(searchedGrammar.map(label).join(" + "))}</option>` : ""}
+      ${learningKeys.length > 1 ? `<option value="@learning">Everything I am learning (${learningKeys.length})</option>` : ""}
+      ${trackedKeys.map((k) => `<option value="${esc(k)}">${esc(label(k))}${grammarStatuses[k] === VOCAB_LEARNING ? "" : " (known)"}</option>`).join("")}
+    </select>
+  </label>`;
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Parsing tab: in-context morphology parsing drills (`getMorphDrills`)
 
@@ -327,9 +349,6 @@ async function renderParsingTab(
   const grammarStatuses = await db.call("getGrammarStatuses", { lang: home.langCode });
   if (!isActive()) return () => {};
   const learningKeys = learningGrammarKeys(grammarStatuses);
-  const trackedKeys = Object.keys(grammarStatuses)
-    .sort((a, b) => Number(grammarStatuses[b] === VOCAB_LEARNING) - Number(grammarStatuses[a] === VOCAB_LEARNING));
-  const featureLabel = (key: string) => grammarFeatureLabel(key, (m) => pack.describeMorph(m)) || key;
   let items: (MorphDrillItem & { choices: MorphDrillChoice[] })[] = [];
   let idx = 0;
   let score = 0;
@@ -356,16 +375,7 @@ async function renderParsingTab(
           <option value="learning">Learning / new</option>
         </select>
       </label>
-      ${trackedKeys.length || searchedGrammar.length
-        ? `<label>Grammar
-          <select id="md-grammar">
-            <option value="">Any form</option>
-            ${searchedGrammar.length ? `<option value="@search" selected>${esc(searchedGrammar.map(featureLabel).join(" + "))}</option>` : ""}
-            ${learningKeys.length > 1 ? `<option value="@learning">Everything I am learning (${learningKeys.length})</option>` : ""}
-            ${trackedKeys.map((k) => `<option value="${esc(k)}">${esc(featureLabel(k))}${grammarStatuses[k] === VOCAB_LEARNING ? "" : " (known)"}</option>`).join("")}
-          </select>
-        </label>`
-        : ""}
+      ${grammarSelectHtml("md-grammar", pack, grammarStatuses, searchedGrammar, learningKeys)}
       <button class="text-action" type="button" id="md-new">New set</button>
     </div>
     <div class="workbook" id="md-stage"></div>`;
@@ -552,11 +562,18 @@ async function renderParadigmsTab(
   pane: HTMLElement,
   readerId: string,
   packId: string,
+  home: ReaderHomeData,
   pack: LanguagePack,
+  searchedGrammar: readonly string[],
   isActive: () => boolean,
 ): Promise<() => void> {
   let vocabFocus: "all" | "learning" | "known" | "frequent" = "all";
   let kindFilter = "";
+  let grammarFilter = searchedGrammar.length ? "@search" : "";
+  const grammarStatuses = await db.call("getGrammarStatuses", { lang: home.langCode });
+  if (!isActive()) return () => {};
+  const learningKeys = learningGrammarKeys(grammarStatuses);
+
   let drills: ParadigmDrillItem[] = [];
   let flatPrompts: { item: ParadigmDrillItem; targetIdx: number }[] = [];
   let idx = 0;
@@ -590,6 +607,7 @@ async function renderParadigmsTab(
           <option value="frequent">Most frequent</option>
         </select>
       </label>
+      ${grammarSelectHtml("pd-grammar", pack, grammarStatuses, searchedGrammar, learningKeys)}
       <button class="text-action" type="button" id="pd-new">New set</button>
     </div>
     <div class="workbook" id="pd-stage"></div>`;
@@ -612,7 +630,8 @@ async function renderParadigmsTab(
     const { item, targetIdx } = flatPrompts[idx]!;
     const target = item.targets[targetIdx]!;
     const tableHtml = pack.tables
-      ? pack.tables.html(item.paradigm, { id: `pd-tbl-${idx}`, highlight: [target.cellKey] })
+      ? (pack.tables.sliceHtml?.(item.paradigm, { id: `pd-tbl-${idx}`, highlight: [target.cellKey] })
+        || pack.tables.html(item.paradigm, { id: `pd-tbl-${idx}`, highlight: [target.cellKey] }))
       : "";
 
     const choices = shuffleInPlace(
@@ -672,10 +691,18 @@ async function renderParadigmsTab(
         if (b.title) b.el.title = b.title;
       }
       const fb = stage.querySelector<HTMLElement>("#pd-fb")!;
+      const passage = item.passages?.[target.cellKey];
+      const passageLink = passage
+        ? (() => {
+            const citeLabel = formatCite({ slug: passage.workSlug, abbr: passage.workAbbr, levels: passage.workLevels }, passage.rowCite);
+            const href = `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(passage.workSlug)}?cite=${encodeURIComponent(passage.rowCite)}&w=${encodeURIComponent(passage.match)}`;
+            return ` · <a href="${href}">In context (${esc(citeLabel)})</a>`;
+          })()
+        : "";
       fb.innerHTML = `<div class="wb-feedback">
         <div class="wb-feedback-text">
           <span class="${ok ? "wb-feedback-ok" : "wb-feedback-err"}">${ok ? "Correct" : `Expected <span lang="${esc(pack.code)}">${esc(target.forms.join(" / "))}</span>`}</span>
-          ${!ok && given ? `<span class="muted">(you wrote “${esc(given)}”)</span>` : ""}
+          ${!ok && given ? `<span class="muted">(you wrote “${esc(given)}”)</span>` : ""}${passageLink}
         </div>
         <button class="rule-btn primary" type="button" id="pd-next">${idx + 1 < flatPrompts.length ? "Next →" : "Finish"}</button>
       </div>`;
@@ -723,11 +750,24 @@ async function renderParadigmsTab(
   const loadSet = async () => {
     const mySeq = ++loadSeq;
     stage.innerHTML = `<p class="muted">Preparing inflection set…</p>`;
+    const activeGrammar = grammarFilter === "@search" ? [...searchedGrammar]
+      : grammarFilter === "@learning" ? learningKeys
+        : grammarFilter ? [grammarFilter] : undefined;
+    const grammarAll = grammarFilter === "@search";
+    let allowedCells: string[] | undefined;
+    if (activeGrammar?.length && pack.tables) {
+      const morphs = await db.call("getMatchingMorphs", { readerId, grammar: activeGrammar, grammarAll });
+      if (!isActive() || mySeq !== loadSeq) return;
+      allowedCells = [...new Set(morphs.flatMap((ud) => pack.tables!.cells(ud, "")))];
+    }
     drills = await db.call("getParadigmDrills", {
       readerId,
       packId,
       kind: kindFilter || undefined,
       vocabFocus,
+      grammar: activeGrammar,
+      grammarAll,
+      allowedCells,
       cellsPerParadigm: 2,
       limit: 6,
     });
@@ -746,6 +786,10 @@ async function renderParadigmsTab(
   });
   pane.querySelector<HTMLSelectElement>("#pd-focus")?.addEventListener("change", (e) => {
     vocabFocus = (e.target as HTMLSelectElement).value as typeof vocabFocus;
+    void loadSet();
+  });
+  pane.querySelector<HTMLSelectElement>("#pd-grammar")?.addEventListener("change", (e) => {
+    grammarFilter = (e.target as HTMLSelectElement).value;
     void loadSet();
   });
   pane.querySelector("#pd-new")?.addEventListener("click", () => void loadSet());

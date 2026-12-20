@@ -25,6 +25,7 @@ import {
   grammarInventoryGroups,
   isRowVocalized,
   originalTokenText,
+  renderGrammarActionLinks,
   renderRowHtml,
   renderSectionVocabBody,
   renderWordPanelBody,
@@ -974,6 +975,12 @@ export async function renderWorkView(
       );
       return;
     }
+    const toggleForm = target.closest<HTMLButtonElement>("[data-toggle-form-card]");
+    if (toggleForm) {
+      const details = toggleForm.closest(".an")?.querySelector<HTMLDetailsElement>(".form-card");
+      if (details) details.open = !details.open;
+      return;
+    }
     const chip = target.closest<HTMLButtonElement>("[data-gfeat]");
     if (chip) {
       const feat = chip.dataset.gfeat!;
@@ -988,6 +995,21 @@ export async function renderWorkView(
           b.dataset.gstate = String(status);
           b.setAttribute("aria-pressed", String(status !== VOCAB_NEW));
           b.title = grammarChipTitle(label, status);
+        });
+        scholiaBody.querySelectorAll<HTMLElement>(".gchips").forEach((group) => {
+          const groupChips = [...group.querySelectorAll<HTMLButtonElement>("[data-gfeat]")].map((b) => ({
+            key: b.dataset.gfeat!,
+            label: b.dataset.glabel!,
+          }));
+          const nextHtml = renderGrammarActionLinks(groupChips, grammarStatuses, {
+            readerId,
+            packId: packId || pack.code,
+            workSlug: slug,
+            hasTables: Boolean(pack.tables),
+          });
+          const existing = group.querySelector(".gchips-actions");
+          if (existing) existing.outerHTML = nextHtml;
+          else if (nextHtml) group.insertAdjacentHTML("beforeend", nextHtml);
         });
         grammarMatch = createGrammarMatcher(learningGrammarKeys(grammarStatuses));
         markGrammar(textEl);

@@ -43,6 +43,7 @@ import {
   requeueReviewCard,
   resolveCardSegment,
   scheduleReview,
+  selectFocusGrammarFeatures,
   scriptLangForText,
   summarizeReviewScope,
   toCsv,
@@ -1242,5 +1243,53 @@ describe("review queue, truncation, paradigm kinds, and script tags", () => {
     expect(matchesTextQuery("xue", lzhPack.searchKey, ["學", "xué · learn"])).toBe(true);
     expect(matchesTextQuery("krsna", sanPack.searchKey, ["अर्जुन", "Arjuna, friend of Kṛṣṇa"])).toBe(true);
     expect(matchesTextQuery("aeneas", latPack.searchKey, ["Aeneas", "Æneas, Trojan hero"])).toBe(true);
+  });
+});
+
+describe("grammar focus selection and allowedCells paradigm cloze filtering", () => {
+  test("selectFocusGrammarFeatures follows Learning chips and otherwise picks the most distinctive feature", () => {
+    const optVerb = [
+      { key: "Aspect=|Tense=Past", label: "aorist" },
+      { key: "Mood=Opt", label: "optative" },
+      { key: "Person=3", label: "3rd person" },
+    ];
+    expect(selectFocusGrammarFeatures(optVerb, {}).map((c) => c.key)).toEqual(["Mood=Opt"]);
+    expect(selectFocusGrammarFeatures(optVerb, { "Aspect=|Tense=Past": VOCAB_LEARNING }).map((c) => c.key)).toEqual(["Aspect=|Tense=Past"]);
+
+    const perfInd = [
+      { key: "Aspect=Perf|Tense=Past", label: "perfect" },
+      { key: "Mood=Ind", label: "indicative" },
+      { key: "Voice=Act", label: "active" },
+    ];
+    expect(selectFocusGrammarFeatures(perfInd, {}).map((c) => c.key)).toEqual(["Aspect=Perf|Tense=Past"]);
+  });
+
+  test("buildParadigmDrill restricts targets to allowedCells (including epic: keys) while drawing distractors from the full paradigm", () => {
+    const p: Paradigm = {
+      lemma: "λύω",
+      kind: "verb",
+      cells: {
+        "act|pres_ind_1sg": ["λύω"],
+        "act|pres_ind_3sg": ["λύει"],
+        "act|pres_opt_3sg": ["λύοι"],
+        "epic:act|aor_opt_3sg": ["λύσειε"],
+      },
+      attested: {},
+      source: "wiktionary",
+    };
+    const targets = buildParadigmDrill(p, {
+      maxTargets: 3,
+      distractorCount: 2,
+      rng: mulberry32(7),
+      allowedCells: new Set(["act|pres_opt_3sg", "act|aor_opt_3sg"]),
+      fold: grcPack.fold,
+    });
+    expect(targets.map((t) => t.cellKey).sort()).toEqual(["act|pres_opt_3sg", "epic:act|aor_opt_3sg"]);
+    for (const t of targets) expect(t.distractors.length).toBe(2);
+
+    expect(buildParadigmDrill(p, {
+      allowedCells: new Set(["act|fut_opt_3sg"]),
+      fold: grcPack.fold,
+    })).toEqual([]);
   });
 });

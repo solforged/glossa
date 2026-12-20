@@ -88,6 +88,7 @@ import type {
   MyWordsData,
   OutlineEntry,
   ParadigmDrillItem,
+  ParadigmDrillPassage,
   ProgressRecord,
   ReaderHomeData,
   ReferenceScope,
@@ -3341,28 +3342,62 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     return { items, morphsByUpos: poolRecord };
   },
 
+  getMatchingMorphs({ readerId, grammar, grammarAll }): string[] {
+    if (!grammar.length) return [];
+    const corpusDb = getPackDb(`corpus-${readerId}.db`);
+    const match = createGrammarMatcher(grammar, grammarAll);
+    return queryRows<{ ud: string }>(corpusDb, "SELECT ud FROM morphs")
+      .map((r) => r.ud)
+      .filter(match);
+  },
+
   async getParadigmDrills({
     readerId,
     packId,
     lemmaId,
     kind,
     vocabFocus = "all",
+    grammar,
+    grammarAll,
+    allowedCells,
     cellsPerParadigm = 3,
     limit = 10,
     seed,
   }): Promise<ParadigmDrillItem[]> {
     const corpusFile = `corpus-${readerId}.db`;
     const corpusDb = getPackDb(corpusFile);
-    const { meta, worksBySlug } = getCorpusCache(corpusFile);
+    const { meta, worksBySlug, worksById } = getCorpusCache(corpusFile);
     const langCode = meta.lang_code!;
     const langFile = resolveLangFile(packId, langCode);
     const hasLangPara = hasPackFile(langFile) && getBlockBoundaries(langFile, getPackDb(langFile), "para_blocks").length > 0;
     const hasCorpusPara = getBlockBoundaries(corpusFile, corpusDb, "para_blocks").length > 0;
     if (!hasLangPara && !hasCorpusPara) return [];
+    const allowedSet = allowedCells ? new Set(allowedCells) : undefined;
+    if (allowedSet && !allowedSet.size) return [];
 
     const rng = mulberry32(seed ?? Date.now());
     const userVocab = loadUserVocabMap(langCode);
     const { fold } = spellingForLang(langCode);
+
+    // When filtering by grammar (e.g. Mood=Opt), identify lemmas attested with matching morphs so rare forms surface first.
+    let grammarLemmaIds: Set<number> | null = null;
+    if (grammar?.length) {
+      const match = createGrammarMatcher(grammar, grammarAll);
+      const morphIds = queryRows<{ id: number; ud: string }>(corpusDb, "SELECT id, ud FROM morphs")
+        .filter((m) => match(m.ud))
+        .map((m) => m.id);
+      if (morphIds.length) {
+        grammarLemmaIds = new Set<number>();
+        for (let i = 0; i < morphIds.length; i += 400) {
+          const slice = morphIds.slice(i, i + 400);
+          for (const a of queryRows<{ lemma_id: number }>(
+            corpusDb,
+            `SELECT DISTINCT lemma_id FROM analyses WHERE morph_id IN (${slice.map(() => "?").join(",")})`,
+            slice,
+          )) grammarLemmaIds.add(a.lemma_id);
+        }
+      }
+    }
 
     // Collect saved cards and recent lookups in this corpus so paradigms and cells that tripped the reader surface first.
     const savedCards = queryRows<{ lemma: string; homograph: string; work_slug: string; cite: string; tok_idx: number }>(
@@ -3447,9 +3482,10 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       );
       // Higher frequency ranks earlier within a tier, with mild jitter so sessions rotate.
       const rankScore = Math.log1p(l.count) + rng() * 1.5;
-      return { ...l, status, tier, rankScore };
+      const grammarPriority = grammarLemmaIds ? (grammarLemmaIds.has(l.id) ? 0 : 1) : 0;
+      return { ...l, status, tier, rankScore, grammarPriority };
     });
-    prioritized.sort((a, b) => a.tier - b.tier || b.rankScore - a.rankScore);
+    prioritized.sort((a, b) => a.grammarPriority - b.grammarPriority || a.tier - b.tier || b.rankScore - a.rankScore);
 
     const preferredKindsForUpos = (upos: string): readonly string[] => {
       if (upos === "VERB" || upos === "AUX") return ["verb", "adj"];
@@ -3459,8 +3495,58 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       return [];
     };
 
+    const findPassagesForLemma = (
+      targetLemmaId: number,
+      targets: readonly { cellKey: string; acceptedForms: readonly string[] }[],
+    ): Record<string, ParadigmDrillPassage> | undefined => {
+      const postings: { rowId: number; tokIdx: number }[] = [];
+      for (const pr of queryRows<{ postings: Uint8Array }>(
+        corpusDb,
+        "SELECT postings FROM lemma_postings WHERE lemma_id = ? LIMIT 8",
+        [targetLemmaId],
+      )) {
+        const decoded = decodePostings(asBytes(pr.postings));
+        const step = Math.max(1, Math.floor(decoded.length / 12));
+        for (let idx = 0; idx < decoded.length && postings.length < 64; idx += step) postings.push(decoded[idx]!);
+        if (postings.length >= 64) break;
+      }
+      if (!postings.length) return undefined;
+      const rowIds = [...new Set(postings.map((p) => p.rowId))];
+      const rowMap = new Map(
+        queryRows<{ id: number; work_id: number; cite: string; src_text: string; tok_blob: Uint8Array }>(
+          corpusDb,
+          `SELECT id, work_id, cite, src_text, tok_blob FROM rows WHERE id IN (${rowIds.map(() => "?").join(",")})`,
+          rowIds,
+        ).map((r) => [r.id, r]),
+      );
+      const targetFormSets = targets.map((t) => ({ cellKey: t.cellKey, forms: new Set(t.acceptedForms.map(fold)) }));
+      const passages: Record<string, ParadigmDrillPassage> = {};
+      let fallback: ParadigmDrillPassage | undefined;
+      for (const p of postings) {
+        const row = rowMap.get(p.rowId);
+        const work = row ? worksById.get(row.work_id) : undefined;
+        const tok = row && work ? decodeTokenStream(asBytes(row.tok_blob))[p.tokIdx] : undefined;
+        const match = tok ? row!.src_text.slice(tok.start, tok.start + tok.length).trim() : "";
+        if (!match) continue;
+        const hit: ParadigmDrillPassage = {
+          workSlug: work!.slug,
+          workAbbr: work!.meta.abbr,
+          workLevels: work!.meta.levels,
+          rowCite: row!.cite,
+          match,
+        };
+        fallback ??= hit;
+        const folded = fold(match);
+        for (const tf of targetFormSets) if (!passages[tf.cellKey] && tf.forms.has(folded)) passages[tf.cellKey] = hit;
+        if (Object.keys(passages).length === targetFormSets.length) break;
+      }
+      if (!fallback) return undefined;
+      for (const tf of targetFormSets) passages[tf.cellKey] ??= fallback;
+      return passages;
+    };
+
     const items: ParadigmDrillItem[] = [];
-    const maxScan = lemmaId !== undefined ? 1 : Math.min(prioritized.length, Math.max(limit * 20, 120));
+    const maxScan = lemmaId !== undefined ? 1 : Math.min(prioritized.length, Math.max(limit * 30, 180));
     for (let i = 0; i < maxScan && items.length < limit; i++) {
       const l = prioritized[i]!;
       const paras = await lookupMergedParadigms(corpusFile, langFile, l.fold);
@@ -3479,10 +3565,12 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         distractorCount: 3,
         rng,
         priorityForms: priorityFormsByLemma.get(l.lemma),
+        allowedCells: allowedSet,
         fold,
       });
       if (!targets.length) continue;
 
+      const passages = findPassagesForLemma(l.id, targets);
       items.push({
         lemmaId: l.id,
         lemma: l.lemma,
@@ -3492,6 +3580,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         vocabStatus: l.status,
         paradigm,
         targets,
+        ...(passages ? { passages } : {}),
       });
     }
     return items;
