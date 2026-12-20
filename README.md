@@ -1,7 +1,7 @@
 # Glossa
 
-Read annotated texts with a facing English translation.
+[Read original texts alongside English](https://reader.solforged.io/), with word lookup, study, and offline access.
 
-In `nix develop`, run `bun install --frozen-lockfile`, then `bun run fetch`,
-`bun run data`, `bun run pack`, and `bun run dev`. Set `READER` for another
-edition. The default is the Eddas.
+With the [source inputs](docs/deploy.md#source-inputs) available, `nix build` generates the library and `nix run` serves it at <http://127.0.0.1:4322/>. Progress stays in your browser.
+
+Use `nix develop` or `direnv allow` for Bun and Wrangler. See [deployment](docs/deploy.md) for sync and publishing.
