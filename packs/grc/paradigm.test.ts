@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import type { Analysis } from "../../scripts/core/types";
+import type { Paradigm } from "../../src/lib/paradigm";
 import { extract, ParadigmBuilder } from "./build/paradigms";
 import { dialectOf, trimEntry, type WiktEntry } from "./build/wiktionary";
 import { morphCells, paradigmKind, sameForm } from "./paradigm";
-import { paradigmHtml } from "./tables";
+import { paradigmHtml, paradigmSliceHtml } from "./tables";
 
 const table = (label: string, ...forms: [string, string][]) => [
   { form: label, tags: ["table-tags"] },
@@ -140,5 +141,81 @@ describe("paradigmHtml", () => {
     expect(counted).toMatch(/<span class="para-attested is-count" aria-label="attested 2× [^"]*">2<\/span>/u);
     expect(counted).toContain("A number counts the occurrences of forms attested");
     expect(paradigmHtml(twice!, { id: "t" })).toMatch(/<span class="para-attested" aria-label="attested 2× [^"]*">·<\/span>/u);
+  });
+});
+
+describe("paradigmSliceHtml", () => {
+  const verb: Paradigm = {
+    lemma: "δοκέω",
+    kind: "verb",
+    cells: {
+      "act|pres_ind_1sg": ["δοκέω", "δοκῶ"],
+      "act|pres_ind_3sg": ["δοκέει", "δοκεῖ"],
+      "act|pres_opt_1sg": ["δοκέοιμι", "δοκοίην"],
+      "act|pres_opt_3sg": ["δοκέοι", "δοκοίη"],
+      "act|pres_inf": ["δοκεῖν"],
+      "act|pres_part_m": ["δοκῶν"],
+      "act|pres_part_f": ["δοκοῦσα"],
+      "act|pres_part_n": ["δοκοῦν"],
+      "p_act_pres|nsm": ["δοκῶν"],
+      "p_act_pres|gsm": ["δοκοῦντος"],
+      "epic:act|perf_ind_3sg": ["δέδοκε"],
+    },
+    attested: {
+      "act|pres_opt_3sg": { "δοκοίη": 3 },
+    },
+    source: "wiktionary",
+  };
+
+  test("renders Indicative beside Optative for non-indicative finite verbs with only the clicked cell highlighted", () => {
+    const html = paradigmSliceHtml(verb, {
+      id: "s0",
+      highlight: morphCells("VERB Mood=Opt|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act"),
+      form: "δοκοίη",
+      dialect: "attic",
+    });
+    expect(html).toContain("<caption>Present active · Indicative vs. Optative</caption>");
+    expect(html).toContain('<th scope="col">indicative</th><th scope="col">optative</th>');
+    expect(html).toContain('class="para-cell is-current" data-cell="act|pres_opt_3sg"');
+    expect(html).toContain("δοκεῖ");
+    expect(html).not.toContain("2nd du");
+  });
+
+  test("falls back to Epic table when Attic lacks the tense and labels the caption clearly", () => {
+    const html = paradigmSliceHtml(verb, {
+      id: "s1",
+      highlight: morphCells("VERB Aspect=Perf|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act"),
+      form: "δέδοκε",
+      dialect: "attic",
+    });
+    expect(html).toContain("<caption>Perfect indicative active · Epic table</caption>");
+    expect(html).toContain('data-cell="epic:act|perf_ind_3sg"');
+  });
+
+  test("pairs infinitive with indicative anchor and highlights only the declined cell on participles", () => {
+    const inf = paradigmSliceHtml(verb, {
+      id: "s2",
+      highlight: morphCells("VERB Tense=Pres|VerbForm=Inf|Voice=Act"),
+      form: "δοκεῖν",
+      dialect: "attic",
+    });
+    expect(inf).toContain('class="para-cell is-current" data-cell="act|pres_inf"');
+    expect(inf).toContain("1st sg indicative");
+
+    const part = paradigmSliceHtml(verb, {
+      id: "s3",
+      highlight: morphCells("VERB Case=Gen|Gender=Masc|Number=Sing|Tense=Pres|VerbForm=Part|Voice=Act"),
+      form: "δοκοῦντος",
+      dialect: "attic",
+    });
+    expect(part).toContain("<caption>Present active participle · Singular</caption>");
+    expect(part).toContain('class="para-cell is-current" data-cell="p_act_pres|gsm"');
+    // Citation nominative strip stays unhighlighted when the declined table holds the clicked cell.
+    expect(part).not.toContain('class="para-cell is-current" data-cell="act|pres_part_m"');
+  });
+
+  test("returns empty string for non-verbs or missing tenses", () => {
+    expect(paradigmSliceHtml({ ...verb, kind: "noun" }, { id: "s4", highlight: ["|ns"] })).toBe("");
+    expect(paradigmSliceHtml(verb, { id: "s5", highlight: ["act|fut_ind_3sg"] })).toBe("");
   });
 });

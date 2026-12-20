@@ -62,6 +62,20 @@ export interface TableOptions {
   form?: string;
   /** Show how often each cell is attested (lemma pages) instead of only whether it is. */
   counts?: boolean;
+  /** Preferred dialect/register when a pack offers dialect tabs (e.g. "attic" or "epic"). */
+  dialect?: string;
+}
+
+/** Compact on-demand grammatical breakdown of an inflected form (word class, formation cue, prose use). */
+export interface FormExplanation {
+  /** Short classification of the word's inflectional type (e.g. "contract verb (-έω)", "athematic -μι verb"). */
+  wordType?: string;
+  /** Compact principal parts strip as [label, form] pairs. */
+  principalParts?: readonly (readonly [label: string, form: string])[];
+  /** Terse formation & recognition cue (stem, tense/mood sign, endings). */
+  construction: string;
+  /** Brief 1-line cue on what the form typically expresses in prose. */
+  use?: string;
 }
 
 /** Language-specific rules for tallying per-collection paradigm attestations during packing (`scripts/core/pack.ts`). */
@@ -89,6 +103,10 @@ export interface Tables {
   /** Heading of the panel's table block, e.g. "Declension". */
   heading(kind: string): string;
   html(paradigm: Paradigm, options: TableOptions): string;
+  /** Compact contrastive slice focused on the highlighted reading (e.g. Indicative beside Optative). */
+  sliceHtml?(paradigm: Paradigm, options: TableOptions): string;
+  /** Preferred dialect/register for a collection (e.g. "epic" for Homer/Hesiod, "attic" for Attic/Koine prose). */
+  dialect?(collectionId?: string): string | undefined;
   attestation?: TableAttestation;
 }
 
@@ -154,6 +172,12 @@ export interface LanguagePack {
   dictionaryEntry?(lemma: string): DictHit | undefined;
   /** Inflection tables; absent when the pack has none. */
   tables?: Tables;
+  /** Concise formation & usage explanation for an inflected form, optionally refined by its paradigm table. */
+  explainForm?(
+    morph: string,
+    lemma: string,
+    options?: { paradigm?: Paradigm; form?: string; dialect?: string },
+  ): FormExplanation | null;
   /** Label of the stored spelling in the script toggle, e.g. "IAST"; set together with `scripts`. */
   scriptLabel?: string;
   /** Other scripts the reader can display; absent when text is shown only as stored. */

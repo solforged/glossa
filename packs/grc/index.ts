@@ -1,9 +1,12 @@
 import type { LanguagePack } from "../../src/lang/types";
 import { DICTIONARIES } from "./dictionaries";
+import { explainGreekForm } from "./explain";
 import { describeMorph } from "./morph";
 import { EPIC, morphCells, paradigmKind, sameForm } from "./paradigm";
 import { fold, searchKey } from "./spelling";
-import { paradigmHtml } from "./tables";
+import { paradigmHtml, paradigmSliceHtml } from "./tables";
+
+const EPIC_COLLECTIONS = new Set(["homer", "hesiod", "hymns"]);
 
 export const pack: LanguagePack = {
   code: "grc",
@@ -11,12 +14,15 @@ export const pack: LanguagePack = {
   fold,
   searchKey,
   describeMorph,
+  explainForm: explainGreekForm,
   dictionaries: DICTIONARIES,
   tables: {
     kind: paradigmKind,
     cells: morphCells,
     heading: (kind) => (kind === "verb" ? "Conjugation" : "Declension"),
     html: paradigmHtml,
+    sliceHtml: paradigmSliceHtml,
+    dialect: (collectionId) => (collectionId && EPIC_COLLECTIONS.has(collectionId) ? "epic" : "attic"),
     attestation: {
       disambiguate: (cells, form, ref) => {
         const formsOf = (c: string) => [...(ref.cells[c] ?? []), ...(ref.cells[EPIC + c] ?? [])];
