@@ -7,19 +7,23 @@ import { PACK_CODES, resolvePackId, type PackId } from "../../../src/sites/regis
 import { setReviewInProgress } from "../account";
 import { languageLineHtml, matterLineHtml, readerHasForms, renderTopbar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
+import { formatSpanCite, normalizeTags, type HighlightReviewState } from "../highlights";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
 import type {
-  CardKind,
   CardsElsewhere,
+  DueHighlightReviewItem,
   DueReviewItem,
+  HighlightReviewSnapshot,
   LanguageSummary,
   MorphDrillItem,
   ParadigmDrillItem,
   ReaderHomeData,
   ReviewFacet,
+  ReviewQueueItem,
   ReviewSnapshot,
+  ReviewTagFacet,
 } from "../protocol";
-import { esc, renderLemmaReadingHtml } from "../render";
+import { esc, renderLemmaReadingHtml, renderSpanBreakdownBody, renderTagChipsHtml, wireSpanStructureInteractions } from "../render";
 import { appState, findCatalogReader, languageCrumbs, languageEditions, libraryCrumbs, toast } from "../state";
 import {
   availableParadigmKinds,
@@ -42,7 +46,9 @@ import {
   VOCAB_LEARNING,
   type MorphChoiceCandidate,
   type MorphDrillChoice,
+  type ReviewItemKind,
   type ReviewRating,
+  type VocabStatus,
 } from "../study";
 import { partialCoverageHtml, wirePartialCoverage } from "./library";
 import type { ViewHost } from "../view-host";
@@ -870,63 +876,80 @@ const RATING_LABELS: readonly (readonly [ReviewRating, string])[] = [
   [4, "Easy"],
 ];
 
-interface LapsedKnown {
-  lang: string;
-  lemma: string;
-  homograph: string;
-}
+type LapsedTarget =
+  | { kind: "vocab"; lang: string; lemma: string; homograph: string }
+  | { kind: "highlight"; id: string; label: string };
+
+type UndoSnapshot =
+  | { kind: "card"; snap: ReviewSnapshot }
+  | { kind: "highlight"; snap: HighlightReviewSnapshot };
 
 interface ReviewUndoEntry {
   idx: number;
-  item: DueReviewItem;
+  item: ReviewQueueItem;
   rating: ReviewRating;
-  snapshot: ReviewSnapshot | null;
+  snapshot: UndoSnapshot | null;
   promoted: boolean;
   /** Other due passages paused when this rating made the word Known, in descending index order. */
   paused?: { idx: number; item: DueReviewItem }[];
   wasReviewedBefore: boolean;
   wasPracticedBefore: boolean;
-  prevLapsedKnown: LapsedKnown | null;
+  prevLapsed: LapsedTarget | null;
 }
+
+const reviewKeyOf = (item: ReviewQueueItem): number | string =>
+  item.itemKind === "card" ? item.card.id : item.highlight.id;
 
 async function renderReviewPane(
   pane: HTMLElement,
-  options: { lang?: string; isActive: () => boolean; onVocabChange: () => void },
+  options: {
+    lang?: string;
+    initialKind?: ReviewItemKind | "";
+    initialTag?: string;
+    isActive: () => boolean;
+    onVocabChange: () => void;
+  },
 ): Promise<() => void> {
   const { isActive } = options;
   pane.innerHTML = `<div id="rv-filters"></div><div id="rv-stage"></div>`;
   const filtersEl = pane.querySelector<HTMLElement>("#rv-filters")!;
   const stageEl = pane.querySelector<HTMLElement>("#rv-stage")!;
 
-  let queue: DueReviewItem[] = [];
+  let queue: ReviewQueueItem[] = [];
   let elsewhere: CardsElsewhere[] = [];
   let facets: ReviewFacet[] = [];
-  let availableKinds: CardKind[] = [];
+  let availableKinds: ReviewItemKind[] = [];
+  let availableTags: ReviewTagFacet[] = [];
   let totalSaved = 0;
   let practiceAll = false;
   let practiceRemaining = 0;
   let corpusFilter = "";
-  let kindFilter: CardKind | "" = "";
+  let kindFilter: ReviewItemKind | "" = options.initialKind ?? "";
+  let tagFilter = options.initialTag ? (normalizeTags([options.initialTag])[0] ?? "") : "";
+  if (tagFilter && !kindFilter) kindFilter = "highlight";
   let idx = 0;
   let revealed = false;
   let trExpanded = false;
   let editingNote = false;
   let busy = false;
-  let reviewedIds = new Set<number>();
-  const practicedIds = new Set<number>();
+  let reviewedIds = new Set<number | string>();
+  const practicedIds = new Set<number | string>();
   let ratingCounts: Record<ReviewRating, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
   let promotedCount = 0;
   let sessionStartedAt: number | null = null;
   let sessionEndedAt: number | null = null;
   let undoStack: ReviewUndoEntry[] = [];
-  let lastLapsedKnown: LapsedKnown | null = null;
+  let lastLapsed: LapsedTarget | null = null;
   let renderSeq = 0;
   let queueGen = 0;
+  let queueMutSeq = 0;
   let unmounted = false;
   /** True once the pane is torn down, its tab was switched away, or a newer render superseded `seq`. */
   const stale = (seq: number) => unmounted || !isActive() || seq !== renderSeq;
-  const sameLemma = (a: LapsedKnown, b: LapsedKnown) =>
-    a.lang === b.lang && a.lemma === b.lemma && a.homograph === b.homograph;
+  const sameLemma = (
+    a: { lang: string; lemma: string; homograph: string },
+    b: { lang: string; lemma: string; homograph: string },
+  ) => a.lang === b.lang && a.lemma === b.lemma && a.homograph === b.homograph;
 
   const notifyReviewUpdated = (dueReviewCount: number) => {
     appState.bootInfo.dueReviewCount = dueReviewCount;
@@ -946,17 +969,25 @@ async function renderReviewPane(
     sessionStartedAt = null;
     sessionEndedAt = null;
     undoStack = [];
-    lastLapsedKnown = null;
+    lastLapsed = null;
+  };
+
+  const KIND_LABELS: Readonly<Record<ReviewItemKind, string>> = {
+    word: "Words",
+    form: "Forms",
+    highlight: "Highlights",
   };
 
   const renderFilters = () => {
     const showCorpus = facets.length > 1 || Boolean(corpusFilter);
     const showKind = availableKinds.length > 1 || Boolean(kindFilter);
-    if (!showCorpus && !showKind) {
+    const showTag = (availableTags.length > 0 || Boolean(tagFilter)) && (kindFilter === "" || kindFilter === "highlight");
+    if (!showCorpus && !showKind && !showTag) {
       filtersEl.innerHTML = "";
       return;
     }
     const allDue = facets.reduce((n, f) => n + f.due, 0);
+    const kindChoices = [...new Set([...availableKinds, ...(kindFilter ? [kindFilter] : [])])];
     filtersEl.innerHTML = `<div class="filter-strip rv-filters">
       ${showCorpus
         ? `<label>Edition
@@ -974,8 +1005,18 @@ async function renderReviewPane(
         ? `<label>Cards
             <select id="rv-kind">
               <option value=""${kindFilter === "" ? " selected" : ""}>All</option>
-              <option value="word"${kindFilter === "word" ? " selected" : ""}>Words</option>
-              <option value="form"${kindFilter === "form" ? " selected" : ""}>Forms</option>
+              ${kindChoices.map((k) => `<option value="${k}"${kindFilter === k ? " selected" : ""}>${KIND_LABELS[k]}</option>`).join("")}
+            </select>
+          </label>`
+        : ""}
+      ${showTag
+        ? `<label>Tag
+            <select id="rv-tag">
+              <option value=""${tagFilter === "" ? " selected" : ""}>Any tag</option>
+              ${availableTags.map((t) => {
+                const count = t.due > 0 ? `${t.due} due` : String(t.total);
+                return `<option value="${esc(t.tag)}"${t.tag === tagFilter ? " selected" : ""}>${esc(t.tag)} (${count})</option>`;
+              }).join("")}
             </select>
           </label>`
         : ""}
@@ -991,10 +1032,17 @@ async function renderReviewPane(
     if (target.id === "rv-corpus") {
       corpusFilter = target.value;
       kindFilter = "";
+      tagFilter = "";
       practicedIds.clear();
       void loadQueue(false);
     } else if (target.id === "rv-kind") {
-      kindFilter = target.value as CardKind | "";
+      kindFilter = target.value as ReviewItemKind | "";
+      if (kindFilter !== "highlight") tagFilter = "";
+      practicedIds.clear();
+      void loadQueue(false);
+    } else if (target.id === "rv-tag") {
+      tagFilter = target.value;
+      if (tagFilter) kindFilter = "highlight";
       practicedIds.clear();
       void loadQueue(false);
     }
@@ -1011,6 +1059,7 @@ async function renderReviewPane(
       lang: options.lang,
       corpusId: corpusFilter || undefined,
       kind: kindFilter || undefined,
+      tag: tagFilter || undefined,
       excludeIds: includeAll && practicedIds.size ? [...practicedIds] : undefined,
       limit: REVIEW_BATCH_LIMIT,
       includeAll,
@@ -1026,11 +1075,18 @@ async function renderReviewPane(
       if (corpusFilter && !res.facets.some((f) => f.corpusId === corpusFilter)) {
         corpusFilter = "";
         kindFilter = "";
+        tagFilter = "";
         await loadQueue(includeAll, { ...opts, _retried: true });
         return;
       }
       if (kindFilter && !res.availableKinds.includes(kindFilter)) {
         kindFilter = "";
+        tagFilter = "";
+        await loadQueue(includeAll, { ...opts, _retried: true });
+        return;
+      }
+      if (tagFilter && !res.availableTags.some((t) => t.tag === tagFilter)) {
+        tagFilter = "";
         await loadQueue(includeAll, { ...opts, _retried: true });
         return;
       }
@@ -1040,6 +1096,7 @@ async function renderReviewPane(
     elsewhere = res.elsewhere;
     facets = res.facets;
     availableKinds = res.availableKinds;
+    availableTags = res.availableTags;
     totalSaved = res.totalSaved;
     practiceRemaining = includeAll ? res.remaining : 0;
     idx = 0;
@@ -1052,26 +1109,29 @@ async function renderReviewPane(
     await renderCard();
   };
 
-  const setQueuedVocabStatus = (target: LapsedKnown, status: typeof VOCAB_LEARNING | typeof VOCAB_KNOWN) => {
+  const setQueuedVocabStatus = (
+    target: { lang: string; lemma: string; homograph: string },
+    status: typeof VOCAB_LEARNING | typeof VOCAB_KNOWN,
+  ) => {
     for (const q of queue) {
-      if (sameLemma(q.vocab, target)) q.vocab = { ...q.vocab, status };
+      if (q.itemKind === "card" && sameLemma(q.vocab, target)) q.vocab = { ...q.vocab, status };
     }
   };
 
-  const demoteToLearning = async (target: LapsedKnown) => {
+  const demoteToLearning = async (target: Extract<LapsedTarget, { kind: "vocab" }>) => {
     if (busy) return;
     busy = true;
     try {
-      const res = await db.call("setVocabStatus", { ...target, status: VOCAB_LEARNING });
+      const res = await db.call("setVocabStatus", { lang: target.lang, lemma: target.lemma, homograph: target.homograph, status: VOCAB_LEARNING });
       notifyReviewUpdated(res.dueReviewCount);
       setQueuedVocabStatus(target, VOCAB_LEARNING);
-      if (lastLapsedKnown && sameLemma(lastLapsedKnown, target)) lastLapsedKnown = null;
+      if (lastLapsed?.kind === "vocab" && sameLemma(lastLapsed, target)) lastLapsed = null;
       options.onVocabChange();
       if (!unmounted && isActive()) await renderCard();
       toast("Moved back to Learning", {
         actionLabel: "Undo",
         onAction: () => {
-          void db.call("setVocabStatus", { ...target, status: VOCAB_KNOWN })
+          void db.call("setVocabStatus", { lang: target.lang, lemma: target.lemma, homograph: target.homograph, status: VOCAB_KNOWN })
             .then((undo) => {
               notifyReviewUpdated(undo.dueReviewCount);
               setQueuedVocabStatus(target, VOCAB_KNOWN);
@@ -1080,6 +1140,115 @@ async function renderReviewPane(
               toast("Restored to Known");
             })
             .catch((err) => toast(`Could not update status: ${err instanceof Error ? err.message : String(err)}`));
+        },
+      });
+    } catch (err) {
+      toast(`Could not update status: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      busy = false;
+    }
+  };
+
+  const setHighlightStateInQueue = (id: string, reviewState: HighlightReviewState) => {
+    for (const q of queue) {
+      if (q.itemKind === "highlight" && q.highlight.id === id) {
+        q.highlight = { ...q.highlight, reviewState };
+      }
+    }
+  };
+
+  const adjustTagFacets = (tags: readonly string[], deltaTotal: number, deltaDue: number) => {
+    if (!tags.length) return;
+    for (const tag of tags) {
+      const tf = availableTags.find((t) => t.tag === tag);
+      if (tf) {
+        tf.total = Math.max(0, tf.total + deltaTotal);
+        tf.due = Math.max(0, tf.due + deltaDue);
+      } else if (deltaTotal > 0) {
+        availableTags.push({ tag, total: deltaTotal, due: Math.max(0, deltaDue) });
+      }
+    }
+    availableTags = availableTags
+      .filter((t) => t.total > 0)
+      .sort((a, b) => b.due - a.due || b.total - a.total || a.tag.localeCompare(b.tag, "en"));
+  };
+
+  const updateHighlightState = async (
+    id: string,
+    nextState: HighlightReviewState,
+    prevState: HighlightReviewState,
+    opts?: { corpusId?: string; tags?: readonly string[]; wasDue?: boolean; removeFromActiveQueue?: boolean },
+  ) => {
+    if (busy) return;
+    busy = true;
+    const removeFromQueue = Boolean(opts?.removeFromActiveQueue && !practiceAll && nextState === "paused");
+    const snapshotIdx = idx;
+    const wasRevealed = revealed;
+    const sessionGen = queueGen;
+    const removedEntries = removeFromQueue
+      ? queue.map((q, i) => ({ q, i })).filter(({ q, i }) => i >= idx && q.itemKind === "highlight" && q.highlight.id === id)
+      : [];
+    const facet = opts?.corpusId ? facets.find((f) => f.corpusId === opts.corpusId) : undefined;
+    try {
+      const res = await db.call("updateHighlight", { id, reviewState: nextState });
+      notifyReviewUpdated(res.dueReviewCount);
+      let mutSeqAfter = queueMutSeq;
+      if (removeFromQueue) {
+        queue = queue.filter((q, i) => i < idx || !(q.itemKind === "highlight" && q.highlight.id === id));
+        mutSeqAfter = ++queueMutSeq;
+        if (facet && opts?.wasDue) facet.due = Math.max(0, facet.due - 1);
+        if (opts?.tags && opts.wasDue) adjustTagFacets(opts.tags, 0, -1);
+        renderFilters();
+        revealed = false;
+        trExpanded = false;
+        editingNote = false;
+      } else {
+        setHighlightStateInQueue(id, nextState);
+      }
+      if (lastLapsed?.kind === "highlight" && lastLapsed.id === id) lastLapsed = null;
+      if (!unmounted && isActive()) await renderCard();
+      const label = nextState === "paused" ? "Review paused (highlight kept in text)" : "Moved back to active review";
+      let restored = false;
+      toast(label, {
+        actionLabel: "Undo",
+        onAction: () => {
+          if (restored || busy) return;
+          restored = true;
+          busy = true;
+          void (async () => {
+            try {
+              const undo = await db.call("updateHighlight", { id, reviewState: prevState });
+              notifyReviewUpdated(undo.dueReviewCount);
+              if (!unmounted && isActive()) {
+                if (removeFromQueue) {
+                  if (sessionGen === queueGen && queueMutSeq === mutSeqAfter) {
+                    for (const { q, i } of removedEntries) {
+                      if (q.itemKind === "highlight") queue.splice(Math.min(i, queue.length), 0, { ...q, highlight: undo.highlight });
+                    }
+                    queueMutSeq++;
+                    if (facet && opts?.wasDue) facet.due++;
+                    if (opts?.tags && opts.wasDue) adjustTagFacets(opts.tags, 0, 1);
+                    renderFilters();
+                    idx = Math.min(snapshotIdx, Math.max(0, queue.length - 1));
+                    revealed = wasRevealed;
+                    sessionEndedAt = null;
+                    await renderCard();
+                  } else {
+                    await loadQueue(practiceAll);
+                  }
+                } else {
+                  setHighlightStateInQueue(id, prevState);
+                  await renderCard();
+                }
+              }
+              toast("Restored review status");
+            } catch (err) {
+              restored = false;
+              toast(`Could not update status: ${err instanceof Error ? err.message : String(err)}`);
+            } finally {
+              busy = false;
+            }
+          })();
         },
       });
     } catch (err) {
@@ -1098,40 +1267,54 @@ async function renderReviewPane(
     try {
       let restoredItem = entry.item;
       if (entry.snapshot) {
-        const res = await db.call("restoreReview", { snapshot: entry.snapshot });
-        notifyReviewUpdated(res.dueReviewCount);
-        if (unmounted || !isActive()) return;
-        if (!res.card) {
-          await renderCard();
-          toast("Card was removed — cannot undo rating");
-          return;
-        }
-        const nextStatus = res.vocabStatus ?? entry.item.vocab.status;
-        restoredItem = { ...entry.item, card: res.card, vocab: { ...entry.item.vocab, status: nextStatus } };
-        if (entry.snapshot.vocabStatus !== undefined && res.vocabStatus !== null) {
-          if (entry.paused) {
-            for (let i = entry.paused.length - 1; i >= 0; i--) {
-              const saved = entry.paused[i]!;
-              queue.splice(saved.idx, 0, saved.item);
+        if (entry.snapshot.kind === "card" && entry.item.itemKind === "card") {
+          const res = await db.call("restoreReview", { snapshot: entry.snapshot.snap });
+          notifyReviewUpdated(res.dueReviewCount);
+          if (unmounted || !isActive()) return;
+          if (!res.card) {
+            await renderCard();
+            toast("Card was removed — cannot undo rating");
+            return;
+          }
+          const nextStatus = res.vocabStatus ?? entry.item.vocab.status;
+          restoredItem = { ...entry.item, card: res.card, vocab: { ...entry.item.vocab, status: nextStatus } };
+          if (entry.snapshot.snap.vocabStatus !== undefined && res.vocabStatus !== null) {
+            if (entry.paused) {
+              for (let i = entry.paused.length - 1; i >= 0; i--) {
+                const saved = entry.paused[i]!;
+                queue.splice(saved.idx, 0, saved.item);
+              }
             }
+            for (const q of queue) {
+              if (q.itemKind === "card" && sameLemma(q.vocab, entry.item.vocab)) q.vocab = { ...q.vocab, status: res.vocabStatus };
+            }
+            options.onVocabChange();
           }
-          for (const q of queue) {
-            if (sameLemma(q.vocab, entry.item.vocab)) q.vocab = { ...q.vocab, status: res.vocabStatus };
+        } else if (entry.snapshot.kind === "highlight" && entry.item.itemKind === "highlight") {
+          const res = await db.call("restoreHighlightReview", { snapshot: entry.snapshot.snap });
+          notifyReviewUpdated(res.dueReviewCount);
+          if (unmounted || !isActive()) return;
+          if (!res.highlight) {
+            await renderCard();
+            toast("Highlight was removed — cannot undo rating");
+            return;
           }
-          options.onVocabChange();
+          restoredItem = { ...entry.item, highlight: res.highlight };
         }
       }
+      const key = reviewKeyOf(restoredItem);
       if (entry.rating === 1) {
         // An intervening undo may have replaced the lapsed item with a fresh copy of the same card.
-        const rIdx = queue.findIndex((q, i) => i > entry.idx && q.card.id === restoredItem.card.id);
+        const rIdx = queue.findIndex((q, i) => i > entry.idx && reviewKeyOf(q) === key);
         if (rIdx !== -1) queue.splice(rIdx, 1);
       }
       queue[entry.idx] = restoredItem;
-      if (!entry.wasReviewedBefore) reviewedIds.delete(restoredItem.card.id);
-      if (!entry.wasPracticedBefore) practicedIds.delete(restoredItem.card.id);
+      queueMutSeq++;
+      if (!entry.wasReviewedBefore) reviewedIds.delete(key);
+      if (!entry.wasPracticedBefore) practicedIds.delete(key);
       ratingCounts[entry.rating] = Math.max(0, ratingCounts[entry.rating] - 1);
       if (entry.promoted) promotedCount = Math.max(0, promotedCount - 1);
-      lastLapsedKnown = entry.prevLapsedKnown;
+      lastLapsed = entry.prevLapsed;
       sessionEndedAt = null;
       idx = entry.idx;
       revealed = true;
@@ -1148,15 +1331,474 @@ async function renderReviewPane(
   };
 
   const renderLapseCue = () => {
-    if (!lastLapsedKnown) return "";
-    const rtl = isRtlLang(lastLapsedKnown.lang);
-    return `<p class="wb-lapse-cue muted"><bdi lang="${esc(lastLapsedKnown.lang)}"${rtl ? ' dir="rtl"' : ""}>${esc(lastLapsedKnown.lemma)}</bdi> is still marked Known. <button class="text-action" type="button" id="rv-demote-lapsed">Move back to Learning</button></p>`;
+    if (!lastLapsed) return "";
+    if (lastLapsed.kind === "highlight") {
+      return `<p class="wb-lapse-cue muted">Highlight (${esc(lastLapsed.label)}) is still marked Mastered. <button class="text-action" type="button" id="rv-demote-lapsed">Move back to active review</button></p>`;
+    }
+    const rtl = isRtlLang(lastLapsed.lang);
+    return `<p class="wb-lapse-cue muted"><bdi lang="${esc(lastLapsed.lang)}"${rtl ? ' dir="rtl"' : ""}>${esc(lastLapsed.lemma)}</bdi> is still marked Known. <button class="text-action" type="button" id="rv-demote-lapsed">Move back to Learning</button></p>`;
+  };
+
+  const wireLapseCue = () => {
+    stageEl.querySelector("#rv-demote-lapsed")?.addEventListener("click", () => {
+      if (!lastLapsed) return;
+      if (lastLapsed.kind === "vocab") void demoteToLearning(lastLapsed);
+      else void updateHighlightState(lastLapsed.id, "active", "mastered");
+    });
+  };
+
+  const renderTranslationPeek = (langCode: string, workSlug: string, translation: string | null): string => {
+    if (!translation) return "";
+    const hint = langCode === "ar" ? "fa" : langCode === "fa" ? "ar" : undefined;
+    const trAttrs = translationAttrsForWork(undefined, workSlug, translation, hint);
+    const cut = truncateAtWord(translation, REVIEW_TR_MAX_CHARS, REVIEW_TR_MAX_LINES);
+    const shown = cut.truncated && !trExpanded ? `${esc(cut.text)}…` : esc(translation);
+    const toggle = cut.truncated
+      ? ` <button type="button" class="rev-more" id="rv-tr-toggle">${trExpanded ? "Show less" : "Show full"}</button>`
+      : "";
+    return `<p class="wb-tr-peek"${trAttrs}>${shown}${toggle}</p>`;
+  };
+
+  const renderNoteBlock = (note: string | null, placeholder: string, noteCls = "wb-note"): string =>
+    editingNote
+      ? `<div class="wb-note-edit">
+          <textarea class="mw-note" id="rv-note-input" rows="2" dir="auto" placeholder="${esc(placeholder)}">${esc(note ?? "")}</textarea>
+          <div class="wb-note-actions">
+            <button class="text-action" type="button" id="rv-note-save">Save</button>
+            <button class="text-action muted-action" type="button" id="rv-note-cancel">Cancel</button>
+          </div>
+        </div>`
+      : note
+        ? `<p class="${noteCls}">${esc(note)}</p>`
+        : "";
+
+  const wireNoteEditor = (
+    currentNote: string | null,
+    item: ReviewQueueItem,
+    persist: (raw: string, trimmed: string | null) => Promise<void>,
+  ): HTMLTextAreaElement | null => {
+    const noteInput = stageEl.querySelector<HTMLTextAreaElement>("#rv-note-input");
+    if (!noteInput) return null;
+    let noteDone = false;
+    const cancelNote = () => {
+      if (noteDone) return;
+      noteDone = true;
+      editingNote = false;
+      void renderCard();
+    };
+    const saveNote = async () => {
+      if (noteDone) return;
+      noteDone = true;
+      const nextNote = noteInput.value.trim() || null;
+      if (nextNote === (currentNote ?? null)) {
+        editingNote = false;
+        void renderCard();
+        return;
+      }
+      const generation = queueGen;
+      try {
+        await persist(noteInput.value, nextNote);
+        if (unmounted || !isActive() || generation !== queueGen) return;
+        if (queue[idx] !== item) return;
+        editingNote = false;
+        toast("Saved");
+        void renderCard();
+      } catch (err) {
+        noteDone = false;
+        toast(`Could not save note: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    };
+    stageEl.querySelector("#rv-note-save")?.addEventListener("pointerdown", (e) => e.preventDefault());
+    stageEl.querySelector("#rv-note-cancel")?.addEventListener("pointerdown", (e) => e.preventDefault());
+    stageEl.querySelector("#rv-note-save")?.addEventListener("click", () => void saveNote());
+    stageEl.querySelector("#rv-note-cancel")?.addEventListener("click", cancelNote);
+    noteInput.addEventListener("blur", () => void saveNote());
+    noteInput.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        void saveNote();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        cancelNote();
+      }
+    });
+    return noteInput;
+  };
+
+  const renderCardFrame = (cfg: {
+    kindLabel: string;
+    langCode: string;
+    langName: string;
+    dirAttr: string;
+    citeLabel: string;
+    promptCls?: string;
+    excerpt: { before: string; match: string; after: string };
+    askHtml: string;
+    answerHtml: string;
+    ratings: { r: ReviewRating; label: string; ivl: string }[];
+  }) => {
+    const allSameIvl = !practiceAll && cfg.ratings.every((x) => x.ivl === cfg.ratings[0]!.ivl);
+    stageEl.innerHTML = `<div class="workbook">
+      <div class="wb-progress">
+        <span>Card ${idx + 1} of ${queue.length}${practiceAll ? " · Practice" : ""} · ${cfg.kindLabel} · ${esc(cfg.langName)}</span>
+        <span class="wb-progress-right">${undoStack.length ? `<button class="text-action muted-action" type="button" id="rv-undo" title="Undo last rating (z)">Undo</button>` : ""}<span>${esc(cfg.citeLabel)}</span></span>
+      </div>
+      ${renderLapseCue()}
+      <p class="wb-prompt${cfg.promptCls ? ` ${cfg.promptCls}` : ""}" lang="${esc(cfg.langCode)}"${cfg.dirAttr}>${esc(cfg.excerpt.before)}<span class="wb-target">${esc(cfg.excerpt.match)}</span>${esc(cfg.excerpt.after)}</p>
+      <p class="wb-ask">${cfg.askHtml}</p>
+      ${!revealed
+        ? `<p><button class="rule-btn primary" type="button" id="rv-reveal">Show answer <span class="kbd-hint" style="margin-left:0.35rem;border-color:currentColor;color:inherit">Space</span></button></p>`
+        : `<div style="border-top:1px solid var(--border);padding-top:0.9rem">
+            ${cfg.answerHtml}
+            <div class="rate-strip${trExpanded ? " docked" : ""}">
+              ${cfg.ratings.map((x) => `<button class="rate-btn" type="button" data-rate="${x.r}">${x.label}${
+                practiceAll ? `<small class="rate-key">${x.r}</small>` : `<small><span class="rate-key">${x.r} · </span>${x.ivl}</small>`
+              }</button>`).join("")}
+            </div>
+            ${allSameIvl ? `<p class="wb-ivl-note faint">Reviewed recently — intervals stay at ${cfg.ratings[0]!.ivl} until more time passes.</p>` : ""}
+          </div>`}
+    </div>`;
+    stageEl.querySelector("#rv-undo")?.addEventListener("click", () => void undoLastRating());
+    wireLapseCue();
+    stageEl.querySelector("#rv-reveal")?.addEventListener("click", () => {
+      sessionStartedAt ??= Date.now();
+      revealed = true;
+      void renderCard();
+    });
+    stageEl.querySelector("#rv-tr-toggle")?.addEventListener("click", () => {
+      trExpanded = !trExpanded;
+      void renderCard();
+    });
+    stageEl.querySelector("#rv-note-edit")?.addEventListener("click", () => {
+      editingNote = true;
+      void renderCard();
+    });
+  };
+
+  const wireDeleteItem = (cfg: {
+    noun: string;
+    corpusId: string;
+    wasDue: boolean;
+    tags?: readonly string[];
+    matchesQueueItem: (q: ReviewQueueItem) => boolean;
+    doDelete: () => Promise<{ dueReviewCount: number; restore?: () => Promise<{ dueReviewCount: number; splice: (q: ReviewQueueItem) => ReviewQueueItem }> }>;
+  }) => {
+    stageEl.querySelector("#rv-delete")?.addEventListener("click", async () => {
+      if (busy) return;
+      busy = true;
+      const snapshotIdx = idx;
+      const wasRevealed = revealed;
+      const sessionGen = queueGen;
+      const removedEntries = queue.map((q, i) => ({ q, i })).filter(({ q, i }) => i >= idx && cfg.matchesQueueItem(q));
+      try {
+        const res = await cfg.doDelete();
+        notifyReviewUpdated(res.dueReviewCount);
+        if (unmounted) return;
+        queue = queue.filter((q, i) => i < idx || !cfg.matchesQueueItem(q));
+        const mutSeqAfter = ++queueMutSeq;
+        totalSaved = Math.max(0, totalSaved - 1);
+        const facet = facets.find((f) => f.corpusId === cfg.corpusId);
+        if (facet) {
+          facet.total = Math.max(0, facet.total - 1);
+          if (cfg.wasDue) facet.due = Math.max(0, facet.due - 1);
+        }
+        if (cfg.tags?.length) adjustTagFacets(cfg.tags, -1, cfg.wasDue ? -1 : 0);
+        renderFilters();
+        revealed = false;
+        trExpanded = false;
+        editingNote = false;
+        const capNoun = cfg.noun[0]!.toUpperCase() + cfg.noun.slice(1);
+        if (res.restore) {
+          const doRestore = res.restore;
+          let restored = false;
+          toast(`${capNoun} removed`, {
+            actionLabel: "Undo",
+            onAction: () => {
+              if (restored || busy) return;
+              restored = true;
+              busy = true;
+              void (async () => {
+                try {
+                  const r = await doRestore();
+                  notifyReviewUpdated(r.dueReviewCount);
+                  if (!unmounted && isActive()) {
+                    if (sessionGen === queueGen && queueMutSeq === mutSeqAfter) {
+                      for (const { q, i } of removedEntries) {
+                        queue.splice(Math.min(i, queue.length), 0, r.splice(q));
+                      }
+                      queueMutSeq++;
+                      totalSaved++;
+                      if (facet) {
+                        facet.total++;
+                        if (cfg.wasDue) facet.due++;
+                      }
+                      if (cfg.tags?.length) adjustTagFacets(cfg.tags, 1, cfg.wasDue ? 1 : 0);
+                      renderFilters();
+                      idx = Math.min(snapshotIdx, Math.max(0, queue.length - 1));
+                      revealed = wasRevealed;
+                      sessionEndedAt = null;
+                      await renderCard();
+                    } else {
+                      await loadQueue(practiceAll);
+                    }
+                  }
+                  toast(`${capNoun} restored`);
+                } catch (err) {
+                  restored = false;
+                  toast(`Could not restore ${cfg.noun}: ${err instanceof Error ? err.message : String(err)}`);
+                } finally {
+                  busy = false;
+                }
+              })();
+            },
+          });
+        } else {
+          toast(`${capNoun} removed`);
+        }
+        await renderCard();
+      } catch (err) {
+        toast(`Could not remove ${cfg.noun}: ${err instanceof Error ? err.message : String(err)}`);
+      } finally {
+        busy = false;
+      }
+    });
+  };
+
+  const wireRateItem = (cfg: {
+    item: ReviewQueueItem;
+    key: number | string;
+    onSubmit: (rating: ReviewRating) => Promise<{
+      snapshot: UndoSnapshot | null;
+      promoted: boolean;
+      requeuedItem?: ReviewQueueItem;
+      paused?: ReviewUndoEntry["paused"];
+      lapsedTarget: LapsedTarget | null;
+    } | null>;
+  }) => {
+    const rateButtons = [...stageEl.querySelectorAll<HTMLButtonElement>("[data-rate]")];
+    rateButtons.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (busy) return;
+        busy = true;
+        sessionStartedAt ??= Date.now();
+        rateButtons.forEach((b) => { b.disabled = true; });
+        try {
+          const rating = Number(btn.dataset.rate) as ReviewRating;
+          const label = RATING_LABELS.find(([r]) => r === rating)![1];
+          const outcome = await cfg.onSubmit(rating);
+          if (!outcome) return;
+          const wasReviewedBefore = reviewedIds.has(cfg.key);
+          const wasPracticedBefore = practicedIds.has(cfg.key);
+          const entry: ReviewUndoEntry = {
+            idx,
+            item: cfg.item,
+            rating,
+            snapshot: outcome.snapshot,
+            promoted: outcome.promoted,
+            paused: outcome.paused,
+            wasReviewedBefore,
+            wasPracticedBefore,
+            prevLapsed: lastLapsed,
+          };
+          undoStack.push(entry);
+          reviewedIds.add(cfg.key);
+          if (practiceAll) practicedIds.add(cfg.key);
+          ratingCounts[rating]++;
+          if (outcome.promoted) promotedCount++;
+          lastLapsed = outcome.lapsedTarget;
+          if (outcome.requeuedItem) queue = requeueReviewCard(queue, idx, 3, outcome.requeuedItem);
+          queueMutSeq++;
+          idx++;
+          revealed = false;
+          trExpanded = false;
+          editingNote = false;
+          await renderCard();
+          toast(`Rated ${label}`, { actionLabel: "Undo", onAction: () => void undoLastRating(entry) });
+        } catch (err) {
+          rateButtons.forEach((b) => { b.disabled = false; });
+          toast(`Could not save review: ${err instanceof Error ? err.message : String(err)}`);
+        } finally {
+          busy = false;
+        }
+      });
+    });
+  };
+
+  const renderHighlightCard = async (item: DueHighlightReviewItem, pack: LanguagePack, seq: number) => {
+    const h = item.highlight;
+    const readHref = `#/${encodeURIComponent(h.corpusId)}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.startCite)}&hl=${encodeURIComponent(h.id)}`;
+    const rtl = pack.dir === "rtl" || isRtlLang(item.langCode);
+    const dirAttr = rtl ? ' dir="rtl"' : "";
+    const citeLabel = formatSpanCite(
+      { slug: h.workSlug, abbr: item.workAbbr, levels: item.workLevels },
+      item.excerpt.cite,
+      item.excerpt.endCite ?? (h.endCite !== h.startCite ? h.endCite : undefined),
+    );
+    const cardState = {
+      stability: h.stability,
+      difficulty: h.difficulty,
+      dueAt: h.dueAt,
+      updatedAt: h.reviewedAt,
+      status: (h.reviewState === "mastered" ? VOCAB_KNOWN : VOCAB_LEARNING) as VocabStatus,
+    };
+    const ratings = RATING_LABELS.map(([r, label]) => ({ r, label, ivl: formatInterval(scheduleReview(cardState, r).intervalDays) }));
+    const isShortPhrase = !item.excerpt.match.includes("\n") && item.excerpt.match.length <= 48;
+    const trHtml = renderTranslationPeek(item.langCode, h.workSlug, item.translation);
+    const noteHtml = renderNoteBlock(h.note, "Add a note on phrasing, syntax, or translation…", "wb-note wb-hl-note");
+    const tagsHtml = h.tags.length
+      ? `<div class="hl-tag-list rv-tags">${renderTagChipsHtml(h.tags, false)}</div>`
+      : "";
+    const pauseAction = h.reviewState === "active"
+      ? `<button class="text-action muted-action" type="button" id="rv-hl-pause">Pause review</button>`
+      : `<button class="text-action muted-action" type="button" id="rv-hl-resume">${h.reviewState === "mastered" ? "Move back to active review" : "Resume review"}</button>`;
+
+    renderCardFrame({
+      kindLabel: "Highlight",
+      langCode: item.langCode,
+      langName: item.langName,
+      dirAttr,
+      citeLabel,
+      promptCls: "is-span",
+      excerpt: item.excerpt,
+      askHtml: isShortPhrase ? "Read and construe this phrase" : "Read and construe the highlighted passage",
+      answerHtml: `${noteHtml}${tagsHtml}${trHtml}
+        <details class="rv-breakdown" id="rv-breakdown">
+          <summary>Word &amp; structure breakdown</summary>
+          <div id="rv-breakdown-body"><p class="muted">Loading breakdown…</p></div>
+        </details>
+        <div class="wb-meta">
+          <a href="${readHref}">Open passage</a>
+          ${!editingNote ? `<button class="text-action muted-action" type="button" id="rv-note-edit">${h.note ? "Edit note" : "Add note"}</button>` : ""}
+          ${pauseAction}
+          <button class="text-action muted-action" type="button" id="rv-delete">Remove highlight</button>
+        </div>`,
+      ratings,
+    });
+
+    const wasDue = h.reviewState === "active" && (h.dueAt === null || h.dueAt <= Date.now());
+    stageEl.querySelector("#rv-hl-pause")?.addEventListener("click", () =>
+      void updateHighlightState(h.id, "paused", h.reviewState, {
+        corpusId: h.corpusId,
+        tags: h.tags,
+        wasDue,
+        removeFromActiveQueue: true,
+      }),
+    );
+    stageEl.querySelector("#rv-hl-resume")?.addEventListener("click", () => void updateHighlightState(h.id, "active", h.reviewState));
+
+    const bdDetails = stageEl.querySelector<HTMLDetailsElement>("#rv-breakdown");
+    const bdBody = stageEl.querySelector<HTMLElement>("#rv-breakdown-body");
+    bdDetails?.addEventListener("toggle", async () => {
+      if (!bdDetails.open || !bdBody || bdDetails.dataset.loaded) return;
+      bdDetails.dataset.loaded = "1";
+      try {
+        const bd = await db.call("getSpanBreakdown", {
+          readerId: h.corpusId,
+          workSlug: h.workSlug,
+          startCite: h.startCite,
+          startTok: h.startTok,
+          endCite: h.endCite,
+          endTok: h.endTok,
+        });
+        if (stale(seq)) return;
+        bdBody.innerHTML = renderSpanBreakdownBody({
+          readerId: h.corpusId,
+          pack,
+          breakdown: bd,
+          highlight: h,
+          breakdownOnly: true,
+          interactiveWords: false,
+        });
+        applyDisplayScript(bdBody, h.corpusId, pack);
+        wireSpanStructureInteractions(bdBody);
+      } catch (err) {
+        delete bdDetails.dataset.loaded;
+        if (!stale(seq)) bdBody.innerHTML = `<p class="muted">Could not load breakdown: ${esc(err instanceof Error ? err.message : String(err))}</p>`;
+      }
+    });
+
+    const noteInput = wireNoteEditor(h.note, item, async (raw) => {
+      const res = await db.call("updateHighlight", { id: h.id, note: raw });
+      for (const q of queue) {
+        if (q.itemKind === "highlight" && q.highlight.id === h.id) q.highlight = res.highlight;
+      }
+    });
+
+    wireDeleteItem({
+      noun: "highlight",
+      corpusId: h.corpusId,
+      wasDue,
+      tags: h.tags,
+      matchesQueueItem: (q) => q.itemKind === "highlight" && q.highlight.id === h.id,
+      doDelete: async () => {
+        const res = await db.call("deleteHighlight", { id: h.id });
+        return {
+          dueReviewCount: res.dueReviewCount,
+          restore: res.highlight
+            ? async () => {
+              const r = await db.call("restoreHighlight", { highlight: res.highlight!, deletedAt: res.deletedAt });
+              return {
+                dueReviewCount: r.dueReviewCount,
+                splice: (q) => (q.itemKind === "highlight" ? { ...q, highlight: r.highlight } : q),
+              };
+            }
+            : undefined,
+        };
+      },
+    });
+
+    wireRateItem({
+      item,
+      key: h.id,
+      onSubmit: async (rating) => {
+        let snapshot: UndoSnapshot | null = null;
+        let promoted = false;
+        let requeuedItem: DueHighlightReviewItem | undefined;
+        if (!practiceAll) {
+          const res = await db.call("submitHighlightReview", { highlightId: h.id, rating });
+          notifyReviewUpdated(res.dueReviewCount);
+          if (unmounted) return null;
+          snapshot = { kind: "highlight", snap: res.snapshot };
+          promoted = res.promoted;
+          if (rating === 1) {
+            requeuedItem = {
+              ...item,
+              highlight: {
+                ...h,
+                reviewState: res.reviewState,
+                stability: res.stability,
+                difficulty: res.difficulty,
+                dueAt: res.dueAt,
+                reviewedAt: res.snapshot.changedAt,
+              },
+            };
+          }
+        } else if (rating === 1) {
+          requeuedItem = { ...item };
+        }
+        return {
+          snapshot,
+          promoted,
+          requeuedItem,
+          lapsedTarget: rating === 1 && h.reviewState === "mastered"
+            ? { kind: "highlight", id: h.id, label: citeLabel }
+            : null,
+        };
+      },
+    });
+
+    applyDisplayScript(stageEl, h.corpusId, pack);
+    if (noteInput) {
+      noteInput.focus();
+      noteInput.setSelectionRange(noteInput.value.length, noteInput.value.length);
+    }
   };
 
   const renderCard = async () => {
     const seq = ++renderSeq;
     syncReviewGuard();
-    const hasFilter = Boolean(corpusFilter || kindFilter);
+    const hasFilter = Boolean(corpusFilter || kindFilter || tagFilter);
     if (!queue.length) {
       stageEl.innerHTML = `<div class="workbook">
         <p class="wb-prompt">${hasFilter ? "Nothing due for this filter." : "Nothing due for review."}</p>
@@ -1167,13 +1809,14 @@ async function renderReviewPane(
           ? ""
           : hasFilter
           ? `<p><button class="text-action" type="button" id="rv-clear-filters">Clear filters</button></p>`
-          : `<p class="muted">Words you look up a second time while reading, or mark Learning, join review with the line where you met them. You can also save words and forms yourself. Up to ${NEW_CARDS_PER_DAY} new cards enter review a day.</p>`}
+          : `<p class="muted">Words you look up a second time while reading, or mark Learning, join review with the line where you met them. You can also save words, forms, and highlighted phrases yourself. Up to ${NEW_CARDS_PER_DAY} new cards enter review a day.</p>`}
         ${elsewhereHtml(elsewhere)}
       </div>`;
       stageEl.querySelector("#rv-practice")?.addEventListener("click", () => void loadQueue(true));
       stageEl.querySelector("#rv-clear-filters")?.addEventListener("click", () => {
         corpusFilter = "";
         kindFilter = "";
+        tagFilter = "";
         practicedIds.clear();
         void loadQueue(false);
       });
@@ -1187,6 +1830,7 @@ async function renderReviewPane(
           lang: options.lang,
           corpusId: corpusFilter || undefined,
           kind: kindFilter || undefined,
+          tag: tagFilter || undefined,
           limit: 0,
           includeAll: false,
         });
@@ -1196,6 +1840,7 @@ async function renderReviewPane(
         elsewhere = check.elsewhere;
         facets = check.facets;
         availableKinds = check.availableKinds;
+        availableTags = check.availableTags;
         renderFilters();
       }
       const doneCount = reviewedIds.size || queue.length;
@@ -1214,7 +1859,7 @@ async function renderReviewPane(
         if (ratingCounts[r] > 0) statParts.push(`${ratingCounts[r]} ${label}`);
       }
       if (!practiceAll && promotedCount > 0) {
-        statParts.push(`${promotedCount} promoted to known`);
+        statParts.push(`${promotedCount} graduated`);
       }
       if (sessionStartedAt !== null) {
         statParts.push(formatSessionDuration(Math.max(0, sessionEndedAt - sessionStartedAt)));
@@ -1239,15 +1884,17 @@ async function renderReviewPane(
       stageEl.querySelector("#rv-practice-next")?.addEventListener("click", () => void loadQueue(true, { continuePractice: true }));
       stageEl.querySelector("#rv-practice-reset")?.addEventListener("click", () => void loadQueue(true));
       stageEl.querySelector("#rv-undo")?.addEventListener("click", () => void undoLastRating());
-      stageEl.querySelector("#rv-demote-lapsed")?.addEventListener("click", () => {
-        if (lastLapsedKnown) void demoteToLearning(lastLapsedKnown);
-      });
+      wireLapseCue();
       return;
     }
 
     const item = queue[idx]!;
     const pack = await loadLanguagePack(item.packId || item.langCode);
     if (stale(seq)) return;
+    if (item.itemKind === "highlight") {
+      await renderHighlightCard(item, pack, seq);
+      return;
+    }
     const morphLabel = item.card.morphUd ? pack.describeMorph(item.card.morphUd) : null;
     const readHref = `#/${encodeURIComponent(item.card.corpusId)}/read/${encodeURIComponent(item.card.workSlug)}?cite=${encodeURIComponent(item.card.cite)}&w=${encodeURIComponent(item.excerpt.match)}`;
     const rtl = pack.dir === "rtl" || isRtlLang(item.langCode);
@@ -1267,7 +1914,6 @@ async function renderReviewPane(
       const next = scheduleReview(cardState, r);
       return { r, label, ivl: formatInterval(next.intervalDays) };
     });
-    const allSameIvl = !practiceAll && ratings.every((x) => x.ivl === ratings[0]!.ivl);
 
     const citeLabel = formatCite(
       { slug: item.card.workSlug, abbr: item.workAbbr, levels: item.workLevels },
@@ -1318,305 +1964,133 @@ async function renderReviewPane(
       if (parts.length) answerReadingHtml = `<p class="wb-reading">${parts.join(" · ")}</p>`;
     }
 
-    let trHtml = "";
-    if (item.translation) {
-      const hint = item.langCode === "ar" ? "fa" : item.langCode === "fa" ? "ar" : undefined;
-      const trAttrs = translationAttrsForWork(undefined, item.card.workSlug, item.translation, hint);
-      const cut = truncateAtWord(item.translation, REVIEW_TR_MAX_CHARS, REVIEW_TR_MAX_LINES);
-      const shown = cut.truncated && !trExpanded ? `${esc(cut.text)}…` : esc(item.translation);
-      const toggle = cut.truncated
-        ? ` <button type="button" class="rev-more" id="rv-tr-toggle">${trExpanded ? "Show less" : "Show full"}</button>`
-        : "";
-      trHtml = `<p class="wb-tr-peek"${trAttrs}>${shown}${toggle}</p>`;
-    }
+    const trHtml = renderTranslationPeek(item.langCode, item.card.workSlug, item.translation);
+    const noteHtml = renderNoteBlock(item.card.userNote, "Add a note for future reviews…");
 
-    const noteHtml = editingNote
-      ? `<div class="wb-note-edit">
-          <textarea class="mw-note" id="rv-note-input" rows="2" dir="auto" placeholder="Add a note for future reviews…">${esc(item.card.userNote ?? "")}</textarea>
-          <div class="wb-note-actions">
-            <button class="text-action" type="button" id="rv-note-save">Save</button>
-            <button class="text-action muted-action" type="button" id="rv-note-cancel">Cancel</button>
-          </div>
-        </div>`
-      : item.card.userNote
-        ? `<p class="wb-note">${esc(item.card.userNote)}</p>`
-        : "";
-
-    stageEl.innerHTML = `<div class="workbook">
-      <div class="wb-progress">
-        <span>Card ${idx + 1} of ${queue.length}${practiceAll ? " · Practice" : ""} · ${isForm ? "Form" : "Word"} · ${esc(item.langName)}</span>
-        <span class="wb-progress-right">${undoStack.length ? `<button class="text-action muted-action" type="button" id="rv-undo" title="Undo last rating (z)">Undo</button>` : ""}<span>${esc(citeLabel)}</span></span>
-      </div>
-      ${renderLapseCue()}
-      <p class="wb-prompt" lang="${esc(item.langCode)}"${dirAttr}>
-        ${esc(item.excerpt.before)}<span class="wb-target">${esc(item.excerpt.match)}</span>${esc(item.excerpt.after)}
-      </p>
-      <p class="wb-ask">${askHtml}</p>
-      ${!revealed
-        ? `<p><button class="rule-btn primary" type="button" id="rv-reveal">Show answer <span class="kbd-hint" style="margin-left:0.35rem;border-color:currentColor;color:inherit">Space</span></button></p>`
-        : `<div style="border-top:1px solid var(--border);padding-top:0.9rem">
-            <p style="margin:0 0 0.25rem;font-size:1.22rem">
-              ${isForm
-                ? parseHtml
-                : `${lemmaHtml}${morphLabel ? ` <span class="muted" style="font-style:italic">${esc(morphLabel.pos)}${morphLabel.form ? ` · ${esc(morphLabel.form)}` : ""}</span>` : ""}`}
-            </p>
-            ${answerReadingHtml}
-            ${item.gloss && !isForm ? `<p style="margin:0.2rem 0 0.55rem">${esc(item.gloss)}</p>` : ""}
-            ${noteHtml}
-            ${trHtml}
-            <div class="wb-meta">
-              <a href="${readHref}">Open passage</a>
-              ${!editingNote ? `<button class="text-action muted-action" type="button" id="rv-note-edit">${item.card.userNote ? "Edit note" : "Add note"}</button>` : ""}
-              ${!isForm && item.vocab.status === VOCAB_KNOWN ? `<button class="text-action muted-action" type="button" id="rv-demote">Move back to Learning</button>` : ""}
-              <button class="text-action muted-action" type="button" id="rv-delete">Remove card</button>
-            </div>
-            <div class="rate-strip${trExpanded ? " docked" : ""}">
-              ${ratings.map((x) => `<button class="rate-btn" type="button" data-rate="${x.r}">${x.label}${
-                practiceAll ? `<small class="rate-key">${x.r}</small>` : `<small><span class="rate-key">${x.r} · </span>${x.ivl}</small>`
-              }</button>`).join("")}
-            </div>
-            ${allSameIvl ? `<p class="wb-ivl-note faint">Reviewed recently — intervals stay at ${ratings[0]!.ivl} until more time passes.</p>` : ""}
-          </div>`}
-    </div>`;
-
-    stageEl.querySelector("#rv-undo")?.addEventListener("click", () => void undoLastRating());
-    stageEl.querySelector("#rv-demote-lapsed")?.addEventListener("click", () => {
-      if (lastLapsedKnown) void demoteToLearning(lastLapsedKnown);
+    renderCardFrame({
+      kindLabel: isForm ? "Form" : "Word",
+      langCode: item.langCode,
+      langName: item.langName,
+      dirAttr,
+      citeLabel,
+      excerpt: item.excerpt,
+      askHtml,
+      answerHtml: `<p style="margin:0 0 0.25rem;font-size:1.22rem">
+          ${isForm
+            ? parseHtml
+            : `${lemmaHtml}${morphLabel ? ` <span class="muted" style="font-style:italic">${esc(morphLabel.pos)}${morphLabel.form ? ` · ${esc(morphLabel.form)}` : ""}</span>` : ""}`}
+        </p>
+        ${answerReadingHtml}
+        ${item.gloss && !isForm ? `<p style="margin:0.2rem 0 0.55rem">${esc(item.gloss)}</p>` : ""}
+        ${noteHtml}${trHtml}
+        <div class="wb-meta">
+          <a href="${readHref}">Open passage</a>
+          ${!editingNote ? `<button class="text-action muted-action" type="button" id="rv-note-edit">${item.card.userNote ? "Edit note" : "Add note"}</button>` : ""}
+          ${!isForm && item.vocab.status === VOCAB_KNOWN ? `<button class="text-action muted-action" type="button" id="rv-demote">Move back to Learning</button>` : ""}
+          <button class="text-action muted-action" type="button" id="rv-delete">Remove card</button>
+        </div>`,
+      ratings,
     });
+
     stageEl.querySelector("#rv-demote")?.addEventListener("click", () => {
-      void demoteToLearning({ lang: item.card.lang, lemma: item.card.lemma, homograph: item.card.homograph });
-    });
-    stageEl.querySelector("#rv-reveal")?.addEventListener("click", () => {
-      sessionStartedAt ??= Date.now();
-      revealed = true;
-      void renderCard();
-    });
-    stageEl.querySelector("#rv-tr-toggle")?.addEventListener("click", () => {
-      trExpanded = !trExpanded;
-      void renderCard();
-    });
-    stageEl.querySelector("#rv-note-edit")?.addEventListener("click", () => {
-      editingNote = true;
-      void renderCard();
+      void demoteToLearning({ kind: "vocab", lang: item.card.lang, lemma: item.card.lemma, homograph: item.card.homograph });
     });
 
-    const noteInput = stageEl.querySelector<HTMLTextAreaElement>("#rv-note-input");
-    if (noteInput) {
-      let noteDone = false;
-      const cancelNote = () => {
-        if (noteDone) return;
-        noteDone = true;
-        editingNote = false;
-        void renderCard();
-      };
-      const saveNote = async () => {
-        if (noteDone) return;
-        noteDone = true;
-        const nextNote = noteInput.value.trim() || null;
-        if (nextNote === (item.card.userNote ?? null)) {
-          editingNote = false;
-          void renderCard();
-          return;
-        }
-        const generation = queueGen;
-        try {
-          await db.call("setCardNote", { cardId: item.card.id, note: noteInput.value });
-          if (unmounted || !isActive() || generation !== queueGen) return;
-          for (const q of queue) {
-            if (q.card.id === item.card.id) q.card = { ...q.card, userNote: nextNote };
-          }
-          if (queue[idx] !== item) return;
-          editingNote = false;
-          toast("Saved");
-          void renderCard();
-        } catch (err) {
-          noteDone = false;
-          toast(`Could not save note: ${err instanceof Error ? err.message : String(err)}`);
-        }
-      };
-      stageEl.querySelector("#rv-note-save")?.addEventListener("pointerdown", (e) => e.preventDefault());
-      stageEl.querySelector("#rv-note-cancel")?.addEventListener("pointerdown", (e) => e.preventDefault());
-      stageEl.querySelector("#rv-note-save")?.addEventListener("click", () => void saveNote());
-      stageEl.querySelector("#rv-note-cancel")?.addEventListener("click", cancelNote);
-      noteInput.addEventListener("blur", () => void saveNote());
-      noteInput.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-          e.preventDefault();
-          void saveNote();
-        } else if (e.key === "Escape") {
-          e.preventDefault();
-          e.stopPropagation();
-          cancelNote();
-        }
-      });
-    }
-
-    stageEl.querySelector("#rv-delete")?.addEventListener("click", async () => {
-      if (busy) return;
-      busy = true;
-      const snapshotIdx = idx;
-      const wasRevealed = revealed;
-      const wasDue = (isForm || item.vocab.status !== VOCAB_KNOWN) && (item.card.dueAt === null || item.card.dueAt <= Date.now());
-      const sessionGen = queueGen;
-      const removedEntries = queue.map((q, i) => ({ q, i })).filter(({ q, i }) => i >= idx && q.card.id === item.card.id);
-      try {
-        const res = await db.call("deleteCard", { cardId: item.card.id });
-        notifyReviewUpdated(res.dueReviewCount);
-        if (unmounted) return;
-        queue = queue.filter((q, i) => i < idx || q.card.id !== item.card.id);
-        totalSaved = Math.max(0, totalSaved - 1);
-        const facet = facets.find((f) => f.corpusId === item.card.corpusId);
-        if (facet) {
-          facet.total = Math.max(0, facet.total - 1);
-          if (wasDue) facet.due = Math.max(0, facet.due - 1);
-          renderFilters();
-        }
-        revealed = false;
-        trExpanded = false;
-        editingNote = false;
-        if (res.card) {
-          const deletedCard = res.card;
-          const deletedAt = res.deletedAt;
-          let restored = false;
-          toast("Card removed", {
-            actionLabel: "Undo",
-            onAction: () => {
-              if (restored) return;
-              restored = true;
-              void (async () => {
-                try {
-                  const r = await db.call("restoreCard", { card: deletedCard, deletedAt });
-                  notifyReviewUpdated(r.dueReviewCount);
-                  if (!unmounted && isActive()) {
-                    if (sessionGen === queueGen) {
-                      if (r.card.id !== deletedCard.id) {
-                        for (const u of undoStack) {
-                          if (u.item.card.id === deletedCard.id) u.item = { ...u.item, card: { ...u.item.card, id: r.card.id } };
-                          if (u.snapshot?.cardId === deletedCard.id) u.snapshot = { ...u.snapshot, cardId: r.card.id };
-                        }
-                        if (reviewedIds.delete(deletedCard.id)) reviewedIds.add(r.card.id);
-                        if (practicedIds.delete(deletedCard.id)) practicedIds.add(r.card.id);
-                      }
-                      for (const { q, i } of removedEntries) {
-                        queue.splice(Math.min(i, queue.length), 0, { ...q, card: r.card });
-                      }
-                      totalSaved++;
-                      if (facet) {
-                        facet.total++;
-                        if (wasDue) facet.due++;
-                        renderFilters();
-                      }
-                      idx = Math.min(snapshotIdx, Math.max(0, queue.length - 1));
-                      revealed = wasRevealed;
-                      sessionEndedAt = null;
-                      await renderCard();
-                    } else {
-                      await loadQueue(practiceAll);
-                    }
-                  }
-                  toast("Card restored");
-                } catch (err) {
-                  restored = false;
-                  toast(`Could not restore card: ${err instanceof Error ? err.message : String(err)}`);
-                }
-              })();
-            },
-          });
-        } else {
-          toast("Card removed");
-        }
-        await renderCard();
-      } catch (err) {
-        toast(`Could not remove card: ${err instanceof Error ? err.message : String(err)}`);
-      } finally {
-        busy = false;
+    const noteInput = wireNoteEditor(item.card.userNote, item, async (raw, nextNote) => {
+      await db.call("setCardNote", { cardId: item.card.id, note: raw });
+      for (const q of queue) {
+        if (q.itemKind === "card" && q.card.id === item.card.id) q.card = { ...q.card, userNote: nextNote };
       }
     });
 
-    const rateButtons = [...stageEl.querySelectorAll<HTMLButtonElement>("[data-rate]")];
-    rateButtons.forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        if (busy) return;
-        busy = true;
-        sessionStartedAt ??= Date.now();
-        rateButtons.forEach((b) => { b.disabled = true; });
-        try {
-          const rating = Number(btn.dataset.rate) as ReviewRating;
-          const label = RATING_LABELS.find(([r]) => r === rating)![1];
-          let snapshot: ReviewSnapshot | null = null;
-          let promoted = false;
-          let requeuedItem: DueReviewItem | undefined;
-          let paused: ReviewUndoEntry["paused"];
-          if (!practiceAll) {
-            const res = await db.call("submitReview", { cardId: item.card.id, rating });
-            notifyReviewUpdated(res.dueReviewCount);
-            if (unmounted) return;
-            snapshot = res.snapshot;
-            promoted = res.promoted;
-            const nextStatus = isForm ? item.vocab.status : mergeVocabStatusAfterReview(item.vocab.status, res.status);
-            if (res.snapshot.vocabStatus !== undefined) {
-              for (let i = queue.length - 1; i >= 0; i--) {
-                const q = queue[i]!;
-                if (!sameLemma(q.vocab, item.vocab)) continue;
-                q.vocab = { ...q.vocab, status: nextStatus };
-                if (i > idx && nextStatus === VOCAB_KNOWN && q.card.kind === "word") {
-                  (paused ??= []).push({ idx: i, item: q });
-                  queue.splice(i, 1);
+    wireDeleteItem({
+      noun: "card",
+      corpusId: item.card.corpusId,
+      wasDue: (isForm || item.vocab.status !== VOCAB_KNOWN) && (item.card.dueAt === null || item.card.dueAt <= Date.now()),
+      matchesQueueItem: (q) => q.itemKind === "card" && q.card.id === item.card.id,
+      doDelete: async () => {
+        const res = await db.call("deleteCard", { cardId: item.card.id });
+        return {
+          dueReviewCount: res.dueReviewCount,
+          restore: res.card
+            ? async () => {
+              const deletedCard = res.card!;
+              const r = await db.call("restoreCard", { card: deletedCard, deletedAt: res.deletedAt });
+              if (r.card.id !== deletedCard.id) {
+                for (const u of undoStack) {
+                  if (u.item.itemKind === "card" && u.item.card.id === deletedCard.id) {
+                    u.item = { ...u.item, card: { ...u.item.card, id: r.card.id } };
+                  }
+                  if (u.snapshot?.kind === "card" && u.snapshot.snap.cardId === deletedCard.id) {
+                    u.snapshot = { kind: "card", snap: { ...u.snapshot.snap, cardId: r.card.id } };
+                  }
                 }
+                if (reviewedIds.delete(deletedCard.id)) reviewedIds.add(r.card.id);
+                if (practicedIds.delete(deletedCard.id)) practicedIds.add(r.card.id);
               }
-              options.onVocabChange();
-            }
-            if (rating === 1) {
-              requeuedItem = {
-                ...item,
-                card: {
-                  ...item.card,
-                  stability: res.stability,
-                  difficulty: res.difficulty,
-                  dueAt: res.dueAt,
-                  reviewedAt: res.snapshot.changedAt,
-                },
-                vocab: { ...item.vocab, status: nextStatus },
+              return {
+                dueReviewCount: r.dueReviewCount,
+                splice: (q) => (q.itemKind === "card" ? { ...q, card: r.card } : q),
               };
             }
-          } else if (rating === 1) {
-            requeuedItem = { ...item };
+            : undefined,
+        };
+      },
+    });
+
+    wireRateItem({
+      item,
+      key: item.card.id,
+      onSubmit: async (rating) => {
+        let snapshot: UndoSnapshot | null = null;
+        let promoted = false;
+        let requeuedItem: DueReviewItem | undefined;
+        let paused: ReviewUndoEntry["paused"];
+        if (!practiceAll) {
+          const res = await db.call("submitReview", { cardId: item.card.id, rating });
+          notifyReviewUpdated(res.dueReviewCount);
+          if (unmounted) return null;
+          snapshot = { kind: "card", snap: res.snapshot };
+          promoted = res.promoted;
+          const nextStatus = isForm ? item.vocab.status : mergeVocabStatusAfterReview(item.vocab.status, res.status);
+          if (res.snapshot.vocabStatus !== undefined) {
+            for (let i = queue.length - 1; i >= 0; i--) {
+              const q = queue[i]!;
+              if (q.itemKind !== "card" || !sameLemma(q.vocab, item.vocab)) continue;
+              q.vocab = { ...q.vocab, status: nextStatus };
+              if (i > idx && nextStatus === VOCAB_KNOWN && q.card.kind === "word") {
+                (paused ??= []).push({ idx: i, item: q });
+                queue.splice(i, 1);
+              }
+            }
+            options.onVocabChange();
           }
-          const wasReviewedBefore = reviewedIds.has(item.card.id);
-          const wasPracticedBefore = practicedIds.has(item.card.id);
-          const entry: ReviewUndoEntry = {
-            idx,
-            item,
-            rating,
-            snapshot,
-            promoted,
-            paused,
-            wasReviewedBefore,
-            wasPracticedBefore,
-            prevLapsedKnown: lastLapsedKnown,
-          };
-          undoStack.push(entry);
-          reviewedIds.add(item.card.id);
-          if (practiceAll) practicedIds.add(item.card.id);
-          ratingCounts[rating]++;
-          if (promoted) promotedCount++;
-          lastLapsedKnown = rating === 1 && !isForm && item.vocab.status === VOCAB_KNOWN
-            ? { lang: item.card.lang, lemma: item.card.lemma, homograph: item.card.homograph }
-            : null;
-          if (requeuedItem) queue = requeueReviewCard(queue, idx, 3, requeuedItem);
-          idx++;
-          revealed = false;
-          trExpanded = false;
-          editingNote = false;
-          await renderCard();
-          toast(`Rated ${label}`, { actionLabel: "Undo", onAction: () => void undoLastRating(entry) });
-        } catch (err) {
-          rateButtons.forEach((b) => { b.disabled = false; });
-          toast(`Could not save review: ${err instanceof Error ? err.message : String(err)}`);
-        } finally {
-          busy = false;
+          if (rating === 1) {
+            requeuedItem = {
+              ...item,
+              card: {
+                ...item.card,
+                stability: res.stability,
+                difficulty: res.difficulty,
+                dueAt: res.dueAt,
+                reviewedAt: res.snapshot.changedAt,
+              },
+              vocab: { ...item.vocab, status: nextStatus },
+            };
+          }
+        } else if (rating === 1) {
+          requeuedItem = { ...item };
         }
-      });
+        return {
+          snapshot,
+          promoted,
+          requeuedItem,
+          paused,
+          lapsedTarget: rating === 1 && !isForm && item.vocab.status === VOCAB_KNOWN
+            ? { kind: "vocab", lang: item.card.lang, lemma: item.card.lemma, homograph: item.card.homograph }
+            : null,
+        };
+      },
     });
 
     applyDisplayScript(stageEl, item.card.corpusId, pack);
@@ -1667,7 +2141,11 @@ function renderReviewIndex(host: ViewHost, languages: readonly { summary: Langua
       <p class="folio-meta">${due ? `${due.toLocaleString("en")} due` : "Nothing due"} in ${entries.length} languages. Each language's cards are reviewed on their own.</p>
     </header>
     <ul class="index-list">${entries.map((e) => `<li><a class="directory-link" href="#/review/${e.id}">${esc(e.name)}<small>${
-      [e.due ? `${e.due.toLocaleString("en")} due` : "", `${e.cards.toLocaleString("en")} ${e.cards === 1 ? "card" : "cards"}`].filter(Boolean).join(" · ")
+      [
+        e.due ? `${e.due.toLocaleString("en")} due` : "",
+        e.cards ? `${e.cards.toLocaleString("en")} ${e.cards === 1 ? "card" : "cards"}` : "",
+        e.highlights ? `${e.highlights.toLocaleString("en")} ${e.highlights === 1 ? "highlight" : "highlights"}` : "",
+      ].filter(Boolean).join(" · ")
     }</small></a></li>`).join("")}</ul>
   </main>`);
   document.title = "Review · Glossa";
@@ -1676,13 +2154,18 @@ function renderReviewIndex(host: ViewHost, languages: readonly { summary: Langua
 }
 
 /** One language's cards, #/review/<pack>. Without a language: the index, or the queue itself when only one language has cards. */
-export async function renderReview(host: ViewHost, packId?: string): Promise<() => void> {
+export async function renderReview(
+  host: ViewHost,
+  packId?: string,
+  initialKind?: string,
+  initialTag?: string,
+): Promise<() => void> {
   let lang = packId;
   const summaries = await db.call("getLanguageSummary");
   if (!lang) {
     const withCards = summaries.flatMap((summary) => {
       const id = resolvePackId(summary.lang);
-      return summary.cards > 0 && id ? [{ summary, id }] : [];
+      return (summary.cards > 0 || summary.highlights > 0) && id ? [{ summary, id }] : [];
     });
     if (withCards.length > 1) return renderReviewIndex(host, withCards);
     if (withCards.length) {
@@ -1698,6 +2181,8 @@ export async function renderReview(host: ViewHost, packId?: string): Promise<() 
     const summary = rows.find((s) => s.lang === code);
     return summary ? `${summary.learning.toLocaleString("en")} learning · ${summary.known.toLocaleString("en")} known` : "";
   };
+  const parsedKind: ReviewItemKind | "" =
+    initialKind === "word" || initialKind === "form" || initialKind === "highlight" ? initialKind : "";
   host.commit(`${renderTopbar({
     crumbs: [...(lang ? languageCrumbs(lang, langName) : libraryCrumbs()), { label: "Review" }],
     lang,
@@ -1707,7 +2192,7 @@ export async function renderReview(host: ViewHost, packId?: string): Promise<() 
   <main class="folio">
     <header class="folio-head">
       <h1>Review${lang ? ` · ${esc(langName)}` : ""}</h1>
-      ${lang ? `<p class="folio-meta" id="review-vocab-meta">${vocabMeta(summaries)}</p>${languageLineHtml(lang, "review")}` : `<p class="folio-meta">Cards from the passages where you met each word</p>`}
+      ${lang ? `<p class="folio-meta" id="review-vocab-meta">${vocabMeta(summaries)}</p>${languageLineHtml(lang, "review")}` : `<p class="folio-meta">Cards from the passages where you met each word or highlighted a phrase</p>`}
     </header>
     <div id="global-review-pane"></div>
   </main>`);
@@ -1724,6 +2209,8 @@ export async function renderReview(host: ViewHost, packId?: string): Promise<() 
   });
   const unwirePane = await renderReviewPane(pane, {
     lang: code,
+    initialKind: parsedKind,
+    initialTag,
     isActive: () => !unmounted,
     onVocabChange: () => {
       if (!meta || unmounted) return;

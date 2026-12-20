@@ -31,6 +31,7 @@ import {
   decodeRowTranslations,
   decodeTokenStream,
   ensureUserDbSchema,
+  extractSpanExcerpt,
   extractTokenExcerpt,
   findBlockKey,
   SIDE_SEP,
@@ -39,6 +40,7 @@ import {
   type CompressedPackInfo,
   type PackedSiteMeta,
   type PackedWorkMeta,
+  type SpanExcerptRow,
 } from "../../src/lib/pack-codec";
 import {
   decodeCompactParadigmList,
@@ -54,6 +56,17 @@ import {
 } from "../../src/lib/pack-wire";
 import { isParadigmSpellingCompatible, type Paradigm } from "../../src/lib/paradigm";
 import { MOVED, resolvePackId, type PackId } from "../../src/sites/registry";
+import {
+  isHighlightReviewState,
+  MAX_HIGHLIGHT_ROWS,
+  MAX_HIGHLIGHT_TOKENS,
+  nextHighlightReviewState,
+  normalizeTags,
+  parseTagsJson,
+  type HighlightReviewState,
+  type SpanTokenAnalysisInput,
+  type SpanTokenInput,
+} from "./highlights";
 import { glossaryPage, indexGlossary, lemmaConcordance, searchPassages, type GlossaryIndex, type ReferenceEdition } from "./reference-query";
 import { createStorageGate } from "./storage-gate";
 import {
@@ -61,10 +74,13 @@ import {
   cardKey,
   collectChanges,
   deleteCard as deleteCardRow,
+  deleteHighlight as deleteHighlightRow,
   readSyncMeta,
   resetSyncMeta,
   restoreCard as restoreCardRow,
+  restoreHighlight as restoreHighlightRow,
   type StoredCard as CardRow,
+  type StoredHighlight as HighlightRow,
   type SyncSql,
 } from "./sync-store";
 import type {
@@ -73,8 +89,11 @@ import type {
   BootInfo,
   CardsElsewhere,
   DecodedRow,
+  DueHighlightReviewItem,
   DueReviewItem,
   FormSearchResponse,
+  HighlightRecord,
+  HighlightReviewSnapshot,
   InstalledPackRecord,
   InstallProgress,
   LemmaDetailData,
@@ -83,6 +102,8 @@ import type {
   MorphDrillItem,
   MorphDrillSet,
   MyCardRow,
+  MyHighlightRow,
+  MyHighlightsData,
   LanguageSummary,
   MyWordRow,
   MyWordsData,
@@ -92,6 +113,7 @@ import type {
   ProgressRecord,
   ReaderHomeData,
   ReferenceScope,
+  ReviewQueueItem,
   ReviewQueueResult,
   ReviewSnapshot,
   RpcRequest,
@@ -100,6 +122,7 @@ import type {
   SearchResponse,
   SectionVocab,
   SectionWord,
+  SpanBreakdownData,
   StartedReview,
   StorageReason,
   StorageResumeResult,
@@ -108,6 +131,7 @@ import type {
   VocabSummary,
   WordLookupResult,
   WorkCoverageStats,
+  WorkHighlightRecord,
   WorkMetaData,
   WorkRowsChunk,
   WorkSummary,
@@ -672,22 +696,37 @@ const IN_REVIEW = `NOT (c.kind = 'word' AND EXISTS (SELECT 1 FROM vocab kv WHERE
 
 function getDueReviewCount(): number {
   const now = Date.now();
-  const rows = queryRows<{ corpus_id: string; work_slug: string }>(
+  const cardRows = queryRows<{ corpus_id: string; work_slug: string }>(
     userDb,
     `SELECT c.corpus_id, c.work_slug FROM cards c WHERE (c.due_at IS NULL OR c.due_at <= ?) AND ${IN_REVIEW}`,
     [now],
   );
-  return rows.filter((r) => isCardWorkInstalled(r.corpus_id, r.work_slug)).length;
+  const hlRows = queryRows<{ corpus_id: string; work_slug: string }>(
+    userDb,
+    "SELECT corpus_id, work_slug FROM highlights WHERE review_state = 'active' AND (due_at IS NULL OR due_at <= ?)",
+    [now],
+  );
+  return cardRows.filter((r) => isCardWorkInstalled(r.corpus_id, r.work_slug)).length
+    + hlRows.filter((r) => isCardWorkInstalled(r.corpus_id, r.work_slug)).length;
+}
+
+/** Due times of unreviewed cards and active highlights sharing the daily new-card allowance. */
+function waitingNewDueAts(): number[] {
+  const cards = queryRows<{ due_at: number }>(
+    userDb,
+    `SELECT due_at FROM cards c WHERE reviewed_at IS NULL AND due_at IS NOT NULL AND ${IN_REVIEW}`,
+  ).map((r) => r.due_at);
+  const highlights = queryRows<{ due_at: number }>(
+    userDb,
+    "SELECT due_at FROM highlights WHERE review_state = 'active' AND reviewed_at IS NULL AND due_at IS NOT NULL",
+  ).map((r) => r.due_at);
+  return [...cards, ...highlights];
 }
 
 /** Both automatic and explicit saves share the daily allowance and revive the exact token's sync identity. */
 function createCard(input: Parameters<WorkerMethods["saveCard"]>[0], now: number): SavedCardRecord {
   const { lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote } = input;
-  const waiting = queryRows<{ due_at: number }>(
-    userDb,
-    `SELECT due_at FROM cards c WHERE reviewed_at IS NULL AND due_at IS NOT NULL AND ${IN_REVIEW}`,
-  ).map((r) => r.due_at);
-  const dueAt = newCardDueAt(now, waiting);
+  const dueAt = newCardDueAt(now, waitingNewDueAts());
   const key = cardKey({ lang, lemma, homograph, corpus_id: corpusId, work_slug: workSlug, cite, tok_idx: tokIdx, kind });
   const tombstone = queryOne<{ at: number }>(userDb, "SELECT at FROM card_tombstones WHERE key = ?", [key]);
   const changedAt = nextSyncTimestamp(now, tombstone?.at);
@@ -933,6 +972,177 @@ function getVocabState(lang: string, lemma: string, homograph: string): VocabSta
 
 const CARD_COLUMNS = "id, lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, "
   + "due_at, stability, difficulty, reviewed_at, created_at";
+
+const HIGHLIGHT_COLUMNS = "id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, "
+  + "review_state, due_at, stability, difficulty, reviewed_at, created_at";
+
+function highlightRecord(h: HighlightRow): HighlightRecord {
+  return {
+    id: h.id,
+    lang: h.lang,
+    corpusId: h.corpus_id,
+    workSlug: h.work_slug,
+    startCite: h.start_cite,
+    startTok: h.start_tok,
+    endCite: h.end_cite,
+    endTok: h.end_tok,
+    note: h.note,
+    tags: parseTagsJson(h.tags_json),
+    reviewState: isHighlightReviewState(h.review_state) ? h.review_state : "active",
+    dueAt: h.due_at,
+    stability: h.stability,
+    difficulty: h.difficulty,
+    reviewedAt: h.reviewed_at,
+    createdAt: h.created_at,
+  };
+}
+
+function glossReadingFor(langCode: string | undefined, gloss: string | null | undefined): string | undefined {
+  if (!gloss || !(langCode === "lzh" || langCode?.startsWith("lzh-"))) return undefined;
+  const sep = gloss.indexOf(" · ");
+  const candidate = sep > 0 ? gloss.slice(0, sep).trim() : gloss.trim();
+  if (candidate && (sep > 0 || (!/\s/.test(candidate) && /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜńňǹḿ]/u.test(candidate)))) {
+    return candidate;
+  }
+  return undefined;
+}
+
+interface LoadedSpanRows {
+  startOrd: number;
+  endOrd: number;
+  rows: (SpanExcerptRow & { ord: number; trText: string | null; tokBlob: Uint8Array })[];
+  translation: string | null;
+}
+
+function loadSpanRows(
+  corpusDb: Database,
+  workId: number,
+  startCite: string,
+  endCite: string,
+): LoadedSpanRows | null {
+  const startRow = queryOne<{ ord: number }>(corpusDb, "SELECT ord FROM rows WHERE work_id = ? AND cite = ?", [workId, startCite]);
+  if (!startRow) return null;
+  const endRow = endCite === startCite
+    ? startRow
+    : queryOne<{ ord: number }>(corpusDb, "SELECT ord FROM rows WHERE work_id = ? AND cite = ?", [workId, endCite]);
+  if (!endRow || endRow.ord < startRow.ord || endRow.ord - startRow.ord >= MAX_HIGHLIGHT_ROWS) return null;
+
+  const raw = queryRows<{
+    ord: number;
+    cite: string;
+    continues: number;
+    src_text: string;
+    tr_text: string | null;
+    layout_json: string | null;
+    tok_blob: Uint8Array;
+  }>(
+    corpusDb,
+    "SELECT ord, cite, continues, src_text, tr_text, layout_json, tok_blob "
+    + "FROM rows WHERE work_id = ? AND ord BETWEEN ? AND ? ORDER BY ord",
+    [workId, startRow.ord, endRow.ord],
+  );
+  if (!raw.length) return null;
+  const rows = raw.map((r) => {
+    const tokBlob = asBytes(r.tok_blob);
+    return {
+      ord: r.ord,
+      cite: r.cite,
+      continues: r.continues === 1,
+      srcText: r.src_text,
+      trText: r.tr_text,
+      layoutJson: r.layout_json,
+      tokBlob,
+      tokens: decodeTokenStream(tokBlob),
+    };
+  });
+  const trParts: string[] = [];
+  for (const r of rows) {
+    const tr = firstTranslationText(r.trText);
+    if (!tr) continue;
+    if (!trParts.length) trParts.push(tr);
+    else trParts.push((r.continues ? " " : "\n") + tr);
+  }
+  return {
+    startOrd: startRow.ord,
+    endOrd: endRow.ord,
+    rows,
+    translation: trParts.length ? trParts.join("") : null,
+  };
+}
+
+function resolveWorkHighlights(
+  corpusDb: Database,
+  workId: number,
+  corpusId: string,
+  workSlug: string,
+): WorkHighlightRecord[] {
+  const raw = queryRows<HighlightRow>(
+    userDb,
+    `SELECT ${HIGHLIGHT_COLUMNS} FROM highlights WHERE corpus_id = ? AND work_slug = ? ORDER BY created_at`,
+    [corpusId, workSlug],
+  );
+  if (!raw.length) return [];
+  const cites = [...new Set(raw.flatMap((h) => [h.start_cite, h.end_cite]))];
+  const ordByCite = new Map<string, number>();
+  for (let i = 0; i < cites.length; i += 400) {
+    const slice = cites.slice(i, i + 400);
+    for (const r of queryRows<{ cite: string; ord: number }>(
+      corpusDb,
+      `SELECT cite, ord FROM rows WHERE work_id = ? AND cite IN (${slice.map(() => "?").join(",")})`,
+      [workId, ...slice],
+    )) {
+      ordByCite.set(r.cite, r.ord);
+    }
+  }
+  const out: WorkHighlightRecord[] = [];
+  for (const h of raw) {
+    const startOrd = ordByCite.get(h.start_cite);
+    const endOrd = ordByCite.get(h.end_cite);
+    if (startOrd === undefined || endOrd === undefined || endOrd < startOrd) continue;
+    out.push({ ...highlightRecord(h), startOrd, endOrd });
+  }
+  return out;
+}
+
+function attachHighlightOrds(rec: HighlightRecord): WorkHighlightRecord {
+  const corpusFile = `corpus-${rec.corpusId}.db`;
+  if (hasPackFile(corpusFile)) {
+    const corpusDb = getPackDb(corpusFile);
+    const work = getCorpusCache(corpusFile).worksBySlug.get(rec.workSlug);
+    if (work) {
+      const startOrd = queryOne<{ ord: number }>(corpusDb, "SELECT ord FROM rows WHERE work_id = ? AND cite = ?", [work.id, rec.startCite])?.ord ?? 0;
+      const endOrd = rec.endCite === rec.startCite
+        ? startOrd
+        : (queryOne<{ ord: number }>(corpusDb, "SELECT ord FROM rows WHERE work_id = ? AND cite = ?", [work.id, rec.endCite])?.ord ?? startOrd);
+      return { ...rec, startOrd, endOrd };
+    }
+  }
+  return { ...rec, startOrd: 0, endOrd: 0 };
+}
+
+function countSpanTokens(rows: readonly SpanExcerptRow[], startTok: number, endTok: number): number {
+  if (!rows.length) return 0;
+  if (rows.length === 1) return endTok >= startTok ? endTok - startTok + 1 : 0;
+  let total = Math.max(0, rows[0]!.tokens.length - startTok);
+  for (let i = 1; i < rows.length - 1; i++) total += rows[i]!.tokens.length;
+  total += Math.min(rows[rows.length - 1]!.tokens.length, endTok + 1);
+  return total;
+}
+
+function validateSpanBounds(span: LoadedSpanRows | null, startTok: number, endTok: number): asserts span is LoadedSpanRows {
+  if (!span || !extractSpanExcerpt(span.rows, startTok, endTok)) {
+    throw new Error("Invalid highlight span bounds");
+  }
+  const tokCount = countSpanTokens(span.rows, startTok, endTok);
+  if (tokCount < 1 || tokCount > MAX_HIGHLIGHT_TOKENS) {
+    throw new Error(`Highlight spans can cover at most ${MAX_HIGHLIGHT_TOKENS} words`);
+  }
+}
+
+function generateHighlightId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  return `hl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 function cardRecord(c: CardRow): SavedCardRecord {
   return {
@@ -1706,6 +1916,11 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       bookmarkedCites,
       vocabStatuses,
       grammar: loadGrammarStatuses(langCode),
+      highlights: resolveWorkHighlights(corpusDb, target.id, readerId, slug),
+      highlightTags: [...new Set(
+        queryRows<{ tags_json: string }>(userDb, "SELECT DISTINCT tags_json FROM highlights WHERE lang = ? AND tags_json <> '[]'", [langCode])
+          .flatMap((r) => parseTagsJson(r.tags_json)),
+      )].sort((a, b) => a.localeCompare(b, "en")),
     };
   },
 
@@ -1795,13 +2010,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
           seg: a.seg,
           count: a.count,
         };
-        if (includeGlossReading && a.gloss) {
-          const sep = a.gloss.indexOf(" · ");
-          const candidate = sep > 0 ? a.gloss.slice(0, sep).trim() : a.gloss.trim();
-          if (candidate && (sep > 0 || (!/\s/.test(candidate) && /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜńňǹḿ]/u.test(candidate)))) {
-            summary.reading = candidate;
-          }
-        }
+        const reading = glossReadingFor(meta.lang_code, a.gloss);
+        if (reading) summary.reading = reading;
         analyses[a.id] = summary;
       }
     }
@@ -2406,6 +2616,325 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     execSql(userDb, "UPDATE cards SET user_note = ?, changed_at = ? WHERE id = ?", [note.trim() || null, Date.now(), cardId]);
   },
 
+  saveHighlight(input) {
+    const { lang, corpusId, workSlug, startCite, startTok, endCite, endTok } = input;
+    const corpusFile = `corpus-${corpusId}.db`;
+    const corpusDb = getPackDb(corpusFile);
+    const work = getCorpusCache(corpusFile).worksBySlug.get(workSlug);
+    if (!work) throw new Error(`Work "${workSlug}" not found`);
+    const span = loadSpanRows(corpusDb, work.id, startCite, endCite);
+    validateSpanBounds(span, startTok, endTok);
+    const existing = queryOne<HighlightRow>(
+      userDb,
+      `SELECT ${HIGHLIGHT_COLUMNS} FROM highlights `
+      + "WHERE corpus_id = ? AND work_slug = ? AND start_cite = ? AND start_tok = ? AND end_cite = ? AND end_tok = ? LIMIT 1",
+      [corpusId, workSlug, startCite, startTok, endCite, endTok],
+    );
+    if (existing) {
+      return {
+        highlight: { ...highlightRecord(existing), startOrd: span.startOrd, endOrd: span.endOrd },
+        created: false,
+        dueReviewCount: getDueReviewCount(),
+      };
+    }
+
+    const now = Date.now();
+    const id = generateHighlightId();
+    const reviewState: HighlightReviewState = input.reviewState && isHighlightReviewState(input.reviewState)
+      ? input.reviewState
+      : "active";
+    const dueAt = reviewState === "active" ? newCardDueAt(now, waitingNewDueAts()) : null;
+    const tagsJson = JSON.stringify(normalizeTags(input.tags ?? []));
+    const note = input.note?.trim() || null;
+    const changedAt = nextSyncTimestamp(now, readSyncMeta(syncSqlOf(userDb)).pushedThrough);
+    const row = queryOne<HighlightRow>(
+      userDb,
+      "INSERT INTO highlights (id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, created_at, changed_at) "
+      + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${HIGHLIGHT_COLUMNS}`,
+      [id, lang, corpusId, workSlug, startCite, startTok, endCite, endTok, note, tagsJson, reviewState, dueAt, now, changedAt],
+    )!;
+    return {
+      highlight: { ...highlightRecord(row), startOrd: span.startOrd, endOrd: span.endOrd },
+      created: true,
+      dueReviewCount: getDueReviewCount(),
+    };
+  },
+
+  updateHighlight(input) {
+    const prev = queryOne<HighlightRow & { changed_at: number | null }>(
+      userDb,
+      `SELECT ${HIGHLIGHT_COLUMNS}, changed_at FROM highlights WHERE id = ?`,
+      [input.id],
+    );
+    if (!prev) throw new Error(`Highlight "${input.id}" not found`);
+
+    const startCite = input.startCite ?? prev.start_cite;
+    const startTok = input.startTok ?? prev.start_tok;
+    const endCite = input.endCite ?? prev.end_cite;
+    const endTok = input.endTok ?? prev.end_tok;
+    const spanChanged = startCite !== prev.start_cite || startTok !== prev.start_tok
+      || endCite !== prev.end_cite || endTok !== prev.end_tok;
+
+    let resolvedOrds: { startOrd: number; endOrd: number } | null = null;
+    if (spanChanged) {
+      const corpusFile = `corpus-${prev.corpus_id}.db`;
+      const corpusDb = getPackDb(corpusFile);
+      const work = getCorpusCache(corpusFile).worksBySlug.get(prev.work_slug);
+      if (!work) throw new Error(`Work "${prev.work_slug}" not found`);
+      const span = loadSpanRows(corpusDb, work.id, startCite, endCite);
+      validateSpanBounds(span, startTok, endTok);
+      const dup = queryOne<{ id: string }>(
+        userDb,
+        "SELECT id FROM highlights WHERE id <> ? AND corpus_id = ? AND work_slug = ? AND start_cite = ? AND start_tok = ? AND end_cite = ? AND end_tok = ? LIMIT 1",
+        [input.id, prev.corpus_id, prev.work_slug, startCite, startTok, endCite, endTok],
+      );
+      if (dup) throw new Error("Another highlight already covers this exact span");
+      resolvedOrds = { startOrd: span.startOrd, endOrd: span.endOrd };
+    }
+
+    const note = input.note === undefined ? prev.note : (input.note?.trim() || null);
+    const tagsJson = input.tags === undefined ? prev.tags_json : JSON.stringify(normalizeTags(input.tags));
+    const reviewState: HighlightReviewState = input.reviewState && isHighlightReviewState(input.reviewState)
+      ? input.reviewState
+      : prev.review_state;
+
+    const now = Date.now();
+    let dueAt = prev.due_at;
+    if (reviewState === "active" && prev.review_state !== "active") {
+      if (dueAt === null) dueAt = newCardDueAt(now, waitingNewDueAts());
+      else if (prev.review_state === "mastered") dueAt = Math.min(dueAt, now);
+    }
+
+    const changedAt = nextSyncTimestamp(now, prev.changed_at, readSyncMeta(syncSqlOf(userDb)).pushedThrough);
+    const row = queryOne<HighlightRow>(
+      userDb,
+      "UPDATE highlights SET start_cite = ?, start_tok = ?, end_cite = ?, end_tok = ?, note = ?, tags_json = ?, "
+      + `review_state = ?, due_at = ?, changed_at = ? WHERE id = ? RETURNING ${HIGHLIGHT_COLUMNS}`,
+      [startCite, startTok, endCite, endTok, note, tagsJson, reviewState, dueAt, changedAt, input.id],
+    )!;
+    const rec = highlightRecord(row);
+    return {
+      highlight: resolvedOrds ? { ...rec, ...resolvedOrds } : attachHighlightOrds(rec),
+      dueReviewCount: getDueReviewCount(),
+    };
+  },
+
+  deleteHighlight({ id }) {
+    const { highlight, deletedAt } = deleteHighlightRow(syncSqlOf(userDb), id, Date.now());
+    return {
+      highlight: highlight ? highlightRecord(highlight) : null,
+      deletedAt,
+      dueReviewCount: getDueReviewCount(),
+    };
+  },
+
+  restoreHighlight({ highlight, deletedAt }) {
+    const id = restoreHighlightRow(syncSqlOf(userDb), {
+      id: highlight.id,
+      lang: highlight.lang,
+      corpus_id: highlight.corpusId,
+      work_slug: highlight.workSlug,
+      start_cite: highlight.startCite,
+      start_tok: highlight.startTok,
+      end_cite: highlight.endCite,
+      end_tok: highlight.endTok,
+      note: highlight.note,
+      tags_json: JSON.stringify(normalizeTags(highlight.tags)),
+      review_state: highlight.reviewState,
+      due_at: highlight.dueAt,
+      stability: highlight.stability,
+      difficulty: highlight.difficulty,
+      reviewed_at: highlight.reviewedAt,
+      created_at: highlight.createdAt,
+    }, deletedAt, Date.now());
+    const row = queryOne<HighlightRow>(userDb, `SELECT ${HIGHLIGHT_COLUMNS} FROM highlights WHERE id = ?`, [id])!;
+    return { highlight: attachHighlightOrds(highlightRecord(row)), dueReviewCount: getDueReviewCount() };
+  },
+
+  getSpanBreakdown({ readerId, workSlug, startCite, startTok, endCite, endTok }): SpanBreakdownData {
+    const corpusFile = `corpus-${readerId}.db`;
+    const corpusDb = getPackDb(corpusFile);
+    const { meta, worksBySlug } = getCorpusCache(corpusFile);
+    const work = worksBySlug.get(workSlug);
+    if (!work) throw new Error(`Work "${workSlug}" not found`);
+    const span = loadSpanRows(corpusDb, work.id, startCite, endCite);
+    if (!span) throw new Error("Passage not found for span");
+    const excerpt = extractSpanExcerpt(span.rows, startTok, endTok, 70);
+    if (!excerpt) throw new Error("Invalid span token range");
+
+    // Collect ordered tokens in the span along with any per-occurrence contextGloss from layout_json.
+    const rawTokens: { cite: string; tokIdx: number; surface: string; analysisIds: number[]; contextGloss?: string }[] = [];
+    const analysisIds = new Set<number>();
+    for (let rIdx = 0; rIdx < span.rows.length; rIdx++) {
+      const r = span.rows[rIdx]!;
+      const fromTok = rIdx === 0 ? startTok : 0;
+      const toTok = rIdx === span.rows.length - 1 ? endTok : r.tokens.length - 1;
+      const glossByTok = new Map<number, string>();
+      if (r.layoutJson) {
+        const layouts = JSON.parse(r.layoutJson) as unknown[];
+        if (Array.isArray(layouts) && layouts.some((u) => Array.isArray(u) && Array.isArray(u[6]) && u[6].length > 0)) {
+          const units = decodeRowSource(r.srcText, r.tokBlob, r.layoutJson);
+          let cursor = 0;
+          for (const u of units) {
+            for (const line of u.lines) {
+              for (const piece of line) {
+                if (typeof piece === "string") continue;
+                if (piece[3]) glossByTok.set(cursor, piece[3]);
+                cursor++;
+              }
+            }
+          }
+        }
+      }
+      for (let t = fromTok; t <= toTok && t < r.tokens.length; t++) {
+        if (rawTokens.length >= MAX_HIGHLIGHT_TOKENS) break;
+        const tok = r.tokens[t]!;
+        for (const aid of tok.analyses) analysisIds.add(aid);
+        const cg = glossByTok.get(t);
+        rawTokens.push({
+          cite: r.cite,
+          tokIdx: t,
+          surface: r.srcText.slice(tok.start, tok.start + tok.length),
+          analysisIds: tok.analyses,
+          ...(cg ? { contextGloss: cg } : {}),
+        });
+      }
+    }
+
+    const analysisById = new Map<number, SpanTokenAnalysisInput>();
+    const idList = [...analysisIds];
+    for (let i = 0; i < idList.length; i += 400) {
+      const slice = idList.slice(i, i + 400);
+      for (const a of queryRows<{
+        id: number;
+        lemma_id: number;
+        lemma: string;
+        homograph: string;
+        morph: string;
+        src: "e" | "a" | "w" | "n";
+        seg: string | null;
+        gloss: string;
+      }>(
+        corpusDb,
+        `SELECT a.id, a.lemma_id, l.lemma, l.homograph, m.ud AS morph, a.src, a.seg, l.gloss
+         FROM analyses a JOIN lemmas l ON l.id = a.lemma_id JOIN morphs m ON m.id = a.morph_id
+         WHERE a.id IN (${slice.map(() => "?").join(",")})`,
+        slice,
+      )) {
+        analysisById.set(a.id, {
+          lemmaId: a.lemma_id,
+          lemma: a.lemma,
+          homograph: a.homograph,
+          morph: a.morph,
+          src: a.src,
+          seg: a.seg,
+          gloss: a.gloss,
+        });
+      }
+    }
+
+    const vocabStatuses: Record<number, VocabStatus> = {};
+    const lemmaIdsByKey = new Map<string, number[]>();
+    const uniqueLemmas = new Set<string>();
+    for (const a of analysisById.values()) {
+      uniqueLemmas.add(a.lemma);
+      const key = `${a.lemma}\0${a.homograph}`;
+      const list = lemmaIdsByKey.get(key);
+      if (list) list.push(a.lemmaId);
+      else lemmaIdsByKey.set(key, [a.lemmaId]);
+    }
+    const lemmaList = [...uniqueLemmas];
+    for (let i = 0; i < lemmaList.length; i += 400) {
+      const slice = lemmaList.slice(i, i + 400);
+      for (const v of queryRows<{ lemma: string; homograph: string; status: number }>(
+        userDb,
+        `SELECT lemma, homograph, status FROM vocab WHERE lang = ? AND status > 0 AND lemma IN (${slice.map(() => "?").join(",")})`,
+        [meta.lang_code!, ...slice],
+      )) {
+        const ids = lemmaIdsByKey.get(`${v.lemma}\0${v.homograph}`);
+        if (ids) {
+          for (const lid of ids) vocabStatuses[lid] = v.status as VocabStatus;
+        }
+      }
+    }
+
+    const tokens: SpanTokenInput[] = rawTokens.map((rt) => ({
+      cite: rt.cite,
+      tokIdx: rt.tokIdx,
+      surface: rt.surface,
+      analysisIds: rt.analysisIds,
+      ...(rt.contextGloss ? { contextGloss: rt.contextGloss } : {}),
+      analyses: rt.analysisIds
+        .map((id) => analysisById.get(id))
+        .filter((a): a is SpanTokenAnalysisInput => Boolean(a)),
+    }));
+
+    return {
+      excerpt,
+      translation: span.translation,
+      tokens,
+      vocabStatuses,
+      startOrd: span.startOrd,
+      endOrd: span.endOrd,
+    };
+  },
+
+  getMyHighlights({ lang, readerIds }): MyHighlightsData {
+    const editions = readerIds.filter((id) => hasPackFile(`corpus-${id}.db`)).map((readerId) => {
+      const file = `corpus-${readerId}.db`;
+      return { readerId, db: getPackDb(file), ...getCorpusCache(file) };
+    });
+    const first = editions[0]?.meta;
+    const editionById = new Map(editions.map((ed) => [ed.readerId, ed]));
+    const tagCounts = new Map<string, number>();
+
+    const highlights = queryRows<HighlightRow>(
+      userDb,
+      `SELECT ${HIGHLIGHT_COLUMNS} FROM highlights WHERE lang = ? ORDER BY created_at DESC`,
+      [lang],
+    ).map((h): MyHighlightRow => {
+      const rec = highlightRecord(h);
+      for (const tag of rec.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+      const ed = editionById.get(rec.corpusId);
+      const work = ed?.worksBySlug.get(rec.workSlug);
+      let excerpt: MyHighlightRow["excerpt"] = null;
+      let translation: string | null = null;
+      if (ed && work) {
+        const span = loadSpanRows(ed.db, work.id, rec.startCite, rec.endCite);
+        if (span) {
+          excerpt = extractSpanExcerpt(span.rows, rec.startTok, rec.endTok, 70);
+          translation = span.translation;
+        }
+      }
+      return {
+        highlight: rec,
+        inReview: rec.reviewState === "active",
+        workTitle: work?.meta.title ?? rec.workSlug,
+        workAbbr: work?.meta.abbr ?? rec.workSlug,
+        workLevels: work?.meta.levels ?? [],
+        excerpt,
+        translation,
+      };
+    });
+
+    const tags = [...tagCounts.entries()]
+      .map(([tag, count]) => ({ tag, count }))
+      .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "en"));
+
+    return {
+      langCode: lang,
+      langName: first?.lang_name ?? lang,
+      ...(first?.lang_dir === "rtl" ? { langDir: "rtl" as const } : {}),
+      editions: editions.map((ed) => ({
+        readerId: ed.readerId,
+        name: ed.site.shortName,
+        works: ed.worksList.map((w) => ({ slug: w.slug, title: w.meta.title })),
+      })),
+      highlights,
+      tags,
+    };
+  },
+
   getGrammarInventory({ readerId }): string[] {
     const corpusFile = `corpus-${readerId}.db`;
     const ctx = getCorpusCache(corpusFile);
@@ -2672,7 +3201,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const byLang = new Map<string, LanguageSummary>();
     const entry = (lang: string) => {
       let e = byLang.get(lang);
-      if (!e) byLang.set(lang, e = { lang, learning: 0, known: 0, lookedUp: 0, cards: 0, due: 0 });
+      if (!e) byLang.set(lang, e = { lang, learning: 0, known: 0, lookedUp: 0, cards: 0, highlights: 0, due: 0 });
       return e;
     };
     for (const v of queryRows<{ lang: string; status: number; n: number }>(
@@ -2693,26 +3222,38 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       e.cards++;
       if (c.in_review && (c.due_at === null || c.due_at <= now) && isCardWorkInstalled(c.corpus_id, c.work_slug)) e.due++;
     }
+    for (const h of queryRows<{ lang: string; corpus_id: string; work_slug: string; review_state: string; due_at: number | null }>(
+      userDb,
+      "SELECT lang, corpus_id, work_slug, review_state, due_at FROM highlights",
+    )) {
+      const e = entry(h.lang);
+      e.highlights++;
+      if (h.review_state === "active" && (h.due_at === null || h.due_at <= now) && isCardWorkInstalled(h.corpus_id, h.work_slug)) e.due++;
+    }
     return [...byLang.values()];
   },
 
-  async getDueReviews({ lang, corpusId, kind, excludeIds, limit = 25, includeAll = false }): Promise<ReviewQueueResult> {
+  async getDueReviews({ lang, corpusId, kind, tag, excludeIds, limit = 25, includeAll = false }): Promise<ReviewQueueResult> {
     const now = Date.now();
     const elsewhere = new Map<string, CardsElsewhere>();
-    const excluded = excludeIds?.length ? new Set(excludeIds) : null;
+    const excluded = excludeIds?.length ? new Set<number | string>(excludeIds) : null;
     const scopeRows: ReviewScopeRow[] = [];
-    const queuedIds: number[] = [];
+    type QueuedEntry =
+      | { itemKind: "card"; id: number; dueSort: number; createdAt: number }
+      | { itemKind: "highlight"; id: string; dueSort: number; createdAt: number };
+    const queued: QueuedEntry[] = [];
+    const normalizedTag = tag ? (normalizeTags([tag])[0] ?? "") : "";
+
     // Keep all saved cards for practice, even Known words. The due queue and badges agree on what is in review.
     for (const r of queryRows<{
-      id: number; lang: string; corpus_id: string; work_slug: string; kind: "word" | "form"; due_at: number | null; in_review: number;
+      id: number; lang: string; corpus_id: string; work_slug: string; kind: "word" | "form"; due_at: number | null; created_at: number; in_review: number;
     }>(
       userDb,
-      `SELECT c.id, c.lang, c.corpus_id, c.work_slug, c.kind, c.due_at, ${IN_REVIEW} AS in_review FROM cards c`
-      + (lang ? " WHERE c.lang = ?" : "")
-      + " ORDER BY COALESCE(c.due_at, 0), c.created_at, c.id",
+      `SELECT c.id, c.lang, c.corpus_id, c.work_slug, c.kind, c.due_at, c.created_at, ${IN_REVIEW} AS in_review FROM cards c`
+      + (lang ? " WHERE c.lang = ?" : ""),
       lang ? [lang] : undefined,
     )) {
-      const matches = (!corpusId || r.corpus_id === corpusId) && (!kind || r.kind === kind);
+      const matches = !normalizedTag && (!corpusId || r.corpus_id === corpusId) && (!kind || r.kind === kind);
       if (!isCardWorkInstalled(r.corpus_id, r.work_slug)) {
         if (matches) {
           const key = `${r.corpus_id}\0${r.work_slug}`;
@@ -2724,9 +3265,43 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       }
       scopeRows.push({ lang: r.lang, corpusId: r.corpus_id, kind: r.kind, dueAt: r.due_at, inReview: Boolean(r.in_review) });
       if (!matches || excluded?.has(r.id)) continue;
-      if (includeAll || (r.in_review && (r.due_at === null || r.due_at <= now))) queuedIds.push(r.id);
+      if (includeAll || (r.in_review && (r.due_at === null || r.due_at <= now))) {
+        queued.push({ itemKind: "card", id: r.id, dueSort: r.due_at ?? 0, createdAt: r.created_at });
+      }
     }
-    const summary = summarizeReviewScope(scopeRows, now, { corpusId, kind });
+
+    for (const h of queryRows<{
+      id: string; lang: string; corpus_id: string; work_slug: string; tags_json: string; review_state: string; due_at: number | null; created_at: number;
+    }>(
+      userDb,
+      "SELECT id, lang, corpus_id, work_slug, tags_json, review_state, due_at, created_at FROM highlights"
+      + (lang ? " WHERE lang = ?" : ""),
+      lang ? [lang] : undefined,
+    )) {
+      const inReview = h.review_state === "active";
+      const due = inReview && (h.due_at === null || h.due_at <= now);
+      const tags = parseTagsJson(h.tags_json);
+      const matchesTag = !normalizedTag || tags.includes(normalizedTag);
+      const matches = (!corpusId || h.corpus_id === corpusId) && (!kind || kind === "highlight") && matchesTag;
+      if (!isCardWorkInstalled(h.corpus_id, h.work_slug)) {
+        if (matches) {
+          const key = `${h.corpus_id}\0${h.work_slug}`;
+          const work = elsewhere.get(key);
+          if (work) work.count++;
+          else elsewhere.set(key, { corpusId: h.corpus_id, workSlug: h.work_slug, count: 1 });
+        }
+        continue;
+      }
+      scopeRows.push({ lang: h.lang, corpusId: h.corpus_id, kind: "highlight", dueAt: h.due_at, inReview, tags });
+      if (!matches || excluded?.has(h.id)) continue;
+      if (includeAll || due) {
+        queued.push({ itemKind: "highlight", id: h.id, dueSort: h.due_at ?? 0, createdAt: h.created_at });
+      }
+    }
+
+    queued.sort((a, b) => a.dueSort - b.dueSort || a.createdAt - b.createdAt);
+    const summary = summarizeReviewScope(scopeRows, now, { corpusId, kind, tag: normalizedTag || undefined });
+
     const corpusCtxCache = new Map<string, {
       db: Database;
       corpusFile: string;
@@ -2750,15 +3325,43 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       return ctx;
     };
 
-    const items: DueReviewItem[] = [];
+    const items: ReviewQueueItem[] = [];
     const dictJobs: { item: DueReviewItem; promise: Promise<DictHit | null> }[] = [];
     const dictPromises = new Map<string, Promise<DictHit | null>>();
-    let remaining = queuedIds.length;
-    for (const id of queuedIds) {
+    let remaining = queued.length;
+    for (const entry of queued) {
       if (items.length >= limit) break;
       remaining--;
+      if (entry.itemKind === "highlight") {
+        const h = queryOne<HighlightRow>(userDb, `SELECT ${HIGHLIGHT_COLUMNS} FROM highlights WHERE id = ?`, [entry.id]);
+        if (!h) continue;
+        const ctx = getCorpusCtx(h.corpus_id);
+        if (!ctx) continue;
+        const work = ctx.worksBySlug.get(h.work_slug);
+        if (!work) continue;
+        const span = loadSpanRows(ctx.db, work.id, h.start_cite, h.end_cite);
+        if (!span) continue;
+        const excerpt = extractSpanExcerpt(span.rows, h.start_tok, h.end_tok, 90);
+        if (!excerpt) continue;
+        const item: DueHighlightReviewItem = {
+          itemKind: "highlight",
+          highlight: highlightRecord(h),
+          workTitle: work.meta.title,
+          workAbbr: work.meta.abbr,
+          workLevels: work.meta.levels,
+          excerpt,
+          translation: span.translation,
+          langCode: ctx.meta.lang_code!,
+          langName: ctx.meta.lang_name!,
+          ...(ctx.meta.lang_dir === "rtl" ? { langDir: "rtl" as const } : {}),
+          packId: ctx.resolvedPackId,
+        };
+        items.push(item);
+        continue;
+      }
+
       // Fetch the passage and scheduling state only for the current batch.
-      const c = queryOne<CardRow>(userDb, `SELECT ${CARD_COLUMNS} FROM cards WHERE id = ?`, [id])!;
+      const c = queryOne<CardRow>(userDb, `SELECT ${CARD_COLUMNS} FROM cards WHERE id = ?`, [entry.id])!;
       const ctx = getCorpusCtx(c.corpus_id);
       if (!ctx) continue;
       const work = ctx.worksBySlug.get(c.work_slug);
@@ -2803,6 +3406,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         isCompound = resolved.isCompound;
       }
       const item: DueReviewItem = {
+        itemKind: "card",
         card: cardRecord(c),
         vocab: getVocabState(c.lang, c.lemma, c.homograph),
         lemmaId: lemmaRow?.id ?? null,
@@ -2837,7 +3441,16 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         if (reading) dictJobs[i]!.item.reading = reading;
       }
     }
-    return { items, ...summary, remaining, elsewhere: [...elsewhere.values()] };
+    return {
+      items,
+      facets: summary.facets,
+      availableKinds: summary.availableKinds,
+      availableTags: summary.availableTags,
+      totalSaved: summary.totalSaved,
+      dueCount: summary.dueCount,
+      remaining,
+      elsewhere: [...elsewhere.values()],
+    };
   },
 
   submitReview({ cardId, rating }) {
@@ -2977,6 +3590,65 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const updated = queryOne<CardRow>(userDb, `SELECT ${CARD_COLUMNS} FROM cards WHERE id = ?`, [snapshot.cardId])!;
     const vocabStatus = getVocabState(row.lang, row.lemma, row.homograph).status;
     return { card: cardRecord(updated), vocabStatus, dueReviewCount: getDueReviewCount() };
+  },
+
+  submitHighlightReview({ highlightId, rating }) {
+    const now = Date.now();
+    const row = queryOne<HighlightRow & { changed_at: number | null }>(
+      userDb,
+      `SELECT ${HIGHLIGHT_COLUMNS}, changed_at FROM highlights WHERE id = ?`,
+      [highlightId],
+    );
+    if (!row) throw new Error(`Highlight "${highlightId}" not found`);
+
+    const prevState: HighlightReviewState = isHighlightReviewState(row.review_state) ? row.review_state : "active";
+    const update = scheduleReview(
+      {
+        stability: row.stability,
+        difficulty: row.difficulty,
+        dueAt: row.due_at,
+        updatedAt: row.reviewed_at,
+        status: prevState === "mastered" ? VOCAB_KNOWN : VOCAB_LEARNING,
+      },
+      rating,
+      now,
+    );
+    const nextState = nextHighlightReviewState(prevState, update.status);
+    const promoted = prevState !== "mastered" && nextState === "mastered";
+    const changedAt = nextSyncTimestamp(now, row.changed_at, readSyncMeta(syncSqlOf(userDb)).pushedThrough);
+    const snapshot: HighlightReviewSnapshot = {
+      highlightId: row.id,
+      reviewState: prevState,
+      dueAt: row.due_at,
+      stability: row.stability,
+      difficulty: row.difficulty,
+      reviewedAt: row.reviewed_at,
+      changedAt,
+    };
+    execSql(
+      userDb,
+      "UPDATE highlights SET review_state = ?, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? WHERE id = ?",
+      [nextState, update.dueAt, update.stability, update.difficulty, now, changedAt, highlightId],
+    );
+    return { ...update, reviewState: nextState, dueReviewCount: getDueReviewCount(), snapshot, promoted };
+  },
+
+  restoreHighlightReview({ snapshot }) {
+    const row = queryOne<HighlightRow & { changed_at: number | null }>(
+      userDb,
+      `SELECT ${HIGHLIGHT_COLUMNS}, changed_at FROM highlights WHERE id = ?`,
+      [snapshot.highlightId],
+    );
+    if (!row) return { highlight: null, dueReviewCount: getDueReviewCount() };
+    const { pushedThrough } = readSyncMeta(syncSqlOf(userDb));
+    const restoreAt = nextSyncTimestamp(Date.now(), snapshot.changedAt, row.changed_at, pushedThrough);
+    const updated = queryOne<HighlightRow>(
+      userDb,
+      "UPDATE highlights SET review_state = ?, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? "
+      + `WHERE id = ? RETURNING ${HIGHLIGHT_COLUMNS}`,
+      [snapshot.reviewState, snapshot.dueAt, snapshot.stability, snapshot.difficulty, snapshot.reviewedAt, restoreAt, snapshot.highlightId],
+    )!;
+    return { highlight: highlightRecord(updated), dueReviewCount: getDueReviewCount() };
   },
 
   getStudyPassages({ readerId, workSlug, limit = 25 }): StudyPassageHit[] {
@@ -3634,7 +4306,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
           throw new Error("Selected file is a reader pack, not a user.db backup");
         }
       }
-      const hasUserTable = ["vocab", "cards", "progress", "bookmarks", "installed_packs"].some((t) => tables.has(t));
+      const hasUserTable = ["vocab", "cards", "highlights", "progress", "bookmarks", "installed_packs"].some((t) => tables.has(t));
       if (!hasUserTable) {
         throw new Error("Selected database does not contain Glossa learner tables");
       }

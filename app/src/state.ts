@@ -676,6 +676,14 @@ export function setMarksEnabled(on: boolean): void {
   writeStorage("cr-marks", on ? "1" : "0");
 }
 
+export function getHighlightsVisible(): boolean {
+  return readStorage("cr-highlights") !== "0";
+}
+
+export function setHighlightsVisible(on: boolean): void {
+  writeStorage("cr-highlights", on ? "1" : "0");
+}
+
 /** Sync-independent per-language inline reading-aid mode (`aid-${langCode}`), clamped to `allowed` when given. */
 export function getReadingAid(langCode: string, allowed?: readonly ReadingAidMode[]): ReadingAidMode {
   const saved = readStorage(`aid-${langCode}`);

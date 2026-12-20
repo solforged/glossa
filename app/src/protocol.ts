@@ -7,11 +7,13 @@ import type {
   CatalogReader,
   PackedSiteMeta,
   PackedWorkMeta,
+  SpanExcerpt,
   TokenExcerpt,
 } from "../../src/lib/pack-codec";
 import type { Paradigm } from "../../src/lib/paradigm";
 import type { SyncItem } from "../../src/lib/sync-wire";
-import type { BulkVocabChange, ParadigmClozeCell, ReviewRating, ReviewUpdate, VocabStatus } from "./study";
+import type { HighlightReviewState, SpanTokenInput } from "./highlights";
+import type { BulkVocabChange, ParadigmClozeCell, ReviewItemKind, ReviewRating, ReviewUpdate, VocabStatus } from "./study";
 
 export interface InstalledPackRecord {
   file: string;
@@ -122,6 +124,10 @@ export interface WorkMetaData {
   vocabStatuses: Record<number, VocabStatus>;
   /** Grammar feature key (study.ts `grammarFeaturesOf`) -> status, for the features the learner tracks. */
   grammar: Record<string, VocabStatus>;
+  /** Saved phrase/passage highlights in this work with resolved row ordinals. */
+  highlights: WorkHighlightRecord[];
+  /** Distinct highlight tags already used in this language, for datalist autocomplete. */
+  highlightTags: string[];
 }
 
 export interface AnalysisSummary {
@@ -205,6 +211,60 @@ export interface SavedCardRecord {
   difficulty: number | null;
   reviewedAt: number | null;
   createdAt: number;
+}
+
+export interface HighlightRecord {
+  id: string;
+  lang: string;
+  corpusId: string;
+  workSlug: string;
+  startCite: string;
+  startTok: number;
+  endCite: string;
+  endTok: number;
+  note: string | null;
+  tags: string[];
+  reviewState: HighlightReviewState;
+  dueAt: number | null;
+  stability: number | null;
+  difficulty: number | null;
+  reviewedAt: number | null;
+  createdAt: number;
+}
+
+/** A highlight enriched with resolved row ordinals inside its work for O(1) reader rendering. */
+export interface WorkHighlightRecord extends HighlightRecord {
+  startOrd: number;
+  endOrd: number;
+}
+
+export interface SpanBreakdownData {
+  excerpt: SpanExcerpt;
+  translation: string | null;
+  tokens: SpanTokenInput[];
+  /** Lemma statuses for tokens in the span (`lemmaId -> VocabStatus`). */
+  vocabStatuses: Record<number, VocabStatus>;
+  startOrd: number;
+  endOrd: number;
+}
+
+export interface MyHighlightRow {
+  highlight: HighlightRecord;
+  inReview: boolean;
+  workTitle: string;
+  workAbbr: string;
+  workLevels: PackedWorkMeta["levels"];
+  excerpt: SpanExcerpt | null;
+  translation: string | null;
+}
+
+export interface MyHighlightsData {
+  langCode: string;
+  langName: string;
+  langDir?: "rtl";
+  editions: { readerId: string; name: string; works: { slug: string; title: string }[] }[];
+  highlights: MyHighlightRow[];
+  tags: { tag: string; count: number }[];
 }
 
 /** Where in a text a word was met: a review card for it shows this line. */
@@ -379,6 +439,7 @@ export interface LanguageSummary {
   known: number;
   lookedUp: number;
   cards: number;
+  highlights: number;
   due: number;
 }
 
@@ -402,6 +463,7 @@ export interface FormSearchResponse {
 }
 
 export interface DueReviewItem {
+  itemKind: "card";
   card: SavedCardRecord;
   vocab: VocabStateRecord;
   lemmaId: number | null;
@@ -421,6 +483,38 @@ export interface DueReviewItem {
   isCompound?: boolean;
   /** Dictionary reading metadata (e.g. Chinese pinyin/MC, Arabic root). */
   reading?: string;
+}
+
+export interface DueHighlightReviewItem {
+  itemKind: "highlight";
+  highlight: HighlightRecord;
+  workTitle: string;
+  workAbbr: string;
+  workLevels: PackedWorkMeta["levels"];
+  excerpt: SpanExcerpt;
+  translation: string | null;
+  langCode: string;
+  langName: string;
+  langDir?: "rtl";
+  packId: string;
+}
+
+export type ReviewQueueItem = DueReviewItem | DueHighlightReviewItem;
+
+export interface HighlightReviewSnapshot {
+  highlightId: string;
+  reviewState: HighlightReviewState;
+  dueAt: number | null;
+  stability: number | null;
+  difficulty: number | null;
+  reviewedAt: number | null;
+  changedAt: number;
+}
+
+export interface ReviewTagFacet {
+  tag: string;
+  due: number;
+  total: number;
 }
 
 /** Per-reader installed card counts returned by `getDueReviews` for `#/review` filtering. */
@@ -456,13 +550,14 @@ export interface CardsElsewhere {
 }
 
 export interface ReviewQueueResult {
-  items: DueReviewItem[];
+  items: ReviewQueueItem[];
   totalSaved: number;
   dueCount: number;
   /** Installed cards matching the active filter still queued after `items` (excluding `excludeIds`). */
   remaining: number;
   facets: ReviewFacet[];
-  availableKinds: CardKind[];
+  availableKinds: ReviewItemKind[];
+  availableTags: ReviewTagFacet[];
   elsewhere: CardsElsewhere[];
 }
 
@@ -654,6 +749,39 @@ export interface WorkerMethods {
   /** Re-inserts a deleted card and removes its tombstone with a fresh monotonic `changed_at`. */
   restoreCard: (args: { card: SavedCardRecord; deletedAt: number }) => { card: SavedCardRecord; dueReviewCount: number };
   setCardNote: (args: { cardId: number; note: string }) => void;
+  saveHighlight: (args: {
+    lang: string;
+    corpusId: string;
+    workSlug: string;
+    startCite: string;
+    startTok: number;
+    endCite: string;
+    endTok: number;
+    note?: string | null;
+    tags?: string[];
+    reviewState?: HighlightReviewState;
+  }) => { highlight: WorkHighlightRecord; created: boolean; dueReviewCount: number };
+  updateHighlight: (args: {
+    id: string;
+    startCite?: string;
+    startTok?: number;
+    endCite?: string;
+    endTok?: number;
+    note?: string | null;
+    tags?: string[];
+    reviewState?: HighlightReviewState;
+  }) => { highlight: WorkHighlightRecord; dueReviewCount: number };
+  deleteHighlight: (args: { id: string }) => { highlight: HighlightRecord | null; deletedAt: number; dueReviewCount: number };
+  restoreHighlight: (args: { highlight: HighlightRecord; deletedAt: number }) => { highlight: WorkHighlightRecord; dueReviewCount: number };
+  getSpanBreakdown: (args: {
+    readerId: string;
+    workSlug: string;
+    startCite: string;
+    startTok: number;
+    endCite: string;
+    endTok: number;
+  }) => SpanBreakdownData;
+  getMyHighlights: (args: { lang: string; readerIds: string[] }) => MyHighlightsData;
   /** `readerIds`: the language's editions on the device, the first one's glossary preferred for links. */
   getMyWords: (args: { lang: string; readerIds: string[] }) => MyWordsData;
   getLanguageSummary: () => LanguageSummary[];
@@ -671,8 +799,9 @@ export interface WorkerMethods {
   getDueReviews: (args: {
     lang?: string;
     corpusId?: string;
-    kind?: CardKind;
-    excludeIds?: number[];
+    kind?: ReviewItemKind;
+    tag?: string;
+    excludeIds?: (number | string)[];
     limit?: number;
     includeAll?: boolean;
   }) => ReviewQueueResult;
@@ -685,6 +814,16 @@ export interface WorkerMethods {
   restoreReview: (args: { snapshot: ReviewSnapshot }) => {
     card: SavedCardRecord | null;
     vocabStatus: VocabStatus | null;
+    dueReviewCount: number;
+  };
+  submitHighlightReview: (args: { highlightId: string; rating: ReviewRating }) => ReviewUpdate & {
+    reviewState: HighlightReviewState;
+    dueReviewCount: number;
+    snapshot: HighlightReviewSnapshot;
+    promoted: boolean;
+  };
+  restoreHighlightReview: (args: { snapshot: HighlightReviewSnapshot }) => {
+    highlight: HighlightRecord | null;
     dueReviewCount: number;
   };
   getStudyPassages: (args: { readerId: string; workSlug?: string; limit?: number }) => StudyPassageHit[];

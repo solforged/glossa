@@ -220,30 +220,36 @@ export function resolveCardSegment(
   return matched?.seg ? { seg: matched.seg, isCompound } : { isCompound };
 }
 
+export type ReviewItemKind = "word" | "form" | "highlight";
+
 export interface ReviewScopeRow {
   lang: string;
   corpusId: string;
-  kind: "word" | "form";
+  kind: ReviewItemKind;
   dueAt: number | null;
   inReview: boolean;
+  tags?: readonly string[];
 }
 
 export interface ReviewScopeSummary {
   facets: { lang: string; corpusId: string; due: number; total: number }[];
-  availableKinds: ("word" | "form")[];
+  availableKinds: ReviewItemKind[];
+  availableTags: { tag: string; due: number; total: number }[];
   totalSaved: number;
   dueCount: number;
 }
 
-/** Aggregates per-reader facets, available card kinds, and filtered totals for installed review cards. */
+/** Aggregates per-reader facets, available card kinds, highlight tags, and filtered totals for installed review items. */
 export function summarizeReviewScope(
   rows: readonly ReviewScopeRow[],
   nowMs: number,
-  filter: { corpusId?: string; kind?: "word" | "form" } = {},
+  filter: { corpusId?: string; kind?: ReviewItemKind; tag?: string } = {},
 ): ReviewScopeSummary {
   const facetMap = new Map<string, { lang: string; corpusId: string; due: number; total: number }>();
+  const tagMap = new Map<string, { tag: string; due: number; total: number }>();
   let hasWord = false;
   let hasForm = false;
+  let hasHighlight = false;
   let totalSaved = 0;
   let dueCount = 0;
 
@@ -260,9 +266,20 @@ export function summarizeReviewScope(
 
     if (filter.corpusId && r.corpusId !== filter.corpusId) continue;
     if (r.kind === "form") hasForm = true;
-    else hasWord = true;
+    else if (r.kind === "highlight") {
+      hasHighlight = true;
+      if (r.tags?.length) {
+        for (const t of r.tags) {
+          let tf = tagMap.get(t);
+          if (!tf) tagMap.set(t, tf = { tag: t, due: 0, total: 0 });
+          tf.total++;
+          if (due) tf.due++;
+        }
+      }
+    } else hasWord = true;
 
     if (filter.kind && r.kind !== filter.kind) continue;
+    if (filter.tag && !r.tags?.includes(filter.tag)) continue;
     totalSaved++;
     if (due) dueCount++;
   }
@@ -270,10 +287,14 @@ export function summarizeReviewScope(
   const facets = [...facetMap.values()].sort(
     (a, b) => b.due - a.due || b.total - a.total || a.corpusId.localeCompare(b.corpusId),
   );
-  const availableKinds: ("word" | "form")[] = [];
+  const availableKinds: ReviewItemKind[] = [];
   if (hasWord) availableKinds.push("word");
   if (hasForm) availableKinds.push("form");
-  return { facets, availableKinds, totalSaved, dueCount };
+  if (hasHighlight) availableKinds.push("highlight");
+  const availableTags = [...tagMap.values()].sort(
+    (a, b) => b.due - a.due || b.total - a.total || a.tag.localeCompare(b.tag, "en"),
+  );
+  return { facets, availableKinds, availableTags, totalSaved, dueCount };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

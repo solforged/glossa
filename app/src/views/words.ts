@@ -8,14 +8,13 @@ import { languageLineHtml, readerHasForms, renderTopbar, wireTopbar } from "../c
 import { db } from "../db.client";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
 import type { MyCardRow, MyWordRow, MyWordsData } from "../protocol";
-import { esc, grammarChipTitle } from "../render";
+import { downloadCsv, esc, grammarChipTitle } from "../render";
 import { appState, languageCrumbs, languageEditions, libraryCrumbs, toast } from "../state";
 import {
   createGrammarMatcher,
   grammarFeatureLabel,
   matchesTextQuery,
   nextVocabStatus,
-  toCsv,
   VOCAB_KNOWN,
   VOCAB_LABELS,
   VOCAB_LEARNING,
@@ -32,16 +31,6 @@ const CLASS_UPOS: Readonly<Record<string, readonly string[]>> = {
 };
 const PAGE_SIZE = 200;
 
-function downloadCsv(name: string, rows: string[][]): void {
-  // The byte order mark lets spreadsheets read the file as UTF-8 (Greek, Devanagari).
-  const url = URL.createObjectURL(new Blob([`\ufeff${toCsv(rows)}`], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 /** The languages with an edition on this device, those you have done most in first; a single one opens directly. */
 async function renderWordsIndex(host: ViewHost): Promise<() => void> {
   const installed = Object.keys(appState.catalog?.languages ?? {}).filter((id) => languageEditions(id).length);
@@ -57,9 +46,10 @@ async function renderWordsIndex(host: ViewHost): Promise<() => void> {
         s.learning ? `${s.learning.toLocaleString("en")} learning` : "",
         s.known ? `${s.known.toLocaleString("en")} known` : "",
         s.cards ? `${s.cards.toLocaleString("en")} ${s.cards === 1 ? "card" : "cards"}` : "",
+        s.highlights ? `${s.highlights.toLocaleString("en")} ${s.highlights === 1 ? "highlight" : "highlights"}` : "",
       ].filter(Boolean)
       : [];
-    return { id, name: appState.catalog!.languages[id]!.name, counts, weight: s ? s.learning + s.known + s.lookedUp + s.cards : 0 };
+    return { id, name: appState.catalog!.languages[id]!.name, counts, weight: s ? s.learning + s.known + s.lookedUp + s.cards + s.highlights : 0 };
   }).sort((a, b) => b.weight - a.weight || a.name.localeCompare(b.name, "en"));
 
   host.commit(`${renderTopbar({ crumbs: [...libraryCrumbs(), { label: "Words" }], activeNav: "words" })}

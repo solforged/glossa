@@ -70,7 +70,7 @@ export interface TopbarOptions {
   lang?: string;
   /** The collection being read or browsed, used for the initial glossary and search scope. */
   collectionId?: string;
-  activeNav?: "glossary" | "search" | "forms" | "study" | "words" | "review";
+  activeNav?: "glossary" | "search" | "forms" | "study" | "words" | "highlights" | "review";
   /** Whether to offer Forms; defaults to checking `pack` and the reading lens when present. */
   hasForms?: boolean;
   pack?: LanguagePack;
@@ -81,6 +81,8 @@ export interface TopbarOptions {
     hasTranslation: boolean;
     mode: ReadingMode;
     marksOn: boolean;
+    /** Whether saved phrase/passage highlights are shown on the reading page (default true). */
+    highlightsOn: boolean;
     /** Whether any word is marked Learning or Known in this reader's language. */
     hasLearned: boolean;
     /** Grammar the Highlight lens offers, grouped by dimension; empty for readers without inflection. */
@@ -186,7 +188,7 @@ function syncHighlightDots(): void {
 }
 
 /** Brings the popover controls in step with reader state changed outside them (keys, palette, vocabulary edits). */
-export function syncReadingBar(s: { mode?: ReadingMode; marksOn?: boolean; hasLearned?: boolean; lensCount?: number | null }): void {
+export function syncReadingBar(s: { mode?: ReadingMode; marksOn?: boolean; highlightsOn?: boolean; hasLearned?: boolean; lensCount?: number | null }): void {
   if (s.mode) {
     document.querySelectorAll<HTMLButtonElement>("[data-read-mode]").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.readMode === s.mode));
@@ -195,6 +197,7 @@ export function syncReadingBar(s: { mode?: ReadingMode; marksOn?: boolean; hasLe
     if (help) help.textContent = translationHelp(s.mode);
   }
   if (s.marksOn !== undefined) document.getElementById("tb-hl-marks")?.setAttribute("aria-checked", String(s.marksOn));
+  if (s.highlightsOn !== undefined) document.getElementById("tb-hl-saved")?.setAttribute("aria-checked", String(s.highlightsOn));
   const empty = document.getElementById("tb-hl-empty");
   if (empty && s.hasLearned !== undefined) empty.hidden = s.hasLearned;
   if (s.lensCount !== undefined) {
@@ -305,10 +308,11 @@ export function editionMatterHtml(readerId: string, active?: string, hasForms = 
   return matterLineHtml(editionLinks(readerId, active, hasForms, referenceQuery(collectionId)));
 }
 
-/** A language's own pages, under the title of each: what you are learning, the drills, and the review queue. */
-export function languageLineHtml(packId: string, active?: "words" | "study" | "review"): string {
+/** A language's own pages, under the title of each: words, highlights, drills, and the review queue. */
+export function languageLineHtml(packId: string, active?: "words" | "highlights" | "study" | "review"): string {
   return matterLineHtml([
     { href: `#/words/${packId}`, label: "Words", on: active === "words" },
+    { href: `#/words/${packId}/highlights`, label: "Highlights", on: active === "highlights" },
     { href: `#/words/${packId}/study`, label: "Study", on: active === "study" },
     { href: `#/review/${packId}`, label: "Review", on: active === "review" },
   ]);
@@ -360,6 +364,11 @@ export function renderTopbar(options: TopbarOptions): string {
           <li><span class="lg lg-grammar">word</span> grammar you track</li>
         </ul>
         <p class="tb-pop-note" id="tb-hl-empty"${reading.hasLearned ? " hidden" : ""}>Nothing learned yet — click a word and mark it Learning or Known.</p>
+      </div>
+      <div class="tb-pop-sec">
+        <div class="tb-pop-row">
+          <button class="tb-switch" type="button" id="tb-hl-saved" role="switch" aria-checked="${reading.highlightsOn}" title="Show your saved phrase and passage highlights in the text"><span class="tb-switch-track" aria-hidden="true"></span>Saved highlights</button>
+        </div>
       </div>
       ${lensHtml}
     </div>`;
@@ -455,7 +464,7 @@ export function renderTopbar(options: TopbarOptions): string {
     <span class="bar-pop-label">Aa</span>${reading ? '<span class="tb-dot" aria-hidden="true"></span>' : ""}<span class="tb-caret" aria-hidden="true">▾</span></button>`;
 
   // Library · Words · Review sit on the running line. Words opens the page's own language.
-  const words = { href: langPack ? `#/words/${langPack}` : "#/words", label: "Words", on: activeNav === "words", title: "What you are learning, by language" };
+  const words = { href: langPack ? `#/words/${langPack}` : "#/words", label: "Words", on: activeNav === "words" || activeNav === "highlights", title: "What you are learning, by language" };
   const links: NavLink[] = [
     { href: "#/", label: "Library", on: false },
     words,
@@ -584,6 +593,7 @@ export function wireTopbar(options: {
   onReadingAidChange?: (mode: ReadingAidMode) => void;
   onModeChange?: (mode: ReadingMode) => void;
   onMarksToggle?: () => void;
+  onHighlightsToggle?: () => void;
   /** The contents drawer has opened (the desk closes the word panel). */
   onContentsOpen?: () => void;
   /** A Highlight lens choice: a grammar feature key, or "" for none. The handler reports the page count via syncReadingBar. */
@@ -741,6 +751,7 @@ export function wireTopbar(options: {
     document.getElementById(id)?.addEventListener("click", showPalette);
   }
   document.getElementById("tb-hl-marks")?.addEventListener("click", () => options.onMarksToggle?.());
+  document.getElementById("tb-hl-saved")?.addEventListener("click", () => options.onHighlightsToggle?.());
   const lens = document.getElementById("tb-lens") as HTMLSelectElement | null;
   const chooseLens = () => {
     options.onLensChange?.(lens!.value);
@@ -1147,6 +1158,7 @@ export function openCommandPalette(): void {
       ...(reader
         ? [
           { title: "Words", hint: `What you are learning in ${appState.catalog?.languages[reader.pack]?.name ?? reader.language}`, run: () => go(`#/words/${reader.pack}`) },
+          { title: "Highlights", hint: `Saved phrases and passage notes in ${appState.catalog?.languages[reader.pack]?.name ?? reader.language}`, run: () => go(`#/words/${reader.pack}/highlights`) },
           { title: "Study", hint: "Passages · Parsing · Paradigms", run: () => go(`#/words/${reader.pack}/study?ed=${readerHash}`) },
         ]
         : [{ title: "Words", hint: "What you are learning, by language", run: () => go("#/words") }]),

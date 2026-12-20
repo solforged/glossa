@@ -9,12 +9,14 @@ import type { PackedSiteMeta } from "../../src/lib/pack-codec";
 import { selectParadigm, type Paradigm } from "../../src/lib/paradigm";
 import type { WorkInfo } from "../../src/sites/types";
 import { resolvePackId } from "../../src/sites/registry";
-import type { AnalysisSummary, CardKind, DecodedRow, SavedCardRecord, SectionVocab, VocabStateRecord } from "./protocol";
+import { analyzeSpanStructure, type SpanTokenBreakdown } from "./highlights";
+import type { AnalysisSummary, CardKind, DecodedRow, HighlightRecord, SavedCardRecord, SectionVocab, SpanBreakdownData, VocabStateRecord } from "./protocol";
 import {
   grammarDimension,
   packGrammarFeatureLabel,
   grammarFeaturesOf,
   selectFocusGrammarFeatures,
+  toCsv,
   truncateAtWord,
   VOCAB_KNOWN,
   VOCAB_LABELS,
@@ -22,6 +24,16 @@ import {
   VOCAB_NEW,
   type VocabStatus,
 } from "./study";
+
+/** Triggers a UTF-8 CSV download (with BOM so Excel/spreadsheets read Greek, Arabic, Devanagari cleanly). */
+export function downloadCsv(name: string, rows: readonly (readonly string[])[]): void {
+  const url = URL.createObjectURL(new Blob([`\ufeff${toCsv(rows)}`], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 export const esc = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -541,6 +553,10 @@ export interface WordPanelRenderInput {
   showTranslit?: boolean;
   /** Effective per-analysis source badges (merges collection overrides over site.sourceNotes). */
   sourceNotes?: Readonly<Record<string, string>>;
+  /** Saved highlights enclosing this token, rendered as a quiet jump strip at the top of the word panel. */
+  enclosingHighlights?: readonly { id: string; preview: string }[];
+  /** Offer an "Expand to phrase" button in the learn bar to start a handle-free phrase selection from this token. */
+  canExpandPhrase?: boolean;
 }
 
 const ACUTE = "\u0301";
@@ -745,13 +761,19 @@ export function renderLemmaReadingHtml(
 }
 
 export function renderWordPanelBody(input: WordPanelRenderInput): string {
-  const { readerId, collectionId, workSlug, cite, tokIdx, word, contextGloss, site, pack, analyses, dicts, partDicts, paradigms, vocab, cards, grammar, showTranslit, sourceNotes } = input;
+  const { readerId, collectionId, workSlug, cite, tokIdx, word, contextGloss, site, pack, analyses, dicts, partDicts, paradigms, vocab, cards, grammar, showTranslit, sourceNotes, enclosingHighlights, canExpandPhrase } = input;
   const collectionQuery = collectionId ? `?collection=${encodeURIComponent(collectionId)}` : "";
   const sourceBadges = sourceNotes ?? site.sourceNotes;
+  const rtlLang = pack.dir === "rtl" || isRtlLang(pack.code);
+  const enclosingHtml = enclosingHighlights?.length
+    ? `<div class="wp-enclosing-hl" role="group" aria-label="Enclosing highlights">${enclosingHighlights.map((h) =>
+        `<button type="button" class="wp-hl-jump" data-open-highlight="${esc(h.id)}">In highlight: <span lang="${esc(pack.code)}"${rtlLang ? ' dir="rtl"' : ""}>“${esc(h.preview)}”</span> →</button>`,
+      ).join("")}</div>`
+    : "";
   const glossHtml = contextGloss ? `<p lang="en"><strong>In context:</strong> ${esc(contextGloss)}</p>` : "";
   if (!analyses.length) {
     const query = `${collectionQuery ? `${collectionQuery}&amp;` : "?"}q=${encodeURIComponent(word)}`;
-    return glossHtml + `<p class="wp-empty">No analysis is available for this form.</p>`
+    return enclosingHtml + glossHtml + `<p class="wp-empty">No analysis is available for this form.</p>`
       + `<p><a href="#/${encodeURIComponent(readerId)}/glossary${query}">Search the glossary</a> · <a href="#/${encodeURIComponent(readerId)}/search${query}">Find other passages</a></p>`;
   }
 
@@ -911,7 +933,7 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
         ${renderStatusDot(pack.code, first.lemma, first.homograph, first.lemmaId, first.morph, status, lookups)}
       </div>
       ${otherReadings}
-      <div class="wp-learn-bar">${cardBtns}</div>
+      <div class="wp-learn-bar">${cardBtns}${i === 0 && canExpandPhrase ? `<button type="button" class="card-save-btn wp-expand-phrase" data-expand-phrase title="Inspect or highlight a phrase starting from this word">Expand to phrase</button>` : ""}</div>
       ${renderWordPanelNoteRow(savedAtToken)}
       ${formCardHtml}
       ${dictBlock}
@@ -942,5 +964,290 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
       ? `<p class="props">Possible analyses (the edition does not annotate this word):</p>`
       : "";
 
-  return glossHtml + note + blocks.join("");
+  return enclosingHtml + glossHtml + note + blocks.join("");
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Phrase & sentence-structure breakdown renderer (shared by reader Scholia and Review card backs)
+
+export interface SpanBreakdownRenderInput {
+  readerId: string;
+  pack: LanguagePack;
+  collectionId?: string;
+  breakdown: SpanBreakdownData;
+  /** Saved highlight record when inspecting/editing a saved highlight; null for ephemeral Inspect. */
+  highlight: HighlightRecord | null;
+  /** All tags previously used in this language, for datalist autocomplete. */
+  knownTags?: readonly string[];
+  /** Boundary adjustment availability (reader Scholia only). */
+  bounds?: { canExpandStart: boolean; canShrink: boolean; canExpandEnd: boolean };
+  /** Collapse facing translation behind a toggle (Veil / Source modes). */
+  veilTranslation?: boolean;
+  /** Render only the interactive strip, cues, and word-by-word breakdown (for Review card backs). */
+  breakdownOnly?: boolean;
+  /** Emit buttons (`data-sp-inspect`) for jumping into full word analysis in Scholia vs lemma links. */
+  interactiveWords?: boolean;
+}
+
+export function formatHighlightReviewMeta(h: HighlightRecord): { label: string; actionLabel: string; nextState: "active" | "paused" } {
+  if (h.reviewState === "paused") {
+    return { label: "Review paused", actionLabel: "Resume review", nextState: "active" };
+  }
+  if (h.reviewState === "mastered") {
+    return { label: "Mastered", actionLabel: "Review again", nextState: "active" };
+  }
+  const now = Date.now();
+  const dueText = h.dueAt === null || h.dueAt <= now
+    ? "due now"
+    : `due ${new Date(h.dueAt).toLocaleDateString("en", { month: "short", day: "numeric" })}`;
+  return { label: `In review · ${dueText}`, actionLabel: "Pause review", nextState: "paused" };
+}
+
+export function renderTagChipsHtml(tags: readonly string[], removable = true): string {
+  return tags.map((t) => removable
+    ? `<span class="hl-tag"><span>${esc(t)}</span><button type="button" data-hl-tag-rm="${esc(t)}" aria-label="Remove tag ${esc(t)}">×</button></span>`
+    : `<span class="hl-tag"><span>${esc(t)}</span></span>`,
+  ).join("");
+}
+
+function renderSpanTokenRow(
+  tok: SpanTokenBreakdown,
+  readerId: string,
+  pack: LanguagePack,
+  vocabStatuses: Readonly<Record<number, VocabStatus>>,
+  dirAttr: string,
+  collectionQuery: string,
+  interactiveWords: boolean,
+): string {
+  const dataAttrs = `data-sp-idx="${tok.index}" data-sp-role="${tok.role}" data-sp-cases="${esc(tok.cases.join(" "))}" data-sp-agree="${tok.agreeWith.join(" ")}"`;
+  const surfaceHtml = interactiveWords
+    ? `<button type="button" class="sp-row-surface" data-sp-inspect="${tok.index}" lang="${esc(pack.code)}"${dirAttr} title="Inspect word details">${esc(tok.surface)}</button>`
+    : `<span class="sp-row-surface" lang="${esc(pack.code)}"${dirAttr}>${esc(tok.surface)}</span>`;
+
+  if (!tok.parts.length) {
+    return `<li class="sp-row" ${dataAttrs}>${surfaceHtml}<span class="sp-row-detail muted">unannotated</span></li>`;
+  }
+
+  const partsHtml = tok.parts.map((part, pi) => {
+    const lemmaHref = `#/${encodeURIComponent(readerId)}/lemma/${part.lemmaId}${collectionQuery}`;
+    const lemmaEl = interactiveWords
+      ? `<span class="sp-lemma" lang="${esc(pack.code)}"${dirAttr}>${esc(part.lemma)}</span>`
+      : `<a class="sp-lemma" href="${lemmaHref}" lang="${esc(pack.code)}"${dirAttr}>${esc(part.lemma)}</a>`;
+    const segLabel = tok.parts.length > 1 && part.seg
+      ? `<span class="sp-seg" lang="${esc(pack.code)}"${dirAttr}>${esc(part.seg)}</span> `
+      : "";
+    const morphText = [part.pos, part.form].filter(Boolean).join(" · ");
+    const gloss = pi === 0 && tok.contextGloss ? tok.contextGloss : part.gloss;
+    const st = vocabStatuses[part.lemmaId] ?? VOCAB_NEW;
+    const statusCls = st === VOCAB_KNOWN ? "is-known" : st === VOCAB_LEARNING ? "is-learning" : "is-new";
+    return `<span class="sp-part">
+      <span class="sp-part-head">${segLabel}${lemmaEl}${morphText ? ` <span class="sp-morph">${esc(morphText)}</span>` : ""}</span>
+      ${gloss ? `<span class="sp-gloss" lang="en">${esc(gloss)}</span>` : ""}
+      <span class="sp-status-dot ${statusCls}" title="${VOCAB_LABELS[st]}" aria-label="${VOCAB_LABELS[st]}"></span>
+    </span>`;
+  }).join("");
+  const altBadge = tok.altCount > 0 ? `<span class="sp-alt muted" title="${tok.altCount} other reading${tok.altCount === 1 ? "" : "s"}">(+${tok.altCount})</span>` : "";
+
+  return `<li class="sp-row" ${dataAttrs}>${surfaceHtml}<div class="sp-row-detail">${partsHtml}${altBadge}</div></li>`;
+}
+
+export function renderSpanBreakdownBody(input: SpanBreakdownRenderInput): string {
+  const {
+    readerId,
+    pack,
+    collectionId,
+    breakdown,
+    highlight,
+    knownTags = [],
+    bounds,
+    veilTranslation = false,
+    breakdownOnly = false,
+    interactiveWords = false,
+  } = input;
+  const rtl = pack.dir === "rtl" || isRtlLang(pack.code);
+  const dirAttr = rtl ? ' dir="rtl"' : "";
+  const collectionQuery = collectionId ? `?collection=${encodeURIComponent(collectionId)}` : "";
+  const analysis = analyzeSpanStructure(breakdown.tokens, (m) => pack.describeMorph(m));
+
+  const adjustHtml = bounds
+    ? rtl
+      ? `<div class="sp-adjust" dir="ltr" role="group" aria-label="Adjust highlight boundaries">
+          <span class="sp-adjust-group">
+            <span class="sp-adjust-label">End</span>
+            <button type="button" class="sp-nudge-btn" data-span-nudge="end-next"${bounds.canExpandEnd ? "" : " disabled"} title="Include next word">‹ +</button>
+            <button type="button" class="sp-nudge-btn" data-span-nudge="end-prev"${bounds.canShrink ? "" : " disabled"} title="Trim last word">− ›</button>
+          </span>
+          <span class="sp-adjust-count muted">${analysis.tokens.length} ${analysis.tokens.length === 1 ? "word" : "words"}</span>
+          <span class="sp-adjust-group">
+            <button type="button" class="sp-nudge-btn" data-span-nudge="start-next"${bounds.canShrink ? "" : " disabled"} title="Trim first word">‹ −</button>
+            <button type="button" class="sp-nudge-btn" data-span-nudge="start-prev"${bounds.canExpandStart ? "" : " disabled"} title="Include previous word">+ ›</button>
+            <span class="sp-adjust-label">Start</span>
+          </span>
+        </div>`
+      : `<div class="sp-adjust" role="group" aria-label="Adjust highlight boundaries">
+          <span class="sp-adjust-group">
+            <span class="sp-adjust-label">Start</span>
+            <button type="button" class="sp-nudge-btn" data-span-nudge="start-prev"${bounds.canExpandStart ? "" : " disabled"} title="Include previous word">‹ +</button>
+            <button type="button" class="sp-nudge-btn" data-span-nudge="start-next"${bounds.canShrink ? "" : " disabled"} title="Trim first word">− ›</button>
+          </span>
+          <span class="sp-adjust-count muted">${analysis.tokens.length} ${analysis.tokens.length === 1 ? "word" : "words"}</span>
+          <span class="sp-adjust-group">
+            <span class="sp-adjust-label">End</span>
+            <button type="button" class="sp-nudge-btn" data-span-nudge="end-prev"${bounds.canShrink ? "" : " disabled"} title="Trim last word">‹ −</button>
+            <button type="button" class="sp-nudge-btn" data-span-nudge="end-next"${bounds.canExpandEnd ? "" : " disabled"} title="Include next word">+ ›</button>
+          </span>
+        </div>`
+    : "";
+
+  const stripHtml = `<div class="sp-strip" lang="${esc(pack.code)}"${dirAttr} aria-label="Highlighted words">${analysis.tokens.map((t) => {
+    const attrs = `data-sp-idx="${t.index}" data-sp-role="${t.role}" data-sp-cases="${esc(t.cases.join(" "))}" data-sp-agree="${t.agreeWith.join(" ")}"`;
+    const cls = `sp-tok sp-role-${t.role}${t.agreeWith.length ? " has-agree" : ""}`;
+    return `<button type="button" class="${cls}" ${attrs}>${esc(t.surface)}</button>`;
+  }).join(" ")}</div>`;
+
+  const hasCues = analysis.roles.length > 0 || analysis.caseGroups.length > 0;
+  const cuesHtml = hasCues
+    ? `<div class="sp-cues" role="group" aria-label="Structure and agreement cues">
+        ${analysis.roles.map((r) =>
+          `<button type="button" class="sp-cue sp-cue-role-${r.role}" data-sp-filter-role="${r.role}" aria-pressed="false">${esc(r.label)} <span class="sp-cue-n">${r.tokenIndices.length}</span></button>`,
+        ).join("")}
+        ${analysis.caseGroups.map((g) =>
+          `<button type="button" class="sp-cue sp-cue-case" data-sp-filter-case="${esc(g.code)}" aria-pressed="false">${esc(g.label)} <span class="sp-cue-n">${g.tokenIndices.length}</span></button>`,
+        ).join("")}
+        ${analysis.tokens.some((t) => t.agreeWith.length > 0)
+          ? `<span class="sp-cue-hint muted">Tap or hover a word or case to link agreeing words</span>`
+          : ""}
+      </div>`
+    : "";
+
+  const rowsHtml = `<ol class="sp-rows">${analysis.tokens.map((t) =>
+    renderSpanTokenRow(t, readerId, pack, breakdown.vocabStatuses, dirAttr, collectionQuery, interactiveWords),
+  ).join("")}</ol>`;
+
+  if (breakdownOnly) {
+    return `<div class="sp-panel sp-panel-compact">${stripHtml}${cuesHtml}${rowsHtml}</div>`;
+  }
+
+  const trHtml = breakdown.translation
+    ? veilTranslation
+      ? `<details class="sp-tr-details"><summary>Show translation</summary><p class="sp-tr">${esc(breakdown.translation)}</p></details>`
+      : `<p class="sp-tr">${esc(breakdown.translation)}</p>`
+    : "";
+
+  let actionsHtml: string;
+  if (!highlight) {
+    actionsHtml = `<div class="sp-save-bar">
+      <button type="button" class="rule-btn primary" data-hl-save="active">Highlight &amp; review</button>
+      <button type="button" class="rule-btn" data-hl-save="paused">Highlight only</button>
+    </div>`;
+  } else {
+    const rev = formatHighlightReviewMeta(highlight);
+    const suggestionTags = knownTags.filter((t) => !highlight.tags.includes(t));
+    const listId = `hl-tags-${highlight.id.replace(/[^a-z0-9_-]/gi, "")}`;
+    actionsHtml = `<div class="sp-hl-controls" data-hl-id="${esc(highlight.id)}">
+      <div class="sp-hl-status-bar">
+        <span class="sp-hl-state is-${highlight.reviewState}">${esc(rev.label)}</span>
+        <button type="button" class="text-action" data-hl-state="${rev.nextState}">${esc(rev.actionLabel)}</button>
+        <button type="button" class="text-action muted-action" data-hl-delete="${esc(highlight.id)}">Remove</button>
+      </div>
+      <div class="sp-hl-note-wrap">
+        <textarea class="mw-note" rows="2" dir="auto" data-hl-note aria-label="Highlight note" placeholder="Note on phrasing, syntax, or translation…">${esc(highlight.note ?? "")}</textarea>
+      </div>
+      <div class="sp-hl-tags">
+        <div class="hl-tag-list">${renderTagChipsHtml(highlight.tags)}</div>
+        <input class="hl-tag-input" type="text" data-hl-tag-input list="${listId}" autocomplete="off" spellcheck="false" placeholder="Add tag (Enter or comma)…" />
+        <datalist id="${listId}">${suggestionTags.map((t) => `<option value="${esc(t)}"></option>`).join("")}</datalist>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="sp-panel">${adjustHtml}${actionsHtml}${stripHtml}${cuesHtml}${trHtml}${rowsHtml}</div>`;
+}
+
+/**
+ * Wires interactive role, case, and agreement highlighting inside any rendered `.sp-panel`
+ * (shared by reader Scholia and Review card backs).
+ */
+export function wireSpanStructureInteractions(container: HTMLElement): void {
+  const panel = container.querySelector<HTMLElement>(".sp-panel");
+  if (!panel) return;
+  const stripToks = [...panel.querySelectorAll<HTMLElement>(".sp-tok[data-sp-idx]")];
+  const rowItems = [...panel.querySelectorAll<HTMLElement>(".sp-row[data-sp-idx]")];
+  const roleBtns = [...panel.querySelectorAll<HTMLButtonElement>("[data-sp-filter-role]")];
+  const caseBtns = [...panel.querySelectorAll<HTMLButtonElement>("[data-sp-filter-case]")];
+
+  type FocusCue = { kind: "role"; value: string } | { kind: "case"; value: string } | { kind: "tok"; index: number } | null;
+  let pinned: FocusCue = null;
+  let hovered: FocusCue = null;
+
+  const applyHighlight = () => {
+    const active = hovered ?? pinned;
+    roleBtns.forEach((b) => b.setAttribute("aria-pressed", String(pinned?.kind === "role" && pinned.value === b.dataset.spFilterRole)));
+    caseBtns.forEach((b) => b.setAttribute("aria-pressed", String(pinned?.kind === "case" && pinned.value === b.dataset.spFilterCase)));
+
+    if (!active) {
+      panel.classList.remove("has-focus-cue");
+      for (const el of [...stripToks, ...rowItems]) {
+        el.classList.remove("is-cue-match", "is-cue-anchor");
+      }
+      return;
+    }
+
+    const matched = new Set<number>();
+    let anchor = -1;
+    if (active.kind === "role") {
+      for (const t of stripToks) {
+        if (t.dataset.spRole === active.value) matched.add(Number(t.dataset.spIdx));
+      }
+    } else if (active.kind === "case") {
+      for (const t of stripToks) {
+        if ((t.dataset.spCases ?? "").split(" ").includes(active.value)) matched.add(Number(t.dataset.spIdx));
+      }
+    } else {
+      anchor = active.index;
+      matched.add(anchor);
+      const tok = stripToks[anchor];
+      for (const s of (tok?.dataset.spAgree ?? "").split(" ")) {
+        if (s) matched.add(Number(s));
+      }
+    }
+
+    panel.classList.add("has-focus-cue");
+    for (const el of [...stripToks, ...rowItems]) {
+      const idx = Number(el.dataset.spIdx);
+      el.classList.toggle("is-cue-match", matched.has(idx));
+      el.classList.toggle("is-cue-anchor", idx === anchor);
+    }
+  };
+
+  for (const btn of roleBtns) {
+    const val = btn.dataset.spFilterRole!;
+    btn.addEventListener("click", () => {
+      hovered = null;
+      pinned = pinned?.kind === "role" && pinned.value === val ? null : { kind: "role", value: val };
+      applyHighlight();
+    });
+    btn.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; hovered = { kind: "role", value: val }; applyHighlight(); });
+    btn.addEventListener("pointerleave", (e) => { if (e.pointerType !== "mouse") return; hovered = null; applyHighlight(); });
+  }
+  for (const btn of caseBtns) {
+    const val = btn.dataset.spFilterCase!;
+    btn.addEventListener("click", () => {
+      hovered = null;
+      pinned = pinned?.kind === "case" && pinned.value === val ? null : { kind: "case", value: val };
+      applyHighlight();
+    });
+    btn.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; hovered = { kind: "case", value: val }; applyHighlight(); });
+    btn.addEventListener("pointerleave", (e) => { if (e.pointerType !== "mouse") return; hovered = null; applyHighlight(); });
+  }
+  for (const tok of stripToks) {
+    const index = Number(tok.dataset.spIdx);
+    tok.addEventListener("click", () => {
+      hovered = null;
+      pinned = pinned?.kind === "tok" && pinned.index === index ? null : { kind: "tok", index };
+      applyHighlight();
+    });
+    tok.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse") return; hovered = { kind: "tok", index }; applyHighlight(); });
+    tok.addEventListener("pointerleave", (e) => { if (e.pointerType !== "mouse") return; hovered = null; applyHighlight(); });
+  }
 }

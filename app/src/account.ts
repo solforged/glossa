@@ -32,8 +32,14 @@ const SYNCED_WRITES: Partial<Record<WorkerMethodName, true>> = {
   deleteCard: true,
   restoreCard: true,
   setCardNote: true,
+  saveHighlight: true,
+  updateHighlight: true,
+  deleteHighlight: true,
+  restoreHighlight: true,
   submitReview: true,
   restoreReview: true,
+  submitHighlightReview: true,
+  restoreHighlightReview: true,
   importUserDb: true,
 };
 

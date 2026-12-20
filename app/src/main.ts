@@ -108,7 +108,11 @@ async function renderRoute(): Promise<void> {
       if (segs[0] === "review") {
         const { renderReview } = await import("./views/study");
         if (seq !== routeSeq) return;
-        finish(await renderReview(hostFor(), packId));
+        finish(await renderReview(hostFor(), packId, params.get("kind") ?? undefined, params.get("tag") ?? undefined));
+      } else if (packId && segs[2] === "highlights") {
+        const { renderHighlights } = await import("./views/highlights");
+        if (seq !== routeSeq) return;
+        finish(await renderHighlights(hostFor(), packId, params.get("tag") ?? undefined));
       } else if (packId && segs[2] === "study") {
         const { renderStudyRoom } = await import("./views/study");
         if (seq !== routeSeq) return;
@@ -202,7 +206,14 @@ async function renderRoute(): Promise<void> {
       ]);
       if (seq !== routeSeq) return;
       const host = hostFor({ readerId, collectionId: initialCol, workSlug });
-      finish(await renderWorkView(host, readerId, workSlug, params.get("cite") ?? undefined, params.get("w") ?? undefined));
+      finish(await renderWorkView(
+        host,
+        readerId,
+        workSlug,
+        params.get("cite") ?? undefined,
+        params.get("w") ?? undefined,
+        params.get("hl") ?? undefined,
+      ));
       return;
     }
 

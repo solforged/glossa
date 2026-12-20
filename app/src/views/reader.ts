@@ -15,12 +15,31 @@ import {
 } from "../manuscript";
 import type { ViewHost } from "../view-host";
 import { activeDisplayScript, applyDisplayScript, loadLanguagePack, readOriginalText } from "../packs";
-import type { AnalysisSummary, CardKind, SavedCardRecord, SectionVocab, WordLookupResult, WordPlace } from "../protocol";
+import {
+  formatSpanCite,
+  MAX_HIGHLIGHT_ROWS,
+  MAX_HIGHLIGHT_TOKENS,
+  normalizeTags,
+  tokenInSpan,
+  type HighlightReviewState,
+} from "../highlights";
+import type {
+  AnalysisSummary,
+  CardKind,
+  HighlightRecord,
+  SavedCardRecord,
+  SectionVocab,
+  SpanBreakdownData,
+  WordLookupResult,
+  WordPlace,
+  WorkHighlightRecord,
+} from "../protocol";
 import {
   applyReadingAid,
   cardButtonLabel,
   esc,
   escInlineHtml,
+  formatHighlightReviewMeta,
   grammarChipTitle,
   grammarInventoryGroups,
   isRowVocalized,
@@ -28,19 +47,24 @@ import {
   renderGrammarActionLinks,
   renderRowHtml,
   renderSectionVocabBody,
+  renderSpanBreakdownBody,
+  renderTagChipsHtml,
   renderWordPanelBody,
   renderWordPanelNoteRow,
   resolveTokenAid,
   statusDotTitle,
+  wireSpanStructureInteractions,
 } from "../render";
 import {
   appState,
   findCatalogReader,
+  getHighlightsVisible,
   getMarksEnabled,
   getReadingAid,
   getReadingMode,
   packIdForReader,
   readerCrumbs,
+  setHighlightsVisible,
   setMarksEnabled,
   setReadingMode,
   toast,
@@ -54,6 +78,7 @@ import {
   learningGrammarKeys,
   nextVocabStatus,
   scriptLangForText,
+  truncateAtWord,
   VOCAB_KNOWN,
   VOCAB_LABELS,
   VOCAB_LEARNING,
@@ -63,7 +88,54 @@ import {
 
 const CHUNK_SIZE = 45;
 const PASSAGE_JUMP_CHARS = 360;
-const UNANNOTATED_SKIP = ".w, .speaker, .slabel, .lnum, .chap, .prose-label, .note-btn, .source-notes, .hist-fig-btn";
+const UNANNOTATED_SKIP = ".w, .speaker, .slabel, .lnum, .chap, .prose-label, .note-btn, .hl-btn, .source-notes, .hist-fig-btn";
+
+interface CssHighlightRegistry {
+  set(name: string, highlight: unknown): void;
+  delete(name: string): boolean;
+}
+
+function getCssHighlights(): { registry: CssHighlightRegistry; HighlightCtor: new (...ranges: Range[]) => unknown } | null {
+  const g = globalThis as { CSS?: { highlights?: CssHighlightRegistry }; Highlight?: new (...ranges: Range[]) => unknown };
+  return g.CSS?.highlights && typeof g.Highlight === "function"
+    ? { registry: g.CSS.highlights, HighlightCtor: g.Highlight }
+    : null;
+}
+
+/** Finds a natural local clause/line span around a tapped word token inside its row (for handle-free mobile expansion). */
+function expandClauseAroundToken(rowEl: HTMLElement, tokIdx: number): { startTok: number; endTok: number } {
+  const srcCol = rowEl.querySelector<HTMLElement>(".col.source");
+  if (!srcCol) return { startTok: tokIdx, endTok: tokIdx };
+  const target = srcCol.querySelector<HTMLElement>(`.w[data-t="${tokIdx}"]`);
+  if (!target) return { startTok: tokIdx, endTok: tokIdx };
+  const block = target.closest<HTMLElement>(".l, .prose, .rubric") ?? srcCol;
+  const words = [...block.querySelectorAll<HTMLElement>(".w[data-t]")];
+  const pos = words.indexOf(target);
+  if (pos < 0) return { startTok: tokIdx, endTok: tokIdx };
+
+  const SENT_END = /[.!?;:·؟؛。！？]/;
+  const textBetween = (a: HTMLElement, b: HTMLElement): string => {
+    const r = document.createRange();
+    r.setStartAfter(a);
+    r.setEndBefore(b);
+    return r.toString();
+  };
+
+  let lo = pos;
+  while (lo > 0 && pos - lo < 6) {
+    if (SENT_END.test(textBetween(words[lo - 1]!, words[lo]!))) break;
+    lo--;
+  }
+  let hi = pos;
+  while (hi < words.length - 1 && hi - lo + 1 < 12) {
+    if (SENT_END.test(textBetween(words[hi]!, words[hi + 1]!))) break;
+    hi++;
+  }
+  return {
+    startTok: Number(words[lo]!.dataset.t ?? tokIdx),
+    endTok: Number(words[hi]!.dataset.t ?? tokIdx),
+  };
+}
 
 /** True when a click target inside `.col.source` sits on plain, unannotated letter text. */
 function clickedUnannotatedWord(target: HTMLElement, srcCol: HTMLElement, x: number, y: number): boolean {
@@ -109,6 +181,7 @@ export async function renderWorkView(
   slug: string,
   targetCite?: string,
   targetWord?: string,
+  targetHighlightId?: string,
 ): Promise<() => void> {
   const { root } = host;
   const packId = packIdForReader(readerId);
@@ -136,9 +209,10 @@ export async function renderWorkView(
     ? getReadingAid(pack.code, pack.readingAid.modes.map((m) => m.id))
     : "off";
   let marksOn = getMarksEnabled();
+  let highlightsOn = getHighlightsVisible();
   let scholiaOpen = false;
-  /** What the open scholia panel shows, so a script toggle re-inspects only a looked-up word. */
-  let scholiaMode: "closed" | "word" | "note" | "prep" = "closed";
+  /** What the open scholia panel shows, so a script toggle re-inspects the active word or phrase. */
+  let scholiaMode: "closed" | "word" | "span" | "note" | "prep" = "closed";
 
   /** Body classes of the page: set with the markup on commit, then toggled as the reader changes layout or Marks. */
   const bodyFlags = (): Record<string, boolean> => ({
@@ -150,8 +224,12 @@ export async function renderWorkView(
     for (const [name, on] of Object.entries(bodyFlags())) document.body.classList.toggle(name, on);
   };
 
+  let workHighlights: WorkHighlightRecord[] = [...meta.highlights];
+  const initialHighlight = targetHighlightId ? workHighlights.find((h) => h.id === targetHighlightId) : undefined;
+  const effectiveTargetCite = targetCite ?? initialHighlight?.startCite;
+
   // Keep the requested citation distinct from the row that contains it.
-  const initialTarget = targetCite ? await db.call("findRowOrd", { readerId, slug, cite: targetCite }) : null;
+  const initialTarget = effectiveTargetCite ? await db.call("findRowOrd", { readerId, slug, cite: effectiveTargetCite }) : null;
   const startOrd = initialTarget ? Math.max(0, initialTarget.ord - 6) : 0;
   const initialChunk = await db.call("getWorkRows", { readerId, slug, startOrd, limit: CHUNK_SIZE });
   const catalogReader = findCatalogReader(readerId);
@@ -263,7 +341,7 @@ export async function renderWorkView(
     hasForms: readerHasForms(pack, inventory),
     pack,
     contents: contentsHtml,
-    reading: { hasTranslation, mode: readingMode, marksOn, hasLearned: Object.values(vocabStatuses).some((st) => st !== VOCAB_NEW), lens: grammarInventoryGroups(inventory, pack) },
+    reading: { hasTranslation, mode: readingMode, marksOn, highlightsOn, hasLearned: Object.values(vocabStatuses).some((st) => st !== VOCAB_NEW), lens: grammarInventoryGroups(inventory, pack) },
   })}
   <div class="${deskCls}" id="reading-desk">
     <main class="desk-main">
@@ -488,11 +566,156 @@ export async function renderWorkView(
 
   let lookupSeq = 0;
   let unmounted = false;
+  let activeSpanHighlight: { startOrd: number; startTok: number; endOrd: number; endTok: number } | null = null;
+  let knownTags: string[] = [...meta.highlightTags];
+
+  const clearCssHighlights = () => {
+    const cssHl = getCssHighlights();
+    if (!cssHl) return;
+    cssHl.registry.delete("glossa-hl");
+    cssHl.registry.delete("glossa-hl-overlap");
+  };
+
+  const hasChromeBetween = (a: HTMLElement, b: HTMLElement): boolean => {
+    if (a.parentElement !== b.parentElement) return true;
+    for (let n = a.nextSibling; n && n !== b; n = n.nextSibling) {
+      if (
+        n.nodeType === Node.ELEMENT_NODE
+        && (n as Element).matches(".hl-btn, .note-btn, .lnum, .speaker, .slabel, .chap, .prose-label")
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  /** Paints only the currently inspected span outline (`data-hl-active`) without touching saved highlights. */
+  const paintActiveSpan = () => {
+    textEl.querySelectorAll<HTMLElement>(".w[data-hl-active]").forEach((w) => {
+      delete w.dataset.hlActive;
+    });
+    if (!activeSpanHighlight) return;
+    for (const rowEl of textEl.querySelectorAll<HTMLElement>(".row[data-ord]")) {
+      const rowOrd = Number(rowEl.dataset.ord);
+      if (rowOrd < activeSpanHighlight.startOrd || rowOrd > activeSpanHighlight.endOrd) continue;
+      for (const w of rowEl.querySelectorAll<HTMLElement>(".col.source .w[data-t]")) {
+        if (tokenInSpan(rowOrd, Number(w.dataset.t), activeSpanHighlight)) w.dataset.hlActive = "1";
+      }
+    }
+  };
+
+  /** Paints saved highlights (disjoint per-block CSS Custom Highlight washes + token fallback + inline end markers). */
+  const paintHighlights = () => {
+    textEl.querySelectorAll(".hl-btn").forEach((b) => b.remove());
+    textEl.querySelectorAll<HTMLElement>(".w[data-hl]").forEach((w) => {
+      delete w.dataset.hl;
+    });
+    clearCssHighlights();
+    paintActiveSpan();
+    if (!highlightsOn || !workHighlights.length) return;
+
+    const loadedRows = [...textEl.querySelectorAll<HTMLElement>(".row[data-ord]")];
+    const baseRanges: Range[] = [];
+    const overlapRanges: Range[] = [];
+    const endMap = new Map<HTMLElement, WorkHighlightRecord[]>();
+    const paintedRows: HTMLElement[][] = [];
+
+    for (const rowEl of loadedRows) {
+      const rowOrd = Number(rowEl.dataset.ord);
+      const rowHls = workHighlights.filter((h) => h.startOrd <= rowOrd && h.endOrd >= rowOrd);
+      if (!rowHls.length) continue;
+
+      const words = [...rowEl.querySelectorAll<HTMLElement>(".col.source .w[data-t]")];
+      const byTok = new Map<number, HTMLElement>();
+      for (const w of words) {
+        const t = Number(w.dataset.t);
+        byTok.set(t, w);
+        let count = 0;
+        for (const h of rowHls) {
+          if (tokenInSpan(rowOrd, t, h)) count++;
+        }
+        if (count > 0) w.dataset.hl = count > 1 ? "2" : "1";
+      }
+      for (const h of rowHls) {
+        if (h.endOrd !== rowOrd) continue;
+        const lastEl = byTok.get(h.endTok) ?? [...words].reverse().find((w) => Number(w.dataset.t) <= h.endTok);
+        if (!lastEl) continue;
+        const list = endMap.get(lastEl);
+        if (list) list.push(h);
+        else endMap.set(lastEl, [h]);
+      }
+      paintedRows.push(words);
+    }
+
+    // Insert `.hl-btn` end markers first so live CSS Highlight ranges naturally split around them.
+    for (const [endEl, hs] of endMap) {
+      for (let i = hs.length - 1; i >= 0; i--) {
+        const h = hs[i]!;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hl-btn no-print";
+        btn.dataset.hlOpen = h.id;
+        btn.textContent = hs.length === 1 ? "¶" : `¶${i + 1}`;
+        const preview = h.note ? truncateAtWord(h.note, 64, 1).text : "Saved highlight";
+        btn.title = preview;
+        btn.setAttribute("aria-label", `Open highlight: ${preview}`);
+        endEl.insertAdjacentElement("afterend", btn);
+      }
+    }
+
+    const cssHl = getCssHighlights();
+    if (!cssHl) return;
+
+    for (const words of paintedRows) {
+      let runLevel: "1" | "2" | null = null;
+      let runStart: HTMLElement | null = null;
+      let runEnd: HTMLElement | null = null;
+      const flushRun = () => {
+        if (!runLevel || !runStart || !runEnd) return;
+        const r = document.createRange();
+        r.setStartBefore(runStart);
+        r.setEndAfter(runEnd);
+        (runLevel === "2" ? overlapRanges : baseRanges).push(r);
+        runLevel = null;
+        runStart = null;
+        runEnd = null;
+      };
+      for (const w of words) {
+        const lvl = w.dataset.hl === "2" ? "2" : w.dataset.hl === "1" ? "1" : null;
+        if (!lvl) {
+          flushRun();
+          continue;
+        }
+        if (runLevel === lvl && runEnd && !hasChromeBetween(runEnd, w)) {
+          runEnd = w;
+        } else {
+          flushRun();
+          runLevel = lvl;
+          runStart = w;
+          runEnd = w;
+        }
+      }
+      flushRun();
+    }
+
+    if (baseRanges.length) cssHl.registry.set("glossa-hl", new cssHl.HighlightCtor(...baseRanges));
+    if (overlapRanges.length) cssHl.registry.set("glossa-hl-overlap", new cssHl.HighlightCtor(...overlapRanges));
+  };
+
+  paintHighlights();
 
   const setScholiaOpen = (open: boolean) => {
     if (scholiaOpen === open) return;
     scholiaOpen = open;
-    if (!open) scholiaMode = "closed";
+    if (!open) {
+      scholiaMode = "closed";
+      currentEntry = null;
+      currentSpanBreakdown = null;
+      if (activeSpanHighlight) {
+        activeSpanHighlight = null;
+        paintActiveSpan();
+      }
+    }
     deskEl.classList.toggle("has-scholia", open);
   };
 
@@ -500,6 +723,14 @@ export async function renderWorkView(
     lookupSeq++;
     setScholiaOpen(false);
     textEl.querySelector(".w.is-active")?.classList.remove("is-active");
+  };
+
+  const toggleHighlights = () => {
+    highlightsOn = !highlightsOn;
+    setHighlightsVisible(highlightsOn);
+    syncBodyClasses();
+    syncReadingBar({ highlightsOn });
+    paintHighlights();
   };
 
   const setDeskMode = (mode: ReadingMode) => {
@@ -567,6 +798,12 @@ export async function renderWorkView(
     scholiaTitle.innerHTML = `Words in <span${labelAttrs}>${esc(label)}</span>`;
     scholiaBack.hidden = true;
     scholiaBody.innerHTML = `<p class="wp-empty">Counting words…</p>`;
+    currentEntry = null;
+    currentSpanBreakdown = null;
+    if (activeSpanHighlight) {
+      activeSpanHighlight = null;
+      paintActiveSpan();
+    }
     setScholiaOpen(true);
     scholiaMode = "prep";
     const vocab = await db.call("getSectionVocab", {
@@ -634,27 +871,108 @@ export async function renderWorkView(
     }
   };
 
-  // Word inspection history
+  // Unified Scholia inspection history (individual words and phrase/passage spans)
   interface WordEntry {
+    kind: "word";
     word: string;
     cite: string;
     tokIdx: number;
     analysisIds: number[];
     el?: HTMLElement;
   }
-  let currentWord: WordEntry | null = null;
-  const wordHistory: WordEntry[] = [];
+  interface SpanEntry {
+    kind: "span";
+    startCite: string;
+    startTok: number;
+    endCite: string;
+    endTok: number;
+    highlightId: string | null;
+  }
+  type ScholiaEntry = WordEntry | SpanEntry;
+  let currentEntry: ScholiaEntry | null = null;
+  let currentSpanBreakdown: SpanBreakdownData | null = null;
+  const scholiaHistory: ScholiaEntry[] = [];
+
+  const sameEntry = (a: ScholiaEntry, b: ScholiaEntry): boolean => {
+    if (a.kind !== b.kind) return false;
+    if (a.kind === "word" && b.kind === "word") {
+      return a.word === b.word && a.cite === b.cite && a.tokIdx === b.tokIdx;
+    }
+    if (a.kind === "span" && b.kind === "span") {
+      return a.startCite === b.startCite && a.startTok === b.startTok && a.endCite === b.endCite && a.endTok === b.endTok;
+    }
+    return false;
+  };
 
   const updateBackButton = () => {
-    const prev = wordHistory.at(-1);
+    const prev = scholiaHistory.at(-1);
     scholiaBack.hidden = !prev;
     if (prev) {
       const span = scholiaBack.querySelector("span")!;
-      span.textContent = prev.word;
-      span.setAttribute("lang", pack.code);
-      if (packRtl) span.setAttribute("dir", "rtl");
-      else span.removeAttribute("dir");
+      if (prev.kind === "word") {
+        span.textContent = prev.word;
+        span.setAttribute("lang", pack.code);
+        if (packRtl) span.setAttribute("dir", "rtl");
+        else span.removeAttribute("dir");
+      } else {
+        span.textContent = formatSpanCite(meta.work, prev.startCite, prev.endCite);
+        span.setAttribute("lang", "en");
+        span.removeAttribute("dir");
+      }
     }
+  };
+
+  /** Builds a short surface preview for a saved highlight from currently loaded DOM tokens (falling back to citation). */
+  const previewHighlight = (h: WorkHighlightRecord): string => {
+    const words: string[] = [];
+    for (let ord = h.startOrd; ord <= h.endOrd && words.length < 7; ord++) {
+      const rowEl = textEl.querySelector<HTMLElement>(`.row[data-ord="${ord}"]`);
+      if (!rowEl) continue;
+      for (const w of rowEl.querySelectorAll<HTMLElement>(".col.source .w[data-t]")) {
+        const t = Number(w.dataset.t);
+        if (!tokenInSpan(ord, t, h)) continue;
+        words.push(wordSurface(w));
+        if (words.length >= 7) break;
+      }
+    }
+    if (!words.length) return formatSpanCite(meta.work, h.startCite, h.endCite);
+    const joined = words.join(" ");
+    const cut = truncateAtWord(joined, 38, 1);
+    return cut.truncated || words.length >= 7 ? `${cut.text}…` : cut.text;
+  };
+
+  /** Finds a `.w` element by row citation and token index within currently loaded rows. */
+  const findTokenEl = (cite: string, tokIdx: number): HTMLElement | null =>
+    textEl.querySelector<HTMLElement>(`.row[data-cite="${CSS.escape(cite)}"] .col.source .w[data-t="${tokIdx}"]`);
+
+  /** Computes the adjacent loaded token in reading order (`delta = -1 | +1`) for ±1 boundary nudging. */
+  const stepToken = (cite: string, tokIdx: number, delta: -1 | 1): { cite: string; ord: number; tokIdx: number } | null => {
+    const rowEl = textEl.querySelector<HTMLElement>(`.row[data-cite="${CSS.escape(cite)}"]`);
+    if (!rowEl) return null;
+    const rows = [...textEl.querySelectorAll<HTMLElement>(".row[data-ord]")];
+    const rIdx = rows.indexOf(rowEl);
+    if (rIdx < 0) return null;
+    const words = [...rowEl.querySelectorAll<HTMLElement>(".col.source .w[data-t]")];
+    const wIdx = words.findIndex((w) => Number(w.dataset.t) === tokIdx);
+    if (wIdx < 0) return null;
+    if (delta === -1) {
+      if (wIdx > 0) return { cite, ord: Number(rowEl.dataset.ord), tokIdx: Number(words[wIdx - 1]!.dataset.t) };
+      for (let i = rIdx - 1; i >= 0; i--) {
+        const prevWords = [...rows[i]!.querySelectorAll<HTMLElement>(".col.source .w[data-t]")];
+        if (prevWords.length) {
+          return { cite: rows[i]!.dataset.cite!, ord: Number(rows[i]!.dataset.ord), tokIdx: Number(prevWords[prevWords.length - 1]!.dataset.t) };
+        }
+      }
+      return null;
+    }
+    if (wIdx < words.length - 1) return { cite, ord: Number(rowEl.dataset.ord), tokIdx: Number(words[wIdx + 1]!.dataset.t) };
+    for (let i = rIdx + 1; i < rows.length; i++) {
+      const nextWords = [...rows[i]!.querySelectorAll<HTMLElement>(".col.source .w[data-t]")];
+      if (nextWords.length) {
+        return { cite: rows[i]!.dataset.cite!, ord: Number(rows[i]!.dataset.ord), tokIdx: Number(nextWords[0]!.dataset.t) };
+      }
+    }
+    return null;
   };
 
   /** The word panel is an apparatus at the foot of the page: a word it would cover scrolls into the text left above it. */
@@ -666,12 +984,18 @@ export async function renderWorkView(
     window.scrollBy({ top: word.top - (topbar + bandTop) / 2 + word.height / 2, behavior: "smooth" });
   };
 
-  const inspectWord = async (entry: WordEntry, pushHistory: boolean, recordLookup: boolean) => {
+  const inspectWord = async (entry: Omit<WordEntry, "kind">, pushHistory: boolean, recordLookup: boolean) => {
+    const fullEntry: WordEntry = { kind: "word", ...entry };
     const seq = ++lookupSeq;
-    if (pushHistory && currentWord && (currentWord.word !== entry.word || currentWord.cite !== entry.cite || currentWord.tokIdx !== entry.tokIdx)) {
-      wordHistory.push(currentWord);
+    if (pushHistory && currentEntry && !sameEntry(currentEntry, fullEntry)) {
+      scholiaHistory.push(currentEntry);
     }
-    currentWord = entry;
+    currentEntry = fullEntry;
+    currentSpanBreakdown = null;
+    if (activeSpanHighlight) {
+      activeSpanHighlight = null;
+      paintActiveSpan();
+    }
     updateBackButton();
 
     textEl.querySelector(".w.is-active")?.classList.remove("is-active");
@@ -733,6 +1057,13 @@ export async function renderWorkView(
 
     if (result.analyses.length !== cachedAnalyses.length) renderWordTitle(result.analyses);
 
+    const rowOrd = Number(entry.el?.closest<HTMLElement>(".row")?.dataset.ord ?? Number.NaN);
+    const enclosing = Number.isFinite(rowOrd)
+      ? workHighlights
+        .filter((h) => tokenInSpan(rowOrd, entry.tokIdx, h))
+        .map((h) => ({ id: h.id, preview: previewHighlight(h) }))
+      : [];
+
     scholiaBody.innerHTML = renderWordPanelBody({
       readerId,
       collectionId: meta.work.collection,
@@ -752,13 +1083,112 @@ export async function renderWorkView(
       grammar: grammarStatuses,
       showTranslit,
       sourceNotes: collection?.sourceNotes ? { ...meta.site.sourceNotes, ...collection.sourceNotes } : meta.site.sourceNotes,
+      enclosingHighlights: enclosing,
+      canExpandPhrase: workHasLemmas,
     });
     applyDisplayScript(scholiaEl, readerId, pack);
   };
 
+  const inspectSpan = async (
+    spec: { startCite: string; startTok: number; endCite: string; endTok: number; highlightId?: string | null },
+    pushHistory: boolean,
+  ) => {
+    const matched = spec.highlightId
+      ? workHighlights.find((h) => h.id === spec.highlightId) ?? null
+      : workHighlights.find((h) =>
+        h.startCite === spec.startCite && h.startTok === spec.startTok
+        && h.endCite === spec.endCite && h.endTok === spec.endTok,
+      ) ?? null;
+    const fullEntry: SpanEntry = {
+      kind: "span",
+      startCite: matched?.startCite ?? spec.startCite,
+      startTok: matched?.startTok ?? spec.startTok,
+      endCite: matched?.endCite ?? spec.endCite,
+      endTok: matched?.endTok ?? spec.endTok,
+      highlightId: matched?.id ?? null,
+    };
+    const seq = ++lookupSeq;
+    if (pushHistory && currentEntry && !sameEntry(currentEntry, fullEntry)) {
+      scholiaHistory.push(currentEntry);
+    }
+    currentEntry = fullEntry;
+    updateBackButton();
+
+    textEl.querySelector(".w.is-active")?.classList.remove("is-active");
+    const citeHeading = formatSpanCite(meta.work, fullEntry.startCite, fullEntry.endCite);
+    scholiaTitle.title = "";
+    scholiaTitle.setAttribute("lang", "en");
+    scholiaTitle.removeAttribute("dir");
+    scholiaTitle.textContent = `${citeHeading} · ${matched ? "Highlight" : "Phrase"}`;
+    scholiaBody.innerHTML = `<p class="wp-empty">Analyzing phrase…</p>`;
+    setScholiaOpen(true);
+    scholiaMode = "span";
+
+    const anchorEl = findTokenEl(fullEntry.startCite, fullEntry.startTok);
+    if (anchorEl) keepAboveApparatus(anchorEl);
+
+    const breakdown = await db.call("getSpanBreakdown", {
+      readerId,
+      workSlug: slug,
+      startCite: fullEntry.startCite,
+      startTok: fullEntry.startTok,
+      endCite: fullEntry.endCite,
+      endTok: fullEntry.endTok,
+    }).catch((err: unknown) => (err instanceof Error ? err : new Error(String(err))));
+    if (unmounted || seq !== lookupSeq || !scholiaOpen || scholiaMode !== "span") return;
+    if (breakdown instanceof Error) {
+      scholiaBody.innerHTML = `<p class="wp-empty">Unable to analyze span: ${esc(breakdown.message)}</p>`;
+      return;
+    }
+
+    currentSpanBreakdown = breakdown;
+    activeSpanHighlight = {
+      startOrd: breakdown.startOrd,
+      startTok: fullEntry.startTok,
+      endOrd: breakdown.endOrd,
+      endTok: fullEntry.endTok,
+    };
+    paintActiveSpan();
+
+    const liveHighlight = fullEntry.highlightId
+      ? workHighlights.find((h) => h.id === fullEntry.highlightId) ?? null
+      : null;
+    scholiaTitle.textContent = `${formatSpanCite(meta.work, breakdown.excerpt.cite, breakdown.excerpt.endCite)} · ${liveHighlight ? "Highlight" : "Phrase"}`;
+
+    const prevTok = stepToken(fullEntry.startCite, fullEntry.startTok, -1);
+    const nextTok = stepToken(fullEntry.endCite, fullEntry.endTok, 1);
+    const tokLen = breakdown.tokens.length;
+    const canExpandStart = Boolean(
+      prevTok
+      && tokLen < MAX_HIGHLIGHT_TOKENS
+      && breakdown.endOrd - prevTok.ord < MAX_HIGHLIGHT_ROWS,
+    );
+    const canExpandEnd = Boolean(
+      nextTok
+      && tokLen < MAX_HIGHLIGHT_TOKENS
+      && nextTok.ord - breakdown.startOrd < MAX_HIGHLIGHT_ROWS,
+    );
+
+    scholiaBody.innerHTML = renderSpanBreakdownBody({
+      readerId,
+      pack,
+      collectionId: meta.work.collection,
+      breakdown,
+      highlight: liveHighlight,
+      knownTags,
+      bounds: { canExpandStart, canShrink: tokLen > 1, canExpandEnd },
+      veilTranslation: hasTranslation && readingMode !== "parallel",
+      interactiveWords: true,
+    });
+    applyDisplayScript(scholiaEl, readerId, pack);
+    wireSpanStructureInteractions(scholiaBody);
+  };
+
   scholiaBack.addEventListener("click", () => {
-    const prev = wordHistory.pop();
-    if (prev) void inspectWord(prev, false, false);
+    const prev = scholiaHistory.pop();
+    if (!prev) return;
+    if (prev.kind === "word") void inspectWord(prev, false, false);
+    else void inspectSpan(prev, false);
   });
   document.getElementById("sc-close")?.addEventListener("click", closeScholia);
 
@@ -951,9 +1381,374 @@ export async function renderWorkView(
     }
   };
 
-  // Delegate familiarity, save-card and pre-reading actions inside the apparatus.
+  const hlMutations = new Map<string, Promise<unknown>>();
+  const queueHighlightMutation = (id: string, fn: () => Promise<void>) => {
+    const prev = hlMutations.get(id) ?? Promise.resolve();
+    const next = prev.then(fn, fn);
+    hlMutations.set(id, next);
+    void next.finally(() => {
+      if (hlMutations.get(id) === next) hlMutations.delete(id);
+    });
+    return next;
+  };
+
+  /** Patches Scholia's saved-highlight controls in place so tag/state updates never drop focus or clobber an edited note. */
+  const patchScholiaHighlightControls = (hl: WorkHighlightRecord, opts?: { focusTagInput?: boolean }) => {
+    if (!scholiaOpen || scholiaMode !== "span") return;
+    const ctrl = scholiaBody.querySelector<HTMLElement>(".sp-hl-controls");
+    if (!ctrl || ctrl.dataset.hlId !== hl.id) return;
+    const rev = formatHighlightReviewMeta(hl);
+    const stateSpan = ctrl.querySelector<HTMLElement>(".sp-hl-state");
+    if (stateSpan) {
+      stateSpan.className = `sp-hl-state is-${hl.reviewState}`;
+      stateSpan.textContent = rev.label;
+    }
+    const stateBtn = ctrl.querySelector<HTMLButtonElement>("[data-hl-state]");
+    if (stateBtn) {
+      stateBtn.dataset.hlState = rev.nextState;
+      stateBtn.textContent = rev.actionLabel;
+      stateBtn.disabled = false;
+    }
+    const tagList = ctrl.querySelector<HTMLElement>(".hl-tag-list");
+    if (tagList) tagList.innerHTML = renderTagChipsHtml(hl.tags);
+    const dl = ctrl.querySelector<HTMLDataListElement>("datalist");
+    if (dl) {
+      const suggestions = knownTags.filter((t) => !hl.tags.includes(t));
+      dl.innerHTML = suggestions.map((t) => `<option value="${esc(t)}"></option>`).join("");
+    }
+    if (opts?.focusTagInput) ctrl.querySelector<HTMLInputElement>("[data-hl-tag-input]")?.focus();
+  };
+
+  const saveCurrentSpan = async (
+    span: { startCite: string; startTok: number; endCite: string; endTok: number },
+    reviewState: HighlightReviewState,
+    openInScholia: boolean,
+  ) => {
+    const seq = openInScholia ? ++lookupSeq : lookupSeq;
+    try {
+      const res = await db.call("saveHighlight", {
+        lang: meta.langCode,
+        corpusId: readerId,
+        workSlug: slug,
+        startCite: span.startCite,
+        startTok: span.startTok,
+        endCite: span.endCite,
+        endTok: span.endTok,
+        reviewState,
+      });
+      setDueReviewCount(res.dueReviewCount);
+      if (unmounted) return;
+      const idx = workHighlights.findIndex((h) => h.id === res.highlight.id);
+      if (idx >= 0) workHighlights[idx] = res.highlight;
+      else workHighlights.push(res.highlight);
+      paintHighlights();
+      if (seq === lookupSeq && (openInScholia || (scholiaOpen && scholiaMode === "span"))) {
+        void inspectSpan({ ...span, highlightId: res.highlight.id }, false);
+      }
+      if (res.created) {
+        const createdId = res.highlight.id;
+        let undone = false;
+        const msg = reviewState === "active"
+          ? `Highlighted & added to review${res.highlight.dueAt ? reviewFrom(res.highlight.dueAt) : ""}`
+          : "Highlighted (review paused)";
+        toast(msg, {
+          actionLabel: "Undo",
+          onAction: () => {
+            if (undone) return;
+            undone = true;
+            void (async () => {
+              try {
+                const del = await db.call("deleteHighlight", { id: createdId });
+                setDueReviewCount(del.dueReviewCount);
+                if (unmounted) return;
+                workHighlights = workHighlights.filter((h) => h.id !== createdId);
+                paintHighlights();
+                if (scholiaOpen && scholiaMode === "span" && currentEntry?.kind === "span" && currentEntry.highlightId === createdId) {
+                  void inspectSpan({ ...span, highlightId: null }, false);
+                }
+                toast("Removed highlight");
+              } catch (err) {
+                undone = false;
+                toast(`Undo failed: ${err instanceof Error ? err.message : String(err)}`);
+              }
+            })();
+          },
+        });
+      } else {
+        toast("Opened existing highlight");
+      }
+    } catch (err) {
+      toast(`Could not save highlight: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  };
+
+  const restoreDeletedHighlight = async (hl: HighlightRecord, deletedAt: number) => {
+    const res = await db.call("restoreHighlight", { highlight: hl, deletedAt });
+    setDueReviewCount(res.dueReviewCount);
+    if (unmounted) return;
+    if (!workHighlights.some((h) => h.id === res.highlight.id)) workHighlights.push(res.highlight);
+    paintHighlights();
+    toast("Highlight restored");
+  };
+
+  const commitHighlightNote = (area: HTMLTextAreaElement) => {
+    const id = area.closest<HTMLElement>("[data-hl-id]")?.dataset.hlId;
+    if (!id) return;
+    const raw = area.value;
+    const next = raw.trim() || null;
+    void queueHighlightMutation(id, async () => {
+      const hl = workHighlights.find((h) => h.id === id);
+      if (!hl || (hl.note ?? null) === next) return;
+      try {
+        const res = await db.call("updateHighlight", { id, note: raw });
+        if (unmounted) return;
+        const idx = workHighlights.findIndex((h) => h.id === id);
+        if (idx >= 0) workHighlights[idx] = res.highlight;
+        const btn = textEl.querySelector<HTMLButtonElement>(`.hl-btn[data-hl-open="${CSS.escape(id)}"]`);
+        if (btn) {
+          const preview = res.highlight.note ? truncateAtWord(res.highlight.note, 64, 1).text : "Saved highlight";
+          btn.title = preview;
+          btn.setAttribute("aria-label", `Open highlight: ${preview}`);
+        }
+        toast("Saved");
+      } catch (err) {
+        toast(`Could not save note: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    });
+  };
+
+  const commitHighlightTags = (
+    id: string,
+    transform: (prev: readonly string[]) => string[],
+    opts?: { focusTagInput?: boolean },
+  ) =>
+    queueHighlightMutation(id, async () => {
+      const hl = workHighlights.find((h) => h.id === id);
+      if (!hl) return;
+      const normalized = normalizeTags(transform(hl.tags));
+      if (normalized.join("\0") === hl.tags.join("\0")) return;
+      try {
+        const res = await db.call("updateHighlight", { id, tags: normalized });
+        if (unmounted) return;
+        const idx = workHighlights.findIndex((h) => h.id === id);
+        if (idx >= 0) workHighlights[idx] = res.highlight;
+        knownTags = [...new Set([...knownTags, ...res.highlight.tags])].sort((a, b) => a.localeCompare(b, "en"));
+        patchScholiaHighlightControls(res.highlight, opts);
+      } catch (err) {
+        toast(`Could not update tags: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    });
+
+  scholiaBody.addEventListener("focusout", (e) => {
+    const target = e.target as HTMLElement | null;
+    const nextFocus = e.relatedTarget as HTMLElement | null;
+    if (nextFocus?.closest("[data-hl-delete]")) return;
+    if (target instanceof HTMLTextAreaElement && target.matches("[data-hl-note]")) {
+      commitHighlightNote(target);
+    } else if (target instanceof HTMLInputElement && target.matches("[data-hl-tag-input]") && target.value.trim()) {
+      if (nextFocus?.closest("[data-hl-tag-rm]")) return;
+      const id = target.closest<HTMLElement>("[data-hl-id]")?.dataset.hlId;
+      if (id) {
+        const added = normalizeTags(target.value);
+        target.value = "";
+        void commitHighlightTags(id, (prev) => [...prev, ...added]);
+      }
+    }
+  });
+
+  scholiaBody.addEventListener("keydown", (e) => {
+    const target = e.target as HTMLElement | null;
+    if (target instanceof HTMLTextAreaElement && target.matches("[data-hl-note]") && (e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      commitHighlightNote(target);
+      return;
+    }
+    if (target instanceof HTMLInputElement && target.matches("[data-hl-tag-input]") && (e.key === "Enter" || e.key === ",")) {
+      e.preventDefault();
+      const id = target.closest<HTMLElement>("[data-hl-id]")?.dataset.hlId;
+      if (id && target.value.trim()) {
+        const added = normalizeTags(target.value);
+        target.value = "";
+        void commitHighlightTags(id, (prev) => [...prev, ...added], { focusTagInput: true });
+      }
+    }
+  });
+
+  // Delegate familiarity, save-card, span/highlight and pre-reading actions inside the apparatus.
   scholiaBody.addEventListener("click", async (e) => {
     const target = e.target as HTMLElement;
+    const openHlBtn = target.closest<HTMLButtonElement>("[data-open-highlight]");
+    if (openHlBtn) {
+      const hl = workHighlights.find((h) => h.id === openHlBtn.dataset.openHighlight);
+      if (hl) {
+        void inspectSpan({ startCite: hl.startCite, startTok: hl.startTok, endCite: hl.endCite, endTok: hl.endTok, highlightId: hl.id }, true);
+      }
+      return;
+    }
+    const expandBtn = target.closest<HTMLButtonElement>("[data-expand-phrase]");
+    if (expandBtn && currentEntry?.kind === "word") {
+      const rowEl = currentEntry.el?.closest<HTMLElement>(".row")
+        ?? textEl.querySelector<HTMLElement>(`.row[data-cite="${CSS.escape(currentEntry.cite)}"]`);
+      const range = rowEl ? expandClauseAroundToken(rowEl, currentEntry.tokIdx) : { startTok: currentEntry.tokIdx, endTok: currentEntry.tokIdx };
+      void inspectSpan({
+        startCite: currentEntry.cite,
+        startTok: range.startTok,
+        endCite: currentEntry.cite,
+        endTok: range.endTok,
+      }, true);
+      return;
+    }
+    const nudgeBtn = target.closest<HTMLButtonElement>("[data-span-nudge]");
+    if (nudgeBtn && !nudgeBtn.disabled && currentEntry?.kind === "span") {
+      const dir = nudgeBtn.dataset.spanNudge!;
+      let { startCite, startTok, endCite, endTok } = currentEntry;
+      let startOrd = currentSpanBreakdown?.startOrd ?? 0;
+      let endOrd = currentSpanBreakdown?.endOrd ?? startOrd;
+      if (dir === "start-prev") {
+        const prev = stepToken(startCite, startTok, -1);
+        if (!prev) return;
+        startCite = prev.cite;
+        startTok = prev.tokIdx;
+        startOrd = prev.ord;
+      } else if (dir === "start-next") {
+        const next = stepToken(startCite, startTok, 1);
+        if (!next) return;
+        startCite = next.cite;
+        startTok = next.tokIdx;
+        startOrd = next.ord;
+      } else if (dir === "end-prev") {
+        const prev = stepToken(endCite, endTok, -1);
+        if (!prev) return;
+        endCite = prev.cite;
+        endTok = prev.tokIdx;
+        endOrd = prev.ord;
+      } else if (dir === "end-next") {
+        const next = stepToken(endCite, endTok, 1);
+        if (!next) return;
+        endCite = next.cite;
+        endTok = next.tokIdx;
+        endOrd = next.ord;
+      }
+      if (startOrd > endOrd || (startOrd === endOrd && startTok > endTok)) return;
+      if (endOrd - startOrd >= MAX_HIGHLIGHT_ROWS) return;
+      if (currentEntry.highlightId) {
+        const hlId = currentEntry.highlightId;
+        const seq = lookupSeq;
+        const nudgeBtns = [...scholiaBody.querySelectorAll<HTMLButtonElement>("[data-span-nudge]")];
+        const prevDisabled = nudgeBtns.map((b) => b.disabled);
+        nudgeBtns.forEach((b) => { b.disabled = true; });
+        await queueHighlightMutation(hlId, async () => {
+          try {
+            const res = await db.call("updateHighlight", {
+              id: hlId,
+              startCite,
+              startTok,
+              endCite,
+              endTok,
+            });
+            if (unmounted) return;
+            const idx = workHighlights.findIndex((h) => h.id === res.highlight.id);
+            if (idx >= 0) workHighlights[idx] = res.highlight;
+            paintHighlights();
+            if (scholiaOpen && scholiaMode === "span" && seq === lookupSeq && currentEntry?.kind === "span" && currentEntry.highlightId === hlId) {
+              void inspectSpan({ startCite, startTok, endCite, endTok, highlightId: res.highlight.id }, false);
+            }
+          } catch (err) {
+            if (!unmounted && seq === lookupSeq) {
+              nudgeBtns.forEach((b, i) => { b.disabled = prevDisabled[i] ?? false; });
+            }
+            toast(err instanceof Error ? err.message : String(err));
+          }
+        });
+      } else {
+        void inspectSpan({ startCite, startTok, endCite, endTok, highlightId: null }, false);
+      }
+      return;
+    }
+    const spInspectBtn = target.closest<HTMLButtonElement>("[data-sp-inspect]");
+    if (spInspectBtn && currentSpanBreakdown) {
+      const tok = currentSpanBreakdown.tokens[Number(spInspectBtn.dataset.spInspect)];
+      if (tok) {
+        const el = findTokenEl(tok.cite, tok.tokIdx) ?? undefined;
+        const aIds = el
+          ? (el.dataset.a ?? "").split(" ").filter(Boolean).map(Number)
+          : [...(tok.analysisIds ?? [])];
+        void inspectWord({ word: tok.surface, cite: tok.cite, tokIdx: tok.tokIdx, analysisIds: aIds, el }, true, true);
+      }
+      return;
+    }
+    const saveHlBtn = target.closest<HTMLButtonElement>("[data-hl-save]");
+    if (saveHlBtn && currentEntry?.kind === "span") {
+      saveHlBtn.disabled = true;
+      await saveCurrentSpan(currentEntry, saveHlBtn.dataset.hlSave as HighlightReviewState, false);
+      return;
+    }
+    const hlStateBtn = target.closest<HTMLButtonElement>("[data-hl-state]");
+    if (hlStateBtn && !hlStateBtn.disabled) {
+      const id = hlStateBtn.closest<HTMLElement>("[data-hl-id]")?.dataset.hlId;
+      if (!id) return;
+      const nextState = hlStateBtn.dataset.hlState as HighlightReviewState;
+      hlStateBtn.disabled = true;
+      await queueHighlightMutation(id, async () => {
+        try {
+          const res = await db.call("updateHighlight", { id, reviewState: nextState });
+          setDueReviewCount(res.dueReviewCount);
+          if (unmounted) return;
+          const idx = workHighlights.findIndex((h) => h.id === id);
+          if (idx >= 0) workHighlights[idx] = res.highlight;
+          patchScholiaHighlightControls(res.highlight);
+          toast(nextState === "paused" ? "Review paused (highlight kept in text)" : "Resumed in review");
+        } catch (err) {
+          hlStateBtn.disabled = false;
+          toast(`Could not update review state: ${err instanceof Error ? err.message : String(err)}`);
+        }
+      });
+      return;
+    }
+    const hlDelBtn = target.closest<HTMLButtonElement>("[data-hl-delete]");
+    if (hlDelBtn && !hlDelBtn.disabled) {
+      const id = hlDelBtn.dataset.hlDelete!;
+      hlDelBtn.disabled = true;
+      try {
+        const res = await db.call("deleteHighlight", { id });
+        setDueReviewCount(res.dueReviewCount);
+        if (unmounted) return;
+        workHighlights = workHighlights.filter((h) => h.id !== id);
+        closeScholia();
+        paintHighlights();
+        if (res.highlight) {
+          const deletedHl = res.highlight;
+          const deletedAt = res.deletedAt;
+          let restored = false;
+          toast("Highlight removed", {
+            actionLabel: "Undo",
+            onAction: () => {
+              if (restored) return;
+              restored = true;
+              void restoreDeletedHighlight(deletedHl, deletedAt).catch((err) => {
+                restored = false;
+                toast(`Could not restore highlight: ${err instanceof Error ? err.message : String(err)}`);
+              });
+            },
+          });
+        } else {
+          toast("Highlight removed");
+        }
+      } catch (err) {
+        hlDelBtn.disabled = false;
+        toast(`Could not remove highlight: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      return;
+    }
+    const tagRmBtn = target.closest<HTMLButtonElement>("[data-hl-tag-rm]");
+    if (tagRmBtn) {
+      const id = tagRmBtn.closest<HTMLElement>("[data-hl-id]")?.dataset.hlId;
+      const toRemove = tagRmBtn.dataset.hlTagRm;
+      if (id && toRemove) {
+        await commitHighlightTags(id, (prev) => prev.filter((t) => t !== toRemove));
+      }
+      return;
+    }
     const prepAct = target.closest<HTMLButtonElement>("[data-prep-act], [data-prep-check]");
     if (prepAct) {
       const boxes = [...scholiaBody.querySelectorAll<HTMLInputElement>("[data-prep-lemma]")];
@@ -1062,6 +1857,7 @@ export async function renderWorkView(
         if (isManuscriptReader) decorateManuscriptText(readerId, meta.work.collection, textEl, slug);
         loadedEnd += chunk.rows.length;
         syncChunkBars();
+        paintHighlights();
       } else if (direction === "prev" && loadedStart > 0) {
         const prevStart = Math.max(0, loadedStart - CHUNK_SIZE);
         const count = loadedStart - prevStart;
@@ -1081,6 +1877,7 @@ export async function renderWorkView(
         if (isManuscriptReader) decorateManuscriptText(readerId, meta.work.collection, textEl, slug);
         loadedStart = prevStart;
         syncChunkBars();
+        paintHighlights();
         window.scrollBy(0, document.documentElement.scrollHeight - prevHeight);
       }
     } catch (err) {
@@ -1164,6 +1961,7 @@ export async function renderWorkView(
       if (readingAid !== "off") syncReadingAid(textEl);
       if (isManuscriptReader) decorateManuscriptText(readerId, meta.work.collection, textEl, slug);
       syncChunkBars();
+      paintHighlights();
     }
 
     const rowEl = textEl.querySelector<HTMLElement>(`.row[data-cite="${CSS.escape(found.cite)}"]`);
@@ -1177,7 +1975,15 @@ export async function renderWorkView(
       pageScroll.reset();
       recordProgress(rowEl, cite);
       scrollToReadingLine(lineEl ?? rowEl, initial);
-      if (initial && targetWord) {
+      if (initial && initialHighlight) {
+        void inspectSpan({
+          startCite: initialHighlight.startCite,
+          startTok: initialHighlight.startTok,
+          endCite: initialHighlight.endCite,
+          endTok: initialHighlight.endTok,
+          highlightId: initialHighlight.id,
+        }, false);
+      } else if (initial && targetWord) {
         const key = pack.searchKey(targetWord);
         const searchIn = lineEl ?? rowEl;
         const wordEl = [...searchIn.querySelectorAll<HTMLElement>(".w")].find((w) => pack.searchKey(wordSurface(w)) === key)
@@ -1191,11 +1997,13 @@ export async function renderWorkView(
     }
   };
 
-  // Drag-selection floating bar for marking spans of words (across a phrase, tercet, or multiple passages).
+  // Drag-selection floating bar for inspecting/highlighting phrases and marking spans of words.
   let selectedLemmaIds: number[] = [];
+  let selectedSpan: { startCite: string; startTok: number; startOrd: number; endCite: string; endTok: number; endOrd: number; tokCount: number } | null = null;
   const hideSelBar = () => {
     selBarEl.hidden = true;
     selectedLemmaIds = [];
+    selectedSpan = null;
     textEl.classList.remove("is-selecting-source");
   };
 
@@ -1223,6 +2031,9 @@ export async function renderWorkView(
       return;
     }
     const idSet = new Set<number>();
+    let firstTok: { cite: string; ord: number; tokIdx: number } | null = null;
+    let lastTok: { cite: string; ord: number; tokIdx: number } | null = null;
+    let tokCount = 0;
     let minL = Infinity;
     let maxR = -Infinity;
     let minT = Infinity;
@@ -1230,8 +2041,14 @@ export async function renderWorkView(
     const rows = textEl.querySelectorAll<HTMLElement>(".row");
     for (const row of rows) {
       if (!range.intersectsNode(row)) continue;
-      for (const w of row.querySelectorAll<HTMLElement>(".col.source .w[data-l]")) {
+      const rowCite = row.dataset.cite!;
+      const rowOrd = Number(row.dataset.ord);
+      for (const w of row.querySelectorAll<HTMLElement>(".col.source .w[data-t]")) {
         if (!strictlyIntersects(range, w)) continue;
+        const tIdx = Number(w.dataset.t);
+        if (!firstTok) firstTok = { cite: rowCite, ord: rowOrd, tokIdx: tIdx };
+        lastTok = { cite: rowCite, ord: rowOrd, tokIdx: tIdx };
+        tokCount++;
         for (const s of (w.dataset.l ?? "").split(" ")) {
           const n = Number(s);
           if (!Number.isNaN(n) && s) idSet.add(n);
@@ -1245,27 +2062,50 @@ export async function renderWorkView(
         }
       }
     }
-    if (!idSet.size || !Number.isFinite(minL)) {
+    if (!tokCount || !firstTok || !lastTok || !Number.isFinite(minL)) {
       hideSelBar();
       return;
     }
 
     selectedLemmaIds = [...idSet];
+    const spanOk = tokCount <= MAX_HIGHLIGHT_TOKENS && (lastTok.ord - firstTok.ord) < MAX_HIGHLIGHT_ROWS;
+    selectedSpan = spanOk
+      ? {
+          startCite: firstTok.cite,
+          startTok: firstTok.tokIdx,
+          startOrd: firstTok.ord,
+          endCite: lastTok.cite,
+          endTok: lastTok.tokIdx,
+          endOrd: lastTok.ord,
+          tokCount,
+        }
+      : null;
+
     const total = selectedLemmaIds.length;
     const newCount = selectedLemmaIds.filter((id) => (vocabStatuses[id] ?? VOCAB_NEW) === VOCAB_NEW).length;
-    const knownBtn = newCount > 0 && newCount < total
-      ? `<button type="button" class="sel-btn is-primary" data-sel-act="new-known">Mark ${newCount} new known</button>
-         <button type="button" class="sel-btn" data-sel-act="all-known">All known</button>`
-      : `<button type="button" class="sel-btn is-primary" data-sel-act="all-known">Mark known</button>`;
-    const resetBtn = newCount < total
-      ? `<button type="button" class="sel-btn" data-sel-act="new">Reset</button>`
+    const spanBtns = selectedSpan
+      ? `<button type="button" class="sel-btn is-primary" data-sel-act="highlight">Highlight</button>
+         <button type="button" class="sel-btn" data-sel-act="inspect">Inspect</button>`
+      : "";
+    const vocabBtns = total > 0
+      ? `${selectedSpan ? '<span class="sel-sep" aria-hidden="true"></span>' : ""}`
+        + (newCount > 0 && newCount < total
+          ? `<button type="button" class="sel-btn${selectedSpan ? "" : " is-primary"}" data-sel-act="new-known">Mark ${newCount} new known</button>
+             <button type="button" class="sel-btn" data-sel-act="all-known">All known</button>`
+          : `<button type="button" class="sel-btn${selectedSpan ? "" : " is-primary"}" data-sel-act="all-known">Mark known</button>`)
+        + `<button type="button" class="sel-btn" data-sel-act="learning">Learning</button>`
+        + (newCount < total ? `<button type="button" class="sel-btn" data-sel-act="new">Reset</button>` : "")
       : "";
 
-    selBarEl.innerHTML = `<span class="sel-count">${total} ${total === 1 ? "word" : "words"}</span>
+    if (!spanBtns && !vocabBtns) {
+      hideSelBar();
+      return;
+    }
+
+    const countLabel = selectedSpan ? `${tokCount} ${tokCount === 1 ? "word" : "words"}` : `${total} ${total === 1 ? "word" : "words"}`;
+    selBarEl.innerHTML = `<span class="sel-count">${countLabel}</span>
       <span class="sel-sep" aria-hidden="true"></span>
-      ${knownBtn}
-      <button type="button" class="sel-btn" data-sel-act="learning">Learning</button>
-      ${resetBtn}`;
+      ${spanBtns}${vocabBtns}`;
     selBarEl.hidden = false;
 
     const dockBottom = window.innerWidth <= 760 || window.matchMedia("(pointer: coarse)").matches;
@@ -1304,11 +2144,21 @@ export async function renderWorkView(
   selBarEl.addEventListener("mousedown", (e) => e.preventDefault());
   selBarEl.addEventListener("click", async (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-sel-act]");
-    if (!btn || !selectedLemmaIds.length) return;
-    const ids = [...selectedLemmaIds];
+    if (!btn) return;
     const act = btn.dataset.selAct!;
+    const span = selectedSpan ? { ...selectedSpan } : null;
+    const ids = [...selectedLemmaIds];
     window.getSelection()?.removeAllRanges();
     hideSelBar();
+    if (act === "inspect" && span) {
+      void inspectSpan(span, true);
+      return;
+    }
+    if (act === "highlight" && span) {
+      await saveCurrentSpan(span, "active", true);
+      return;
+    }
+    if (!ids.length) return;
     if (act === "new-known") {
       await applyBulkVocab(
         { readerId, lemmaIds: ids, status: VOCAB_KNOWN, onlyNew: true },
@@ -1350,6 +2200,15 @@ export async function renderWorkView(
   textEl.addEventListener("click", async (e) => {
     const target = e.target as HTMLElement;
 
+    const hlBtn = target.closest<HTMLButtonElement>(".hl-btn[data-hl-open]");
+    if (hlBtn) {
+      const hl = workHighlights.find((h) => h.id === hlBtn.dataset.hlOpen);
+      if (hl) {
+        void inspectSpan({ startCite: hl.startCite, startTok: hl.startTok, endCite: hl.endCite, endTok: hl.endTok, highlightId: hl.id }, true);
+      }
+      return;
+    }
+
     const wordEl = target.closest<HTMLElement>(".w");
     if (wordEl) {
       const sel = window.getSelection();
@@ -1375,6 +2234,12 @@ export async function renderWorkView(
     if (noteBtn) {
       const seq = ++lookupSeq;
       const key = noteBtn.dataset.note!;
+      currentEntry = null;
+      currentSpanBreakdown = null;
+      if (activeSpanHighlight) {
+        activeSpanHighlight = null;
+        paintActiveSpan();
+      }
       scholiaMode = "note";
       const html = await db.call("getNote", { readerId, workSlug: slug, key })
         .catch((err: unknown) => (err instanceof Error ? err : new Error(String(err))));
@@ -1705,6 +2570,7 @@ export async function renderWorkView(
     pack,
     onModeChange: setDeskMode,
     onMarksToggle: toggleMarks,
+    onHighlightsToggle: toggleHighlights,
     onContentsOpen: () => {
       if (scholiaOpen) closeScholia();
     },
@@ -1716,12 +2582,16 @@ export async function renderWorkView(
     onReadingAidChange: (mode) => {
       readingAid = mode;
       syncReadingAid(textEl);
+      paintHighlights();
     },
     onScriptChange: () => {
       applyDisplayScript(root, readerId, pack);
       renumberSourceNotes(textEl);
-      if (scholiaMode === "word" && currentWord) {
-        void inspectWord(currentWord, false, false);
+      paintHighlights();
+      if (scholiaMode === "word" && currentEntry?.kind === "word") {
+        void inspectWord(currentEntry, false, false);
+      } else if (scholiaMode === "span" && currentEntry?.kind === "span") {
+        void inspectSpan(currentEntry, false);
       }
     },
   });
@@ -1730,8 +2600,8 @@ export async function renderWorkView(
   const unwireManuscript = wireManuscriptInteractions(root);
 
   // Record the opening even when the destination is already in view and no scroll event fires.
-  if (targetCite) {
-    void jumpToCite(targetCite, true);
+  if (effectiveTargetCite) {
+    void jumpToCite(effectiveTargetCite, true);
   } else {
     const openingRow = rowAtReadingLine();
     if (openingRow) recordProgress(openingRow);
@@ -1741,6 +2611,7 @@ export async function renderWorkView(
     flushProgress();
     unmounted = true;
     lookupSeq++;
+    clearCssHighlights();
     unsubPause();
     unwireTopbar();
     unwireManuscript();
