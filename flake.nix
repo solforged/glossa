@@ -12,12 +12,30 @@
       }));
       python = pkgs: pkgs.python3.withPackages (ps: [ ps.pillow ]);
     in {
-      devShells = forAllSystems (pkgs: {
-        default = pkgs.mkShellNoCC {
-          packages = [ pkgs.bun pkgs.nodejs_26 pkgs.wrangler pkgs.fnox (python pkgs) ];
-          shellHook = ''export PATH="$PWD/node_modules/.bin:$PATH"'';
-        };
-      });
+      devShells = forAllSystems (pkgs:
+        let
+          # nixpkgs' fnox 1.42.1 predates exec --only, --redact, and [audit].
+          version = "1.54.0";
+          inherit (pkgs.stdenv.hostPlatform) system isDarwin parsed;
+          target = if isDarwin then "aarch64-apple-darwin" else "${parsed.cpu.name}-unknown-linux-musl";
+          archive = pkgs.fetchurl {
+            url = "https://github.com/jdx/fnox/releases/download/v${version}/fnox-${target}.tar.gz";
+            hash = {
+              aarch64-darwin = "sha256-bBU0aGfkQb8OjKwgg+iXsIwHX0bOn7gWK60wjlOxUh0=";
+              aarch64-linux = "sha256-+dtNC5dimmc0b6kKY0ImaX/ta/0h4+EJqmkcpa9r51A=";
+              x86_64-linux = "sha256-pD8udVZtWRy6JAZisaHBZdD1cYPh6H32lkCLXjW48jg=";
+            }.${system};
+          };
+          fnox = pkgs.runCommand "fnox-${version}" { } ''
+            mkdir -p "$out/bin"
+            tar -xzf ${archive} -C "$out/bin" fnox
+          '';
+        in {
+          default = pkgs.mkShellNoCC {
+            packages = [ pkgs.bun pkgs.nodejs_26 pkgs.wrangler fnox (python pkgs) ];
+            shellHook = ''export PATH="$PWD/node_modules/.bin:$PATH"'';
+          };
+        });
 
       packages = forAllSystems (pkgs:
         let
