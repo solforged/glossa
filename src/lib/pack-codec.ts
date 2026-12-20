@@ -197,6 +197,33 @@ CREATE TABLE IF NOT EXISTS card_tombstones (
   at INTEGER NOT NULL
 ) WITHOUT ROWID;
 
+CREATE TABLE IF NOT EXISTS highlights (
+  id TEXT PRIMARY KEY,
+  lang TEXT NOT NULL,
+  corpus_id TEXT NOT NULL,
+  work_slug TEXT NOT NULL,
+  start_cite TEXT NOT NULL,
+  start_tok INTEGER NOT NULL,
+  end_cite TEXT NOT NULL,
+  end_tok INTEGER NOT NULL,
+  note TEXT,
+  tags_json TEXT NOT NULL DEFAULT '[]',
+  review_state TEXT NOT NULL DEFAULT 'active',
+  due_at INTEGER,
+  stability REAL,
+  difficulty REAL,
+  reviewed_at INTEGER,
+  created_at INTEGER NOT NULL,
+  changed_at INTEGER NOT NULL
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS idx_highlights_work ON highlights(corpus_id, work_slug);
+CREATE INDEX IF NOT EXISTS idx_highlights_lang_due ON highlights(lang, review_state, due_at);
+
+CREATE TABLE IF NOT EXISTS highlight_tombstones (
+  id TEXT PRIMARY KEY,
+  at INTEGER NOT NULL
+) WITHOUT ROWID;
+
 -- A reset to New stays as a status-0 row, so its updated_at can win over an older status from another device.
 CREATE TABLE IF NOT EXISTS grammar (
   lang TEXT NOT NULL,
@@ -258,6 +285,7 @@ export function migrateMovedCorpora(
     for (const [oldId, { reader: newId }] of entries) {
       if (!oldId || !newId || oldId === newId) continue;
       adapter.exec("UPDATE cards SET corpus_id = ? WHERE corpus_id = ?", [newId, oldId]);
+      adapter.exec("UPDATE highlights SET corpus_id = ? WHERE corpus_id = ?", [newId, oldId]);
       adapter.exec("UPDATE lookup_log SET corpus_id = ? WHERE corpus_id = ?", [newId, oldId]);
       adapter.exec(
         "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at) "
@@ -980,22 +1008,30 @@ export interface TokenExcerpt {
   after: string;
 }
 
-/**
- * Computes the citation and highlighted excerpt for token `tokIdx` inside a row without storing
- * duplicated concordance strings. Matches `scripts/core/outputs.ts` line-citation and context rules.
- */
-export function extractTokenExcerpt(
+export interface SpanExcerpt extends TokenExcerpt {
+  /** Line citation of the span's final token when it differs from `cite`. */
+  endCite?: string;
+}
+
+export interface SpanExcerptRow {
+  cite: string;
+  continues?: boolean;
+  srcText: string;
+  layoutJson: string | null;
+  tokens: readonly TokenSpan[];
+}
+
+function locateLine(
   rowCite: string,
   srcText: string,
   layoutJson: string | null,
-  tok: Pick<TokenSpan, "start" | "length">,
-  contextChars?: number,
-): TokenExcerpt {
-  // Locate the enclosing unit and line around tok.start.
+  startOffset: number,
+  endOffset: number,
+): { cite: string; lineStart: number; lineEnd: number } {
   let unitIdx = 0;
   let lineInUnit = 0;
   let lineStart = 0;
-  for (let i = 0; i < tok.start; i++) {
+  for (let i = 0; i < startOffset; i++) {
     const ch = srcText[i];
     if (ch === UNIT_SEP) {
       unitIdx++;
@@ -1007,14 +1043,13 @@ export function extractTokenExcerpt(
     }
   }
   let lineEnd = srcText.length;
-  for (let i = tok.start + tok.length; i < srcText.length; i++) {
+  for (let i = endOffset; i < srcText.length; i++) {
     const ch = srcText[i];
     if (ch === "\n" || ch === UNIT_SEP) {
       lineEnd = i;
       break;
     }
   }
-
   let cite = rowCite;
   if (layoutJson !== null) {
     const layouts = JSON.parse(layoutJson) as SourceUnitLayout[];
@@ -1024,26 +1059,95 @@ export function extractTokenExcerpt(
       cite = [...prefix, String(firstLine + lineInUnit)].join(".");
     }
   }
+  return { cite, lineStart, lineEnd };
+}
 
-  const line = srcText.slice(lineStart, lineEnd);
-  const relStart = tok.start - lineStart;
-  const relEnd = relStart + tok.length;
-  const match = line.slice(relStart, relEnd);
+function trimContextBefore(text: string, contextChars?: number): string {
+  if (contextChars === undefined || text.length <= contextChars) return text;
+  const tail = text.slice(text.length - contextChars);
+  const space = tail.indexOf(" ");
+  return `… ${space >= 0 ? tail.slice(space + 1) : tail}`;
+}
 
-  if (contextChars === undefined) {
-    return { cite, before: line.slice(0, relStart), match, after: line.slice(relEnd) };
+function trimContextAfter(text: string, contextChars?: number): string {
+  if (contextChars === undefined || text.length <= contextChars) return text;
+  const head = text.slice(0, contextChars);
+  const cut = head.lastIndexOf(" ");
+  return `${cut > 0 ? head.slice(0, cut) : head} …`;
+}
+
+/**
+ * Computes the citation and highlighted excerpt for token `tokIdx` inside a row without storing
+ * duplicated concordance strings. Matches `scripts/core/outputs.ts` line-citation and context rules.
+ */
+export function extractTokenExcerpt(
+  rowCite: string,
+  srcText: string,
+  layoutJson: string | null,
+  tok: Pick<TokenSpan, "start" | "length">,
+  contextChars?: number,
+): TokenExcerpt {
+  const endOffset = tok.start + tok.length;
+  const { cite, lineStart, lineEnd } = locateLine(rowCite, srcText, layoutJson, tok.start, endOffset);
+  return {
+    cite,
+    before: trimContextBefore(srcText.slice(lineStart, tok.start), contextChars),
+    match: srcText.slice(tok.start, endOffset),
+    after: trimContextAfter(srcText.slice(endOffset, lineEnd), contextChars),
+  };
+}
+
+/**
+ * Computes the citation range and highlighted excerpt for a contiguous token span across one or more
+ * consecutive rows (`rows[0]` at `startTok` through `rows[rows.length - 1]` at `endTok`).
+ * Returns `null` when the span bounds do not resolve to valid tokens.
+ */
+export function extractSpanExcerpt(
+  rows: readonly SpanExcerptRow[],
+  startTok: number,
+  endTok: number,
+  contextChars?: number,
+): SpanExcerpt | null {
+  if (!rows.length) return null;
+  const firstRow = rows[0]!;
+  const lastRow = rows[rows.length - 1]!;
+  if (rows.length === 1 && startTok > endTok) return null;
+  const first = firstRow.tokens[startTok];
+  const last = lastRow.tokens[endTok];
+  if (!first || !last) return null;
+
+  const firstEnd = first.start + first.length;
+  const lastEnd = last.start + last.length;
+  const startLoc = locateLine(firstRow.cite, firstRow.srcText, firstRow.layoutJson, first.start, firstEnd);
+  const endLoc = locateLine(lastRow.cite, lastRow.srcText, lastRow.layoutJson, last.start, lastEnd);
+
+  const before = trimContextBefore(firstRow.srcText.slice(startLoc.lineStart, first.start), contextChars);
+  const after = trimContextAfter(lastRow.srcText.slice(lastEnd, endLoc.lineEnd), contextChars);
+
+  let rawMatch: string;
+  if (rows.length === 1) {
+    rawMatch = firstRow.srcText.slice(first.start, lastEnd);
+  } else {
+    const parts: string[] = [firstRow.srcText.slice(first.start).trimEnd()];
+    for (let i = 1; i < rows.length - 1; i++) {
+      const r = rows[i]!;
+      const sep = r.continues ? " " : "\n";
+      const text = r.srcText.trim();
+      if (text) parts.push(sep + text);
+    }
+    const tailSep = lastRow.continues ? " " : "\n";
+    const tail = lastRow.srcText.slice(0, lastEnd).trimStart();
+    if (tail) parts.push(tailSep + tail);
+    rawMatch = parts.join("");
   }
-  let before = line.slice(Math.max(0, relStart - contextChars), relStart);
-  if (relStart > contextChars) {
-    const space = before.indexOf(" ");
-    before = `… ${space >= 0 ? before.slice(space + 1) : before}`;
-  }
-  let after = line.slice(relEnd, relEnd + contextChars);
-  if (relEnd + contextChars < line.length) {
-    const cut = after.lastIndexOf(" ");
-    after = `${cut > 0 ? after.slice(0, cut) : after} …`;
-  }
-  return { cite, before, match, after };
+  const match = rawMatch.replaceAll(UNIT_SEP, "\n").replace(/\n{2,}/g, "\n");
+  return {
+    cite: startLoc.cite,
+    ...(endLoc.cite !== startLoc.cite ? { endCite: endLoc.cite } : {}),
+    before,
+    match,
+    after,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

@@ -1,8 +1,17 @@
 import { Database, type SQLQueryBindings } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import { ensureUserDbSchema } from "../../src/lib/pack-codec";
+import { ensureUserDbSchema, migrateMovedCorpora } from "../../src/lib/pack-codec";
 import type { SyncItem } from "../../src/lib/sync-wire";
-import { applyItems, collectChanges, deleteCard, readSyncMeta, restoreCard, type SyncSql } from "./sync-store";
+import {
+  applyItems,
+  collectChanges,
+  deleteCard,
+  deleteHighlight,
+  readSyncMeta,
+  restoreCard,
+  restoreHighlight,
+  type SyncSql,
+} from "./sync-store";
 import { nextSyncTimestamp } from "./study";
 
 /** A fresh user.db on its own device. */
@@ -180,5 +189,51 @@ describe("sync store", () => {
     // A second undo (or recreation by another device) still leaves precisely one copy of the same token.
     expect(restoreCard(desk.sql, card!, deletedAt, 121)).toBe(restored);
     expect(collectChanges(desk.sql, 120)).toHaveLength(1);
+  });
+
+  test("highlights sync across devices, keep identity across boundary edits, and respect tombstones and undo", () => {
+    const desktop = device();
+    const phone = device();
+    const HL_COLS = "id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, stability, difficulty, reviewed_at, created_at, changed_at";
+    desktop.raw.query(
+      `INSERT INTO highlights (${HL_COLS}) VALUES ('hl-1', 'la', 'latin', 'aeneid', '1.1', 0, '1.1', 3, 'opening formula', '["epic","word order"]', 'active', 5000, 3, 5, 400, 300, 400)`,
+    ).run();
+
+    const pushed = collectChanges(desktop.sql, 0);
+    expect(pushed).toHaveLength(1);
+    expect(pushed[0]!.kind).toBe("highlight");
+    expect(pushed[0]!.key).toBe("hl-1");
+
+    expect(applyItems(phone.sql, pushed, { cursor: 1 })).toBe(1);
+    expect(phone.raw.query(`SELECT ${HL_COLS} FROM highlights`).all())
+      .toEqual(desktop.raw.query(`SELECT ${HL_COLS} FROM highlights`).all());
+
+    // Adjusting span boundaries and pausing review updates the same highlight in place.
+    desktop.raw.query("UPDATE highlights SET end_cite = '1.2', end_tok = 5, review_state = 'paused', changed_at = 500 WHERE id = 'hl-1'").run();
+    const edited = collectChanges(desktop.sql, 400);
+    expect(applyItems(phone.sql, edited, { cursor: 2 })).toBe(1);
+    expect(phone.raw.query("SELECT end_cite, end_tok, review_state FROM highlights WHERE id = 'hl-1'").get())
+      .toEqual({ end_cite: "1.2", end_tok: 5, review_state: "paused" });
+
+    // Deleting creates a tombstone that suppresses older snapshots; Undo restores cleanly with a monotonic timestamp.
+    applyItems(desktop.sql, [], { cursor: 2, pushedThrough: 500 });
+    const { highlight, deletedAt } = deleteHighlight(desktop.sql, "hl-1", 600);
+    const delItems = collectChanges(desktop.sql, 500);
+    expect(delItems).toEqual([{ kind: "highlight", key: "hl-1", value: null, at: 600 }]);
+    expect(applyItems(phone.sql, delItems, { cursor: 3 })).toBe(1);
+    expect(phone.raw.query("SELECT * FROM highlights").all()).toEqual([]);
+    expect(applyItems(phone.sql, pushed, { cursor: 4 })).toBe(0);
+
+    expect(restoreHighlight(desktop.sql, highlight!, deletedAt, 600)).toBe("hl-1");
+    const restored = collectChanges(desktop.sql, 600);
+    expect(restored).toHaveLength(1);
+    expect(restored[0]!.value).not.toBeNull();
+    expect(applyItems(phone.sql, restored, { cursor: 5 })).toBe(1);
+    expect(phone.raw.query("SELECT id, end_cite, review_state FROM highlights").all())
+      .toEqual([{ id: "hl-1", end_cite: "1.2", review_state: "paused" }]);
+
+    // Moved-corpus migration re-keys highlights alongside cards.
+    migrateMovedCorpora(phone.sql, { latin: { reader: "roman" } });
+    expect(phone.raw.query("SELECT corpus_id FROM highlights WHERE id = 'hl-1'").get()).toEqual({ corpus_id: "roman" });
   });
 });
