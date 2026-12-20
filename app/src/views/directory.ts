@@ -1,13 +1,14 @@
 import { formatCite } from "../../../src/lib/cite";
-import type { CatalogReader, PackCatalog } from "../../../src/lib/pack-codec";
+import type { CatalogCollection, CatalogReader, PackCatalog } from "../../../src/lib/pack-codec";
 import { PACK_CODES, resolvePackId } from "../../../src/sites/registry";
 import { guides } from "../guides";
 import { esc, formatBytes } from "../render";
 import {
   authorLinks, collectionHash, downloadBytes, isCollectionInstalled, isReaderInstalled,
-  isWorkInstalled, readerEntryHash, savedLabel, workHash,
+  isWorkInstalled, languageHash, readerEntryHash, savedLabel, workHash,
 } from "../state";
 import { scriptLangForText } from "../study";
+import "./directory.css";
 
 const alphabetical = new Intl.Collator("en", { sensitivity: "base", numeric: true }).compare;
 
@@ -17,8 +18,26 @@ export function collectionLabel(readerName: string, title: string): string {
   return cut > 0 && readerName.endsWith(title.slice(0, cut)) ? title.slice(cut + 3) : title;
 }
 
-/** Readers link to their index; the line below it goes straight to individual collections. */
-function readerLink(reader: CatalogReader, offline: boolean, expanded: string | null, label = reader.name): string {
+/** One choice on a language page and one download: a named collection or a standalone edition. */
+export interface LibraryEntry {
+  reader: CatalogReader;
+  collection?: CatalogCollection;
+  title: string;
+  href: string;
+  installed: boolean;
+}
+
+export function libraryEntries(readers: readonly CatalogReader[]): LibraryEntry[] {
+  return readers.flatMap<LibraryEntry>((reader) => reader.collections?.length
+    ? reader.collections.map((collection) => ({
+      reader, collection, title: collection.title, href: collectionHash(reader.id, collection.id),
+      installed: isCollectionInstalled(reader.id, collection.id),
+    }))
+    : { reader, title: reader.name, href: readerEntryHash(reader), installed: isReaderInstalled(reader.id) });
+}
+
+/** Shelves retain their editorial groupings and shortcuts to individual collections. */
+function readerLink(reader: CatalogReader, offline: boolean, expanded: string | null): string {
   const cols = reader.collections ?? [];
   const saved = cols.filter((c) => isCollectionInstalled(reader.id, c.id));
   const status = saved.length ? `${saved.length}/${cols.length} ${savedLabel().toLowerCase()}`
@@ -33,7 +52,7 @@ function readerLink(reader: CatalogReader, offline: boolean, expanded: string | 
       aria-expanded="${open}">${open ? "Less" : `+${links.length - preview}`}</button>`);
   }
   return `<div class="directory-reader">
-    <a class="directory-link" href="${readerEntryHash(reader)}"><span>${esc(label)}</span>
+    <a class="directory-link" href="${readerEntryHash(reader)}"><span>${esc(reader.name)}</span>
       ${status ? `<small>${esc(status)}</small>` : ""}</a>
     ${contents.length ? `<div class="directory-contents">${contents.join("")}</div>` : ""}
   </div>`;
@@ -69,18 +88,27 @@ function shelves(catalog: PackCatalog, readers: CatalogReader[], offline: boolea
   }).join("")}</div>`;
 }
 
-function languages(catalog: PackCatalog, readers: CatalogReader[], offline: boolean, expanded: string | null): string {
-  const packs = [...Map.groupBy(readers, (r) => r.pack).values()]
-    .sort((a, b) => alphabetical(a[0]!.language, b[0]!.language));
-  return `<div class="directory-columns">${packs.map((list) => {
-    const first = list[0]!;
-    const single = list.length === 1 && first.name === first.language;
-    return `<section class="language-group">${single ? "" : `<h2>${esc(first.language)}</h2>`}
-      ${list.map((r) => {
-        const section = catalog.sections?.find((s) => s.id === r.section);
-        const label = single || r.name !== r.language ? r.name : section?.title ?? r.name;
-        return readerLink(r, offline, expanded, label);
-      }).join("")}</section>`;
+function languages(catalog: PackCatalog, offline: boolean): string {
+  const packs = Array.from(Map.groupBy(catalog.readers, (r) => r.pack), ([id, readers]) => ({
+    id, readers, name: catalog.languages[id]?.name ?? readers[0]!.language,
+  })).sort((a, b) => alphabetical(a.name, b.name));
+  return `<div class="directory-columns language-list">${packs.map(({ id, name, readers }) => {
+    const entries = libraryEntries(readers);
+    const saved = entries.filter((e) => e.installed);
+    const visible = offline ? saved : entries;
+    if (!visible.length) return "";
+    // Give each contributing edition a place in the specimen, even after a long run of classical authors.
+    const sample = Array.from(Map.groupBy(visible, (e) => e.reader).values(), ([first]) => first!).slice(0, 3);
+    for (const entry of visible) {
+      if (sample.length === 3) break;
+      if (!sample.includes(entry)) sample.push(entry);
+    }
+    const status = saved.length ? `${saved.length}/${entries.length} ${savedLabel().toLowerCase()}`
+      : `${entries.length} collection${entries.length === 1 ? "" : "s"}`;
+    return `<a class="language-group directory-link" href="${languageHash(id, offline)}">
+      <h2>${esc(name)}<small>${status}</small></h2>
+      <div class="index-sub">${esc(sample.map((e) => e.title).join(" · "))}${visible.length > sample.length ? " …" : ""}</div>
+    </a>`;
   }).join("")}</div>`;
 }
 
@@ -134,20 +162,20 @@ function readingGuides(readers: CatalogReader[], offline: boolean, selected: str
   return items ? `<div class="guide-index">${items}</div>` : `<p class="muted">No reading guides for these texts.</p>`;
 }
 
-const views = [["shelves", "Shelves"], ["languages", "Languages"], ["authors", "Authors"], ["guides", "Reading guides"]] as const;
+const views = [["languages", "Languages"], ["authors", "Authors"], ["shelves", "Shelves"], ["guides", "Reading guides"]] as const;
 
 export function renderDirectory(catalog: PackCatalog, params: URLSearchParams): string {
-  const view = views.find(([id]) => id === params.get("view"))?.[0] ?? "shelves";
+  const view = views.find(([id]) => id === params.get("view"))?.[0] ?? "languages";
   const offline = params.has("offline");
   const readers = offline ? catalog.readers.filter((r) => isReaderInstalled(r.id)) : catalog.readers;
   const href = (id: string, saved: boolean) => {
     const query = new URLSearchParams();
-    if (id !== "shelves") query.set("view", id);
+    if (id !== "languages") query.set("view", id);
     if (saved) query.set("offline", "1");
     return query.size ? `#/?${esc(query.toString())}` : "#/";
   };
   const body = !readers.length ? `<p class="muted">No texts downloaded. <a href="${href(view, false)}">Show all texts</a></p>`
-    : view === "languages" ? languages(catalog, readers, offline, params.get("expand"))
+    : view === "languages" ? languages(catalog, offline)
     : view === "authors" ? authors(readers, offline, params.get("letter"), href(view, offline))
     : view === "guides" ? readingGuides(readers, offline, params.get("guide"))
     : shelves(catalog, readers, offline, params);

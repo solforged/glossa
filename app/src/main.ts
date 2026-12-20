@@ -1,6 +1,6 @@
 // Offline-first Glossa v2 entry point & hash router.
 import "./app.css";
-import { MOVED, READER_VIEWS } from "../../src/sites/registry";
+import { MOVED, PACK_CODES, READER_VIEWS } from "../../src/sites/registry";
 import { startSync } from "./account";
 import { syncStorageBanner } from "./chrome";
 import { db, type StorageChangeEvent } from "./db.client";
@@ -13,19 +13,22 @@ import {
   findCatalogReader,
   findCollectionForWork,
   hasCollectionPages,
+  isCollectionInstalled,
   isReaderInstalled,
   isWorkInstalled,
+  languageEditions,
+  packIdForReader,
   readStorage,
   requestPersistentStorage,
   syncInstalled,
   syncThemeColor,
 } from "./state";
 import { type CommitOptions, type ManuscriptSpec, StaleRoute, type ViewHost } from "./view-host";
-import { renderAutoInstall, renderLibrary, renderNeedsDownload, renderReaderContents } from "./views/library";
+import { renderAutoInstall, renderLanguage, renderLibrary, renderNeedsDownload, renderReaderContents } from "./views/library";
 
 /** The reader views that need its texts on the device, by route segment. */
 const REFERENCE_VIEWS: Readonly<Record<string, string>> = {
-  lexicon: "Lexicon", lemma: "Lexicon", search: "Search", study: "Study", words: "My words", forms: "Forms",
+  glossary: "Glossary", lemma: "Glossary", search: "Search", forms: "Forms",
 };
 
 const root = document.getElementById("app")!;
@@ -91,10 +94,30 @@ async function renderRoute(): Promise<void> {
       finish(await renderLibrary(hostFor(), params));
       return;
     }
-    if (segs[0] === "review") {
-      const { renderGlobalReview } = await import("./views/study");
-      if (seq !== routeSeq) return;
-      finish(await renderGlobalReview(hostFor()));
+    if (segs[0] === "language") {
+      const packId = segs[1];
+      if (!packId || !Object.hasOwn(PACK_CODES, packId)) throw new Error(`Unknown language “${packId}”`);
+      finish(await renderLanguage(hostFor(), packId, params));
+      return;
+    }
+    // Words and review belong to a language, #/words/<pack>, #/words/<pack>/study and #/review/<pack>; without one,
+    // an index of languages.
+    if (segs[0] === "words" || segs[0] === "review") {
+      const packId = segs[1];
+      if (packId !== undefined && !Object.hasOwn(PACK_CODES, packId)) throw new Error(`Unknown language “${packId}”`);
+      if (segs[0] === "review") {
+        const { renderReview } = await import("./views/study");
+        if (seq !== routeSeq) return;
+        finish(await renderReview(hostFor(), packId));
+      } else if (packId && segs[2] === "study") {
+        const { renderStudyRoom } = await import("./views/study");
+        if (seq !== routeSeq) return;
+        finish(await renderStudyRoom(hostFor(), packId, params.get("ed"), params.get("tab"), params.getAll("g")));
+      } else {
+        const { renderWords } = await import("./views/words");
+        if (seq !== routeSeq) return;
+        finish(await renderWords(hostFor(), packId));
+      }
       return;
     }
     let readerId = segs[0]!;
@@ -108,10 +131,40 @@ async function renderRoute(): Promise<void> {
       const matchedCol = segs.length === 2 && target?.collections?.some((c) => c.id === segs[1]) ? segs[1]! : moved.collection;
       const rest = !own ? segs.slice(1) : hasCollectionPages(target) ? [matchedCol] : [];
       segs = [readerId, ...rest];
+      if (!own && !params.has("collection") && !params.has("scope") && REFERENCE_VIEWS[segs[1]!]) {
+        params.set("collection", moved.collection);
+      }
       const qs = params.toString();
       history.replaceState(null, "", `#/${segs.map(encodeURIComponent).join("/")}${qs ? `?${qs}` : ""}`);
     }
+    // An edition's lexicon became its glossary; its words and study became its language's. Old links follow them.
+    const packOfReader = packIdForReader(readerId);
+    if (segs[1] === "lexicon" || ((segs[1] === "words" || segs[1] === "study") && packOfReader)) {
+      let next: string;
+      if (segs[1] === "lexicon") {
+        next = `#/${encodeURIComponent(readerId)}/glossary${params.size ? `?${params}` : ""}`;
+      } else if (segs[1] === "words") {
+        next = `#/words/${packOfReader}`;
+      } else if (params.get("tab") === "review") {
+        next = `#/review/${packOfReader}`;
+      } else {
+        params.set("ed", readerId);
+        next = `#/words/${packOfReader}/study?${params}`;
+      }
+      history.replaceState(null, "", next);
+      await renderRoute();
+      return;
+    }
 
+    // A language link from another device may name a different installed collection.
+    // Numeric lemma IDs, unlike search terms, belong to a particular reader.
+    if (params.get("scope") === "language" && (segs[1] === "search" || segs[1] === "glossary") && !isReaderInstalled(readerId)) {
+      const installed = languageEditions(packOfReader)[0];
+      if (installed) {
+        readerId = installed;
+        history.replaceState(null, "", `#/${readerId}/${segs[1]}?${params}`);
+      }
+    }
     const catReader = findCatalogReader(readerId);
     const isSplit = Boolean(catReader?.collections?.length);
     const indexMs: ManuscriptSpec = { readerId, collectionId: "index" };
@@ -153,11 +206,18 @@ async function renderRoute(): Promise<void> {
       return;
     }
 
+    if (params.get("scope") !== "language" && REFERENCE_VIEWS[segs[1]!]) {
+      const selected = catReader?.collections?.find((c) => c.id === params.get("collection"));
+      if (selected && !isCollectionInstalled(readerId, selected.id)) {
+        finish(renderAutoInstall(hostFor(), readerId, location.hash, selected.works[0]?.slug));
+        return;
+      }
+    }
     // Reference & Study views require at least one installed pack/collection.
     if (!isReaderInstalled(readerId)) {
-      if (isSplit) {
+      if (isSplit || params.get("scope") === "language") {
         const view = REFERENCE_VIEWS[segs[1]!] ?? "Lexicon";
-        finish(renderNeedsDownload(hostFor(), readerId, location.hash, view));
+        finish(renderNeedsDownload(hostFor(), readerId, location.hash, view, params));
         return;
       }
       finish(renderAutoInstall(hostFor(), readerId, location.hash));
@@ -168,10 +228,10 @@ async function renderRoute(): Promise<void> {
     if (seq !== routeSeq) return;
     const host = hostFor(indexMs);
 
-    if (segs[1] === "lexicon") {
-      const { renderLexicon } = await import("./views/reference");
+    if (segs[1] === "glossary") {
+      const { renderGlossary } = await import("./views/reference");
       if (seq !== routeSeq) return;
-      finish(await renderLexicon(host, readerId, params.get("q") ?? ""));
+      finish(await renderGlossary(host, readerId, params));
       return;
     }
     if (segs[1] === "lemma" && segs[2]) {
@@ -181,25 +241,13 @@ async function renderRoute(): Promise<void> {
       }
       const { renderLemmaDetail } = await import("./views/reference");
       if (seq !== routeSeq) return;
-      finish(await renderLemmaDetail(host, readerId, lemmaId));
+      finish(await renderLemmaDetail(host, readerId, lemmaId, params));
       return;
     }
     if (segs[1] === "search") {
       const { renderSearch } = await import("./views/reference");
       if (seq !== routeSeq) return;
-      finish(await renderSearch(host, readerId, params.get("q") ?? ""));
-      return;
-    }
-    if (segs[1] === "study") {
-      const { renderStudyRoom } = await import("./views/study");
-      if (seq !== routeSeq) return;
-      finish(await renderStudyRoom(host, readerId, params.get("tab") ?? undefined, params.getAll("g")));
-      return;
-    }
-    if (segs[1] === "words") {
-      const { renderMyWords } = await import("./views/words");
-      if (seq !== routeSeq) return;
-      finish(await renderMyWords(host, readerId));
+      finish(await renderSearch(host, readerId, params));
       return;
     }
     if (segs[1] === "forms") {
@@ -315,11 +363,12 @@ async function main(): Promise<void> {
 
   window.addEventListener("hashchange", () => void renderRoute());
   await renderRoute();
-  startSync();
+  if (import.meta.env.VITE_STATIC !== "1") startSync();
   // The library lists packs and their updates; other views pick up the new catalog on their next render.
   if (cached) {
     void appState.catalogSettled.then((changed) => {
-      if (changed && parseHash().path === "/") void renderRoute();
+      const { path } = parseHash();
+      if (changed && (path === "/" || path.startsWith("/language/"))) void renderRoute();
     });
   }
 }

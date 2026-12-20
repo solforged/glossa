@@ -1,54 +1,115 @@
-// Flat critical-edition Reference views: Lexicon, Lemma Detail (uncapped concordance), and FTS5 Search.
+// Glossary, lemma concordance and full-text search in a collection, an edition or a whole language.
+import type { LanguagePack } from "../../../src/lang/types";
 import { formatCite } from "../../../src/lib/cite";
 import { dictionaryHtmlFor } from "../../../src/lib/entry-html";
-import { renderTopbar, wireTopbar } from "../chrome";
+import { readerHasForms, renderTopbar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
 import { activeDisplayScript, applyDisplayScript, loadLanguagePack } from "../packs";
-import { esc, formSearchExamples, grammarInventoryGroups, renderVocabStatusBar } from "../render";
-import { appState, findCatalogReader, isCollectionInstalled, libraryCrumbs, packIdForReader, toast } from "../state";
-import { buildFtsQuery, highlightSnippet, isRtlLang, nextVocabStatus, scriptLangForText, VOCAB_KNOWN, VOCAB_LABELS, VOCAB_NEW, type VocabStatus } from "../study";
+import type { ConcordanceHit, LexiconRow, ReferenceScope, SavedCardRecord, SearchResultHit } from "../protocol";
+import { esc, formSearchExamples, grammarInventoryGroups, renderLemmaReadingHtml, renderVocabStatusBar } from "../render";
+import { appState, findCatalogReader, go, isCollectionInstalled, languageCrumbs, languageEditions, packIdForReader, readerCrumbs, toast } from "../state";
+import { buildFtsQuery, highlightSnippet, isRtlLang, nextVocabStatus, scriptLangForText, truncateAtWord, VOCAB_KNOWN, VOCAB_LABELS, VOCAB_LEARNING, VOCAB_NEW, type VocabStatus } from "../study";
 import { partialCoverageHtml, wirePartialCoverage } from "./library";
 import type { ViewHost } from "../view-host";
-import { SIDE_SEP, UNIT_SEP } from "../../../src/lib/pack-codec";
+import { SIDE_SEP, UNIT_SEP, type PackedSiteMeta } from "../../../src/lib/pack-codec";
 import { seriesFor } from "../series";
 
-export async function renderLexicon(host: ViewHost, readerId: string, initialQuery = ""): Promise<() => void> {
+function referenceScope(readerId: string, packId: string, params: URLSearchParams): ReferenceScope {
+  if (params.get("scope") === "language") {
+    const readerIds = languageEditions(packId);
+    // A deep link can still open an installed edition while the catalogue is unavailable.
+    if (!readerIds.includes(readerId)) readerIds.push(readerId);
+    return { readerId, readerIds, collection: "all" };
+  }
+  return { readerId, collection: params.get("collection") || "all" };
+}
+
+function referenceHeader(scope: ReferenceScope, packId: string, pack: LanguagePack, site: PackedSiteMeta, requireLemmas: boolean) {
+  const { readerId, readerIds, collection } = scope;
+  const language = Boolean(readerIds);
+  const current = site.collections.find((c) => c.id === collection);
+  const title = language ? pack.name : current?.title ?? site.shortName;
+  const crumbs = language ? languageCrumbs(packId, pack.name) : readerCrumbs(readerId, packId, site, pack, current?.id);
+  const query = language ? "?scope=language" : current ? `?collection=${encodeURIComponent(current.id)}` : "";
+  const coverage = current ? "" : partialCoverageHtml(readerId, { language, requireLemmas });
+  const picker = `<label style="min-width:0">Scope
+    <select id="sr-col" style="max-width:100%">
+      <option value="language"${language ? " selected" : ""}>All downloaded ${esc(pack.name)} texts</option>
+      <option value="all"${!language && !current ? " selected" : ""}>This edition · ${esc(site.shortName)}</option>
+      ${site.collections.map((c) => {
+        const installed = isCollectionInstalled(readerId, c.id);
+        return `<option value="${esc(c.id)}"${current === c ? " selected" : ""}${installed ? "" : " disabled"}>${esc(c.title)}${installed ? "" : " (not downloaded)"}</option>`;
+      }).join("")}
+    </select>
+  </label>`;
+  const editionPrefix = (id: string) => readerIds && readerIds.length > 1
+    ? `${esc(findCatalogReader(id)?.shortName ?? id)} · ` : "";
+  return { title, crumbs, query, coverage, picker, editionPrefix };
+}
+
+function referenceHash(params: URLSearchParams): string {
+  return location.hash.split("?")[0] + (params.size ? `?${params}` : "");
+}
+
+function setFilter(params: URLSearchParams, key: string, value: string): void {
+  if (value) params.set(key, value);
+  else params.delete(key);
+  history.replaceState(null, "", referenceHash(params));
+}
+
+/** Re-route on a change of scope so the breadcrumbs, navigation and download offer all follow it. */
+function wireScope(root: HTMLElement, params: URLSearchParams): void {
+  const select = root.querySelector<HTMLSelectElement>("#sr-col")!;
+  select.addEventListener("change", () => {
+    params.delete("scope");
+    params.delete("collection");
+    if (select.value === "language") params.set("scope", "language");
+    else if (select.value !== "all") params.set("collection", select.value);
+    go(referenceHash(params));
+  });
+}
+
+export async function renderGlossary(host: ViewHost, readerId: string, params: URLSearchParams): Promise<() => void> {
   const { root } = host;
   const packId = packIdForReader(readerId);
-  const home = await db.call("getReaderHome", { readerId, packId });
+  const scope = referenceScope(readerId, packId, params);
+  const [home, inventory] = await Promise.all([
+    db.call("getReaderHome", { readerId, packId }),
+    db.call("getGrammarInventory", { readerId }),
+  ]);
   const pack = await loadLanguagePack(packId || home.langCode);
 
-  let query = initialQuery;
-  let sort: "freq" | "alpha" = "freq";
-  let statusFilter: "all" | "new" | "learning" | "known" = "all";
+  const header = referenceHeader(scope, packId, pack, home.site, true);
+  let query = params.get("q") ?? "";
+  let sort: "freq" | "alpha" = params.get("sort") === "alpha" ? "alpha" : "freq";
+  const status = params.get("status");
+  let statusFilter: "all" | "new" | "learning" | "known" = status === "new" || status === "learning" || status === "known" ? status : "all";
   let offset = 0;
   const pageSize = 80;
 
   host.commit(`${renderTopbar({
-    crumbs: [
-      ...libraryCrumbs(),
-      { label: home.site.shortName, href: home.works.length > 1 ? `#/${encodeURIComponent(readerId)}` : `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(home.works[0]!.slug)}` },
-      { label: "Lexicon" },
-    ],
+    crumbs: [...header.crumbs, { label: "Glossary" }],
     readerId,
-    activeNav: "lexicon",
+    activeNav: "glossary",
+    hasForms: readerHasForms(pack, inventory),
     pack,
   })}
   <main class="folio lexicon-page">
     <header class="folio-head">
       <div class="folio-row">
         <div class="folio-title">
-          <h1>Lexicon · ${esc(home.site.shortName)}</h1>
-          <p class="folio-meta" id="lex-summary">${home.vocab.totalLemmas.toLocaleString("en")} lemmas</p>
+          <h1>Glossary · ${esc(header.title)}</h1>
+          <p class="folio-meta" id="lex-summary"></p>
         </div>
         ${home.site.countNote ? `<details class="folio-note"><summary>How counted</summary><p>${home.site.countNote}</p></details>` : ""}
-        ${partialCoverageHtml(readerId, { requireLemmas: true })}
+        ${header.coverage}
       </div>
     </header>
     <div class="search-line">
       <input type="search" id="lex-q" value="${esc(query)}" placeholder="Filter by lemma or gloss…" autocomplete="off" spellcheck="false" dir="auto" />
     </div>
     <div class="filter-strip">
+      ${header.picker}
       <label>Status
         <select id="lex-status">
           <option value="all">All</option>
@@ -68,7 +129,8 @@ export async function renderLexicon(host: ViewHost, readerId: string, initialQue
     <div id="lex-body"></div>
   </main>`);
 
-  document.title = `Lexicon · ${home.site.shortName}`;
+  document.title = `Glossary · ${header.title}`;
+  wireScope(root, params);
   appState.paletteContext = {
     readerId,
     works: home.works.map((w) => ({ slug: w.slug, abbr: w.meta.abbr, title: w.meta.title, english: w.meta.english, levels: w.meta.levels })),
@@ -77,15 +139,22 @@ export async function renderLexicon(host: ViewHost, readerId: string, initialQue
   const bodyEl = document.getElementById("lex-body")!;
   const summaryEl = document.getElementById("lex-summary")!;
   const markPageBtn = document.getElementById("lex-mark-page") as HTMLButtonElement;
-  let pageNewIds: number[] = [];
+  let pageRows: LexiconRow[] = [];
   let lexSeq = 0;
   let unmounted = false;
 
-  const load = async () => {
+  const updateMarkPage = () => {
+    const count = pageRows.reduce((n, row) => n + Number(row.status === VOCAB_NEW), 0);
+    markPageBtn.hidden = count === 0;
+    if (count) markPageBtn.textContent = `Mark ${count} new on page known`;
+  };
+
+  const load = async (): Promise<void> => {
+    if (unmounted) return;
     const seq = ++lexSeq;
     const trimmed = query.trim();
     const page = await db.call("getLexicon", {
-      readerId,
+      ...scope,
       packId,
       query,
       queryKey: trimmed ? pack.searchKey(trimmed) : "",
@@ -96,13 +165,14 @@ export async function renderLexicon(host: ViewHost, readerId: string, initialQue
       limit: pageSize,
     });
     if (unmounted || seq !== lexSeq) return;
+    if (offset > 0 && offset >= page.filtered) {
+      offset = Math.max(0, Math.floor((page.filtered - 1) / pageSize) * pageSize);
+      return load();
+    }
     const filtered = page.filtered === page.total ? "" : `${page.filtered.toLocaleString("en")} of `;
     summaryEl.textContent = `${filtered}${page.total.toLocaleString("en")} lemmas · ${page.totalOccurrences.toLocaleString("en")} occurrences`;
-    pageNewIds = page.rows.filter((r) => r.status === VOCAB_NEW).map((r) => r.id);
-    markPageBtn.hidden = pageNewIds.length === 0;
-    if (pageNewIds.length) {
-      markPageBtn.textContent = `Mark ${pageNewIds.length} new on page known`;
-    }
+    pageRows = page.rows;
+    updateMarkPage();
     if (!page.rows.length) {
       bodyEl.innerHTML = `<p class="muted">No matching lemmas.</p>`;
       return;
@@ -122,7 +192,7 @@ export async function renderLexicon(host: ViewHost, readerId: string, initialQue
         ${page.rows.map((r) => {
           const pos = pack.describeMorph(r.morph).pos;
           return `<tr>
-            <td><a href="#/${encodeURIComponent(readerId)}/lemma/${r.id}" lang="${esc(pack.code)}">${esc(r.lemma)}</a><span class="lex-pos-sub">${esc(pos)}</span></td>
+            <td><a href="#/${encodeURIComponent(r.readerId)}/lemma/${r.id}${header.query}" lang="${esc(pack.code)}">${esc(r.lemma)}</a><span class="lex-pos-sub">${esc(pos)}</span></td>
             <td class="lex-col-class muted" style="font-style:italic">${esc(pos)}</td>
             <td>${esc(r.gloss)}</td>
             <td class="num">${r.count.toLocaleString("en")}</td>
@@ -137,7 +207,7 @@ export async function renderLexicon(host: ViewHost, readerId: string, initialQue
     </table></div>
     <div class="work-foot">
       <span>${offset > 0 ? `<button class="text-action" type="button" id="lex-prev">← Previous</button>` : ""}</span>
-      <span class="ui-sans muted">${offset + 1}–${Math.min(offset + pageSize, page.filtered)} of ${page.filtered}</span>
+      <span class="ui-text muted">${offset + 1}–${Math.min(offset + pageSize, page.filtered)} of ${page.filtered}</span>
       <span>${offset + pageSize < page.filtered ? `<button class="text-action" type="button" id="lex-next">Next →</button>` : ""}</span>
     </div>`;
 
@@ -158,58 +228,76 @@ export async function renderLexicon(host: ViewHost, readerId: string, initialQue
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-cycle-lemma]");
     if (!btn) return;
     const next = nextVocabStatus(Number(btn.dataset.cycleStatus) as VocabStatus);
-    await db.call("setVocabStatus", {
+    const res = await db.call("setVocabStatus", {
       lang: home.langCode,
       lemma: btn.dataset.cycleLemma!,
       homograph: btn.dataset.cycleHom!,
       status: next,
     });
+    // Known takes the word's cards out of review.
+    appState.bootInfo.dueReviewCount = res.dueReviewCount;
+    window.dispatchEvent(new Event("glossa:review-updated"));
+    if (!btn.isConnected) return;
+    if (statusFilter !== "all") return load();
+    const row = pageRows.find((r) => r.lemma === btn.dataset.cycleLemma && r.homograph === btn.dataset.cycleHom)!;
+    row.status = next;
     btn.dataset.cycleStatus = String(next);
     btn.textContent = VOCAB_LABELS[next];
-    btn.classList.toggle("muted-action", next === 0);
+    btn.classList.toggle("muted-action", next === VOCAB_NEW);
+    updateMarkPage();
   });
 
   let debounce: number | null = null;
   document.getElementById("lex-q")?.addEventListener("input", (e) => {
     query = (e.target as HTMLInputElement).value;
     offset = 0;
-    const q = query.trim();
-    history.replaceState(null, "", `#/${encodeURIComponent(readerId)}/lexicon${q ? `?q=${encodeURIComponent(q)}` : ""}`);
+    setFilter(params, "q", query.trim());
     if (debounce !== null) clearTimeout(debounce);
     debounce = window.setTimeout(() => void load(), 120);
   });
-  document.getElementById("lex-status")?.addEventListener("change", (e) => {
-    statusFilter = (e.target as HTMLSelectElement).value as typeof statusFilter;
+  const statusSelect = root.querySelector<HTMLSelectElement>("#lex-status")!;
+  statusSelect.value = statusFilter;
+  statusSelect.addEventListener("change", () => {
+    statusFilter = statusSelect.value as typeof statusFilter;
+    setFilter(params, "status", statusFilter === "all" ? "" : statusFilter);
     offset = 0;
     void load();
   });
-  document.getElementById("lex-sort")?.addEventListener("change", (e) => {
-    sort = (e.target as HTMLSelectElement).value as typeof sort;
+  const sortSelect = root.querySelector<HTMLSelectElement>("#lex-sort")!;
+  sortSelect.value = sort;
+  sortSelect.addEventListener("change", () => {
+    sort = sortSelect.value as typeof sort;
+    setFilter(params, "sort", sort === "freq" ? "" : sort);
     offset = 0;
     void load();
   });
 
   markPageBtn.addEventListener("click", async () => {
-    if (!pageNewIds.length) return;
-    const { changes } = await db.call("bulkSetVocabStatus", {
-      readerId,
-      lemmaIds: pageNewIds,
-      status: VOCAB_KNOWN,
-      onlyNew: true,
-    });
-    if (!changes.length) return;
+    const batches = Map.groupBy(pageRows.filter((r) => r.status === VOCAB_NEW), (r) => r.readerId);
+    const undo = new Map<string, { lemmaId: number; status: VocabStatus }[]>();
+    let marked = 0;
+    for (const [owner, rows] of batches) {
+      const { changes, dueReviewCount } = await db.call("bulkSetVocabStatus", {
+        readerId: owner, lemmaIds: rows.map((r) => r.id), status: VOCAB_KNOWN, onlyNew: true,
+      });
+      appState.bootInfo.dueReviewCount = dueReviewCount;
+      if (!changes.length) continue;
+      marked += changes.length;
+      undo.set(owner, changes.map((c) => ({ lemmaId: c.lemmaId, status: c.prevStatus })));
+    }
+    if (!marked) return;
+    window.dispatchEvent(new Event("glossa:review-updated"));
     await load();
-    toast(`Marked ${changes.length} ${changes.length === 1 ? "lemma" : "lemmas"} known`, {
+    toast(`Marked ${marked} ${marked === 1 ? "lemma" : "lemmas"} known`, {
       actionLabel: "Undo",
-      onAction: () => {
-        void (async () => {
-          await db.call("bulkSetVocabStatus", {
-            readerId,
-            restore: changes.map((c) => ({ lemmaId: c.lemmaId, status: c.prevStatus })),
-          });
-          await load();
-          toast("Undid vocabulary change");
-        })();
+      onAction: async () => {
+        for (const [owner, restore] of undo) {
+          const undone = await db.call("bulkSetVocabStatus", { readerId: owner, restore });
+          appState.bootInfo.dueReviewCount = undone.dueReviewCount;
+        }
+        window.dispatchEvent(new Event("glossa:review-updated"));
+        await load();
+        toast("Undid vocabulary change");
       },
     });
   });
@@ -224,14 +312,20 @@ export async function renderLexicon(host: ViewHost, readerId: string, initialQue
   };
 }
 
-export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaId: number): Promise<() => void> {
+export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaId: number, params: URLSearchParams): Promise<() => void> {
   const { root } = host;
   const packId = packIdForReader(readerId);
+  const scope = referenceScope(readerId, packId, params);
   let concOffset = 0;
   const concLimit = 60;
-  const data = await db.call("getLemmaDetail", { readerId, packId, lemmaId, concOffset, concLimit });
+  const [data, inventory] = await Promise.all([
+    db.call("getLemmaDetail", { ...scope, packId, lemmaId, concOffset, concLimit }),
+    db.call("getGrammarInventory", { readerId }),
+  ]);
   const pack = await loadLanguagePack(packId || data.langCode);
+  const header = referenceHeader(scope, packId, pack, data.site, true);
   const morphLabel = pack.describeMorph(data.lemma.morph);
+  const lemmaReadingHtml = renderLemmaReadingHtml(pack, data.lemma.lemma, data.dict ?? undefined, pack.dir === "rtl" || isRtlLang(pack.code));
 
   const partsMap = new Map(Object.entries(data.partDicts).map(([k, v]) => [k, v ?? undefined]));
   const dictHtml = dictionaryHtmlFor(pack, data.dict ?? undefined, {
@@ -253,30 +347,32 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
   // On a phone, name each run of books once: "Il. 1 (2) · 5 (3) · … · Od. 2 (1)".
   let previousBook: string | undefined;
   const byWorkHtml = data.byWork.length > 1
-    ? `<p class="folio-meta">${data.byWork.map((w) => {
+    ? `<p class="folio-meta">${data.byWork.map((w, i) => {
+        const prefix = data.byWork[i - 1]?.readerId === w.readerId ? "" : header.editionPrefix(w.readerId);
         const wLang = scriptLangForText(w.title, pack.code);
         const title = `<bdi${wLang ? ` lang="${esc(wLang)}"` : ""}>${esc(w.title)}</bdi>`;
-        const series = seriesFor(readerId, w.slug);
+        const series = seriesFor(w.readerId, w.slug);
         if (series?.unit !== "book") {
           previousBook = undefined;
-          return `${title} (${w.count})`;
+          return `${prefix}${title} (${w.count})`;
         }
-        const label = previousBook === series.title ? series.part
-          : findCatalogReader(readerId)?.works.find((work) => work.slug === w.slug)?.abbr ?? `${series.title} ${series.part}`;
-        previousBook = series.title;
-        return `<span class="lemma-book">${title}<bdi title="${esc(w.title)}">${esc(label)}</bdi> (${w.count})</span>`;
+        const book = `${w.readerId}/${series.title}`;
+        const label = previousBook === book ? series.part
+          : findCatalogReader(w.readerId)?.works.find((work) => work.slug === w.slug)?.abbr ?? `${series.title} ${series.part}`;
+        previousBook = book;
+        return `${prefix}<span class="lemma-book">${title}<bdi title="${esc(w.title)}">${esc(label)}</bdi> (${w.count})</span>`;
       }).join(" · ")}</p>`
     : "";
 
   host.commit(`${renderTopbar({
     crumbs: [
-      ...libraryCrumbs(),
-      { label: data.site.shortName, href: `#/${encodeURIComponent(readerId)}` },
-      { label: "Lexicon", href: `#/${encodeURIComponent(readerId)}/lexicon` },
+      ...header.crumbs,
+      { label: "Glossary", href: `#/${encodeURIComponent(readerId)}/glossary${header.query}` },
       { label: data.lemma.lemma },
     ],
     readerId,
-    activeNav: "lexicon",
+    activeNav: "glossary",
+    hasForms: readerHasForms(pack, inventory),
     pack,
   })}
   <main class="folio lemma-page">
@@ -285,46 +381,118 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
         <div class="folio-title">
           <h1 lang="${esc(pack.code)}">${esc(data.lemma.lemma)}</h1>
         </div>
-        <p class="folio-sub">${data.dict?.reading ? `<span class="reading">${esc(data.dict.reading)}</span> · ` : ""}${esc(morphLabel.pos)}${data.lemma.gloss ? ` — ${esc(data.lemma.gloss)}` : ""}</p>
+        <p class="folio-sub">${lemmaReadingHtml ? `${lemmaReadingHtml} · ` : ""}${esc(morphLabel.pos)}${data.lemma.gloss ? ` — ${esc(data.lemma.gloss)}` : ""}</p>
         <p class="folio-meta">${data.lemma.count.toLocaleString("en")} occurrence${data.lemma.count === 1 ? "" : "s"}${data.vocab.lookups ? ` · looked up ${data.vocab.lookups}×` : ""}</p>
         ${byWorkHtml}
         <div class="wp-learn-bar">
           ${renderVocabStatusBar(data.langCode, data.lemma.lemma, data.lemma.homograph, data.lemma.id, data.vocab.status)}
+          <span id="lemma-save-slot"></span>
         </div>
-        ${partialCoverageHtml(readerId, { requireLemmas: true })}
+        ${header.coverage}
       </div>
     </header>
 
     <section class="dict">${dictHtml}</section>
     ${paradigmsHtml}
+    <div id="lemma-cards-wrap"></div>
 
     <section style="margin-top:2.2rem;padding-top:1.2rem;border-top:1px solid var(--border)">
-      <p class="lang-heading">Concordance (${data.totalPostings.toLocaleString("en")})</p>
+      <div class="filter-strip">
+        <span class="lang-heading">Concordance (${data.totalPostings.toLocaleString("en")})</span>
+        ${header.picker}
+      </div>
       <div id="conc-wrap"></div>
     </section>
   </main>`);
 
-  document.title = `${data.lemma.lemma} · ${data.site.shortName}`;
+  document.title = `${data.lemma.lemma} · ${header.title}`;
   appState.paletteContext = { readerId };
+  wireScope(root, params);
 
   const concWrap = document.getElementById("conc-wrap")!;
+  const cardsWrap = document.getElementById("lemma-cards-wrap")!;
+  const saveSlot = document.getElementById("lemma-save-slot")!;
+  const savedCards: SavedCardRecord[] = [...data.cards];
+  const firstHit = data.concordance[0] ?? null;
+  let currentHits = data.concordance;
+  let currentTotal = data.totalPostings;
   let concSeq = 0;
   let unmounted = false;
+
+  const isHitSaved = (h: ConcordanceHit) =>
+    savedCards.some((c) => c.corpusId === h.readerId && c.kind === "word" && c.workSlug === h.workSlug && c.cite === h.rowCite && c.tokIdx === h.tokIdx);
+
+  const cardWorkLabel = (c: SavedCardRecord): string => {
+    if (c.corpusId === readerId) {
+      const local = data.byWork.find((w) => w.readerId === c.corpusId && w.slug === c.workSlug);
+      if (local) return local.title;
+    }
+    const reader = findCatalogReader(c.corpusId);
+    const work = reader?.works.find((w) => w.slug === c.workSlug);
+    if (reader && work) return c.corpusId === readerId ? work.title : `${reader.shortName} · ${work.title}`;
+    return c.corpusId === readerId ? c.workSlug : `${c.corpusId} · ${c.workSlug}`;
+  };
+
+  const renderSavedCards = () => {
+    if (!savedCards.length && firstHit) {
+      saveSlot.innerHTML = `<button class="card-save-btn" type="button" id="lemma-save-first" title="Save the first concordance passage as a review card">Save from first passage</button>`;
+      saveSlot.querySelector<HTMLButtonElement>("#lemma-save-first")?.addEventListener("click", (e) => {
+        void saveConcordanceCard(firstHit, e.currentTarget as HTMLButtonElement);
+      });
+    } else if (savedCards.length) {
+      saveSlot.innerHTML = `<button class="card-save-btn is-saved" type="button" id="lemma-jump-cards">✓ ${savedCards.length} saved</button>`;
+      saveSlot.querySelector("#lemma-jump-cards")?.addEventListener("click", () => {
+        cardsWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    } else {
+      saveSlot.innerHTML = "";
+    }
+    if (!savedCards.length) {
+      cardsWrap.innerHTML = "";
+      return;
+    }
+    const now = Date.now();
+    cardsWrap.innerHTML = `<section style="margin-top:2rem;padding-top:1.2rem;border-top:1px solid var(--border)">
+      <p class="lang-heading">Saved cards (${savedCards.length})</p>
+      <ul class="conc-list">
+        ${savedCards.map((c) => {
+          const href = `#/${encodeURIComponent(c.corpusId)}/read/${encodeURIComponent(c.workSlug)}?cite=${encodeURIComponent(c.cite)}`;
+          const due = c.dueAt === null || c.dueAt <= now ? "due now" : `due ${new Date(c.dueAt).toLocaleDateString()}`;
+          const note = c.userNote ? truncateAtWord(c.userNote, 120, 1) : null;
+          return `<li class="lemma-card-item">
+            <span class="mw-kind">${c.kind === "form" ? "Form" : "Word"}</span>
+            <a class="conc-cite" href="${href}">${esc(cardWorkLabel(c))} · ${esc(c.cite)}</a>
+            <span class="passage-stats">${due}</span>
+            ${note ? `<span class="lemma-card-note muted" dir="auto">${esc(note.text)}${note.truncated ? "…" : ""}</span>` : ""}
+          </li>`;
+        }).join("")}
+      </ul>
+    </section>`;
+  };
+
   const renderConcordance = (hits: typeof data.concordance, total: number) => {
+    currentHits = hits;
+    currentTotal = total;
+    if (!total) {
+      concWrap.innerHTML = `<p class="muted">No occurrences in ${esc(header.title)}.</p>`;
+      return;
+    }
     concWrap.innerHTML = `<ul class="conc-list">
-      ${hits.map((h) => {
+      ${hits.map((h, i) => {
         const citeLabel = formatCite({ slug: h.workSlug, abbr: h.workAbbr, levels: h.workLevels }, h.excerpt.cite);
-        const href = `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.rowCite)}&w=${encodeURIComponent(h.excerpt.match)}`;
+        const href = `#/${encodeURIComponent(h.readerId)}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.rowCite)}&w=${encodeURIComponent(h.excerpt.match)}`;
+        const saved = isHitSaved(h);
         return `<li class="conc-item">
-          <a class="conc-cite" href="${href}">${esc(citeLabel)}${h.probable ? " ?" : ""}</a>
+          <a class="conc-cite" href="${href}">${header.editionPrefix(h.readerId)}${esc(citeLabel)}${h.probable ? " ?" : ""}</a>
           <span class="conc-text" lang="${esc(pack.code)}"${pack.dir ? ` dir="${pack.dir}"` : ""}>${esc(h.excerpt.before)}<strong>${esc(h.excerpt.match)}</strong>${esc(h.excerpt.after)}</span>
+          <button class="text-action${saved ? "" : " muted-action"} conc-save-btn" type="button" data-conc-save="${i}" aria-pressed="${saved}"${saved ? " disabled" : ""}>${saved ? "Saved" : "Save card"}</button>
         </li>`;
       }).join("")}
     </ul>
     ${total > concLimit
       ? `<div class="work-foot">
           <span>${concOffset > 0 ? `<button class="text-action" type="button" id="conc-prev">← Earlier</button>` : ""}</span>
-          <span class="ui-sans muted">${concOffset + 1}–${Math.min(concOffset + concLimit, total)} of ${total}</span>
+          <span class="ui-text muted">${concOffset + 1}–${Math.min(concOffset + concLimit, total)} of ${total}</span>
           <span>${concOffset + concLimit < total ? `<button class="text-action" type="button" id="conc-next">More →</button>` : ""}</span>
         </div>`
       : ""}`;
@@ -333,7 +501,7 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
     const loadPage = async (nextOffset: number) => {
       const seq = ++concSeq;
       try {
-        const next = await db.call("getLemmaDetail", { readerId, packId, lemmaId, concOffset: nextOffset, concLimit });
+        const next = await db.call("getLemmaDetail", { ...scope, packId, lemmaId, concOffset: nextOffset, concLimit });
         if (unmounted || seq !== concSeq) return;
         concOffset = nextOffset;
         renderConcordance(next.concordance, next.totalPostings);
@@ -346,6 +514,50 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
     concWrap.querySelector("#conc-prev")?.addEventListener("click", () => void loadPage(Math.max(0, concOffset - concLimit)));
     concWrap.querySelector("#conc-next")?.addEventListener("click", () => void loadPage(concOffset + concLimit));
   };
+
+  const saveConcordanceCard = async (hit: ConcordanceHit, btn: HTMLButtonElement) => {
+    if (isHitSaved(hit) || btn.disabled) return;
+    btn.disabled = true;
+    try {
+      const res = await db.call("saveCard", {
+        lang: data.langCode,
+        lemma: data.lemma.lemma,
+        homograph: data.lemma.homograph,
+        corpusId: hit.readerId,
+        workSlug: hit.workSlug,
+        cite: hit.rowCite,
+        tokIdx: hit.tokIdx,
+        kind: "word",
+        morphUd: hit.morph || null,
+      });
+      if (unmounted) return;
+      appState.bootInfo.dueReviewCount = res.dueReviewCount;
+      window.dispatchEvent(new Event("glossa:review-updated"));
+      if (!savedCards.some((c) => c.id === res.card.id)) savedCards.unshift(res.card);
+      const promoted = data.vocab.status === VOCAB_NEW;
+      if (promoted) {
+        data.vocab.status = VOCAB_LEARNING;
+        root.querySelectorAll<HTMLButtonElement>(".vocab-pills [data-set-status]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(Number(b.dataset.setStatus) === VOCAB_LEARNING));
+        });
+      }
+      renderSavedCards();
+      renderConcordance(currentHits, currentTotal);
+      toast(promoted ? "Saved to review · marked Learning" : "Saved to review");
+    } catch (err) {
+      btn.disabled = false;
+      toast(`Could not save card: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  };
+
+  concWrap.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-conc-save]");
+    if (!btn) return;
+    const hit = currentHits[Number(btn.dataset.concSave)];
+    if (hit) void saveConcordanceCard(hit, btn);
+  });
+
+  renderSavedCards();
   renderConcordance(data.concordance, data.totalPostings);
   applyDisplayScript(root, readerId, pack);
 
@@ -353,8 +565,11 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-set-status]");
     if (!btn) return;
     const status = Number(btn.dataset.setStatus) as VocabStatus;
-    await db.call("setVocabStatus", { lang: data.langCode, lemma: data.lemma.lemma, homograph: data.lemma.homograph, status });
+    const res = await db.call("setVocabStatus", { lang: data.langCode, lemma: data.lemma.lemma, homograph: data.lemma.homograph, status });
+    appState.bootInfo.dueReviewCount = res.dueReviewCount;
+    window.dispatchEvent(new Event("glossa:review-updated"));
     if (unmounted) return;
+    data.vocab.status = status;
     root.querySelectorAll<HTMLButtonElement>(".vocab-pills [data-set-status]").forEach((b) => {
       b.setAttribute("aria-pressed", String(Number(b.dataset.setStatus) === status));
     });
@@ -368,9 +583,10 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
   };
 }
 
-export async function renderSearch(host: ViewHost, readerId: string, initialQuery = ""): Promise<() => void> {
+export async function renderSearch(host: ViewHost, readerId: string, params: URLSearchParams): Promise<() => void> {
   const { root } = host;
   const packId = packIdForReader(readerId);
+  const scope = referenceScope(readerId, packId, params);
   const [home, inventory] = await Promise.all([
     db.call("getReaderHome", { readerId, packId }),
     db.call("getGrammarInventory", { readerId }),
@@ -379,27 +595,26 @@ export async function renderSearch(host: ViewHost, readerId: string, initialQuer
   // Readers without morphology (no grammar to choose) get no forms link.
   const formExamples = formSearchExamples(grammarInventoryGroups(inventory, pack));
 
-  let rawQuery = initialQuery;
-  let sideFilter: "all" | "src" | "tr" = "all";
-  let collection = "all";
+  const header = referenceHeader(scope, packId, pack, home.site, false);
+  let rawQuery = params.get("q") ?? "";
+  const side = params.get("side");
+  let sideFilter: "all" | "src" | "tr" = side === "src" || side === "tr" ? side : "all";
 
   host.commit(`${renderTopbar({
-    crumbs: [
-      ...libraryCrumbs(),
-      { label: home.site.shortName, href: home.works.length > 1 ? `#/${encodeURIComponent(readerId)}` : `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(home.works[0]!.slug)}` },
-      { label: "Search" },
-    ],
+    crumbs: [...header.crumbs, { label: "Search" }],
     readerId,
+    activeNav: "search",
+    hasForms: readerHasForms(pack, inventory),
     pack,
   })}
   <main class="folio wide">
     <header class="folio-head search-head">
       <div class="folio-row">
         <div class="folio-title">
-          <h1>Search · ${esc(home.site.shortName)}</h1>
+          <h1>Search · ${esc(header.title)}</h1>
           <p class="folio-meta" id="sr-count"></p>
         </div>
-        ${partialCoverageHtml(readerId)}
+        ${header.coverage}
       </div>
       <div class="search-line">
         <input type="search" id="sr-q" value="${esc(rawQuery)}" placeholder="${esc(home.site.searchPlaceholder || "Search source or translation…")}" autocomplete="off" spellcheck="false" dir="auto" />
@@ -412,24 +627,16 @@ export async function renderSearch(host: ViewHost, readerId: string, initialQuer
             <option value="tr">Facing text only</option>
           </select>
         </label>
-        ${home.site.collections.length > 1
-          ? `<label>Collection
-              <select id="sr-col">
-                <option value="all">All</option>
-                ${home.site.collections.map((c) => isCollectionInstalled(readerId, c.id)
-                  ? `<option value="${esc(c.id)}">${esc(c.title)}</option>`
-                  : `<option value="${esc(c.id)}" disabled>${esc(c.title)} (not downloaded)</option>`).join("")}
-              </select>
-            </label>`
-          : ""}
+        ${header.picker}
         ${home.site.searchHint ? `<details class="folio-note"><summary>Search tips</summary><p>${home.site.searchHint}</p></details>` : ""}
-        ${formExamples.length ? `<a href="#/${encodeURIComponent(readerId)}/forms" title="${formExamples.map((f) => `every ${esc(f)}`).join(", ")}">Search by grammatical form</a>` : ""}
+        ${formExamples.length ? `<a href="#/${encodeURIComponent(readerId)}/forms${header.query}" title="${formExamples.map((f) => `every ${esc(f)}`).join(", ")}">Search by grammatical form</a>` : ""}
       </div>
     </header>
     <div id="sr-results"></div>
   </main>`);
 
-  document.title = `Search · ${home.site.shortName}`;
+  document.title = `Search · ${header.title}`;
+  wireScope(root, params);
   appState.paletteContext = {
     readerId,
     works: home.works.map((w) => ({ slug: w.slug, abbr: w.meta.abbr, title: w.meta.title, english: w.meta.english, levels: w.meta.levels })),
@@ -438,14 +645,19 @@ export async function renderSearch(host: ViewHost, readerId: string, initialQuer
   const inputEl = document.getElementById("sr-q") as HTMLInputElement;
   const countEl = document.getElementById("sr-count")!;
   const resultsEl = document.getElementById("sr-results")!;
+  interface RenderedSearch {
+    q: string;
+    terms: string[];
+    trTerms: string[];
+    sideFilter: "all" | "src" | "tr";
+    hits: SearchResultHit[];
+    total: number;
+  }
   const pageSize = 100;
-  let shown = 0;
+  let lastSearch: RenderedSearch | null = null;
   let searchSeq = 0;
   let unmounted = false;
-  const srcLabel = home.site.sides.find((s) => s.role === "source")?.label ?? home.langName;
   const srcAttrs = `lang="${esc(pack.code)}"${pack.dir ? ` dir="${pack.dir}"` : ""}`;
-  const trSides = home.site.sides.filter((s) => s.role === "translation");
-  const workBySlug = new Map(home.works.map((w) => [w.slug, w]));
 
   // Only offer expansion when the facing passage actually exceeds two rendered lines.
   const previews = new ResizeObserver((entries) => {
@@ -466,51 +678,15 @@ export async function renderSearch(host: ViewHost, readerId: string, initialQuer
     button.textContent = expanded ? `Show full ${button.dataset.label}` : "Show less";
   });
 
-  const runSearch = async (more = false) => {
-    const seq = ++searchSeq;
-    const q = rawQuery.trim();
-    if (!more) {
-      const hash = `#/${encodeURIComponent(readerId)}/search${q ? `?q=${encodeURIComponent(q)}` : ""}`;
-      if (location.hash !== hash) history.replaceState(null, "", hash);
-    }
-    if (!q) {
-      previews.disconnect();
-      countEl.textContent = "";
-      resultsEl.innerHTML = "";
-      return;
-    }
-    const parsed = buildFtsQuery(q, pack.searchKey, pack.searchContext, sideFilter === "all" ? undefined : sideFilter);
-    const res = await db.call("searchCorpus", {
-      readerId,
-      ftsQuery: parsed.ftsQuery,
-      rawTerms: parsed.terms,
-      trTerms: parsed.trTerms,
-      sideFilter,
-      collection,
-      limit: pageSize,
-      offset: more ? shown : 0,
-    });
-    if (unmounted || seq !== searchSeq) return;
-    countEl.textContent = `${res.total.toLocaleString("en")} passage${res.total === 1 ? "" : "s"}`;
-
-    if (!more) {
-      previews.disconnect();
-      shown = 0;
-      if (!res.hits.length) {
-        resultsEl.innerHTML = `<p class="muted">No passages match “${esc(q)}”.</p>`;
-        return;
-      }
-      resultsEl.innerHTML = `<ul class="passage-list" id="sr-list"></ul><div class="work-foot" id="sr-foot"></div>`;
-    }
+  const appendHits = (hits: readonly SearchResultHit[], offset: number, state: RenderedSearch) => {
     const wholeWords = Boolean(activeDisplayScript(readerId, pack));
-    const context = Math.max(100, q.length + 40);
-    const itemsHtml = res.hits.map((h, i) => {
-      const href = `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.cite)}`;
-      const srcHtml = sideFilter === "tr" ? "" : highlightSnippet(h.srcText, parsed.terms, pack, context, wholeWords);
-      const trHtml = h.trText && sideFilter !== "src" ? highlightSnippet(h.trText, parsed.trTerms, undefined, context) : "";
+    const context = Math.max(100, state.q.length + 40);
+    const itemsHtml = hits.map((h, i) => {
+      const href = `#/${encodeURIComponent(h.readerId)}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.cite)}`;
+      const srcHtml = state.sideFilter === "tr" ? "" : highlightSnippet(h.srcText, state.terms, pack, context, wholeWords);
+      const trHtml = h.trText && state.sideFilter !== "src" ? highlightSnippet(h.trText, state.trTerms, undefined, context) : "";
       const citeLang = scriptLangForText(h.workTitle, pack.code);
-      const sources = workBySlug.get(h.workSlug)?.meta.sources;
-      const trSide = (sources ? trSides.find((s) => Boolean(sources[s.id])) : undefined) ?? trSides[0];
+      const { trSide } = h;
       const detectedTr = h.trText ? scriptLangForText(h.trText, trSide?.lang) : "";
       const trLang = !trSide?.lang || (detectedTr && trSide.lang.toLowerCase().split("-")[0] === "en") ? detectedTr : trSide.lang;
       const trRtl = trSide?.dir === "rtl" || isRtlLang(trLang);
@@ -519,20 +695,20 @@ export async function renderSearch(host: ViewHost, readerId: string, initialQuer
       // The highlighter escapes passage text, so only an actual hit can produce a mark.
       const srcHit = srcHtml.includes("<mark>");
       const trHit = trHtml.includes("<mark>");
-      const trFirst = sideFilter === "tr" || (trHit && !srcHit);
+      const trFirst = state.sideFilter === "tr" || (trHit && !srcHit);
       let pair = trFirst ? `<p class="passage-tr" ${trAttrs}>${trHtml}</p>` : `<p class="passage-src" ${srcAttrs}>${srcHtml}</p>`;
       if (srcHit && trHit) {
         pair += `<p class="passage-tr" ${trAttrs}>${trHtml}</p>`;
       } else if (h.trText && h.srcText) {
-        const id = `sr-other-${shown + i}`;
-        const label = esc(trFirst ? srcLabel : trSide?.label ?? "facing text");
+        const id = `sr-other-${offset + i}`;
+        const label = esc(trFirst ? h.srcLabel ?? home.langName : trSide?.label ?? "facing text");
         const text = (trFirst ? h.srcText : h.trText).replaceAll(SIDE_SEP, " ").replaceAll(UNIT_SEP, " ");
         pair += `<p id="${id}" class="${trFirst ? "passage-src" : "passage-tr"} sr-other" ${trFirst ? srcAttrs : trAttrs}>${esc(text)}</p>
           <button type="button" class="text-action sr-toggle" aria-expanded="false" aria-controls="${id}" data-label="${label}" hidden>Show full ${label}</button>`;
       }
       return `<li class="passage-item">
         <div class="passage-top">
-          <a class="passage-cite" href="${href}"><bdi${citeLang ? ` lang="${esc(citeLang)}"` : ""}>${esc(h.workTitle)}</bdi> · ${esc(h.cite)}</a>
+          <a class="passage-cite" href="${href}">${header.editionPrefix(h.readerId)}<bdi${citeLang ? ` lang="${esc(citeLang)}"` : ""}>${esc(h.workTitle)}</bdi> · ${esc(h.cite)}</a>
         </div>
         ${pair}
       </li>`;
@@ -543,27 +719,72 @@ export async function renderSearch(host: ViewHost, readerId: string, initialQuer
     applyDisplayScript(tmp, readerId, pack);
     for (const preview of tmp.querySelectorAll(".sr-other")) previews.observe(preview);
     listEl.append(...tmp.children);
-    shown += res.hits.length;
-    document.getElementById("sr-foot")!.innerHTML = shown < res.total
+    const shown = state.hits.length;
+    document.getElementById("sr-foot")!.innerHTML = shown < state.total
       ? `<span></span>
-        <span class="ui-sans muted">1–${shown.toLocaleString("en")} of ${res.total.toLocaleString("en")}</span>
+        <span class="ui-text muted">1–${shown.toLocaleString("en")} of ${state.total.toLocaleString("en")}</span>
         <span><button class="text-action" type="button" id="sr-more">More →</button></span>`
       : "";
     document.getElementById("sr-more")?.addEventListener("click", () => void runSearch(true));
   };
 
+  const renderResults = (state: RenderedSearch) => {
+    previews.disconnect();
+    if (!state.hits.length) {
+      resultsEl.innerHTML = `<p class="muted">No passages match “${esc(state.q)}”.</p>`;
+      return;
+    }
+    resultsEl.innerHTML = `<ul class="passage-list" id="sr-list"></ul><div class="work-foot" id="sr-foot"></div>`;
+    appendHits(state.hits, 0, state);
+  };
+
+  const runSearch = async (more = false) => {
+    const q = rawQuery.trim();
+    if (more && (!lastSearch || lastSearch.q !== q || lastSearch.sideFilter !== sideFilter)) return;
+    const seq = ++searchSeq;
+    if (!q) {
+      lastSearch = null;
+      previews.disconnect();
+      countEl.textContent = "";
+      resultsEl.innerHTML = "";
+      return;
+    }
+    const parsed = buildFtsQuery(q, pack.searchKey, pack.searchContext, sideFilter === "all" ? undefined : sideFilter);
+    const res = await db.call("searchCorpus", {
+      ...scope,
+      ftsQuery: parsed.ftsQuery,
+      rawTerms: parsed.terms,
+      trTerms: parsed.trTerms,
+      sideFilter,
+      limit: pageSize,
+      offset: more && lastSearch ? lastSearch.hits.length : 0,
+    });
+    if (unmounted || seq !== searchSeq) return;
+    countEl.textContent = `${res.total.toLocaleString("en")} passage${res.total === 1 ? "" : "s"}`;
+
+    if (more && lastSearch) {
+      const offset = lastSearch.hits.length;
+      lastSearch.hits.push(...res.hits);
+      lastSearch.total = res.total;
+      appendHits(res.hits, offset, lastSearch);
+    } else {
+      lastSearch = { q, terms: parsed.terms, trTerms: parsed.trTerms, sideFilter, hits: res.hits, total: res.total };
+      renderResults(lastSearch);
+    }
+  };
+
   let debounce: number | null = null;
   inputEl.addEventListener("input", () => {
     rawQuery = inputEl.value;
+    setFilter(params, "q", rawQuery.trim());
     if (debounce !== null) clearTimeout(debounce);
     debounce = window.setTimeout(() => void runSearch(), 110);
   });
-  document.getElementById("sr-side")?.addEventListener("change", (e) => {
-    sideFilter = (e.target as HTMLSelectElement).value as typeof sideFilter;
-    void runSearch();
-  });
-  document.getElementById("sr-col")?.addEventListener("change", (e) => {
-    collection = (e.target as HTMLSelectElement).value;
+  const sideSelect = root.querySelector<HTMLSelectElement>("#sr-side")!;
+  sideSelect.value = sideFilter;
+  sideSelect.addEventListener("change", () => {
+    sideFilter = sideSelect.value as typeof sideFilter;
+    setFilter(params, "side", sideFilter === "all" ? "" : sideFilter);
     void runSearch();
   });
 
@@ -571,7 +792,13 @@ export async function renderSearch(host: ViewHost, readerId: string, initialQuer
   else inputEl.focus();
   wirePartialCoverage(root, readerId);
 
-  const unwire = wireTopbar({ readerId, pack, onScriptChange: () => applyDisplayScript(resultsEl, readerId, pack) });
+  const unwire = wireTopbar({
+    readerId,
+    pack,
+    onScriptChange: () => {
+      if (lastSearch) renderResults(lastSearch);
+    },
+  });
   return () => {
     unmounted = true;
     previews.disconnect();

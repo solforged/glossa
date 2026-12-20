@@ -1,5 +1,6 @@
 // Shared application state, preferences, catalog/pack management, and navigation helpers.
-import { hydrateCatalogWorks, PACK_SCHEMA_VERSION, type CatalogCollection, type CatalogReader, type PackCatalog } from "../../src/lib/pack-codec";
+import type { LanguagePack, ReadingAidMode } from "../../src/lang/types";
+import { hydrateCatalogWorks, PACK_SCHEMA_VERSION, type CatalogCollection, type CatalogReader, type PackCatalog, type PackedSiteMeta } from "../../src/lib/pack-codec";
 import { READERS, type ReaderId } from "../../src/sites/registry";
 import { authorsFor, type Person } from "./authors";
 import { db } from "./db.client";
@@ -9,13 +10,14 @@ import type { BootInfo, InstallProgress, InstalledPackRecord } from "./protocol"
 export const PACKS_BASE = (import.meta.env.VITE_PACKS_URL as string | undefined) ?? "/packs";
 
 export type ReadingMode = "parallel" | "veil" | "source";
+export type { ReadingAidMode };
 export type Theme = "light" | "sepia" | "dark";
 export type FontSize = "sm" | "md" | "lg" | "xl";
 export type LineHeight = "tight" | "normal" | "loose";
 
 export function readStorage(key: string): string | null {
   try {
-    return localStorage.getItem(key);
+    return localStorage.getItem(`glossa:${key}`);
   } catch {
     return null;
   }
@@ -23,7 +25,7 @@ export function readStorage(key: string): string | null {
 
 export function writeStorage(key: string, value: string): void {
   try {
-    localStorage.setItem(key, value);
+    localStorage.setItem(`glossa:${key}`, value);
   } catch {
     // Storage disabled or quota exceeded; keep in-memory state for this session.
   }
@@ -31,7 +33,7 @@ export function writeStorage(key: string, value: string): void {
 
 export function removeStorage(key: string): void {
   try {
-    localStorage.removeItem(key);
+    localStorage.removeItem(`glossa:${key}`);
   } catch {
     // Storage disabled: nothing was kept.
   }
@@ -44,7 +46,6 @@ export interface PaletteContext {
   onJumpWorkCite?: (cite: string) => void;
   onToggleMode?: (mode: ReadingMode) => void;
   onToggleMarks?: () => void;
-  onToggleOutline?: () => void;
   onToggleScript?: () => void;
   /** Opens the Highlight form picker; only present while the bar has one. */
   onOpenHighlight?: () => void;
@@ -111,20 +112,66 @@ export function findCatalogReader(readerId: string): CatalogReader | undefined {
   return appState.catalog?.readers.find((r) => r.id === readerId);
 }
 
+/** Installed editions in catalog order, then any local texts missing from an offline or stale catalog. */
+export function languageEditions(packId: string): string[] {
+  const editions: string[] = [];
+  for (const reader of appState.catalog?.readers ?? []) {
+    if (reader.pack === packId && isReaderInstalled(reader.id)) editions.push(reader.id);
+  }
+  for (const rec of appState.bootInfo?.installed ?? []) {
+    if (rec.kind !== "corpus" || editions.includes(rec.packId)) continue;
+    if (packIdForReader(rec.packId) === packId) editions.push(rec.packId);
+  }
+  return editions;
+}
+
 export interface Crumb {
   label: string;
   href?: string;
 }
 
-/** The language dictionary is shared across the readers that use it. */
+/** Downloads and updates reuse a shared dictionary only when its installed hash is current. */
+function languageDownloadBytes(packId: string): number {
+  const language = appState.catalog?.languages[packId];
+  return language && getInstalledPack(language.file)?.sha256 !== language.sha256 ? language.zstBytes : 0;
+}
+
 export function downloadBytes(reader: CatalogReader, collection?: CatalogCollection): number {
-  const language = appState.catalog?.languages[reader.pack];
-  return (collection ?? reader).zstBytes + (language && !appState.installedSet.has(language.file) ? language.zstBytes : 0);
+  return (collection ?? reader).zstBytes + languageDownloadBytes(reader.pack);
 }
 
 /** The crumbs above any reader-scoped page; the reader's own crumb follows. */
 export function libraryCrumbs(): Crumb[] {
   return [{ label: "Library", href: "#/" }];
+}
+
+export function languageHash(packId: string, offline = false): string {
+  return `#/language/${encodeURIComponent(packId)}${offline ? "?offline=1" : ""}`;
+}
+
+export function languageCrumbs(packId: string, fallbackName: string): Crumb[] {
+  return [
+    ...libraryCrumbs(),
+    { label: appState.catalog?.languages[packId]?.name ?? fallbackName, href: languageHash(packId) },
+  ];
+}
+
+/** A work or its reference pages return to the collection they came from, or the edition if it isn't split. */
+export function readerCrumbs(
+  readerId: string,
+  packId: string,
+  site: Pick<PackedSiteMeta, "shortName">,
+  pack: Pick<LanguagePack, "name">,
+  collectionId?: string,
+): Crumb[] {
+  const reader = findCatalogReader(readerId);
+  const collection = reader?.collections?.find((c) => c.id === collectionId);
+  return [
+    ...languageCrumbs(packId, reader?.language ?? pack.name),
+    collection
+      ? { label: collection.title, href: collectionHash(readerId, collection.id) }
+      : { label: site.shortName, href: `#/${encodeURIComponent(readerId)}` },
+  ];
 }
 
 export function findCollectionForWork(reader: CatalogReader | undefined, workSlug: string): CatalogCollection | undefined {
@@ -177,10 +224,7 @@ export function collectionUpdateBytes(reader: CatalogReader, col: CatalogCollect
   if (cols && !Object.hasOwn(cols, col.id)) return 0;
   const installedSha = cols ? cols[col.id] : "";
   const colStale = Boolean(col.sha256 && installedSha !== col.sha256);
-  const language = appState.catalog?.languages[reader.pack];
-  const langRec = language ? getInstalledPack(language.file) : undefined;
-  const langStale = Boolean(language?.sha256 && langRec?.sha256 && langRec.sha256 !== language.sha256);
-  return (colStale ? col.zstBytes : 0) + (langStale ? language!.zstBytes : 0);
+  return (colStale ? col.zstBytes : 0) + languageDownloadBytes(reader.pack);
 }
 
 /**
@@ -190,22 +234,18 @@ export function collectionUpdateBytes(reader: CatalogReader, col: CatalogCollect
 export function readerUpdateBytes(reader: CatalogReader): number {
   const rec = getInstalledPack(reader.file);
   if (!rec) return 0;
-  const language = appState.catalog?.languages[reader.pack];
-  const langRec = language ? getInstalledPack(language.file) : undefined;
-  const langStale = Boolean(language?.sha256 && langRec?.sha256 && langRec.sha256 !== language.sha256);
-
   if (reader.collections?.length) {
-    let bytes = 0;
+    let bytes = languageDownloadBytes(reader.pack);
     for (const col of reader.collections) {
       if (rec.collections && !Object.hasOwn(rec.collections, col.id)) continue;
       const installedSha = rec.collections ? rec.collections[col.id] : "";
       if (col.sha256 && installedSha !== col.sha256) bytes += col.zstBytes;
     }
-    return bytes + (langStale ? language!.zstBytes : 0);
+    return bytes;
   }
 
   const corpusStale = Boolean(reader.sha256 && rec.sha256 && rec.sha256 !== reader.sha256);
-  return (corpusStale ? reader.zstBytes : 0) + (langStale ? language!.zstBytes : 0);
+  return (corpusStale ? reader.zstBytes : 0) + languageDownloadBytes(reader.pack);
 }
 
 export function packIdForReader(readerId: string): string {
@@ -215,9 +255,9 @@ export function packIdForReader(readerId: string): string {
   return "";
 }
 
-const CATALOG_CACHE_KEY = "classics-catalog-cache";
+const CATALOG_CACHE_KEY = "glossa-catalog-cache";
 /** The service worker's stable cache for content-hashed lazy assets (app/public/sw.js `ASSETS_CACHE`). */
-const OFFLINE_ASSETS_CACHE = "classics-reader-assets-v1";
+const OFFLINE_ASSETS_CACHE = "glossa-assets-v1";
 
 function parseCatalog(text: string): PackCatalog | null {
   try {
@@ -302,9 +342,11 @@ async function warmOfflineAssets(
       while (queue.length) {
         const url = queue.shift()!;
         try {
-          if (await caches.match(url)) continue;
+          if (await cache.match(url)) continue;
           const res = await fetch(url);
-          if (res.ok) await cache.put(url, res);
+          const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
+          // Skip SPA fallback HTML responses so missing assets never poison CacheStorage.
+          if (res.ok && !contentType.includes("text/html")) await cache.put(url, res);
         } catch {
           // Best-effort warming; never fail a pack install on an optional offline asset.
         }
@@ -634,20 +676,15 @@ export function setMarksEnabled(on: boolean): void {
   writeStorage("cr-marks", on ? "1" : "0");
 }
 
-/** Below this width the outline rail is an overlay drawer, not a docked column (app.css `max-width: 1119px`). */
-const OVERLAY_RAIL = "(max-width: 1119px)";
-
-/** The stored preference is the docked rail's: the overlay drawer always starts closed, so it never covers the text on load. */
-export function getOutlineOpen(): boolean {
-  if (window.matchMedia(OVERLAY_RAIL).matches) return false;
-  const stored = readStorage("cr-outline");
-  if (stored === "0") return false;
-  if (stored === "1") return true;
-  return window.innerWidth >= 1280;
+/** Sync-independent per-language inline reading-aid mode (`aid-${langCode}`), clamped to `allowed` when given. */
+export function getReadingAid(langCode: string, allowed?: readonly ReadingAidMode[]): ReadingAidMode {
+  const saved = readStorage(`aid-${langCode}`);
+  const mode: ReadingAidMode = saved === "vowels" || saved === "translit" ? saved : "off";
+  return allowed && !allowed.includes(mode) ? "off" : mode;
 }
 
-/** Opening or closing the overlay drawer leaves the docked rail's preference alone. */
-export function setOutlineOpen(open: boolean): void {
-  if (window.matchMedia(OVERLAY_RAIL).matches) return;
-  writeStorage("cr-outline", open ? "1" : "0");
+export function setReadingAid(langCode: string, mode: ReadingAidMode): void {
+  const key = `aid-${langCode}`;
+  if (mode === "off") removeStorage(key);
+  else writeStorage(key, mode);
 }

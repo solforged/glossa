@@ -1,61 +1,77 @@
 // Library, reader contents, and downloads.
 import { formatCite, type CiteWork } from "../../../src/lib/cite";
-import type { CatalogCollection, CatalogReader } from "../../../src/lib/pack-codec";
+import type { CatalogCollection } from "../../../src/lib/pack-codec";
 import { PACK_CODES, resolvePackId } from "../../../src/sites/registry";
 import { authorsFor, periodFor } from "../authors";
-import { claimStorageWithFeedback, editionMatterHtml, openStorageModal, renderTopbar, wireTopbar } from "../chrome";
+import {
+    claimStorageWithFeedback, editionMatterHtml, languageLineHtml, matterLineHtml, openStorageModal,
+    readerHasForms, renderTopbar, wireTopbar,
+} from "../chrome";
 import { db } from "../db.client";
 import { firstWordHtml } from "../first-words";
 import {
-  collectionContents,
-  hasManuscript,
-  manuscriptGroupsForCollection,
-  manuscriptSectionAttr,
-  manuscriptUnitLabel,
-  readerContents,
-  renderCollectionHead,
-  renderHeadNote,
-  wireManuscriptInteractions,
+    collectionContents,
+    hasManuscript,
+    manuscriptGroupsForCollection,
+    manuscriptSectionAttr,
+    manuscriptUnitLabel,
+    readerContents,
+    renderCollectionHead,
+    renderHeadNote,
+    wireManuscriptInteractions,
 } from "../manuscript";
 import type { ContentsGroupSpec } from "../manuscript/types";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
-import type { InstallProgress, ProgressRecord, ReaderHomeData, WorkCoverageStats } from "../protocol";
+import type { InstallProgress, ProgressRecord, ReaderHomeData } from "../protocol";
 import { esc, escInlineHtml, formatBytes } from "../render";
 import { seriesFor } from "../series";
 import {
-  appState,
-  collectionHash,
-  collectionUpdateBytes,
-  downloadBytes,
-  findCatalogReader,
-  findCollectionForWork,
-  go,
-  hasCollectionPages,
-  installCollectionPack,
-  installReaderPack,
-  isCatalogSchemaIncompatible,
-  isCollectionInstalled,
-  isReaderInstalled,
-  isStorageLocked,
-  isWorkInstalled,
-  libraryCrumbs,
-  packIdForReader,
-  readerUpdateBytes,
-  reloadAppShell,
-  removeCollectionPack,
-  savedLabel,
-  toast,
-  wireReadingScroll,
-  workHash,
+    appState,
+    collectionHash,
+    collectionUpdateBytes,
+    downloadBytes,
+    findCatalogReader,
+    findCollectionForWork,
+    go,
+    hasCollectionPages,
+    installCollectionPack,
+    installReaderPack,
+    isCatalogSchemaIncompatible,
+    isCollectionInstalled,
+    isReaderInstalled,
+    isStorageLocked,
+    isWorkInstalled,
+    languageCrumbs,
+    languageHash,
+    libraryCrumbs,
+    packIdForReader,
+    readerUpdateBytes,
+    reloadAppShell,
+    removeCollectionPack,
+    savedLabel,
+    toast,
+    wireReadingScroll,
+    workHash,
 } from "../state";
 import { isRtlLang, READABLE_NOW_COVERAGE, scriptLangForText } from "../study";
 import type { ViewHost } from "../view-host";
-import { collectionLabel, renderDirectory } from "./directory";
+import { collectionLabel, libraryEntries, renderDirectory, type LibraryEntry } from "./directory";
 
-function remainingCollectionsWireBytes(reader: CatalogReader): number {
-  const missing = reader.collections?.filter((c) => !isCollectionInstalled(reader.id, c.id));
-  if (!missing?.length) return 0;
-  return missing.reduce((sum, c, i) => sum + (i ? c.zstBytes : downloadBytes(reader, c)), 0);
+function languageEntries(packId: string): LibraryEntry[] {
+  return libraryEntries(appState.catalog?.readers.filter((r) => r.pack === packId) ?? []);
+}
+
+/** Keep editorial headings (Epic & Lyric, for example) without requiring a detour through an edition index. */
+function languageGroups(entries: LibraryEntry[]): [string, LibraryEntry[]][] {
+  const shared = entries.some((e) => e.reader !== entries[0]!.reader);
+  return [...Map.groupBy(entries, ({ reader, collection }) =>
+    collection?.group ?? (shared && collection ? reader.name : ""))];
+}
+
+/** All entries in a batch use the same dictionary. Count its transfer only on the first download. */
+function batchBytes(entries: readonly LibraryEntry[]): number {
+  return entries.reduce((sum, { reader, collection }, i) =>
+    sum + (i ? (collection ?? reader).zstBytes : downloadBytes(reader, collection)), 0);
 }
 
 const isRtlTitle = (title: string): boolean => /[\u0590-\u06FF]/u.test(title);
@@ -81,6 +97,47 @@ function seriesTitles(titles: readonly string[]): readonly string[] {
 /** Collections under their index headings, in the order the headings first come; one untitled run if none has one. */
 function byIndexHeading<T extends { group?: string }>(cols: readonly T[]): [string, T[]][] {
   return cols.every((c) => c.group) ? [...Map.groupBy(cols, (c) => c.group!)] : [["", [...cols]]];
+}
+
+const frontMatter = /(?:^|-)(dedication|introduction|preface|prologue)$/;
+
+/** Name short runs of works, not every numbered book of a series. Longer lists keep the editor's subtitle. */
+function collectionSummary(
+  readerId: string,
+  { title, subtitle, works }: { title: string; subtitle?: string; works: readonly { slug: string; title: string; english: string }[] },
+): string | undefined {
+  const titles = new Set<string>();
+  for (const w of works) {
+    if (frontMatter.test(w.slug)) continue;
+    titles.add(seriesFor(readerId, w.slug)?.title ?? compactWorkTitle(w.title, w.english));
+    if (titles.size > 3) return subtitle;
+  }
+  return titles.size && !titles.has(title) ? [...titles].join(" · ") : subtitle;
+}
+
+/** Edition and language indexes share the same order controls, but a language can cross several editions. */
+function orderedIndex<T extends { title: string }>(
+  sections: T[],
+  groups: [string, T[]][],
+  order: string | null | undefined,
+  period: (section: T) => { order: number; label: string } | undefined,
+  href: (key: string) => string,
+) {
+  const modes: [string, string][] = [["", groups.length > 1 ? "By genre" : "Contents"]];
+  if (sections.length > 2) modes.push(["az", "A–Z"]);
+  if (sections.some(period)) modes.push(["date", "Chronological"]);
+  const selected = modes.find(([key]) => key === order)?.[0] ?? "";
+  if (selected === "az") {
+    groups = [["", sections.toSorted((a, b) => a.title.localeCompare(b.title, "en", { numeric: true, sensitivity: "base" }))]];
+  } else if (selected === "date") {
+    const dated = sections.map((sec) => ({ sec, period: period(sec) }));
+    dated.sort((a, b) => (a.period?.order ?? Infinity) - (b.period?.order ?? Infinity));
+    groups = [...Map.groupBy(dated, (item) => item.period?.label ?? "Undated")]
+      .map(([label, items]) => [label, items.map((item) => item.sec)]);
+  }
+  const tabs = `<nav class="index-tabs" aria-label="Order collections">${modes.map(([key, label]) =>
+    `<a href="${href(key)}"${selected === key ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
+  return { groups, tabs, selected };
 }
 
 /** Some editions prefix a part or a preface with the book title in both languages. */
@@ -125,9 +182,10 @@ function makeProgressHandler(
   fill: HTMLElement | null | undefined,
   label: HTMLElement | null | undefined,
   isActive: () => boolean = () => true,
-): (p: InstallProgress) => void {
+  batchSize = 1,
+): (p: InstallProgress, index?: number) => void {
   let maxPct = 0;
-  return (p) => {
+  return (p, index = 0) => {
     if (!isActive() || !fill || !label) return;
     const total = p.packCount ?? 1;
     const idx = p.packIndex ?? 1;
@@ -135,21 +193,18 @@ function makeProgressHandler(
     const phasePct = p.phase === "download"
       ? Math.round(pct * 0.72)
       : p.phase === "decompress" ? 80 : p.phase === "verify" ? 88 : p.phase === "import" ? 95 : 100;
-    const overallPct = total > 1
-      ? Math.min(100, Math.round(((idx - 1 + phasePct / 100) / total) * 100))
-      : phasePct;
+    const overallPct = Math.min(100, Math.round((index * 100 + ((idx - 1) * 100 + phasePct) / total) / batchSize));
     maxPct = Math.max(maxPct, overallPct);
     fill.style.width = `${maxPct}%`;
 
-    const prefix = total > 1 ? `Pack ${idx} of ${total} · ` : "";
+    const prefix = (batchSize > 1 ? `Collection ${index + 1} of ${batchSize} · ` : "")
+      + (total > 1 ? `Pack ${idx} of ${total} · ` : "");
     label.textContent = p.phase === "download"
       ? `${prefix}Downloading ${p.file} (${formatBytes(p.loaded)} / ${formatBytes(p.total)})`
       : p.phase === "decompress" ? `${prefix}Decompressing ${p.file}…`
         : p.phase === "verify" ? `${prefix}Verifying ${p.file}…`
           : p.phase === "import" ? `${prefix}Saving to local storage…`
-            : total > 1 && idx < total
-              ? `Pack ${idx} of ${total} ready…`
-              : "Opening…";
+            : `${prefix}Ready`;
   };
 }
 
@@ -157,13 +212,17 @@ function makeProgressHandler(
 function cardProgress(
   slot: HTMLElement | null,
   isActive: () => boolean = () => true,
-): (p: InstallProgress) => void {
+  batchSize = 1,
+): (p: InstallProgress, index?: number) => void {
   const fill = slot?.querySelector<HTMLElement>(".cat-dl-fill");
   const label = slot?.querySelector<HTMLElement>(".cat-dl-label");
   if (fill) fill.style.width = "0%";
-  if (label) label.textContent = "Preparing…";
+  if (label) {
+    label.removeAttribute("role");
+    label.textContent = "Preparing…";
+  }
   if (slot) slot.hidden = false;
-  return makeProgressHandler(fill, label, isActive);
+  return makeProgressHandler(fill, label, isActive, batchSize);
 }
 
 const dlSlot = (readerId: string) => `<div class="cat-dl-slot" data-dl-slot="${esc(readerId)}" hidden>
@@ -171,52 +230,84 @@ const dlSlot = (readerId: string) => `<div class="cat-dl-slot" data-dl-slot="${e
     <div class="cat-dl-label">Preparing…</div>
   </div>`;
 
-/**
- * Coverage in the reference and study headers. Empty when every collection is installed.
- * Lexicon views don't offer a download if none of the missing collections have indexed lemmas.
- */
-export function partialCoverageHtml(readerId: string, options?: { requireLemmas?: boolean }): string {
-  const reader = findCatalogReader(readerId);
-  const cols = reader?.collections ?? [];
-  const missing = cols.filter((c) => !isCollectionInstalled(readerId, c.id));
-  if (!reader || !missing.length) return "";
-  const noRemainingLemmas = options?.requireLemmas && missing.every((c) => c.lemmas === 0);
-  const explanation = noRemainingLemmas
-    ? ` The remaining ${missing.length} ${missing.length === 1 ? "collection has" : "collections have"} text and translation only (no indexed lemmas).`
-    : "";
-  return `<div class="partial-coverage" role="note">
-    <details>
-      <summary>${cols.length - missing.length}/${cols.length} collections</summary>
-      <p>Not yet downloaded: ${esc(missing.map((c) => c.title).join(", "))}.${explanation}</p>
-    </details>
-    ${noRemainingLemmas ? "" : `<button class="text-action" type="button" id="partial-install">Download the rest · ${formatBytes(remainingCollectionsWireBytes(reader))}</button>
-    ${dlSlot("__partial__")}`}
-  </div>`;
-}
-
-/** Wires the download button of {@link partialCoverageHtml}; the view re-renders with every collection once it finishes. */
-export function wirePartialCoverage(root: HTMLElement, readerId: string): void {
-  const btn = root.querySelector<HTMLButtonElement>("#partial-install");
-  const reader = findCatalogReader(readerId);
-  if (!btn || !reader) return;
-  const startSeq = appState.routeSeq;
-  const stillHere = () => appState.routeSeq === startSeq && btn.isConnected;
+/** Install one entry at a time so completed collections stay available if the next download fails. */
+function wireDownload(
+  root: HTMLElement,
+  btn: HTMLButtonElement,
+  entries: readonly LibraryEntry[],
+  targetHash?: string,
+): void {
+  const seq = appState.routeSeq;
+  const stillHere = () => seq === appState.routeSeq && btn.isConnected;
   btn.addEventListener("click", async () => {
     if (appState.activeInstallReader) {
       toast("Another text is currently downloading…");
       return;
     }
     btn.disabled = true;
-    const slot = root.querySelector<HTMLElement>('[data-dl-slot="__partial__"]');
-    const ok = await installReaderPack(reader, cardProgress(slot, stillHere));
-    if (!stillHere()) return;
-    if (ok) {
-      void appState.renderRoute();
-    } else {
+    const slot = btn.parentElement!.querySelector<HTMLElement>(".cat-dl-slot")!;
+    const report = cardProgress(slot, stillHere, entries.length);
+    for (const [i, { reader, collection, title }] of entries.entries()) {
+      const progress = (p: InstallProgress) => report(p, i);
+      const ok = collection
+        ? await installCollectionPack(reader, collection, progress)
+        : await installReaderPack(reader, progress);
+      if (ok) continue;
+      if (!stillHere()) return;
       btn.disabled = false;
-      if (slot) slot.hidden = true;
+      let failedSlot: HTMLElement | null = slot;
+      if (i) {
+        // Recalculate the remaining size, links and retry queue after a partial success.
+        const hash = location.hash;
+        await appState.renderRoute();
+        if (location.hash !== hash) return;
+        failedSlot = root.querySelector<HTMLElement>(`[data-dl-slot="${CSS.escape(slot.dataset.dlSlot!)}"]`);
+      }
+      if (failedSlot) {
+        failedSlot.hidden = false;
+        const label = failedSlot.querySelector<HTMLElement>(".cat-dl-label")!;
+        label.setAttribute("role", "alert");
+        label.textContent = isCatalogSchemaIncompatible() ? "Reload to update Glossa before downloading."
+          : `Could not download ${title}.${i ? " Earlier collections are ready to read." : ""} Try again.`;
+      }
+      return;
     }
+    if (!stillHere()) return;
+    toast(`Downloaded ${entries.length === 1 ? entries[0]!.title : `${entries.length} collections`}`);
+    if (targetHash) go(targetHash);
+    else void appState.renderRoute();
   });
+}
+
+function coverageEntries(readerId: string, language: boolean): LibraryEntry[] {
+  const reader = findCatalogReader(readerId);
+  return reader ? language ? languageEntries(reader.pack) : libraryEntries([reader]) : [];
+}
+
+/** A language scope includes missing texts from editions that have not been installed at all. */
+export function partialCoverageHtml(readerId: string, options?: { requireLemmas?: boolean; language?: boolean }): string {
+  const entries = coverageEntries(readerId, Boolean(options?.language));
+  const missing = entries.filter((e) => !e.installed);
+  if (!missing.length) return "";
+  const noRemainingLemmas = options?.requireLemmas && missing.every((e) => (e.collection ?? e.reader).lemmas === 0);
+  const explanation = noRemainingLemmas
+    ? ` The remaining ${missing.length} ${missing.length === 1 ? "collection has" : "collections have"} text and translation only (no indexed lemmas).`
+    : "";
+  return `<div class="partial-coverage" role="note">
+    <details>
+      <summary>${entries.length - missing.length}/${entries.length} collections</summary>
+      <p>Not yet downloaded: ${esc(missing.map((e) => e.title).join(", "))}.${explanation}</p>
+    </details>
+    ${noRemainingLemmas ? "" : `<button class="text-action" type="button" id="partial-install"${options?.language ? " data-language" : ""}>Download the rest · ${formatBytes(batchBytes(missing))}</button>
+    ${dlSlot("__partial__")}`}
+  </div>`;
+}
+
+export function wirePartialCoverage(root: HTMLElement, readerId: string): void {
+  const btn = root.querySelector<HTMLButtonElement>("#partial-install");
+  if (!btn) return;
+  const missing = coverageEntries(readerId, btn.hasAttribute("data-language")).filter((e) => !e.installed);
+  if (missing.length) wireDownload(root, btn, missing);
 }
 
 // Iliad 1.1, with the readings of the Greek edition. No dictionary download for the example.
@@ -324,7 +415,8 @@ export async function renderLibrary(host: ViewHost, params = new URLSearchParams
     : `<p class="muted">Catalogue unavailable. No texts saved on this device.</p>`;
 
   // What is due, by language; only asked for when something is.
-  const due: DueLanguage[] = !params.has("view") && appState.bootInfo.dueReviewCount > 0
+  const showDesk = !params.has("view") || params.get("view") === "languages";
+  const due: DueLanguage[] = showDesk && appState.bootInfo.dueReviewCount > 0
     ? (await db.call("getLanguageSummary")).flatMap((s) => {
       const id = resolvePackId(s.lang);
       return id && s.due > 0 ? [{ id, due: s.due }] : [];
@@ -333,7 +425,7 @@ export async function renderLibrary(host: ViewHost, params = new URLSearchParams
 
   host.commit(`${renderTopbar({ library: true, crumbs: [] })}
     <main class="library-home">
-      ${params.has("view") ? "" : readingDesk(params.has("offline"), due)}
+      ${showDesk ? readingDesk(params.has("offline"), due) : ""}
       ${directory}
       ${updates ? `<section class="library-updates"><h2 class="lib-kicker">Available updates</h2>${updates}</section>` : ""}
     </main>`);
@@ -397,6 +489,75 @@ export async function renderLibrary(host: ViewHost, params = new URLSearchParams
   };
 }
 
+/** The pack, not a particular reader, owns this index. Each entry opens its contents or standalone text. */
+export async function renderLanguage(host: ViewHost, packId: string, params: URLSearchParams): Promise<() => void> {
+  const { root } = host;
+  const entries = languageEntries(packId);
+  if (!entries.length) throw new Error("This language is not available in the catalogue.");
+  const pack = await loadLanguagePack(packId);
+  const name = appState.catalog!.languages[packId]!.name;
+  const saved = entries.filter((e) => e.installed);
+  const offline = params.has("offline");
+  const visible = offline ? saved : entries;
+  const missing = offline ? [] : entries.filter((e) => !e.installed);
+  const readerId = (saved[0] ?? entries[0])!.reader.id;
+  const base = `#/${encodeURIComponent(readerId)}`;
+  const href = (onlySaved: boolean, order: string) => languageHash(packId, onlySaved)
+    + (order ? `${onlySaved ? "&amp;" : "?"}order=${order}` : "");
+  const { groups, tabs, selected } = orderedIndex(visible, languageGroups(visible), params.get("order"),
+    (e) => e.collection ? periodFor(e.reader.id, e.collection.id) : undefined, (key) => href(offline, key));
+  const row = ({ reader, collection, title, href, installed }: LibraryEntry) => {
+    const summary = collection ? collectionSummary(reader.id, collection) : undefined;
+    const lang = summary && scriptLangForText(summary, pack.code);
+    return `<li>
+      <a class="directory-link" href="${href}"><span>${esc(title)}</span>${installed ? `<small>${savedLabel()}</small>` : ""}
+        ${summary ? `<bdi class="index-sub" dir="auto"${lang ? ` lang="${esc(lang)}"` : ""}>${esc(summary)}</bdi>` : ""}
+      </a>
+      ${installed ? "" : `<button type="button" class="text-action" data-download-entry="${href}" aria-label="Download ${esc(title)}">Download · ${formatBytes(downloadBytes(reader, collection))}</button>
+        ${dlSlot(href)}`}
+    </li>`;
+  };
+  const counts = `${entries.length} collection${entries.length === 1 ? "" : "s"}`
+    + (saved.length ? ` · ${saved.length} ${savedLabel().toLowerCase()}` : "");
+  host.commit(`${renderTopbar({ lang: packId, pack, crumbs: [...libraryCrumbs(), { label: name }] })}
+    <main class="library-home reader-index language-index">
+      <header class="index-title">
+        <div><h1>${esc(name)}</h1><p>${counts}</p></div>
+        ${firstWordHtml(readerId)}
+      </header>
+      <nav class="language-matter" aria-label="${esc(name)} reference and study">
+        ${matterLineHtml([
+          { href: `${base}/glossary?scope=language`, label: "Glossary", on: false },
+          { href: `${base}/search?scope=language`, label: "Search", on: false },
+        ])}
+        ${languageLineHtml(packId)}
+      </nav>
+      <div class="directory-heading">
+        ${tabs}
+        ${missing.length && entries.length > 1
+          ? `<button class="text-action" type="button" id="language-install">Download ${saved.length ? "remaining" : "all"} ${esc(name)} · ${formatBytes(batchBytes(missing))}</button>
+            ${dlSlot("__language__")}` : ""}
+        <a class="offline-filter" href="${href(!offline, selected)}"${offline ? ' aria-current="true"' : ""}>${savedLabel()} only</a>
+      </div>
+      ${visible.length ? `<div class="directory-columns">${groups.map(([heading, group]) =>
+        `<section class="index-group${heading ? " grouped" : ""}">${heading ? `<h2>${esc(heading)}</h2>` : ""}
+          <ul>${group.map(row).join("")}</ul>
+        </section>`).join("")}</div>`
+        : `<p class="muted">No ${esc(name)} texts downloaded. <a href="${href(false, selected)}">Show all texts</a></p>`}
+    </main>`);
+  document.title = `${name} · Glossa`;
+  appState.paletteContext = { readerId };
+  const all = root.querySelector<HTMLButtonElement>("#language-install");
+  if (all) wireDownload(root, all, missing);
+  for (const entry of missing) {
+    const btn = root.querySelector<HTMLButtonElement>(`[data-download-entry="${CSS.escape(entry.href)}"]`)!;
+    wireDownload(root, btn, [entry]);
+  }
+  const display = () => applyDisplayScript(root, readerId, pack);
+  display();
+  return wireTopbar({ readerId, pack, onScriptChange: display });
+}
+
 /** Seamless auto-install screen when opening a deep link to an uncached reader or collection work. */
 export function renderAutoInstall(
   host: ViewHost,
@@ -416,7 +577,8 @@ export function renderAutoInstall(
   }
 
   const targetCol = workSlug ? findCollectionForWork(reader, workSlug) : undefined;
-  const heading = targetCol ? `${reader.shortName} · ${targetCol.title}` : reader.name;
+  const heading = targetCol ? `${reader.language} · ${targetCol.title}` : reader.name;
+  const crumbs = [...languageCrumbs(reader.pack, reader.language), { label: targetCol?.title ?? reader.shortName }];
 
   if (isStorageLocked()) {
     let waiting = true;
@@ -424,7 +586,7 @@ export function renderAutoInstall(
     // A successful takeover re-renders this route (main.ts handleStorageChange); otherwise offer it by hand.
     void db.claimStorage().then((claimed) => {
       if (!waiting || claimed) return;
-      host.commit(`${renderTopbar({ crumbs: [...libraryCrumbs(), { label: reader.shortName }] })}
+      host.commit(`${renderTopbar({ crumbs })}
         <main class="folio">
           <div class="folio-head">
             <h1>${esc(heading)}</h1>
@@ -448,7 +610,7 @@ export function renderAutoInstall(
 
   const bytes = downloadBytes(reader, targetCol);
 
-  host.commit(`${renderTopbar({ crumbs: [...libraryCrumbs(), { label: reader.shortName }] })}
+  host.commit(`${renderTopbar({ crumbs })}
     <main class="folio">
       <div class="folio-head">
         <h1>${esc(heading)}</h1>
@@ -513,41 +675,36 @@ export function renderAutoInstall(
   };
 }
 
-/**
- * Lexicon, search or study asked for (a shared link, a bookmark) before any of a split reader's collections is on the
- * device: offers the whole reader, then opens what was asked for.
- */
-export function renderNeedsDownload(host: ViewHost, readerId: string, targetHash: string, view: string): () => void {
+/** A reference link opened before any of its texts is on this device. */
+export function renderNeedsDownload(
+  host: ViewHost,
+  readerId: string,
+  targetHash: string,
+  view: string,
+  params: URLSearchParams,
+): () => void {
   const reader = findCatalogReader(readerId)!;
-  const contents = `#/${encodeURIComponent(readerId)}`;
-  const colCount = reader.collections?.length ?? 0;
-  const allBytes = formatBytes(downloadBytes(reader));
-  const actionsHtml = colCount > 1
-    ? `<a class="rule-btn" href="${contents}">Choose a collection</a>
-       <button class="text-action" type="button" id="needs-dl">Download all (${colCount}) · ${allBytes}</button>`
-    : `<button class="rule-btn" type="button" id="needs-dl">Download all · ${allBytes}</button>
-       <a class="muted" href="${contents}">or choose a collection</a>`;
+  const language = params.get("scope") === "language";
+  const entries = language ? languageEntries(reader.pack) : libraryEntries([reader]);
+  const name = language ? appState.catalog!.languages[reader.pack]!.name : reader.shortName;
+  const contents = language ? languageHash(reader.pack) : `#/${encodeURIComponent(readerId)}`;
   host.commit(`${renderTopbar({
-    crumbs: [...libraryCrumbs(), { label: reader.shortName, href: contents }, { label: view }],
-    readerId,
-    hideReaderNav: true,
+    crumbs: [...libraryCrumbs(), { label: name, href: contents }, { label: view }],
+    ...(language ? { lang: reader.pack } : { readerId, hideReaderNav: true }),
   })}
     <main class="folio">
-      <div class="folio-head"><h1>${esc(view)} · ${esc(reader.shortName)}</h1></div>
-      <p>${esc(view)} works on the texts on this device, and none of ${esc(reader.shortName)}’s collections is downloaded yet.</p>
-      <p style="display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem 1.25rem;margin-top:1.1rem">${actionsHtml}</p>
+      <div class="folio-head"><h1>${esc(view)} · ${esc(name)}</h1></div>
+      <p>${esc(view)} works on the texts on this device. Download a collection to begin.</p>
+      <div class="needs-download">
+        ${entries.length > 1 ? `<a class="rule-btn" href="${contents}">Choose an author or collection</a>` : ""}
+        <button class="${entries.length > 1 ? "text-action" : "rule-btn"}" type="button" id="needs-dl">Download ${entries.length > 1 ? `all (${entries.length})` : esc(entries[0]!.title)} · ${formatBytes(batchBytes(entries))}</button>
+        ${dlSlot("__partial__")}
+      </div>
     </main>`);
-  let unmounted = false;
-  let cleanup = wireTopbar({ readerId });
-  document.getElementById("needs-dl")?.addEventListener("click", () => {
-    if (unmounted) return;
-    cleanup();
-    cleanup = renderAutoInstall(host, readerId, targetHash);
-  });
-  return () => {
-    unmounted = true;
-    cleanup();
-  };
+  document.title = `${view} · ${name}`;
+  appState.paletteContext = { readerId };
+  wireDownload(host.root, host.root.querySelector<HTMLButtonElement>("#needs-dl")!, entries, targetHash);
+  return wireTopbar({ readerId });
 }
 
 /** Reader or collection contents, before and after individual collections are installed. */
@@ -574,9 +731,10 @@ export async function renderReaderContents(
   }
 
   const hasVocabProgress = Boolean(home && home.vocab.known + home.vocab.learning > 0);
-  const [pack, coverage]: [Awaited<ReturnType<typeof loadLanguagePack>>, WorkCoverageStats[]] = await Promise.all([
+  const [pack, coverage, inventory] = await Promise.all([
     loadLanguagePack(packId || home?.langCode || ""),
     home && hasVocabProgress ? db.call("getWorkCoverage", { readerId, includePassages: false }) : Promise.resolve([]),
+    home ? db.call("getGrammarInventory", { readerId }) : Promise.resolve(undefined),
   ]);
   const covBySlug = new Map(coverage.map((c) => [c.workSlug, c]));
   const homeWorkBySlug = new Map((home?.works ?? []).map((w) => [w.slug, w]));
@@ -740,7 +898,8 @@ export async function renderReaderContents(
       </section>`
     : "";
 
-  const remainingAllBytes = catalogReader && isSplit ? remainingCollectionsWireBytes(catalogReader) : 0;
+  const remainingAllBytes = catalogReader && isSplit && !page
+    ? batchBytes(libraryEntries([catalogReader]).filter((e) => !e.installed)) : 0;
   const readerUpdate = catalogReader && installed ? readerUpdateBytes(catalogReader) : 0;
   const bulkActionsHtml = isSplit && !page && (remainingAllBytes > 0 || readerUpdate > 0)
     ? `<section class="lib-aside-block">
@@ -798,7 +957,6 @@ export async function renderReaderContents(
   const contents = readerContents(readerId);
   const pageContents = page && collectionContents(readerId, page.id);
   const exclusiveGroups = Boolean(pageContents?.exclusiveGroups);
-  const frontMatter = /(?:^|-)(dedication|introduction|preface|prologue)$/;
   // Books by the titles' prefix, including unnumbered parts such as the Vorwort.
   const booksByWorks = contents?.bookTitles
     ? new Map(sections.map(({ works }) => [works, Map.groupBy(works, (w) => bookTitle(w.title))]))
@@ -942,13 +1100,7 @@ export async function renderReaderContents(
       // A separate introduction belongs in the count even when the status occupies the right column.
       summary = !state ? firstOpen() : frontMatter.test(sec.works[0]!.slug) ? countLabel(sec.works, sec.id) : "";
     } else if (label === sec.title) {
-      const titles = new Set<string>();
-      for (const w of sec.works) {
-        if (frontMatter.test(w.slug)) continue;
-        titles.add(seriesFor(readerId, w.slug)?.title ?? compactWorkTitle(w.title, w.english));
-        if (titles.size > 3) break;
-      }
-      if (titles.size && titles.size <= 3 && !titles.has(sec.title)) summary = [...titles].join(" · ");
+      summary = collectionSummary(readerId, sec);
     }
     return `<li id="idx-${esc(sec.id)}"><a class="directory-link" href="${collectionHash(readerId, sec.id)}">
       <span class="index-collection-title">${esc(label)}</span><small>${esc(state || countLabel(sec.works, sec.id))}</small>
@@ -962,22 +1114,10 @@ export async function renderReaderContents(
   </div></details>`;
 
   const renderIndex = () => {
-    const modes = [["", indexGroups.length > 1 ? "By genre" : "Contents"]];
-    if (sections.length > 2) modes.push(["az", "A–Z"]);
-    if (sections.some((s) => periodFor(readerId, s.id))) modes.push(["date", "Chronological"]);
-    const selected = modes.some(([key]) => key === order) ? order : "";
-    let groups = indexGroups;
-    if (selected === "az") {
-      groups = [["", sections.toSorted((a, b) => a.title.localeCompare(b.title, "en", { numeric: true, sensitivity: "base" }))]];
-    } else if (selected === "date") {
-      const dated = sections.map((sec) => ({ sec, period: periodFor(readerId, sec.id) }));
-      dated.sort((a, b) => (a.period?.order ?? Infinity) - (b.period?.order ?? Infinity));
-      groups = [...Map.groupBy(dated, (item) => item.period?.label ?? "Undated")]
-        .map(([label, items]) => [label, items.map((item) => item.sec)]);
-    }
+    const { groups, tabs } = orderedIndex(sections, indexGroups, order, (s) => periodFor(readerId, s.id),
+      (key) => `#/${encodeURIComponent(readerId)}${key ? `?order=${key}` : ""}`);
     return `<div class="directory-heading">
-        <nav class="index-tabs" aria-label="Order collections">${modes.map(([key, label]) =>
-          `<a href="#/${encodeURIComponent(readerId)}${key ? `?order=${key}` : ""}"${selected === key ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
+        ${tabs}
         ${downloads}
       </div>
       ${jumpByAuthor ? `<nav class="index-jumps" aria-label="Authors">${groups.flatMap(([, cols]) => cols).map((sec) =>
@@ -1094,14 +1234,21 @@ export async function renderReaderContents(
         : readerCredits ? `<p>${readerCredits}</p>` : ""}
     </details>`
     : "";
-  const siblings = page ? `<details class="toc-siblings"${wide && !jumps.length ? " open" : ""}>
+  // The same neighbors as on the language page, even across physical text databases.
+  const siblingGroups = page ? languageGroups(languageEntries(packId)) : [];
+  const localSections = page ? new Map(sections.map((s) => [s.id, s])) : undefined;
+  const sibling = ({ reader, collection, title, href, installed }: LibraryEntry) => {
+    const local = reader.id === readerId && collection ? localSections?.get(collection.id) : undefined;
+    const status = installed ? savedLabel() : local ? countLabel(local.works, local.id)
+      : formatBytes(downloadBytes(reader, collection));
+    return `<li><a class="toc-nav-btn" href="${href}"${local === page ? ' aria-current="page"' : ""}>
+      <span>${esc(collectionLabel(reader.name, title))}</span><small>${esc(status)}</small>
+    </a></li>`;
+  };
+  const siblings = siblingGroups.length ? `<details class="toc-siblings"${wide && !jumps.length ? " open" : ""}>
     <summary>Collections</summary>
-    ${indexGroups.map(([heading, cols]) => `${heading ? `<h3 class="lib-kicker">${esc(heading)}</h3>` : ""}
-      <ul class="toc-nav">${cols.map((sec) => `<li>
-        <a class="toc-nav-btn" href="${collectionHash(readerId, sec.id)}"${sec === page ? ' aria-current="page"' : ""}>
-          <span>${esc(collectionLabel(readerName, sec.title))}</span><small>${sec.installed ? savedLabel() : countLabel(sec.works, sec.id)}</small>
-        </a>
-      </li>`).join("")}</ul>`).join("")}
+    ${siblingGroups.map(([heading, cols]) => `${heading ? `<h3 class="lib-kicker">${esc(heading)}</h3>` : ""}
+      <ul class="toc-nav">${cols.map(sibling).join("")}</ul>`).join("")}
   </details>` : "";
   const navigation = !isIndex && (jumps.length || siblings || edition) ? `<nav class="contents-nav" aria-label="Contents navigation">
     ${jumps.length ? `<details${wide ? " open" : ""}><summary>On this page<span class="toc-current"></span></summary><ul class="toc-nav">${jumps.join("")}</ul></details>` : ""}
@@ -1119,12 +1266,14 @@ export async function renderReaderContents(
   ].filter(Boolean);
   const subtitle = page ? page.subtitle : readerEyebrow && readerEyebrow.length <= 100 ? readerEyebrow : "";
 
+  const hasForms = readerHasForms(pack, inventory);
+  const showReference = home && (!page || page.installed);
   host.commit(`${renderTopbar({
-    crumbs: page
-      ? [...libraryCrumbs(), { label: readerShortName, href: `#/${encodeURIComponent(readerId)}` }, { label: page.title }]
-      : [...libraryCrumbs(), { label: readerShortName }],
+    crumbs: [...languageCrumbs(packId, readerLangName), { label: page?.title ?? (readerShortName === readerLangName ? "Contents" : readerShortName) }],
     readerId,
-    hideReaderNav: !home,
+    collectionId: page?.id,
+    hideReaderNav: !showReference,
+    hasForms,
     pack,
   })}
   <main class="library-home ${isIndex ? "reader-index" : "reader-contents"}">
@@ -1147,7 +1296,7 @@ export async function renderReaderContents(
       </div>
     </div>`}
     ${isIndex ? edition : ""}
-    ${home ? `<nav class="edition-matter" aria-label="Back matter">${editionMatterHtml(readerId)}</nav>` : ""}
+    ${showReference ? `<nav class="edition-matter" aria-label="Back matter">${editionMatterHtml(readerId, undefined, hasForms, page?.id)}</nav>` : ""}
   </main>`);
 
   const unwireShortIndex = shortIndex ? wireShortIndex(root) : null;
