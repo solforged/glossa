@@ -385,6 +385,23 @@ function vocabEmptyHtml(home: ReaderHomeData, focus: "known" | "learning", unit:
   </div>`;
 }
 
+/**
+ * Puts a new prompt where the learner can see and answer it without losing the Study header: back at the top when
+ * its last control fits on screen, else scrolled just far enough to show that control (a tall paradigm table).
+ */
+function settleDrillView(lastControl: HTMLElement | null): void {
+  if (!lastControl) return;
+  const fitsAtTop = window.scrollY + lastControl.getBoundingClientRect().bottom <= window.innerHeight;
+  if (fitsAtTop) {
+    if (window.scrollY > 0) window.scrollTo(0, 0);
+  } else lastControl.scrollIntoView({ block: "nearest" });
+}
+
+/** Scrolls just far enough that a checked answer's feedback and its Next button are on screen. */
+function revealDrillFeedback(fb: HTMLElement): void {
+  fb.scrollIntoView({ block: "nearest" });
+}
+
 /** Makes the options of `vocabEmptyHtml` set the Vocabulary filter (and its select) and draw a new set. */
 function wireVocabOptions<F extends string>(stage: HTMLElement, select: HTMLSelectElement | null, choose: (focus: F) => void): void {
   stage.querySelectorAll<HTMLButtonElement>("[data-vocab-focus]").forEach((btn) => {
@@ -544,20 +561,21 @@ async function renderParsingTab(
       fb.innerHTML = `<div class="wb-feedback">
         <div class="wb-feedback-text">
           <span class="${choice.correct ? "wb-feedback-ok" : "wb-feedback-err"}">${choice.correct ? "Correct" : `Not quite: ${esc(right ? formatMorphChoice(right.morph) : "")}`}</span>
-          <a href="#/${encodeURIComponent(readerId)}/lemma/${item.lemmaId}?scope=language" lang="${esc(pack.code)}">${esc(item.lemma)}${item.homograph ? `<sup>${esc(item.homograph)}</sup>` : ""}</a>
-          ${item.gloss ? ` — <span class="muted">${esc(item.gloss)}</span>` : ""}
-          · <a href="${readHref}">Open passage</a>
+          <bdi><a href="#/${encodeURIComponent(readerId)}/lemma/${item.lemmaId}?scope=language" lang="${esc(pack.code)}"${dirAttr}>${esc(item.lemma)}${item.homograph ? `<sup>${esc(item.homograph)}</sup>` : ""}</a></bdi>${item.gloss ? ` — <span class="muted">${esc(item.gloss)}</span>` : ""}
+          <span class="wb-feedback-link">· <a href="${readHref}">Open passage</a></span>
         </div>
         <button class="rule-btn primary" type="button" id="md-next">${idx + 1 < items.length ? "Next →" : "Finish"}</button>
       </div>`;
       fb.querySelector("#md-next")?.addEventListener("click", next);
       applyDisplayScript(fb, readerId, pack);
+      revealDrillFeedback(fb);
     };
 
     stage.querySelectorAll<HTMLButtonElement>("#md-choices .choice-btn").forEach((btn) => {
       btn.addEventListener("click", () => choose(Number(btn.dataset.ci)));
     });
     applyDisplayScript(stage, readerId, pack);
+    settleDrillView(stage.querySelector<HTMLElement>("#md-choices"));
   };
 
   const next = () => {
@@ -845,19 +863,20 @@ async function renderParadigmsTab(
         ? (() => {
             const citeLabel = formatCite({ slug: passage.workSlug, abbr: passage.workAbbr, levels: passage.workLevels }, passage.rowCite);
             const href = `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(passage.workSlug)}?cite=${encodeURIComponent(passage.rowCite)}&w=${encodeURIComponent(passage.match)}`;
-            return ` · <a href="${href}">In context (${esc(citeLabel)})</a>`;
+            return `<span class="wb-feedback-link">· <a href="${href}">In context (${esc(citeLabel)})</a></span>`;
           })()
         : "";
       fb.innerHTML = `<div class="wb-feedback">
         <div class="wb-feedback-text">
-          <span class="${ok ? "wb-feedback-ok" : "wb-feedback-err"}">${ok ? "Correct" : `Expected <span lang="${esc(pack.code)}">${esc(expectedForms)}</span>`}</span>
-          ${!ok && given ? `<span class="muted">(you wrote “${esc(given)}”)</span>` : ""}
+          <span class="${ok ? "wb-feedback-ok" : "wb-feedback-err"}">${ok ? "Correct" : `Expected <bdi lang="${esc(pack.code)}"${pack.dir ? ` dir="${pack.dir}"` : ""}>${esc(expectedForms)}</bdi>`}</span>
+          ${!ok && given ? `<span class="muted">(you wrote “<bdi>${esc(given)}</bdi>”)</span>` : ""}
           ${nearMiss ? `<span class="muted">Right letters, but accents and special letters must match.</span>` : ""}${passageLink}
         </div>
         <button class="rule-btn primary" type="button" id="pd-next">${idx + 1 < flatPrompts.length ? "Next →" : "Finish"}</button>
       </div>`;
       fb.querySelector("#pd-next")?.addEventListener("click", next);
       applyDisplayScript(fb, readerId, pack);
+      revealDrillFeedback(fb);
     };
 
     formEl?.addEventListener("submit", (e) => {
@@ -888,6 +907,7 @@ async function renderParadigmsTab(
     applyDisplayScript(stage, readerId, pack);
     // Focus must not scroll: a tall table would carry the Study header and tabs off screen on every prompt.
     if (!showChoices) inputEl?.focus({ preventScroll: true });
+    settleDrillView(formEl ?? stage.querySelector<HTMLElement>("#pd-choices"));
   };
 
   const next = () => {

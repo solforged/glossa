@@ -3476,6 +3476,7 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
   list-style: none;
   margin: 0 0 var(--line);
   padding: 0;
+  scroll-margin-bottom: 1rem;
 }
 .choice-btn {
   width: 100%;
@@ -3503,14 +3504,17 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
   border-top: 1px solid var(--rule);
   margin-top: 0.8rem;
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
   gap: 0.6rem 1.2rem;
+  scroll-margin-bottom: 1rem;
 }
-.wb-feedback-text { font-size: 0.98rem; }
-.wb-feedback-ok { color: var(--ok); font-family: var(--ui); font-size: 0.78rem; font-weight: 500; margin-right: 0.5rem; }
-.wb-feedback-err { color: var(--err); font-family: var(--ui); font-size: 0.78rem; font-weight: 500; margin-right: 0.5rem; }
+/* The verdict text wraps in its own column so Next keeps its place at the end of the row from prompt to prompt. */
+.wb-feedback-text { flex: 1 1 0; min-width: 0; font-size: 0.98rem; }
+.wb-feedback > .rule-btn { flex: none; }
+/* The link and its "·" move together, so the separator is never left at the end of a line. */
+.wb-feedback-link { white-space: nowrap; }
+.wb-feedback-ok { color: var(--ok); font-family: var(--ui); font-size: 0.78rem; font-weight: 500; margin-inline-end: 0.5rem; }
+.wb-feedback-err { color: var(--err); font-family: var(--ui); font-size: 0.78rem; font-weight: 500; margin-inline-end: 0.5rem; }
 
 /* Paradigm typed recall blank */
 .cloze-form {
@@ -3519,6 +3523,7 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
   align-items: baseline;
   gap: 0.8rem;
   margin: 1rem 0 1.1rem;
+  scroll-margin-bottom: 1rem;
 }
 .cloze-input {
   flex: 1;
