@@ -567,6 +567,10 @@ export async function renderWorkView(
   let lookupSeq = 0;
   let unmounted = false;
   let activeSpanHighlight: { startOrd: number; startTok: number; endOrd: number; endTok: number } | null = null;
+  /** UI-only state of the draft phrase's "Add to review" checkbox; a fresh inspection starts checked. */
+  let draftAddToReview = true;
+  /** Saves in progress: while one runs, closing the panel is not "an unsaved draft". */
+  let spanSavesInFlight = 0;
   let knownTags: string[] = [...meta.highlightTags];
 
   const clearCssHighlights = () => {
@@ -574,6 +578,7 @@ export async function renderWorkView(
     if (!cssHl) return;
     cssHl.registry.delete("glossa-hl");
     cssHl.registry.delete("glossa-hl-overlap");
+    cssHl.registry.delete("glossa-hl-draft");
   };
 
   const hasChromeBetween = (a: HTMLElement, b: HTMLElement): boolean => {
@@ -589,19 +594,52 @@ export async function renderWorkView(
     return false;
   };
 
-  /** Paints only the currently inspected span outline (`data-hl-active`) without touching saved highlights. */
+  /**
+   * Paints only the span the panel is inspecting, without touching saved highlights. A span that is a saved phrase keeps
+   * the wash (`data-hl-active="saved"`); an unsaved draft has no wash and gets a dashed underline (`glossa-hl-draft`,
+   * or `data-hl-active="draft"` without the CSS Highlight API), so it can never be mistaken for a saved one.
+   */
   const paintActiveSpan = () => {
+    const cssHl = getCssHighlights();
+    cssHl?.registry.delete("glossa-hl-draft");
     textEl.querySelectorAll<HTMLElement>(".w[data-hl-active]").forEach((w) => {
       delete w.dataset.hlActive;
     });
-    if (!activeSpanHighlight) return;
+    const span = activeSpanHighlight;
+    if (!span) return;
+    const isDraft = !workHighlights.some((h) =>
+      h.startOrd === span.startOrd && h.startTok === span.startTok && h.endOrd === span.endOrd && h.endTok === span.endTok,
+    );
+    const draftRanges: Range[] = [];
     for (const rowEl of textEl.querySelectorAll<HTMLElement>(".row[data-ord]")) {
       const rowOrd = Number(rowEl.dataset.ord);
-      if (rowOrd < activeSpanHighlight.startOrd || rowOrd > activeSpanHighlight.endOrd) continue;
+      if (rowOrd < span.startOrd || rowOrd > span.endOrd) continue;
+      let runStart: HTMLElement | null = null;
+      let runEnd: HTMLElement | null = null;
+      const flushRun = () => {
+        if (!runStart || !runEnd) return;
+        const r = document.createRange();
+        r.setStartBefore(runStart);
+        r.setEndAfter(runEnd);
+        draftRanges.push(r);
+        runStart = null;
+        runEnd = null;
+      };
       for (const w of rowEl.querySelectorAll<HTMLElement>(".col.source .w[data-t]")) {
-        if (tokenInSpan(rowOrd, Number(w.dataset.t), activeSpanHighlight)) w.dataset.hlActive = "1";
+        if (!tokenInSpan(rowOrd, Number(w.dataset.t), span)) continue;
+        w.dataset.hlActive = isDraft ? "draft" : "saved";
+        if (!isDraft) continue;
+        if (runEnd && !hasChromeBetween(runEnd, w)) {
+          runEnd = w;
+        } else {
+          flushRun();
+          runStart = w;
+          runEnd = w;
+        }
       }
+      flushRun();
     }
+    if (draftRanges.length && cssHl) cssHl.registry.set("glossa-hl-draft", new cssHl.HighlightCtor(...draftRanges));
   };
 
   /** Paints saved highlights (disjoint per-block CSS Custom Highlight washes + token fallback + inline end markers). */
@@ -719,10 +757,22 @@ export async function renderWorkView(
     deskEl.classList.toggle("has-scholia", open);
   };
 
+  /** Closes the panel. An unsaved phrase draft is never dropped silently: the toast reopens it. */
   const closeScholia = () => {
+    const draft = scholiaOpen && scholiaMode === "span" && currentSpanBreakdown && spanSavesInFlight === 0
+      && currentEntry?.kind === "span" && !currentEntry.highlightId
+      ? { startCite: currentEntry.startCite, startTok: currentEntry.startTok, endCite: currentEntry.endCite, endTok: currentEntry.endTok }
+      : null;
     lookupSeq++;
     setScholiaOpen(false);
     textEl.querySelector(".w.is-active")?.classList.remove("is-active");
+    if (draft) {
+      toast("Phrase not saved", {
+        actionLabel: "Reopen",
+        onAction: () => void inspectSpan({ ...draft, highlightId: null }, false),
+        durationMs: 8000,
+      });
+    }
   };
 
   const toggleHighlights = () => {
@@ -1089,10 +1139,16 @@ export async function renderWorkView(
     applyDisplayScript(scholiaEl, readerId, pack);
   };
 
+  /** Panel heading for a phrase; an unsaved draft carries a marker so it is never mistaken for a saved phrase. */
+  const spanTitleHtml = (cite: string, draft: boolean): string =>
+    `<span class="sp-title-text">${esc(cite)} · Phrase</span>${draft ? `<span class="sp-draft-pill">Draft · not saved</span>` : ""}`;
+
   const inspectSpan = async (
     spec: { startCite: string; startTok: number; endCite: string; endTok: number; highlightId?: string | null },
     pushHistory: boolean,
   ) => {
+    // A new inspection starts with "Add to review" checked; nudges, Back and Reopen keep the learner's choice.
+    if (pushHistory) draftAddToReview = true;
     const matched = spec.highlightId
       ? workHighlights.find((h) => h.id === spec.highlightId) ?? null
       : workHighlights.find((h) =>
@@ -1119,7 +1175,7 @@ export async function renderWorkView(
     scholiaTitle.title = "";
     scholiaTitle.setAttribute("lang", "en");
     scholiaTitle.removeAttribute("dir");
-    scholiaTitle.textContent = `${citeHeading} · ${matched ? "Highlight" : "Phrase"}`;
+    scholiaTitle.innerHTML = spanTitleHtml(citeHeading, !matched);
     scholiaBody.innerHTML = `<p class="wp-empty">Analyzing phrase…</p>`;
     setScholiaOpen(true);
     scholiaMode = "span";
@@ -1153,7 +1209,7 @@ export async function renderWorkView(
     const liveHighlight = fullEntry.highlightId
       ? workHighlights.find((h) => h.id === fullEntry.highlightId) ?? null
       : null;
-    scholiaTitle.textContent = `${formatSpanCite(meta.work, breakdown.excerpt.cite, breakdown.excerpt.endCite)} · ${liveHighlight ? "Highlight" : "Phrase"}`;
+    scholiaTitle.innerHTML = spanTitleHtml(formatSpanCite(meta.work, breakdown.excerpt.cite, breakdown.excerpt.endCite), !liveHighlight);
 
     const prevTok = stepToken(fullEntry.startCite, fullEntry.startTok, -1);
     const nextTok = stepToken(fullEntry.endCite, fullEntry.endTok, 1);
@@ -1177,6 +1233,7 @@ export async function renderWorkView(
       highlight: liveHighlight,
       knownTags,
       bounds: { canExpandStart, canShrink: tokLen > 1, canExpandEnd },
+      addToReview: draftAddToReview,
       veilTranslation: hasTranslation && readingMode !== "parallel",
       interactiveWords: true,
     });
@@ -1425,6 +1482,7 @@ export async function renderWorkView(
     openInScholia: boolean,
   ) => {
     const seq = openInScholia ? ++lookupSeq : lookupSeq;
+    spanSavesInFlight++;
     try {
       const res = await db.call("saveHighlight", {
         lang: meta.langCode,
@@ -1449,8 +1507,8 @@ export async function renderWorkView(
         const createdId = res.highlight.id;
         let undone = false;
         const msg = reviewState === "active"
-          ? `Highlighted & added to review${res.highlight.dueAt ? reviewFrom(res.highlight.dueAt) : ""}`
-          : "Highlighted (review paused)";
+          ? `Phrase saved & added to review${res.highlight.dueAt ? reviewFrom(res.highlight.dueAt) : ""}`
+          : "Phrase saved (not in review)";
         toast(msg, {
           actionLabel: "Undo",
           onAction: () => {
@@ -1466,7 +1524,7 @@ export async function renderWorkView(
                 if (scholiaOpen && scholiaMode === "span" && currentEntry?.kind === "span" && currentEntry.highlightId === createdId) {
                   void inspectSpan({ ...span, highlightId: null }, false);
                 }
-                toast("Removed highlight");
+                toast("Undid phrase save");
               } catch (err) {
                 undone = false;
                 toast(`Undo failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -1475,10 +1533,12 @@ export async function renderWorkView(
           },
         });
       } else {
-        toast("Opened existing highlight");
+        toast("Opened existing phrase");
       }
     } catch (err) {
-      toast(`Could not save highlight: ${err instanceof Error ? err.message : String(err)}`);
+      toast(`Could not save phrase: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      spanSavesInFlight--;
     }
   };
 
@@ -1488,7 +1548,7 @@ export async function renderWorkView(
     if (unmounted) return;
     if (!workHighlights.some((h) => h.id === res.highlight.id)) workHighlights.push(res.highlight);
     paintHighlights();
-    toast("Highlight restored");
+    toast("Phrase restored");
   };
 
   const commitHighlightNote = (area: HTMLTextAreaElement) => {
@@ -1556,8 +1616,19 @@ export async function renderWorkView(
     }
   });
 
+  scholiaBody.addEventListener("change", (e) => {
+    const box = e.target instanceof HTMLInputElement && e.target.matches("[data-hl-add-review]") ? e.target : null;
+    if (box) draftAddToReview = box.checked;
+  });
+
   scholiaBody.addEventListener("keydown", (e) => {
     const target = e.target as HTMLElement | null;
+    // The desk's Esc shortcut ignores form fields; the checkbox is not a text field, so Esc still closes the draft.
+    if (e.key === "Escape" && target instanceof HTMLInputElement && target.matches("[data-hl-add-review]")) {
+      e.preventDefault();
+      closeScholia();
+      return;
+    }
     if (target instanceof HTMLTextAreaElement && target.matches("[data-hl-note]") && (e.ctrlKey || e.metaKey) && e.key === "Enter") {
       e.preventDefault();
       commitHighlightNote(target);
@@ -1649,6 +1720,10 @@ export async function renderWorkView(
             if (unmounted) return;
             const idx = workHighlights.findIndex((h) => h.id === res.highlight.id);
             if (idx >= 0) workHighlights[idx] = res.highlight;
+            if (seq === lookupSeq && currentEntry?.kind === "span" && currentEntry.highlightId === hlId) {
+              // The painted span follows the nudged phrase at once; until the panel re-reads it, it would look like a draft.
+              activeSpanHighlight = { startOrd: res.highlight.startOrd, startTok, endOrd: res.highlight.endOrd, endTok };
+            }
             paintHighlights();
             if (scholiaOpen && scholiaMode === "span" && seq === lookupSeq && currentEntry?.kind === "span" && currentEntry.highlightId === hlId) {
               void inspectSpan({ startCite, startTok, endCite, endTok, highlightId: res.highlight.id }, false);
@@ -1680,7 +1755,14 @@ export async function renderWorkView(
     const saveHlBtn = target.closest<HTMLButtonElement>("[data-hl-save]");
     if (saveHlBtn && currentEntry?.kind === "span") {
       saveHlBtn.disabled = true;
-      await saveCurrentSpan(currentEntry, saveHlBtn.dataset.hlSave as HighlightReviewState, false);
+      const addToReview = scholiaBody.querySelector<HTMLInputElement>("[data-hl-add-review]")?.checked ?? true;
+      await saveCurrentSpan(currentEntry, addToReview ? "active" : "paused", false);
+      // A saved phrase re-renders the panel (the button is gone); a failed save leaves the draft to try again.
+      if (saveHlBtn.isConnected) saveHlBtn.disabled = false;
+      return;
+    }
+    if (target.closest("[data-hl-discard]") && currentEntry?.kind === "span") {
+      closeScholia();
       return;
     }
     const hlStateBtn = target.closest<HTMLButtonElement>("[data-hl-state]");
@@ -1697,7 +1779,7 @@ export async function renderWorkView(
           const idx = workHighlights.findIndex((h) => h.id === id);
           if (idx >= 0) workHighlights[idx] = res.highlight;
           patchScholiaHighlightControls(res.highlight);
-          toast(nextState === "paused" ? "Review paused (highlight kept in text)" : "Resumed in review");
+          toast(nextState === "paused" ? "Review paused (phrase kept in text)" : "Resumed in review");
         } catch (err) {
           hlStateBtn.disabled = false;
           toast(`Could not update review state: ${err instanceof Error ? err.message : String(err)}`);
@@ -1720,14 +1802,14 @@ export async function renderWorkView(
           const deletedHl = res.highlight;
           const deletedAt = res.deletedAt;
           let restored = false;
-          toast("Highlight removed", {
+          toast("Phrase removed", {
             actionLabel: "Undo",
             onAction: () => {
               if (restored) return;
               restored = true;
               void restoreDeletedHighlight(deletedHl, deletedAt).catch((err) => {
                 restored = false;
-                toast(`Could not restore highlight: ${err instanceof Error ? err.message : String(err)}`);
+                toast(`Could not restore phrase: ${err instanceof Error ? err.message : String(err)}`);
               });
             },
           });

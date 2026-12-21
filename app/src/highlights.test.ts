@@ -225,8 +225,9 @@ describe("span breakdown and enclosing-highlight renderers", () => {
       veilTranslation: true,
       interactiveWords: true,
     });
-    expect(ephemeral).toContain('data-hl-save="active"');
-    expect(ephemeral).toContain('data-hl-save="paused"');
+    expect(ephemeral).toContain("data-hl-save>Save phrase</button>");
+    expect(ephemeral).toContain('<input type="checkbox" data-hl-add-review checked> Add to review');
+    expect(ephemeral).toContain("data-hl-discard");
     expect(ephemeral).toContain('data-span-nudge="start-prev"');
     expect(ephemeral).toContain('data-sp-filter-case="Abl"');
     expect(ephemeral).toContain('data-sp-agree="2"');
@@ -292,10 +293,25 @@ describe("span breakdown and enclosing-highlight renderers", () => {
       highlight: null,
       bounds: { canExpandStart: true, canShrink: true, canExpandEnd: true },
     });
-    // In RTL, End sits on the left (‹ + extends left via end-next) and Start sits on the right (+ › extends right via start-prev).
+    // In RTL, End sits on the left (its "+ word" extends via end-next) and Start sits on the right (its "+ word" extends via start-prev).
     expect(rtlHtml.indexOf('data-span-nudge="end-next"')).toBeLessThan(rtlHtml.indexOf('data-span-nudge="start-prev"'));
-    expect(rtlHtml).toContain('data-span-nudge="end-next" title="Include next word">‹ +</button>');
-    expect(rtlHtml).toContain('data-span-nudge="start-prev" title="Include previous word">+ ›</button>');
+    expect(rtlHtml).toContain('data-span-nudge="end-next" title="Include next word" aria-label="End: include next word">+ word</button>');
+    expect(rtlHtml).toContain('data-span-nudge="start-prev" title="Include previous word" aria-label="Start: include previous word">+ word</button>');
+  });
+
+  test("a draft phrase's Add to review checkbox follows the requested state and every nudge button has a name", () => {
+    const html = renderSpanBreakdownBody({
+      readerId: "latin",
+      pack: latPack,
+      breakdown: sampleBreakdown,
+      highlight: null,
+      bounds: { canExpandStart: true, canShrink: true, canExpandEnd: true },
+      addToReview: false,
+    });
+    expect(html).toContain("<input type=\"checkbox\" data-hl-add-review> Add to review");
+    const nudges = [...html.matchAll(/<button[^>]*data-span-nudge="[^"]+"[^>]*>/g)].map((m) => m[0]);
+    expect(nudges).toHaveLength(4);
+    for (const tag of nudges) expect(tag).toMatch(/aria-label="(Start|End): [^"]+"/);
   });
 
   test("renderWordPanelBody emits enclosing highlight jumps and Expand to phrase when enabled", () => {

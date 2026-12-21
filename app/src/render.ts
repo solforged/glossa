@@ -981,6 +981,8 @@ export interface SpanBreakdownRenderInput {
   knownTags?: readonly string[];
   /** Boundary adjustment availability (reader Scholia only). */
   bounds?: { canExpandStart: boolean; canShrink: boolean; canExpandEnd: boolean };
+  /** Draft phrase only: whether "Add to review" starts checked (default true). */
+  addToReview?: boolean;
   /** Collapse facing translation behind a toggle (Veil / Source modes). */
   veilTranslation?: boolean;
   /** Render only the interactive strip, cues, and word-by-word breakdown (for Review card backs). */
@@ -1051,6 +1053,13 @@ function renderSpanTokenRow(
   return `<li class="sp-row" ${dataAttrs}>${surfaceHtml}<div class="sp-row-detail">${partsHtml}${altBadge}</div></li>`;
 }
 
+const SPAN_NUDGES = {
+  "start-prev": { sign: "+", title: "Include previous word", label: "Start: include previous word" },
+  "start-next": { sign: "−", title: "Trim first word", label: "Start: trim first word" },
+  "end-prev": { sign: "−", title: "Trim last word", label: "End: trim last word" },
+  "end-next": { sign: "+", title: "Include next word", label: "End: include next word" },
+} as const;
+
 export function renderSpanBreakdownBody(input: SpanBreakdownRenderInput): string {
   const {
     readerId,
@@ -1063,43 +1072,50 @@ export function renderSpanBreakdownBody(input: SpanBreakdownRenderInput): string
     veilTranslation = false,
     breakdownOnly = false,
     interactiveWords = false,
+    addToReview = true,
   } = input;
   const rtl = pack.dir === "rtl" || isRtlLang(pack.code);
   const dirAttr = rtl ? ' dir="rtl"' : "";
   const collectionQuery = collectionId ? `?collection=${encodeURIComponent(collectionId)}` : "";
   const analysis = analyzeSpanStructure(breakdown.tokens, (m) => pack.describeMorph(m));
 
+  // "+ word" always extends the phrase and sits on the outer side of its group; "− word" trims it.
+  const nudgeBtn = (dir: "start-prev" | "start-next" | "end-prev" | "end-next", enabled: boolean): string => {
+    const n = SPAN_NUDGES[dir];
+    return `<button type="button" class="sp-nudge-btn" data-span-nudge="${dir}"${enabled ? "" : " disabled"} title="${n.title}" aria-label="${n.label}">${n.sign} word</button>`;
+  };
+  const wordCount = `<span class="sp-adjust-count muted">${analysis.tokens.length} ${analysis.tokens.length === 1 ? "word" : "words"}</span>`;
   const adjustHtml = bounds
     ? rtl
-      ? `<div class="sp-adjust" dir="ltr" role="group" aria-label="Adjust highlight boundaries">
+      ? `<div class="sp-adjust" dir="ltr" role="group" aria-label="Adjust phrase boundaries">
           <span class="sp-adjust-group">
             <span class="sp-adjust-label">End</span>
-            <button type="button" class="sp-nudge-btn" data-span-nudge="end-next"${bounds.canExpandEnd ? "" : " disabled"} title="Include next word">‹ +</button>
-            <button type="button" class="sp-nudge-btn" data-span-nudge="end-prev"${bounds.canShrink ? "" : " disabled"} title="Trim last word">− ›</button>
+            ${nudgeBtn("end-next", bounds.canExpandEnd)}
+            ${nudgeBtn("end-prev", bounds.canShrink)}
           </span>
-          <span class="sp-adjust-count muted">${analysis.tokens.length} ${analysis.tokens.length === 1 ? "word" : "words"}</span>
+          ${wordCount}
           <span class="sp-adjust-group">
-            <button type="button" class="sp-nudge-btn" data-span-nudge="start-next"${bounds.canShrink ? "" : " disabled"} title="Trim first word">‹ −</button>
-            <button type="button" class="sp-nudge-btn" data-span-nudge="start-prev"${bounds.canExpandStart ? "" : " disabled"} title="Include previous word">+ ›</button>
+            ${nudgeBtn("start-next", bounds.canShrink)}
+            ${nudgeBtn("start-prev", bounds.canExpandStart)}
             <span class="sp-adjust-label">Start</span>
           </span>
         </div>`
-      : `<div class="sp-adjust" role="group" aria-label="Adjust highlight boundaries">
+      : `<div class="sp-adjust" role="group" aria-label="Adjust phrase boundaries">
           <span class="sp-adjust-group">
             <span class="sp-adjust-label">Start</span>
-            <button type="button" class="sp-nudge-btn" data-span-nudge="start-prev"${bounds.canExpandStart ? "" : " disabled"} title="Include previous word">‹ +</button>
-            <button type="button" class="sp-nudge-btn" data-span-nudge="start-next"${bounds.canShrink ? "" : " disabled"} title="Trim first word">− ›</button>
+            ${nudgeBtn("start-prev", bounds.canExpandStart)}
+            ${nudgeBtn("start-next", bounds.canShrink)}
           </span>
-          <span class="sp-adjust-count muted">${analysis.tokens.length} ${analysis.tokens.length === 1 ? "word" : "words"}</span>
+          ${wordCount}
           <span class="sp-adjust-group">
             <span class="sp-adjust-label">End</span>
-            <button type="button" class="sp-nudge-btn" data-span-nudge="end-prev"${bounds.canShrink ? "" : " disabled"} title="Trim last word">‹ −</button>
-            <button type="button" class="sp-nudge-btn" data-span-nudge="end-next"${bounds.canExpandEnd ? "" : " disabled"} title="Include next word">+ ›</button>
+            ${nudgeBtn("end-prev", bounds.canShrink)}
+            ${nudgeBtn("end-next", bounds.canExpandEnd)}
           </span>
         </div>`
     : "";
 
-  const stripHtml = `<div class="sp-strip" lang="${esc(pack.code)}"${dirAttr} aria-label="Highlighted words">${analysis.tokens.map((t) => {
+  const stripHtml = `<div class="sp-strip" lang="${esc(pack.code)}"${dirAttr} aria-label="Phrase words">${analysis.tokens.map((t) => {
     const attrs = `data-sp-idx="${t.index}" data-sp-role="${t.role}" data-sp-cases="${esc(t.cases.join(" "))}" data-sp-agree="${t.agreeWith.join(" ")}"`;
     const cls = `sp-tok sp-role-${t.role}${t.agreeWith.length ? " has-agree" : ""}`;
     return `<button type="button" class="${cls}" ${attrs}>${esc(t.surface)}</button>`;
@@ -1137,8 +1153,10 @@ export function renderSpanBreakdownBody(input: SpanBreakdownRenderInput): string
   let actionsHtml: string;
   if (!highlight) {
     actionsHtml = `<div class="sp-save-bar">
-      <button type="button" class="rule-btn primary" data-hl-save="active">Highlight &amp; review</button>
-      <button type="button" class="rule-btn" data-hl-save="paused">Highlight only</button>
+      <button type="button" class="sp-save-btn" data-hl-save>Save phrase</button>
+      <label class="sp-review-opt"><input type="checkbox" data-hl-add-review${addToReview ? " checked" : ""}> Add to review</label>
+      <button type="button" class="text-action muted-action sp-discard-btn" data-hl-discard>Discard</button>
+      <p class="sp-save-hint muted">Unchecked: saved in the text and notebook, but not scheduled for review.</p>
     </div>`;
   } else {
     const rev = formatHighlightReviewMeta(highlight);
@@ -1151,7 +1169,7 @@ export function renderSpanBreakdownBody(input: SpanBreakdownRenderInput): string
         <button type="button" class="text-action muted-action" data-hl-delete="${esc(highlight.id)}">Remove</button>
       </div>
       <div class="sp-hl-note-wrap">
-        <textarea class="mw-note" rows="2" dir="auto" data-hl-note aria-label="Highlight note" placeholder="Note on phrasing, syntax, or translation…">${esc(highlight.note ?? "")}</textarea>
+        <textarea class="mw-note" rows="2" dir="auto" data-hl-note aria-label="Phrase note" placeholder="Note on phrasing, syntax, or translation…">${esc(highlight.note ?? "")}</textarea>
       </div>
       <div class="sp-hl-tags">
         <div class="hl-tag-list">${renderTagChipsHtml(highlight.tags)}</div>

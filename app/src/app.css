@@ -4409,13 +4409,23 @@ dialog.fig-lightbox::backdrop {
 
 ::highlight(glossa-hl) { background-color: var(--hl-wash); }
 ::highlight(glossa-hl-overlap) { background-color: var(--hl-wash-overlap); }
+/* A draft phrase (open in the panel, not saved) has no wash: a dashed ink underline, so it never reads as a saved one. */
+::highlight(glossa-hl-draft) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
 
 @supports not selector(::highlight(glossa-hl)) {
   .w[data-hl="1"] { background: var(--hl-wash); border-radius: 2px; }
   .w[data-hl="2"] { background: var(--hl-wash-overlap); border-radius: 2px; }
+  .w[data-hl-active="draft"] { border-bottom: 2px dashed var(--accent); }
 }
 
-.w[data-hl-active] {
+/* The saved phrase open in the panel keeps its wash, with a rule under it. */
+.w[data-hl-active="saved"] {
   background: var(--hl-wash-overlap);
   box-shadow: inset 0 -1.5px var(--hl-border);
   border-radius: 2px;
@@ -4508,10 +4518,64 @@ dialog.fig-lightbox::backdrop {
 .sp-nudge-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-2); }
 .sp-nudge-btn:disabled { opacity: 0.4; cursor: default; }
 
+/* Draft phrase: one filled Save button, the review choice beside it, Discard at the far end. */
 .sp-save-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+}
+.sp-save-btn {
+  min-height: 36px;
+  padding: 0.35rem 1.1rem;
+  border: 1px solid var(--fg);
+  border-radius: var(--radius-sm);
+  background: var(--fg);
+  color: var(--bg);
+  font: 600 0.82rem/1.2 var(--ui);
+}
+.sp-save-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 82%, var(--bg)); }
+.sp-save-btn:disabled { opacity: 0.45; cursor: default; }
+.sp-review-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: 0.8rem/1.3 var(--ui);
+  cursor: pointer;
+}
+.sp-review-opt input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--fg);
+}
+.sp-discard-btn { margin-inline-start: auto; }
+.sp-save-hint {
+  flex-basis: 100%;
+  margin: 0;
+  font: 0.74rem/1.4 var(--ui);
+}
+
+/* Panel heading marker while the phrase is unsaved. */
+.scholia-head h2:has(> .sp-draft-pill) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.sp-title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-draft-pill {
+  flex: none;
+  padding: 0.08rem 0.5rem;
+  border: 1px dashed var(--accent-line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--fg);
+  font: 600 0.7rem/1.4 var(--ui);
+  letter-spacing: 0.02em;
 }
 
 .sp-hl-controls {
