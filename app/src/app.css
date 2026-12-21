@@ -838,7 +838,8 @@ button.run-here:hover .run-title,
   margin: 0 auto;
   padding: 2.6rem 1.4rem calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
-.folio.wide { max-width: 60rem; }
+.folio.wide,
+.folio:has(> #global-review-pane) { max-width: 60rem; }
 
 .folio-head { margin-bottom: var(--line); }
 .folio-head h1 {
@@ -3030,7 +3031,19 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
   font-family: var(--ui);
   font-size: 0.78rem;
   color: var(--muted);
+  min-width: 0;
+  max-width: 100%;
 }
+/* A label stays with its select; a long option list ellipsizes instead of widening the strip past the column. */
+.filter-strip label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.filter-strip select { min-width: 0; max-width: 16rem; text-overflow: ellipsis; }
 .filter-strip select,
 .mw-inline-sort select {
   appearance: none;
@@ -3119,12 +3132,15 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
   font-size: 0.96rem;
 }
 .passage-cite:hover { text-decoration: underline; }
+.passage-top > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .passage-stats {
   font-family: var(--ui);
   font-size: 0.74rem;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+/* A due label ("due now", "due Tue 22 Dec") never wraps; a long card heading beside it wraps instead. */
+.passage-due { flex: none; white-space: nowrap; }
 .passage-src { margin: 0; font-size: 1.04rem; line-height: 1.52; }
 .passage-tr { margin: 0.25rem 0 0; font-size: 0.92rem; color: var(--muted); font-style: italic; }
 .passage-src:is([lang="ar"], [lang="fa"], [lang="hbo"], [lang="he"]),
@@ -3311,6 +3327,20 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
     margin-bottom: 1rem;
   }
   .mw-filters select { flex: 1; min-height: 40px; }
+  /* Other filter strips (Study drills, Review) stack two to a row and never outgrow the screen. */
+  .filter-strip:not(.mw-filters) { gap: 0.25rem 0.85rem; }
+  .filter-strip:not(.mw-filters) > label { flex: 1 1 calc(50% - 0.5rem); }
+  .filter-strip:not(.mw-filters) select { flex: 1 1 auto; max-width: none; min-height: 40px; }
+}
+/* Words table: fixed columns so Class and Gloss keep their place whichever filter is on. */
+@media (min-width: 641px) {
+  .mw-table { table-layout: fixed; }
+  .mw-table :is(th, td) { overflow-wrap: anywhere; }
+  .mw-table :is(th, td):nth-child(1) { width: 18%; }
+  .mw-table :is(th, td):nth-child(2) { width: 12%; }
+  .mw-table :is(th, td):nth-child(4) { width: 5rem; }
+  .mw-table :is(th, td):nth-child(5) { width: 6rem; }
+  .mw-table :is(th, td):nth-child(6) { width: 5.5rem; }
 }
 .mw-section { margin: 0 0 2rem; }
 .mw-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 0.75rem; }

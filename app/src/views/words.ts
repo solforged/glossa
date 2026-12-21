@@ -8,7 +8,7 @@ import { languageLineHtml, readerHasForms, renderTopbar, wireTopbar } from "../c
 import { db } from "../db.client";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
 import type { MyCardRow, MyWordRow, MyWordsData } from "../protocol";
-import { downloadCsv, esc, grammarChipTitle } from "../render";
+import { downloadCsv, esc, formatDueDate, grammarChipTitle } from "../render";
 import { appState, languageCrumbs, languageEditions, libraryCrumbs, toast, wordsJoinReviewCopy } from "../state";
 import {
   createGrammarMatcher,
@@ -342,12 +342,12 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
         ? `<a href="#/${edition}/lemma/${c.lemmaId}?scope=language" lang="${esc(pack.code)}">${esc(c.card.lemma)}</a>`
         : `<span lang="${esc(pack.code)}">${esc(c.card.lemma)}</span>`;
       const due = !c.excerpt ? "not downloaded" : !c.inReview ? "Known · practice only"
-        : isDue(c, now) ? "due now" : `due ${new Date(c.card.dueAt!).toLocaleDateString()}`;
+        : isDue(c, now) ? "due now" : `due ${formatDueDate(c.card.dueAt!, now)}`;
       return `<li class="passage-item">
         <div class="passage-top">
           <span><span class="mw-kind">${c.card.kind === "form" ? "Form" : "Word"}</span> <a class="passage-cite" href="${href}">${esc(citeOf(c))}</a>
             · ${lemma}${c.gloss ? ` <span class="faint">(${esc(c.gloss)})</span>` : ""}${c.card.kind === "form" ? ` · ${esc(parseOf(c.card.morphUd))}` : ""}</span>
-          <span class="passage-stats">${due}</span>
+          <span class="passage-stats passage-due">${due}</span>
         </div>
         ${c.excerpt
           ? `<p class="passage-src" lang="${esc(pack.code)}"${dirAttr}>${esc(c.excerpt.before)}<mark>${esc(c.excerpt.match)}</mark>${esc(c.excerpt.after)}</p>`
@@ -408,6 +408,8 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
       btn.title = vocabCycleHint(status, hasCards);
       btn.classList.toggle("muted-action", status === VOCAB_NEW);
       renderSummary();
+      // A row the new status moves out of the active filter leaves the list instead of going stale.
+      if (!filteredWords().includes(word)) renderWords();
       // Known pauses word cards in every edition; form cards have their own schedules.
       let changed = false;
       for (const row of data.cards) {

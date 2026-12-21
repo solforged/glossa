@@ -39,6 +39,7 @@ import {
   cardButtonLabel,
   esc,
   escInlineHtml,
+  formatDueDate,
   formatHighlightReviewMeta,
   grammarChipTitle,
   grammarInventoryGroups,
@@ -886,9 +887,9 @@ export async function renderWorkView(
     appState.bootInfo.dueReviewCount = count;
     window.dispatchEvent(new Event("glossa:review-updated"));
   };
-  /** " · in review from Monday, Dec 21" for a card the daily cap of new cards holds back; nothing for one due now. */
+  /** " · in review from Mon 21 Dec" for a card the daily cap of new cards holds back; nothing for one due now. */
   const reviewFrom = (dueAt: number) => dueAt > Date.now()
-    ? ` · in review from ${new Date(dueAt).toLocaleDateString("en", { weekday: "long", month: "short", day: "numeric" })}`
+    ? ` · in review from ${formatDueDate(dueAt)}`
     : "";
 
   const applyBulkVocab = async (

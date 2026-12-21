@@ -6,7 +6,7 @@ import { readerHasForms, renderTopbar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
 import { activeDisplayScript, applyDisplayScript, loadLanguagePack } from "../packs";
 import type { ConcordanceHit, LexiconRow, ReferenceScope, SavedCardRecord, SearchResultHit } from "../protocol";
-import { esc, formSearchExamples, grammarInventoryGroups, renderLemmaReadingHtml, renderVocabStatusBar } from "../render";
+import { esc, formatDueDate, formSearchExamples, grammarInventoryGroups, renderLemmaReadingHtml, renderVocabStatusBar } from "../render";
 import { appState, findCatalogReader, go, isCollectionInstalled, languageCrumbs, languageEditions, packIdForReader, readerCrumbs, toast } from "../state";
 import { buildFtsQuery, highlightSnippet, isRtlLang, nextVocabStatus, scriptLangForText, truncateAtWord, VOCAB_KNOWN, VOCAB_LABELS, VOCAB_LEARNING, VOCAB_NEW, vocabCycleHint, type VocabStatus } from "../study";
 import { partialCoverageHtml, wirePartialCoverage } from "./library";
@@ -461,12 +461,12 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
       <ul class="conc-list">
         ${savedCards.map((c) => {
           const href = `#/${encodeURIComponent(c.corpusId)}/read/${encodeURIComponent(c.workSlug)}?cite=${encodeURIComponent(c.cite)}`;
-          const due = c.dueAt === null || c.dueAt <= now ? "due now" : `due ${new Date(c.dueAt).toLocaleDateString()}`;
+          const due = c.dueAt === null || c.dueAt <= now ? "due now" : `due ${formatDueDate(c.dueAt, now)}`;
           const note = c.userNote ? truncateAtWord(c.userNote, 120, 1) : null;
           return `<li class="lemma-card-item">
             <span class="mw-kind">${c.kind === "form" ? "Form" : "Word"}</span>
             <a class="conc-cite" href="${href}">${esc(cardWorkLabel(c))} · ${esc(c.cite)}</a>
-            <span class="passage-stats">${due}</span>
+            <span class="passage-stats passage-due">${due}</span>
             ${note ? `<span class="lemma-card-note muted" dir="auto">${esc(note.text)}${note.truncated ? "…" : ""}</span>` : ""}
           </li>`;
         }).join("")}

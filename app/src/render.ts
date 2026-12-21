@@ -997,6 +997,16 @@ export interface SpanBreakdownRenderInput {
   interactiveWords?: boolean;
 }
 
+const DUE_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const DUE_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+
+/** The one learner-facing form of a due or review date, in the local calendar: "Tue 22 Dec", with the year only when it is not this one. */
+export function formatDueDate(at: number, now = Date.now()): string {
+  const d = new Date(at);
+  const year = d.getFullYear() === new Date(now).getFullYear() ? "" : ` ${d.getFullYear()}`;
+  return `${DUE_WEEKDAYS[d.getDay()]} ${d.getDate()} ${DUE_MONTHS[d.getMonth()]}${year}`;
+}
+
 export function formatHighlightReviewMeta(h: HighlightRecord): { label: string; actionLabel: string; nextState: "active" | "paused" } {
   if (h.reviewState === "paused") {
     return { label: "Review paused", actionLabel: "Resume review", nextState: "active" };
@@ -1007,7 +1017,7 @@ export function formatHighlightReviewMeta(h: HighlightRecord): { label: string; 
   const now = Date.now();
   const dueText = h.dueAt === null || h.dueAt <= now
     ? "due now"
-    : `due ${new Date(h.dueAt).toLocaleDateString("en", { month: "short", day: "numeric" })}`;
+    : `due ${formatDueDate(h.dueAt, now)}`;
   return { label: `In review · ${dueText}`, actionLabel: "Pause review", nextState: "paused" };
 }
 

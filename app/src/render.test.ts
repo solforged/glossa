@@ -9,6 +9,7 @@ import type { Paradigm } from "../../src/lib/paradigm";
 import type { AnalysisSummary, DecodedRow } from "./protocol";
 import {
   applyReadingAid,
+  formatDueDate,
   formatReadingHtml,
   isRowVocalized,
   originalTokenText,
@@ -443,5 +444,13 @@ describe("word panel Form card and reactive grammar links", () => {
     );
     expect(learningBoth).toContain("Find aorist + optative");
     expect(learningBoth).toContain("f=Aspect%3D%7CTense%3DPast&f=Mood%3DOpt&work=euthyphro");
+  });
+});
+
+describe("formatDueDate", () => {
+  const now = new Date(2026, 11, 21, 9).getTime();
+  it("names the weekday, day and month, with the year only when it is not the current one", () => {
+    expect(formatDueDate(new Date(2026, 11, 22, 0, 5).getTime(), now)).toBe("Tue 22 Dec");
+    expect(formatDueDate(new Date(2027, 0, 3, 12).getTime(), now)).toBe("Sun 3 Jan 2027");
   });
 });

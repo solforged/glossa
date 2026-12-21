@@ -6,7 +6,7 @@ import { db } from "../db.client";
 import { formatSpanCite, normalizeTags, type HighlightReviewState } from "../highlights";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
 import type { MyHighlightRow, MyHighlightsData } from "../protocol";
-import { downloadCsv, esc, renderTagChipsHtml } from "../render";
+import { downloadCsv, esc, formatDueDate, renderRowTranslation, renderTagChipsHtml, translationLines } from "../render";
 import { appState, languageCrumbs, languageEditions, toast } from "../state";
 import { matchesTextQuery } from "../study";
 import type { ViewHost } from "../view-host";
@@ -226,13 +226,13 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
             ? "Mastered · practice only"
             : isDue(r, now)
               ? "due now"
-              : `due ${new Date(h.dueAt!).toLocaleDateString()}`;
+              : `due ${formatDueDate(h.dueAt!, now)}`;
       const toggleLabel = h.reviewState === "active" ? "Pause review" : h.reviewState === "mastered" ? "Review again" : "Resume review";
       const nextState: HighlightReviewState = h.reviewState === "active" ? "paused" : "active";
       return `<li class="passage-item" data-hl-item="${esc(h.id)}">
         <div class="passage-top">
           <span><a class="passage-cite" href="${href}">${esc(citeOf(r))}</a></span>
-          <span class="passage-stats">${esc(statusLabel)}</span>
+          <span class="passage-stats passage-due">${esc(statusLabel)}</span>
         </div>
         ${r.excerpt
           ? `<p class="passage-src hl-excerpt" lang="${esc(pack.code)}"${dirAttr}>${esc(r.excerpt.before)}<mark>${esc(r.excerpt.match)}</mark>${esc(r.excerpt.after)}</p>`
