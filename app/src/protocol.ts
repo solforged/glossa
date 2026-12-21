@@ -654,6 +654,8 @@ export interface ParadigmDrillItem {
   targets: ParadigmClozeCell[];
   /** One attested passage per target cellKey (exact form match, or lemma occurrence fallback). */
   passages?: Record<string, ParadigmDrillPassage>;
+  /** The edition's readings of the lemma (UD morphs), for a table of the requested `sharedKind` only. */
+  morphs?: string[];
 }
 
 export type StorageResumeResult =
@@ -875,6 +877,8 @@ export interface WorkerMethods {
     grammarAll?: boolean;
     /** Pack-defined cell keys eligible for blanking (computed from matching UD morphs). */
     allowedCells?: string[];
+    /** A table kind several lemmas share (`Tables.attestation.sharedKind`): its items carry the lemma's own `morphs`. */
+    sharedKind?: string;
     cellsPerParadigm?: number;
     limit?: number;
     seed?: number;

@@ -17,6 +17,7 @@ import {
   grammarFeaturesOf,
   selectFocusGrammarFeatures,
   toCsv,
+  isUninflectedLang,
   truncateAtWord,
   VOCAB_KNOWN,
   VOCAB_LABELS,
@@ -489,12 +490,16 @@ export interface GrammarLinkContext {
   hasTables?: boolean;
 }
 
-/** Reactive Find / Drill links for a word's grammar chips, targeting Learning features or the most distinctive feature. */
+/**
+ * Reactive Find / Drill links for a word's grammar chips, targeting Learning features or the most distinctive feature.
+ * A language with no inflection (Classical Chinese) has no forms search and no drills to land on, so it gets none.
+ */
 export function renderGrammarActionLinks(
   chips: readonly { key: string; label: string }[],
   statuses: Readonly<Record<string, VocabStatus>>,
   ctx: GrammarLinkContext,
 ): string {
+  if (isUninflectedLang(ctx.packId)) return "";
   const focus = selectFocusGrammarFeatures(chips, statuses);
   if (!focus.length) return "";
   const label = focus.map((c) => c.label).join(" + ");
@@ -897,7 +902,9 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
         + `${saved ? ` data-card-note="${esc(saved.userNote ?? "")}"` : ""} aria-pressed="${Boolean(saved)}" title="${esc(CARD_BUTTON_TEXT[kind].title)}">`
         + `${cardButtonLabel(kind, Boolean(saved), others)}</button>`;
     };
-    const cardBtns = `<span class="card-save-group">${cardButton("word")}${grammarFeaturesOf(first.morph).length ? cardButton("form") : ""}</span>`;
+    // A form card asks the learner to parse the word, so it is offered only where parsing exists.
+    const canSaveForm = grammarFeaturesOf(first.morph).length > 0 && !isUninflectedLang(pack.code);
+    const cardBtns = `<span class="card-save-group">${cardButton("word")}${canSaveForm ? cardButton("form") : ""}</span>`;
 
     const lemmaHref = `#/${encodeURIComponent(readerId)}/lemma/${first.lemmaId}${collectionQuery}`;
     const displayLemma = displayLemmaFor(pack, first.lemma, hit);

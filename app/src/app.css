@@ -3204,6 +3204,15 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
 .workbook {
   max-width: 40rem;
 }
+/* A drill whose Vocabulary filter matched nothing: the explanation, then the wider filters as quiet actions. */
+.wb-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin: 0;
+  font-family: var(--ui);
+  font-size: 0.85rem;
+}
 .wb-progress {
   display: flex;
   justify-content: space-between;

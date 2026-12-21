@@ -56,6 +56,7 @@ import {
   VOCAB_LEARNING,
   VOCAB_NEW,
   vocabCycleHint,
+  vocabFocusAdmits,
   type NewItemIntro,
   type ReviewState,
   type VocabStatus,
@@ -462,6 +463,32 @@ describe("web shell pure HTML renderers", () => {
     });
     expect(badgedHtml).toContain('<span class="badge">machine-tagged</span>');
     expect(html).not.toContain("machine-tagged");
+  });
+
+  test("renderWordPanelBody offers an uninflected language no form card and no parsing or form-search links", () => {
+    const html = renderWordPanelBody({
+      readerId: "chinese",
+      workSlug: "daojing",
+      cite: "1.1",
+      tokIdx: 0,
+      cards: [],
+      word: "天",
+      site,
+      pack: lzhPack,
+      analyses: [
+        { id: 1, lemmaId: 7, lemma: "天", homograph: "", morph: "NOUN Case=Loc|Gloss=heaven", src: "e", seg: null, count: 30 },
+      ],
+      dicts: {},
+      partDicts: {},
+      paradigms: {},
+      vocab: {},
+      grammar: {},
+    });
+    expect(html).toContain("Save word");
+    expect(html).toContain('class="gchips"');
+    expect(html).not.toContain("Save form");
+    expect(html).not.toContain("Drill parsing");
+    expect(html).not.toContain("/forms?");
   });
 
   test("renderWordPanelBody renders multi-paragraph Toynbee names with clickable Commedia citations", () => {
@@ -1116,6 +1143,13 @@ describe("paradigm-cell cloze drills", () => {
       .toBeLessThan(paradigmDrillTier(VOCAB_KNOWN, 0, "known", false, false));
     expect(paradigmDrillTier(VOCAB_KNOWN, 5, "frequent", true, true)).toBe(0);
     expect(paradigmDrillTier(VOCAB_NEW, 0, "frequent", false, false)).toBe(0);
+
+    // The Vocabulary filter keeps only its cohort (tiers only order it), so Known with no known words is empty.
+    const statuses: VocabStatus[] = [VOCAB_NEW, VOCAB_LEARNING, VOCAB_KNOWN];
+    expect(statuses.filter((s) => vocabFocusAdmits(s, "known"))).toEqual([VOCAB_KNOWN]);
+    expect(statuses.filter((s) => vocabFocusAdmits(s, "learning"))).toEqual([VOCAB_NEW, VOCAB_LEARNING]);
+    expect(statuses.filter((s) => vocabFocusAdmits(s, "all"))).toHaveLength(3);
+    expect(statuses.filter((s) => vocabFocusAdmits(s, "frequent"))).toHaveLength(3);
   });
 });
 

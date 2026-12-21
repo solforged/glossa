@@ -166,6 +166,7 @@ import {
   VOCAB_KNOWN,
   VOCAB_LEARNING,
   VOCAB_NEW,
+  vocabFocusAdmits,
   type DrillSource,
   type NewItemIntro,
   type ReviewScopeRow,
@@ -3963,6 +3964,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         if (seenPairs.has(pairKey)) return;
         seenPairs.add(pairKey);
         const status = lemmaById.get(analysis.lemmaId)!.status;
+        if (!vocabFocusAdmits(status, vocabFocus)) return;
         const tier = morphDrillTier(status, vocabFocus, source);
         candidates.push({ row, tokIdx, tok, segIdx, lemmaId: analysis.lemmaId, morphId: analysis.morphId, tier, rand: rng() });
       });
@@ -4142,6 +4144,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     grammar,
     grammarAll,
     allowedCells,
+    sharedKind,
     cellsPerParadigm = 3,
     limit = 10,
     seed,
@@ -4266,7 +4269,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       const rankScore = Math.log1p(l.count) + rng() * 1.5;
       const grammarPriority = grammarLemmaIds ? (grammarLemmaIds.has(l.id) ? 0 : 1) : 0;
       return { ...l, status, tier, rankScore, grammarPriority };
-    });
+    }).filter((l) => vocabFocusAdmits(l.status, vocabFocus));
     prioritized.sort((a, b) => a.grammarPriority - b.grammarPriority || a.tier - b.tier || b.rankScore - a.rankScore);
 
     const preferredKindsForUpos = (upos: string): readonly string[] => {
@@ -4341,6 +4344,11 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         ?? filtered.find((p) => !wantedKinds.length || wantedKinds.includes(p.kind))
         ?? filtered.find((p) => p.lemma === l.lemma)
         ?? filtered[0]!;
+      // A table of another class than this word's belongs to a word spelled the same (sá "that" beside sá "to sow"):
+      // that one presents it, under its own lemma and gloss, so this one never heads a table that is not its own.
+      if (wantedKinds.length && !wantedKinds.includes(paradigm.kind)
+        && queryRows<{ upos: string }>(corpusDb, "SELECT upos FROM lemmas WHERE fold = ? AND id <> ? AND count > 0", [l.fold, l.id])
+          .some((other) => preferredKindsForUpos(other.upos).includes(paradigm.kind))) continue;
 
       const targets = buildParadigmDrill(paradigm, {
         maxTargets: cellsPerParadigm,
@@ -4355,6 +4363,14 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       if (!targets.length) continue;
 
       const passages = findPassagesForLemma(l.id, targets);
+      // A table shared by several lemmas lists forms that are not this lemma's: the caller blanks only its own readings' cells.
+      const morphs = sharedKind && paradigm.kind === sharedKind
+        ? queryRows<{ ud: string }>(
+          corpusDb,
+          "SELECT DISTINCT m.ud FROM analyses a JOIN morphs m ON m.id = a.morph_id WHERE a.lemma_id = ? AND a.src = 'e'",
+          [l.id],
+        ).map((r) => r.ud)
+        : undefined;
       items.push({
         lemmaId: l.id,
         lemma: l.lemma,
@@ -4365,6 +4381,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         paradigm,
         targets,
         ...(passages ? { passages } : {}),
+        ...(morphs ? { morphs } : {}),
       });
     }
     return items;

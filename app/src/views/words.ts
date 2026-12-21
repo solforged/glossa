@@ -13,6 +13,7 @@ import { appState, languageCrumbs, languageEditions, libraryCrumbs, toast, words
 import {
   createGrammarMatcher,
   grammarFeatureLabel,
+  isUninflectedLang,
   matchesTextQuery,
   nextVocabStatus,
   VOCAB_KNOWN,
@@ -283,9 +284,11 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
       grammarEl.innerHTML = `<div class="gchips">${data.grammar.map((g) => {
         const label = featureLabel(g.feat);
         const f = encodeURIComponent(g.feat);
-        return `<span class="mw-gfeat"><button type="button" class="gchip" data-gfeat="${esc(g.feat)}" data-gstate="${g.status}" aria-pressed="${g.status !== VOCAB_NEW}" title="${esc(grammarChipTitle(label, g.status))}">${esc(label)}</button>`
-          + ` <a class="faint" href="#/${encodeURIComponent(primary)}/forms?f=${f}" title="Every ${esc(label)} in the texts">find</a>`
-          + ` <a class="faint" href="#/words/${packId}/study?tab=parsing&amp;g=${f}" title="Parse ${esc(label)} forms in context">drill</a></span>`;
+        // An uninflected language has no forms search and no parsing drill to land on.
+        const links = isUninflectedLang(packId) ? ""
+          : ` <a class="faint" href="#/${encodeURIComponent(primary)}/forms?f=${f}" title="Every ${esc(label)} in the texts">find</a>`
+            + ` <a class="faint" href="#/words/${packId}/study?tab=parsing&amp;g=${f}" title="Parse ${esc(label)} forms in context">drill</a>`;
+        return `<span class="mw-gfeat"><button type="button" class="gchip" data-gfeat="${esc(g.feat)}" data-gstate="${g.status}" aria-pressed="${g.status !== VOCAB_NEW}" title="${esc(grammarChipTitle(label, g.status))}">${esc(label)}</button>${links}</span>`;
       }).join("")}</div>`;
     }
     const current = grammarFilter;

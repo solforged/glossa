@@ -950,6 +950,22 @@ export function paradigmDrillTier(
 }
 
 /**
+ * Whether a word of `status` belongs to a drill's Vocabulary filter. "Known" keeps only known words and "Learning"
+ * every word not yet known (learning, or new); the tiers above only order a cohort, so without this a filter that
+ * matches nothing would quietly drill every word. "All" and "frequent" admit every word.
+ */
+export function vocabFocusAdmits(status: VocabStatus, vocabFocus: "all" | "known" | "learning" | "frequent"): boolean {
+  if (vocabFocus === "known") return status === VOCAB_KNOWN;
+  if (vocabFocus === "learning") return status !== VOCAB_KNOWN;
+  return true;
+}
+
+/** Whether a language has no inflection to parse or tabulate (Classical Chinese), so no parsing or paradigm drill exists for it. */
+export function isUninflectedLang(packIdOrCode: string | undefined): boolean {
+  return packIdOrCode === "lzh" || Boolean(packIdOrCode?.startsWith("lzh-"));
+}
+
+/**
  * Selects target cells to blank/quiz from a `Paradigm` record, preferring cells containing
  * learner-saved/looked-up `priorityForms` and corpus-attested cells with distinct forms, and
  * populates each target with same-paradigm distractor forms for multiple-choice mode.

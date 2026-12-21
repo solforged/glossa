@@ -80,7 +80,17 @@ function translationAttrsForWork(home: ReaderHomeData | undefined, workSlug: str
   return `${lang ? ` lang="${esc(lang)}"` : ""}${rtl ? ' dir="rtl" style="font-style:normal"' : ""}`;
 }
 
-/** Suppresses study keyboard shortcuts while modals, topbar popovers, or active interactive controls hold focus. */
+/** The keys a focused button, link or toggle activates itself with: a shortcut on them would fire the control too. */
+const ACTIVATION_KEYS: Record<string, true> = { Enter: true, " ": true };
+const NON_TEXT_INPUT_TYPES: Record<string, true> = {
+  button: true, checkbox: true, color: true, file: true, image: true, radio: true, range: true, reset: true, submit: true,
+};
+
+/**
+ * Suppresses study keyboard shortcuts while modals or topbar popovers are open and while text is being typed. A focused
+ * button or link (the one just clicked: "New set", a filter) keeps only its own activation keys, so the digit and
+ * letter shortcuts keep working after a click.
+ */
 function studyShortcutBlocked(e: KeyboardEvent): boolean {
   if (e.metaKey || e.ctrlKey || e.altKey) return true;
   if (document.getElementById("cr-palette-modal") || document.getElementById("cr-storage-modal") || document.getElementById("cr-sync-modal") || document.querySelector("dialog[open]")) return true;
@@ -90,7 +100,9 @@ function studyShortcutBlocked(e: KeyboardEvent): boolean {
   if (t.isContentEditable) return true;
   if ((t instanceof HTMLButtonElement || t instanceof HTMLInputElement) && t.disabled) return false;
   const tag = t.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON" || tag === "A" || tag === "SUMMARY";
+  if (tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (t instanceof HTMLInputElement && !Object.hasOwn(NON_TEXT_INPUT_TYPES, t.type)) return true;
+  return (tag === "INPUT" || tag === "BUTTON" || tag === "A" || tag === "SUMMARY") && Object.hasOwn(ACTIVATION_KEYS, e.key);
 }
 
 export async function renderStudyRoom(
@@ -137,9 +149,18 @@ export async function renderStudyRoom(
     paradigms: "Paradigms",
     passages: "Passages",
   };
+  // A link to a tab this language lacks (?tab=paradigms for Middle High German) lands on the first one, and says so.
+  const missingTab = initialTab && Object.hasOwn(tabLabel, initialTab) && !validTabs.includes(initialTab as StudyTab)
+    ? initialTab as StudyTab
+    : undefined;
+  const missingTabNote = missingTab && activeTab
+    ? `${tabLabel[missingTab]} is not available for ${langName}; showing ${tabLabel[activeTab]} instead.`
+    : "";
+  // An edition the link names stays in the address even when the language has only that one.
+  const editionAsked = Boolean(requestedEdition && editions.includes(requestedEdition));
   const studyHash = (tab: StudyTab | undefined, edition: string) => {
     const qs = new URLSearchParams(tab ? { tab } : {});
-    if (editions.length > 1) qs.set("ed", edition);
+    if (editions.length > 1 || editionAsked) qs.set("ed", edition);
     if (tab === "parsing" || tab === "paradigms") for (const g of initialGrammar) qs.append("g", g);
     return `#/words/${packId}/study?${qs}`;
   };
@@ -163,10 +184,13 @@ export async function renderStudyRoom(
       ${editions.length > 1 ? `<div id="study-editions">${editionLine(activeTab)}</div>` : ""}
     </header>
     ${activeTab
-      ? `<div class="tab-strip" role="tablist" id="study-tabs">
+      ? validTabs.length > 1
+        ? `<div class="tab-strip" role="tablist" id="study-tabs">
         ${validTabs.map((t) => `<button class="tab-btn" type="button" role="tab" data-tab="${t}" aria-selected="${t === activeTab}">${tabLabel[t]}</button>`).join("")}
       </div>`
+        : ""
       : `<p class="muted">${esc(home.site.shortName)} has no passages or drills available yet.</p>`}
+    ${missingTabNote ? `<p class="muted" id="study-tab-note" role="status">${esc(missingTabNote)}</p>` : ""}
     <div id="study-pane"></div>
   </main>`);
 
@@ -220,7 +244,9 @@ export async function renderStudyRoom(
 
   document.getElementById("study-tabs")?.addEventListener("click", (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-tab]");
-    if (btn) void switchTab(btn.dataset.tab as StudyTab);
+    if (!btn) return;
+    document.getElementById("study-tab-note")?.remove();
+    void switchTab(btn.dataset.tab as StudyTab);
   });
 
   if (activeTab) await switchTab(activeTab);
@@ -340,6 +366,36 @@ function grammarSelectHtml(
   </label>`;
 }
 
+/**
+ * The empty state of a drill whose Vocabulary filter keeps only some words: it names the cohort that came up empty and
+ * offers the wider ones, instead of drilling every word behind the learner's back. `unit` finishes "have <unit>".
+ */
+function vocabEmptyHtml(home: ReaderHomeData, focus: "known" | "learning", unit: string): string {
+  const text = focus === "learning"
+    ? "Every word that matches this selection is already known."
+    : home.vocab.known === 0
+      ? "No words are marked Known yet. Mark words Known while reading, or let Review promote them, and they will be drilled here."
+      : `None of your known words have ${unit} for this selection.`;
+  const options = focus === "learning"
+    ? [["all", "Drill all words"], ["known", "Drill known words"]]
+    : [["all", "Drill all words"], ["learning", "Drill learning / new words"]];
+  return `<div class="wb-empty">
+    <p class="muted">${esc(text)}</p>
+    <p class="wb-empty-actions">${options.map(([value, label]) => `<button class="text-action" type="button" data-vocab-focus="${value}">${label}</button>`).join("")}</p>
+  </div>`;
+}
+
+/** Makes the options of `vocabEmptyHtml` set the Vocabulary filter (and its select) and draw a new set. */
+function wireVocabOptions<F extends string>(stage: HTMLElement, select: HTMLSelectElement | null, choose: (focus: F) => void): void {
+  stage.querySelectorAll<HTMLButtonElement>("[data-vocab-focus]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const focus = btn.dataset.vocabFocus as F;
+      if (select) select.value = focus;
+      choose(focus);
+    });
+  });
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Parsing tab: in-context morphology parsing drills (`getMorphDrills`)
 
@@ -400,8 +456,15 @@ async function renderParsingTab(
 
   const renderCurrent = () => {
     if (!items.length) {
-      const isClassicalChinese = home.langCode === "lzh" || home.langCode.startsWith("lzh-");
-      stage.innerHTML = `<p class="muted">No inflected parsing prompts match this filter${isClassicalChinese ? " (Classical Chinese is uninflected)" : ""}${grammarFilter ? ". Try another work or word class, or All words" : ""}.</p>`;
+      if (vocabFocus === "known" || vocabFocus === "learning") {
+        stage.innerHTML = vocabEmptyHtml(home, vocabFocus, "inflected forms to parse");
+        wireVocabOptions<typeof vocabFocus>(stage, pane.querySelector<HTMLSelectElement>("#md-focus"), (focus) => {
+          vocabFocus = focus;
+          void loadSet();
+        });
+      } else {
+        stage.innerHTML = `<p class="muted">No inflected parsing prompts match this selection. Try another work, word class or grammar filter.</p>`;
+      }
       return;
     }
     if (idx >= items.length) {
@@ -481,7 +544,7 @@ async function renderParsingTab(
       fb.innerHTML = `<div class="wb-feedback">
         <div class="wb-feedback-text">
           <span class="${choice.correct ? "wb-feedback-ok" : "wb-feedback-err"}">${choice.correct ? "Correct" : `Not quite: ${esc(right ? formatMorphChoice(right.morph) : "")}`}</span>
-          <a href="#/${encodeURIComponent(readerId)}/lemma/${item.lemmaId}?scope=language" lang="${esc(pack.code)}">${esc(item.lemma)}</a>
+          <a href="#/${encodeURIComponent(readerId)}/lemma/${item.lemmaId}?scope=language" lang="${esc(pack.code)}">${esc(item.lemma)}${item.homograph ? `<sup>${esc(item.homograph)}</sup>` : ""}</a>
           ${item.gloss ? ` — <span class="muted">${esc(item.gloss)}</span>` : ""}
           · <a href="${readHref}">Open passage</a>
         </div>
@@ -664,7 +727,7 @@ async function renderParadigmsTab(
       <label>Vocabulary
         <select id="pd-focus">
           <option value="all">All words</option>
-          <option value="learning">Learning</option>
+          <option value="learning">Learning / new</option>
           <option value="known">Known</option>
           <option value="frequent">Most frequent</option>
         </select>
@@ -678,7 +741,15 @@ async function renderParadigmsTab(
 
   const renderCurrent = () => {
     if (!flatPrompts.length) {
-      stage.innerHTML = `<p class="muted">No inflection tables available for this selection.</p>`;
+      if (vocabFocus === "known" || vocabFocus === "learning") {
+        stage.innerHTML = vocabEmptyHtml(home, vocabFocus, "an inflection table to drill");
+        wireVocabOptions<typeof vocabFocus>(stage, pane.querySelector<HTMLSelectElement>("#pd-focus"), (focus) => {
+          vocabFocus = focus;
+          void loadSet();
+        });
+      } else {
+        stage.innerHTML = `<p class="muted">No inflection tables available for this selection. Try another class or grammar filter.</p>`;
+      }
       return;
     }
     if (idx >= flatPrompts.length) {
@@ -703,7 +774,7 @@ async function renderParadigmsTab(
 
     const headerTitle = item.gloss ? `${item.lemma} — ${item.gloss}` : item.lemma;
     stage.innerHTML = `<div class="wb-progress">
-        <span class="wb-progress-main" title="${esc(headerTitle)}">Form ${idx + 1} of ${flatPrompts.length} · <a href="#/${encodeURIComponent(readerId)}/lemma/${item.lemmaId}?scope=language" lang="${esc(pack.code)}">${esc(item.lemma)}</a>${item.gloss ? ` <span class="faint">(${esc(item.gloss)})</span>` : ""}</span>
+        <span class="wb-progress-main" title="${esc(headerTitle)}">Form ${idx + 1} of ${flatPrompts.length} · <a href="#/${encodeURIComponent(readerId)}/lemma/${item.lemmaId}?scope=language" lang="${esc(pack.code)}">${esc(item.lemma)}${item.homograph ? `<sup>${esc(item.homograph)}</sup>` : ""}</a>${item.gloss ? ` <span class="faint">(${esc(item.gloss)})</span>` : ""}</span>
         <span class="wb-progress-score">${score} / ${answered ? idx + 1 : idx} correct</span>
       </div>
       <div class="para-cloze-preview" id="pd-table-wrap">${tableHtml}</div>
@@ -826,6 +897,33 @@ async function renderParadigmsTab(
     renderCurrent();
   };
 
+  /**
+   * A table several lemmas share (Old Norse personal pronouns: every person in one table) is blanked only in the cells
+   * of the lemma its header names, so "ek" never heads a blank in the 3rd-person tab. Such an item is drawn again from
+   * the cells its own readings occupy; one whose readings occupy none is left out.
+   */
+  const ownCellDrills = async (items: ParadigmDrillItem[], allowedCells: string[] | undefined): Promise<ParadigmDrillItem[]> => {
+    const tables = pack.tables;
+    if (!tables) return items;
+    const own = await Promise.all(items.map(async (item) => {
+      if (!item.morphs) return item;
+      const cells = [...new Set(item.morphs.flatMap((ud) => tables.cells(ud, item.lemma)))]
+        .filter((cell) => !allowedCells || allowedCells.includes(cell));
+      if (!cells.length) return undefined;
+      const [again] = await db.call("getParadigmDrills", {
+        readerId,
+        packId,
+        lemmaId: item.lemmaId,
+        kind: item.paradigm.kind,
+        allowedCells: cells,
+        cellsPerParadigm: 2,
+        limit: 1,
+      });
+      return again;
+    }));
+    return own.filter((item): item is ParadigmDrillItem => Boolean(item));
+  };
+
   let loadSeq = 0;
   const loadSet = async () => {
     const mySeq = ++loadSeq;
@@ -840,7 +938,7 @@ async function renderParadigmsTab(
       if (!isActive() || mySeq !== loadSeq) return;
       allowedCells = [...new Set(morphs.flatMap((ud) => pack.tables!.cells(ud, "")))];
     }
-    drills = await db.call("getParadigmDrills", {
+    const drawn = await db.call("getParadigmDrills", {
       readerId,
       packId,
       kind: kindFilter || undefined,
@@ -848,9 +946,12 @@ async function renderParadigmsTab(
       grammar: activeGrammar,
       grammarAll,
       allowedCells,
+      sharedKind: pack.tables?.attestation?.sharedKind,
       cellsPerParadigm: 2,
       limit: 6,
     });
+    if (!isActive() || mySeq !== loadSeq) return;
+    drills = await ownCellDrills(drawn, allowedCells);
     if (!isActive() || mySeq !== loadSeq) return;
     flatPrompts = drills.flatMap((item) => item.targets.map((_, targetIdx) => ({ item, targetIdx })));
     idx = 0;

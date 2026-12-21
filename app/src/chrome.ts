@@ -18,6 +18,7 @@ import {
 import { db } from "./db.client";
 import { activeDisplayScript, setDisplayScript } from "./packs";
 import { esc, formatBytes, grammarInventoryGroups } from "./render";
+import { isUninflectedLang } from "./study";
 import {
     appState,
     authorLinks,
@@ -130,7 +131,7 @@ const isPhone = () => window.matchMedia(PHONE_MQ).matches;
 
 /** True when the reader carries inflected grammatical forms worth offering in the Forms view. */
 export function readerHasForms(pack: LanguagePack | undefined, inventory?: readonly string[]): boolean {
-  if (pack?.code === "lzh" || pack?.code.startsWith("lzh-")) return false;
+  if (isUninflectedLang(pack?.code)) return false;
   if (!inventory) return true;
   return Boolean(pack && grammarInventoryGroups(inventory, pack).length > 0);
 }
