@@ -10,6 +10,7 @@ import { esc } from "./render";
 import {
   appState,
   loadCatalog,
+  dismissToast,
   findCatalogReader,
   findCollectionForWork,
   hasCollectionPages,
@@ -34,6 +35,7 @@ const REFERENCE_VIEWS: Readonly<Record<string, string>> = {
 const root = document.getElementById("app")!;
 let activeCleanup: (() => void) | null = null;
 let routeSeq = 0;
+let toastPath: string | null = null;
 /** The path last rendered: a new path starts at the top, while re-rendering the same one keeps the reader's place. */
 let renderedPath = "";
 let routeFailed = false;
@@ -69,6 +71,9 @@ async function renderRoute(): Promise<void> {
   activeCleanup = null;
 
   const { path, params } = parseHash();
+  // Moving to another page ends the last page's toast; a re-render or a query change on the same page keeps it.
+  if (path !== toastPath) dismissToast();
+  toastPath = path;
   let committed = false;
   /** The outgoing view stays untouched until a view commits its markup; a superseded route never does. */
   const hostFor = (manuscript?: ManuscriptSpec): ViewHost => ({

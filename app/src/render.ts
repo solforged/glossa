@@ -305,7 +305,7 @@ export function renderRowHtml(
       <a class="${label ? "cite is-label" : "cite"}" href="#" data-cite-copy="${cite}" title="${copyLabel}"${isTitle ? ` aria-label="${copyLabel}"` : ""}>${isTitle ? "Title" : label ? esc(label) : cite}</a>
       <div class="row-actions">
         <button class="${bmCls}" type="button" data-bm="${cite}" title="${bmLabel}"${isTitle ? ` aria-label="${bmLabel}"` : ""} aria-pressed="${bookmarked}">${bookmarked ? "★" : "☆"}</button>
-        ${isTitle ? "" : `<button class="mark-known-btn" type="button" data-mark-known="${cite}" title="Mark untouched words in this passage known (k)">✓</button>`}
+        ${isTitle ? "" : `<button class="mark-known-btn" type="button" data-mark-known="${cite}" title="Mark new words in this passage known (k)">✓</button>`}
       </div>
     </div>
     ${cols.join("")}
@@ -398,7 +398,7 @@ export function grammarChipTitle(label: string, status: VocabStatus): string {
 
 /**
  * The word panel's list of a section's words to learn before reading it: the words the learner does not know yet, most
- * frequent in the section first, with untouched ones checked for the bulk actions.
+ * frequent in the section first, with new ones checked for the bulk actions.
  */
 export function renderSectionVocabBody(
   readerId: string,

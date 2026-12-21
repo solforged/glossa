@@ -51,6 +51,8 @@
   --ui: "Glossa UI", "Glossa Greek", "Glossa Fallback", Georgia, serif;
   --mono: ui-monospace, Menlo, Consolas, monospace;
   --topbar-h: calc(2.75rem + env(safe-area-inset-top, 0px));
+  /* The word panel's band at the foot of the page, also where toasts sit above it; phones give it more of the screen (Responsive). */
+  --apparatus-h: min(40vh, 22rem);
   color-scheme: light;
 }
 
@@ -252,13 +254,17 @@ mark { background: var(--hit); color: inherit; padding: 0; border-radius: var(--
   letter-spacing: 0.06em;
 }
 
+/* One placement rule: along the foot of the page, and above the word panel when one is open, so it never covers the panel's
+   text or buttons. Centered with auto margins (not left: 50%) so a phone's toast gets the full width, not half of it. */
 .toast {
   position: fixed;
-  left: 50%;
+  left: 0.75rem;
+  right: 0.75rem;
+  margin-inline: auto;
+  width: fit-content;
   bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
   z-index: 80;
-  max-width: calc(100vw - 1.5rem);
+  max-width: min(34rem, calc(100vw - 1.5rem));
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
@@ -269,7 +275,9 @@ mark { background: var(--hit); color: inherit; padding: 0; border-radius: var(--
   padding: 0.45rem 0.9rem;
   border-radius: 2px;
 }
+body:has(.desk.has-scholia) .toast { bottom: calc(var(--apparatus-h) + 0.75rem); }
 .toast-action {
+  flex: none;
   font-family: var(--ui);
   font-size: 0.76rem;
   font-weight: 500;
@@ -1617,8 +1625,6 @@ body:not(.marks-on) .tb-legend .lg-opt { opacity: 0.6; }
   --parallel-w: 61rem;
   --row-gap: 2rem;
   --desk-pad: clamp(1.2rem, 3.6vw, 3.2rem);
-  /* The word panel's band at the foot of the page; phones give it more of the screen (Responsive). */
-  --apparatus-h: min(40vh, 22rem);
   min-height: calc(100vh - var(--topbar-h));
   overflow-x: clip;
 }
@@ -2470,6 +2476,8 @@ body.mode-veil .col.translation[aria-expanded="true"] > * {
   position: fixed;
   z-index: 42;
   transform: translate(-50%, -100%);
+  /* max-content: a fixed box at left: X is otherwise squeezed to the room right of X and wraps to three rows. */
+  width: max-content;
   max-width: calc(100vw - 1.5rem);
   display: inline-flex;
   flex-wrap: wrap;
@@ -2489,6 +2497,7 @@ body.mode-veil .col.translation[aria-expanded="true"] > * {
   right: 0.65rem;
   bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
   top: auto;
+  width: auto;
   max-width: none;
   transform: none;
   justify-content: space-between;
@@ -2500,6 +2509,7 @@ body.mode-veil .col.translation[aria-expanded="true"] > * {
 .sel-count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .sel-sep { width: 1px; height: 0.85rem; background: var(--border); }
 .sel-btn {
+  white-space: nowrap;
   color: var(--muted);
   padding: 0.12rem 0.25rem;
   border-bottom: 1.5px solid transparent;
@@ -3839,7 +3849,7 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
 
 /* ------------------------------------------------------------------ Responsive & Print */
 @media (max-width: 1119px) {
-  .desk { --apparatus-h: min(60vh, 30rem); }
+  :root { --apparatus-h: min(60vh, 30rem); }
 }
 
 @media (max-width: 900px) {

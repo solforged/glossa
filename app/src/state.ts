@@ -610,8 +610,13 @@ export interface ToastOptions {
   durationMs?: number;
 }
 
-export function toast(msg: string, options?: ToastOptions): void {
+/** Drops the toast on screen, with its Undo: a route change calls it so an Undo never outlives the page it belongs to. */
+export function dismissToast(): void {
   document.querySelectorAll(".toast").forEach((n) => n.remove());
+}
+
+export function toast(msg: string, options?: ToastOptions): void {
+  dismissToast();
   const el = document.createElement("div");
   el.className = "toast";
   const span = document.createElement("span");

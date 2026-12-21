@@ -392,8 +392,8 @@ export async function renderWorkView(
         ${isManuscriptReader ? renderExplicitTailpiece(readerId, meta.work.collection, meta.work.title, slug) : ""}
 
         ${workHasLemmas ? `<div class="work-complete-bar no-print">
-          <button class="rule-btn" type="button" id="mark-work-known">Mark remaining untouched words known</button>
-          <span class="ui-text muted">Keeps Learning words untouched</span>
+          <button class="rule-btn" type="button" id="mark-work-known">Mark remaining new words known</button>
+          <span class="ui-text muted">Learning words stay as they are</span>
         </div>` : ""}
 
         <nav class="work-foot no-print" aria-label="Adjacent works">
@@ -1308,6 +1308,9 @@ export async function renderWorkView(
     if (changed.size) refreshTokenMarks([...changed]);
     if (result.review) setDueReviewCount(result.review.dueReviewCount);
     if (!learned.size) return;
+    // Lemmas are stored in the pack's base script; show them in the one the page is set to.
+    const script = activeDisplayScript(readerId, pack);
+    const names = [...learned.keys()].map((l) => script ? script.convert(l) : l).join(", ");
     const undo = async () => {
       try {
         // Cards first: a word with review cards no longer offers New.
@@ -1323,12 +1326,12 @@ export async function renderWorkView(
         if (dueReviewCount !== undefined) setDueReviewCount(dueReviewCount);
         refreshTokenMarks([...learned.values()].map((w) => w.lemmaId));
         for (const c of created) syncCard({ ...c, id: undefined });
-        toast(`${[...learned.keys()].join(", ")} is New again`);
+        toast(`${names} is New again`);
       } catch (err) {
         toast(`Undo failed: ${err instanceof Error ? err.message : String(err)}`);
       }
     };
-    toast(`Learning ${[...learned.keys()].join(", ")}: looked up twice${result.review ? reviewFrom(result.review.dueAt) : ""}`, {
+    toast(`Learning ${names}: looked up twice${result.review ? reviewFrom(result.review.dueAt) : ""}`, {
       actionLabel: "Undo",
       onAction: () => void undo(),
     });
@@ -2272,12 +2275,27 @@ export async function renderWorkView(
       selBarEl.style.top = "";
       selBarEl.classList.remove("is-below");
     } else {
-      const placeBelow = minT < 92;
+      // Below the selection by default: the line above is usually the passage being compared with, and a drop cap sits
+      // there. Above it only when the window has no room below; a selection taller than the window leaves no free
+      // side, and the bar then sits at the foot of the window.
+      const gap = 8;
       const barW = selBarEl.offsetWidth || 260;
-      const cx = Math.min(window.innerWidth - barW / 2 - 12, Math.max(barW / 2 + 12, (minL + maxR) / 2));
+      const barH = selBarEl.offsetHeight || 32;
+      const topLimit = (document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0) + gap;
+      // An open word panel covers the foot of the window; the bar stays above it.
+      const floor = (scholiaOpen ? scholiaEl.getBoundingClientRect().top : window.innerHeight) - gap;
+      const fitsBelow = maxB + gap + barH <= floor;
+      const fitsAbove = minT - gap - barH >= topLimit;
+      // Centered on the selection and kept inside the text column, so it never starts left of the gutter text.
+      const col = textEl.getBoundingClientRect();
+      const lo = Math.max(gap, col.left);
+      const hi = Math.min(window.innerWidth - gap, col.right);
+      const cx = hi - lo < barW ? (lo + hi) / 2 : Math.min(hi - barW / 2, Math.max(lo + barW / 2, (minL + maxR) / 2));
       selBarEl.style.left = `${cx}px`;
-      selBarEl.style.top = placeBelow ? `${maxB + 10}px` : `${minT - 10}px`;
-      selBarEl.classList.toggle("is-below", placeBelow);
+      selBarEl.style.top = fitsBelow ? `${maxB + gap}px`
+        : fitsAbove ? `${minT - gap}px`
+        : `${floor - barH}px`;
+      selBarEl.classList.toggle("is-below", fitsBelow || !fitsAbove);
     }
   };
 
@@ -2319,7 +2337,7 @@ export async function renderWorkView(
     if (act === "new-known") {
       await applyBulkVocab(
         { readerId, lemmaIds: ids, status: VOCAB_KNOWN, onlyNew: true },
-        "No untouched words in selection",
+        "No new words in selection",
         (n) => `Marked ${n} new ${n === 1 ? "word" : "words"} known`,
       );
     } else if (act === "all-known") {
@@ -2346,8 +2364,8 @@ export async function renderWorkView(
   document.getElementById("mark-work-known")?.addEventListener("click", () => {
     void applyBulkVocab(
       { readerId, workSlug: slug, status: VOCAB_KNOWN, onlyNew: true },
-      `No untouched words left in ${meta.work.title}`,
-      (n) => `Marked ${n} untouched ${n === 1 ? "word" : "words"} in ${meta.work.title} known`,
+      `No new words left in ${meta.work.title}`,
+      (n) => `Marked ${n} ${n === 1 ? "word" : "words"} in ${meta.work.title} known`,
     );
   });
 
@@ -2493,8 +2511,8 @@ export async function renderWorkView(
       const cite = markBtn.dataset.markKnown!;
       await applyBulkVocab(
         { readerId, workSlug: slug, cite, status: VOCAB_KNOWN, onlyNew: true },
-        `No untouched words left in ${cite}`,
-        (n) => `Marked ${n} untouched ${n === 1 ? "word" : "words"} in ${cite} known`,
+        `No new words left in ${passageLabel(cite)}`,
+        (n) => `Marked ${n} ${n === 1 ? "word" : "words"} in ${passageLabel(cite)} known`,
       );
       return;
     }
@@ -2770,7 +2788,7 @@ export async function renderWorkView(
         hideSelBar();
       } else if (scholiaOpen) closeScholiaToWord();
     } else if (e.key === "k" && !e.metaKey && !e.ctrlKey && !e.altKey) {
-      // With a word in the apparatus, k marks that word Known; otherwise every untouched word in the line read.
+      // With a word in the apparatus, k marks that word Known; otherwise every new word in the line read.
       const dot = scholiaOpen && scholiaMode === "word" ? scholiaBody.querySelector<HTMLButtonElement>(".an-dot") : null;
       if (dot) {
         const prev = Number(dot.dataset.cycleStatus) as VocabStatus;
@@ -2790,8 +2808,8 @@ export async function renderWorkView(
       if (cite && cite !== "t") {
         void applyBulkVocab(
           { readerId, workSlug: slug, cite, status: VOCAB_KNOWN, onlyNew: true },
-          `No untouched words left in ${cite}`,
-          (n) => `Marked ${n} untouched ${n === 1 ? "word" : "words"} in ${cite} known`,
+          `No new words left in ${passageLabel(cite)}`,
+          (n) => `Marked ${n} ${n === 1 ? "word" : "words"} in ${passageLabel(cite)} known`,
         );
       }
     } else if (e.key === "m" && !e.metaKey && !e.ctrlKey && !e.altKey) {
