@@ -93,6 +93,21 @@ const CHUNK_SIZE = 45;
 const PASSAGE_JUMP_CHARS = 360;
 const UNANNOTATED_SKIP = ".w, .speaker, .slabel, .lnum, .chap, .prose-label, .note-btn, .hl-btn, .source-notes, .hist-fig-btn";
 
+/** Punctuation that closes on the word before it ("," "·" "׃" "。" "”"), not dashes or opening marks. */
+const CLOSING_PUNCTUATION = /^[\p{Po}\p{Pe}\p{Pf}]+/u;
+
+/** Puts `el` after `word` and the closing punctuation that follows it, so the two are never parted. */
+function insertAfterClosingPunctuation(word: HTMLElement, el: HTMLElement): void {
+  const next = word.nextSibling;
+  const run = next instanceof Text ? CLOSING_PUNCTUATION.exec(next.data)?.[0] : undefined;
+  if (!(next instanceof Text) || !run) {
+    word.after(el);
+    return;
+  }
+  if (run.length < next.length) next.splitText(run.length);
+  next.after(el);
+}
+
 /** Names a saved phrase's end marker for hover and screen readers: its note, else a plain label. */
 function labelPhraseMarker(btn: HTMLElement, note: string | null | undefined): void {
   const preview = note ? truncateAtWord(note, 64, 1).text : "Saved phrase";
@@ -652,9 +667,14 @@ export async function renderWorkView(
     if (draftRanges.length && cssHl) cssHl.registry.set("glossa-hl-draft", new cssHl.HighlightCtor(...draftRanges));
   };
 
-  /** Paints saved highlights (disjoint per-block CSS Custom Highlight washes + token fallback + out-of-flow end markers). */
+  /** Paints saved highlights (disjoint per-block CSS Custom Highlight washes + token fallback + end markers). */
   const paintHighlights = () => {
-    textEl.querySelectorAll(".hl-end").forEach((b) => b.remove());
+    textEl.querySelectorAll(".hl-end").forEach((b) => {
+      const parent = b.parentNode;
+      b.remove();
+      // Rejoins the punctuation a marker was set after with the text it was split from.
+      parent?.normalize();
+    });
     textEl.querySelectorAll<HTMLElement>(".w[data-hl]").forEach((w) => {
       delete w.dataset.hl;
     });
@@ -695,11 +715,12 @@ export async function renderWorkView(
       paintedRows.push(words);
     }
 
-    // The end markers go in first so live CSS Highlight ranges split around them. Each sits in an empty positioned
-    // inline right after its last word (see `.hl-end`): out of flow, so it never comes between the word and its punctuation.
+    // The end markers go in first so live CSS Highlight ranges split around them. Each follows its last word and that
+    // word's closing punctuation (see `.hl-end`), after a word joiner that keeps it on the word's line.
     for (const [endEl, hs] of endMap) {
       const end = document.createElement("span");
       end.className = "hl-end no-print";
+      end.append("\u2060");
       const tabs = document.createElement("span");
       tabs.className = "hl-tabs";
       hs.forEach((h, i) => {
@@ -712,7 +733,7 @@ export async function renderWorkView(
         tabs.append(btn);
       });
       end.append(tabs);
-      endEl.insertAdjacentElement("afterend", end);
+      insertAfterClosingPunctuation(endEl, end);
     }
 
     const cssHl = getCssHighlights();

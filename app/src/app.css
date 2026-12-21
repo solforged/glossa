@@ -4605,21 +4605,18 @@ dialog.fig-lightbox::backdrop {
   border-radius: 2px;
 }
 
-/* The marker at the end of a saved phrase is a tab hung above the end edge of its last word. It sits in an empty
-   positioned inline (.hl-end) and takes no inline width, and, being out of flow, no line-break opportunity: the word keeps
-   its punctuation, and saving a phrase never re-wraps a line. Logical insets follow the text direction, so the tab hangs
-   over the phrase from its inline-end edge in Hebrew and Arabic as well. Several phrases ending on one word line up in
-   reading order, the last one at the edge. */
-.hl-end { position: relative; }
+/* The marker at the end of a saved phrase is a tab set after its last word and that word's closing punctuation
+   ("laeso,▤"), as a footnote mark is: in the line, so it never covers the words around it or the line above, and never
+   between a word and its punctuation. A word joiner before it keeps it on the word's line. Several phrases ending on one
+   word share the row, numbered in reading order. */
+.hl-end { user-select: none; }
 .hl-tabs {
-  position: absolute;
-  inset-inline-end: 0;
-  bottom: calc(100% - 0.18rem);
-  display: flex;
+  display: inline-flex;
   gap: 2px;
+  margin-inline-start: 0.12em;
+  vertical-align: text-top;
   white-space: nowrap;
   text-indent: 0;
-  user-select: none;
 }
 .hl-btn {
   position: relative;
