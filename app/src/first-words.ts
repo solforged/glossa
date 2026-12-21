@@ -27,8 +27,9 @@ const LANGUAGE_INCIPITS: Readonly<Record<PackId, Incipit>> = {
 
 /**
  * The opening of the first work of a reader (`reader`) or of one of its collections (`reader/collection`), as the
- * edition sets it. A page whose first work has no entry here (front matter, a title, a fragment that begins mid-text)
- * shows no incipit rather than another work's.
+ * edition sets it, or of the work the page is known by where that is not the first (Vergil: the Aeneid, not the
+ * Eclogues). A page with no entry here (front matter, a title, a fragment that begins mid-text) shows no incipit
+ * rather than another work's.
  */
 const INCIPITS: Readonly<Record<string, Incipit>> = {
   "greek/homer": { word: "μῆνιν", source: "Iliad 1.1" },
@@ -47,7 +48,7 @@ const INCIPITS: Readonly<Record<string, Incipit>> = {
   "greek/marcus": { word: "Παρὰ", source: "Meditations 1.1" },
   "greek/lucian": { word: "ὥσπερ", source: "True Histories 1.1" },
   "greek/anna": { word: "Ῥέων", source: "Alexiad, Prologue 1" },
-  "latin/vergil": { word: "Tityre", source: "Eclogues 1.1" },
+  "latin/vergil": { word: "Arma", source: "Aeneid 1.1" },
   "latin/horace": { word: "Maecenas", source: "Odes 1.1" },
   "latin/tibullus": { word: "Divitias", source: "Elegies 1.1" },
   "latin/propertius": { word: "Cynthia", source: "Elegies 1.1" },
