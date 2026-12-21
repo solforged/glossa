@@ -253,7 +253,7 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
           <input class="hl-tag-input" type="text" data-hl-tag-input list="hl-all-tags" autocomplete="off" spellcheck="false" placeholder="Add tag…" />
         </div>
         <div class="mw-card-foot">
-          <textarea class="mw-note" rows="1" dir="auto" data-note-hl="${esc(h.id)}" placeholder="Note on phrasing, syntax, or translation…">${esc(h.note ?? "")}</textarea>
+          <textarea class="mw-note" rows="1" dir="auto" data-note-hl="${esc(h.id)}" placeholder="Note on phrasing or translation…">${esc(h.note ?? "")}</textarea>
           <button class="text-action muted-action" type="button" data-toggle-hl-state="${nextState}" data-hl-id="${esc(h.id)}">${toggleLabel}</button>
           <button class="text-action muted-action" type="button" data-remove-hl="${esc(h.id)}">Remove</button>
         </div>
