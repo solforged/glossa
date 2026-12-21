@@ -4038,6 +4038,57 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
     color: var(--muted);
     line-height: 1.25;
   }
+
+  /* Words list: each row stacks as a card. Line 1 word + status, line 2 gloss, line 3 class · N in texts · N× looked up.
+     Empty parts are hidden; the separators only show between parts that exist. */
+  .mw-table, .mw-table tbody { display: block; }
+  .mw-table thead {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .mw-table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0;
+    padding: var(--line-quarter) 0;
+    border-top: 1px solid var(--rule);
+  }
+  .mw-table tbody tr:first-child { border-top: 0; }
+  .mw-table tbody tr td,
+  .mw-table tbody tr:first-child td,
+  .mw-table tbody tr:last-child td {
+    display: block;
+    padding: 0;
+    text-align: left;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .mw-table td:empty { display: none; }
+  .mw-table td:first-child { order: 1; flex: 1 1 0; font-size: 1.05rem; }
+  .mw-table td.mw-status { order: 2; flex: none; margin-left: 0.75rem; }
+  .mw-table td.mw-status .text-action { white-space: nowrap; font-size: 0.86rem; }
+  .mw-table td:nth-child(3) { order: 3; flex: 0 0 100%; margin-top: 0.15rem; }
+  .mw-table td.lex-col-class { order: 4; font-size: 0.78rem; }
+  .mw-table td.mw-texts { order: 5; }
+  .mw-table td.mw-lookups { order: 6; }
+  .mw-table td:is(.lex-col-class, .mw-texts, .mw-lookups) {
+    flex: none;
+    margin-top: 0.1rem;
+    font-family: var(--ui);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .mw-table td.mw-texts::after { content: " in texts"; }
+  .mw-table td.mw-lookups::after { content: " looked up"; }
+  /* The in-texts count is always present, so only it depends on the class being there. */
+  .mw-table td.mw-texts::before,
+  .mw-table td.mw-lookups::before { content: "·"; margin: 0 0.4em; }
+  .mw-table td.mw-texts::before { display: none; }
+  .mw-table td.lex-col-class:not(:empty) ~ .mw-texts::before { display: inline; }
+  .mw-table .lex-pos-sub { display: none; }
 }
 
 @media (max-width: 600px) {

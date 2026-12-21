@@ -297,7 +297,7 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
       wordsEl.innerHTML = `<p class="muted">No words match. Words appear here once you mark them or look them up while reading.</p>`;
       return;
     }
-    wordsEl.innerHTML = `<div class="table-scroll"><table class="ruled-table">
+    wordsEl.innerHTML = `<div class="table-scroll"><table class="ruled-table mw-table">
       <thead><tr><th>Word</th><th class="lex-col-class">Class</th><th>Gloss</th><th class="num">In texts</th><th class="num">Looked up</th><th class="num">Status</th></tr></thead>
       <tbody>${rows.slice(0, wordsShown).map((w) => {
         const pos = pack.describeMorph(w.morph).pos;
@@ -305,9 +305,9 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
           <td><a href="#/${encodeURIComponent(w.readerId)}/lemma/${w.lemmaId}?scope=language" lang="${esc(pack.code)}">${esc(w.lemma)}</a><span class="lex-pos-sub">${esc(pos)}</span></td>
           <td class="lex-col-class muted" style="font-style:italic">${esc(pos)}</td>
           <td>${esc(w.gloss)}</td>
-          <td class="num">${w.count.toLocaleString("en")}</td>
-          <td class="num">${w.lookups ? `${w.lookups}×` : ""}</td>
-          <td class="num"><button class="text-action${w.status === VOCAB_NEW ? " muted-action" : ""}" type="button" data-cycle-word="${w.lemmaId}" data-edition="${esc(w.readerId)}" data-cycle-status="${w.status}" title="Click to cycle New, Learning, Known">${VOCAB_LABELS[w.status]}</button></td>
+          <td class="num mw-texts">${w.count.toLocaleString("en")}</td>
+          <td class="num mw-lookups">${w.lookups ? `${w.lookups}×` : ""}</td>
+          <td class="num mw-status"><button class="text-action${w.status === VOCAB_NEW ? " muted-action" : ""}" type="button" data-cycle-word="${w.lemmaId}" data-edition="${esc(w.readerId)}" data-cycle-status="${w.status}" title="Click to cycle New, Learning, Known">${VOCAB_LABELS[w.status]}</button></td>
         </tr>`;
       }).join("")}</tbody>
     </table></div>
