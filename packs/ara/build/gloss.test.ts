@@ -61,4 +61,20 @@ describe("Arabic gloss extraction", () => {
     expect(lex.lookup("بِ", undefined, "ADP")?.gloss).toBe("");
     expect(lex.lookup("ب", undefined, "X")?.gloss).toBe("The second letter");
   });
+
+  test("Lane numbers its paragraphs once: a numbered paragraph's senses take letters, and a lone paragraph is not numbered", () => {
+    const entry = (xml: string): LaneEntry => ({ file: "f0.xml", supplement: false, roots: ["fqr"], head: "فَقِيرٌ", itype: "", xml });
+    const parts = (xml: string) => articleOf(entry(`<entryFree><form><orth lang="ar">faqiyrN</orth></form>${xml}</entryFree>`), { limit: 1000 }, new Map())
+      .article.sections.map((section) => ({ label: section.label, markers: section.senses!.map((sense) => sense.marker) }));
+    // Perseus leaves the first paragraph and sense unmarked: -b2- and -A2- are the second.
+    expect(parts("A hollow dug around a shoot. ― -b2- A well. -A2- Also, a man. ― -b2- Broken-backed. -A3- A third."))
+      .toEqual([
+        { label: "<strong>1.</strong> ", markers: ["a.", "b."] },
+        { label: "<strong>2.</strong> ", markers: ["a.", "b."] },
+        { label: "<strong>3.</strong> ", markers: [undefined] },
+      ]);
+    expect(parts("A hollow. ― -b2- A well. ― -b3- A pool.")).toEqual([{ label: undefined, markers: ["1.", "2.", "3."] }]);
+    // An empty first paragraph does not leave a lone "1." before the real one.
+    expect(parts("-A2- Only this.")).toEqual([{ label: undefined, markers: [undefined] }]);
+  });
 });

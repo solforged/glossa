@@ -124,7 +124,7 @@ export function parseLewisShort(xml: string, wanted: (key: string) => boolean): 
     const orth = lead.find((child): child is Element => child.nodeType === 1 && (child as Element).localName === "orth");
     if (!orth) throw new Error(`${what}: no headword`);
     const head = plain(render(orth)).replace(/(?<=\p{L})[-‑](?=\p{L})/gu, "");
-    const grammar = tidy(lead.filter((child) => child !== orth).map(render).join("")).replace(/^[,:;\s—–]+/u, "");
+    let grammar = tidy(lead.filter((child) => child !== orth).map(render).join("")).replace(/^[,:;\s—–]+/u, "");
     const senseEls = elements(root).filter((el) => el.localName === "sense");
     if (root.getElementsByTagName("sense").length !== senseEls.length) throw new Error(`${what}: a sense is not a child of the entry`);
     // Perseus divides a numbered sense where a label begins (I. "who has drunk enough", I. "Prop."): the number is shown once.
@@ -136,6 +136,13 @@ export function parseLewisShort(xml: string, wanted: (key: string) => boolean): 
       previous = n;
       return gloss ? [shown ? { marker: shown, gloss } : { gloss }] : [];
     });
+    // Perseus opens the first <sense> inside the lead's parenthesis ("dĕus, i (" then "voc. sing. deus, …"), so the
+    // lead ends mid-sentence: the parenthetical belongs to the sense, which is where the dictionary continues it.
+    const open = grammar.lastIndexOf("(");
+    if (senses.length && open >= 0 && !grammar.includes(")", open)) {
+      senses[0] = { ...senses[0]!, gloss: tidy(`${grammar.slice(open)} ${senses[0]!.gloss}`) };
+      grammar = grammar.slice(0, open).replace(/[\s,;:]+$/u, "");
+    }
     if (!senses.length && !grammar) throw new Error(`${what}: empty entry`);
     // The part of speech is in the lead or, as often, in the opening sense (multus: "comp. plus; … adj.").
     const classes = classesOf([...lead, ...senseEls.slice(0, 1)].filter((child): child is Element => child.nodeType === 1), head);

@@ -48,11 +48,14 @@ interface Rendering {
   beta: boolean;
 }
 
+/** Autenrieth's file prints some parentheses full-width ("(ἐ）"), which sit loose in the line: ASCII ones read right. */
+export const normalizeWidth = (text: string): string => text.replace(/（/gu, "(").replace(/）/gu, ")");
+
 /** The HTML of a node's content: italics for translations, Greek converted, everything else as text. */
 function render(node: Node, how: Rendering, greek = false): string {
   if (node.nodeType === 3) {
     const text = (node.nodeValue ?? "").replace(/\s+/gu, " ");
-    return esc(greek && how.beta ? betaToUnicode(text) : text);
+    return esc(normalizeWidth(greek && how.beta ? betaToUnicode(text) : text));
   }
   if (node.nodeType !== 1) return "";
   const el = node as Element;
@@ -95,14 +98,19 @@ function senseMarker(n: string): string | undefined {
 // ---------------------------------------------------------------------------------------------------------------
 // Autenrieth
 
+/** The longest note on forms (τίθημι's runs to 390 characters, the longest to 580) before a colon opens the senses. */
+const AUTENRIETH_NOTE_MAX = 700;
+
 /**
  * Autenrieth's entries run on: the headword, a note on forms up to the first colon, then the senses numbered (1), (2)
  * in the text and divided by dashes. The note becomes the grammar line and the numbered parts the senses.
  */
-function autenriethSections(body: string): { grammar?: string; senses: Sense[] } {
+export function autenriethSections(body: string): { grammar?: string; senses: Sense[] } {
   const colon = body.indexOf(":");
-  const grammar = colon >= 0 && colon < 260 ? tidy(body.slice(0, colon)).replace(/^,\s*/u, "") : "";
-  const rest = tidy(colon >= 0 && colon < 260 ? body.slice(colon + 1) : body);
+  const note = colon >= 0 && colon < AUTENRIETH_NOTE_MAX;
+  const grammar = note ? tidy(body.slice(0, colon)).replace(/^,\s*/u, "") : "";
+  // An entry without a note still continues its headword with a comma (", onos = …"): the comma has nothing to follow.
+  const rest = tidy(note ? body.slice(colon + 1) : body).replace(/^,\s*/u, "");
   const starts: { at: number; end: number; n: number }[] = [];
   let next = 1;
   for (const m of rest.matchAll(/(?:^|[\s—–])\((\d+)\)\s/gu)) {

@@ -90,6 +90,8 @@ const CLASSES: Record<string, string[]> = {
 /** Elements that carry nothing for a reader: page breaks, the editors' notes, etymologies and derivative lists. */
 const DROP: Record<string, true> = { page: true, problem: true, etym: true, der: true, checked: true, form: true };
 const BLOCK: Record<string, true> = { examples: true, ex: true, sense: true, snum: true };
+/** A sense's elements that are not running text: its definitions, citations, cross-references and sub-senses. */
+const SENSE_PARTS: Record<string, true> = { def: true, examples: true, ex: true, see: true, sense: true, snum: true };
 const MAX_SENSES = 30;
 const MAX_EXAMPLES = 2;
 const MAX_GLOSS = 320;
@@ -253,6 +255,13 @@ function sensesOf(nodes: readonly Node[], out: Sense[], see: string[], seeSenses
         const marker = snum ? plain(snum) : `${attr(node, "num")}.`;
         const own: Sense[] = [];
         sensesOf(kids.filter((child) => nameOf(child) !== "sense" && nameOf(child) !== "snum"), own, see, seeSenses);
+        // Many senses (Toller's "III. used of Christ", þeód-cyning's "I. the king of a whole nation …") state the
+        // meaning as running text beside the number, outside any <def>: it is the sense's gloss, ahead of the citations.
+        const bare = inline(kids.filter((child) => child.type === "text" || (isTag(child) && !Object.hasOwn(SENSE_PARTS, child.name) && !Object.hasOwn(DROP, child.name))), MAX_GLOSS);
+        if (bare) {
+          if (own[0] && !own[0].gloss) own[0] = { ...own[0], gloss: bare };
+          else own.unshift({ gloss: bare });
+        }
         const [first, ...rest] = own;
         out.push(first ? { marker, ...first } : { marker, gloss: "" }, ...rest);
         sensesOf(kids.filter((child) => nameOf(child) === "sense"), out, see, seeSenses);

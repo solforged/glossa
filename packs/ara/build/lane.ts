@@ -249,6 +249,13 @@ const tidy = (html: string): string =>
 
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII"];
 
+/** A sense's number as letters: 1 → a, 26 → z, 27 → aa. */
+export function senseLetters(n: number): string {
+  let letters = "";
+  for (let rest = n; rest > 0; rest = Math.floor((rest - 1) / 26)) letters = String.fromCharCode(97 + ((rest - 1) % 26)) + letters;
+  return letters;
+}
+
 /** The verb form as grammars name it ("form II"), or the class of a quadriliteral. */
 function formLabel(itype: string): string {
   if (!itype || itype === "alphabetical letter") return itype ? "letter of the alphabet" : "";
@@ -366,17 +373,20 @@ export function articleOf(entry: LaneEntry, options: LaneOptions, unconverted: U
   }
   const clean = (html: string): string => html.replace(/^[\s,;:―]+/u, "").replace(/[\s―]+$/u, "");
   const sections: ArticleSection[] = [];
-  for (const paragraph of paragraphs) {
-    const senses: Sense[] = paragraph.senses.filter((sense) => clean(sense.html)).map((sense) => ({
-      ...(paragraph.senses.length > 1 ? { marker: `${sense.n}.` } : {}),
+  const kept = paragraphs.map((paragraph) => ({ ...paragraph, senses: paragraph.senses.filter((sense) => clean(sense.html)) }))
+    .filter((paragraph) => paragraph.senses.length);
+  // The paragraphs are numbered 1, 2, … and so are the senses inside one: where both show, the senses take letters, so a
+  // paragraph's bold "1." is not followed by a second "1." and is never numbered without a sibling paragraph.
+  const numbered = kept.length > 1;
+  for (const paragraph of kept) {
+    const senses: Sense[] = paragraph.senses.map((sense) => ({
+      ...(paragraph.senses.length > 1 ? { marker: `${numbered ? senseLetters(sense.n) : sense.n}.` } : {}),
       gloss: clean(sense.html),
     }));
-    if (senses.length) {
-      sections.push({
-        ...(paragraphs.length > 1 ? { label: `<strong>${paragraph.n}.</strong> ` } : {}),
-        senses,
-      });
-    }
+    sections.push({
+      ...(numbered ? { label: `<strong>${paragraph.n}.</strong> ` } : {}),
+      senses,
+    });
   }
   if (!sections.length) sections.push({ senses: [{ gloss: "" }] });
   const label = formLabel(entry.itype);
