@@ -46,7 +46,7 @@ async function renderWordsIndex(host: ViewHost): Promise<() => void> {
         s.learning ? `${s.learning.toLocaleString("en")} learning` : "",
         s.known ? `${s.known.toLocaleString("en")} known` : "",
         s.cards ? `${s.cards.toLocaleString("en")} ${s.cards === 1 ? "card" : "cards"}` : "",
-        s.highlights ? `${s.highlights.toLocaleString("en")} ${s.highlights === 1 ? "highlight" : "highlights"}` : "",
+        s.highlights ? `${s.highlights.toLocaleString("en")} ${s.highlights === 1 ? "phrase" : "phrases"}` : "",
       ].filter(Boolean)
       : [];
     return { id, name: appState.catalog!.languages[id]!.name, counts, weight: s ? s.learning + s.known + s.lookedUp + s.cards + s.highlights : 0 };

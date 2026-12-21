@@ -308,11 +308,11 @@ export function editionMatterHtml(readerId: string, active?: string, hasForms = 
   return matterLineHtml(editionLinks(readerId, active, hasForms, referenceQuery(collectionId)));
 }
 
-/** A language's own pages, under the title of each: words, highlights, drills, and the review queue. */
+/** A language's own pages, under the title of each: words, phrases, drills, and the review queue. */
 export function languageLineHtml(packId: string, active?: "words" | "highlights" | "study" | "review"): string {
   return matterLineHtml([
     { href: `#/words/${packId}`, label: "Words", on: active === "words" },
-    { href: `#/words/${packId}/highlights`, label: "Highlights", on: active === "highlights" },
+    { href: `#/words/${packId}/phrases`, label: "Phrases", on: active === "highlights" },
     { href: `#/words/${packId}/study`, label: "Study", on: active === "study" },
     { href: `#/review/${packId}`, label: "Review", on: active === "review" },
   ]);
@@ -339,7 +339,7 @@ export function renderTopbar(options: TopbarOptions): string {
   const pageLang = options.pack?.code ?? readerLangCode(options.readerId);
   const reading = options.reading;
 
-  // Highlights and grammar: Marks switch with its legend, and the grammatical-form picker, in Aa's closed expander.
+  // Phrases and grammar: Marks switch with its legend, and the grammatical-form picker, in Aa's closed expander.
   let highlightBody = "";
   if (reading) {
     const lensHtml = reading.lens.length
@@ -367,7 +367,7 @@ export function renderTopbar(options: TopbarOptions): string {
       </div>
       <div class="tb-pop-sec">
         <div class="tb-pop-row">
-          <button class="tb-switch" type="button" id="tb-hl-saved" role="switch" aria-checked="${reading.highlightsOn}" title="Show your saved phrase and passage highlights in the text"><span class="tb-switch-track" aria-hidden="true"></span>Saved highlights</button>
+          <button class="tb-switch" type="button" id="tb-hl-saved" role="switch" aria-checked="${reading.highlightsOn}" title="Show your saved phrases in the text"><span class="tb-switch-track" aria-hidden="true"></span>Saved phrases</button>
         </div>
       </div>
       ${lensHtml}
@@ -452,7 +452,7 @@ export function renderTopbar(options: TopbarOptions): string {
           ${LINE_HEIGHTS.map((l) => `<button type="button" class="tb-seg-btn" data-leading-set="${l.id}" aria-pressed="${curLeading === l.id}">${l.label}</button>`).join("")}
         </div>
       </div>
-      ${reading ? `<details class="tb-aa-more" id="tb-aa-more"><summary>Highlights and grammar</summary>${highlightBody}</details>` : ""}
+      ${reading ? `<details class="tb-aa-more" id="tb-aa-more"><summary>Phrases and grammar</summary>${highlightBody}</details>` : ""}
       </div>
       <button type="button" class="tb-aa-close mobile-only" id="tb-aa-close" aria-label="Close reading settings">×</button>
     </div>`;
@@ -764,7 +764,7 @@ export function wireTopbar(options: {
     chooseLens();
     lens!.focus();
   });
-  // "Highlight a form…" in the palette: Aa with Highlights and grammar open and the form picker focused.
+  // "Highlight a form…" in the palette: Aa with Phrases and grammar open and the form picker focused.
   const aaBtn = document.getElementById("tb-btn-aa") as HTMLButtonElement | null;
   if (lens && aaBtn && aaMore) {
     appState.paletteContext.onOpenHighlight = () => {
@@ -1165,7 +1165,7 @@ export function openCommandPalette(): void {
       ...(reader
         ? [
           { title: "Words", hint: `What you are learning in ${appState.catalog?.languages[reader.pack]?.name ?? reader.language}`, run: () => go(`#/words/${reader.pack}`) },
-          { title: "Highlights", hint: `Saved phrases and passage notes in ${appState.catalog?.languages[reader.pack]?.name ?? reader.language}`, run: () => go(`#/words/${reader.pack}/highlights`) },
+          { title: "Phrases", hint: `Saved phrases and passage notes in ${appState.catalog?.languages[reader.pack]?.name ?? reader.language}`, run: () => go(`#/words/${reader.pack}/phrases`) },
           { title: "Study", hint: "Passages · Parsing · Paradigms", run: () => go(`#/words/${reader.pack}/study?ed=${readerHash}`) },
         ]
         : [{ title: "Words", hint: "What you are learning, by language", run: () => go("#/words") }]),

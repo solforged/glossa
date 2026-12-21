@@ -1037,7 +1037,7 @@ async function renderReviewPane(
   const KIND_LABELS: Readonly<Record<ReviewItemKind, string>> = {
     word: "Words",
     form: "Forms",
-    highlight: "Highlights",
+    highlight: "Phrases",
   };
 
   const renderFilters = () => {
@@ -1269,7 +1269,7 @@ async function renderReviewPane(
       }
       if (lastLapsed?.kind === "highlight" && lastLapsed.id === id) lastLapsed = null;
       if (!unmounted && isActive()) await renderCard();
-      const label = nextState === "paused" ? "Review paused (highlight kept in text)" : "Moved back to active review";
+      const label = nextState === "paused" ? "Review paused (phrase kept in text)" : "Moved back to active review";
       let restored = false;
       toast(label, {
         actionLabel: "Undo",
@@ -1358,7 +1358,7 @@ async function renderReviewPane(
           if (unmounted || !isActive()) return;
           if (!res.highlight) {
             await renderCard();
-            toast("Highlight was removed — cannot undo rating");
+            toast("Phrase was removed — cannot undo rating");
             return;
           }
           restoredItem = { ...entry.item, highlight: res.highlight };
@@ -1395,7 +1395,7 @@ async function renderReviewPane(
   const renderLapseCue = () => {
     if (!lastLapsed) return "";
     if (lastLapsed.kind === "highlight") {
-      return `<p class="wb-lapse-cue muted">Highlight (${esc(lastLapsed.label)}) is still marked Mastered. <button class="text-action" type="button" id="rv-demote-lapsed">Move back to active review</button></p>`;
+      return `<p class="wb-lapse-cue muted">Phrase (${esc(lastLapsed.label)}) is still marked Mastered. <button class="text-action" type="button" id="rv-demote-lapsed">Move back to active review</button></p>`;
     }
     const rtl = isRtlLang(lastLapsed.lang);
     return `<p class="wb-lapse-cue muted"><bdi lang="${esc(lastLapsed.lang)}"${rtl ? ' dir="rtl"' : ""}>${esc(lastLapsed.lemma)}</bdi> is still marked Known. <button class="text-action" type="button" id="rv-demote-lapsed">Move back to Learning</button></p>`;
@@ -1716,14 +1716,14 @@ async function renderReviewPane(
       : `<button class="text-action muted-action" type="button" id="rv-hl-resume">${h.reviewState === "mastered" ? "Move back to active review" : "Resume review"}</button>`;
 
     renderCardFrame({
-      kindLabel: "Highlight",
+      kindLabel: "Phrase",
       langCode: item.langCode,
       langName: item.langName,
       dirAttr,
       citeLabel,
       promptCls: "is-span",
       excerpt: item.excerpt,
-      askHtml: isShortPhrase ? "Read and construe this phrase" : "Read and construe the highlighted passage",
+      askHtml: isShortPhrase ? "Read and construe this phrase" : "Read and construe this passage",
       answerHtml: `${noteHtml}${tagsHtml}${trHtml}
         <details class="rv-breakdown" id="rv-breakdown">
           <summary>Word &amp; structure breakdown</summary>
@@ -1733,7 +1733,7 @@ async function renderReviewPane(
           <a href="${readHref}">Open passage</a>
           ${!editingNote ? `<button class="text-action muted-action" type="button" id="rv-note-edit">${h.note ? "Edit note" : "Add note"}</button>` : ""}
           ${pauseAction}
-          <button class="text-action muted-action" type="button" id="rv-delete">Remove highlight</button>
+          <button class="text-action muted-action" type="button" id="rv-delete">Remove phrase</button>
         </div>`,
       ratings,
     });
@@ -1788,7 +1788,7 @@ async function renderReviewPane(
     });
 
     wireDeleteItem({
-      noun: "highlight",
+      noun: "phrase",
       corpusId: h.corpusId,
       wasDue,
       tags: h.tags,
@@ -2206,7 +2206,7 @@ function renderReviewIndex(host: ViewHost, languages: readonly { summary: Langua
       [
         e.due ? `${e.due.toLocaleString("en")} due` : "",
         e.cards ? `${e.cards.toLocaleString("en")} ${e.cards === 1 ? "card" : "cards"}` : "",
-        e.highlights ? `${e.highlights.toLocaleString("en")} ${e.highlights === 1 ? "highlight" : "highlights"}` : "",
+        e.highlights ? `${e.highlights.toLocaleString("en")} ${e.highlights === 1 ? "phrase" : "phrases"}` : "",
       ].filter(Boolean).join(" · ")
     }</small></a></li>`).join("")}</ul>
   </main>`);
@@ -2254,7 +2254,7 @@ export async function renderReview(
   <main class="folio">
     <header class="folio-head">
       <h1>Review${lang ? ` · ${esc(langName)}` : ""}</h1>
-      ${lang ? `<p class="folio-meta" id="review-vocab-meta">${vocabMeta(summaries)}</p>${languageLineHtml(lang, "review")}` : `<p class="folio-meta">Cards from the passages where you met each word or highlighted a phrase</p>`}
+      ${lang ? `<p class="folio-meta" id="review-vocab-meta">${vocabMeta(summaries)}</p>${languageLineHtml(lang, "review")}` : `<p class="folio-meta">Cards from the passages where you met each word or saved a phrase</p>`}
     </header>
     <div id="global-review-pane"></div>
   </main>`);

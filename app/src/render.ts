@@ -766,8 +766,8 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
   const sourceBadges = sourceNotes ?? site.sourceNotes;
   const rtlLang = pack.dir === "rtl" || isRtlLang(pack.code);
   const enclosingHtml = enclosingHighlights?.length
-    ? `<div class="wp-enclosing-hl" role="group" aria-label="Enclosing highlights">${enclosingHighlights.map((h) =>
-        `<button type="button" class="wp-hl-jump" data-open-highlight="${esc(h.id)}">In highlight: <span lang="${esc(pack.code)}"${rtlLang ? ' dir="rtl"' : ""}>“${esc(h.preview)}”</span> →</button>`,
+    ? `<div class="wp-enclosing-hl" role="group" aria-label="Enclosing phrases">${enclosingHighlights.map((h) =>
+        `<button type="button" class="wp-hl-jump" data-open-highlight="${esc(h.id)}">In phrase: <span lang="${esc(pack.code)}"${rtlLang ? ' dir="rtl"' : ""}>“${esc(h.preview)}”</span> →</button>`,
       ).join("")}</div>`
     : "";
   const glossHtml = contextGloss ? `<p lang="en"><strong>In context:</strong> ${esc(contextGloss)}</p>` : "";
@@ -933,7 +933,7 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
         ${renderStatusDot(pack.code, first.lemma, first.homograph, first.lemmaId, first.morph, status, lookups)}
       </div>
       ${otherReadings}
-      <div class="wp-learn-bar">${cardBtns}${i === 0 && canExpandPhrase ? `<button type="button" class="card-save-btn wp-expand-phrase" data-expand-phrase title="Inspect or highlight a phrase starting from this word">Expand to phrase</button>` : ""}</div>
+      <div class="wp-learn-bar">${cardBtns}${i === 0 && canExpandPhrase ? `<button type="button" class="card-save-btn wp-expand-phrase" data-expand-phrase title="Inspect or save a phrase starting from this word">Expand to phrase</button>` : ""}</div>
       ${renderWordPanelNoteRow(savedAtToken)}
       ${formCardHtml}
       ${dictBlock}

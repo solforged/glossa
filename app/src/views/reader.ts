@@ -694,9 +694,9 @@ export async function renderWorkView(
         btn.className = "hl-btn no-print";
         btn.dataset.hlOpen = h.id;
         btn.textContent = hs.length === 1 ? "¶" : `¶${i + 1}`;
-        const preview = h.note ? truncateAtWord(h.note, 64, 1).text : "Saved highlight";
+        const preview = h.note ? truncateAtWord(h.note, 64, 1).text : "Saved phrase";
         btn.title = preview;
-        btn.setAttribute("aria-label", `Open highlight: ${preview}`);
+        btn.setAttribute("aria-label", `Open phrase: ${preview}`);
         endEl.insertAdjacentElement("afterend", btn);
       }
     }
@@ -1567,9 +1567,9 @@ export async function renderWorkView(
         if (idx >= 0) workHighlights[idx] = res.highlight;
         const btn = textEl.querySelector<HTMLButtonElement>(`.hl-btn[data-hl-open="${CSS.escape(id)}"]`);
         if (btn) {
-          const preview = res.highlight.note ? truncateAtWord(res.highlight.note, 64, 1).text : "Saved highlight";
+          const preview = res.highlight.note ? truncateAtWord(res.highlight.note, 64, 1).text : "Saved phrase";
           btn.title = preview;
-          btn.setAttribute("aria-label", `Open highlight: ${preview}`);
+          btn.setAttribute("aria-label", `Open phrase: ${preview}`);
         }
         toast("Saved");
       } catch (err) {
@@ -1815,11 +1815,11 @@ export async function renderWorkView(
             },
           });
         } else {
-          toast("Highlight removed");
+          toast("Phrase removed");
         }
       } catch (err) {
         hlDelBtn.disabled = false;
-        toast(`Could not remove highlight: ${err instanceof Error ? err.message : String(err)}`);
+        toast(`Could not remove phrase: ${err instanceof Error ? err.message : String(err)}`);
       }
       return;
     }
@@ -2168,7 +2168,7 @@ export async function renderWorkView(
     const total = selectedLemmaIds.length;
     const newCount = selectedLemmaIds.filter((id) => (vocabStatuses[id] ?? VOCAB_NEW) === VOCAB_NEW).length;
     const spanBtns = selectedSpan
-      ? `<button type="button" class="sel-btn is-primary" data-sel-act="highlight">Highlight</button>
+      ? `<button type="button" class="sel-btn is-primary" data-sel-act="highlight">Save phrase</button>
          <button type="button" class="sel-btn" data-sel-act="inspect">Inspect</button>`
       : "";
     const vocabBtns = total > 0

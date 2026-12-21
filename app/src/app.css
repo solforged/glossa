@@ -668,7 +668,7 @@ button.run-here:hover .run-title,
   --aa-control: 40px;
   padding: 0;
 }
-/* The title stays put while the settings scroll, once Highlights and grammar pushes the panel past the viewport. */
+/* The title stays put while the settings scroll, once Phrases and grammar pushes the panel past the viewport. */
 .tb-aa:not([hidden]) { display: flex; flex-direction: column; }
 .tb-pop.tb-aa {
   max-height: calc(100vh - var(--topbar-h) - 1rem);

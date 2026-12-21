@@ -1,4 +1,4 @@
-// Highlights: a language's saved phrases and passage spans across all its editions — filterable by
+// Phrases: a language's saved phrases and passage spans across all its editions — filterable by
 // tag, work, review state, and text, with inline note/tag editing, pause/resume, and Anki CSV export.
 import { PACK_CODES, type PackId } from "../../../src/sites/registry";
 import { languageLineHtml, readerHasForms, renderTopbar, wireTopbar } from "../chrome";
@@ -15,14 +15,14 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
   const { root } = host;
   const editions = languageEditions(packId);
   const langName = appState.catalog?.languages[packId]?.name ?? packId;
-  const crumbs = [...languageCrumbs(packId, langName), { label: "Highlights" }];
+  const crumbs = [...languageCrumbs(packId, langName), { label: "Phrases" }];
   if (!editions.length) {
     host.commit(`${renderTopbar({ crumbs, lang: packId, activeNav: "highlights" })}
     <main class="folio">
-      <header class="folio-head"><h1>Highlights · ${esc(langName)}</h1>${languageLineHtml(packId, "highlights")}</header>
-      <p class="muted">No ${esc(langName)} edition is on this device, so there are no texts to show your highlights in. Open one from the <a href="#/">Library</a>.</p>
+      <header class="folio-head"><h1>Phrases · ${esc(langName)}</h1>${languageLineHtml(packId, "highlights")}</header>
+      <p class="muted">No ${esc(langName)} edition is on this device, so there are no texts to show your phrases in. Open one from the <a href="#/">Library</a>.</p>
     </main>`);
-    document.title = `Highlights · ${langName}`;
+    document.title = `Phrases · ${langName}`;
     appState.paletteContext = {};
     return wireTopbar({});
   }
@@ -50,7 +50,7 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
     <header class="folio-head">
       <div class="folio-row">
         <div class="folio-title">
-          <h1>Highlights · ${esc(data.langName)}</h1>
+          <h1>Phrases · ${esc(data.langName)}</h1>
           <p class="folio-meta" id="hl-summary"></p>
         </div>
       </div>
@@ -85,10 +85,10 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
     </div>
     <section class="mw-section">
       <div class="mw-heading">
-        <h2 class="lang-heading">Saved highlights <span class="faint" id="hl-count"></span></h2>
+        <h2 class="lang-heading">Saved phrases <span class="faint" id="hl-count"></span></h2>
         <div class="mw-heading-actions">
           <a class="text-action" id="hl-review-due" href="#/review/${packId}?kind=highlight" hidden></a>
-          <button class="text-action" type="button" id="hl-export">Export highlights (CSV)</button>
+          <button class="text-action" type="button" id="hl-export">Export phrases (CSV)</button>
         </div>
       </div>
       <div id="hl-list"></div>
@@ -96,7 +96,7 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
     <datalist id="hl-all-tags"></datalist>
   </main>`);
 
-  document.title = `Highlights · ${data.langName}`;
+  document.title = `Phrases · ${data.langName}`;
   appState.paletteContext = { readerId: primary };
 
   const summaryEl = document.getElementById("hl-summary")!;
@@ -172,7 +172,7 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
       if (isDue(r, now)) due++;
     }
     const parts = [
-      `${data.highlights.length} ${data.highlights.length === 1 ? "highlight" : "highlights"}`,
+      `${data.highlights.length} ${data.highlights.length === 1 ? "phrase" : "phrases"}`,
       active ? `${active} in review${due ? ` (${due} due)` : ""}` : "",
       mastered ? `${mastered} mastered` : "",
       paused ? `${paused} paused` : "",
@@ -209,8 +209,8 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
     countEl.textContent = `(${rows.length.toLocaleString("en")})`;
     if (!rows.length) {
       listEl.innerHTML = data.highlights.length
-        ? `<p class="muted">No highlights match the current filter.</p>`
-        : `<p class="muted">No highlights yet. Drag across a phrase or sentence while reading and tap <strong>Highlight</strong> (or tap <strong>Expand to phrase</strong> inside any word lookup) to collect and review constructions here.</p>`;
+        ? `<p class="muted">No phrases match the current filter.</p>`
+        : `<p class="muted">No phrases yet. Drag across a phrase or sentence while reading and tap <strong>Save phrase</strong> (or tap <strong>Expand to phrase</strong> inside any word lookup) to collect and review constructions here.</p>`;
       return;
     }
 
@@ -402,7 +402,7 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
         const deletedHl = res.highlight;
         const deletedAt = res.deletedAt;
         let restored = false;
-        toast("Highlight removed", {
+        toast("Phrase removed", {
           actionLabel: "Undo",
           onAction: () => {
             if (restored) return;
@@ -422,20 +422,20 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
                   }
                   renderAll();
                 }
-                toast("Highlight restored");
+                toast("Phrase restored");
               } catch (err) {
                 restored = false;
-                toast(`Could not restore highlight: ${err instanceof Error ? err.message : String(err)}`);
+                toast(`Could not restore phrase: ${err instanceof Error ? err.message : String(err)}`);
               }
             })();
           },
         });
       } else {
-        toast("Highlight removed");
+        toast("Phrase removed");
       }
     } catch (err) {
       rmBtn.disabled = false;
-      toast(`Could not remove highlight: ${err instanceof Error ? err.message : String(err)}`);
+      toast(`Could not remove phrase: ${err instanceof Error ? err.message : String(err)}`);
     }
   });
 
@@ -460,7 +460,7 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
     const rows = filtered();
     const isRtl = data.langDir === "rtl";
     const fileBase = `${packId}-${new Date().toISOString().slice(0, 10)}`;
-    downloadCsv(`${fileBase}-highlights.csv`, [
+    downloadCsv(`${fileBase}-phrases.csv`, [
       ["Front", "Back", "Tags", "Citation"],
       ...rows.map((r) => {
         const rawPassage = r.excerpt
@@ -473,7 +473,7 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
         return [front, backParts.join("<br><br>"), r.highlight.tags.join(" "), citeOf(r)];
       }),
     ]);
-    toast(`Exported ${rows.length} ${rows.length === 1 ? "highlight" : "highlights"}`);
+    toast(`Exported ${rows.length} ${rows.length === 1 ? "phrase" : "phrases"}`);
   });
 
   applyDisplayScript(root, primary, pack);

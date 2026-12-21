@@ -110,6 +110,11 @@ async function renderRoute(): Promise<void> {
         if (seq !== routeSeq) return;
         finish(await renderReview(hostFor(), packId, params.get("kind") ?? undefined, params.get("tag") ?? undefined));
       } else if (packId && segs[2] === "highlights") {
+        // The notebook of highlights became Phrases; old links follow it.
+        history.replaceState(null, "", `#/words/${packId}/phrases${params.size ? `?${params}` : ""}`);
+        await renderRoute();
+        return;
+      } else if (packId && segs[2] === "phrases") {
         const { renderHighlights } = await import("./views/highlights");
         if (seq !== routeSeq) return;
         finish(await renderHighlights(hostFor(), packId, params.get("tag") ?? undefined));
