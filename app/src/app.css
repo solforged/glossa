@@ -783,6 +783,12 @@ body:not(.marks-on) .tb-legend .lg-opt { opacity: 0.6; }
   font-variant-caps: normal;
   font-variant-numeric: oldstyle-nums;
   letter-spacing: 0;
+  /* A section's heading can be long. */
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
 }
 /* Key hints (Esc, the palette key): --muted text and an edge from the same ink, so both clear 4.5:1 and 3:1 in every theme. */
 .kbd-hint {
@@ -1915,6 +1921,22 @@ body.mode-source .row {
   overflow-wrap: anywhere;
   text-align: end;
 }
+/*
+ * A section's heading in place of its slug: one line that ends in an ellipsis rather than breaking inside a word. The
+ * gutter is too narrow for most headings, so the label hangs from its start edge and runs on into the column gap.
+ */
+.cite.is-label {
+  align-self: flex-start;
+  width: calc(100% + 1.5rem);
+  max-width: none;
+  margin-inline-end: -1.5rem;
+  padding-inline-start: 0.25rem;
+  overflow: hidden;
+  overflow-wrap: normal;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .cite:hover { color: var(--accent); }
 
 /* Under the citation inside the gutter, so a tall row keeps actions near the top and a 1-line row never clips them. */
@@ -1989,6 +2011,7 @@ body.mode-source .row {
     border-bottom: 1px solid var(--border);
   }
   body:not(.mode-source) :where(.desk-main.is-narrow) .row-gutter:has(.passage-jump) .cite { text-align: start; }
+  body:not(.mode-source) :where(.desk-main.is-narrow) .row-gutter:has(.passage-jump) .cite.is-label { width: auto; margin-inline-end: 0; padding-inline-start: 0; }
   body:not(.mode-source) :where(.desk-main.is-narrow) .row-gutter:has(.passage-jump) .row-actions {
     position: static;
     flex-direction: row;
@@ -4092,6 +4115,7 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
     padding-top: 0;
   }
   .cite { text-align: start; }
+  .cite.is-label { width: auto; max-width: 100%; margin-inline-end: 0; padding-inline-start: 0; }
   .row-actions { position: static; flex-direction: row; gap: 0.35rem; margin-top: 0; opacity: 0.85; }
   /* Keep the return jump in reach throughout a long run of Persian couplets and its translation. */
   body:not(.mode-source) .row-gutter:has(.passage-jump) {

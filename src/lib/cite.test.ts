@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { corpusDir } from "../../scripts/core/outputs";
 import { READERS, type ReaderId } from "../sites/registry";
 import type { ReaderSite } from "../sites/types";
-import { citeKey, formatCite, isBareCite, resolveCite as resolveWork, type CiteWork } from "./cite";
+import { citeKey, formatCite, formatSectionCite, isBareCite, resolveCite as resolveWork, type CiteWork } from "./cite";
 
 const stanza = [{ name: "Stanza" }];
 const works: CiteWork[] = [
@@ -33,6 +33,12 @@ describe("formatCite", () => {
   });
   test("does not repeat the division the abbreviation names", () => {
     expect(formatCite(work("aeneid-1"), "1.742")).toBe("Aen. 1.742");
+  });
+});
+
+describe("formatSectionCite", () => {
+  test("names a slug-cited section by its heading after the abbreviation", () => {
+    expect(formatSectionCite({ abbr: "Urf. 1" }, "Leben und Kosmos")).toBe("Urf. 1 · Leben und Kosmos");
   });
 });
 

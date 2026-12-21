@@ -19,6 +19,7 @@ import {
   renderRowTranslation,
   renderWordPanelBody,
   resolveTokenAid,
+  sectionLabel,
 } from "./render";
 import { VOCAB_LEARNING, VOCAB_NEW } from "./study";
 
@@ -72,6 +73,33 @@ describe("aligned row pair indexing", () => {
     expect(html).toContain('<div class="l" style="--pair:2">');
     expect(html).toContain('<p class="prose" style="--pair:1">The Master said.</p>');
     expect(html).toContain('<p class="prose" style="--pair:2">Is it not pleasant?</p>');
+  });
+});
+
+describe("section rows cited by a slug", () => {
+  const head = (cite: string, text: string): DecodedRow => ({
+    id: 1,
+    ord: 0,
+    cite,
+    continues: false,
+    sourceUnits: [{ kind: "head", lines: [[["Prolog", [1]], " ", text]] }],
+    translationSides: [[{ kind: "head", lines: ["Prologue in Heaven"] }]],
+  });
+
+  it("names the section by its heading in the gutter and keeps the full label in the title", () => {
+    const row = head("prolog", "im Himmel");
+    expect(sectionLabel(row)).toBe("Prolog im Himmel");
+    const html = renderRowHtml(row, BASE_SITE, lzhPack, ["src"], {}, {}, false, { levels: [], sources: {} });
+    expect(html).toContain('<a class="cite is-label" href="#" data-cite-copy="prolog" title="Copy link to Prolog im Himmel">Prolog im Himmel</a>');
+    expect(html).toContain('data-cite-label="Prolog im Himmel"');
+  });
+
+  it("falls back to the translation heading and leaves numbered rows alone", () => {
+    expect(sectionLabel({ ...head("h-1", ""), sourceUnits: [] })).toBe("Prologue in Heaven");
+    expect(sectionLabel(head("1.742", "x"))).toBeUndefined();
+    expect(sectionLabel(head("t", "x"))).toBeUndefined();
+    const html = renderRowHtml(head("1.742", "x"), BASE_SITE, lzhPack, ["src"], {}, {}, false, { levels: [], sources: {} });
+    expect(html).toContain('<a class="cite" href="#" data-cite-copy="1.742" title="Copy link to passage 1.742">1.742</a>');
   });
 });
 

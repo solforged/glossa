@@ -1,6 +1,6 @@
 // Critical-edition Reading Desk: facing text (Parallel / Veil / Source) above the Scholia apparatus.
 // The work's contents open as a drawer from the running line.
-import { formatCite } from "../../../src/lib/cite";
+import { formatCite, formatSectionCite, isBareCite } from "../../../src/lib/cite";
 import { readerHasForms, renderTopbar, setRunningCite, syncReadingBar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
 import {
@@ -903,6 +903,24 @@ export async function renderWorkView(
   const reviewFrom = (dueAt: number) => dueAt > Date.now()
     ? ` · in review from ${formatDueDate(dueAt)}`
     : "";
+
+  /**
+   * A passage's citation as the reader prints it ("Aen. 1.2"). A section cited by a slug is named by its heading
+   * ("Faust I · Prolog im Himmel"); so is a numbered part of one ("trueber-tag.3" is part 3 of "Trüber Tag. Feld.").
+   */
+  const citeText = (cite: string): string => {
+    const dot = cite.lastIndexOf(".");
+    const part = dot > 0 && !isBareCite(cite) ? cite.slice(0, dot) : undefined;
+    const row = textEl.querySelector<HTMLElement>(`.row[data-cite="${CSS.escape(cite)}"]`);
+    const partOf = part && textEl.querySelector<HTMLElement>(`.row[data-cite="${CSS.escape(part)}"]`);
+    if (row?.dataset.citeLabel) return formatSectionCite(meta.work, row.dataset.citeLabel);
+    if (partOf && partOf.dataset.citeLabel) return formatSectionCite(meta.work, `${partOf.dataset.citeLabel} ${cite.slice(dot + 1)}`);
+    return formatCite(meta.work, cite);
+  };
+
+  /** A passage as the reader prints it, for messages that name the passage a button acted on. */
+  const passageLabel = (cite: string): string => cite === "t" ? meta.work.title
+    : readerId === "edda" ? `${meta.work.title} ${cite}` : citeText(cite);
 
   const applyBulkVocab = async (
     args: Parameters<typeof db.call<"bulkSetVocabStatus">>[1],
@@ -2399,8 +2417,7 @@ export async function renderWorkView(
       }
       const row = noteBtn.closest<HTMLElement>(".row")!;
       const cite = row.dataset.noteRange ?? row.dataset.cite!;
-      const passage = cite === "t" ? meta.work.title
-        : readerId === "edda" ? `${meta.work.title} ${cite}` : formatCite(meta.work, cite);
+      const passage = passageLabel(cite);
       // An author, book and date fit on one line as “Bellows (1923)”. Retain the full citation below.
       const attribution = credit.replace(/\.$/, "");
       const byline = attribution.replace(/^(?:[^ ,;]+ )*([^ ,;]+), [^,;]+ (\(\d{4}\))$/, "$1 $2");
@@ -2488,7 +2505,7 @@ export async function renderWorkView(
       const cite = citeLink.dataset.citeCopy!;
       const url = `${location.origin}${location.pathname}#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(slug)}?cite=${encodeURIComponent(cite)}`;
       navigator.clipboard?.writeText(url).catch(() => {});
-      toast(`Copied link to ${cite === "t" ? "title" : formatCite(meta.work, cite)}`);
+      toast(`Copied link to ${cite === "t" ? "title" : citeText(cite)}`);
       return;
     }
 
@@ -2614,7 +2631,7 @@ export async function renderWorkView(
       rec,
       ...(appState.bootInfo.recentProgress ?? []).filter((p) => !(p.corpusId === readerId && p.workSlug === slug)),
     ].slice(0, 5);
-    setRunningCite(cite === "t" ? "" : formatCite(meta.work, cite));
+    setRunningCite(cite === "t" ? "" : citeText(cite));
     // Highlight matching outline entry
     const outlineLinks = document.querySelectorAll<HTMLAnchorElement>("#contents-drawer [data-jump-ord]");
     let activeLink: HTMLAnchorElement | null = null;

@@ -9,6 +9,7 @@ import type { PackedSiteMeta } from "../../src/lib/pack-codec";
 import { selectParadigm, type Paradigm } from "../../src/lib/paradigm";
 import type { WorkInfo } from "../../src/sites/types";
 import { resolvePackId } from "../../src/sites/registry";
+import { isBareCite } from "../../src/lib/cite";
 import { analyzeSpanStructure, type SpanTokenBreakdown } from "./highlights";
 import type { AnalysisSummary, CardKind, DecodedRow, HighlightRecord, SavedCardRecord, SectionVocab, SpanBreakdownData, VocabStateRecord } from "./protocol";
 import {
@@ -214,6 +215,19 @@ function renderTextUnit(
     `<div class="l">${plainTrText(l)}${i === last ? notes : ""}</div>`).join("")}${last < 0 ? notes : ""}</div>`;
 }
 
+/**
+ * The heading of a row cited by a slug ("prolog", "h-1") instead of a number, as the reader names it ("Prolog im
+ * Himmel"); undefined for numbered rows, the title row and slug rows with no heading of their own.
+ */
+export function sectionLabel(row: Pick<DecodedRow, "cite" | "sourceUnits" | "translationSides">): string | undefined {
+  if (row.cite === "t" || isBareCite(row.cite)) return undefined;
+  const source = row.sourceUnits.find((u) => u.kind === "head");
+  const lines = source
+    ? source.lines.map((line) => line.map((p) => (typeof p === "string" ? p : p[0])).join(""))
+    : row.translationSides.flat().find((u) => u.kind === "head")?.lines;
+  return lines?.join(" ").replace(/\s+/g, " ").trim() || undefined;
+}
+
 export function renderRowHtml(
   row: DecodedRow,
   site: PackedSiteMeta,
@@ -284,10 +298,11 @@ export function renderRowHtml(
     : "";
   const bmCls = bookmarked ? "bm-btn is-saved" : "bm-btn";
   const bmLabel = isTitle ? "Bookmark title" : bookmarked ? "Remove bookmark" : "Bookmark passage";
-  const copyLabel = isTitle ? "Copy link to title" : `Copy link to passage ${cite}`;
-  return `<section class="${rowCls}${pairs ? " aligned" : ""}" data-cite="${cite}" data-ord="${row.ord}"${noteRange}${pairs ? ` style="--pairs: ${pairs}"` : ""}>
+  const label = sectionLabel(row);
+  const copyLabel = isTitle ? "Copy link to title" : label ? `Copy link to ${esc(label)}` : `Copy link to passage ${cite}`;
+  return `<section class="${rowCls}${pairs ? " aligned" : ""}" data-cite="${cite}"${label ? ` data-cite-label="${esc(label)}"` : ""} data-ord="${row.ord}"${noteRange}${pairs ? ` style="--pairs: ${pairs}"` : ""}>
     <div class="row-gutter no-print">
-      <a class="cite" href="#" data-cite-copy="${cite}" title="${copyLabel}"${isTitle ? ` aria-label="${copyLabel}"` : ""}>${isTitle ? "Title" : cite}</a>
+      <a class="${label ? "cite is-label" : "cite"}" href="#" data-cite-copy="${cite}" title="${copyLabel}"${isTitle ? ` aria-label="${copyLabel}"` : ""}>${isTitle ? "Title" : label ? esc(label) : cite}</a>
       <div class="row-actions">
         <button class="${bmCls}" type="button" data-bm="${cite}" title="${bmLabel}"${isTitle ? ` aria-label="${bmLabel}"` : ""} aria-pressed="${bookmarked}">${bookmarked ? "★" : "☆"}</button>
         ${isTitle ? "" : `<button class="mark-known-btn" type="button" data-mark-known="${cite}" title="Mark untouched words in this passage known (k)">✓</button>`}

@@ -116,6 +116,11 @@ export function formatCite(work: CiteWork, cite: string): string {
   return `${work.abbr}.${cite}`;
 }
 
+/** A section cited by its slug rather than a number, as printed: the abbreviation and the section's heading ("Urf. 1 · Leben und Kosmos"). */
+export function formatSectionCite(work: Pick<CiteWork, "abbr">, heading: string): string {
+  return `${work.abbr} · ${heading}`;
+}
+
 /** Lowercase, without accents, with dots, commas, colons and spaces as single spaces: "Aen. 1.157" → "aen 1 157". */
 export function citeKey(text: string): string {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[\s.,:]+/g, " ").trim();
