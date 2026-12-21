@@ -633,6 +633,8 @@ export interface MorphDrillItem {
 export interface MorphDrillSet {
   items: MorphDrillItem[];
   morphsByUpos: Record<string, string[]>;
+  /** The inflected analyses of each word class the edition can drill (those with a second analysis to choose between), whatever the filters. */
+  classes: Record<string, string[]>;
 }
 
 export interface ParadigmDrillPassage {

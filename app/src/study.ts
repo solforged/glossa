@@ -965,6 +965,55 @@ export function isUninflectedLang(packIdOrCode: string | undefined): boolean {
   return packIdOrCode === "lzh" || Boolean(packIdOrCode?.startsWith("lzh-"));
 }
 
+/** One entry of a Class filter: the UPOS tags it covers, named as the Class column names its words. */
+export interface WordClassOption {
+  key: string;
+  label: string;
+  upos: readonly string[];
+}
+
+const WORD_CLASSES: readonly { key: string; upos: readonly string[]; label: string }[] = [
+  { key: "verb", upos: ["VERB", "AUX"], label: "Verbs" },
+  { key: "noun", upos: ["NOUN"], label: "Nouns" },
+  { key: "propn", upos: ["PROPN"], label: "Proper nouns" },
+  { key: "adj", upos: ["ADJ"], label: "Adjectives" },
+  { key: "adv", upos: ["ADV"], label: "Adverbs" },
+  { key: "pron", upos: ["PRON"], label: "Pronouns" },
+  { key: "det", upos: ["DET"], label: "Determiners" },
+  { key: "num", upos: ["NUM"], label: "Numerals" },
+  { key: "adp", upos: ["ADP"], label: "Prepositions" },
+  { key: "conj", upos: ["CCONJ", "SCONJ"], label: "Conjunctions" },
+  { key: "part", upos: ["PART"], label: "Particles" },
+  { key: "intj", upos: ["INTJ"], label: "Interjections" },
+  { key: "other", upos: ["SYM", "X", ""], label: "Other" },
+];
+
+/**
+ * The word classes a Class filter offers for words of the given tags, in a fixed order, those with no words left out.
+ * `label` is a word's class as the pack names it ("definite article", "adposition"): a language names its articles
+ * and adpositions its own way, so those two groups take the name its words show.
+ */
+export function wordClassOptions(words: Iterable<{ upos: string; label: string }>): WordClassOption[] {
+  const labelsByUpos = new Map<string, Set<string>>();
+  for (const { upos, label } of words) {
+    const labels = labelsByUpos.get(upos);
+    if (labels) labels.add(label);
+    else labelsByUpos.set(upos, new Set([label]));
+  }
+  const out: WordClassOption[] = [];
+  for (const cls of WORD_CLASSES) {
+    const labels = cls.upos.flatMap((u) => [...(labelsByUpos.get(u) ?? [])]);
+    if (!labels.length) continue;
+    let label = cls.label;
+    if (cls.key === "det") {
+      const articles = labels.filter((l) => l.endsWith("article")).length;
+      label = articles === labels.length ? "Articles" : articles ? "Articles and determiners" : label;
+    } else if (cls.key === "adp" && labels.every((l) => l === "adposition")) label = "Adpositions";
+    out.push({ key: cls.key, label, upos: cls.upos });
+  }
+  return out;
+}
+
 /**
  * Selects target cells to blank/quiz from a `Paradigm` record, preferring cells containing
  * learner-saved/looked-up `priorityForms` and corpus-attested cells with distinct forms, and

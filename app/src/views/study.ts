@@ -50,6 +50,7 @@ import {
   shuffleInPlace,
   VOCAB_KNOWN,
   VOCAB_LEARNING,
+  wordClassOptions,
   type MorphChoiceCandidate,
   type MorphDrillChoice,
   type ReviewItemKind,
@@ -443,13 +444,9 @@ async function renderParsingTab(
       ${home.works.length > 1
         ? `<label>Work <select id="md-work"><option value="">All works</option>${home.works.map((w) => `<option value="${esc(w.slug)}">${esc(w.meta.title)}</option>`).join("")}</select></label>`
         : ""}
-      <label>Class
+      <label id="md-pos-label" hidden>Class
         <select id="md-pos">
           <option value="">All inflected</option>
-          <option value="VERB,AUX">Verbs</option>
-          <option value="NOUN,PROPN">Nouns</option>
-          <option value="ADJ">Adjectives</option>
-          <option value="PRON,DET">Pronouns</option>
         </select>
       </label>
       <label>Vocabulary
@@ -601,6 +598,15 @@ async function renderParsingTab(
       limit: 10,
     });
     if (!isActive() || mySeq !== loadSeq) return;
+    // Only the classes with forms to choose between are offered, named as the Class column of Words names them.
+    const posSelect = pane.querySelector<HTMLSelectElement>("#md-pos")!;
+    if (posSelect.options.length === 1) {
+      const options = wordClassOptions(Object.entries(raw.classes).flatMap(([upos, morphs]) =>
+        morphs.map((ud) => ({ upos, label: pack.describeMorph(ud).pos }))));
+      posSelect.insertAdjacentHTML("beforeend", options.map((c) => `<option value="${c.upos.join(",")}">${c.label}</option>`).join(""));
+      // One class leaves nothing to choose.
+      pane.querySelector<HTMLElement>("#md-pos-label")!.hidden = options.length < 2;
+    }
     const labelOf = (ud: string) => pack.describeMorph(ud).form;
     items = [];
     for (const item of raw.items) {

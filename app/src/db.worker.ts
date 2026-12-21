@@ -3859,7 +3859,6 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
   },
 
   getMorphDrills({ readerId, workSlug, upos, vocabFocus = "all", grammar, grammarAll = false, limit = 10, seed }): MorphDrillSet {
-    const empty: MorphDrillSet = { items: [], morphsByUpos: {} };
     const corpusFile = `corpus-${readerId}.db`;
     const corpusDb = getPackDb(corpusFile);
     const { meta, worksById: worksMap, worksBySlug } = getCorpusCache(corpusFile);
@@ -3872,9 +3871,13 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
 
     const morphById = new Map<number, { ud: string; upos: string }>();
     const morphsByUpos = new Map<string, string[]>();
+    const classMorphs = new Map<string, string[]>();
     for (const m of queryRows<{ id: number; ud: string }>(corpusDb, "SELECT id, ud FROM morphs")) {
       const sig = inflectionSignature(m.ud);
       if (!sig) continue;
+      const inClass = classMorphs.get(sig.upos);
+      if (inClass) inClass.push(m.ud);
+      else classMorphs.set(sig.upos, [m.ud]);
       if (allowedUpos && !allowedUpos.has(sig.upos)) continue;
       morphById.set(m.id, { ud: m.ud, upos: sig.upos });
       if (grammarMatch?.(m.ud)) targetMorphIds!.add(m.id);
@@ -3882,6 +3885,9 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       if (list) list.push(m.ud);
       else morphsByUpos.set(sig.upos, [m.ud]);
     }
+    const classes: Record<string, string[]> = {};
+    for (const [u, morphs] of classMorphs) if (morphs.length >= 2) classes[u] = morphs;
+    const empty: MorphDrillSet = { items: [], morphsByUpos: {}, classes };
     if (!morphById.size || targetMorphIds?.size === 0) return empty;
 
     const userVocab = loadUserVocabMap(langCode);
@@ -4123,7 +4129,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     }
     const poolRecord: Record<string, string[]> = {};
     for (const u of usedUpos) poolRecord[u] = morphsByUpos.get(u) ?? [];
-    return { items, morphsByUpos: poolRecord };
+    return { items, morphsByUpos: poolRecord, classes };
   },
 
   getMatchingMorphs({ readerId, grammar, grammarAll }): string[] {

@@ -57,6 +57,7 @@ import {
   VOCAB_NEW,
   vocabCycleHint,
   vocabFocusAdmits,
+  wordClassOptions,
   type NewItemIntro,
   type ReviewState,
   type VocabStatus,
@@ -1517,5 +1518,38 @@ describe("grammar focus selection and allowedCells paradigm cloze filtering", ()
       allowedCells: new Set(["act|fut_opt_3sg"]),
       fold: grcPack.fold,
     })).toEqual([]);
+  });
+});
+
+describe("word class options", () => {
+  const word = (pack: { describeMorph: (m: string) => { pos: string } }, morph: string) => ({
+    upos: morph.split(" ")[0]!,
+    label: pack.describeMorph(morph).pos,
+  });
+
+  test("offers only the classes the words have, in a fixed order, with the article apart from the pronouns", () => {
+    const options = wordClassOptions([
+      word(grcPack, "ADV"),
+      word(grcPack, "NOUN Case=Nom|Gender=Masc|Number=Sing"),
+      word(grcPack, "DET Case=Nom|Gender=Masc|Number=Sing|PronType=Art"),
+      word(grcPack, "AUX Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin"),
+      word(grcPack, "VERB Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin"),
+    ]);
+    expect(options.map((o) => o.label)).toEqual(["Verbs", "Nouns", "Adverbs", "Articles"]);
+    expect(options[0]!.upos).toEqual(["VERB", "AUX"]);
+    expect(options.every((o) => !o.upos.includes("PRON"))).toBe(true);
+  });
+
+  test("names determiners that are not all articles by the plainer class", () => {
+    const options = wordClassOptions([
+      { upos: "DET", label: "definite article" },
+      { upos: "DET", label: "demonstrative determiner" },
+    ]);
+    expect(options.map((o) => o.label)).toEqual(["Articles and determiners"]);
+    expect(wordClassOptions([{ upos: "DET", label: "demonstrative determiner" }]).map((o) => o.label)).toEqual(["Determiners"]);
+  });
+
+  test("a language that has no words has no classes", () => {
+    expect(wordClassOptions([])).toEqual([]);
   });
 });

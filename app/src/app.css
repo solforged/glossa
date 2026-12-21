@@ -3461,6 +3461,8 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
 .mw-note:focus:not(:focus-visible) { outline: none; }
 .mw-note:focus { border-color: var(--accent); }
 .mw-gfeat { white-space: nowrap; margin-right: 0.6rem; }
+/* The empty hint takes the chips' type and spacing, so the section keeps its height when the first feature is tracked. */
+.mw-grammar-empty { margin: 0.5rem 0 0.2rem; padding-bottom: 1px; font-family: var(--ui); font-size: 0.8rem; }
 
 /* Forms search */
 .fm-actions { margin: 0 0 1.2rem; }

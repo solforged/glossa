@@ -8,7 +8,7 @@ import { languageLineHtml, readerHasForms, renderTopbar, wireTopbar } from "../c
 import { db } from "../db.client";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
 import type { MyCardRow, MyWordRow, MyWordsData } from "../protocol";
-import { downloadCsv, esc, formatDueDate, grammarChipTitle } from "../render";
+import { downloadCsv, esc, formatDueDate, formSearchExamples, grammarChipTitle, grammarInventoryGroups } from "../render";
 import { appState, languageCrumbs, languageEditions, libraryCrumbs, toast, wordsJoinReviewCopy } from "../state";
 import {
   createGrammarMatcher,
@@ -21,16 +21,11 @@ import {
   VOCAB_LEARNING,
   VOCAB_NEW,
   vocabCycleHint,
+  wordClassOptions,
   type VocabStatus,
 } from "../study";
 import type { ViewHost } from "../view-host";
 
-const CLASS_UPOS: Readonly<Record<string, readonly string[]>> = {
-  verb: ["VERB", "AUX"],
-  noun: ["NOUN", "PROPN"],
-  adj: ["ADJ"],
-  pron: ["PRON", "DET"],
-};
 const PAGE_SIZE = 200;
 
 /** The languages with an edition on this device, those you have done most in first; a single one opens directly. */
@@ -101,6 +96,12 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
   const duePhrases = summaries.find((s) => s.lang === PACK_CODES[packId as PackId])?.duePhrases ?? 0;
   const featureLabel = (key: string) => grammarFeatureLabel(key, (m) => pack.describeMorph(m)) || key;
   const dirAttr = data.langDir ? ` dir="${data.langDir}"` : "";
+  // The classes the language's words have, named as the Class column names them (a card's class is its word's).
+  const classOptions = wordClassOptions(data.words.map((w) => ({ upos: w.upos, label: pack.describeMorph(w.morph).pos })));
+  // The grammar to name as examples comes from this language's own texts. A language with no inflection (Classical Chinese)
+  // has no grammar to track, and the reader shows no features to click, so it gets no section.
+  const grammarExamples = formSearchExamples(grammarInventoryGroups(inventory, pack));
+  const hasGrammarSection = !isUninflectedLang(packId);
   const workCount = data.editions.reduce((n, ed) => n + ed.works.length, 0);
   const workOptions = (ed: MyWordsData["editions"][number]) =>
     ed.works.map((w) => `<option value="${esc(ed.readerId)}/${esc(w.slug)}">${esc(w.title)}</option>`).join("");
@@ -125,16 +126,13 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
           <h1>Words · ${esc(data.langName)}</h1>
           <p class="folio-meta" id="mw-summary"></p>
         </div>
-        ${data.grammar.length ? "" : `<details class="folio-note">
-          <summary>Grammar you track (0)</summary>
-          <p>None yet. While reading, click a word, then a feature of its form under the dictionaries (optative, dative, aorist) to track it in every word.</p>
-        </details>`}
       </div>
       ${languageLineHtml(packId, "words")}
     </header>
-    ${data.grammar.length ? `<section class="mw-section">
+    ${hasGrammarSection ? `<section class="mw-section">
       <p class="lang-heading">Grammar you track</p>
-      <div id="mw-grammar"></div>
+      ${data.grammar.length ? `<div id="mw-grammar"></div>`
+        : `<p class="muted mw-grammar-empty">None yet. While reading, click a word, then a feature of its form${grammarExamples.length ? ` (${esc(grammarExamples.join(", "))})` : ""} to track it in every word.</p>`}
     </section>` : ""}
     <div class="search-line">
       <input type="search" id="mw-q" placeholder="Filter by word, gloss or note…" autocomplete="off" spellcheck="false" dir="auto" />
@@ -156,15 +154,12 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
       <label>Class
         <select id="mw-class">
           <option value="">All</option>
-          <option value="verb">Verbs</option>
-          <option value="noun">Nouns</option>
-          <option value="adj">Adjectives</option>
-          <option value="pron">Pronouns</option>
+          ${classOptions.map((c) => `<option value="${c.key}">${c.label}</option>`).join("")}
         </select>
       </label>
-      <label title="Cards whose form carries this grammar">Cards with
+      ${data.grammar.length ? `<label title="Cards whose form carries this grammar">Cards with
         <select id="mw-grammar-filter"></select>
-      </label>
+      </label>` : ""}
     </div>
     <section class="mw-section">
       <div class="mw-heading">
@@ -221,13 +216,13 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
 
   const summaryEl = document.getElementById("mw-summary")!;
   const grammarEl = document.getElementById("mw-grammar");
-  const grammarFilterEl = document.getElementById("mw-grammar-filter") as HTMLSelectElement;
+  const grammarFilterEl = document.getElementById("mw-grammar-filter") as HTMLSelectElement | null;
   const wordsEl = document.getElementById("mw-words")!;
   const cardsEl = document.getElementById("mw-cards")!;
   (document.getElementById("mw-status") as HTMLSelectElement).value = statusFilter;
 
   const matchesQuery = (...texts: (string | null)[]) => matchesTextQuery(query, (t) => pack.searchKey(t), texts);
-  const inClass = (upos: string) => !classFilter || (CLASS_UPOS[classFilter]?.includes(upos) ?? false);
+  const inClass = (upos: string) => !classFilter || (classOptions.find((c) => c.key === classFilter)?.upos.includes(upos) ?? false);
 
   const filteredWords = (): MyWordRow[] => {
     const rows = data.words.filter((w) =>
@@ -291,6 +286,7 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
         return `<span class="mw-gfeat"><button type="button" class="gchip" data-gfeat="${esc(g.feat)}" data-gstate="${g.status}" aria-pressed="${g.status !== VOCAB_NEW}" title="${esc(grammarChipTitle(label, g.status))}">${esc(label)}</button>${links}</span>`;
       }).join("")}</div>`;
     }
+    if (!grammarFilterEl) return;
     const current = grammarFilter;
     grammarFilterEl.innerHTML = `<option value="">Any form</option>`
       + data.grammar.map((g) => `<option value="${esc(g.feat)}">${esc(featureLabel(g.feat))}</option>`).join("");
@@ -517,8 +513,8 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
     classFilter = (e.target as HTMLSelectElement).value;
     refilter();
   });
-  grammarFilterEl.addEventListener("change", () => {
-    grammarFilter = grammarFilterEl.value;
+  grammarFilterEl?.addEventListener("change", (e) => {
+    grammarFilter = (e.target as HTMLSelectElement).value;
     renderCards();
   });
   document.getElementById("mw-word-sort")!.addEventListener("change", (e) => {
