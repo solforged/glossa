@@ -935,9 +935,24 @@ body:not(.marks-on) .tb-legend .lg-opt { opacity: 0.6; }
 .reading-cta { display: inline-block; margin-top: 0.4rem; color: var(--accent); text-decoration: none; font-size: 1.08rem; }
 .reading-lead:hover .reading-cta, a.reading-cta:hover { text-decoration: underline; }
 .reading-strip small { margin-left: 1rem; color: var(--muted); font: 0.74rem var(--ui); }
-/* The language's first word stands beside the title, in the language's own face. */
-.first-word { flex: none; max-width: 45%; margin: 0; text-align: center; color: var(--accent); }
-.first-word > span { display: block; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.2; }
+/*
+ * The opening of the page's text stands beside the title, in the language's own face. Its words never break inside:
+ * .library-home's overflow-wrap: anywhere would otherwise shrink the column to a letter.
+ */
+.first-word {
+  flex: none;
+  min-width: min-content;
+  max-width: 45%;
+  margin: 0;
+  text-align: center;
+  color: var(--accent);
+  overflow-wrap: normal;
+  word-break: normal;
+  text-wrap: balance;
+}
+.first-word > span { display: block; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.3; }
+/* Tall marks above and below these scripts' letters need a taller line to clear the caption. */
+.first-word > span:is(:lang(ar), :lang(fa), :lang(hbo)) { line-height: 1.9; }
 .first-word small {
   display: block;
   margin-top: 0.15rem;

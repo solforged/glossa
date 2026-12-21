@@ -8,7 +8,7 @@ import {
     readerHasForms, renderTopbar, wireTopbar,
 } from "../chrome";
 import { db } from "../db.client";
-import { firstWordHtml } from "../first-words";
+import { firstWordHtml, languageFirstWordHtml } from "../first-words";
 import {
     collectionContents,
     hasManuscript,
@@ -523,7 +523,7 @@ export async function renderLanguage(host: ViewHost, packId: string, params: URL
     <main class="library-home reader-index language-index">
       <header class="index-title">
         <div><h1>${esc(name)}</h1><p>${counts}</p></div>
-        ${firstWordHtml(readerId)}
+        ${languageFirstWordHtml(packId)}
       </header>
       <nav class="language-matter" aria-label="${esc(name)} reference and study">
         ${matterLineHtml([
@@ -1283,7 +1283,7 @@ export async function renderReaderContents(
         ${subtitle ? `<div class="index-sub"${inlineLangAttr(subtitle, true)}>${esc(subtitle)}</div>` : ""}
         ${facts.length ? `<p>${esc(facts.join(" · "))}</p>` : ""}
       </div>
-      ${firstWordHtml(readerId)}
+      ${firstWordHtml(readerId, page?.id ?? sections[0]?.id)}
       ${pageControls}
     </header>
     ${readingBlockHtml || bookmarksAsideHtml ? `<div class="index-recent">${readingBlockHtml}${bookmarksAsideHtml}</div>` : ""}
