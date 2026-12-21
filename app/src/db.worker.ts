@@ -1939,11 +1939,15 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     ).map((b) => b.cite);
 
     const userVocab = loadUserVocabMap(langCode);
+    // A word with a review card (a form card leaves its status alone) is being learned, whatever its own status says.
+    const cardLemmas = loadCardLemmaKeys(langCode);
     const vocabStatuses: Record<number, VocabStatus> = {};
-    if (userVocab.size > 0) {
+    if (userVocab.size > 0 || cardLemmas.size > 0) {
       for (const l of queryRows<{ id: number; lemma: string; homograph: string }>(corpusDb, "SELECT id, lemma, homograph FROM lemmas")) {
-        const st = userVocab.get(`${l.lemma}\0${l.homograph}`)?.status;
+        const key = `${l.lemma}\0${l.homograph}`;
+        const st = userVocab.get(key)?.status;
         if (st) vocabStatuses[l.id] = st;
+        else if (cardLemmas.has(key)) vocabStatuses[l.id] = VOCAB_LEARNING;
       }
     }
 

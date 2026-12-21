@@ -105,6 +105,12 @@
   font-size: 3em;
   line-height: 0.9;
 }
+/* A floated initial does not take its word's underline, so it carries the word's mark itself. */
+:root[data-manuscript] .l .w > .ms-init,
+:root[data-manuscript] .prose > .w:not(:first-child) > .ms-init {
+  text-decoration: inherit;
+  text-underline-offset: inherit;
+}
 @supports not ((initial-letter: 2) or (-webkit-initial-letter: 2)) {
   :root[data-manuscript] .ms-init {
     float: inline-start;
@@ -122,8 +128,22 @@
   margin-inline-end: 0.22em;
   border: 1px solid color-mix(in srgb, var(--rubric) 62%, var(--rule));
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--rubric) 9%, transparent);
+  /* Only the color: the word's status tint (app.css) is a background image over it. */
+  background-color: color-mix(in srgb, var(--rubric) 9%, transparent);
   color: var(--rubric);
+}
+/* A saved phrase's wash covers the whole panel. reader.ts leaves this word out of the CSS Highlight ranges, which would
+   tint only its text. */
+:root[data-manuscript] .w.ms-init-word[data-hl] {
+  --ms-wash: var(--hl-wash);
+  box-shadow: inset 0 0 0 2em var(--ms-wash);
+}
+:root[data-manuscript] .w.ms-init-word[data-hl="2"] { --ms-wash: var(--hl-wash-overlap); }
+:root[data-manuscript] .w.ms-init-word[data-hl-active="saved"] {
+  box-shadow: inset 0 0 0 2em var(--hl-wash-overlap), inset 0 -1.5px var(--hl-border);
+}
+:root[data-manuscript] .w.ms-init-word.is-active[data-hl] {
+  box-shadow: inset 0 0 0 2em var(--ms-wash), inset 0 -1.5px var(--accent);
 }
 
 /* The short rule starts at the gutter and ends just inside the source, in either direction. */

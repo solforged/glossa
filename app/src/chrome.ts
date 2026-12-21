@@ -337,6 +337,15 @@ function continueReadingFor(readerId: string): { href: string; title: string; la
   };
 }
 
+/** One word of the page's script for the Aa marks legend, where the text does not draw marks as Latin underlines. */
+const LEGEND_SAMPLES: Readonly<Record<string, string>> = {
+  hbo: "דָּבָר",
+  ar: "كِتاب",
+  fa: "کتاب",
+  "sa-Latn": "śabda",
+  "lzh-Hant": "字",
+};
+
 export function renderTopbar(options: TopbarOptions): string {
   const pageLang = options.pack?.code ?? readerLangCode(options.readerId);
   const reading = options.reading;
@@ -344,6 +353,11 @@ export function renderTopbar(options: TopbarOptions): string {
   // Phrases and grammar: Marks switch with its legend, and the grammatical-form picker, in Aa's closed expander.
   let highlightBody = "";
   if (reading) {
+    // Scripts whose text draws marks as tints, not underlines, get a sample word of their own script, tagged like the
+    // text (the display-script switch rewrites it with the text), so the legend is drawn by the same rules.
+    const legendSample = pageLang ? LEGEND_SAMPLES[pageLang] : undefined;
+    const legendLang = legendSample && pageLang ? ` lang="${esc(pageLang)}"` : "";
+    const legendWord = esc(legendSample ?? "word");
     const lensHtml = reading.lens.length
       ? `<div class="tb-pop-sec">
           <label class="tb-pop-label" for="tb-lens">A grammatical form</label>
@@ -357,13 +371,13 @@ export function renderTopbar(options: TopbarOptions): string {
     highlightBody = `<div class="tb-hl-body">
       <div class="tb-pop-sec">
         <div class="tb-pop-row">
-          <button class="tb-switch" type="button" id="tb-hl-marks" role="switch" aria-checked="${reading.marksOn}" title="Underline words you haven't learned (m)"><span class="tb-switch-track" aria-hidden="true"></span>Words I haven't learned</button>
+          <button class="tb-switch" type="button" id="tb-hl-marks" role="switch" aria-checked="${reading.marksOn}" title="Also mark the words you haven't learned, and grammar you track (m)"><span class="tb-switch-track" aria-hidden="true"></span>Mark words I haven't learned</button>
           <kbd class="tb-key">m</kbd>
         </div>
-        <ul class="tb-legend" aria-label="Underline styles">
-          <li><span class="lg lg-new">word</span> new</li>
-          <li><span class="lg lg-learning">word</span> learning</li>
-          <li><span class="lg lg-grammar">word</span> grammar you track</li>
+        <ul class="tb-legend" aria-label="Marks in the text">
+          <li><span class="lg lg-learning"${legendLang}>${legendWord}</span> learning, always marked</li>
+          <li class="lg-opt"><span class="lg lg-new"${legendLang}>${legendWord}</span> not learned yet</li>
+          <li class="lg-opt"><span class="lg lg-grammar">word</span> grammar you track</li>
         </ul>
         <p class="tb-pop-note" id="tb-hl-empty"${reading.hasLearned ? " hidden" : ""}>Nothing learned yet — click a word and mark it Learning or Known.</p>
       </div>
@@ -1002,7 +1016,7 @@ export function openCommandPalette(): void {
   // Only the keys that do something on this view.
   const keys = [
     contentsDrawer ? ["o", "contents"] : null,
-    ctx.onToggleMarks ? ["m", "words I haven't learned"] : null,
+    ctx.onToggleMarks ? ["m", "mark words I haven't learned"] : null,
     ctx.onToggleMode ? ["v", "peek"] : null,
     ["/", "search"],
   ].filter((k): k is string[] => k !== null);
@@ -1213,7 +1227,7 @@ export function openCommandPalette(): void {
           ? TRANSLATION.map((t) => ({ title: `Translation: ${t.label}`, hint: t.mode === mode ? "Current" : t.help, run: () => ctx.onToggleMode?.(t.mode) }))
           : []),
         ...(ctx.onToggleMarks
-          ? [{ title: `Words I haven't learned: ${document.body.classList.contains("marks-on") ? "off" : "on"}`, hint: "Underline them in the text · m", run: () => ctx.onToggleMarks?.() }]
+          ? [{ title: `Mark words I haven't learned: ${document.body.classList.contains("marks-on") ? "off" : "on"}`, hint: "Also mark them, and grammar you track, in the text · m", run: () => ctx.onToggleMarks?.() }]
           : []),
         ...(ctx.onOpenHighlight
           ? [{ title: "Highlight a form…", hint: "Tint every word with a tense, case, mood…", run: () => ctx.onOpenHighlight?.() }]

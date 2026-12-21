@@ -93,6 +93,13 @@ const CHUNK_SIZE = 45;
 const PASSAGE_JUMP_CHARS = 360;
 const UNANNOTATED_SKIP = ".w, .speaker, .slabel, .lnum, .chap, .prose-label, .note-btn, .hl-btn, .source-notes, .hist-fig-btn";
 
+/** Names a saved phrase's end marker for hover and screen readers: its note, else a plain label. */
+function labelPhraseMarker(btn: HTMLElement, note: string | null | undefined): void {
+  const preview = note ? truncateAtWord(note, 64, 1).text : "Saved phrase";
+  btn.title = preview;
+  btn.setAttribute("aria-label", `Open phrase: ${preview}`);
+}
+
 interface CssHighlightRegistry {
   set(name: string, highlight: unknown): void;
   delete(name: string): boolean;
@@ -589,7 +596,7 @@ export async function renderWorkView(
     for (let n = a.nextSibling; n && n !== b; n = n.nextSibling) {
       if (
         n.nodeType === Node.ELEMENT_NODE
-        && (n as Element).matches(".hl-btn, .note-btn, .lnum, .speaker, .slabel, .chap, .prose-label")
+        && (n as Element).matches(".hl-end, .note-btn, .lnum, .speaker, .slabel, .chap, .prose-label")
       ) {
         return true;
       }
@@ -645,9 +652,9 @@ export async function renderWorkView(
     if (draftRanges.length && cssHl) cssHl.registry.set("glossa-hl-draft", new cssHl.HighlightCtor(...draftRanges));
   };
 
-  /** Paints saved highlights (disjoint per-block CSS Custom Highlight washes + token fallback + inline end markers). */
+  /** Paints saved highlights (disjoint per-block CSS Custom Highlight washes + token fallback + out-of-flow end markers). */
   const paintHighlights = () => {
-    textEl.querySelectorAll(".hl-btn").forEach((b) => b.remove());
+    textEl.querySelectorAll(".hl-end").forEach((b) => b.remove());
     textEl.querySelectorAll<HTMLElement>(".w[data-hl]").forEach((w) => {
       delete w.dataset.hl;
     });
@@ -688,20 +695,24 @@ export async function renderWorkView(
       paintedRows.push(words);
     }
 
-    // Insert `.hl-btn` end markers first so live CSS Highlight ranges naturally split around them.
+    // The end markers go in first so live CSS Highlight ranges split around them. Each sits in an empty positioned
+    // inline right after its last word (see `.hl-end`): out of flow, so it never comes between the word and its punctuation.
     for (const [endEl, hs] of endMap) {
-      for (let i = hs.length - 1; i >= 0; i--) {
-        const h = hs[i]!;
+      const end = document.createElement("span");
+      end.className = "hl-end no-print";
+      const tabs = document.createElement("span");
+      tabs.className = "hl-tabs";
+      hs.forEach((h, i) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "hl-btn no-print";
+        btn.className = "hl-btn";
         btn.dataset.hlOpen = h.id;
-        btn.textContent = hs.length === 1 ? "¶" : `¶${i + 1}`;
-        const preview = h.note ? truncateAtWord(h.note, 64, 1).text : "Saved phrase";
-        btn.title = preview;
-        btn.setAttribute("aria-label", `Open phrase: ${preview}`);
-        endEl.insertAdjacentElement("afterend", btn);
-      }
+        if (hs.length > 1) btn.textContent = String(i + 1);
+        labelPhraseMarker(btn, h.note);
+        tabs.append(btn);
+      });
+      end.append(tabs);
+      endEl.insertAdjacentElement("afterend", end);
     }
 
     const cssHl = getCssHighlights();
@@ -722,7 +733,8 @@ export async function renderWorkView(
         runEnd = null;
       };
       for (const w of words) {
-        const lvl = w.dataset.hl === "2" ? "2" : w.dataset.hl === "1" ? "1" : null;
+        // An edition's opening-word panel (`.ms-init-word`) washes its whole box in CSS; a range would tint only its text.
+        const lvl = w.classList.contains("ms-init-word") ? null : w.dataset.hl === "2" ? "2" : w.dataset.hl === "1" ? "1" : null;
         if (!lvl) {
           flushRun();
           continue;
@@ -1613,11 +1625,7 @@ export async function renderWorkView(
         const idx = workHighlights.findIndex((h) => h.id === id);
         if (idx >= 0) workHighlights[idx] = res.highlight;
         const btn = textEl.querySelector<HTMLButtonElement>(`.hl-btn[data-hl-open="${CSS.escape(id)}"]`);
-        if (btn) {
-          const preview = res.highlight.note ? truncateAtWord(res.highlight.note, 64, 1).text : "Saved phrase";
-          btn.title = preview;
-          btn.setAttribute("aria-label", `Open phrase: ${preview}`);
-        }
+        if (btn) labelPhraseMarker(btn, res.highlight.note);
         toast("Saved");
       } catch (err) {
         toast(`Could not save note: ${err instanceof Error ? err.message : String(err)}`);
