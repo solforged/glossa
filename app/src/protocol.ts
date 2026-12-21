@@ -241,6 +241,8 @@ export interface WorkHighlightRecord extends HighlightRecord {
 export interface SpanBreakdownData {
   excerpt: SpanExcerpt;
   translation: string | null;
+  /** The passage the row-level `translation` covers ("Il. 1.1–32"), absent when there is no translation. */
+  translationRef?: string;
   tokens: SpanTokenInput[];
   /** Lemma statuses for tokens in the span (`lemmaId -> VocabStatus`). */
   vocabStatuses: Record<number, VocabStatus>;
@@ -256,6 +258,7 @@ export interface MyHighlightRow {
   workLevels: PackedWorkMeta["levels"];
   excerpt: SpanExcerpt | null;
   translation: string | null;
+  translationRef?: string;
 }
 
 export interface MyHighlightsData {
@@ -476,6 +479,7 @@ export interface DueReviewItem {
   workLevels: PackedWorkMeta["levels"];
   excerpt: TokenExcerpt;
   translation: string | null;
+  translationRef?: string;
   gloss: string;
   langCode: string;
   langName: string;
@@ -497,6 +501,7 @@ export interface DueHighlightReviewItem {
   workLevels: PackedWorkMeta["levels"];
   excerpt: SpanExcerpt;
   translation: string | null;
+  translationRef?: string;
   langCode: string;
   langName: string;
   langDir?: "rtl";
@@ -609,6 +614,7 @@ export interface MorphDrillItem {
   tokIdx: number;
   excerpt: TokenExcerpt;
   translation: string | null;
+  translationRef?: string;
   lemmaId: number;
   lemma: string;
   homograph: string;

@@ -4,7 +4,7 @@ import { pack as grcPack } from "../../packs/grc/index";
 import { pack as itaPack } from "../../packs/ita/index";
 import { pack as latPack } from "../../packs/lat/index";
 import { pack as lzhPack } from "../../packs/lzh/index";
-import { extractSpanExcerpt, UNIT_SEP, type SpanExcerptRow } from "../../src/lib/pack-codec";
+import { extractSpanExcerpt, rowLastLineCite, UNIT_SEP, type SpanExcerptRow } from "../../src/lib/pack-codec";
 import {
   analyzeSpanStructure,
   formatSpanCite,
@@ -30,6 +30,19 @@ function makeRow(cite: string, srcText: string, layoutJson: string | null = null
   }
   return { cite, srcText, layoutJson, continues, tokens };
 }
+
+describe("rowLastLineCite", () => {
+  test("ends at the last numbered line of a verse row and is the row's own citation when no unit numbers its lines", () => {
+    const iliadRow = JSON.stringify([[1, 32, undefined, 1]]);
+    expect(rowLastLineCite("1.1", iliadRow)).toBe("1.32");
+    expect(rowLastLineCite("1.33", JSON.stringify([[1, 35, undefined, 33]]))).toBe("1.67");
+    expect(rowLastLineCite("7", JSON.stringify([[1, 4, undefined, 7]]))).toBe("10");
+    expect(rowLastLineCite("1.1", JSON.stringify([[2, 1, "I"], [1, 3, undefined, 1], [0, 2]]))).toBe("1.3");
+    expect(rowLastLineCite("1270a", JSON.stringify([[1, 2, undefined, 1273]]))).toBe("1270a");
+    expect(rowLastLineCite("1.1", JSON.stringify([[0, 5]]))).toBe("1.1");
+    expect(rowLastLineCite("1.1", null)).toBe("1.1");
+  });
+});
 
 describe("extractSpanExcerpt", () => {
   test("extracts a single-row phrase with trimmed context and single citation", () => {
@@ -231,7 +244,7 @@ describe("span breakdown and enclosing-highlight renderers", () => {
     expect(ephemeral).toContain('data-span-nudge="start-prev"');
     expect(ephemeral).toContain('data-sp-filter-case="Abl"');
     expect(ephemeral).toContain('data-sp-agree="2"');
-    expect(ephemeral).toContain('<details class="sp-tr-details">');
+    expect(ephemeral).toContain('<details class="row-tr sp-tr-box">');
     expect(ephemeral).toContain('data-sp-inspect="0"');
 
     const saved = renderSpanBreakdownBody({

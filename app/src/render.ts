@@ -974,6 +974,51 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Row-level translation (shared by the phrase panel, the Phrases notebook, Review and the Parsing peek)
+
+/** A row translation this short, on at most this many lines, is read in place; anything longer waits behind a disclosure. */
+const ROW_TR_INLINE_CHARS = 140;
+const ROW_TR_INLINE_LINES = 2;
+
+/** The lines of a row translation: each unit, verse line and caesura (" | ") on a line of its own. */
+export function translationLines(text: string): string[] {
+  return text.split(/\s*\n\s*|\s+\|\s+/).filter(Boolean);
+}
+
+export interface RowTranslationOptions {
+  /** Class of the translation text; its surface sets the type and spacing (`<cls>-box` is the disclosure's class). */
+  cls: string;
+  /** Extra `lang` / `dir` attributes for the text element, already escaped. */
+  attrs?: string;
+  /** The passage the text covers ("Il. 1.1–32"), named in the disclosure's label. */
+  ref?: string | null;
+  /** Keep even a short translation behind its disclosure (Veil and Source modes). */
+  collapse?: boolean;
+  /** Open the disclosure (a long translation the learner has already opened). */
+  open?: boolean;
+  /** `id` of the disclosure, for callers that track whether it is open. */
+  id?: string;
+}
+
+/**
+ * A translation the corpus holds for a whole row (a passage of lines, a stanza or a paragraph), not for the phrase or
+ * word a learner is looking at. A line or two shows in place as before; a longer one sits behind a labeled disclosure
+ * ("Passage translation (Il. 1.1–32)") with its line breaks intact, so a whole block never passes for the translation
+ * of a single phrase, card or prompt, and never scrolls the controls beside it out of view.
+ */
+export function renderRowTranslation(text: string, opts: RowTranslationOptions): string {
+  const lines = translationLines(text);
+  if (!lines.length) return "";
+  const attrs = opts.attrs ?? "";
+  const body = lines.map(esc).join("<br>");
+  const short = lines.length <= ROW_TR_INLINE_LINES && lines.join(" ").length <= ROW_TR_INLINE_CHARS;
+  if (short && !opts.collapse) return `<p class="${opts.cls}"${attrs}>${body}</p>`;
+  const label = `Passage translation${opts.ref ? ` (<bdi>${esc(opts.ref)}</bdi>)` : ""}`;
+  return `<details class="row-tr ${opts.cls}-box"${opts.id ? ` id="${esc(opts.id)}"` : ""}${opts.open ? " open" : ""}>`
+    + `<summary>${label}</summary><p class="${opts.cls} row-tr-text"${attrs}>${body}</p></details>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Phrase & sentence-structure breakdown renderer (shared by reader Scholia and Review card backs)
 
 export interface SpanBreakdownRenderInput {
@@ -1161,9 +1206,7 @@ export function renderSpanBreakdownBody(input: SpanBreakdownRenderInput): string
   }
 
   const trHtml = breakdown.translation
-    ? veilTranslation
-      ? `<details class="sp-tr-details"><summary>Show translation</summary><p class="sp-tr">${esc(breakdown.translation)}</p></details>`
-      : `<p class="sp-tr">${esc(breakdown.translation)}</p>`
+    ? renderRowTranslation(breakdown.translation, { cls: "sp-tr", ref: breakdown.translationRef, collapse: veilTranslation })
     : "";
 
   let actionsHtml: string;
@@ -1195,7 +1238,7 @@ export function renderSpanBreakdownBody(input: SpanBreakdownRenderInput): string
     </div>`;
   }
 
-  return `<div class="sp-panel">${adjustHtml}${actionsHtml}${stripHtml}${cuesHtml}${trHtml}${rowsHtml}</div>`;
+  return `<div class="sp-panel">${adjustHtml}${actionsHtml}${stripHtml}${cuesHtml}${rowsHtml}${trHtml}</div>`;
 }
 
 /**

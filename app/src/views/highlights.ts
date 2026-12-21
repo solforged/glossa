@@ -106,6 +106,16 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
   const reviewDueEl = document.getElementById("hl-review-due") as HTMLAnchorElement;
   const datalistEl = document.getElementById("hl-all-tags")!;
 
+  // Phrases whose passage translation the learner has opened; a tag or note edit redraws the list but keeps these open.
+  const openTranslations = new Set<string>();
+  listEl.addEventListener("toggle", (e) => {
+    const el = e.target;
+    if (!(el instanceof HTMLDetailsElement) || !el.id.startsWith("hl-tr-")) return;
+    const id = el.id.slice("hl-tr-".length);
+    if (el.open) openTranslations.add(id);
+    else openTranslations.delete(id);
+  }, true);
+
   const isDue = (r: MyHighlightRow, now: number) =>
     r.inReview && r.excerpt !== null && (r.highlight.dueAt === null || r.highlight.dueAt <= now);
 
@@ -237,7 +247,7 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
         ${r.excerpt
           ? `<p class="passage-src hl-excerpt" lang="${esc(pack.code)}"${dirAttr}>${esc(r.excerpt.before)}<mark>${esc(r.excerpt.match)}</mark>${esc(r.excerpt.after)}</p>`
           : `<p class="muted">Passage not installed.</p>`}
-        ${r.translation ? `<p class="passage-tr">${esc(r.translation)}</p>` : ""}
+        ${r.translation ? renderRowTranslation(r.translation, { cls: "passage-tr", ref: r.translationRef, id: `hl-tr-${h.id}`, open: openTranslations.has(h.id) }) : ""}
         <div class="sp-hl-tags">
           <div class="hl-tag-list">${renderTagChipsHtml(h.tags)}</div>
           <input class="hl-tag-input" type="text" data-hl-tag-input list="hl-all-tags" autocomplete="off" spellcheck="false" placeholder="Add tag…" />
@@ -469,7 +479,7 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
         const front = isRtl ? `<div dir="rtl">${rawPassage}</div>` : rawPassage;
         const backParts: string[] = [];
         if (r.highlight.note) backParts.push(esc(r.highlight.note).replace(/\n/g, "<br>"));
-        if (r.translation) backParts.push(`<i>${esc(r.translation).replace(/\n/g, "<br>")}</i>`);
+        if (r.translation) backParts.push(`<i>${translationLines(r.translation).map(esc).join("<br>")}</i>`);
         return [front, backParts.join("<br><br>"), r.highlight.tags.join(" "), citeOf(r)];
       }),
     ]);

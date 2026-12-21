@@ -23,7 +23,7 @@ import type {
   ReviewSnapshot,
   ReviewTagFacet,
 } from "../protocol";
-import { esc, renderLemmaReadingHtml, renderSpanBreakdownBody, renderTagChipsHtml, wireSpanStructureInteractions } from "../render";
+import { esc, formatDueDate, renderLemmaReadingHtml, renderRowTranslation, renderSpanBreakdownBody, renderTagChipsHtml, wireSpanStructureInteractions } from "../render";
 import { appState, findCatalogReader, languageCrumbs, languageEditions, libraryCrumbs, toast, wordsJoinReviewCopy } from "../state";
 import {
   availableParadigmKinds,
@@ -44,7 +44,6 @@ import {
   scheduleReview,
   scriptLangForText,
   shuffleInPlace,
-  truncateAtWord,
   VOCAB_KNOWN,
   VOCAB_LEARNING,
   type MorphChoiceCandidate,
@@ -59,8 +58,6 @@ import type { ViewHost } from "../view-host";
 type StudyTab = "parsing" | "paradigms" | "passages";
 
 const REVIEW_BATCH_LIMIT = 30;
-const REVIEW_TR_MAX_CHARS = 280;
-const REVIEW_TR_MAX_LINES = 3;
 
 function translationAttrsForWork(home: ReaderHomeData | undefined, workSlug: string, text: string, fallbackHint?: string): string {
   let lang = "";
@@ -432,9 +429,15 @@ async function renderParsingTab(
       ${segmentsHtml}
       <div class="wb-meta">
         <bdi>${esc(citeLabel)}</bdi>
-        ${item.translation ? `<button class="text-action muted-action" type="button" id="md-peek">${peekTr ? "Hide translation" : "Peek translation"}</button>` : ""}
+        ${item.translation ? `<button class="text-action muted-action" type="button" id="md-peek" aria-controls="md-tr" aria-expanded="${peekTr}">${peekTr ? "Hide translation" : "Peek translation"}</button>` : ""}
       </div>
-      ${peekTr && item.translation ? `<p class="wb-tr-peek"${translationAttrsForWork(home, item.workSlug, item.translation)}>${esc(item.translation)}</p>` : ""}
+      ${item.translation
+        ? `<div class="wb-tr-slot" id="md-tr"${peekTr ? "" : " hidden"}>${renderRowTranslation(item.translation, {
+          cls: "wb-tr-peek",
+          attrs: translationAttrsForWork(home, item.workSlug, item.translation),
+          ref: item.translationRef,
+        })}</div>`
+        : ""}
       <ul class="choice-list" id="md-choices">
         ${item.choices.map((ch, i) => `<li>
           <button class="choice-btn" type="button" data-ci="${i}">
@@ -445,9 +448,13 @@ async function renderParsingTab(
       </ul>
       <div id="md-fb"></div>`;
 
-    stage.querySelector("#md-peek")?.addEventListener("click", () => {
+    // Peek only shows or hides the slot: rebuilding the stage would clear the answer just given and let it be answered again.
+    stage.querySelector<HTMLButtonElement>("#md-peek")?.addEventListener("click", (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
       peekTr = !peekTr;
-      renderCurrent();
+      stage.querySelector<HTMLElement>("#md-tr")!.hidden = !peekTr;
+      btn.textContent = peekTr ? "Hide translation" : "Peek translation";
+      btn.setAttribute("aria-expanded", String(peekTr));
     });
 
     const choose = (choiceIdx: number) => {
@@ -1409,16 +1416,16 @@ async function renderReviewPane(
     });
   };
 
-  const renderTranslationPeek = (langCode: string, workSlug: string, translation: string | null): string => {
+  const renderTranslationPeek = (langCode: string, workSlug: string, translation: string | null, ref: string | undefined): string => {
     if (!translation) return "";
     const hint = langCode === "ar" ? "fa" : langCode === "fa" ? "ar" : undefined;
-    const trAttrs = translationAttrsForWork(undefined, workSlug, translation, hint);
-    const cut = truncateAtWord(translation, REVIEW_TR_MAX_CHARS, REVIEW_TR_MAX_LINES);
-    const shown = cut.truncated && !trExpanded ? `${esc(cut.text)}…` : esc(translation);
-    const toggle = cut.truncated
-      ? ` <button type="button" class="rev-more" id="rv-tr-toggle">${trExpanded ? "Show less" : "Show full"}</button>`
-      : "";
-    return `<p class="wb-tr-peek"${trAttrs}>${shown}${toggle}</p>`;
+    return renderRowTranslation(translation, {
+      cls: "wb-tr-peek",
+      attrs: translationAttrsForWork(undefined, workSlug, translation, hint),
+      ref,
+      id: "rv-tr",
+      open: trExpanded,
+    });
   };
 
   const renderNoteBlock = (note: string | null, placeholder: string, noteCls = "wb-note"): string =>
@@ -1528,9 +1535,10 @@ async function renderReviewPane(
       revealed = true;
       void renderCard();
     });
-    stageEl.querySelector("#rv-tr-toggle")?.addEventListener("click", () => {
-      trExpanded = !trExpanded;
-      void renderCard();
+    // An opened passage translation docks the rating bar; opening or closing it redraws nothing else.
+    stageEl.querySelector<HTMLDetailsElement>("#rv-tr")?.addEventListener("toggle", (e) => {
+      trExpanded = (e.currentTarget as HTMLDetailsElement).open;
+      stageEl.querySelector(".rate-strip")?.classList.toggle("docked", trExpanded);
     });
     stageEl.querySelector("#rv-note-edit")?.addEventListener("click", () => {
       editingNote = true;
@@ -1706,7 +1714,7 @@ async function renderReviewPane(
     };
     const ratings = RATING_LABELS.map(([r, label]) => ({ r, label, ivl: formatInterval(scheduleReview(cardState, r).intervalDays) }));
     const isShortPhrase = !item.excerpt.match.includes("\n") && item.excerpt.match.length <= 48;
-    const trHtml = renderTranslationPeek(item.langCode, h.workSlug, item.translation);
+    const trHtml = renderTranslationPeek(item.langCode, h.workSlug, item.translation, item.translationRef);
     const noteHtml = renderNoteBlock(h.note, "Add a note on phrasing, syntax, or translation…", "wb-note wb-hl-note");
     const tagsHtml = h.tags.length
       ? `<div class="hl-tag-list rv-tags">${renderTagChipsHtml(h.tags, false)}</div>`
@@ -2026,7 +2034,7 @@ async function renderReviewPane(
       if (parts.length) answerReadingHtml = `<p class="wb-reading">${parts.join(" · ")}</p>`;
     }
 
-    const trHtml = renderTranslationPeek(item.langCode, item.card.workSlug, item.translation);
+    const trHtml = renderTranslationPeek(item.langCode, item.card.workSlug, item.translation, item.translationRef);
     const noteHtml = renderNoteBlock(item.card.userNote, "Add a note for future reviews…");
 
     renderCardFrame({

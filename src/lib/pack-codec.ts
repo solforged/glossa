@@ -1071,6 +1071,20 @@ function locateLine(
   return { cite, lineStart, lineEnd };
 }
 
+/**
+ * The citation of a row's last numbered line ("1.32" for the Iliad row "1.1"), or the row's own citation when its
+ * lines are not numbered from that citation (a stanza "5", a Bekker page "1270a"). With the row's citation it bounds
+ * the passage that a row-level translation covers.
+ */
+export function rowLastLineCite(rowCite: string, layoutJson: string | null): string {
+  if (layoutJson === null) return rowCite;
+  const numbered = (JSON.parse(layoutJson) as SourceUnitLayout[]).filter((u) => u[3] != null && u[1] > 0);
+  const first = numbered[0]?.[3];
+  const last = numbered.at(-1);
+  if (first == null || !last || rowCite.slice(rowCite.lastIndexOf(".") + 1) !== String(first)) return rowCite;
+  return [...rowCite.split(".").slice(0, -1), String(last[3]! + last[1] - 1)].join(".");
+}
+
 function trimContextBefore(text: string, contextChars?: number): string {
   if (contextChars === undefined || text.length <= contextChars) return text;
   const tail = text.slice(text.length - contextChars);

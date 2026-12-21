@@ -3143,6 +3143,7 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
 .passage-due { flex: none; white-space: nowrap; }
 .passage-src { margin: 0; font-size: 1.04rem; line-height: 1.52; }
 .passage-tr { margin: 0.25rem 0 0; font-size: 0.92rem; color: var(--muted); font-style: italic; }
+.passage-tr-box { margin: 0.25rem 0 0; }
 .passage-src:is([lang="ar"], [lang="fa"], [lang="hbo"], [lang="he"]),
 .passage-tr:is([lang="ar"], [lang="fa"], [lang="hbo"], [lang="he"]) { line-height: 1.9; font-style: normal; }
 .passage-unknowns {
@@ -3239,23 +3240,26 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
   border-inline-start: 1.5px solid var(--border);
 }
 .wb-tr-peek:is([lang="ar"], [lang="fa"], [lang="hbo"], [lang="he"]) { font-style: normal; line-height: 1.9; }
-.rev-more {
-  display: inline;
-  margin-inline-start: 0.35rem;
-  font-family: var(--ui);
-  font-size: var(--text-xs);
-  font-style: normal;
-  color: var(--accent);
-  border-bottom: 1px solid transparent;
+.wb-tr-peek-box { margin: 0 0 1.2rem; }
+/*
+ * A row translation that is more than a line or two (renderRowTranslation) waits behind a "Passage translation (…)"
+ * disclosure. Open, it scrolls in a bounded box, so a whole block never pushes the controls beside it off screen.
+ */
+.row-tr > summary {
+  cursor: pointer;
+  font: 0.78rem/1.4 var(--ui);
+  color: var(--muted);
 }
-.rev-more:hover { border-bottom-color: var(--accent); }
+.row-tr > summary:hover { color: var(--fg); }
+.row-tr[open] > summary { margin-bottom: 0.3rem; }
+.row-tr > .row-tr-text {
+  margin: 0;
+  max-height: min(14rem, 40vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 @media (pointer: coarse) {
-  .rev-more { position: relative; display: inline-block; }
-  .rev-more::after {
-    content: "";
-    position: absolute;
-    inset: calc(50% - 20px) -0.5rem;
-  }
+  .row-tr > summary { padding-block: 0.4rem; }
 }
 .wb-ask {
   margin: -0.4rem 0 1rem;
@@ -4770,12 +4774,6 @@ dialog.fig-lightbox::backdrop {
   color: var(--muted);
   font-style: italic;
 }
-.sp-tr-details summary {
-  cursor: pointer;
-  font: 0.78rem/1.4 var(--ui);
-  color: var(--muted);
-}
-.sp-tr-details .sp-tr { margin-top: 0.3rem; }
 
 /* Word-by-word interlinear rows */
 .sp-rows {

@@ -34,6 +34,7 @@ import {
   extractSpanExcerpt,
   extractTokenExcerpt,
   findBlockKey,
+  rowLastLineCite,
   SIDE_SEP,
   UNIT_SEP,
   type CatalogCollection,
@@ -57,6 +58,7 @@ import {
 import { isParadigmSpellingCompatible, type Paradigm } from "../../src/lib/paradigm";
 import { MOVED, resolvePackId, type PackId } from "../../src/sites/registry";
 import {
+  formatSpanCite,
   isHighlightReviewState,
   MAX_HIGHLIGHT_ROWS,
   MAX_HIGHLIGHT_TOKENS,
@@ -955,6 +957,20 @@ function firstTranslationText(trText: string | null): string | null {
   return trText.split(SIDE_SEP).find(Boolean)?.replaceAll(UNIT_SEP, " ").replace(/\n+/g, " ").trim() ?? null;
 }
 
+/** A row's translation (its first side) with its breaks kept: each unit and verse line on a line of its own. */
+function rowTranslationText(trText: string | null): string | null {
+  const side = trText?.split(SIDE_SEP).find(Boolean);
+  return side?.replaceAll(UNIT_SEP, "\n").replace(/[^\S\n]*\n[^\S\n]*/g, "\n").replace(/\n{2,}/g, "\n").trim() || null;
+}
+
+/**
+ * The passage a row-level translation covers, as a learner reads a citation ("Il. 1.1–32"): from the row's citation
+ * to its last numbered line. A row is the finest unit the corpus translates.
+ */
+function rowPassageRef(meta: PackedWorkMeta, rowCite: string, layoutJson: string | null): string {
+  return formatSpanCite(meta, rowCite, rowLastLineCite(rowCite, layoutJson));
+}
+
 async function lookupPartDicts(
   corpusDb: Database,
   corpusFile: string,
@@ -1044,6 +1060,8 @@ interface LoadedSpanRows {
   endOrd: number;
   rows: (SpanExcerptRow & { ord: number; trText: string | null; tokBlob: Uint8Array })[];
   translation: string | null;
+  /** First citation and last line citation of the rows `translation` came from, when it exists. */
+  translationCites: { from: string; to: string } | null;
 }
 
 function loadSpanRows(
@@ -1088,18 +1106,26 @@ function loadSpanRows(
     };
   });
   const trParts: string[] = [];
+  let translationCites = null as LoadedSpanRows["translationCites"];
   for (const r of rows) {
-    const tr = firstTranslationText(r.trText);
+    const tr = rowTranslationText(r.trText);
     if (!tr) continue;
     if (!trParts.length) trParts.push(tr);
     else trParts.push((r.continues ? " " : "\n") + tr);
+    translationCites = { from: translationCites?.from ?? r.cite, to: rowLastLineCite(r.cite, r.layoutJson) };
   }
   return {
     startOrd: startRow.ord,
     endOrd: endRow.ord,
     rows,
     translation: trParts.length ? trParts.join("") : null,
+    translationCites,
   };
+}
+
+/** The `translationRef` field a span's consumers carry beside its translation text. */
+function spanTranslationRef(meta: PackedWorkMeta, span: LoadedSpanRows): { translationRef?: string } {
+  return span.translationCites ? { translationRef: formatSpanCite(meta, span.translationCites.from, span.translationCites.to) } : {};
 }
 
 function resolveWorkHighlights(
@@ -2924,6 +2950,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     return {
       excerpt,
       translation: span.translation,
+      ...spanTranslationRef(work.meta, span),
       tokens,
       vocabStatuses,
       startOrd: span.startOrd,
@@ -2951,11 +2978,13 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       const work = ed?.worksBySlug.get(rec.workSlug);
       let excerpt: MyHighlightRow["excerpt"] = null;
       let translation: string | null = null;
+      let translationRef: { translationRef?: string } = {};
       if (ed && work) {
         const span = loadSpanRows(ed.db, work.id, rec.startCite, rec.endCite);
         if (span) {
           excerpt = extractSpanExcerpt(span.rows, rec.startTok, rec.endTok, 70);
           translation = span.translation;
+          translationRef = spanTranslationRef(work.meta, span);
         }
       }
       return {
@@ -2966,6 +2995,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         workLevels: work?.meta.levels ?? [],
         excerpt,
         translation,
+        ...translationRef,
       };
     });
 
@@ -3403,6 +3433,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
           workLevels: work.meta.levels,
           excerpt,
           translation: span.translation,
+          ...spanTranslationRef(work.meta, span),
           langCode: ctx.meta.lang_code!,
           langName: ctx.meta.lang_name!,
           ...(ctx.meta.lang_dir === "rtl" ? { langDir: "rtl" as const } : {}),
@@ -3457,6 +3488,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         seg = resolved.seg;
         isCompound = resolved.isCompound;
       }
+      const cardTranslation = rowTranslationText(row.tr_text);
       const item: DueReviewItem = {
         itemKind: "card",
         card: cardRecord(c),
@@ -3466,7 +3498,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         workAbbr: work.meta.abbr,
         workLevels: work.meta.levels,
         excerpt,
-        translation: firstTranslationText(row.tr_text),
+        translation: cardTranslation,
+        ...(cardTranslation ? { translationRef: rowPassageRef(work.meta, row.cite, row.layout_json) } : {}),
         gloss: lemmaRow?.gloss ?? "",
         langCode: ctx.meta.lang_code!,
         langName: ctx.meta.lang_name!,
@@ -4037,7 +4070,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
 
       const w = worksMap.get(c.row.work_id)!;
       const excerpt = extractTokenExcerpt(c.row.cite, c.row.src_text, c.row.layout_json, c.tok, 80);
-      const translation = firstTranslationText(c.row.tr_text);
+      const translation = rowTranslationText(c.row.tr_text);
       items.push({
         workSlug: w.slug,
         workTitle: w.meta.title,
@@ -4048,6 +4081,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         tokIdx: c.tokIdx,
         excerpt,
         translation,
+        ...(translation ? { translationRef: rowPassageRef(w.meta, c.row.cite, c.row.layout_json) } : {}),
         lemmaId: c.lemmaId,
         lemma: lemmaInfo.lemma,
         homograph: lemmaInfo.homograph,

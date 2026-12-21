@@ -16,6 +16,7 @@ import {
   renderGrammarActionLinks,
   renderLemmaReadingHtml,
   renderRowHtml,
+  renderRowTranslation,
   renderWordPanelBody,
   resolveTokenAid,
 } from "./render";
@@ -452,5 +453,31 @@ describe("formatDueDate", () => {
   it("names the weekday, day and month, with the year only when it is not the current one", () => {
     expect(formatDueDate(new Date(2026, 11, 22, 0, 5).getTime(), now)).toBe("Tue 22 Dec");
     expect(formatDueDate(new Date(2027, 0, 3, 12).getTime(), now)).toBe("Sun 3 Jan 2027");
+  });
+});
+
+describe("renderRowTranslation", () => {
+  it("shows a line or two in place, with no disclosure", () => {
+    const html = renderRowTranslation("In the beginning was the Word.", { cls: "sp-tr", ref: "Jn. 1.1" });
+    expect(html).toBe('<p class="sp-tr">In the beginning was the Word.</p>');
+  });
+
+  it("puts a long passage behind a labeled disclosure with its units on separate lines and the cited passage named", () => {
+    const text = `The wrath sing, goddess, of Peleus' son, Achilles. ${"Many woes. ".repeat(20)}\nWho then of the gods <b>brought</b> them?`;
+    const html = renderRowTranslation(text, { cls: "passage-tr", ref: "Il. 1.1–32", id: "hl-tr-a", open: true });
+    expect(html).toStartWith('<details class="row-tr passage-tr-box" id="hl-tr-a" open>');
+    expect(html).toContain("<summary>Passage translation (<bdi>Il. 1.1–32</bdi>)</summary>");
+    expect(html).toContain("Achilles. Many woes.");
+    expect(html).toContain("<br>Who then of the gods &lt;b&gt;brought&lt;/b&gt; them?");
+  });
+
+  it("renders the stanza caesura as a line break and keeps even a short translation closed when asked", () => {
+    const stanza = "There once grew up in Burgundy | a maid of noble birth,\nNor might there be a fairer | than she in all the earth:";
+    const html = renderRowTranslation(stanza, { cls: "wb-tr-peek" });
+    expect(html).not.toContain("|");
+    expect(html).toContain("<summary>Passage translation</summary>");
+    expect(html).toContain("There once grew up in Burgundy<br>a maid of noble birth,<br>Nor might there be a fairer<br>than she in all the earth:");
+    const veiled = renderRowTranslation("Short.", { cls: "sp-tr", collapse: true });
+    expect(veiled).toStartWith('<details class="row-tr sp-tr-box">');
   });
 });
