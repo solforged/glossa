@@ -3,7 +3,7 @@ import type { LanguagePack, ReadingAidMode } from "../../src/lang/types";
 import { hydrateCatalogWorks, PACK_SCHEMA_VERSION, type CatalogCollection, type CatalogReader, type PackCatalog, type PackedSiteMeta } from "../../src/lib/pack-codec";
 import { READERS, type ReaderId } from "../../src/sites/registry";
 import { authorsFor, type Person } from "./authors";
-import { db } from "./db.client";
+import { db, PackMissingError } from "./db.client";
 import { hasCollectionEditions, manuscriptOfflineAssets } from "./manuscript";
 import type { BootInfo, InstallProgress, InstalledPackRecord } from "./protocol";
 
@@ -365,22 +365,40 @@ async function warmOfflineAssets(
  */
 export function loadCatalog(): { cached: PackCatalog | null; fresh: Promise<PackCatalog | null> } {
   const cachedText = readStorage(CATALOG_CACHE_KEY);
-  const cached = cachedText ? parseCatalog(cachedText) : null;
-  const fresh = (async (): Promise<PackCatalog | null> => {
-    try {
-      const res = await fetch(`${PACKS_BASE.replace(/\/?$/, "/")}catalog.json`, { cache: "no-cache" });
-      if (!res.ok) return null;
-      const text = await res.text();
-      if (text === cachedText) return null;
-      const data = parseCatalog(text);
-      if (!data) return null;
-      writeStorage(CATALOG_CACHE_KEY, text);
-      return data;
-    } catch {
-      return null;
-    }
-  })();
-  return { cached, fresh };
+  return { cached: cachedText ? parseCatalog(cachedText) : null, fresh: fetchCatalog(cachedText) };
+}
+
+/** The network catalog, saved for the next start; null when the fetch fails or it is `savedText` unchanged. */
+async function fetchCatalog(savedText: string | null): Promise<PackCatalog | null> {
+  try {
+    const res = await fetch(`${PACKS_BASE.replace(/\/?$/, "/")}catalog.json`, { cache: "no-cache" });
+    if (!res.ok) return null;
+    const text = await res.text();
+    if (text === savedText) return null;
+    const data = parseCatalog(text);
+    if (!data) return null;
+    writeStorage(CATALOG_CACHE_KEY, text);
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Runs an install against the catalog this tab holds. A deploy prunes the pack files an older catalog names, so a tab
+ * left open across one asks for files that are gone: fetch the catalog again and, when it has changed, install once
+ * more from it.
+ */
+async function withCurrentCatalog<T>(install: () => Promise<T>): Promise<T> {
+  try {
+    return await install();
+  } catch (err) {
+    if (!(err instanceof PackMissingError)) throw err;
+    const next = await fetchCatalog(readStorage(CATALOG_CACHE_KEY));
+    if (!next) throw err;
+    appState.catalog = next;
+    return install();
+  }
 }
 
 /** Re-reads a reader from the settled network catalog, so an install never uses pack files a newer catalog pruned. */
@@ -421,22 +439,26 @@ export async function installReaderPack(
   appState.activeInstallReader = reader.id;
   const unsub = onProgress ? db.onProgress(onProgress) : null;
   try {
-    const current = await settledCatalogReader(reader.id);
-    if (!current) return false;
-    if (isCatalogSchemaIncompatible()) {
-      warnIncompatibleCatalog();
-      return false;
-    }
-    const warm = warmOfflineAssets(current.reader, { onlyInstalled: options?.onlyInstalled });
-    const installed = await db.call("installReader", {
-      reader: current.reader,
-      language: current.language,
-      packsBaseUrl: PACKS_BASE,
-      ...(options?.onlyInstalled ? { onlyInstalled: true } : {}),
+    const done = await withCurrentCatalog(async () => {
+      const current = await settledCatalogReader(reader.id);
+      if (!current) return null;
+      if (isCatalogSchemaIncompatible()) {
+        warnIncompatibleCatalog();
+        return null;
+      }
+      const warm = warmOfflineAssets(current.reader, { onlyInstalled: options?.onlyInstalled });
+      const installed = await db.call("installReader", {
+        reader: current.reader,
+        language: current.language,
+        packsBaseUrl: PACKS_BASE,
+        ...(options?.onlyInstalled ? { onlyInstalled: true } : {}),
+      });
+      return { installed, warm };
     });
-    syncInstalled(installed);
+    if (!done) return false;
+    syncInstalled(done.installed);
     requestPersistentStorage();
-    await warm;
+    await done.warm;
     return true;
   } catch (err) {
     toast(`Download failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -457,26 +479,30 @@ export async function installCollectionPack(
   appState.activeInstallReader = `${reader.id}:${collection.id}`;
   const unsub = onProgress ? db.onProgress(onProgress) : null;
   try {
-    const current = await settledCatalogReader(reader.id);
-    const currentCollection = current?.reader.collections?.find((c) => c.id === collection.id);
-    if (!current || !currentCollection) return false;
-    if (isCatalogSchemaIncompatible()) {
-      warnIncompatibleCatalog();
-      return false;
-    }
-    const warm = warmOfflineAssets(current.reader, { collection: currentCollection });
-    const installed = await db.call("installCollection", {
-      readerId: reader.id,
-      collection: currentCollection,
-      language: current.language,
-      packsBaseUrl: PACKS_BASE,
-      ...(current.reader.siteFile && current.reader.siteSha256
-        ? { siteFile: current.reader.siteFile, siteSha256: current.reader.siteSha256 }
-        : {}),
+    const done = await withCurrentCatalog(async () => {
+      const current = await settledCatalogReader(reader.id);
+      const currentCollection = current?.reader.collections?.find((c) => c.id === collection.id);
+      if (!current || !currentCollection) return null;
+      if (isCatalogSchemaIncompatible()) {
+        warnIncompatibleCatalog();
+        return null;
+      }
+      const warm = warmOfflineAssets(current.reader, { collection: currentCollection });
+      const installed = await db.call("installCollection", {
+        readerId: reader.id,
+        collection: currentCollection,
+        language: current.language,
+        packsBaseUrl: PACKS_BASE,
+        ...(current.reader.siteFile && current.reader.siteSha256
+          ? { siteFile: current.reader.siteFile, siteSha256: current.reader.siteSha256 }
+          : {}),
+      });
+      return { installed, warm };
     });
-    syncInstalled(installed);
+    if (!done) return false;
+    syncInstalled(done.installed);
     requestPersistentStorage();
-    await warm;
+    await done.warm;
     return true;
   } catch (err) {
     toast(`Download failed: ${err instanceof Error ? err.message : String(err)}`);

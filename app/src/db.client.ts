@@ -107,6 +107,9 @@ function isChannelMessage(data: unknown): data is ChannelMessage {
   return (msg.type === "claim" || msg.type === "released") && typeof msg.from === "string";
 }
 
+/** A pack file the catalog names is gone from the server: the catalog this tab holds is older than the deployed one. */
+export class PackMissingError extends Error {}
+
 export class ReaderDbClient {
   private readonly env: DbClientEnv;
   private readonly worker: WorkerLike;
@@ -144,7 +147,7 @@ export class ReaderDbClient {
         entry.resolve(msg.result);
         for (const fn of this.doneListeners) fn(entry.method);
       } else {
-        entry.reject(new Error(msg.error));
+        entry.reject(msg.missingPack ? new PackMissingError(msg.error) : new Error(msg.error));
       }
     });
     this.worker.onError((message, fatal) => this.failPending(new Error(message || "SQLite worker crashed"), fatal));

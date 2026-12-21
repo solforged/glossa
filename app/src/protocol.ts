@@ -903,5 +903,6 @@ export interface RpcRequest<K extends WorkerMethodName = WorkerMethodName> {
 
 export type RpcResponse =
   | { id: number; ok: true; result: unknown }
-  | { id: number; ok: false; error: string }
+  /** `missingPack`: a pack file the request named is not on the server (a newer catalog has replaced it). */
+  | { id: number; ok: false; error: string; missingPack?: true }
   | { event: "progress"; progress: InstallProgress };

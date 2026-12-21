@@ -4525,6 +4525,7 @@ self.onmessage = async (event: MessageEvent<RpcRequest>) => {
     self.postMessage({ id, ok: true, result } satisfies RpcResponse);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    self.postMessage({ id, ok: false, error: message } satisfies RpcResponse);
+    const missingPack = err instanceof PackHttpError && err.status === 404;
+    self.postMessage({ id, ok: false, error: message, ...(missingPack ? { missingPack: true } : {}) } satisfies RpcResponse);
   }
 };
