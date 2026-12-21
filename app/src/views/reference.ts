@@ -8,7 +8,7 @@ import { activeDisplayScript, applyDisplayScript, loadLanguagePack } from "../pa
 import type { ConcordanceHit, LexiconRow, ReferenceScope, SavedCardRecord, SearchResultHit } from "../protocol";
 import { esc, formSearchExamples, grammarInventoryGroups, renderLemmaReadingHtml, renderVocabStatusBar } from "../render";
 import { appState, findCatalogReader, go, isCollectionInstalled, languageCrumbs, languageEditions, packIdForReader, readerCrumbs, toast } from "../state";
-import { buildFtsQuery, highlightSnippet, isRtlLang, nextVocabStatus, scriptLangForText, truncateAtWord, VOCAB_KNOWN, VOCAB_LABELS, VOCAB_LEARNING, VOCAB_NEW, type VocabStatus } from "../study";
+import { buildFtsQuery, highlightSnippet, isRtlLang, nextVocabStatus, scriptLangForText, truncateAtWord, VOCAB_KNOWN, VOCAB_LABELS, VOCAB_LEARNING, VOCAB_NEW, vocabCycleHint, type VocabStatus } from "../study";
 import { partialCoverageHtml, wirePartialCoverage } from "./library";
 import type { ViewHost } from "../view-host";
 import { SIDE_SEP, UNIT_SEP, type PackedSiteMeta } from "../../../src/lib/pack-codec";
@@ -199,7 +199,7 @@ export async function renderGlossary(host: ViewHost, readerId: string, params: U
             <td class="num">
               <button class="text-action${r.status === 0 ? " muted-action" : ""}" type="button"
                 data-cycle-lemma="${esc(r.lemma)}" data-cycle-hom="${esc(r.homograph)}" data-cycle-status="${r.status}"
-                title="Click to cycle New, Learning, Known">${VOCAB_LABELS[r.status]}</button>
+                data-has-cards="${r.hasCards}" title="${vocabCycleHint(r.status, r.hasCards)}">${VOCAB_LABELS[r.status]}</button>
             </td>
           </tr>`;
         }).join("")}
@@ -227,7 +227,8 @@ export async function renderGlossary(host: ViewHost, readerId: string, params: U
   bodyEl.addEventListener("click", async (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-cycle-lemma]");
     if (!btn) return;
-    const next = nextVocabStatus(Number(btn.dataset.cycleStatus) as VocabStatus);
+    const hasCards = btn.dataset.hasCards === "true";
+    const next = nextVocabStatus(Number(btn.dataset.cycleStatus) as VocabStatus, hasCards);
     const res = await db.call("setVocabStatus", {
       lang: home.langCode,
       lemma: btn.dataset.cycleLemma!,
@@ -243,6 +244,7 @@ export async function renderGlossary(host: ViewHost, readerId: string, params: U
     row.status = next;
     btn.dataset.cycleStatus = String(next);
     btn.textContent = VOCAB_LABELS[next];
+    btn.title = vocabCycleHint(next, hasCards);
     btn.classList.toggle("muted-action", next === VOCAB_NEW);
     updateMarkPage();
   });
@@ -385,7 +387,7 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
         <p class="folio-meta">${data.lemma.count.toLocaleString("en")} occurrence${data.lemma.count === 1 ? "" : "s"}${data.vocab.lookups ? ` · looked up ${data.vocab.lookups}×` : ""}</p>
         ${byWorkHtml}
         <div class="wp-learn-bar">
-          ${renderVocabStatusBar(data.langCode, data.lemma.lemma, data.lemma.homograph, data.lemma.id, data.vocab.status)}
+          ${renderVocabStatusBar(data.langCode, data.lemma.lemma, data.lemma.homograph, data.lemma.id, data.vocab.status, data.cards.length > 0)}
           <span id="lemma-save-slot"></span>
         </div>
         ${header.coverage}
@@ -434,6 +436,8 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
   };
 
   const renderSavedCards = () => {
+    // A word with a card is not New; the pill is only for words with none.
+    root.querySelector<HTMLElement>('.vocab-pills [data-set-status="0"]')!.hidden = savedCards.length > 0;
     if (!savedCards.length && firstHit) {
       saveSlot.innerHTML = `<button class="card-save-btn" type="button" id="lemma-save-first" title="Save the first concordance passage as a review card">Save from first passage</button>`;
       saveSlot.querySelector<HTMLButtonElement>("#lemma-save-first")?.addEventListener("click", (e) => {

@@ -19,6 +19,7 @@ import {
   VOCAB_LABELS,
   VOCAB_LEARNING,
   VOCAB_NEW,
+  vocabCycleHint,
   type VocabStatus,
 } from "../study";
 import type { ViewHost } from "../view-host";
@@ -290,6 +291,9 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
     grammarFilterEl.value = data.grammar.some((g) => g.feat === current) ? current : "";
   };
 
+  /** `lemma\0homograph` of the words with a review card: those cannot be New. */
+  const cardLemmaKeys = () => new Set(data.cards.map((c) => `${c.card.lemma}\0${c.card.homograph}`));
+
   const renderWords = () => {
     const rows = filteredWords();
     document.getElementById("mw-words-count")!.textContent = `(${rows.length.toLocaleString("en")})`;
@@ -297,17 +301,19 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
       wordsEl.innerHTML = `<p class="muted">No words match. Words appear here once you mark them or look them up while reading.</p>`;
       return;
     }
+    const carded = cardLemmaKeys();
     wordsEl.innerHTML = `<div class="table-scroll"><table class="ruled-table mw-table">
       <thead><tr><th>Word</th><th class="lex-col-class">Class</th><th>Gloss</th><th class="num">In texts</th><th class="num">Looked up</th><th class="num">Status</th></tr></thead>
       <tbody>${rows.slice(0, wordsShown).map((w) => {
         const pos = pack.describeMorph(w.morph).pos;
+        const hasCards = carded.has(`${w.lemma}\0${w.homograph}`);
         return `<tr>
           <td><a href="#/${encodeURIComponent(w.readerId)}/lemma/${w.lemmaId}?scope=language" lang="${esc(pack.code)}">${esc(w.lemma)}</a><span class="lex-pos-sub">${esc(pos)}</span></td>
           <td class="lex-col-class muted" style="font-style:italic">${esc(pos)}</td>
           <td>${esc(w.gloss)}</td>
           <td class="num mw-texts">${w.count.toLocaleString("en")}</td>
           <td class="num mw-lookups">${w.lookups ? `${w.lookups}×` : ""}</td>
-          <td class="num mw-status"><button class="text-action${w.status === VOCAB_NEW ? " muted-action" : ""}" type="button" data-cycle-word="${w.lemmaId}" data-edition="${esc(w.readerId)}" data-cycle-status="${w.status}" title="Click to cycle New, Learning, Known">${VOCAB_LABELS[w.status]}</button></td>
+          <td class="num mw-status"><button class="text-action${w.status === VOCAB_NEW ? " muted-action" : ""}" type="button" data-cycle-word="${w.lemmaId}" data-edition="${esc(w.readerId)}" data-cycle-status="${w.status}" title="${vocabCycleHint(w.status, hasCards)}">${VOCAB_LABELS[w.status]}</button></td>
         </tr>`;
       }).join("")}</tbody>
     </table></div>
@@ -387,7 +393,8 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
     // Lemma ids are edition-local: the same number in another edition can be a different word.
     const id = Number(btn.dataset.cycleWord);
     const word = data.words.find((w) => w.readerId === btn.dataset.edition && w.lemmaId === id)!;
-    const status = nextVocabStatus(word.status);
+    const hasCards = cardLemmaKeys().has(`${word.lemma}\0${word.homograph}`);
+    const status = nextVocabStatus(word.status, hasCards);
     btn.disabled = true;
     try {
       const res = await db.call("setVocabStatus", { lang: data.langCode, lemma: word.lemma, homograph: word.homograph, status });
@@ -398,6 +405,7 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
       word.updatedAt = res.updatedAt ?? word.updatedAt;
       btn.dataset.cycleStatus = String(status);
       btn.textContent = VOCAB_LABELS[status];
+      btn.title = vocabCycleHint(status, hasCards);
       btn.classList.toggle("muted-action", status === VOCAB_NEW);
       renderSummary();
       // Known pauses word cards in every edition; form cards have their own schedules.
@@ -438,6 +446,7 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
       if (!unmounted) {
         data.cards = data.cards.filter((c) => c.card.id !== cardId);
         renderSummary();
+        renderWords();
         renderCards();
       }
       if (res.card && removedRow) {
@@ -459,6 +468,7 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
                     data.cards.splice(Math.min(removedIdx, data.cards.length), 0, { ...removedRow, card: r.card });
                   }
                   renderSummary();
+                  renderWords();
                   renderCards();
                 }
                 toast("Card restored");

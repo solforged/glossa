@@ -1232,9 +1232,19 @@ export function packGrammarFeatureLabel(
   return labelled ? "" : null;
 }
 
-/** Next state of a cycling status control (lexicon rows, grammar chips): new → learning → known → new. */
-export function nextVocabStatus(current: VocabStatus): VocabStatus {
+/**
+ * Next state of a cycling status control (lexicon rows, grammar chips): new → learning → known → new.
+ * A word with review cards never goes back to New, which would read as untouched beside its cards: it moves between
+ * Learning and Known, and leaves review only by removing its cards.
+ */
+export function nextVocabStatus(current: VocabStatus, hasCards = false): VocabStatus {
+  if (hasCards) return current === VOCAB_LEARNING ? VOCAB_KNOWN : VOCAB_LEARNING;
   return current === VOCAB_NEW ? VOCAB_LEARNING : current === VOCAB_LEARNING ? VOCAB_KNOWN : VOCAB_NEW;
+}
+
+/** What a click on a word's status control does next, for its title. */
+export function vocabCycleHint(current: VocabStatus, hasCards: boolean): string {
+  return `Click to mark it ${VOCAB_LABELS[nextVocabStatus(current, hasCards)]}`;
 }
 
 /** The tracked features still being learned, the ones the reader marks in the text. */

@@ -909,6 +909,15 @@ function loadUserVocabMap(langCode: string): Map<string, VocabStateRecord> {
   return map;
 }
 
+/** `lemma\0homograph` of every word with a review card (either kind, at any passage); such a word is never New. */
+function loadCardLemmaKeys(langCode: string): Set<string> {
+  return new Set(
+    queryRows<{ lemma: string; homograph: string }>(
+      userDb, "SELECT DISTINCT lemma, homograph FROM cards WHERE lang = ?", [langCode],
+    ).map((r) => `${r.lemma}\0${r.homograph}`),
+  );
+}
+
 /** Grammar feature key -> status for the features a learner tracks in this language (status-0 rows record a reset). */
 function loadGrammarStatuses(langCode: string): Record<string, VocabStatus> {
   const out: Record<string, VocabStatus> = {};
@@ -2273,6 +2282,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const { meta, hasSearchKey } = getCorpusCache(corpusFile);
     const langCode = meta.lang_code!;
     const userVocab = loadUserVocabMap(langCode);
+    const cardLemmas = loadCardLemmaKeys(langCode);
     const wholeEdition = args.collection === "all" && (args.readerIds?.length ?? 1) === 1;
     const totals = wholeEdition ? getCorpusLexiconTotals(corpusFile) : null;
 
@@ -2348,6 +2358,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
             gloss: r.gloss,
             count: r.count,
             status: uv?.status ?? VOCAB_NEW,
+            hasCards: cardLemmas.has(`${r.lemma}\0${r.homograph}`),
             lookups: uv?.lookups ?? 0,
           };
         }),
@@ -2358,7 +2369,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     if (glossaryCache?.key !== key) {
       glossaryCache = { key, index: indexGlossary(referenceEditions(args), args.collection) };
     }
-    return glossaryPage(glossaryCache.index, langCode, userVocab, { ...args, queryFold: qFold });
+    return glossaryPage(glossaryCache.index, langCode, userVocab, { ...args, queryFold: qFold }, cardLemmas);
   },
 
   async getLemmaDetail(args): Promise<LemmaDetailData> {
@@ -2468,14 +2479,14 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       targets = lemmaIds.map((lemmaId) => ({ lemmaId, status }));
     } else if (workSlug) {
       const workRow = worksBySlug.get(workSlug);
-      if (!workRow) return { changes: [], dueReviewCount: getDueReviewCount() };
+      if (!workRow) return { changes: [], skipped: 0, dueReviewCount: getDueReviewCount() };
       if (cite !== undefined) {
         const row = queryOne<{ lemmas_blob: Uint8Array }>(
           corpusDb,
           "SELECT lemmas_blob FROM rows WHERE work_id = ? AND cite = ?",
           [workRow.id, cite],
         );
-        if (!row) return { changes: [], dueReviewCount: getDueReviewCount() };
+        if (!row) return { changes: [], skipped: 0, dueReviewCount: getDueReviewCount() };
         targets = decodeIdList(asBytes(row.lemmas_blob)).map((lemmaId) => ({ lemmaId, status }));
       } else {
         const postings = queryRows<{ lemma_id: number }>(
@@ -2486,7 +2497,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         targets = postings.map((p) => ({ lemmaId: p.lemma_id, status }));
       }
     }
-    if (!targets.length) return { changes: [], dueReviewCount: getDueReviewCount() };
+    if (!targets.length) return { changes: [], skipped: 0, dueReviewCount: getDueReviewCount() };
 
     const uniqueIds = [...new Set(targets.map((t) => t.lemmaId))];
     const lemmaById = new Map<number, { lemma: string; homograph: string }>();
@@ -2501,16 +2512,26 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     }
 
     const userVocab = loadUserVocabMap(langCode);
-    const validTargets = targets.filter((t) => lemmaById.has(t.lemmaId));
+    const keyOf = (id: number) => {
+      const l = lemmaById.get(id)!;
+      return `${l.lemma}\0${l.homograph}`;
+    };
+    // A word with review cards is never New: a reset (or an undo back to New) leaves it as it is.
+    const cardLemmas = status === VOCAB_NEW || restore ? loadCardLemmaKeys(langCode) : null;
+    const skippedIds = new Set<number>();
+    const validTargets = targets.filter((t) => {
+      if (!lemmaById.has(t.lemmaId)) return false;
+      if (t.status !== VOCAB_NEW || !cardLemmas?.has(keyOf(t.lemmaId))) return true;
+      if ((userVocab.get(keyOf(t.lemmaId))?.status ?? VOCAB_NEW) !== VOCAB_NEW) skippedIds.add(t.lemmaId);
+      return false;
+    });
     const changes = planBulkVocabChanges(
       validTargets,
-      (id) => {
-        const l = lemmaById.get(id)!;
-        return userVocab.get(`${l.lemma}\0${l.homograph}`)?.status ?? VOCAB_NEW;
-      },
+      (id) => userVocab.get(keyOf(id))?.status ?? VOCAB_NEW,
       onlyNew && !restore,
     );
-    if (!changes.length) return { changes: [], dueReviewCount: getDueReviewCount() };
+    const skipped = skippedIds.size;
+    if (!changes.length) return { changes: [], skipped, dueReviewCount: getDueReviewCount() };
 
     const now = Date.now();
     userDb.exec("BEGIN");
@@ -2531,7 +2552,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       throw err;
     }
     invalidateFormSearchCache(langCode);
-    return { changes, dueReviewCount: getDueReviewCount() };
+    return { changes, skipped, dueReviewCount: getDueReviewCount() };
   },
 
   saveProgress({ corpusId, workSlug, cite, ord }): void {

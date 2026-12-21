@@ -111,6 +111,7 @@ export function glossaryPage(
   langCode: string,
   vocab: ReadonlyMap<string, { status: VocabStatus; lookups: number }>,
   { sort, statusFilter, query, queryKey, queryFold, offset, limit }: Parameters<WorkerMethods["getLexicon"]>[0],
+  cardLemmas: ReadonlySet<string> = new Set(),
 ): LexiconPage {
   const q = query.trim().toLowerCase();
   const qGloss = q ? foldGloss(q) : "";
@@ -141,7 +142,7 @@ export function glossaryPage(
     if (!unfiltered && (page.filtered++ < offset || page.rows.length >= limit)) continue;
     page.rows.push({
       readerId: r.readerId, id: r.id, lemma: r.lemma, homograph: r.homograph, upos: r.upos, morph: r.morph,
-      gloss: r.gloss, count: r.count, status, lookups: uv?.lookups ?? 0,
+      gloss: r.gloss, count: r.count, status, hasCards: cardLemmas.has(r.key), lookups: uv?.lookups ?? 0,
     });
   }
   return page;

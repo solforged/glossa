@@ -37,6 +37,7 @@ import {
   morphFillsTable,
   mulberry32,
   nextSyncTimestamp,
+  nextVocabStatus,
   paradigmDrillTier,
   pickMorphDistractors,
   newCardDueAt,
@@ -53,6 +54,7 @@ import {
   VOCAB_KNOWN,
   VOCAB_LEARNING,
   VOCAB_NEW,
+  vocabCycleHint,
   type ReviewState,
   type VocabStatus,
 } from "./study";
@@ -1099,6 +1101,23 @@ describe("bulk vocabulary status planning", () => {
       { lemmaId: 2, prevStatus: VOCAB_KNOWN, status: VOCAB_LEARNING },
       { lemmaId: 3, prevStatus: VOCAB_KNOWN, status: VOCAB_LEARNING },
     ]);
+  });
+});
+
+describe("status control cycle", () => {
+  test("a word without cards cycles New, Learning, Known", () => {
+    expect(nextVocabStatus(VOCAB_NEW)).toBe(VOCAB_LEARNING);
+    expect(nextVocabStatus(VOCAB_LEARNING)).toBe(VOCAB_KNOWN);
+    expect(nextVocabStatus(VOCAB_KNOWN)).toBe(VOCAB_NEW);
+    expect(vocabCycleHint(VOCAB_KNOWN, false)).toBe("Click to mark it New");
+  });
+
+  test("a word with review cards alternates Learning and Known and never offers New", () => {
+    expect(nextVocabStatus(VOCAB_LEARNING, true)).toBe(VOCAB_KNOWN);
+    expect(nextVocabStatus(VOCAB_KNOWN, true)).toBe(VOCAB_LEARNING);
+    // A New word that already has cards (older data) moves into review instead of staying New.
+    expect(nextVocabStatus(VOCAB_NEW, true)).toBe(VOCAB_LEARNING);
+    expect(vocabCycleHint(VOCAB_KNOWN, true)).toBe("Click to mark it Learning");
   });
 });
 

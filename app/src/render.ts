@@ -22,6 +22,7 @@ import {
   VOCAB_LABELS,
   VOCAB_LEARNING,
   VOCAB_NEW,
+  vocabCycleHint,
   type VocabStatus,
 } from "./study";
 
@@ -304,18 +305,21 @@ export function renderVocabStatusBar(
   homograph: string,
   lemmaId: number,
   current: VocabStatus,
+  hasCards = false,
 ): string {
   const levels: VocabStatus[] = [VOCAB_NEW, VOCAB_LEARNING, VOCAB_KNOWN];
+  // A word with review cards is not New: the pill returns once its cards are gone.
   return `<div class="vocab-pills" role="group" aria-label="Word status" data-lang="${esc(langCode)}" data-lemma="${esc(lemma)}" data-homograph="${esc(homograph)}" data-lemma-id="${lemmaId}">`
     + levels.map((st) =>
-      `<button type="button" class="vpill vpill-${st}" data-set-status="${st}" aria-pressed="${st === current}">${VOCAB_LABELS[st]}</button>`,
+      `<button type="button" class="vpill vpill-${st}" data-set-status="${st}" aria-pressed="${st === current}"${st === VOCAB_NEW && hasCards ? " hidden" : ""}>${VOCAB_LABELS[st]}</button>`,
     ).join("")
     + `</div>`;
 }
 
-/** Hover text of the apparatus status dot. */
-export function statusDotTitle(status: VocabStatus, lookups: number): string {
-  return `${VOCAB_LABELS[status]}${lookups > 0 ? `, looked up ${lookups}×` : ""}. Click to change it; k marks the word known.`;
+/** Hover text of the apparatus status dot; `hasCards` when the word has a review card, which keeps it out of New. */
+export function statusDotTitle(status: VocabStatus, lookups: number, hasCards = false): string {
+  return `${VOCAB_LABELS[status]}${lookups > 0 ? `, looked up ${lookups}×` : ""}. ${vocabCycleHint(status, hasCards)}; k marks it Known.`
+    + (hasCards ? " Remove its review cards to take it out of review." : "");
 }
 
 const CARD_BUTTON_TEXT: Readonly<Record<CardKind, { save: string; saved: string; title: string }>> = {
@@ -348,10 +352,11 @@ export function renderStatusDot(
   morph: string,
   status: VocabStatus,
   lookups: number,
+  cardCount = 0,
 ): string {
   return `<button type="button" class="an-dot" data-cycle-status="${status}" data-lang="${esc(langCode)}" data-lemma="${esc(lemma)}" `
-    + `data-homograph="${esc(homograph)}" data-lemma-id="${lemmaId}" data-morph="${esc(morph)}" data-lookups="${lookups}" `
-    + `title="${esc(statusDotTitle(status, lookups))}">${VOCAB_LABELS[status]}</button>`;
+    + `data-homograph="${esc(homograph)}" data-lemma-id="${lemmaId}" data-morph="${esc(morph)}" data-lookups="${lookups}" data-cards="${cardCount}" `
+    + `title="${esc(statusDotTitle(status, lookups, cardCount > 0))}" aria-label="${esc(`${VOCAB_LABELS[status]}. ${vocabCycleHint(status, cardCount > 0)}`)}">${VOCAB_LABELS[status]}</button>`;
 }
 
 /** Compact note toggle strip shown beneath saved word-panel cards (empty when no card is saved at this token). */
@@ -930,7 +935,8 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
     return `<div class="an" data-i="${i}" data-cite="${esc(cite)}" data-tok="${tokIdx}">
       ${seg}<div class="an-head"><span class="lemma" lang="${esc(pack.code)}"${dirAttr}><a href="${lemmaHref}">${esc(displayLemma)}</a></span>${readingTag}${sourceBadges[first.src] ?? ""}
         ${quickGlossHtml}${parseHtml}${count}
-        ${renderStatusDot(pack.code, first.lemma, first.homograph, first.lemmaId, first.morph, status, lookups)}
+        ${renderStatusDot(pack.code, first.lemma, first.homograph, first.lemmaId, first.morph, status, lookups,
+          cards.filter((c) => c.lemma === first.lemma && c.homograph === first.homograph).length)}
       </div>
       ${otherReadings}
       <div class="wp-learn-bar">${cardBtns}${i === 0 && canExpandPhrase ? `<button type="button" class="card-save-btn wp-expand-phrase" data-expand-phrase title="Inspect or save a phrase starting from this word">Expand to phrase</button>` : ""}</div>

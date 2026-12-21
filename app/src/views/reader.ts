@@ -83,6 +83,7 @@ import {
   VOCAB_LABELS,
   VOCAB_LEARNING,
   VOCAB_NEW,
+  vocabCycleHint,
   type VocabStatus,
 } from "../study";
 
@@ -802,6 +803,17 @@ export async function renderWorkView(
     syncReadingBar({ marksOn });
   };
 
+  /** A word with a review card (of either kind, at any passage) cannot be New: its dot cycles Learning and Known. */
+  const dotHasCards = (dot: HTMLElement) => Number(dot.dataset.cards ?? 0) > 0;
+  /** Shows a dot's status, and what clicking it does next. */
+  const paintStatusDot = (dot: HTMLElement, st: VocabStatus) => {
+    const hasCards = dotHasCards(dot);
+    dot.dataset.cycleStatus = String(st);
+    dot.textContent = VOCAB_LABELS[st];
+    dot.title = statusDotTitle(st, Number(dot.dataset.lookups ?? 0), hasCards);
+    dot.setAttribute("aria-label", `${VOCAB_LABELS[st]}. ${vocabCycleHint(st, hasCards)}`);
+  };
+
   // Refresh token marks and apparatus dots whenever vocabulary statuses change.
   const refreshTokenMarks = (changedLemmaIds: readonly number[]) => {
     const idSet = new Set(changedLemmaIds);
@@ -818,10 +830,7 @@ export async function renderWorkView(
     scholiaBody.querySelectorAll<HTMLButtonElement>(".an-dot[data-lemma-id]").forEach((dot) => {
       const lid = Number(dot.dataset.lemmaId);
       if (!idSet.has(lid)) return;
-      const st: VocabStatus = vocabStatuses[lid] ?? VOCAB_NEW;
-      dot.dataset.cycleStatus = String(st);
-      dot.textContent = VOCAB_LABELS[st];
-      dot.title = statusDotTitle(st, Number(dot.dataset.lookups ?? 0));
+      paintStatusDot(dot, vocabStatuses[lid] ?? VOCAB_NEW);
     });
     if (prepView && scholiaMode === "prep" && scholiaBody.querySelector(".prep")) renderPrep(prepView);
     syncReadingBar({ hasLearned: Object.values(vocabStatuses).some((st) => st !== VOCAB_NEW) });
@@ -887,16 +896,18 @@ export async function renderWorkView(
     describeDone: (count: number) => string,
   ) => {
     try {
-      const { changes, dueReviewCount } = await db.call("bulkSetVocabStatus", args);
+      const { changes, skipped, dueReviewCount } = await db.call("bulkSetVocabStatus", args);
       if (unmounted) return;
       setDueReviewCount(dueReviewCount);
+      // Resetting skips words with review cards: they leave review only by removing the card.
+      const kept = skipped ? `${skipped} ${skipped === 1 ? "word has" : "words have"} review cards and stay in review` : "";
       if (!changes.length) {
-        toast(emptyMsg);
+        toast(kept || emptyMsg);
         return;
       }
       for (const c of changes) vocabStatuses[c.lemmaId] = c.status;
       refreshTokenMarks(changes.map((c) => c.lemmaId));
-      toast(describeDone(changes.length), {
+      toast(kept ? `${describeDone(changes.length)} · ${kept}` : describeDone(changes.length), {
         actionLabel: "Undo",
         onAction: () => {
           void (async () => {
@@ -1288,6 +1299,11 @@ export async function renderWorkView(
     & Partial<Pick<SavedCardRecord, "id" | "userNote">>;
   const syncCard = (card: CardChange) => {
     const saved = card.id !== undefined;
+    scholiaBody.querySelectorAll<HTMLElement>(".an-dot").forEach((dot) => {
+      if (dot.dataset.lemma !== card.lemma || dot.dataset.homograph !== card.homograph) return;
+      dot.dataset.cards = String(Math.max(0, Number(dot.dataset.cards ?? 0) + (saved ? 1 : -1)));
+      paintStatusDot(dot, Number(dot.dataset.cycleStatus) as VocabStatus);
+    });
     scholiaBody.querySelectorAll<HTMLButtonElement>(`[data-save-card="${card.kind}"]`).forEach((btn) => {
       const an = btn.closest<HTMLElement>(".an")!;
       const dot = an.querySelector<HTMLElement>(".an-dot")!;
@@ -1418,6 +1434,10 @@ export async function renderWorkView(
   /** Sets a looked-up word's status from its apparatus dot; Learning starts its review at this line. */
   const setWordStatus = async (dot: HTMLElement, status: VocabStatus): Promise<boolean> => {
     const lemmaId = Number(dot.dataset.lemmaId);
+    if (status === VOCAB_NEW && dotHasCards(dot)) {
+      toast(`${dot.dataset.lemma} has review cards: remove them to take it out of review`);
+      return false;
+    }
     try {
       const res = await db.call("setVocabStatus", {
         lang: dot.dataset.lang!,
@@ -1903,7 +1923,7 @@ export async function renderWorkView(
     }
     const dot = target.closest<HTMLButtonElement>(".an-dot");
     if (dot) {
-      await setWordStatus(dot, nextVocabStatus(Number(dot.dataset.cycleStatus) as VocabStatus));
+      await setWordStatus(dot, nextVocabStatus(Number(dot.dataset.cycleStatus) as VocabStatus, dotHasCards(dot)));
       return;
     }
     const noteToggle = target.closest<HTMLButtonElement>("[data-wp-note-card]");

@@ -317,6 +317,8 @@ export interface LexiconRow {
   gloss: string;
   count: number;
   status: VocabStatus;
+  /** The word has a review card, so its status control cannot return it to New. */
+  hasCards: boolean;
   lookups: number;
 }
 
@@ -734,7 +736,12 @@ export interface WorkerMethods {
     workSlug?: string;
     cite?: string;
     restore?: { lemmaId: number; status: VocabStatus }[];
-  }) => { changes: BulkVocabChange[]; dueReviewCount: number };
+  }) => {
+    changes: BulkVocabChange[];
+    /** Lemmas left alone because a reset to New would strand their review cards. */
+    skipped: number;
+    dueReviewCount: number;
+  };
   saveProgress: (args: { corpusId: string; workSlug: string; cite: string; ord: number }) => void;
   toggleBookmark: (args: { corpusId: string; workSlug: string; cite: string; label?: string }) => boolean;
   /** Explicit saves can add more passages for the same word; an exact token and kind are saved only once. */
