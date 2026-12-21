@@ -1,6 +1,6 @@
 // Pure learning, search, and i+1 passage scoring logic shared by the SQLite worker, UI, and unit tests.
 // Zero DOM or Web Worker dependencies.
-import type { LanguagePack } from "../../src/lang/types";
+import type { LanguagePack, Tables } from "../../src/lang/types";
 export { isRtlLang } from "../../src/lib/entry-html";
 import { formatMorph, parseMorph } from "../../src/lib/morph";
 import { decodeIdList, SIDE_SEP, UNIT_SEP } from "../../src/lib/pack-codec";
@@ -715,6 +715,42 @@ function featureDiffCount(a: Readonly<Record<string, string>>, b: Readonly<Recor
   return diff;
 }
 
+/** A signature's features plus the defaults it leaves out (a finite verb, a positive degree), so a participle still contrasts with a finite form. */
+function contrastFeatures(sig: InflectionSignature): Record<string, string> {
+  const out = { ...sig.feats };
+  if ((sig.upos === "VERB" || sig.upos === "AUX") && !out.VerbForm) out.VerbForm = "Fin";
+  if ((sig.upos === "ADJ" || sig.upos === "ADV") && !out.Degree) out.Degree = "Pos";
+  return out;
+}
+
+/**
+ * True when every feature two analyses share has the same value in both, so one word can bear both. Such a pair is no
+ * choice: "3rd person singular past" describes "3rd person singular past indicative" too, and "3rd person" fits any person-3 form.
+ */
+function describesSameWord(a: Readonly<Record<string, string>>, b: Readonly<Record<string, string>>): boolean {
+  for (const name of Object.keys(a)) {
+    if (name in b && a[name] !== b[name]) return false;
+  }
+  return true;
+}
+
+/** Features present in exactly one of two feature sets: options that name different dimensions read at different granularity. */
+function dimensionMismatch(a: Readonly<Record<string, string>>, b: Readonly<Record<string, string>>): number {
+  let count = 0;
+  for (const name of Object.keys(a)) if (!(name in b)) count++;
+  for (const name of Object.keys(b)) if (!(name in a)) count++;
+  return count;
+}
+
+/**
+ * Whether a morph belongs to the language's inflection tables: a class without tables passes, and one with tables needs
+ * a cell in them. A case the tables never print (the Old English vocative) is not a form worth offering as a choice.
+ */
+export function morphFillsTable(tables: Pick<Tables, "kind" | "cells"> | undefined, ud: string, lemma = ""): boolean {
+  if (!tables || !tables.kind(ud, lemma)) return true;
+  return tables.cells(ud, lemma).length > 0;
+}
+
 function structuralMismatchPenalty(targetRaw: Readonly<Record<string, string[]>>, candRaw: Readonly<Record<string, string[]>>, upos: string): number {
   let penalty = 0;
   const vfA = targetRaw.VerbForm?.[0] ?? "Fin";
@@ -731,20 +767,27 @@ function structuralMismatchPenalty(targetRaw: Readonly<Record<string, string[]>>
  * Selects minimal-pair distractor UD morphology strings from the corpus's own validated `morphs` table,
  * preferring forms attested on the same lemma and differing in 1–2 inflectional features, then shuffles
  * `[correct, ...distractors]`. Returns `[]` if fewer than one distinct distractor exists.
+ *
+ * Exactly one option is right: a candidate that could describe the same word as the answer (its features are a subset
+ * or superset of the answer's, or differ only in features the answer does not name) is never offered, and candidates
+ * that name the same dimensions as the answer rank first so the labels read at one granularity.
+ * `accept` drops candidates the language does not use (see `morphFillsTable`).
  */
 export function pickMorphDistractors(
   targetUd: string,
   candidates: readonly MorphChoiceCandidate[],
-  options: { count?: number; rng?: () => number; labelOf?: (ud: string) => string } = {},
+  options: { count?: number; rng?: () => number; labelOf?: (ud: string) => string; accept?: (ud: string) => boolean } = {},
 ): MorphDrillChoice[] {
   const count = Math.max(1, options.count ?? 3);
   const rng = options.rng ?? Math.random;
   const labelOf = options.labelOf;
+  const accept = options.accept;
   const targetSig = inflectionSignature(targetUd);
   if (!targetSig) return [];
   const targetLabel = labelOf ? labelOf(targetUd) : "";
   if (labelOf && !targetLabel) return [];
   const targetRaw = parseMorph(targetUd).feats;
+  const targetContrast = contrastFeatures(targetSig);
 
   // Keep the best representative UD string per distinct rendered label (or inflectional signature when no pack is supplied).
   const bestByKey = new Map<string, { ud: string; score: number }>();
@@ -753,11 +796,15 @@ export function pickMorphDistractors(
     if (!sig || sig.upos !== targetSig.upos || sig.key === targetSig.key) continue;
     const diff = featureDiffCount(targetSig.feats, sig.feats);
     if (diff === 0) continue;
+    const candContrast = contrastFeatures(sig);
+    if (describesSameWord(targetContrast, candContrast)) continue;
+    if (accept && !accept(cand.ud)) continue;
     const label = labelOf ? labelOf(cand.ud) : "";
     if (labelOf && (!label || label === targetLabel)) continue;
     const candRaw = parseMorph(cand.ud).feats;
     const score =
       Math.abs(diff - 1.3) * 3
+      + dimensionMismatch(targetContrast, candContrast) * 4
       + (cand.sameLemma ? -3.5 : 0)
       + structuralMismatchPenalty(targetRaw, candRaw, targetSig.upos);
     const dedupKey = labelOf ? label : sig.key;
@@ -848,6 +895,9 @@ export function paradigmDrillTier(
  * populates each target with same-paradigm distractor forms for multiple-choice mode.
  * When `allowedCells` is supplied, only cells whose key (or bare key after a dialect prefix like `epic:`)
  * appears in `allowedCells` can be blanked, while distractors still draw from the full paradigm.
+ * With `shownLemma`, a cell that accepts the lemma is never blanked (the prompt header names the lemma, which would
+ * print the answer: a verb's 1st singular present, a noun's nominative singular); the next-best cell is used instead,
+ * and a paradigm with no other cell yields no targets.
  */
 export function buildParadigmDrill(
   paradigm: Paradigm,
@@ -861,6 +911,8 @@ export function buildParadigmDrill(
     allowedCells?: ReadonlySet<string>;
     /** The pack's spelling key, so variant spellings (diacritics, vowel signs) count as one form. Default: lower case. */
     fold?: (text: string) => string;
+    /** The lemma as the prompt prints it: no blanked cell may accept it. */
+    shownLemma?: string;
   } = {},
 ): ParadigmClozeCell[] {
   if (paradigm.label?.toLowerCase().includes("indeclinable")) return [];
@@ -870,6 +922,7 @@ export function buildParadigmDrill(
   const priorityForms = options.priorityForms;
   const allowedCells = options.allowedCells;
   const fold = options.fold ?? ((text: string) => text.toLowerCase());
+  const shownLemmaFold = options.shownLemma?.trim() ? fold(options.shownLemma.trim()) : "";
   const isAllowed = (cellKey: string): boolean => {
     if (!allowedCells) return true;
     if (allowedCells.has(cellKey)) return true;
@@ -889,6 +942,18 @@ export function buildParadigmDrill(
   const cells: RawCell[] = [];
   const uniqueForms = new Map<string, string>(); // folded -> canonical display form
 
+  // Which cells (by key without a dialect prefix) the table lists each spelling in.
+  const bareKey = (cellKey: string): string => cellKey.slice(cellKey.indexOf(":") + 1);
+  const tableCellsOf = new Map<string, Set<string>>();
+  for (const [cellKey, listed] of Object.entries(paradigm.cells)) {
+    for (const form of listed) {
+      const key = fold(form.trim());
+      const owners = tableCellsOf.get(key);
+      if (owners) owners.add(bareKey(cellKey));
+      else tableCellsOf.set(key, new Set([bareKey(cellKey)]));
+    }
+  }
+
   for (const cellKey of allKeys) {
     const tableForms = (paradigm.cells[cellKey] ?? []).map((f) => f.trim()).filter(Boolean);
     const attestedMap = paradigm.attested[cellKey] ?? {};
@@ -897,6 +962,10 @@ export function buildParadigmDrill(
     for (const [form, count] of Object.entries(attestedMap)) {
       const clean = form.trim();
       if (!clean || count <= 0) continue;
+      // An edition can file a token under the wrong cell (a 3rd plural tagged 3rd singular): beside a table for this
+      // cell, a spelling that only other cells' tables list is theirs, not an answer here.
+      const owners = tableCellsOf.get(fold(clean));
+      if (tableForms.length && owners && !owners.has(bareKey(cellKey))) continue;
       attestedCount += count;
       attestedForms.push(clean);
     }
@@ -909,6 +978,7 @@ export function buildParadigmDrill(
       if (!uniqueForms.has(k)) uniqueForms.set(k, f);
     }
     if (!isAllowed(cellKey)) continue;
+    if (shownLemmaFold && acceptedForms.some((f) => fold(f) === shownLemmaFold)) continue;
     cells.push({
       cellKey,
       forms,
@@ -977,6 +1047,31 @@ export function checkParadigmAnswer(
   const norm = (s: string) => (fold ? fold(s) : s.toLowerCase());
   const target = norm(clean);
   return acceptedForms.some((form) => norm(form.trim().replace(/\s+/gu, " ")) === target);
+}
+
+/** What stands for a form the learner has to supply. */
+export const PARADIGM_BLANK = "_____";
+
+/**
+ * Hides every form in `text` that `checkParadigmAnswer` would accept, so a cloze table prints no copy of its answer.
+ * `text` is a cell's forms ("il / lo / l'") or a tooltip built from them ("attested 4× in these texts: λέγων, λέγοντος");
+ * forms are told apart at `/ , ; :` and line breaks. Neighbouring hidden forms collapse into one blank.
+ */
+export function blankAnswerForms(
+  text: string,
+  acceptedForms: readonly string[],
+  fold?: (text: string) => string,
+): string {
+  const norm = (s: string) => (fold ? fold(s) : s.toLowerCase()).trim().replace(/\s+/gu, " ");
+  const answers = new Set(acceptedForms.map(norm));
+  answers.delete("");
+  // The capture group keeps separators at odd positions.
+  const blanked = text.split(/(\s*[/,;:\n]\s*)/u).map((piece, i) => {
+    const form = piece.trim();
+    if (i % 2 === 1 || !form || !answers.has(norm(form))) return piece;
+    return piece.slice(0, piece.indexOf(form)) + PARADIGM_BLANK + piece.slice(piece.indexOf(form) + form.length);
+  }).join("");
+  return blanked.replace(/_{5}(?:\s*[/,]\s*_{5})+/gu, PARADIGM_BLANK);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

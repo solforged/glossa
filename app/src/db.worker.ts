@@ -4239,6 +4239,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         priorityForms: priorityFormsByLemma.get(l.lemma),
         allowedCells: allowedSet,
         fold,
+        // The drill header prints the lemma, so a blank that accepts it would be given away.
+        shownLemma: l.lemma,
       });
       if (!targets.length) continue;
 

@@ -3431,6 +3431,10 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
   color: var(--accent);
   font-weight: 600;
 }
+/* Another cell that repeats the answer's form: blanked too, but only the highlighted cell is the one to fill in. */
+.para-cell.is-cloze-masked {
+  color: var(--faint);
+}
 
 /* FSRS Rating strip */
 .rate-strip {

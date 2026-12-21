@@ -15,6 +15,7 @@ import type { AnalysisSummary, DecodedRow } from "./protocol";
 import { renderRowHtml, renderWordPanelBody } from "./render";
 import {
   availableParadigmKinds,
+  blankAnswerForms,
   buildFtsQuery,
   buildParadigmDrill,
   checkParadigmAnswer,
@@ -33,6 +34,7 @@ import {
   matchesTextQuery,
   mergeVocabStatusAfterReview,
   morphDrillTier,
+  morphFillsTable,
   mulberry32,
   nextSyncTimestamp,
   paradigmDrillTier,
@@ -834,6 +836,56 @@ describe("in-context morphology parsing drills", () => {
     expect(lzhPack.describeMorph("VERB Gloss=learn|Xpos=動詞-行為-態度").form).toContain("learn");
     expect(inflectionSignature("VERB Gloss=learn|Xpos=動詞-行為-態度")).toBeNull();
   });
+
+  test("never offers a second right answer: supersets of the answer are dropped, not just ranked last", () => {
+    // "wearð": the generic "3rd person singular past" is also true of the specific "… past indicative".
+    const wearth = "VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin";
+    const superset = "VERB Number=Sing|Person=3|Tense=Past|VerbForm=Fin";
+    const others = [
+      "VERB Mood=Ind|Number=Plur|Person=3|Tense=Past|VerbForm=Fin",
+      "VERB Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin",
+      "VERB Mood=Sub|Number=Sing|Person=3|Tense=Past|VerbForm=Fin",
+      "VERB Mood=Ind|Number=Sing|Person=2|Tense=Past|VerbForm=Fin",
+    ];
+    const labelOf = (ud: string) => angPack.describeMorph(ud).form;
+    expect(labelOf(wearth)).toBe("3rd person singular past indicative");
+    expect(labelOf(superset)).toBe("3rd person singular past");
+    // Asking for more distractors than exist forces every candidate that survives the check into the choices.
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const choices = pickMorphDistractors(wearth, [{ ud: superset, sameLemma: true }, ...others.map((ud) => ({ ud }))], {
+        count: 6,
+        rng: mulberry32(seed),
+        labelOf,
+      });
+      expect(choices.map((c) => c.morph).sort()).toEqual([wearth, ...others].sort());
+    }
+
+    // A pronoun parsed only as "3rd person" (ROM-24): every richer person-3 reading fits it, other persons do not.
+    const person3 = "PRON Person=3|PronType=Prs";
+    const wrong = ["PRON Number=Sing|Person=2|PronType=Prs", "PRON Person=1|PronType=Prs"];
+    const fits = ["PRON Number=Sing|Person=3|PronType=Prs", "PRON Case=Acc|Number=Plur|Person=3|PronType=Prs"];
+    const pronounChoices = pickMorphDistractors(person3, [...fits, ...wrong].map((ud) => ({ ud })), { count: 6 });
+    expect(pronounChoices.map((c) => c.morph).sort()).toEqual([person3, ...wrong].sort());
+
+    // A participle still contrasts with a finite form although a finite VerbForm is left out of signatures.
+    const finite = "VERB Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin";
+    const participle = "VERB Number=Sing|Tense=Pres|VerbForm=Part";
+    expect(pickMorphDistractors(finite, [{ ud: participle }], { count: 3 }).map((c) => c.morph).sort())
+      .toEqual([finite, participle].sort());
+  });
+
+  test("leaves out a case the language's tables never print (Old English vocative) but keeps classes without tables", () => {
+    const nominative = "NOUN Case=Nom|Gender=Masc|Number=Sing";
+    const vocative = "NOUN Case=Voc|Gender=Masc|Number=Sing";
+    const pool = [vocative, "NOUN Case=Gen|Gender=Masc|Number=Sing", "NOUN Case=Dat|Gender=Masc|Number=Sing"].map((ud) => ({ ud }));
+    const accept = (ud: string) => morphFillsTable(angPack.tables, ud, "Scyld");
+    expect(pickMorphDistractors(nominative, pool, { count: 5 }).map((c) => c.morph)).toContain(vocative);
+    const choices = pickMorphDistractors(nominative, pool, { count: 5, accept });
+    expect(choices).toHaveLength(3);
+    expect(choices.map((c) => c.morph)).not.toContain(vocative);
+    expect(morphFillsTable(angPack.tables, "ADV Degree=Cmp")).toBe(true);
+    expect(morphFillsTable(undefined, vocative)).toBe(true);
+  });
 });
 
 describe("paradigm-cell cloze drills", () => {
@@ -874,6 +926,65 @@ describe("paradigm-cell cloze drills", () => {
         expect(t.acceptedForms.map((f) => f.toLowerCase())).not.toContain(d.toLowerCase());
       }
     }
+  });
+
+  test("never blanks a cell that accepts the lemma the prompt header prints", () => {
+    // |nsi is attested and would rank first, but the header names "dagr": blanking it would give the answer away.
+    const withLemma = buildParadigmDrill(dagr, { maxTargets: 3, rng: mulberry32(7), shownLemma: "Dagr" });
+    expect(withLemma.length).toBeGreaterThan(0);
+    for (const t of withLemma) {
+      expect(t.cellKey).not.toBe("|nsi");
+      expect(checkParadigmAnswer("dagr", t.acceptedForms)).toBe(false);
+    }
+    expect(withLemma.map((t) => t.cellKey)).toContain("|gsi");
+    expect(buildParadigmDrill(dagr, { maxTargets: 3, rng: mulberry32(7) }).map((t) => t.cellKey)).toContain("|nsi");
+
+    // A paradigm whose every cell accepts the lemma has no cell to blank.
+    const syncretic: Paradigm = {
+      lemma: "dagr",
+      kind: "noun",
+      cells: { "|nsi": ["dagr", "dagrr"], "|vsi": ["dagr"] },
+      attested: {},
+      source: "wiktionary",
+    };
+    expect(buildParadigmDrill(syncretic).length).toBeGreaterThan(0);
+    expect(buildParadigmDrill(syncretic, { shownLemma: "dagr" })).toEqual([]);
+  });
+
+  test("does not accept another cell's form that an edition filed under this cell", () => {
+    const tithemi: Paradigm = {
+      lemma: "τίθημι",
+      kind: "verb",
+      cells: {
+        "act|aor_ind_3sg": ["ἔθηκε", "ἔθηκεν"],
+        "epic:act|aor_ind_3sg": ["θῆκε"],
+        "act|aor_ind_3pl": ["ἔθεσαν", "ἔθηκαν"],
+        "epic:act|aor_ind_3pl": ["θέσαν"],
+      },
+      // θέσαν is the 3rd plural, tagged 3rd singular in the treebank; θῆκε is the Epic spelling of this very cell.
+      attested: { "act|aor_ind_3sg": { "ἔθηκε": 71, "θῆκε": 50, "θῆκʼ": 9, "θέσαν": 1 } },
+      source: "wiktionary",
+    };
+    const targets = buildParadigmDrill(tithemi, { maxTargets: 4, rng: mulberry32(3), fold: grcPack.fold });
+    const sg = targets.find((t) => t.cellKey === "act|aor_ind_3sg")!;
+    for (const form of ["ἔθηκε", "ἔθηκεν", "θῆκε", "θῆκʼ"]) expect(sg.acceptedForms).toContain(form);
+    expect(sg.acceptedForms).not.toContain("θέσαν");
+    expect(sg.attestedCount).toBe(130);
+    expect(checkParadigmAnswer("θέσαν", sg.acceptedForms, grcPack.fold)).toBe(false);
+  });
+
+  test("blanks every copy of an answer's forms in a cell or its tooltip and nothing else", () => {
+    const fold = grcPack.fold;
+    const nominative = ["λέγων"];
+    // The participle summary row prints the same form as the declined table's nominative.
+    expect(blankAnswerForms("λέγων", nominative, fold)).toBe("_____");
+    expect(blankAnswerForms("λέγων / λέγοντος", nominative, fold)).toBe("_____ / λέγοντος");
+    expect(blankAnswerForms("λέγων\nattested 3× in these texts: λέγων, λέγοντος", nominative, fold))
+      .toBe("_____\nattested 3× in these texts: _____, λέγοντος");
+    // Whole forms only: a longer form that contains the answer stays, and so does a differently accented spelling.
+    expect(blankAnswerForms("λέγοντες / λεγων", nominative, fold)).toBe("λέγοντες / λεγων");
+    // Spellings the pack folds together are one form, and neighbouring blanks collapse.
+    expect(blankAnswerForms("il / lo / l’ / sul", ["il", "lo", "l'"], itaPack.fold)).toBe("_____ / sul");
   });
 
   test("grades typed answers using language pack fold and skips indeclinable paradigms", () => {

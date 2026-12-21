@@ -27,6 +27,7 @@ import { esc, renderLemmaReadingHtml, renderSpanBreakdownBody, renderTagChipsHtm
 import { appState, findCatalogReader, languageCrumbs, languageEditions, libraryCrumbs, toast } from "../state";
 import {
   availableParadigmKinds,
+  blankAnswerForms,
   checkParadigmAnswer,
   formatInterval,
   formatSessionDuration,
@@ -34,8 +35,10 @@ import {
   isRtlLang,
   learningGrammarKeys,
   mergeVocabStatusAfterReview,
+  morphFillsTable,
   mulberry32,
   NEW_CARDS_PER_DAY,
+  PARADIGM_BLANK,
   pickMorphDistractors,
   requeueReviewCard,
   scheduleReview,
@@ -514,7 +517,11 @@ async function renderParsingTab(
         ...item.sameLemmaMorphs.map((ud) => ({ ud, sameLemma: true })),
         ...(raw.morphsByUpos[item.upos] ?? []).filter((ud) => !sameSet.has(ud)).map((ud) => ({ ud, sameLemma: false })),
       ];
-      const choices = pickMorphDistractors(item.morph, pool, { count: 3, labelOf });
+      const choices = pickMorphDistractors(item.morph, pool, {
+        count: 3,
+        labelOf,
+        accept: (ud) => morphFillsTable(pack.tables, ud, item.lemma),
+      });
       if (choices.length < 2) continue;
       items.push({ ...item, choices });
     }
@@ -563,6 +570,43 @@ async function renderParsingTab(
 
 // ---------------------------------------------------------------------------------------------------------------
 // Paradigms tab: paradigm-cell cloze drills (`getParadigmDrills`)
+
+/**
+ * Hides every copy of a cloze answer in a rendered paradigm table beyond its highlighted cell: the participle summary
+ * row above the table, a syncretic cell (λέγων is nominative and vocative), and the tooltips of those cells (`title`,
+ * the attestation mark's `aria-label`). Returns the function that puts them back.
+ */
+function hideAnswerCopies(root: HTMLElement, acceptedForms: readonly string[], fold: (text: string) => string): () => void {
+  const undo: (() => void)[] = [];
+  for (const cell of root.querySelectorAll<HTMLElement>(".para-cell:not(.is-current)")) {
+    let hidden = false;
+    const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+      const textNode = node;
+      const before = textNode.nodeValue ?? "";
+      const after = blankAnswerForms(before, acceptedForms, fold);
+      if (after === before) continue;
+      textNode.nodeValue = after;
+      hidden = true;
+      undo.push(() => { textNode.nodeValue = before; });
+    }
+    for (const el of [cell, ...cell.querySelectorAll<HTMLElement>("[title], [aria-label]")]) {
+      for (const attr of ["title", "aria-label"]) {
+        const before = el.getAttribute(attr);
+        if (before === null) continue;
+        const after = blankAnswerForms(before, acceptedForms, fold);
+        if (after === before) continue;
+        el.setAttribute(attr, after);
+        undo.push(() => el.setAttribute(attr, before));
+      }
+    }
+    if (hidden) {
+      cell.classList.add("is-cloze-masked");
+      undo.push(() => cell.classList.remove("is-cloze-masked"));
+    }
+  }
+  return () => undo.forEach((restore) => restore());
+}
 
 async function renderParadigmsTab(
   pane: HTMLElement,
@@ -668,15 +712,28 @@ async function renderParadigmsTab(
           </ul>`}
       <div id="pd-fb"></div>`;
 
-    // Blank out the target cell in the rendered paradigm table until answered (clearing its hover title spoiler).
+    // Blank out the target cell in the rendered paradigm table until answered (clearing its hover title spoiler),
+    // then every other copy of its forms (a participle's summary row, a syncretic cell, their tooltips).
     const tableWrap = stage.querySelector<HTMLElement>("#pd-table-wrap")!;
+    // A cell lists its table's forms; the texts' own spellings after them (italic: elisions, a token filed under the
+    // wrong cell) are left out, so the cell revealed by Check and "Expected" print one list.
+    tableWrap.querySelectorAll<HTMLElement>(".para-cell > [lang]").forEach((formsEl) => {
+      const variants = formsEl.querySelectorAll("i.para-alt");
+      if (!variants.length) return;
+      variants.forEach((variant) => variant.remove());
+      formsEl.textContent = (formsEl.textContent ?? "").split(/\s*\/\s*/u).filter(Boolean).join(" / ");
+    });
+    // "Expected" prints what the revealed cell prints: the cell shows its own selection of the forms it holds.
+    const cellForms = tableWrap.querySelector<HTMLElement>(".para-cell.is-current > [lang]")?.textContent?.trim() ?? "";
+    const expectedForms = cellForms && cellForms !== "—" ? cellForms : target.forms.join(" / ");
     const blankedCells: { el: HTMLElement; original: string; title: string }[] = [];
     tableWrap.querySelectorAll<HTMLElement>(".para-cell.is-current").forEach((cellEl) => {
       blankedCells.push({ el: cellEl, original: cellEl.innerHTML, title: cellEl.title });
       cellEl.classList.add("is-cloze-blank");
       cellEl.removeAttribute("title");
-      cellEl.innerHTML = "_____";
+      cellEl.innerHTML = PARADIGM_BLANK;
     });
+    const restoreCopies = hideAnswerCopies(tableWrap, target.acceptedForms, pack.fold);
 
     const formEl = stage.querySelector<HTMLFormElement>("#pd-form");
     const inputEl = stage.querySelector<HTMLInputElement>("#pd-input");
@@ -696,6 +753,9 @@ async function renderParadigmsTab(
         b.el.innerHTML = b.original;
         if (b.title) b.el.title = b.title;
       }
+      restoreCopies();
+      // Typed with the right letters but not the right accents, breathings or special letters.
+      const nearMiss = !ok && Boolean(inputEl && given) && checkParadigmAnswer(given, target.acceptedForms, pack.searchKey);
       const fb = stage.querySelector<HTMLElement>("#pd-fb")!;
       const passage = item.passages?.[target.cellKey];
       const passageLink = passage
@@ -707,8 +767,9 @@ async function renderParadigmsTab(
         : "";
       fb.innerHTML = `<div class="wb-feedback">
         <div class="wb-feedback-text">
-          <span class="${ok ? "wb-feedback-ok" : "wb-feedback-err"}">${ok ? "Correct" : `Expected <span lang="${esc(pack.code)}">${esc(target.forms.join(" / "))}</span>`}</span>
-          ${!ok && given ? `<span class="muted">(you wrote “${esc(given)}”)</span>` : ""}${passageLink}
+          <span class="${ok ? "wb-feedback-ok" : "wb-feedback-err"}">${ok ? "Correct" : `Expected <span lang="${esc(pack.code)}">${esc(expectedForms)}</span>`}</span>
+          ${!ok && given ? `<span class="muted">(you wrote “${esc(given)}”)</span>` : ""}
+          ${nearMiss ? `<span class="muted">Right letters, but accents and special letters must match.</span>` : ""}${passageLink}
         </div>
         <button class="rule-btn primary" type="button" id="pd-next">${idx + 1 < flatPrompts.length ? "Next →" : "Finish"}</button>
       </div>`;
@@ -742,7 +803,8 @@ async function renderParadigmsTab(
       });
     });
     applyDisplayScript(stage, readerId, pack);
-    if (!showChoices) inputEl?.focus();
+    // Focus must not scroll: a tall table would carry the Study header and tabs off screen on every prompt.
+    if (!showChoices) inputEl?.focus({ preventScroll: true });
   };
 
   const next = () => {
