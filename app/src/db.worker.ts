@@ -152,6 +152,7 @@ import {
   mulberry32,
   newCardDueAt,
   nextSyncTimestamp,
+  noUpcomingReviews,
   paradigmDrillTier,
   planBulkVocabChanges,
   rankPassagesIPlusOne,
@@ -160,6 +161,7 @@ import {
   shuffleInPlace,
   startOfLocalDay,
   summarizeReviewScope,
+  trackUpcoming,
   truncateAtWord,
   VOCAB_KNOWN,
   VOCAB_LEARNING,
@@ -3287,7 +3289,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const byLang = new Map<string, LanguageSummary>();
     const entry = (lang: string) => {
       let e = byLang.get(lang);
-      if (!e) byLang.set(lang, e = { lang, learning: 0, known: 0, lookedUp: 0, cards: 0, highlights: 0, due: 0 });
+      if (!e) byLang.set(lang, e = { lang, learning: 0, known: 0, lookedUp: 0, cards: 0, highlights: 0, due: 0, duePhrases: 0, ...noUpcomingReviews() });
       return e;
     };
     for (const v of queryRows<{ lang: string; status: number; n: number }>(
@@ -3300,21 +3302,32 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       else e.lookedUp += v.n;
     }
     const now = Date.now();
-    for (const c of queryRows<{ lang: string; corpus_id: string; work_slug: string; due_at: number | null; in_review: number }>(
+    // The same "in review, installed, due now" test as getDueReviewCount, so a language's number is a share of the badge.
+    for (const c of queryRows<{
+      lang: string; corpus_id: string; work_slug: string; due_at: number | null; reviewed_at: number | null; in_review: number;
+    }>(
       userDb,
-      `SELECT c.lang, c.corpus_id, c.work_slug, c.due_at, ${IN_REVIEW} AS in_review FROM cards c`,
+      `SELECT c.lang, c.corpus_id, c.work_slug, c.due_at, c.reviewed_at, ${IN_REVIEW} AS in_review FROM cards c`,
     )) {
       const e = entry(c.lang);
       e.cards++;
-      if (c.in_review && (c.due_at === null || c.due_at <= now) && isCardWorkInstalled(c.corpus_id, c.work_slug)) e.due++;
+      if (!c.in_review || !isCardWorkInstalled(c.corpus_id, c.work_slug)) continue;
+      if (c.due_at === null || c.due_at <= now) e.due++;
+      else trackUpcoming(e, c.due_at, c.reviewed_at !== null, now);
     }
-    for (const h of queryRows<{ lang: string; corpus_id: string; work_slug: string; review_state: string; due_at: number | null }>(
+    for (const h of queryRows<{
+      lang: string; corpus_id: string; work_slug: string; review_state: string; due_at: number | null; reviewed_at: number | null;
+    }>(
       userDb,
-      "SELECT lang, corpus_id, work_slug, review_state, due_at FROM highlights",
+      "SELECT lang, corpus_id, work_slug, review_state, due_at, reviewed_at FROM highlights",
     )) {
       const e = entry(h.lang);
       e.highlights++;
-      if (h.review_state === "active" && (h.due_at === null || h.due_at <= now) && isCardWorkInstalled(h.corpus_id, h.work_slug)) e.due++;
+      if (h.review_state !== "active" || !isCardWorkInstalled(h.corpus_id, h.work_slug)) continue;
+      if (h.due_at === null || h.due_at <= now) {
+        e.due++;
+        e.duePhrases++;
+      } else trackUpcoming(e, h.due_at, h.reviewed_at !== null, now);
     }
     return [...byLang.values()];
   },
@@ -3332,10 +3345,11 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
 
     // Keep all saved cards for practice, even Known words. The due queue and badges agree on what is in review.
     for (const r of queryRows<{
-      id: number; lang: string; corpus_id: string; work_slug: string; kind: "word" | "form"; due_at: number | null; created_at: number; in_review: number;
+      id: number; lang: string; corpus_id: string; work_slug: string; kind: "word" | "form"; due_at: number | null; created_at: number;
+      reviewed_at: number | null; in_review: number;
     }>(
       userDb,
-      `SELECT c.id, c.lang, c.corpus_id, c.work_slug, c.kind, c.due_at, c.created_at, ${IN_REVIEW} AS in_review FROM cards c`
+      `SELECT c.id, c.lang, c.corpus_id, c.work_slug, c.kind, c.due_at, c.created_at, c.reviewed_at, ${IN_REVIEW} AS in_review FROM cards c`
       + (lang ? " WHERE c.lang = ?" : ""),
       lang ? [lang] : undefined,
     )) {
@@ -3349,7 +3363,9 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         }
         continue;
       }
-      scopeRows.push({ lang: r.lang, corpusId: r.corpus_id, kind: r.kind, dueAt: r.due_at, inReview: Boolean(r.in_review) });
+      scopeRows.push({
+        lang: r.lang, corpusId: r.corpus_id, kind: r.kind, dueAt: r.due_at, inReview: Boolean(r.in_review), unreviewed: r.reviewed_at === null,
+      });
       if (!matches || excluded?.has(r.id)) continue;
       if (includeAll || (r.in_review && (r.due_at === null || r.due_at <= now))) {
         queued.push({ itemKind: "card", id: r.id, dueSort: r.due_at ?? 0, createdAt: r.created_at });
@@ -3358,9 +3374,10 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
 
     for (const h of queryRows<{
       id: string; lang: string; corpus_id: string; work_slug: string; tags_json: string; review_state: string; due_at: number | null; created_at: number;
+      reviewed_at: number | null;
     }>(
       userDb,
-      "SELECT id, lang, corpus_id, work_slug, tags_json, review_state, due_at, created_at FROM highlights"
+      "SELECT id, lang, corpus_id, work_slug, tags_json, review_state, due_at, created_at, reviewed_at FROM highlights"
       + (lang ? " WHERE lang = ?" : ""),
       lang ? [lang] : undefined,
     )) {
@@ -3378,7 +3395,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         }
         continue;
       }
-      scopeRows.push({ lang: h.lang, corpusId: h.corpus_id, kind: "highlight", dueAt: h.due_at, inReview, tags });
+      scopeRows.push({ lang: h.lang, corpusId: h.corpus_id, kind: "highlight", dueAt: h.due_at, inReview, unreviewed: h.reviewed_at === null, tags });
       if (!matches || excluded?.has(h.id)) continue;
       if (includeAll || due) {
         queued.push({ itemKind: "highlight", id: h.id, dueSort: h.due_at ?? 0, createdAt: h.created_at });
@@ -3537,6 +3554,9 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       availableTags: summary.availableTags,
       totalSaved: summary.totalSaved,
       dueCount: summary.dueCount,
+      nextDueAt: summary.nextDueAt,
+      heldNew: summary.heldNew,
+      heldNewAt: summary.heldNewAt,
       remaining,
       elsewhere: [...elsewhere.values()],
     };

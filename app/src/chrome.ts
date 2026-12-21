@@ -479,7 +479,8 @@ export function renderTopbar(options: TopbarOptions): string {
     </div>`;
 
   const due = appState.bootInfo?.dueReviewCount ?? 0;
-  const dueBadge = due ? ` <span class="due-count" aria-label="${due} due">${due}</span>` : "";
+  // The badge's slot is always there, empty at zero, so the count changing width never moves the links beside it.
+  const dueBadge = ` <span class="due-count"${due ? ` aria-label="${due} due"` : ' aria-hidden="true"'}>${due || ""}</span>`;
   const syncDot = syncDotState();
   const aaButton = `<button class="bar-btn bar-pop" type="button" id="tb-btn-aa" data-pop="aa" data-active="${Boolean(reading?.marksOn || curAid !== "off")}" aria-expanded="false" aria-haspopup="dialog" aria-controls="tb-pop-aa" aria-label="Reading settings">
     <span class="bar-pop-label">Aa</span>${reading ? '<span class="tb-dot" aria-hidden="true"></span>' : ""}<span class="tb-caret" aria-hidden="true">▾</span></button>`;
@@ -921,18 +922,18 @@ export function wireTopbar(options: {
     const count = appState.bootInfo?.dueReviewCount ?? 0;
     document.querySelectorAll<HTMLAnchorElement>('.topbar :is(.bar-link, .tb-menu-link)[href="#/review"]').forEach((link) => {
       let badge = link.querySelector<HTMLSpanElement>(".due-count");
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "due-count";
+        link.append(" ", badge);
+      }
+      badge.textContent = count > 0 ? String(count) : "";
       if (count > 0) {
-        if (!badge) {
-          badge = document.createElement("span");
-          badge.className = "due-count";
-          link.append(" ", badge);
-        }
-        badge.textContent = String(count);
+        badge.removeAttribute("aria-hidden");
         badge.setAttribute("aria-label", `${count} due`);
-      } else if (badge) {
-        const prev = badge.previousSibling;
-        if (prev?.nodeType === Node.TEXT_NODE && prev.textContent === " ") prev.remove();
-        badge.remove();
+      } else {
+        badge.removeAttribute("aria-label");
+        badge.setAttribute("aria-hidden", "true");
       }
     });
     syncNavDots();

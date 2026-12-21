@@ -174,6 +174,23 @@ export function newCardDueAt(now: number, introduced: readonly NewItemIntro[], c
   return d === 0 ? now : new Date(today.getFullYear(), today.getMonth(), today.getDate() + d).getTime();
 }
 
+/** Whole local calendar days from the day of `now` to the day of `at` (1 is tomorrow). */
+export function daysUntil(at: number, now: number): number {
+  // Rounded, so a day an hour short or long (daylight saving) still counts as one day.
+  return Math.round((startOfLocalDay(at) - startOfLocalDay(now)) / DAY_MS);
+}
+
+/** How far off a due time is, for the empty and end-of-session screens: "in 40 min", "in 3 h", "tomorrow", "in 5 days". */
+export function formatTimeUntil(at: number, now: number): string {
+  const mins = Math.round((at - now) / 60_000);
+  if (mins < 1) return "in under a minute";
+  if (mins < 60) return `in ${mins} min`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `in ${hours} h`;
+  const days = daysUntil(at, now);
+  return days <= 1 ? "tomorrow" : `in ${days} days`;
+}
+
 /** Human-readable interval preview for review rating buttons (e.g. "6h", "3d", "1.4mo"). */
 export function formatInterval(days: number): string {
   if (days < 1) return `${Math.max(1, Math.round(days * 24))}h`;
@@ -238,16 +255,41 @@ export function resolveCardSegment(
 
 export type ReviewItemKind = "word" | "form" | "highlight";
 
+/** What review has ahead of the items still in review, once nothing more is due now. */
+export interface UpcomingReviews {
+  /** When the first item reviewed before falls due next; null when none is scheduled ahead. */
+  nextDueAt: number | null;
+  /** New items the daily cap holds back for a later day: never reviewed, first due later. */
+  heldNew: number;
+  /** When the first held new item starts; null when none is held. */
+  heldNewAt: number | null;
+}
+
+export const noUpcomingReviews = (): UpcomingReviews => ({ nextDueAt: null, heldNew: 0, heldNewAt: null });
+
+/** Folds one item still in review into `upcoming`. An item due now or earlier is in neither count. */
+export function trackUpcoming(upcoming: UpcomingReviews, dueAt: number | null, reviewed: boolean, now: number): void {
+  if (dueAt === null || dueAt <= now) return;
+  if (reviewed) {
+    if (upcoming.nextDueAt === null || dueAt < upcoming.nextDueAt) upcoming.nextDueAt = dueAt;
+    return;
+  }
+  upcoming.heldNew++;
+  if (upcoming.heldNewAt === null || dueAt < upcoming.heldNewAt) upcoming.heldNewAt = dueAt;
+}
+
 export interface ReviewScopeRow {
   lang: string;
   corpusId: string;
   kind: ReviewItemKind;
   dueAt: number | null;
   inReview: boolean;
+  /** Never reviewed, so a due time in the future is the daily cap holding the item back. */
+  unreviewed?: boolean;
   tags?: readonly string[];
 }
 
-export interface ReviewScopeSummary {
+export interface ReviewScopeSummary extends UpcomingReviews {
   facets: { lang: string; corpusId: string; due: number; total: number }[];
   availableKinds: ReviewItemKind[];
   availableTags: { tag: string; due: number; total: number }[];
@@ -268,6 +310,7 @@ export function summarizeReviewScope(
   let hasHighlight = false;
   let totalSaved = 0;
   let dueCount = 0;
+  const upcoming = noUpcomingReviews();
 
   for (const r of rows) {
     const due = r.inReview && (r.dueAt === null || r.dueAt <= nowMs);
@@ -298,6 +341,7 @@ export function summarizeReviewScope(
     if (filter.tag && !r.tags?.includes(filter.tag)) continue;
     totalSaved++;
     if (due) dueCount++;
+    else if (r.inReview) trackUpcoming(upcoming, r.dueAt, !r.unreviewed, nowMs);
   }
 
   const facets = [...facetMap.values()].sort(
@@ -310,7 +354,7 @@ export function summarizeReviewScope(
   const availableTags = [...tagMap.values()].sort(
     (a, b) => b.due - a.due || b.total - a.total || a.tag.localeCompare(b.tag, "en"),
   );
-  return { facets, availableKinds, availableTags, totalSaved, dueCount };
+  return { facets, availableKinds, availableTags, totalSaved, dueCount, ...upcoming };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

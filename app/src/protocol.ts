@@ -13,7 +13,7 @@ import type {
 import type { Paradigm } from "../../src/lib/paradigm";
 import type { SyncItem } from "../../src/lib/sync-wire";
 import type { HighlightReviewState, SpanTokenInput } from "./highlights";
-import type { BulkVocabChange, ParadigmClozeCell, ReviewItemKind, ReviewRating, ReviewUpdate, VocabStatus } from "./study";
+import type { BulkVocabChange, ParadigmClozeCell, ReviewItemKind, ReviewRating, ReviewUpdate, UpcomingReviews, VocabStatus } from "./study";
 
 export interface InstalledPackRecord {
   file: string;
@@ -440,14 +440,17 @@ export interface MyWordsData {
 
 /** A language's share of what the learner has collected, for the Words and Review indexes. Words count without
  *  regard to which editions are on the device; due counts only cards whose passage is. */
-export interface LanguageSummary {
+export interface LanguageSummary extends UpcomingReviews {
   lang: string;
   learning: number;
   known: number;
   lookedUp: number;
   cards: number;
   highlights: number;
+  /** Word and form cards in review plus active phrases, due now: the number the top bar's Review badge adds up. */
   due: number;
+  /** Of `due`, the phrases. */
+  duePhrases: number;
 }
 
 /** One occurrence whose reading carries every searched grammar feature. */
@@ -558,7 +561,7 @@ export interface CardsElsewhere {
   count: number;
 }
 
-export interface ReviewQueueResult {
+export interface ReviewQueueResult extends UpcomingReviews {
   items: ReviewQueueItem[];
   totalSaved: number;
   dueCount: number;

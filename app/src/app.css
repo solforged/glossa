@@ -380,7 +380,8 @@ button.run-here:hover .run-title,
 .mobile-only,
 .nav-only,
 .tb-scrim { display: none; }
-.due-count { color: var(--state-learning); font-variant-numeric: tabular-nums; }
+/* The slot is two digits wide even when empty, so a count changing width does not move the links beside it. */
+.due-count { display: inline-block; min-width: 2ch; color: var(--state-learning); font-variant-numeric: tabular-nums; }
 
 /* Popovers: Highlight, Aa and (phones) the ⋯ navigation menu. chrome.ts wireTopbar anchors each under its trigger. */
 .tb-pop {
@@ -3334,13 +3335,53 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
   font-size: 0.78rem;
   margin: 0 0 1.1rem;
 }
-.wb-progress + .wb-lapse-cue { margin-top: -0.8rem; }
 .wb-ivl-note {
   font-family: var(--ui);
   font-size: 0.72rem;
   margin: 0.45rem 0 0;
 }
 .rv-filters { margin-bottom: 1.2rem; }
+.rv-filters select:disabled { opacity: 0.5; cursor: default; }
+/* Review header: every slot is always drawn (Undo disabled before a first rating), so grading never moves the card. */
+.rv-progress {
+  position: relative;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+.rv-progress::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: -1px;
+  width: var(--rv-done, 0%);
+  height: 2px;
+  background: var(--accent);
+}
+.rv-progress .rv-cite {
+  min-width: 0;
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Room for the lapse cue, so it appears without pushing the card down. */
+.wb-notice {
+  min-height: 1.4rem;
+  margin: 0 0 0.7rem;
+}
+.wb-notice .wb-lapse-cue { margin: 0; }
+@media (max-width: 760px) {
+  .wb-notice { min-height: 2.6rem; }
+}
+.rv-end .rv-ahead { margin: 0 0 0.5rem; }
+.rv-end .rv-next { margin: 1rem 0 0.4rem; }
+.rv-end .rv-practice { margin: 1rem 0 0.2rem; }
+.rv-end .rv-note {
+  margin: 0 0 1rem;
+  font-family: var(--ui);
+  font-size: 0.75rem;
+}
+.rv-end .rv-onward { margin-top: 1.4rem; gap: 0.4rem 1.2rem; }
+.rv-cap-note { margin: 1rem 0 0; font-family: var(--ui); font-size: 0.78rem; }
 
 /* My words */
 .mw-filters label { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }

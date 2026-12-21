@@ -20,6 +20,7 @@ import type {
   ReaderHomeData,
   ReviewFacet,
   ReviewQueueItem,
+  ReviewQueueResult,
   ReviewSnapshot,
   ReviewTagFacet,
 } from "../protocol";
@@ -29,8 +30,10 @@ import {
   availableParadigmKinds,
   blankAnswerForms,
   checkParadigmAnswer,
+  daysUntil,
   formatInterval,
   formatSessionDuration,
+  formatTimeUntil,
   grammarFeatureLabel,
   isRtlLang,
   learningGrammarKeys,
@@ -38,6 +41,7 @@ import {
   morphFillsTable,
   mulberry32,
   NEW_CARDS_PER_DAY,
+  noUpcomingReviews,
   PARADIGM_BLANK,
   pickMorphDistractors,
   requeueReviewCard,
@@ -50,6 +54,7 @@ import {
   type MorphDrillChoice,
   type ReviewItemKind,
   type ReviewRating,
+  type UpcomingReviews,
   type VocabStatus,
 } from "../study";
 import { partialCoverageHtml, wirePartialCoverage } from "./library";
@@ -969,10 +974,45 @@ interface ReviewUndoEntry {
 const reviewKeyOf = (item: ReviewQueueItem): number | string =>
   item.itemKind === "card" ? item.card.id : item.highlight.id;
 
+/** Languages other than `except` that have something due, the most due first. */
+async function otherLanguagesDue(except?: string): Promise<{ id: PackId; name: string; due: number }[]> {
+  const rows = await db.call("getLanguageSummary").catch(() => [] as LanguageSummary[]);
+  return rows.flatMap((s) => {
+    const id = resolvePackId(s.lang);
+    return id && s.due > 0 && s.lang !== except ? [{ id, name: appState.catalog?.languages[id]?.name ?? s.lang, due: s.due }] : [];
+  }).sort((a, b) => b.due - a.due || a.name.localeCompare(b.name, "en"));
+}
+
+/** When held-back items start: "later today", "tomorrow" or "on Tue 22 Dec". */
+function startsWhen(at: number, now: number): string {
+  const days = daysUntil(at, now);
+  return days <= 0 ? "later today" : days === 1 ? "tomorrow" : `on ${formatDueDate(at, now)}`;
+}
+
+/** What the daily cap holds back: "6 new cards start tomorrow — 20 new cards a day, shared by all languages."; empty when nothing is held. */
+function heldNewCopy(held: Pick<UpcomingReviews, "heldNew" | "heldNewAt">, now = Date.now()): string {
+  if (!held.heldNew || held.heldNewAt === null) return "";
+  const when = startsWhen(held.heldNewAt, now);
+  const n = held.heldNew;
+  const starts = n > NEW_CARDS_PER_DAY
+    ? `${n.toLocaleString("en")} new cards start over the coming days, the first ${when}`
+    : `${n} new ${n === 1 ? "card starts" : "cards start"} ${when}`;
+  return `${starts} — ${NEW_CARDS_PER_DAY} new cards a day, shared by all languages.`;
+}
+
+/** "Next card due in 3 h." for the first scheduled item still ahead; empty when none is. */
+function nextDueCopy(nextDueAt: number | null, noun: string, now = Date.now()): string {
+  if (nextDueAt === null) return "";
+  const date = daysUntil(nextDueAt, now) >= 2 ? ` (${formatDueDate(nextDueAt, now)})` : "";
+  return `Next ${noun} due ${formatTimeUntil(nextDueAt, now)}${date}.`;
+}
+
 async function renderReviewPane(
   pane: HTMLElement,
   options: {
     lang?: string;
+    /** The language's pack id, for the links to its other pages. */
+    packId?: string;
     initialKind?: ReviewItemKind | "";
     initialTag?: string;
     isActive: () => boolean;
@@ -995,7 +1035,12 @@ async function renderReviewPane(
   let corpusFilter = "";
   let kindFilter: ReviewItemKind | "" = options.initialKind ?? "";
   let tagFilter = options.initialTag ? (normalizeTags([options.initialTag])[0] ?? "") : "";
-  if (tagFilter && !kindFilter) kindFilter = "highlight";
+  // Tags belong to phrases, so a tag in the address always means Phrases.
+  if (tagFilter) kindFilter = "highlight";
+  let upcoming: UpcomingReviews = noUpcomingReviews();
+  /** Due items in scope that did not fit this batch; they still count as left. */
+  let moreQueued = 0;
+  let scopeSeq = 0;
   let idx = 0;
   let revealed = false;
   let trExpanded = false;
@@ -1047,49 +1092,85 @@ async function renderReviewPane(
     highlight: "Phrases",
   };
 
+  /** The strip keeps all three controls whatever is saved, so nothing moves when a tag or a second edition appears; a control with nothing to choose is disabled, not dropped. */
   const renderFilters = () => {
-    const showCorpus = facets.length > 1 || Boolean(corpusFilter);
-    const showKind = availableKinds.length > 1 || Boolean(kindFilter);
-    const showTag = (availableTags.length > 0 || Boolean(tagFilter)) && (kindFilter === "" || kindFilter === "highlight");
-    if (!showCorpus && !showKind && !showTag) {
+    if (!facets.length && !corpusFilter && !kindFilter && !tagFilter) {
       filtersEl.innerHTML = "";
       return;
     }
     const allDue = facets.reduce((n, f) => n + f.due, 0);
     const kindChoices = [...new Set([...availableKinds, ...(kindFilter ? [kindFilter] : [])])];
+    const tagsApply = kindFilter === "" || kindFilter === "highlight";
+    const tagsExist = availableTags.length > 0 || Boolean(tagFilter);
+    const tagOff = tagsApply && tagsExist ? "" : ` disabled title="${tagsApply ? "No phrase has a tag yet" : "Tags apply to phrases"}"`;
     filtersEl.innerHTML = `<div class="filter-strip rv-filters">
-      ${showCorpus
-        ? `<label>Edition
-            <select id="rv-corpus">
-              <option value="">All editions${allDue > 0 ? ` (${allDue} due)` : ""}</option>
-              ${facets.map((f) => {
-                const name = findCatalogReader(f.corpusId)?.shortName ?? f.corpusId;
-                const count = f.due > 0 ? `${f.due} due` : String(f.total);
-                return `<option value="${esc(f.corpusId)}"${f.corpusId === corpusFilter ? " selected" : ""}>${esc(name)} (${count})</option>`;
-              }).join("")}
-            </select>
-          </label>`
-        : ""}
-      ${showKind
-        ? `<label>Cards
-            <select id="rv-kind">
-              <option value=""${kindFilter === "" ? " selected" : ""}>All</option>
-              ${kindChoices.map((k) => `<option value="${k}"${kindFilter === k ? " selected" : ""}>${KIND_LABELS[k]}</option>`).join("")}
-            </select>
-          </label>`
-        : ""}
-      ${showTag
-        ? `<label>Tag
-            <select id="rv-tag">
-              <option value=""${tagFilter === "" ? " selected" : ""}>Any tag</option>
-              ${availableTags.map((t) => {
-                const count = t.due > 0 ? `${t.due} due` : String(t.total);
-                return `<option value="${esc(t.tag)}"${t.tag === tagFilter ? " selected" : ""}>${esc(t.tag)} (${count})</option>`;
-              }).join("")}
-            </select>
-          </label>`
-        : ""}
+      <label>Edition
+        <select id="rv-corpus"${facets.length > 1 || corpusFilter ? "" : " disabled"}>
+          <option value="">All editions${allDue > 0 ? ` (${allDue} due)` : ""}</option>
+          ${facets.map((f) => {
+            const name = findCatalogReader(f.corpusId)?.shortName ?? f.corpusId;
+            const count = f.due > 0 ? `${f.due} due` : String(f.total);
+            return `<option value="${esc(f.corpusId)}"${f.corpusId === corpusFilter ? " selected" : ""}>${esc(name)} (${count})</option>`;
+          }).join("")}
+        </select>
+      </label>
+      <label>Cards
+        <select id="rv-kind"${kindChoices.length > 1 || kindFilter ? "" : " disabled"}>
+          <option value=""${kindFilter === "" ? " selected" : ""}>All</option>
+          ${kindChoices.map((k) => `<option value="${k}"${kindFilter === k ? " selected" : ""}>${KIND_LABELS[k]}</option>`).join("")}
+        </select>
+      </label>
+      <label>Tag
+        <select id="rv-tag"${tagOff}>
+          <option value=""${tagFilter === "" ? " selected" : ""}>Any tag</option>
+          ${availableTags.map((t) => {
+            const count = t.due > 0 ? `${t.due} due` : String(t.total);
+            return `<option value="${esc(t.tag)}"${t.tag === tagFilter ? " selected" : ""}>${esc(t.tag)} (${count})</option>`;
+          }).join("")}
+        </select>
+      </label>
     </div>`;
+  };
+
+  /** Takes in what a queue request reports about the whole scope: the facets behind the filters, and what is saved and ahead. */
+  const applyScope = (res: ReviewQueueResult) => {
+    facets = res.facets;
+    availableKinds = res.availableKinds;
+    availableTags = res.availableTags;
+    totalSaved = res.totalSaved;
+    elsewhere = res.elsewhere;
+    upcoming = { nextDueAt: res.nextDueAt, heldNew: res.heldNew, heldNewAt: res.heldNewAt };
+  };
+
+  /** After a rating or an undo, re-counts what is due so the Edition and Tag counts follow the top bar's badge. */
+  const refreshScope = async () => {
+    if (practiceAll) return;
+    const gen = queueGen;
+    const mine = ++scopeSeq;
+    const res = await db.call("getDueReviews", {
+      lang: options.lang,
+      corpusId: corpusFilter || undefined,
+      kind: kindFilter || undefined,
+      tag: tagFilter || undefined,
+      limit: 0,
+      includeAll: false,
+    }).catch(() => null);
+    if (!res || unmounted || !isActive() || gen !== queueGen || mine !== scopeSeq) return;
+    applyScope(res);
+    // Redrawing the strip would close a select the learner has open.
+    if (!filtersEl.contains(document.activeElement)) renderFilters();
+  };
+
+  /** Cards and phrases rated Hard, Good or Easy and no longer in the queue; one rated Again is not done until it comes back and passes. */
+  const doneCount = () => {
+    const waiting = new Set<number | string>();
+    for (let i = idx; i < queue.length; i++) waiting.add(reviewKeyOf(queue[i]!));
+    const done = new Set<number | string>();
+    for (let i = 0; i < Math.min(idx, queue.length); i++) {
+      const key = reviewKeyOf(queue[i]!);
+      if (!waiting.has(key)) done.add(key);
+    }
+    return done.size;
   };
 
   filtersEl.addEventListener("change", (e) => {
@@ -1162,11 +1243,8 @@ async function renderReviewPane(
     }
     practiceAll = includeAll;
     queue = res.items;
-    elsewhere = res.elsewhere;
-    facets = res.facets;
-    availableKinds = res.availableKinds;
-    availableTags = res.availableTags;
-    totalSaved = res.totalSaved;
+    applyScope(res);
+    moreQueued = res.remaining;
     practiceRemaining = includeAll ? res.remaining : 0;
     idx = 0;
     revealed = false;
@@ -1391,6 +1469,7 @@ async function renderReviewPane(
       editingNote = false;
       await renderCard();
       toast("Undid rating");
+      void refreshScope();
     } catch (err) {
       undoStack.push(entry);
       toast(`Could not undo rating: ${err instanceof Error ? err.message : String(err)}`);
@@ -1508,12 +1587,17 @@ async function renderReviewPane(
     ratings: { r: ReviewRating; label: string; ivl: string }[];
   }) => {
     const allSameIvl = !practiceAll && cfg.ratings.every((x) => x.ivl === cfg.ratings[0]!.ivl);
+    // Left counts a card again each time Again brings it back; done counts a card once it has passed. Both stay in
+    // fixed slots (Undo is always drawn, disabled until a first rating), so grading never moves the card.
+    const left = Math.max(0, queue.length - idx) + moreQueued;
+    const done = doneCount();
+    const donePct = left + done > 0 ? Math.round((done / (left + done)) * 100) : 0;
     stageEl.innerHTML = `<div class="workbook">
-      <div class="wb-progress">
-        <span>Card ${idx + 1} of ${queue.length}${practiceAll ? " · Practice" : ""} · ${cfg.kindLabel} · ${esc(cfg.langName)}</span>
-        <span class="wb-progress-right">${undoStack.length ? `<button class="text-action muted-action" type="button" id="rv-undo" title="Undo last rating (z)">Undo</button>` : ""}<span>${esc(cfg.citeLabel)}</span></span>
+      <div class="wb-progress rv-progress" style="--rv-done:${donePct}%">
+        <span class="wb-progress-main">${left} left · ${done} done${practiceAll ? " · Practice" : ""} · ${cfg.kindLabel} · ${esc(cfg.langName)}</span>
+        <span class="wb-progress-right"><button class="text-action muted-action" type="button" id="rv-undo" title="Undo last rating (z)"${undoStack.length ? "" : " disabled"}>Undo</button><span class="rv-cite">${esc(cfg.citeLabel)}</span></span>
       </div>
-      ${renderLapseCue()}
+      <div class="wb-notice">${renderLapseCue()}</div>
       <p class="wb-prompt${cfg.promptCls ? ` ${cfg.promptCls}` : ""}" lang="${esc(cfg.langCode)}"${cfg.dirAttr}>${esc(cfg.excerpt.before)}<span class="wb-target">${esc(cfg.excerpt.match)}</span>${esc(cfg.excerpt.after)}</p>
       <p class="wb-ask">${cfg.askHtml}</p>
       ${!revealed
@@ -1685,6 +1769,7 @@ async function renderReviewPane(
           editingNote = false;
           await renderCard();
           toast(`Rated ${label}`, { actionLabel: "Undo", onAction: () => void undoLastRating(entry) });
+          void refreshScope();
         } catch (err) {
           rateButtons.forEach((b) => { b.disabled = false; });
           toast(`Could not save review: ${err instanceof Error ? err.message : String(err)}`);
@@ -1865,66 +1950,126 @@ async function renderReviewPane(
     }
   };
 
+  const countOf = (n: number, one: string, many: string) => `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
+
+  /** The filters in force, as a heading: "Phrases · poetry". */
+  const filterLabel = () => [
+    corpusFilter ? (findCatalogReader(corpusFilter)?.shortName ?? corpusFilter) : "",
+    kindFilter ? KIND_LABELS[kindFilter] : "",
+    tagFilter,
+  ].filter(Boolean).join(" · ");
+
+  /** When the next item falls due and what the daily cap holds back: the lines that say when to come back. */
+  const aheadHtml = () => [
+    nextDueCopy(upcoming.nextDueAt, kindFilter === "highlight" ? "phrase" : "card"),
+    heldNewCopy(upcoming),
+  ].filter(Boolean).map((line) => `<p class="muted rv-ahead">${esc(line)}</p>`).join("");
+
+  const practiceHtml = () => totalSaved > 0
+    ? `<p class="rv-practice"><button class="rule-btn" type="button" id="rv-practice">Practice without scheduling · ${totalSaved.toLocaleString("en")}</button></p>
+       <p class="muted rv-note">Grades are not recorded; schedules and Known/Learning statuses stay as they are.</p>`
+    : "";
+
+  /** The language with the most due, as the way on from a screen with nothing left here. */
+  const nextLanguageHtml = (otherDue: readonly { id: PackId; name: string; due: number }[]) => {
+    const [top] = otherDue;
+    if (!top) return "";
+    const more = otherDue.length - 1;
+    return `<p class="rv-next"><a class="rule-btn primary" href="#/review/${top.id}">Review ${esc(top.name)} · ${top.due.toLocaleString("en")} due →</a>${
+      more > 0 ? ` <a class="text-action" href="#/review">+${more} more ${more === 1 ? "language" : "languages"}</a>` : ""}</p>`;
+  };
+
+  /** Links out to the language's other pages; every end state carries them. */
+  const onwardLinksHtml = () => {
+    const pack = options.packId;
+    return `<div class="wb-meta rv-onward">${
+      pack ? `<a href="#/words/${esc(pack)}">Words</a><a href="#/words/${esc(pack)}/study">Study</a><a href="#/words/${esc(pack)}/phrases">Phrases</a>` : ""
+    }<a href="#/">Library</a></div>`;
+  };
+
+  const clearFilters = () => {
+    corpusFilter = "";
+    kindFilter = "";
+    tagFilter = "";
+    practicedIds.clear();
+    void loadQueue(false);
+  };
+
   const renderCard = async () => {
     const seq = ++renderSeq;
     syncReviewGuard();
     const hasFilter = Boolean(corpusFilter || kindFilter || tagFilter);
     if (!queue.length) {
-      stageEl.innerHTML = `<div class="workbook">
-        <p class="wb-prompt">${hasFilter ? "Nothing due for this filter." : "Nothing due for review."}</p>
-        ${totalSaved > 0
-          ? `<p class="muted">${totalSaved} saved ${totalSaved === 1 ? "passage" : "passages"} available for practice.</p>
-             <p><button class="rule-btn" type="button" id="rv-practice">Practice saved (${totalSaved})</button></p>`
-          : elsewhere.length
-          ? ""
-          : hasFilter
-          ? `<p><button class="text-action" type="button" id="rv-clear-filters">Clear filters</button></p>`
-          : `<p class="muted">${wordsJoinReviewCopy()} with the line where you met it; Save form and Save phrase add forms and phrases. At most ${NEW_CARDS_PER_DAY} new cards a day enter review, shared by all languages.</p>`}
+      const otherDue = await otherLanguagesDue(options.lang);
+      if (stale(seq)) return;
+      const allDue = facets.reduce((n, f) => n + f.due, 0);
+      const nothingSaved = !hasFilter && totalSaved === 0 && !elsewhere.length;
+      const heading = nothingSaved ? "Nothing to review yet." : hasFilter ? `Nothing due for ${esc(filterLabel())}.` : "Nothing due now.";
+      stageEl.innerHTML = `<div class="workbook rv-end">
+        <p class="wb-prompt">${heading}</p>
+        ${hasFilter && totalSaved > 0 ? `<p class="muted">${countOf(totalSaved, kindFilter === "highlight" ? "saved phrase matches" : "saved card matches", kindFilter === "highlight" ? "saved phrases match" : "saved cards match")} this filter.</p>` : ""}
+        ${!hasFilter && !nothingSaved && !otherDue.length ? `<p class="muted">You are caught up in every language.</p>` : ""}
+        ${aheadHtml()}
+        ${hasFilter
+          ? allDue > 0
+            ? `<p><button class="rule-btn primary" type="button" id="rv-clear-filters">Review all ${allDue.toLocaleString("en")} due →</button></p>`
+            : `<p><button class="text-action" type="button" id="rv-clear-filters">Clear filters</button></p>`
+          : ""}
+        ${nextLanguageHtml(otherDue)}
+        ${practiceHtml()}
+        ${nothingSaved
+          ? `<p class="muted">${wordsJoinReviewCopy()} with the line where you met it; Save form and Save phrase add forms and phrases. At most ${NEW_CARDS_PER_DAY} new cards a day enter review, shared by all languages.</p>`
+          : ""}
+        ${onwardLinksHtml()}
         ${elsewhereHtml(elsewhere)}
       </div>`;
       stageEl.querySelector("#rv-practice")?.addEventListener("click", () => void loadQueue(true));
-      stageEl.querySelector("#rv-clear-filters")?.addEventListener("click", () => {
-        corpusFilter = "";
-        kindFilter = "";
-        tagFilter = "";
-        practicedIds.clear();
-        void loadQueue(false);
-      });
+      stageEl.querySelector("#rv-clear-filters")?.addEventListener("click", clearFilters);
       return;
     }
     if (idx >= queue.length) {
       sessionEndedAt ??= Date.now();
+      const [check, otherDue] = await Promise.all([
+        practiceAll
+          ? null
+          : db.call("getDueReviews", {
+            lang: options.lang,
+            corpusId: corpusFilter || undefined,
+            kind: kindFilter || undefined,
+            tag: tagFilter || undefined,
+            limit: 0,
+            includeAll: false,
+          }),
+        otherLanguagesDue(options.lang),
+      ]);
+      if (stale(seq)) return;
       let remainingDue = 0;
-      if (!practiceAll) {
-        const check = await db.call("getDueReviews", {
-          lang: options.lang,
-          corpusId: corpusFilter || undefined,
-          kind: kindFilter || undefined,
-          tag: tagFilter || undefined,
-          limit: 0,
-          includeAll: false,
-        });
-        if (stale(seq)) return;
+      if (check) {
         remainingDue = check.dueCount;
-        totalSaved = check.totalSaved;
-        elsewhere = check.elsewhere;
-        facets = check.facets;
-        availableKinds = check.availableKinds;
-        availableTags = check.availableTags;
+        applyScope(check);
         renderFilters();
       }
-      const doneCount = reviewedIds.size || queue.length;
+      // Cards and ratings are counted apart: an Again brings its card back, so a card can take several ratings. Undo
+      // takes a rating out of the stack, so the stack is exactly the ratings that stand.
+      const ratedCards = new Set<number | string>();
+      const ratedPhrases = new Set<number | string>();
+      for (const e of undoStack) (e.item.itemKind === "highlight" ? ratedPhrases : ratedCards).add(reviewKeyOf(e.item));
+      const ratings = ratingCounts[1] + ratingCounts[2] + ratingCounts[3] + ratingCounts[4];
+      const ratedWhat = [
+        ratedCards.size ? countOf(ratedCards.size, "card", "cards") : "",
+        ratedPhrases.size ? countOf(ratedPhrases.size, "phrase", "phrases") : "",
+      ].filter(Boolean).join(" and ");
       const heading = practiceAll
         ? (practiceRemaining > 0 ? "Practice batch complete." : "Practice session complete.")
         : remainingDue > 0
           ? "Batch complete."
           : "Review session complete.";
-      const detail = practiceAll
-        ? `Practiced ${doneCount} passage card${doneCount === 1 ? "" : "s"}${practiceRemaining > 0 ? ` · ${practiceRemaining} more remaining` : ""} (schedules unchanged).`
-        : remainingDue > 0
-          ? `Reviewed ${doneCount} passage card${doneCount === 1 ? "" : "s"}. ${remainingDue} more due for review.`
-          : `Reviewed ${doneCount} passage card${doneCount === 1 ? "" : "s"}.`;
-      const statParts: string[] = [];
+      const detail = !ratedWhat
+        ? "Nothing was rated."
+        : practiceAll
+          ? `Practiced ${ratedWhat}${practiceRemaining > 0 ? ` · ${practiceRemaining.toLocaleString("en")} more remaining` : ""}. Schedules and statuses are unchanged.`
+          : `Reviewed ${ratedWhat}.${remainingDue > 0 ? ` ${remainingDue.toLocaleString("en")} more due for review.` : ""}`;
+      const statParts: string[] = ratings > 0 ? [countOf(ratings, "rating", "ratings")] : [];
       for (const [r, label] of RATING_LABELS) {
         if (ratingCounts[r] > 0) statParts.push(`${ratingCounts[r]} ${label}`);
       }
@@ -1934,22 +2079,32 @@ async function renderReviewPane(
       if (sessionStartedAt !== null) {
         statParts.push(formatSessionDuration(Math.max(0, sessionEndedAt - sessionStartedAt)));
       }
-      stageEl.innerHTML = `<div class="workbook">
+      const caughtUp = !practiceAll && !remainingDue;
+      // A filter can hide what is still due in this language's other editions or kinds.
+      const allDue = facets.reduce((n, f) => n + f.due, 0);
+      const filteredAway = caughtUp && hasFilter && allDue > 0;
+      const actions = [
+        filteredAway ? `<button class="rule-btn primary" type="button" id="rv-clear-filters">Review all ${allDue.toLocaleString("en")} due →</button>` : "",
+        !practiceAll && remainingDue > 0 ? `<button class="rule-btn primary" type="button" id="rv-continue">Review next batch (${Math.min(REVIEW_BATCH_LIMIT, remainingDue)})</button>` : "",
+        practiceAll && practiceRemaining > 0 ? `<button class="rule-btn primary" type="button" id="rv-practice-next">Practice next ${Math.min(REVIEW_BATCH_LIMIT, practiceRemaining)}</button>` : "",
+        practiceAll && totalSaved > 0 ? `<button class="text-action" type="button" id="rv-practice-reset">Start over</button>` : "",
+        undoStack.length ? `<button class="text-action muted-action" type="button" id="rv-undo" title="Undo last rating (z)">Undo last rating</button>` : "",
+      ].join("");
+      stageEl.innerHTML = `<div class="workbook rv-end">
         <p class="wb-prompt">${heading}</p>
         <p class="muted">${detail}</p>
         ${statParts.length ? `<p class="wb-stats muted">${esc(statParts.join(" · "))}</p>` : ""}
         ${renderLapseCue()}
-        <div class="wb-meta">
-          ${!practiceAll && remainingDue > 0 ? `<button class="rule-btn primary" type="button" id="rv-continue">Review next batch (${Math.min(REVIEW_BATCH_LIMIT, remainingDue)})</button>` : ""}
-          ${practiceAll && practiceRemaining > 0 ? `<button class="rule-btn primary" type="button" id="rv-practice-next">Practice next ${Math.min(REVIEW_BATCH_LIMIT, practiceRemaining)}</button>` : ""}
-          ${practiceAll && totalSaved > 0 ? `<button class="text-action" type="button" id="rv-practice-reset">Start over</button>` : ""}
-          ${!practiceAll && !remainingDue && totalSaved > 0 ? `<button class="text-action" type="button" id="rv-practice">Practice saved (${totalSaved})</button>` : ""}
-          ${undoStack.length ? `<button class="text-action muted-action" type="button" id="rv-undo" title="Undo last rating (z)">Undo last</button>` : ""}
-          <a href="#/">Return to Library</a>
-        </div>
+        ${caughtUp && !filteredAway && !otherDue.length ? `<p class="muted">You are caught up in every language.</p>` : ""}
+        ${caughtUp ? aheadHtml() : ""}
+        ${actions ? `<div class="wb-meta">${actions}</div>` : ""}
+        ${nextLanguageHtml(otherDue)}
+        ${caughtUp ? practiceHtml() : ""}
+        ${onwardLinksHtml()}
         ${elsewhereHtml(elsewhere)}
       </div>`;
       stageEl.querySelector("#rv-continue")?.addEventListener("click", () => void loadQueue(false));
+      stageEl.querySelector("#rv-clear-filters")?.addEventListener("click", clearFilters);
       stageEl.querySelector("#rv-practice")?.addEventListener("click", () => void loadQueue(true));
       stageEl.querySelector("#rv-practice-next")?.addEventListener("click", () => void loadQueue(true, { continuePractice: true }));
       stageEl.querySelector("#rv-practice-reset")?.addEventListener("click", () => void loadQueue(true));
@@ -2201,22 +2356,36 @@ async function renderReviewPane(
 
 /** The languages you have cards in, the most due first. */
 function renderReviewIndex(host: ViewHost, languages: readonly { summary: LanguageSummary; id: PackId }[]): () => void {
+  const now = Date.now();
   const entries = languages.map(({ summary, id }) => ({ ...summary, id, name: appState.catalog?.languages[id]?.name ?? summary.lang }))
-    .sort((a, b) => b.due - a.due || a.name.localeCompare(b.name, "en"));
+    .sort((a, b) => b.due - a.due || (a.nextDueAt ?? Infinity) - (b.nextDueAt ?? Infinity) || a.name.localeCompare(b.name, "en"));
   const due = entries.reduce((n, e) => n + e.due, 0);
+  // Only languages with something due count; a language with cards but none due is not "due".
+  const dueLanguages = entries.filter((e) => e.due > 0).length;
+  const nextDueAt = entries.reduce<number | null>((at, e) => e.nextDueAt !== null && (at === null || e.nextDueAt < at) ? e.nextDueAt : at, null);
+  const heldNew = entries.reduce((n, e) => n + e.heldNew, 0);
+  const heldNewAt = entries.reduce<number | null>((at, e) => e.heldNewAt !== null && (at === null || e.heldNewAt < at) ? e.heldNewAt : at, null);
+  const headline = due
+    ? `${due.toLocaleString("en")} due now in ${dueLanguages} ${dueLanguages === 1 ? "language" : "languages"}.`
+    : `Nothing due now in any language. ${nextDueCopy(nextDueAt, "card", now)}`.trim();
+  const capNote = heldNewCopy({ heldNew, heldNewAt }, now);
   host.commit(`${renderTopbar({ crumbs: [...libraryCrumbs(), { label: "Review" }], activeNav: "review" })}
   <main class="folio">
     <header class="folio-head">
       <h1>Review</h1>
-      <p class="folio-meta">${due ? `${due.toLocaleString("en")} due` : "Nothing due"} in ${entries.length} languages. Each language's cards are reviewed on their own.</p>
+      <p class="folio-meta">${esc(headline)} Each language's cards are reviewed on their own.</p>
     </header>
     <ul class="index-list">${entries.map((e) => `<li><a class="directory-link" href="#/review/${e.id}">${esc(e.name)}<small>${
-      [
+      esc([
         e.due ? `${e.due.toLocaleString("en")} due` : "",
+        // Nothing due: say why, or when to come back.
+        !e.due && e.nextDueAt !== null ? `next ${formatTimeUntil(e.nextDueAt, now)}` : "",
+        !e.due && e.heldNew && e.heldNewAt !== null ? `${e.heldNew.toLocaleString("en")} new start ${startsWhen(e.heldNewAt, now)}` : "",
         e.cards ? `${e.cards.toLocaleString("en")} ${e.cards === 1 ? "card" : "cards"}` : "",
         e.highlights ? `${e.highlights.toLocaleString("en")} ${e.highlights === 1 ? "phrase" : "phrases"}` : "",
-      ].filter(Boolean).join(" · ")
+      ].filter(Boolean).join(" · "))
     }</small></a></li>`).join("")}</ul>
+    ${capNote ? `<p class="muted rv-cap-note">${esc(capNote)}</p>` : ""}
   </main>`);
   document.title = "Review · Glossa";
   appState.paletteContext = {};
@@ -2279,6 +2448,7 @@ export async function renderReview(
   });
   const unwirePane = await renderReviewPane(pane, {
     lang: code,
+    packId: lang,
     initialKind: parsedKind,
     initialTag,
     isActive: () => !unmounted,

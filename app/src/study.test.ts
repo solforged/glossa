@@ -40,6 +40,7 @@ import {
   nextVocabStatus,
   paradigmDrillTier,
   pickMorphDistractors,
+  formatTimeUntil,
   newCardDueAt,
   planBulkVocabChanges,
   rankPassagesIPlusOne,
@@ -207,6 +208,47 @@ describe("daily cap on new items", () => {
   test("overdue unreviewed items count for today; reviewed ones from earlier days do not", () => {
     expect(newCardDueAt(noon, [...intros(15, day(-3)), ...intros(5, day(0))])).toBe(day(1, 0));
     expect(newCardDueAt(noon, [...intros(15, day(-3), true), ...intros(5, day(0))])).toBe(noon);
+  });
+});
+
+describe("what review has ahead", () => {
+  const now = new Date(2026, 11, 19, 12).getTime();
+  const at = (days: number, hour: number, min = 0) => new Date(2026, 11, 19 + days, hour, min).getTime();
+  const row = (over: { dueAt: number | null; unreviewed?: boolean; inReview?: boolean }) =>
+    ({ lang: "la", corpusId: "latin", kind: "word" as const, inReview: true, ...over });
+
+  test("the next due time is the first item reviewed before; cap-held new items are counted apart", () => {
+    const summary = summarizeReviewScope([
+      row({ dueAt: now - 1000 }),
+      row({ dueAt: at(0, 15) }),
+      row({ dueAt: at(2, 9) }),
+      row({ dueAt: at(1, 0), unreviewed: true }),
+      row({ dueAt: at(1, 0), unreviewed: true }),
+      row({ dueAt: at(2, 0), unreviewed: true }),
+    ], now);
+    expect(summary.dueCount).toBe(1);
+    expect(summary.nextDueAt).toBe(at(0, 15));
+    expect(summary.heldNew).toBe(3);
+    expect(summary.heldNewAt).toBe(at(1, 0));
+  });
+
+  test("Known words out of review and items outside the filter are not ahead", () => {
+    const summary = summarizeReviewScope([
+      row({ dueAt: at(1, 0), unreviewed: true, inReview: false }),
+      { ...row({ dueAt: at(0, 14) }), kind: "form" as const },
+    ], now, { kind: "word" });
+    expect(summary.nextDueAt).toBeNull();
+    expect(summary.heldNew).toBe(0);
+    expect(summary.heldNewAt).toBeNull();
+  });
+
+  test("formatTimeUntil names minutes, hours, tomorrow, then days", () => {
+    expect(formatTimeUntil(now + 20_000, now)).toBe("in under a minute");
+    expect(formatTimeUntil(now + 40 * 60_000, now)).toBe("in 40 min");
+    expect(formatTimeUntil(now + 3 * 3_600_000, now)).toBe("in 3 h");
+    expect(formatTimeUntil(at(1, 9), now)).toBe("in 21 h");
+    expect(formatTimeUntil(at(1, 14), now)).toBe("tomorrow");
+    expect(formatTimeUntil(at(5, 9), now)).toBe("in 5 days");
   });
 });
 

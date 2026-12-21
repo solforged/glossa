@@ -90,11 +90,14 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
   }
   // The first edition gives the language's links to drills and forms, and keeps its display script.
   const primary = editions[0]!;
-  const [data, inventory, pack] = await Promise.all([
+  const [data, inventory, pack, summaries] = await Promise.all([
     db.call("getMyWords", { lang: PACK_CODES[packId as PackId], readerIds: editions }),
     db.call("getGrammarInventory", { readerId: primary }),
     loadLanguagePack(packId),
+    db.call("getLanguageSummary"),
   ]);
+  // Phrases come due too, and Review (and the top bar's badge) counts them with the cards.
+  const duePhrases = summaries.find((s) => s.lang === PACK_CODES[packId as PackId])?.duePhrases ?? 0;
   const featureLabel = (key: string) => grammarFeatureLabel(key, (m) => pack.describeMorph(m)) || key;
   const dirAttr = data.langDir ? ` dir="${data.langDir}"` : "";
   const workCount = data.editions.reduce((n, ed) => n + ed.works.length, 0);
@@ -323,7 +326,7 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
 
   const renderCards = () => {
     const now = Date.now();
-    const dueCount = data.cards.reduce((n, c) => n + Number(isDue(c, now)), 0);
+    const dueCount = data.cards.reduce((n, c) => n + Number(isDue(c, now)), 0) + duePhrases;
     const reviewDueEl = document.getElementById("mw-review-due")!;
     reviewDueEl.hidden = dueCount === 0;
     if (dueCount > 0) reviewDueEl.textContent = `Review ${dueCount} due`;
