@@ -960,6 +960,8 @@ const foldCase = (text: string): string => text.normalize("NFD").replace(/\p{M}/
 
 export function openCommandPalette(): void {
   if (document.getElementById("cr-palette-modal")) return;
+  // Whatever had focus when it opened (the top bar's search, a reader word) gets it back when the palette is dismissed.
+  const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
   const ctx = appState.paletteContext;
   const reader = appState.catalog?.readers.find((r) => r.id === ctx.readerId);
   const readerHash = encodeURIComponent(ctx.readerId ?? "");
@@ -1018,6 +1020,11 @@ export function openCommandPalette(): void {
     document.removeEventListener("keydown", onKey);
     window.removeEventListener("hashchange", close);
     backdrop.remove();
+  };
+  /** Closes without choosing anything (Escape, ×, the backdrop), or before a command that stays on the page runs. */
+  const dismiss = () => {
+    close();
+    if (opener?.isConnected) opener.focus();
   };
 
   const buildSections = (rawQuery: string): PaletteSection[] => {
@@ -1334,16 +1341,20 @@ export function openCommandPalette(): void {
       input.focus();
       return;
     }
-    close();
-    if ("href" in action) go(action.href);
-    else action.run();
+    if ("href" in action) {
+      close();
+      go(action.href);
+    } else {
+      dismiss();
+      action.run();
+    }
   };
 
   const onKey = (e: KeyboardEvent) => {
     if (e.isComposing) return;
     if (e.key === "Escape") {
       e.preventDefault();
-      close();
+      dismiss();
     } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (actions.length) select((selected + (e.key === "ArrowDown" ? 1 : -1) + actions.length) % actions.length);
@@ -1377,9 +1388,9 @@ export function openCommandPalette(): void {
     e.preventDefault();
     execute(Number(item.dataset.idx));
   });
-  backdrop.querySelector("#cr-palette-close")?.addEventListener("click", close);
+  backdrop.querySelector("#cr-palette-close")?.addEventListener("click", dismiss);
   backdrop.addEventListener("click", (e) => {
-    if (e.target === backdrop) close();
+    if (e.target === backdrop) dismiss();
   });
   document.addEventListener("keydown", onKey);
   // A route change (Back, a link) leaves the page the palette was opened on.

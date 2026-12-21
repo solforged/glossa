@@ -2218,6 +2218,18 @@ body.mode-source .source-notes { display: flex; }
 }
 .w.sup { color: var(--muted); }
 .w:hover { background: var(--accent-soft); }
+/* Words are one roving tab stop (views/reader.ts). The ring is an outline in the accent: it sits outside the marks'
+   underlines and the RTL tints, in either theme. Scroll margins keep a focused word clear of the top bar and of the
+   word panel that covers the foot of the page. */
+.w {
+  scroll-margin-top: calc(var(--topbar-h) + 4.5rem);
+  scroll-margin-bottom: 3rem;
+}
+.desk.has-scholia .w { scroll-margin-bottom: calc(var(--apparatus-h) + 1.5rem); }
+.w:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 .w.is-active {
   background: var(--accent-soft);
   box-shadow: inset 0 -1.5px var(--accent);
@@ -2518,10 +2530,14 @@ body.mode-veil .col.translation[aria-expanded="true"] > * {
   padding: 0.1rem 0.3rem;
 }
 .scholia-close:hover { color: var(--fg); }
+/* Enter on a word moves focus here (views/reader.ts); a quiet inset edge, not the page-wide ring. */
+.scholia-body:focus-visible { outline: 1px solid var(--accent-line); outline-offset: -3px; }
 
 .scholia-body {
   flex: 1;
   overflow-y: auto;
+  /* Scrolling past the end of the sheet must not carry the page (and the word being read) away behind it. */
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   padding: 0.2rem var(--apparatus-pad) calc(1.5rem + env(safe-area-inset-bottom, 0px));
   font-size: 0.94rem;
@@ -3436,7 +3452,8 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
   background: var(--bg);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-@media (pointer: coarse) {
+/* Keyboard hints are for pointer-and-keyboard desktops: phones, narrow windows and touch screens never show them. */
+@media (max-width: 760px), (pointer: coarse) {
   #rv-reveal .kbd-hint, .rate-btn .rate-key { display: none; }
 }
 .rate-btn {

@@ -1448,7 +1448,7 @@ async function renderReviewPane(
       <p class="wb-prompt${cfg.promptCls ? ` ${cfg.promptCls}` : ""}" lang="${esc(cfg.langCode)}"${cfg.dirAttr}>${esc(cfg.excerpt.before)}<span class="wb-target">${esc(cfg.excerpt.match)}</span>${esc(cfg.excerpt.after)}</p>
       <p class="wb-ask">${cfg.askHtml}</p>
       ${!revealed
-        ? `<p><button class="rule-btn primary" type="button" id="rv-reveal">Show answer <span class="kbd-hint" style="margin-left:0.35rem;border-color:currentColor;color:inherit">Space</span></button></p>`
+        ? `<p><button class="rule-btn primary" type="button" id="rv-reveal">Show answer <span class="kbd-hint" aria-hidden="true" style="margin-left:0.35rem;border-color:currentColor;color:inherit">Space</span></button></p>`
         : `<div style="border-top:1px solid var(--border);padding-top:0.9rem">
             ${cfg.answerHtml}
             <div class="rate-strip${trExpanded ? " docked" : ""}">

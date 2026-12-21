@@ -401,7 +401,7 @@ export async function renderWorkView(
         <h2 id="sc-title" lang="en"></h2>
         <button class="scholia-close" type="button" id="sc-close" aria-label="Close word panel">×</button>
       </div>
-      <div class="scholia-body" id="sc-body"></div>
+      <div class="scholia-body" id="sc-body" tabindex="-1"></div>
     </aside>
   </div>`, {
     manuscript: { readerId, collectionId: meta.work.collection, workSlug: slug },
@@ -1050,6 +1050,7 @@ export async function renderWorkView(
 
     textEl.querySelector(".w.is-active")?.classList.remove("is-active");
     entry.el?.classList.add("is-active");
+    if (entry.el) setTabStop(entry.el);
 
     const showTranslit = Boolean(activeDisplayScript(readerId, pack));
     const renderWordTitle = (analyses: readonly AnalysisSummary[]) => {
@@ -1247,7 +1248,7 @@ export async function renderWorkView(
     if (prev.kind === "word") void inspectWord(prev, false, false);
     else void inspectSpan(prev, false);
   });
-  document.getElementById("sc-close")?.addEventListener("click", closeScholia);
+  document.getElementById("sc-close")?.addEventListener("click", () => closeScholiaToWord());
 
   /** Takes in what a lookup changed: a second lookup makes an untouched word Learning and starts its review here. */
   function noteLookupLearning(result: WordLookupResult): void {
@@ -2044,6 +2045,7 @@ export async function renderWorkView(
       if (isManuscriptReader) decorateManuscriptText(readerId, meta.work.collection, textEl, slug);
       syncChunkBars();
       paintHighlights();
+      scheduleTabStop();
     }
 
     const rowEl = textEl.querySelector<HTMLElement>(`.row[data-cite="${CSS.escape(found.cite)}"]`);
@@ -2279,6 +2281,23 @@ export async function renderWorkView(
   // Delegate clicks inside the reading text (words, notes, veil peek, bookmarks, mark-known, copy cite).
   let focusedRowEl: HTMLElement | null = null;
   let lastNoEntryToast = 0;
+  /** Opens a source word in the panel: what a click on it does, and what Enter or Space do on the focused word. */
+  const openWord = (wordEl: HTMLElement) => {
+    const rowEl = wordEl.closest<HTMLElement>(".row")!;
+    focusedRowEl = rowEl;
+    const aIds = (wordEl.dataset.a ?? "").split(" ").filter(Boolean).map(Number);
+    void inspectWord(
+      {
+        word: wordSurface(wordEl),
+        cite: rowEl.dataset.cite!,
+        tokIdx: Number(wordEl.dataset.t ?? 0),
+        analysisIds: aIds,
+        el: wordEl,
+      },
+      true,
+      true,
+    );
+  };
   textEl.addEventListener("click", async (e) => {
     const target = e.target as HTMLElement;
 
@@ -2295,20 +2314,7 @@ export async function renderWorkView(
     if (wordEl) {
       const sel = window.getSelection();
       if (sel && !sel.isCollapsed) return;
-      const rowEl = wordEl.closest<HTMLElement>(".row")!;
-      focusedRowEl = rowEl;
-      const aIds = (wordEl.dataset.a ?? "").split(" ").filter(Boolean).map(Number);
-      void inspectWord(
-        {
-          word: wordSurface(wordEl),
-          cite: rowEl.dataset.cite!,
-          tokIdx: Number(wordEl.dataset.t ?? 0),
-          analysisIds: aIds,
-          el: wordEl,
-        },
-        true,
-        true,
-      );
+      openWord(wordEl);
       return;
     }
 
@@ -2568,6 +2574,7 @@ export async function renderWorkView(
   };
   const onScroll = (byHand: boolean) => {
     if (!selBarEl.hidden) scheduleSelUpdate();
+    scheduleTabStop();
     if (!byHand) return;
     reaimToken++;
     // Capture the row now. A later layout shift or programmatic scroll must not change what a pause saves.
@@ -2576,6 +2583,99 @@ export async function renderWorkView(
   };
   const unsubPause = db.onBeforePause(flushProgress);
   const pageScroll = wireReadingScroll(onScroll);
+
+  // Words are keyboard-reachable through ONE roving tab stop: one per word would bury the page's own controls under
+  // thousands of stops. Tab lands on the word last opened or focused while it is on screen, else the first word on
+  // screen; Left and Right then walk the text in reading order, Enter or Space open the panel (and move focus into it),
+  // and Escape closes it and comes back to the word.
+  let tabStopEl: HTMLElement | null = null;
+  const setTabStop = (el: HTMLElement | null) => {
+    if (el === tabStopEl || (el && !el.isConnected)) return;
+    tabStopEl?.removeAttribute("tabindex");
+    tabStopEl?.removeAttribute("role");
+    tabStopEl = el;
+    el?.setAttribute("tabindex", "0");
+    el?.setAttribute("role", "button");
+  };
+  /** Whether any part of `el` is in the window below the top bar. */
+  const onScreen = (el: Element): boolean => {
+    const rect = el.getBoundingClientRect();
+    const top = document.querySelector<HTMLElement>(".topbar")?.getBoundingClientRect().bottom ?? 0;
+    return rect.bottom > top && rect.top < window.innerHeight;
+  };
+  const firstWordOnScreen = (): HTMLElement | null => {
+    let row: Element | null | undefined = rowAtReadingLine();
+    while (row?.previousElementSibling && onScreen(row.previousElementSibling)) row = row.previousElementSibling;
+    for (; row; row = row.nextElementSibling) {
+      if (row.getBoundingClientRect().top >= window.innerHeight) return null;
+      for (const w of row.querySelectorAll<HTMLElement>(".col.source .w")) {
+        if (onScreen(w)) return w;
+      }
+    }
+    return null;
+  };
+  const refreshTabStop = () => {
+    if (tabStopEl?.isConnected && (tabStopEl === document.activeElement || onScreen(tabStopEl))) return;
+    setTabStop(firstWordOnScreen());
+  };
+  let tabStopTimer: number | undefined;
+  const scheduleTabStop = () => {
+    window.clearTimeout(tabStopTimer);
+    tabStopTimer = window.setTimeout(refreshTabStop, 150);
+  };
+  /** The source word after (`delta` 1) or before (-1) `el` in reading order, across passages. */
+  const adjacentWord = (el: HTMLElement, delta: 1 | -1): HTMLElement | null => {
+    const row = el.closest<HTMLElement>(".row");
+    if (!row) return null;
+    const inRow = [...row.querySelectorAll<HTMLElement>(".col.source .w")];
+    const next = inRow[inRow.indexOf(el) + delta];
+    if (next) return next;
+    for (
+      let r = delta > 0 ? row.nextElementSibling : row.previousElementSibling;
+      r;
+      r = delta > 0 ? r.nextElementSibling : r.previousElementSibling
+    ) {
+      const words = r.querySelectorAll<HTMLElement>(".col.source .w");
+      if (words.length) return delta > 0 ? words[0]! : words[words.length - 1]!;
+    }
+    return null;
+  };
+  /** Left and Right follow the text's own direction on screen (Right is "previous" in Hebrew); Enter and Space open the word. */
+  const onWordKey = (e: KeyboardEvent, wordEl: HTMLElement): boolean => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return false;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openWord(wordEl);
+      scholiaBody.focus({ preventScroll: true });
+      return true;
+    }
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return false;
+    e.preventDefault();
+    const forward = (e.key === "ArrowRight") !== (getComputedStyle(wordEl).direction === "rtl");
+    const next = adjacentWord(wordEl, forward ? 1 : -1);
+    if (next) {
+      setTabStop(next);
+      next.focus();
+    }
+    return true;
+  };
+  /**
+   * Closes the panel and, when the reader was working in it from the keyboard, puts focus back on the word that opened
+   * it. A mouse user who closes the panel keeps no focus on a word, where Space would open it again instead of scrolling.
+   */
+  const closeScholiaToWord = () => {
+    const entry = currentEntry;
+    let opener: HTMLElement | null | undefined = tabStopEl;
+    if (entry?.kind === "word") opener = entry.el;
+    else if (entry?.kind === "span") opener = findTokenEl(entry.startCite, entry.startTok);
+    const held = document.activeElement;
+    const keyboardInPanel = Boolean(held && scholiaEl.contains(held) && held.matches(":focus-visible"));
+    closeScholia();
+    if (keyboardInPanel && opener?.isConnected) {
+      setTabStop(opener);
+      opener.focus({ preventScroll: !onScreen(opener) });
+    }
+  };
 
   // Keyboard ergonomics on the reading desk
   const onDeskKey = (e: KeyboardEvent) => {
@@ -2589,12 +2689,14 @@ export async function renderWorkView(
     if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
       return;
     }
+    const wordEl = target?.closest<HTMLElement>(".w");
+    if (wordEl && textEl.contains(wordEl) && onWordKey(e, wordEl)) return;
     if (e.key === "Escape") {
       if (document.querySelector(".tb-pop:not([hidden])")) return;
       if (!selBarEl.hidden) {
         window.getSelection()?.removeAllRanges();
         hideSelBar();
-      } else if (scholiaOpen) closeScholia();
+      } else if (scholiaOpen) closeScholiaToWord();
     } else if (e.key === "k" && !e.metaKey && !e.ctrlKey && !e.altKey) {
       // With a word in the apparatus, k marks that word Known; otherwise every untouched word in the line read.
       const dot = scholiaOpen && scholiaMode === "word" ? scholiaBody.querySelector<HTMLButtonElement>(".an-dot") : null;
@@ -2629,6 +2731,7 @@ export async function renderWorkView(
       && !e.metaKey && !e.ctrlKey && !e.altKey
       && readingMode === "veil"
       && focusedRowEl
+      && !scholiaEl.contains(target)
       && !target?.closest("button, a[href], summary, [role='button'], [role='switch'], .tb-pop, .passage-jump")
     ) {
       e.preventDefault();
@@ -2688,6 +2791,7 @@ export async function renderWorkView(
     const openingRow = rowAtReadingLine();
     if (openingRow) recordProgress(openingRow);
   }
+  refreshTabStop();
 
   return () => {
     flushProgress();
@@ -2700,6 +2804,7 @@ export async function renderWorkView(
     nextObs.disconnect();
     narrowObs.disconnect();
     pageScroll.dispose();
+    window.clearTimeout(tabStopTimer);
     document.removeEventListener("keydown", onDeskKey);
     document.removeEventListener("selectionchange", scheduleSelUpdate);
     if (selRaf) cancelAnimationFrame(selRaf);
