@@ -441,8 +441,7 @@ export function renderTopbar(options: TopbarOptions): string {
         <div class="tb-seg tb-seg-3" role="group" aria-labelledby="tb-tr-label" aria-describedby="tb-tr-help">
           ${TRANSLATION.map((t) => `<button type="button" class="tb-seg-btn" data-read-mode="${t.mode}" aria-pressed="${reading.mode === t.mode}">${t.label}</button>`).join("")}
         </div>
-        <kbd class="tb-key tb-aa-key">v</kbd>
-        <p class="tb-pop-note tb-aa-note" id="tb-tr-help">${translationHelp(reading.mode)}</p>
+        <p class="tb-pop-note tb-aa-note"><span id="tb-tr-help">${translationHelp(reading.mode)}</span> <kbd class="tb-key">v</kbd></p>
       </div>`
     : "";
   const curTheme = getTheme();
@@ -687,7 +686,7 @@ export function wireTopbar(options: {
     const left = Math.min(Math.max(rect.right - pop.offsetWidth, 8), window.innerWidth - pop.offsetWidth - 8);
     pop.style.left = `${left - bar.left}px`;
   };
-  const openPop = (btn: HTMLButtonElement) => {
+  const openPop = (btn: HTMLButtonElement, byPointer = false) => {
     closePop();
     openBtn = btn;
     setContents(false);
@@ -697,13 +696,17 @@ export function wireTopbar(options: {
     if (scrim) scrim.hidden = !(phone.matches && popId === "tb-pop-nav");
     for (const t of triggersFor(popId)) t.setAttribute("aria-expanded", "true");
     placePop();
-    pop.querySelector<HTMLElement>("button:not([hidden]), select, a[href]")?.focus();
+    // A mouse open focuses the panel itself, so no control shows a keyboard ring the pointer did not ask for.
+    if (byPointer) {
+      pop.tabIndex = -1;
+      pop.focus();
+    } else pop.querySelector<HTMLElement>("button:not([hidden]), select, a[href]")?.focus();
   };
   for (const btn of triggers) {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       if (openBtn && openBtn.getAttribute("aria-controls") === btn.getAttribute("aria-controls")) closePop(true);
-      else openPop(btn);
+      else openPop(btn, e.detail > 0);
     });
   }
   scrim?.addEventListener("click", (e) => {

@@ -474,7 +474,14 @@ button.run-here:hover .run-title,
   border-bottom-color: currentColor;
   font-weight: 500;
 }
-.tb-seg-btn[lang="got-Goth"] { font-size: 0.88em; line-height: 1.25; }
+/* The alternate script is set in its own font, whose glyphs run small beside the small-caps Latin label; a larger size
+   evens them out, and the shared line height keeps the buttons the same height. */
+.tb-seg-btn[data-script-lang] { font-size: 0.95rem; line-height: 1.25; font-variant-caps: normal; letter-spacing: 0; }
+.tb-seg-btn[lang="got-Goth"] { font-size: 1.1rem; }
+/* Controls in the panel take the Aa button's corner radius, so the keyboard ring has one shape throughout. */
+.tb-pop :is(.tb-seg-btn, .tb-switch, .tb-aa-more > summary):focus-visible { border-radius: var(--radius-sm); outline-offset: 1px; }
+.bar-pop:focus-visible { outline-offset: 1px; }
+.tb-pop:focus { outline: none; }
 /* An on/off switch: a small track with a knob, then its label. */
 .tb-switch {
   display: inline-flex;
@@ -690,8 +697,7 @@ body:not(.marks-on) .tb-legend .lg-opt { opacity: 0.6; }
 }
 .tb-aa-row .tb-pop-label { margin: 0; }
 .tb-aa .tb-seg-btn { min-height: var(--aa-control); }
-/* The note sits under the Translation buttons, with the key hint below the label beside it. */
-.tb-aa-key { grid-column: 1; justify-self: start; margin-top: 0.3rem; }
+/* The note sits under the Translation buttons, ending with the key hint. */
 .tb-aa-note { grid-column: 2; margin: 0.3rem 0 0; }
 .tb-aa-more {
   margin: 0.25rem calc(-1 * var(--aa-pad)) calc(-1 * var(--aa-pad));
