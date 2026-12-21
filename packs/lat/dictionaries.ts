@@ -12,6 +12,7 @@ export const DICTIONARIES: readonly Dictionary[] = [{
   fullTitle: "Lewis and Short, A Latin Dictionary (1879; Perseus Digital Library)",
   style: "article",
   collapsed: true,
+  italicGlosses: true,
 }, {
   // The Vulgate edition's Wiktionary entries stay shared so classical Latin inherits fallback definitions and paradigms.
   id: "wikt",

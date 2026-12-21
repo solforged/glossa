@@ -3,6 +3,7 @@ import { pack as oldEnglish } from "../../packs/ang";
 import { pack as arabic } from "../../packs/ara";
 import { pack as slavonic } from "../../packs/chu";
 import { pack as persian } from "../../packs/fas";
+import { pack as middleHighGerman } from "../../packs/gmh";
 import { pack as gothic } from "../../packs/got";
 import { pack as greek } from "../../packs/grc";
 import { pack as hebrew } from "../../packs/hbo";
@@ -278,13 +279,113 @@ test("briefGlossFor does not pull italicized terms out of names entries as the h
     entries: {
       names: [{ head: "Agni", sections: [{ senses: [{ gloss: "<p>God of fire and the sacrificial hearth, priest (<i>hotṛ</i>) and messenger.</p>" }] }] }],
     },
-  }, { lemma: "agni", morph: "NOUN" })).toBe("God of fire and the sacrificial hearth, priest ( hotṛ ) and messenger");
+  }, { lemma: "agni", morph: "NOUN" })).toBe("God of fire and the sacrificial hearth, priest (hotṛ) and messenger");
 
   expect(briefGlossFor(sanskrit, {
     entries: {
       names: [{ head: "Indra", sections: [{ senses: [{ gloss: "<p>Warrior king, wielder of the thunderbolt (<i>vajra</i>).</p>" }] }] }],
     },
-  }, { lemma: "indra", morph: "NOUN" })).toBe("Warrior king, wielder of the thunderbolt ( vajra )");
+  }, { lemma: "indra", morph: "NOUN" })).toBe("Warrior king, wielder of the thunderbolt (vajra)");
+});
+
+test("briefGlossFor takes a Lewis & Short entry's first translation, not the inflection notes in its italics", () => {
+  const lewisShort = (senses: { marker?: string; gloss: string }[], classes?: string[]): DictHit => ({
+    entries: { "lewis-short": [{ head: "x", sections: [{ ...(classes ? { classes } : {}), senses }] }] },
+  });
+  // deus: the first italics are the forms of the vocative and plural; the translation follows them.
+  expect(briefGlossFor(pack, lewisShort([{
+    marker: "I.", gloss: "<i>voc. sing.</i> deus, Vulg. Psa. 22, 3 al.; <i>nom. plur.</i> is di and dei: <i>a god, a deity</i>, Cic. N. D. 1, 22",
+  }]))).toBe("a god, a deity");
+  // fero: class-tagged like Wiktionary's, but its translations are italic.
+  expect(briefGlossFor(pack, lewisShort([{
+    marker: "I.", gloss: "<i>tempp. perff.</i>: tetuli, Plaut. Am. 2, 2, 84; <i>Supine</i>, <i>to bear</i>, <i>carry</i>, <i>bring.</i>",
+  }], ["VERB"]), { morph: "VERB" })).toBe("to bear, carry, bring");
+  // audācia: a Latin word divides the two italic phrases of one translation.
+  expect(briefGlossFor(pack, lewisShort([{
+    marker: "I.", gloss: "<i>the quality of being</i> audax, <i>boldness</i>, in a good, but oftener in a bad sense (syn.: fortitudo)",
+  }], ["NOUN"]), { morph: "NOUN" })).toBe("the quality of being audax, boldness");
+  // The tag spacing does not leave a space before the comma.
+  expect(briefGlossFor(pack, { entries: { wikt: [{ head: "x", sections: [{ classes: ["NOUN"], senses: [{ gloss: "<b>a</b> master , possessor , ruler" }] }] }] } },
+    { morph: "NOUN" })).toBe("a master, possessor, ruler");
+});
+
+test("briefGlossFor takes no Latin form that Lewis & Short cites in italics, and a short English translation", () => {
+  const lewisShort = (head: string, senses: { marker?: string; gloss: string }[], classes?: string[]): DictHit => ({
+    entries: { "lewis-short": [{ head, sections: [{ ...(classes ? { classes } : {}), senses }] }] },
+  });
+  // ab: the first sense lists the spellings and cites "afuolunt" in a parenthesis; the translation is in the second sense.
+  expect(briefGlossFor(pack, lewisShort("ăb", [
+    {
+      marker: "I.",
+      gloss: "<i>ap</i>, <i>af</i>, <i>ab</i> (av), <i>au-</i>, ā, <i>ă; aps</i>, <i>abs</i>, <i>as-</i>. The oldest form, <i>ap</i>, is proved by the MSS.: "
+        + "AF SOLO, ib. 589 (<i>afuolunt</i>=avolant, Paul. ex Fest. p. 26 Müll., is one of the glosses)",
+    },
+    { gloss: "In space, and," },
+    { marker: "II.", gloss: "Fig., in time and other relations, in which departure is included; Engl. <i>from</i>, <i>away from</i>, <i>out of; down from; since</i>, <i>after; by</i>, etc." },
+  ], ["ADP"]), { morph: "ADP" })).toBe("from, away from, out of; down from; since, after; by");
+  // With no translation in the entry there is no gloss, not a cited form.
+  expect(briefGlossFor(pack, lewisShort("ăb", [{ marker: "I.", gloss: "<i>ap</i>, <i>af</i>, <i>ab</i>, <i>au-</i>: (<i>afuolunt</i>=avolant, Paul. ex Fest.)" }]))).toBe("");
+  // gaudimonium: a translation of three letters.
+  expect(briefGlossFor(pack, lewisShort("gaudĭmōnĭum", [{ marker: "I.", gloss: "ī, n. gaudeo, <i>joy</i>, Cic. Fin. 1, 2" }]))).toBe("joy");
+});
+
+test("briefGlossFor goes on to the next real sense or dictionary when an entry opens with a note or a cross-reference", () => {
+  const wikt = { head: "fīō", sections: [{ classes: ["VERB"], senses: [{ gloss: "to become, be made" }] }] };
+  // fio: Lewis & Short only sends the reader to facio; Wiktionary has the meaning.
+  expect(briefGlossFor(pack, { entries: {
+    "lewis-short": [{ head: "fīo", sections: [{ senses: [{ marker: "I.", gloss: "v. facio <i>init.</i>" }] }] }],
+    wikt: [wikt],
+  } }, { morph: "VERB" })).toBe("to become, be made");
+  // facio: the first sense is all forms, Wiktionary's first sense is a meaning, and that beats a later sense of Lewis & Short.
+  expect(briefGlossFor(pack, { entries: {
+    "lewis-short": [{ head: "făcĭo", sections: [{ classes: ["VERB"], senses: [
+      { marker: "I.", gloss: "<i>pass.</i>: fīo, factus; <i>imper.</i> fac; <i>init.</i>" },
+      { marker: "A.", gloss: "<i>to compose</i>, <i>celebrate</i>" },
+    ] }] }],
+    wikt: [{ head: "faciō", sections: [{ classes: ["VERB"], senses: [{ gloss: "to do, make" }] }] }],
+  } }, { morph: "VERB" })).toBe("to do, make");
+  // Without another dictionary it is the entry's first numbered sense that has a translation; unnumbered lines are not read.
+  expect(briefGlossFor(pack, { entries: { "lewis-short": [{ head: "făcĭo", sections: [{ classes: ["VERB"], senses: [
+    { marker: "I.", gloss: "<i>pass.</i>: fīo, factus; <i>init.</i>" },
+    { gloss: "<i>with acc.</i>: ut faber aedificat, <i>to build</i>" },
+    { marker: "A.", gloss: "<i>to make</i>, <i>do</i>" },
+  ] }] }] } }, { morph: "VERB" })).toBe("to make, do");
+  // Nothing but notes and cross-references: no gloss at all.
+  expect(briefGlossFor(pack, { entries: { "lewis-short": [{ head: "ămīcē", sections: [{ senses: [{ marker: "I.", gloss: "<i>fin.</i>" }] }] }] } })).toBe("");
+});
+
+test("briefGlossFor skips a Greek cross-reference and a grammar label, as the Words list does", () => {
+  // ἐρίζω: Autenrieth only sends the reader to ἐριδαίνω.
+  expect(briefGlossFor(greek, { entries: {
+    autenrieth: [{ head: "ἐρίζω", sections: [{ senses: [{ gloss: "= ἐριδαίνω, θ 225, Il. 5.172." }] }] }],
+    "middle-liddell": [{ head: "ἐρίζω", sections: [{ senses: [{ marker: "I.", gloss: "<i>to strive, wrangle, quarrel</i>, τινί <i>with</i> one, Hom." }] }] }],
+  } })).toBe("to strive, wrangle, quarrel");
+  // ᾍδης: LSJ opens with the genitive's ending in italics.
+  expect(briefGlossFor(greek, { entries: { lsj: [{ head: "Ἅιδης", sections: [{ senses: [
+    { marker: "A.", gloss: "<i>ao</i>" },
+    { marker: "2.", gloss: "<i>place of departed spirits</i>, first in Il. 23.244" },
+  ] }] }] } })).toBe("place of departed spirits");
+  expect(briefGlossFor(greek, { entries: { autenrieth: [{ head: "Πηληιάδης", sections: [{ senses: [{ gloss: "see Πηλείδης." }] }] }] } })).toBe("");
+  // Autenrieth prints the translation with its full stop inside the italics.
+  expect(briefGlossFor(greek, { entries: { autenrieth: [{ head: "κριός", sections: [{ senses: [{ gloss: "<i>ram.</i> (Od.)" }] }] }] } })).toBe("ram");
+});
+
+test("briefGlossFor never offers a page number or a dictionary's own abbreviations as the gloss", () => {
+  // Kriemhilt: Wright's entry is a page number of the Primer; Wiktionary's name entry is the meaning.
+  const kriemhilt = { head: "Kriemhilt", sections: [{ senses: [{ gloss: "54." }] }] };
+  expect(briefGlossFor(middleHighGerman, { entries: { wright: [kriemhilt] } }, { lemma: "Kriemhilt" })).toBe("");
+  expect(briefGlossFor(middleHighGerman, { entries: {
+    wright: [kriemhilt],
+    wikt: [{ head: "Kriemhilt", sections: [{ classes: ["PROPN"], senses: [{ gloss: "a female given name" }] }] }],
+  } }, { lemma: "Kriemhilt" })).toBe("a female given name");
+  // Wright prints plain glosses and labels them in italics with its own abbreviations ("cj.", "av.").
+  expect(briefGlossFor(middleHighGerman, { entries: { wright: [{ head: "aber", sections: [{ senses: [{ gloss: "and <i>cj.</i> again, once more, but" }] }] }] } }))
+    .toBe("again, once more, but");
+  expect(briefGlossFor(middleHighGerman, { entries: { wright: [{ head: "wint", sections: [{ senses: [{ gloss: "wind." }] }] }] } })).toBe("wind");
+  // A number is the meaning of a numeral only.
+  const thousand: DictHit = { entries: { bdb: [{ head: "אֶלֶף", sections: [{ senses: [{ gloss: "1,000" }] }] }] } };
+  expect(briefGlossFor(hebrew, thousand, { morph: "NUM" })).toBe("1,000");
+  expect(briefGlossFor(hebrew, thousand, { morph: "NOUN" })).toBe("");
 });
 
 test("briefGlossFor and dictionaryHtmlFor rank Persian glossary, Wiktionary, POS fits, and alef-madda", () => {

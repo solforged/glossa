@@ -2,6 +2,7 @@
 // since the shell switches between languages.
 import type { Dictionary, LanguagePack } from "../lang/types";
 import type { Article, ArticleSection, DictHit, Sense } from "./dict";
+import { type GlossStyle, isMeaning, italicGloss, withoutItalicLabels } from "./gloss";
 import { parseMorph } from "./morph";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -297,7 +298,39 @@ export interface DictionaryOptions {
 const stripGlossHtml = (html: string): string =>
   unescapeHtml(html.replace(/<span class="gloss-count">[^]*?<\/span>/g, "").replace(/<[^>]+>/g, " "))
     .replace(/\s+/g, " ")
+    .replace(/\s+([,;:.!?)\]])/g, "$1")
+    .replace(/([([])\s+/g, "$1")
     .trim();
+
+/**
+ * A section's brief gloss: the first of its senses (the first only, unless `deep`, and then only numbered ones: a
+ * lexicon's unnumbered lines are continuations and phrases) that states a meaning, or `""`.
+ * Classic lexicons print translations in italics, so there the gloss is a sense's first italic phrase that is not an
+ * inflection note, abbreviation or the like. Where there is none the first sense's plain text still counts if it has no
+ * italics at all, or if the dictionary lists its abbreviations, which means it prints plain glosses and labels them in
+ * italics (Wright: "and <i>cj.</i> again, but"); Lewis & Short's plain text is Latin prose. Names entries italicize
+ * foreign terms in English prose, and class-tagged sections (Wiktionary, Frieze) use plain glosses with parenthetical
+ * labels, unless the dictionary says its translations are italic.
+ */
+function sectionGloss(dict: Dictionary, section: ArticleSection, deep: boolean, numeral: boolean): string {
+  const senses: Sense[] = section.senses?.length ? section.senses : [{ gloss: section.text ?? "" }];
+  const italic = dict.style !== "names" && Boolean(section.senses?.length) && (!section.classes || Boolean(dict.italicGlosses));
+  const style: GlossStyle = { abbreviations: dict.abbreviations, foreign: dict.italicGlosses, numeral };
+  for (const [i, { gloss, marker }] of senses.entries()) {
+    if (!gloss || (i > 0 && (!deep || !marker))) continue;
+    const italics = italic && gloss.includes("<i>");
+    if (italics) {
+      const picked = italicGloss(gloss, stripGlossHtml, style);
+      if (picked) return picked;
+    }
+    if (italic && (dict.italicGlosses || i > 0 || (italics && !dict.abbreviations))) continue;
+    let text = stripGlossHtml(italic ? withoutItalicLabels(gloss, stripGlossHtml, style) : gloss);
+    // A headword's label can leave the "and" or "or" that joined it to the next headword ("and <i>cj.</i> again, but").
+    if (italic) text = text.replace(/^(?:and|or)\b[\s,]*(?=\p{L})/u, "");
+    if (isMeaning(text, style)) return text;
+  }
+  return "";
+}
 
 /** Concise plain-text 1-line gloss from the highest-ranked matching entry, or `""` when none applies. */
 export function briefGlossFor(
@@ -312,6 +345,8 @@ export function briefGlossFor(
   const capitalized = (article: Article) => headFitsProper(pack, article, options.lemma);
   const lemmaAlefs = pack.code === "fa" && options.lemma ? persianAlefs(options.lemma) : undefined;
 
+  // The section each dictionary's articles offer, best first.
+  const candidates: { dict: Dictionary; section: ArticleSection }[] = [];
   for (const dict of pack.dictionaries) {
     const all = hit.entries[dict.id];
     if (!all?.length) continue;
@@ -332,23 +367,14 @@ export function briefGlossFor(
     for (const article of articles) {
       const section = (upos ? article.sections.find((s) => sectionFits(dict, s, upos, options.morph)) : undefined)
         ?? article.sections[0];
-      if (!section) continue;
-      const raw = section.senses?.[0]?.gloss ?? section.text ?? "";
-      if (!raw) continue;
-      // Classic sense-structured lexicons italicize the head gloss; names entries italicize foreign terms in
-      // English prose, running-text entries (Steingass) italicize transliterations, and class-tagged entries
-      // (Wiktionary/Frieze) use plain glosses with parenthetical labels.
-      let picked: string | undefined;
-      if (dict.style !== "names" && section.senses?.length && !section.classes) {
-        for (const match of raw.matchAll(/<i>([^]*?)<\/i>/g)) {
-          const candidate = stripGlossHtml(match[1]!);
-          if (candidate && !candidate.startsWith("(")) {
-            picked = candidate;
-            break;
-          }
-        }
-      }
-      let text = (picked ?? stripGlossHtml(raw)).replace(/^[\s,;:.—–-]+|[\s,;:.—–-]+$/g, "");
+      if (section) candidates.push({ dict, section });
+    }
+  }
+  // A first sense that states a meaning, in any dictionary, beats a later sense of an earlier one: Lewis and Short's
+  // facio opens with inflection notes while Wiktionary's first gloss is "to do", so the later senses are a last resort.
+  for (const deep of [false, true]) {
+    for (const { dict, section } of candidates) {
+      let text = sectionGloss(dict, section, deep, upos === "NUM").replace(/^[\s,;:.—–-]+|[\s,;:.—–-]+$/g, "");
       if (!text) continue;
       if (text.length > MAX_BRIEF_GLOSS) {
         const cut = text.slice(0, MAX_BRIEF_GLOSS);

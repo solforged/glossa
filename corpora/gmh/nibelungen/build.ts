@@ -8,6 +8,7 @@ import { pack } from "../../../packs/gmh";
 import { hitsMorph } from "../../../packs/gmh/build/hits";
 import { parseWright, spellings } from "../../../packs/gmh/build/wright";
 import type { Article, DictHit } from "../../../src/lib/dict";
+import { briefGlossFor } from "../../../src/lib/entry-html";
 import { parseMorph } from "../../../src/lib/morph";
 import { AnalysisTable } from "../../../scripts/core/analyses";
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
@@ -219,10 +220,8 @@ for (const [key, { lemma, name, tokens }] of lemmas) {
   if (wrightHit) entries.wright = wrightHit;
   if (wikt) entries.wikt = wikt;
   if (Object.keys(entries).length) records.set(key, { entries });
-  const wrightGloss = wrightHit?.[0]?.sections[0]?.senses?.[0]?.gloss.replace(/<[^>]+>/gu, "");
-  const wiktGloss = wiktKey !== undefined ? wiktExact.gloss(pack.fold(wiktKey), name)
-    : wiktLooseKey !== undefined ? wiktLoose.gloss(dictionaryKey(wiktLooseKey), name) : "";
-  glosses.set(key, wrightGloss || wiktGloss);
+  // The lexicon's gloss is the word panel's: Wright's first meaning (not its labels and paragraph numbers), else Wiktionary's.
+  glosses.set(key, briefGlossFor(pack, records.get(key), { lemma }));
   if (name) continue;
   if (wrightHit) coverage.wright += tokens;
   else if (wikt) coverage.wikt += tokens;

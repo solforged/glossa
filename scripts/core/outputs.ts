@@ -5,6 +5,7 @@
 //   public/para/<shard>.json inflection tables (src/lib/paradigm.ts)
 import { mkdir, rename, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { isMeaning } from "../../src/lib/gloss";
 import { parseMorph } from "../../src/lib/morph";
 import { READERS, readerId } from "../../src/sites/registry";
 import type { SideSpec } from "../../src/sites/types";
@@ -146,7 +147,10 @@ export class Concordance {
     return this.lemmas.size;
   }
 
-  /** Writes lexicon.json. `glossFor` gives a lemma's full gloss; the lexicon keeps 70 characters. */
+  /**
+   * Writes lexicon.json. `glossFor` gives a lemma's full gloss; the lexicon keeps 70 characters, and none when the gloss
+   * is a grammar note, a cross-reference or a page number rather than a meaning (src/lib/gloss.ts).
+   */
   async write(
     outputs: Outputs,
     glossFor: (lemma: string, morph: string) => string,
@@ -181,6 +185,7 @@ export class Concordance {
       );
       let first = true;
       for (const [key, group] of sortedGroups) {
+        const full = glossFor(lemma, group.morph);
         const works = Object.fromEntries(
           Object.entries(group.works).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
         );
@@ -188,7 +193,7 @@ export class Concordance {
           lemma, morph: group.morph,
           ...(sortedGroups.length > 1 ? { classes: [...group.classes].sort(), ...(!first ? { homograph: key } : {}) } : {}),
           count: group.count, works,
-          gloss: shortGloss(glossFor(lemma, group.morph)),
+          gloss: shortGloss(isMeaning(full, { numeral: parseMorph(group.morph).upos === "NUM" }) ? full : ""),
         });
         first = false;
       }

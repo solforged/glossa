@@ -3,6 +3,7 @@
 // elements in order, numbered I, A, 1, a by their `n`. Only the entries whose headwords a reader needs are parsed.
 import { DOMParser, type Element, type Node } from "@xmldom/xmldom";
 import type { ArticleSection, Sense } from "../../../src/lib/dict";
+import { italicGloss } from "../../../src/lib/gloss";
 import { fold } from "../spelling";
 import { esc } from "../../../scripts/core/html";
 
@@ -80,32 +81,15 @@ function classesOf(lead: Element[], head: string): string[] {
   return [...out];
 }
 
-/** Grammatical terms Lewis and Short print in italics without a full stop ("perf subj.", "2d pers."). */
-const TERMS = new Set(["dim", "perf", "subj", "pers", "sing", "plur", "imper", "imperf", "pres", "fut", "part", "inf", "gen", "dat", "acc", "abl", "nom", "voc", "fem", "masc", "neutr"]);
-
 /**
- * Italics that only label grammar or usage ("gen. plur.", "Lit.", "2d pers.", "comp."), not translate: abbreviations
- * and grammatical terms, or a lone word of up to three letters (an old form such as med).
- */
-const isLabel = (text: string): boolean => {
-  const words = text.split(/[\s,;:()—]+/u).filter(Boolean);
-  return (words.length === 1 && words[0]!.length <= 3) ||
-    words.every((word) => word.endsWith(".") || /^\d/u.test(word) || TERMS.has(word.toLowerCase()));
-};
-
-/**
- * The entry's first translation: its first italics that are not a grammatical label, with the italics that follow
- * them after only a comma, "or" or "and" (recreo: "to make or create anew, to remake, reproduce, restore, renew").
+ * The entry's first translation: the first italics of its senses that state a meaning, not an inflection note or a
+ * Latin form, with the italics that continue them (recreo: "to make or create anew, to remake, reproduce, restore,
+ * renew"; ămīcĭtia: "friendship"). Shared with the word panel (src/lib/gloss.ts).
  */
 function glossOf(senses: readonly Sense[]): string {
   for (const sense of senses) {
-    const italics = [...sense.gloss.matchAll(/<i>([^<]+)<\/i>/gu)];
-    const start = italics.findIndex((m) => !isLabel(plain(m[1]!)));
-    if (start < 0) continue;
-    let end = start;
-    while (italics[end + 1] && /^(?:,\s*|\s+(?:or|and)\s+)$/u.test(sense.gloss.slice(italics[end]!.index + italics[end]![0].length, italics[end + 1]!.index))) end++;
-    const text = plain(sense.gloss.slice(italics[start]!.index, italics[end]!.index + italics[end]![0].length));
-    return text.split(/\s*;\s*/u).filter((part) => !isLabel(part))[0]?.replace(/^[\s(]+|[\s,:.—)]+$/gu, "") ?? "";
+    const text = italicGloss(sense.gloss, plain, { foreign: true });
+    if (text) return text.split(/\s*;\s*/u)[0]!.replace(/^[\s(]+|[\s,:.—)]+$/gu, "");
   }
   return "";
 }

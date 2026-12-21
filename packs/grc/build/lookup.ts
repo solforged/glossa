@@ -5,6 +5,7 @@
 // of its own, and lxx-morph's for its Septuagint (corpora/grc/greek-bible/septuagint/build.ts), some of which the
 // dictionaries list under another headword; mergeLookups joins those two collections' lookups.
 import type { Article, DictHit } from "../../../src/lib/dict";
+import { isMeaning, italicGloss } from "../../../src/lib/gloss";
 import { abridge } from "../../../scripts/core/abridge";
 import { pack as greek } from "../index";
 import { looseKey, unaccent } from "../spelling";
@@ -139,20 +140,22 @@ export async function lookUpLemmas({
   if (coverage < minCoverage) throw new Error(`Only ${(100 * coverage).toFixed(2)}% of tokens have a dictionary entry`);
 
   /**
-   * The lexicon's gloss for a lemma: the first italic (the translation) in the first article that has one; else the
-   * opening of the first sense, which for a name is its description; a bare cross-reference gives its target's gloss.
+   * The lexicon's gloss for a lemma: the first italic (the translation, not an abbreviation such as "ao") in the first
+   * article that has one; else the opening of the first sense, which for a name is its description; a bare
+   * cross-reference gives its target's gloss, or none when the target has none.
    */
   function glossOf(lemma: string, hops = 2): string {
     const senses = (lookups.get(lemma)?.found ?? []).flatMap(({ found }) => found.entries)
       .flatMap((entry) => entry.article.sections.flatMap((section) => section.senses ?? []));
     for (const sense of senses) {
-      const italic = /<i>([^<]+)<\/i>/u.exec(sense.gloss)?.[1];
-      if (italic) return plain(italic).replace(/[,;:.\s—]+$/u, "");
+      const italic = italicGloss(sense.gloss, plain);
+      if (italic) return italic.replace(/[,;:.\s—]+$/u, "");
     }
     const opening = plain(senses[0]?.gloss ?? "");
     const [, reference, target] = REFERENCE.exec(opening) ?? [];
     const followed = target && hops > 0 && lookups.has(target) ? glossOf(target, hops - 1) : "";
-    return followed || (reference ?? opening).replace(/[,;:.\s—]+$/u, "");
+    const text = (reference ?? opening).replace(/[,;:.\s—]+$/u, "");
+    return followed || (isMeaning(text) ? text : "");
   }
 
   const records = new Map<string, DictHit>();
