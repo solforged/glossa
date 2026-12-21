@@ -812,6 +812,42 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
     db.close();
   });
 
+  test("ensureUserDbSchema adds introduced_at to existing cards and highlights, leaving their rows as they were", () => {
+    const db = new Database(":memory:");
+    db.exec(`
+      CREATE TABLE cards (
+        id INTEGER PRIMARY KEY, lang TEXT NOT NULL, lemma TEXT NOT NULL, homograph TEXT NOT NULL DEFAULT '',
+        corpus_id TEXT NOT NULL, work_slug TEXT NOT NULL, cite TEXT NOT NULL, tok_idx INTEGER NOT NULL,
+        kind TEXT NOT NULL DEFAULT 'word', morph_ud TEXT, user_note TEXT, due_at INTEGER, stability REAL,
+        difficulty REAL, reviewed_at INTEGER, created_at INTEGER NOT NULL, changed_at INTEGER
+      );
+      CREATE TABLE highlights (
+        id TEXT PRIMARY KEY, lang TEXT NOT NULL, corpus_id TEXT NOT NULL, work_slug TEXT NOT NULL,
+        start_cite TEXT NOT NULL, start_tok INTEGER NOT NULL, end_cite TEXT NOT NULL, end_tok INTEGER NOT NULL,
+        note TEXT, tags_json TEXT NOT NULL DEFAULT '[]', review_state TEXT NOT NULL DEFAULT 'active', due_at INTEGER,
+        stability REAL, difficulty REAL, reviewed_at INTEGER, created_at INTEGER NOT NULL, changed_at INTEGER NOT NULL
+      ) WITHOUT ROWID;
+    `);
+    db.run(
+      "INSERT INTO cards (lang, lemma, corpus_id, work_slug, cite, tok_idx, due_at, created_at, changed_at) "
+      + "VALUES ('la', 'arma', 'latin', 'aeneid-1', '1.1', 0, 5000, 1000, 1000)",
+    );
+    db.run(
+      "INSERT INTO highlights (id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, due_at, created_at, changed_at) "
+      + "VALUES ('h1', 'la', 'latin', 'aeneid-1', '1.1', 0, '1.1', 3, 6000, 1000, 1000)",
+    );
+    const adapter = {
+      exec: (sql: string) => db.exec(sql),
+      tableColumns: (table: string) => db.query<{ name: string }, []>(`PRAGMA table_info(${table})`).all().map((r) => r.name),
+    };
+    ensureUserDbSchema(adapter);
+    ensureUserDbSchema(adapter);
+
+    expect(db.query("SELECT due_at, introduced_at FROM cards").all()).toEqual([{ due_at: 5000, introduced_at: null }]);
+    expect(db.query("SELECT due_at, introduced_at FROM highlights").all()).toEqual([{ due_at: 6000, introduced_at: null }]);
+    db.close();
+  });
+
   test("ensureUserDbSchema restores vocab schedule columns missing alongside the cards ones", () => {
     const db = new Database(":memory:");
     // The shape of a user.db found on reader.solforged.io: neither table has its schedule columns.

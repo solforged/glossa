@@ -186,6 +186,9 @@ CREATE TABLE IF NOT EXISTS cards (
   difficulty REAL,
   reviewed_at INTEGER,
   created_at INTEGER NOT NULL,
+  -- When the card first became due, which day's allowance of new cards it took. Stays on this device: NULL for older
+  -- cards and ones from another device, which derive it from due_at, reviewed_at and created_at.
+  introduced_at INTEGER,
   -- When the card was last saved, reviewed or annotated. Sync merges cards by it.
   changed_at INTEGER
 );
@@ -214,6 +217,8 @@ CREATE TABLE IF NOT EXISTS highlights (
   difficulty REAL,
   reviewed_at INTEGER,
   created_at INTEGER NOT NULL,
+  -- As cards.introduced_at; NULL too while the highlight has never been active.
+  introduced_at INTEGER,
   changed_at INTEGER NOT NULL
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS idx_highlights_work ON highlights(corpus_id, work_slug);
@@ -314,9 +319,9 @@ export function migrateMovedCorpora(
 /**
  * Applies `USER_DB_SCHEMA`, idempotently migrates legacy `user.db` databases whose `cards` table
  * predates per-card FSRS columns (`due_at`, `stability`, `difficulty`, `reviewed_at`) or card kinds
- * (`kind`, word or form), adds any missing `vocab` schedule columns, `vocab.status_at` and `cards.changed_at`,
- * folds the retired Familiar word status (2) into Known (3), and optionally migrates `corpus_id` references for
- * moved readers.
+ * (`kind`, word or form), adds any missing `vocab` schedule columns, `vocab.status_at`, `cards.changed_at` and
+ * `introduced_at` on cards and highlights, folds the retired Familiar word status (2) into Known (3), and optionally
+ * migrates `corpus_id` references for moved readers.
  */
 export function ensureUserDbSchema(
   adapter: UserDbSqlAdapter,
@@ -325,6 +330,7 @@ export function ensureUserDbSchema(
   adapter.exec(USER_DB_SCHEMA);
   const cardCols = new Set(adapter.tableColumns("cards"));
   const vocabCols = new Set(adapter.tableColumns("vocab"));
+  const highlightCols = new Set(adapter.tableColumns("highlights"));
   const addedDueAt = !cardCols.has("due_at");
   const addedStatusAt = !vocabCols.has("status_at");
   adapter.exec("BEGIN");
@@ -340,6 +346,9 @@ export function ensureUserDbSchema(
     if (!cardCols.has("reviewed_at")) adapter.exec("ALTER TABLE cards ADD COLUMN reviewed_at INTEGER");
     if (!cardCols.has("kind")) adapter.exec("ALTER TABLE cards ADD COLUMN kind TEXT NOT NULL DEFAULT 'word'");
     if (!cardCols.has("changed_at")) adapter.exec("ALTER TABLE cards ADD COLUMN changed_at INTEGER");
+    // Left NULL: the daily allowance derives an older card's introduction from its due, review and creation times.
+    if (!cardCols.has("introduced_at")) adapter.exec("ALTER TABLE cards ADD COLUMN introduced_at INTEGER");
+    if (!highlightCols.has("introduced_at")) adapter.exec("ALTER TABLE highlights ADD COLUMN introduced_at INTEGER");
     if (addedDueAt) {
       adapter.exec(
         "UPDATE cards SET "

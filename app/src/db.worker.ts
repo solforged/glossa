@@ -156,12 +156,14 @@ import {
   resolveCardSegment,
   scheduleReview,
   shuffleInPlace,
+  startOfLocalDay,
   summarizeReviewScope,
   truncateAtWord,
   VOCAB_KNOWN,
   VOCAB_LEARNING,
   VOCAB_NEW,
   type DrillSource,
+  type NewItemIntro,
   type ReviewScopeRow,
   type TokenAnalysisCandidate,
   type VocabStatus,
@@ -710,31 +712,52 @@ function getDueReviewCount(): number {
     + hlRows.filter((r) => isCardWorkInstalled(r.corpus_id, r.work_slug)).length;
 }
 
-/** Due times of unreviewed cards and active highlights sharing the daily new-card allowance. */
-function waitingNewDueAts(): number[] {
-  const cards = queryRows<{ due_at: number }>(
+/**
+ * SQL for when a card or highlight first became due, the day whose allowance of new cards it took. `introduced_at`
+ * is NULL for rows from before it existed and for ones synced from another device; those derive it: an unreviewed row
+ * is still due as it began, a reviewed one counts from its creation.
+ */
+const INTRODUCED_AT = "COALESCE(introduced_at, CASE WHEN reviewed_at IS NULL THEN due_at ELSE created_at END)";
+
+/** SQL assignment for a card or highlight's UPDATE on review: its first review pins the introduction the new due time replaces. */
+const KEEP_INTRODUCED_AT = "introduced_at = COALESCE(introduced_at, CASE WHEN reviewed_at IS NULL THEN due_at END)";
+
+/**
+ * What takes part in the daily allowance of new cards, across languages: cards still in review and active phrases not
+ * yet reviewed, and any card or phrase, reviewed or not, introduced since today began. Items reviewed on earlier days
+ * no longer count.
+ */
+function newItemIntros(now: number): NewItemIntro[] {
+  const dayStart = startOfLocalDay(now);
+  const cards = queryRows<{ intro: number; reviewed: number }>(
     userDb,
-    `SELECT due_at FROM cards c WHERE reviewed_at IS NULL AND due_at IS NOT NULL AND ${IN_REVIEW}`,
-  ).map((r) => r.due_at);
-  const highlights = queryRows<{ due_at: number }>(
+    `SELECT ${INTRODUCED_AT} AS intro, reviewed_at IS NOT NULL AS reviewed FROM cards c `
+    + `WHERE (reviewed_at IS NULL AND ${INTRODUCED_AT} IS NOT NULL AND ${IN_REVIEW}) `
+    + `OR (reviewed_at IS NOT NULL AND ${INTRODUCED_AT} >= ?)`,
+    [dayStart],
+  );
+  const highlights = queryRows<{ intro: number; reviewed: number }>(
     userDb,
-    "SELECT due_at FROM highlights WHERE review_state = 'active' AND reviewed_at IS NULL AND due_at IS NOT NULL",
-  ).map((r) => r.due_at);
-  return [...cards, ...highlights];
+    `SELECT ${INTRODUCED_AT} AS intro, reviewed_at IS NOT NULL AS reviewed FROM highlights `
+    + `WHERE (reviewed_at IS NULL AND review_state = 'active' AND ${INTRODUCED_AT} IS NOT NULL) `
+    + `OR (reviewed_at IS NOT NULL AND ${INTRODUCED_AT} >= ?)`,
+    [dayStart],
+  );
+  return [...cards, ...highlights].map((r) => ({ introducedAt: r.intro, reviewed: r.reviewed === 1 }));
 }
 
 /** Both automatic and explicit saves share the daily allowance and revive the exact token's sync identity. */
 function createCard(input: Parameters<WorkerMethods["saveCard"]>[0], now: number): SavedCardRecord {
   const { lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote } = input;
-  const dueAt = newCardDueAt(now, waitingNewDueAts());
+  const dueAt = newCardDueAt(now, newItemIntros(now));
   const key = cardKey({ lang, lemma, homograph, corpus_id: corpusId, work_slug: workSlug, cite, tok_idx: tokIdx, kind });
   const tombstone = queryOne<{ at: number }>(userDb, "SELECT at FROM card_tombstones WHERE key = ?", [key]);
   const changedAt = nextSyncTimestamp(now, tombstone?.at);
   const row = queryOne<CardRow>(
     userDb,
-    "INSERT INTO cards (lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, due_at, created_at, changed_at) "
-    + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${CARD_COLUMNS}`,
-    [lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote?.trim() || null, dueAt, now, changedAt],
+    "INSERT INTO cards (lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, due_at, introduced_at, created_at, changed_at) "
+    + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${CARD_COLUMNS}`,
+    [lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote?.trim() || null, dueAt, dueAt, now, changedAt],
   )!;
   if (tombstone) execSql(userDb, "DELETE FROM card_tombstones WHERE key = ?", [key]);
   return cardRecord(row);
@@ -2664,15 +2687,15 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const reviewState: HighlightReviewState = input.reviewState && isHighlightReviewState(input.reviewState)
       ? input.reviewState
       : "active";
-    const dueAt = reviewState === "active" ? newCardDueAt(now, waitingNewDueAts()) : null;
+    const dueAt = reviewState === "active" ? newCardDueAt(now, newItemIntros(now)) : null;
     const tagsJson = JSON.stringify(normalizeTags(input.tags ?? []));
     const note = input.note?.trim() || null;
     const changedAt = nextSyncTimestamp(now, readSyncMeta(syncSqlOf(userDb)).pushedThrough);
     const row = queryOne<HighlightRow>(
       userDb,
-      "INSERT INTO highlights (id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, created_at, changed_at) "
-      + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${HIGHLIGHT_COLUMNS}`,
-      [id, lang, corpusId, workSlug, startCite, startTok, endCite, endTok, note, tagsJson, reviewState, dueAt, now, changedAt],
+      "INSERT INTO highlights (id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, introduced_at, created_at, changed_at) "
+      + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${HIGHLIGHT_COLUMNS}`,
+      [id, lang, corpusId, workSlug, startCite, startTok, endCite, endTok, note, tagsJson, reviewState, dueAt, dueAt, now, changedAt],
     )!;
     return {
       highlight: { ...highlightRecord(row), startOrd: span.startOrd, endOrd: span.endOrd },
@@ -2721,17 +2744,21 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
 
     const now = Date.now();
     let dueAt = prev.due_at;
+    // A phrase made active for the first time is introduced now; resuming one introduced before keeps its day.
+    let introducedAt: number | null = null;
     if (reviewState === "active" && prev.review_state !== "active") {
-      if (dueAt === null) dueAt = newCardDueAt(now, waitingNewDueAts());
-      else if (prev.review_state === "mastered") dueAt = Math.min(dueAt, now);
+      if (dueAt === null) {
+        dueAt = newCardDueAt(now, newItemIntros(now));
+        introducedAt = dueAt;
+      } else if (prev.review_state === "mastered") dueAt = Math.min(dueAt, now);
     }
 
     const changedAt = nextSyncTimestamp(now, prev.changed_at, readSyncMeta(syncSqlOf(userDb)).pushedThrough);
     const row = queryOne<HighlightRow>(
       userDb,
       "UPDATE highlights SET start_cite = ?, start_tok = ?, end_cite = ?, end_tok = ?, note = ?, tags_json = ?, "
-      + `review_state = ?, due_at = ?, changed_at = ? WHERE id = ? RETURNING ${HIGHLIGHT_COLUMNS}`,
-      [startCite, startTok, endCite, endTok, note, tagsJson, reviewState, dueAt, changedAt, input.id],
+      + `review_state = ?, due_at = ?, introduced_at = COALESCE(introduced_at, ?), changed_at = ? WHERE id = ? RETURNING ${HIGHLIGHT_COLUMNS}`,
+      [startCite, startTok, endCite, endTok, note, tagsJson, reviewState, dueAt, introducedAt, changedAt, input.id],
     )!;
     const rec = highlightRecord(row);
     return {
@@ -3507,7 +3534,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     try {
       execSql(
         userDb,
-        "UPDATE cards SET due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? WHERE id = ?",
+        `UPDATE cards SET ${KEEP_INTRODUCED_AT}, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? WHERE id = ?`,
         [update.dueAt, update.stability, update.difficulty, now, now, cardId],
       );
 
@@ -3648,7 +3675,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     };
     execSql(
       userDb,
-      "UPDATE highlights SET review_state = ?, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? WHERE id = ?",
+      `UPDATE highlights SET ${KEEP_INTRODUCED_AT}, review_state = ?, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? WHERE id = ?`,
       [nextState, update.dueAt, update.stability, update.difficulty, now, changedAt, highlightId],
     );
     return { ...update, reviewState: nextState, dueReviewCount: getDueReviewCount(), snapshot, promoted };

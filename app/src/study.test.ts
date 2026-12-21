@@ -55,6 +55,7 @@ import {
   VOCAB_LEARNING,
   VOCAB_NEW,
   vocabCycleHint,
+  type NewItemIntro,
   type ReviewState,
   type VocabStatus,
 } from "./study";
@@ -175,18 +176,37 @@ describe("i+1 passage ranking", () => {
   });
 });
 
-describe("daily cap on new cards", () => {
+describe("daily cap on new items", () => {
   // Local noon, so a whole day either side stays on the same calendar dates in any time zone.
   const noon = new Date(2026, 11, 19, 12).getTime();
   const day = (offset: number, hour = 9) => new Date(2026, 11, 19 + offset, hour).getTime();
+  const intros = (count: number, at: number, reviewed = false): NewItemIntro[] =>
+    Array.from({ length: count }, () => ({ introducedAt: at, reviewed }));
 
-  test("a word enters review now while today has room", () => {
-    expect(newCardDueAt(noon, Array(19).fill(day(0)), 20)).toBe(noon);
+  test("an item enters review now while fewer than 20 have been introduced today", () => {
+    expect(newCardDueAt(noon, intros(19, day(0)))).toBe(noon);
   });
 
-  test("a full day, overdue cards included, sends the card to the start of the first later day with room", () => {
-    const waiting = [...Array(15).fill(day(-3)), ...Array(5).fill(day(0)), ...Array(20).fill(day(1, 0))];
-    expect(newCardDueAt(noon, waiting, 20)).toBe(new Date(2026, 11, 21).getTime());
+  test("reviewing a new item today does not free its slot", () => {
+    const today = [...intros(12, day(0)), ...intros(8, day(0, 8), true)];
+    expect(newCardDueAt(noon, today)).toBe(day(1, 0));
+  });
+
+  test("the 21st item today starts on the first later day with room", () => {
+    expect(newCardDueAt(noon, intros(20, day(0)))).toBe(day(1, 0));
+    expect(newCardDueAt(noon, [...intros(20, day(0), true), ...intros(20, day(1, 0))])).toBe(day(2, 0));
+  });
+
+  test("an item held back to a day takes that day's room, reviewed or not", () => {
+    const nextNoon = day(1, 12);
+    const heldBack = intros(5, day(1, 0), true);
+    expect(newCardDueAt(nextNoon, [...heldBack, ...intros(14, nextNoon)])).toBe(nextNoon);
+    expect(newCardDueAt(nextNoon, [...heldBack, ...intros(15, nextNoon)])).toBe(day(2, 0));
+  });
+
+  test("overdue unreviewed items count for today; reviewed ones from earlier days do not", () => {
+    expect(newCardDueAt(noon, [...intros(15, day(-3)), ...intros(5, day(0))])).toBe(day(1, 0));
+    expect(newCardDueAt(noon, [...intros(15, day(-3), true), ...intros(5, day(0))])).toBe(noon);
   });
 });
 

@@ -135,22 +135,38 @@ export function mergeVocabStatusAfterReview(current: VocabStatus, reviewed: Voca
   return (reviewed > current ? reviewed : current) as VocabStatus;
 }
 
-/** New cards a day lets into review; the rest wait for the next day with room. */
+/** New items (word cards, form cards, phrases) a day lets into review, across all languages; the rest wait for the next day with room. */
 export const NEW_CARDS_PER_DAY = 20;
 
+/** A new item that entered review: when it first became due, and whether it has been reviewed since. */
+export interface NewItemIntro {
+  introducedAt: number;
+  reviewed: boolean;
+}
+
+/** Midnight starting the local calendar day that contains `at`. */
+export function startOfLocalDay(at: number): number {
+  const day = new Date(at);
+  day.setHours(0, 0, 0, 0);
+  return day.getTime();
+}
+
 /**
- * When a word entering review is first due: now, while today holds fewer than `cap` cards not yet reviewed (overdue
- * ones count for today), else the start of the first later day with room. `waitingDueAts` are those cards' due times.
+ * When an item entering review is first due: now, while fewer than `cap` new items have been introduced today, else the
+ * start of the first later day with room. An item takes room on the day it first became due, whether or not it has been
+ * reviewed since, so reviewing never frees a slot; one still unreviewed after its day passed takes room today. A
+ * reviewed item from an earlier day takes none.
  */
-export function newCardDueAt(now: number, waitingDueAts: readonly number[], cap = NEW_CARDS_PER_DAY): number {
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
+export function newCardDueAt(now: number, introduced: readonly NewItemIntro[], cap = NEW_CARDS_PER_DAY): number {
+  const today = new Date(startOfLocalDay(now));
   const perDay = new Map<number, number>();
-  for (const at of waitingDueAts) {
-    const day = new Date(at);
-    day.setHours(0, 0, 0, 0);
+  for (const { introducedAt, reviewed } of introduced) {
     // Rounded, so a day an hour short or long (daylight saving) still counts as one day.
-    const d = Math.max(0, Math.round((day.getTime() - today.getTime()) / 86_400_000));
+    let d = Math.round((startOfLocalDay(introducedAt) - today.getTime()) / DAY_MS);
+    if (d < 0) {
+      if (reviewed) continue;
+      d = 0;
+    }
     perDay.set(d, (perDay.get(d) ?? 0) + 1);
   }
   let d = 0;
