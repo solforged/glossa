@@ -24,7 +24,7 @@ import type {
   ReviewTagFacet,
 } from "../protocol";
 import { esc, renderLemmaReadingHtml, renderSpanBreakdownBody, renderTagChipsHtml, wireSpanStructureInteractions } from "../render";
-import { appState, findCatalogReader, languageCrumbs, languageEditions, libraryCrumbs, toast } from "../state";
+import { appState, findCatalogReader, languageCrumbs, languageEditions, libraryCrumbs, toast, wordsJoinReviewCopy } from "../state";
 import {
   availableParadigmKinds,
   blankAnswerForms,
@@ -1871,7 +1871,7 @@ async function renderReviewPane(
           ? ""
           : hasFilter
           ? `<p><button class="text-action" type="button" id="rv-clear-filters">Clear filters</button></p>`
-          : `<p class="muted">Words you look up a second time while reading, or mark Learning, join review with the line where you met them. You can also save words, forms, and highlighted phrases yourself. Up to ${NEW_CARDS_PER_DAY} new cards enter review a day.</p>`}
+          : `<p class="muted">${wordsJoinReviewCopy()} with the line where you met it; Save form and Save phrase add forms and phrases. At most ${NEW_CARDS_PER_DAY} new cards a day enter review, shared by all languages.</p>`}
         ${elsewhereHtml(elsewhere)}
       </div>`;
       stageEl.querySelector("#rv-practice")?.addEventListener("click", () => void loadQueue(true));

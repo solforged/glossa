@@ -9,7 +9,7 @@ import { db } from "../db.client";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
 import type { MyCardRow, MyWordRow, MyWordsData } from "../protocol";
 import { downloadCsv, esc, grammarChipTitle } from "../render";
-import { appState, languageCrumbs, languageEditions, libraryCrumbs, toast } from "../state";
+import { appState, languageCrumbs, languageEditions, libraryCrumbs, toast, wordsJoinReviewCopy } from "../state";
 import {
   createGrammarMatcher,
   grammarFeatureLabel,
@@ -331,7 +331,7 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
     const rows = filteredCards(now);
     document.getElementById("mw-cards-count")!.textContent = `(${rows.length.toLocaleString("en")})`;
     if (!rows.length) {
-      cardsEl.innerHTML = `<p class="muted">No cards match. A word you look up a second time while reading, or mark Learning, joins review with the line where you met it.</p>`;
+      cardsEl.innerHTML = `<p class="muted">No cards match. ${wordsJoinReviewCopy()} with the line where you met it.</p>`;
       return;
     }
     cardsEl.innerHTML = `<ul class="passage-list">${rows.map((c) => {

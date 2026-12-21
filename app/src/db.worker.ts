@@ -2166,7 +2166,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     return labelHit;
   },
 
-  async lookupWord({ readerId, packId, workSlug, cite, tokIdx, analysisIds, recordLookup }): Promise<WordLookupResult> {
+  async lookupWord({ readerId, packId, workSlug, cite, tokIdx, analysisIds, recordLookup, learnOnRepeat }): Promise<WordLookupResult> {
     const corpusFile = `corpus-${readerId}.db`;
     const corpusDb = getPackDb(corpusFile);
     const meta = getPackMeta(corpusFile, corpusDb);
@@ -2230,22 +2230,26 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       Object.values(dicts).flatMap((hit) => hit?.parts ?? []),
     );
 
-    // Record the lookup. A second lookup of a word whose status was never chosen makes it Learning, and a Learning word
-    // without a review card starts its review here, at the line where it was met.
+    // Record the lookup. With `learnOnRepeat`, a second lookup of a word whose status was never chosen makes it Learning,
+    // and a Learning word without a review card starts its review here, at the line where it was met. Otherwise a lookup
+    // only counts.
     const now = Date.now();
     const vocab: Record<string, VocabStateRecord> = {};
     const cards: SavedCardRecord[] = [];
     let review: StartedReview | undefined;
     let statusChanged = false;
+    const promote = `status = ${VOCAB_NEW} AND status_at IS NULL AND lookups >= 1`;
     for (const [key, { lemma, homograph, morph }] of lemmaKeys) {
       const before = recordLookup ? getVocabState(langCode, lemma, homograph).status : undefined;
       if (recordLookup) {
         execSql(
           userDb,
           "INSERT INTO vocab (lang, lemma, homograph, status, lookups, updated_at) VALUES (?, ?, ?, 0, 1, ?) "
-          + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET lookups = lookups + 1, updated_at = excluded.updated_at, "
-          + `status = CASE WHEN status = ${VOCAB_NEW} AND status_at IS NULL AND lookups >= 1 THEN ${VOCAB_LEARNING} ELSE status END, `
-          + `status_at = CASE WHEN status = ${VOCAB_NEW} AND status_at IS NULL AND lookups >= 1 THEN excluded.updated_at ELSE status_at END`,
+          + "ON CONFLICT(lang, lemma, homograph) DO UPDATE SET lookups = lookups + 1, updated_at = excluded.updated_at"
+          + (learnOnRepeat
+            ? `, status = CASE WHEN ${promote} THEN ${VOCAB_LEARNING} ELSE status END, `
+              + `status_at = CASE WHEN ${promote} THEN excluded.updated_at ELSE status_at END`
+            : ""),
           [langCode, lemma, homograph, now],
         );
         execSql(
@@ -2257,11 +2261,11 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       vocab[key] = getVocabState(langCode, lemma, homograph);
       if (before !== undefined && before !== vocab[key].status) statusChanged = true;
       const saved = getLemmaCards(langCode, lemma, homograph);
-      if (recordLookup && vocab[key].status === VOCAB_LEARNING && !saved.some((c) => c.kind === "word")) {
+      if (recordLookup && learnOnRepeat && vocab[key].status === VOCAB_LEARNING && !saved.some((c) => c.kind === "word")) {
         const card = createCard({ lang: langCode, lemma, homograph, corpusId: readerId, workSlug, cite, tokIdx, morphUd: morph, kind: "word" }, now);
         cards.push(card);
         const dueAt = card.dueAt!;
-        review = { dueAt: Math.min(dueAt, review?.dueAt ?? dueAt), dueReviewCount: 0 };
+        review = { dueAt: Math.min(dueAt, review?.dueAt ?? dueAt), dueReviewCount: 0, cardIds: [...(review?.cardIds ?? []), card.id] };
       }
       cards.push(...saved);
     }

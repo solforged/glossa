@@ -280,6 +280,8 @@ export interface WordPlace {
 export interface StartedReview {
   dueAt: number;
   dueReviewCount: number;
+  /** The cards this lookup created, for Undo. */
+  cardIds: number[];
 }
 
 export interface WordLookupResult {
@@ -290,7 +292,7 @@ export interface WordLookupResult {
   partDicts: Record<string, DictHit | null>;
   /** Keyed by lemma text. */
   paradigms: Record<string, Paradigm[]>;
-  /** Keyed by `${lemma}\0${homograph}`, after this lookup: a second lookup of an untouched word makes it Learning. */
+  /** Keyed by `${lemma}\0${homograph}`, after this lookup (a second lookup of an untouched word makes it Learning when `learnOnRepeat`). */
   vocab: Record<string, VocabStateRecord>;
   /** Cards for the shown lemmas across the language, including any created by this lookup. */
   cards: SavedCardRecord[];
@@ -687,6 +689,8 @@ export interface WorkerMethods {
     tokIdx: number;
     analysisIds: number[];
     recordLookup: boolean;
+    /** A second lookup of an untouched word makes it Learning and starts its review; otherwise a lookup only counts. */
+    learnOnRepeat: boolean;
   }) => WordLookupResult;
   getNote: (args: { readerId: string; workSlug: string; key: string }) => string;
   getLexicon: (args: ReferenceScope & {

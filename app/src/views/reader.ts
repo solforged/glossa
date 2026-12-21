@@ -59,6 +59,7 @@ import {
   appState,
   findCatalogReader,
   getHighlightsVisible,
+  getLearnOnRepeatLookup,
   getMarksEnabled,
   getReadingAid,
   getReadingMode,
@@ -1107,6 +1108,7 @@ export async function renderWorkView(
       tokIdx: entry.tokIdx,
       analysisIds: entry.analysisIds,
       recordLookup,
+      learnOnRepeat: getLearnOnRepeatLookup(),
     }).catch((err: unknown) => (err instanceof Error ? err : new Error(String(err))));
     if (unmounted) return;
     // The lookup may have made the word Learning: the text's marks follow even if the reader has clicked on since.
@@ -1261,20 +1263,44 @@ export async function renderWorkView(
   });
   document.getElementById("sc-close")?.addEventListener("click", () => closeScholiaToWord());
 
-  /** Takes in what a lookup changed: a second lookup makes an untouched word Learning and starts its review here. */
+  /** Takes in what a lookup changed: with "Learn words I look up twice" on, a second lookup makes an untouched word Learning and starts its review here. */
   function noteLookupLearning(result: WordLookupResult): void {
     const changed = new Set<number>();
-    const learned = new Set<string>();
+    const learned = new Map<string, { lemmaId: number; lemma: string; homograph: string }>();
     for (const a of result.analyses) {
       const status = result.vocab[`${a.lemma}\0${a.homograph}`]?.status;
       if (status === undefined || (vocabStatuses[a.lemmaId] ?? VOCAB_NEW) === status) continue;
       vocabStatuses[a.lemmaId] = status;
       changed.add(a.lemmaId);
-      if (status === VOCAB_LEARNING) learned.add(a.lemma);
+      if (status === VOCAB_LEARNING) learned.set(a.lemma, { lemmaId: a.lemmaId, lemma: a.lemma, homograph: a.homograph });
     }
     if (changed.size) refreshTokenMarks([...changed]);
     if (result.review) setDueReviewCount(result.review.dueReviewCount);
-    if (learned.size) toast(`Learning ${[...learned].join(", ")}: looked up twice${result.review ? reviewFrom(result.review.dueAt) : ""}`);
+    if (!learned.size) return;
+    const undo = async () => {
+      try {
+        // Cards first: a word with review cards no longer offers New.
+        const created = result.review ? result.cards.filter((c) => result.review!.cardIds.includes(c.id)) : [];
+        let dueReviewCount: number | undefined;
+        for (const c of created) dueReviewCount = (await db.call("deleteCard", { cardId: c.id })).dueReviewCount;
+        for (const w of learned.values()) {
+          const res = await db.call("setVocabStatus", { lang: meta.langCode, lemma: w.lemma, homograph: w.homograph, status: VOCAB_NEW });
+          dueReviewCount = res.dueReviewCount;
+          if (!unmounted) vocabStatuses[w.lemmaId] = VOCAB_NEW;
+        }
+        if (unmounted) return;
+        if (dueReviewCount !== undefined) setDueReviewCount(dueReviewCount);
+        refreshTokenMarks([...learned.values()].map((w) => w.lemmaId));
+        for (const c of created) syncCard({ ...c, id: undefined });
+        toast(`${[...learned.keys()].join(", ")} is New again`);
+      } catch (err) {
+        toast(`Undo failed: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    };
+    toast(`Learning ${[...learned.keys()].join(", ")}: looked up twice${result.review ? reviewFrom(result.review.dueAt) : ""}`, {
+      actionLabel: "Undo",
+      onAction: () => void undo(),
+    });
   }
 
   // Use the clicked analysis's location even when Undo is invoked after opening a different word.

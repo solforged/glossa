@@ -676,6 +676,22 @@ export function setMarksEnabled(on: boolean): void {
   writeStorage("cr-marks", on ? "1" : "0");
 }
 
+/** Per-device: a second lookup of an untouched word makes it Learning and adds its review card (default off). */
+export function getLearnOnRepeatLookup(): boolean {
+  return readStorage("cr-learn-on-repeat") === "1";
+}
+
+export function setLearnOnRepeatLookup(on: boolean): void {
+  writeStorage("cr-learn-on-repeat", on ? "1" : "0");
+}
+
+/** How a word joins review while reading, for empty states; names the repeat-lookup setting only when it is on. */
+export function wordsJoinReviewCopy(): string {
+  return getLearnOnRepeatLookup()
+    ? "Saving a word, marking it Learning, or looking it up a second time adds it to review"
+    : "Saving a word or marking it Learning adds it to review";
+}
+
 export function getHighlightsVisible(): boolean {
   return readStorage("cr-highlights") !== "0";
 }

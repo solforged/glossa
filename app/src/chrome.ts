@@ -26,6 +26,7 @@ import {
     findCatalogReader,
     findCollectionForWork,
     getFontSize,
+    getLearnOnRepeatLookup,
     getLineHeight,
     getReadingAid,
     getTheme,
@@ -43,6 +44,7 @@ import {
     requireStorage,
     savedLabel,
     setFontSize,
+    setLearnOnRepeatLookup,
     setLineHeight,
     setReadingAid,
     setTheme,
@@ -364,6 +366,11 @@ export function renderTopbar(options: TopbarOptions): string {
           <li><span class="lg lg-grammar">word</span> grammar you track</li>
         </ul>
         <p class="tb-pop-note" id="tb-hl-empty"${reading.hasLearned ? " hidden" : ""}>Nothing learned yet — click a word and mark it Learning or Known.</p>
+      </div>
+      <div class="tb-pop-sec">
+        <div class="tb-pop-row">
+          <button class="tb-switch" type="button" id="tb-learn-repeat" role="switch" aria-checked="${getLearnOnRepeatLookup()}" title="Mark a word Learning and add it to review when you look it up a second time"><span class="tb-switch-track" aria-hidden="true"></span>Learn words I look up twice</button>
+        </div>
       </div>
       <div class="tb-pop-sec">
         <div class="tb-pop-row">
@@ -751,6 +758,12 @@ export function wireTopbar(options: {
     document.getElementById(id)?.addEventListener("click", showPalette);
   }
   document.getElementById("tb-hl-marks")?.addEventListener("click", () => options.onMarksToggle?.());
+  document.getElementById("tb-learn-repeat")?.addEventListener("click", (e) => {
+    const sw = e.currentTarget as HTMLElement;
+    const on = sw.getAttribute("aria-checked") !== "true";
+    setLearnOnRepeatLookup(on);
+    sw.setAttribute("aria-checked", String(on));
+  });
   document.getElementById("tb-hl-saved")?.addEventListener("click", () => options.onHighlightsToggle?.());
   const lens = document.getElementById("tb-lens") as HTMLSelectElement | null;
   const chooseLens = () => {
