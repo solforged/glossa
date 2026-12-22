@@ -1,8 +1,10 @@
 // English labels for Classical Chinese morphology as packs/lzh/build/morph.ts writes it: the Kyoto treebank's UPOS and
-// UD features, plus two pack features: `Gloss` (the English gloss the treebank gives this token) and `Xpos` (the
-// treebank's own tag below its top level, "動詞-行為-動作" for v,動詞,行為,動作). Chinese has no inflection, so the word
-// panel's "form" line carries the contextual gloss and the grammatical function, and "props" the semantic class.
-import { parseMorph } from "../../src/lib/morph";
+// UD features, plus three pack features: `Gloss` (the English gloss the treebank gives this token), `Xpos` (the
+// treebank's own tag below its top level, "動詞-行為-動作" for v,動詞,行為,動作) and `Pinyin` (the reading of this
+// occurrence of a character read by its sense, which is not grammar: the reader sets it over the word, and no label
+// names it). Chinese has no inflection, so the word panel's "form" line carries the contextual gloss and the grammatical
+// function, and "props" the semantic class.
+import { formatMorph, parseMorph } from "../../src/lib/morph";
 import type { MorphLabel } from "../../src/lang/types";
 
 const VALUE: Record<string, Record<string, string>> = {
@@ -141,7 +143,7 @@ export function describeMorph(morph: string): MorphLabel {
   const { upos, feats } = parseMorph(morph);
   if (!(upos in POS)) throw new Error(`Unlabelled Classical Chinese word class: ${upos}`);
   for (const [name, values] of Object.entries(feats)) {
-    if (name === "Gloss" || name === "Xpos") continue;
+    if (name === "Gloss" || name === "Xpos" || name === "Pinyin") continue;
     const labels = VALUE[name];
     if (!labels) throw new Error(`Unlabelled Classical Chinese feature: ${name}`);
     for (const value of values) if (!(value in labels)) throw new Error(`Unlabelled Classical Chinese feature value: ${name}=${value}`);
@@ -173,4 +175,15 @@ export function describeMorph(morph: string): MorphLabel {
   const origin = category === "動詞" && upos !== "VERB" ? `a verb used as ${/^[aeiou]/u.test(POS[upos]!) ? "an" : "a"} ${POS[upos]}` : "";
   const props = [klass ?? "", upos === "PRON" || upos === "PROPN" ? "" : v("PronType"), upos === "ADV" ? v("AdvType") : "", origin];
   return { pos, form: [...new Set(form.filter(Boolean))].join(" · "), props: props.filter(Boolean) };
+}
+
+/**
+ * The treebank's tag of an analysis, word class and semantic class ("verb, action: attitude"): the heading of a section
+ * of its Kyoto Treebank entry, and what picks the section for a word (packs/lzh/dictionaries.ts).
+ */
+export function kyotoGrammar(morph: string): string {
+  const { upos, feats } = parseMorph(morph);
+  const { pos, props: [klass] } = describeMorph(formatMorph({ upos, feats: feats.Xpos ? { Xpos: feats.Xpos } : {} }));
+  // A particle's name already says its class. No parentheses: the panel drops them from a heading before matching it.
+  return (klass && !pos.startsWith(klass) ? `${pos}, ${klass}` : pos).replace(/ \([^)]*\)/gu, "");
 }

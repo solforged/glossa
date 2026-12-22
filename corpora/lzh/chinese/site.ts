@@ -44,7 +44,7 @@ export const site: ReaderSite = {
     "the Mean</i>, <i>Mencius</i> and the <i>Zhanguoce</i>, and Stanza’s Kyoto-model segmentation and parts of speech in " +
     "the <i>Daodejing</i>, <i>Zhuangzi</i> and <i>Han Feizi</i>, folded across Unihan variant characters, with one entry " +
     "for each lemma and part of speech. Glosses are the treebank’s own (CC BY-SA 4.0) where the lemma occurs in a " +
-    "treebank text as that part of speech, otherwise Unihan’s or Wiktionary’s, each with the lemma’s pinyin.",
+    "treebank text as that part of speech, otherwise Unihan’s or Wiktionary’s, each with the pinyin it has in that sense.",
   sides: [{ id: "lzh", role: "source", label: "Chinese" }, { id: "en", role: "translation", label: "English", lang: "en" }],
   collections: COLLECTIONS.map((c) => c.info),
   groups: COLLECTIONS.flatMap((c) => c.groups),

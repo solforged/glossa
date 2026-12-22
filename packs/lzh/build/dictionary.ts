@@ -2,7 +2,8 @@
 // its reading line: pinyin (with Middle Chinese) from Wiktionary, else Unihan, else composed from the characters of a
 // name when each has a single modern reading.
 import type { Article, DictHit } from "../../../src/lib/dict";
-import { describeMorph, glossText } from "../morph";
+import { parseMorph } from "../../../src/lib/morph";
+import { glossText, kyotoGrammar } from "../morph";
 import type { UnihanChar } from "./unihan";
 import { type WiktEntry, wiktionaryArticle, wiktionaryReadings } from "./wiktionary";
 import { esc } from "../../../scripts/core/html";
@@ -11,10 +12,8 @@ import { esc } from "../../../scripts/core/html";
 export interface LemmaUse {
   /** The lemma as shown. */
   lemma: string;
-  /** UPOS → morphology string → occurrences. */
+  /** UPOS → morphology string → occurrences. A treebank token's morphology carries its gloss. */
   morphs: Map<string, Map<string, number>>;
-  /** UPOS → the treebank's gloss → occurrences. */
-  glosses: Map<string, Map<string, number>>;
 }
 
 export interface Lookups {
@@ -25,20 +24,31 @@ export interface Lookups {
 const TONED = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜńňǹḿ]/u;
 const byCount = <T,>(map: ReadonlyMap<T, number>): T[] => [...map].sort((a, b) => b[1] - a[1]).map(([key]) => key);
 
-/** The most frequent of a UPOS's morphology strings. */
-export const commonMorph = (use: LemmaUse, upos: string): string => byCount(use.morphs.get(upos)!)[0]!;
+const total = (counts: ReadonlyMap<string, number>): number => [...counts.values()].reduce((a, b) => a + b, 0);
 
-/** The treebank's glosses for each class of the lemma, most frequent class and gloss first. */
+/** The treebank's glosses for each tag of the lemma, most frequent word class, then tag, then gloss first. */
 function kyotoArticle(use: LemmaUse): Article {
-  const classes = byCount(new Map([...use.glosses].map(([upos, glosses]) => [upos, [...glosses.values()].reduce((a, b) => a + b, 0)])));
+  const classes = [...use.morphs.values()].map((morphs) => {
+    const tags = new Map<string, Map<string, number>>();
+    for (const [morph, count] of morphs) {
+      const gloss = parseMorph(morph).feats.Gloss?.[0];
+      if (!gloss) continue;
+      const tag = kyotoGrammar(morph);
+      const glosses = tags.get(tag) ?? new Map<string, number>();
+      glosses.set(gloss, (glosses.get(gloss) ?? 0) + count);
+      tags.set(tag, glosses);
+    }
+    const sorted = [...tags].sort((a, b) => total(b[1]) - total(a[1]));
+    return { count: sorted.reduce((sum, [, glosses]) => sum + total(glosses), 0), tags: sorted };
+  });
   return {
     head: use.lemma,
-    sections: classes.map((upos) => ({
-      grammar: esc(describeMorph(commonMorph(use, upos)).pos),
-      senses: byCount(use.glosses.get(upos)!).map((gloss) => ({
-        gloss: `${esc(glossText(gloss).text)} <span class="gloss-count">×${use.glosses.get(upos)!.get(gloss)}</span>`,
+    sections: classes.sort((a, b) => b.count - a.count).flatMap(({ tags }) => tags.map(([tag, glosses]) => ({
+      grammar: esc(tag),
+      senses: byCount(glosses).map((gloss) => ({
+        gloss: `${esc(glossText(gloss).text)} <span class="gloss-count">×${glosses.get(gloss)}</span>`,
       })),
-    })),
+    }))),
   };
 }
 
@@ -72,7 +82,8 @@ export const firstPinyin = (reading: string): string => reading.split(/,| \(/u)[
 
 export function dictionaryRecord(use: LemmaUse, lookups: Lookups): DictHit {
   const entries: Record<string, Article[]> = {};
-  if (use.glosses.size) entries.kyoto = [kyotoArticle(use)];
+  const kyoto = kyotoArticle(use);
+  if (kyoto.sections.length) entries.kyoto = [kyoto];
   const wiktionary = wiktionaryArticle(use.lemma, lookups.wiktionary.get(use.lemma) ?? []);
   if (wiktionary) entries.wiktionary = [wiktionary];
   const unihan = lookups.unihan.get(use.lemma);

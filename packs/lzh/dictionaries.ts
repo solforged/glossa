@@ -1,4 +1,5 @@
 import type { Dictionary } from "../../src/lang/types";
+import { kyotoGrammar } from "./morph";
 
 // In the word panel's order: the treebank's own glosses (the senses its texts use, with counts), then Wiktionary's
 // senses and reconstructions, then Unihan's one-line definition.
@@ -9,6 +10,8 @@ export const DICTIONARIES: readonly Dictionary[] = [
     fullTitle: "Glosses in the Kyoto University Treebank, with occurrence counts in the reader’s treebank texts",
     style: "glosses",
     corpusOnly: true,
+    // One section per tag, so the headline gloss is that of the word's own class and sense.
+    fits: (morph, grammar) => kyotoGrammar(morph) === grammar,
   },
   {
     id: "wiktionary",

@@ -22,13 +22,14 @@ export const mencius: Collection = {
     summary: book.summary,
     collection: "mencius",
     group: book.group,
-    levels: [{ name: "Section", list: true, opening: true }],
+    levels: [{ name: "Chapter", list: true, opening: true }, { name: "Paragraph" }],
     sources: {
       lzh: "Kyoto University Treebank (CC BY-SA 4.0); punctuation after Legge",
       en: "James Legge (1861, 2nd ed. 1895)",
     },
   })),
   credits: "<i>Mencius</i>: Chinese text, lemmas, parts of speech and glosses from the Kyoto University Treebank " +
-    "(documents KR1h0001_001–014); punctuation, section divisions and English by James Legge, <i>The Chinese " +
-    "Classics</i>, vol. 2 (1861; 2nd ed. 1895), public domain, via English Wikisource (pinned by revision ID).",
+    "(documents KR1h0001_001–014), whose paragraphs give the traditional chapter numbers; punctuation, the paragraphs " +
+    "within a chapter and English by James Legge, <i>The Chinese Classics</i>, vol. 2 (1861; 2nd ed. 1895), public " +
+    "domain, via English Wikisource (pinned by revision ID).",
 };

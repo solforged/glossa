@@ -14,11 +14,17 @@ const stripHtml = (html: string): string =>
 
 const shorten = (text: string, max = 72): string => (text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`);
 
+/** The lexicon gloss's reading: the one the morphology gives its word, else the dictionary's first. */
+function glossReading(morph: string, record: DictHit | undefined): string | undefined {
+  return parseMorph(morph).feats.Pinyin?.[0] ?? (record?.reading ? firstPinyin(record.reading) : undefined);
+}
+
 /** Short lexicon gloss: pinyin + Unihan summary for single characters (or Wiktionary sense for compounds). */
 function shortChineseGloss(lemma: string, morph: string, records: ReadonlyMap<string, DictHit>, lookups: Lookups): string {
   const record = records.get(fold(lemma));
   const upos = parseMorph(morph).upos;
-  const reading = record?.reading ? `${firstPinyin(record.reading)} · ` : "";
+  const pinyin = glossReading(morph, record);
+  const reading = pinyin ? `${pinyin} · ` : "";
   const unihanDef = lookups.unihan.get(lemma)?.definition?.replace(/;\s*Kangxi radical \d+/gu, "").trim();
   if (unihanDef) return `${reading}${shorten(unihanDef)}`;
   const sections = record?.entries.wiktionary?.[0]?.sections ?? [];
@@ -49,15 +55,14 @@ export class LemmaState {
    */
   analysisFor(lemma: string, token: MorphToken, table: AnalysisTable): number {
     const shown = fold(lemma);
-    const morph = kyotoMorph(token);
+    const morph = kyotoMorph(token, shown);
     if (!this.labelled.has(morph)) {
       describeMorph(morph); // Throws on any unlabelled word class, feature, value, class or gloss code.
       this.labelled.add(morph);
     }
     let use = this.uses.get(shown);
-    if (!use) this.uses.set(shown, use = { lemma: shown, morphs: new Map(), glosses: new Map() });
+    if (!use) this.uses.set(shown, use = { lemma: shown, morphs: new Map() });
     this.bump(use.morphs, token.upos, morph);
-    if (token.gloss) this.bump(use.glosses, token.upos, token.gloss);
     return table.add([shown, morph, "e"]);
   }
 
@@ -81,13 +86,18 @@ export class LemmaState {
 
   /**
    * The lexicon's gloss for a lemma as a word class: the treebank's most frequent gloss for the class where a treebank
-   * text has tagged it, with the lemma's pinyin; else pinyin with Unihan's definition or Wiktionary's first sense.
+   * text has tagged it, with the pinyin of that sense; else pinyin with Unihan's definition or Wiktionary's first sense.
    */
   glossFor(lemma: string, morph: string, records: ReadonlyMap<string, DictHit>, lookups: Lookups): string {
-    const glosses = this.uses.get(lemma)?.glosses.get(parseMorph(morph).upos);
-    if (!glosses?.size) return shortChineseGloss(lemma, morph, records, lookups);
-    const [gloss] = [...glosses].sort((a, b) => b[1] - a[1])[0]!;
-    const reading = records.get(fold(lemma))?.reading;
-    return `${reading ? `${firstPinyin(reading)} · ` : ""}${glossText(gloss).text}`;
+    const glosses = new Map<string, { count: number; morph: string }>();
+    for (const [tagged, count] of this.uses.get(lemma)?.morphs.get(parseMorph(morph).upos) ?? []) {
+      const gloss = parseMorph(tagged).feats.Gloss?.[0];
+      if (!gloss) continue;
+      glosses.set(gloss, { count: (glosses.get(gloss)?.count ?? 0) + count, morph: tagged });
+    }
+    if (!glosses.size) return shortChineseGloss(lemma, morph, records, lookups);
+    const [gloss, sense] = [...glosses].sort((a, b) => b[1].count - a[1].count)[0]!;
+    const pinyin = glossReading(sense.morph, records.get(fold(lemma)));
+    return `${pinyin ? `${pinyin} · ` : ""}${glossText(gloss).text}`;
   }
 }

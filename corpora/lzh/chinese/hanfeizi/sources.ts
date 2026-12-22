@@ -83,7 +83,7 @@ export const CHAPTERS: readonly ChapterSource[] = [
     sha: "726b8b4bc63d903784993df80e016cab6e55f2edf36f6a0ecb30d543f5de961e",
   },
   {
-    number: 12, juan: 4, slug: "shuonan", zh: "說難", pinyin: "Shuōnán",
+    number: 12, juan: 4, slug: "shuonan", zh: "說難", pinyin: "Shuìnán",
     english: "The Difficulties of Persuasion",
     group: "Ministers, Persuasion & Ruin",
     summary: "The perilous psychology of advising a ruler—reading his hidden vanity and fears without brushing the inverted scales beneath the dragon’s throat.",
