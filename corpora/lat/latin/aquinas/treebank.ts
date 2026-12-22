@@ -6,9 +6,26 @@ export const formKey = (form: string) => fold(form).replace(/æ/gu, "ae").replac
 
 // These ITTB features describe the treebank's editorial tags or syntax, not inflection.
 const OMIT = new Set(["AdvType", "Compound", "ExtPos", "Form", "NameType", "NumValue", "Proper"]);
-function features(feats: string): string {
-  return feats.split("|").filter((part) => !OMIT.has(part.split("=")[0]!) &&
-    part !== "NumForm=Word" && part !== "PronType=Art" && part !== "Degree=Dim").join("|") || "_";
+// The Index Thomisticus's own tag ("L2|modO|grp1|casD|gen1") has a mood for the gerund (E, a deponent's N) and one for
+// the gerundive (O). UD writes all three as a future participle, VerbForm=Part with Aspect=Prosp, like futurus, and
+// gives the gerund a neuter gender, so only the tag tells dicendum est from ad dicendum and both from dicturus.
+const GERUND_MOOD = /(?:^|\|)mod([ENO])(?:\||$)/u;
+
+/**
+ * A word's inflection, with a gerund or gerundive written as LASLA writes it in the other collections (a degree, the
+ * passive voice also for essendi, no gender for the gerund), so that both have the labels and table cells they have
+ * there.
+ */
+function features(feats: string, xpos: string): string {
+  const parts = feats.split("|").filter((part) => !OMIT.has(part.split("=")[0]!) &&
+    part !== "NumForm=Word" && part !== "PronType=Art" && part !== "Degree=Dim");
+  const mood = GERUND_MOOD.exec(xpos)?.[1];
+  if (!mood) return parts.join("|") || "_";
+  const gerund = mood !== "O";
+  return [
+    ...parts.filter((part) => !/^(?:VerbForm|Voice)=/u.test(part) && !(gerund && part.startsWith("Gender="))),
+    "Degree=Pos", `VerbForm=${gerund ? "Ger" : "Gdv"}`, "Voice=Pass",
+  ].sort().join("|");
 }
 
 interface Treebank { words: LaslaWord[]; gentiles: LaslaToken[] }
@@ -24,8 +41,8 @@ export function readTreebank(splits: readonly string[]): Treebank {
       let range: { last: string; token: LaslaToken } | undefined;
       for (const line of block.split("\n")) {
         if (line.startsWith("#")) continue;
-        const [id, form, lemma, upos, , feats] = line.split("\t");
-        if (!id || form === undefined || !lemma || !upos || !feats) throw new Error(`Malformed ITTB row: ${line}`);
+        const [id, form, lemma, upos, xpos, feats] = line.split("\t");
+        if (!id || form === undefined || !lemma || !upos || !xpos || !feats) throw new Error(`Malformed ITTB row: ${line}`);
         if (id.includes(".")) continue; // enhanced empty node, not text
         const span = /^\d+-(\d+)$/u.exec(id);
         if (span) {
@@ -33,7 +50,7 @@ export function readTreebank(splits: readonly string[]): Treebank {
           continue;
         }
         if (formKey(form) && lemma !== "_" && upos !== "PUNCT" && upos !== "X") {
-          const word = { form, lemma: fold(lemma), upos, feats: features(feats), variant: "" };
+          const word = { form, lemma: fold(lemma), upos, feats: features(feats, xpos), variant: "" };
           words.push(word);
           if (range) range.token.words.push(word);
           else tokens.push({ form, words: [word] });

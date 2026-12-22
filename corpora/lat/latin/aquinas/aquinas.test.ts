@@ -1,4 +1,7 @@
 import { expect, test } from "bun:test";
+import { laslaMorph } from "../../../../packs/lat/build/morph";
+import { describeMorph } from "../../../../packs/lat/morph";
+import { morphCells } from "../../../../packs/lat/paradigm";
 import { resolveCite } from "../../../../src/lib/cite";
 import { gentilesChapters, theologyQuestion } from "./edition";
 import { aquinas } from "./site";
@@ -62,6 +65,31 @@ test("ordered treebank references preserve enclitic groups and normalize candida
   expect(treebank.gentiles[1]?.words.map((w) => w.lemma)).toEqual(["deus", "que"]);
   expect(attestedForms(treebank.words)("Deus").map((w) => w.feats)).toEqual(["Case=Nom"]);
   expect(() => readTreebank([sentence(2, noun)])).toThrow("Missing ITTB SCG sentence 1");
+});
+
+test("gerunds and gerundives are written as LASLA writes them, and a participle in -urus stays one", () => {
+  const tagged = (id: number, form: string, lemma: string, upos: string, mood: string, feats: string) =>
+    `${id}\t${form}\t${lemma}\t${upos}\tL2|mod${mood}|grp1\tAspect=Prosp|${feats}\t_\t_\t_\t_`;
+  const neuter = (inflection: string, rest: string) =>
+    `${rest}|Gender=Neut|InflClass=${inflection}|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part`;
+  const { words } = readTreebank([sentence(1,
+    tagged(1, "dicendum", "dico", "VERB", "O", `${neuter("LatX", "Case=Nom")}|Voice=Pass`),
+    tagged(2, "essendi", "sum", "AUX", "E", neuter("LatAnom", "Case=Gen")),
+    tagged(3, "loquendo", "loquor", "VERB", "N", `${neuter("LatX", "Case=Abl")}|Voice=Pass`),
+    tagged(4, "futurum", "sum", "AUX", "D", neuter("LatAnom", "Case=Acc")),
+  )]);
+  expect(words.map((w) => w.feats)).toEqual([
+    "Aspect=Prosp|Case=Nom|Degree=Pos|Gender=Neut|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Gdv|Voice=Pass",
+    "Aspect=Prosp|Case=Gen|Degree=Pos|InflClass=LatAnom|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Ger|Voice=Pass",
+    "Aspect=Prosp|Case=Abl|Degree=Pos|InflClass=LatX|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Ger|Voice=Pass",
+    "Aspect=Prosp|Case=Acc|Gender=Neut|InflClass=LatAnom|InflClass[nominal]=IndEurO|Number=Sing|VerbForm=Part",
+  ]);
+  const morphs = words.map((w) => laslaMorph(w.lemma, w.upos, w.feats));
+  expect(morphs.map((morph) => describeMorph(morph).form)).toEqual([
+    "gerundive, neuter nominative singular", "gerund, genitive singular", "gerund, ablative singular",
+    "future participle, neuter accusative singular",
+  ]);
+  expect(morphs.map((morph) => morphCells(morph))).toEqual([["gdv|nsn"], ["ger|g"], ["ger|b"], ["pfut|asn"]]);
 });
 
 test("contextual alignment is monotone and skips words that lack matching context", () => {
