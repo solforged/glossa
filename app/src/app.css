@@ -4127,8 +4127,12 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
     padding: 0;
   }
   .crumb-back { color: var(--muted); }
-  /* The place is what a phone's bar must show whole; the title gives way to it. */
+  /* A number is what a phone's bar must show whole, so the title gives way to it, but not to a heading's words. */
+  .topbar-left { min-width: 7.25rem; }
+  .topbar-right { flex: 0 1 auto; min-width: 0; }
   .topbar .run-cite {
+    flex: 0 1 auto;
+    min-width: 0;
     max-width: 40vw;
     overflow: hidden;
     text-overflow: ellipsis;

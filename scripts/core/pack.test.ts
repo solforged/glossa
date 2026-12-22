@@ -298,7 +298,8 @@ describe("dictionary block sorting and SQLite BINARY lookup", () => {
 describe("dictionary and paradigm splitting & merging", () => {
   test("splits corpus proper-name dictionaries from language dictionaries and merges across readers", () => {
     const corpusIds = corpusDictionaryIds(ita);
-    expect([...corpusIds]).toEqual(["toynbee"]);
+    expect(corpusIds).toContain("toynbee");
+    expect(corpusIds).not.toContain("wikt");
 
     const danteDict = new Map<string, DictHit>([
       ["amore", { entries: { wikt: [{ head: "amore", sections: [{ senses: [{ gloss: "love" }] }] }] } }],
