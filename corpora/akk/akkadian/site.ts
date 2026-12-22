@@ -14,7 +14,7 @@ const work = (
 
 export const site: ReaderSite = {
   id: "akkadian",
-  name: "Akkadian",
+  name: "Royal Inscriptions",
   shortName: "Akkadian",
   eyebrow: "lišān Akkadî · Akkadian",
   lede: "Three royal inscriptions from Assyria and Babylon, sentence by sentence beside English: Sennacherib’s eight " +

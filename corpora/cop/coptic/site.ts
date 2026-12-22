@@ -20,7 +20,7 @@ const work = (
 
 export const site: ReaderSite = {
   id: "coptic",
-  name: "Coptic",
+  name: "Gospels of Thomas and Mark",
   shortName: "Coptic",
   eyebrow: "ⲙⲛ̄ⲧⲣⲙ̄ⲛ̄ⲕⲏⲙⲉ · Coptic",
   lede: "The last stage of Egyptian, written in Greek letters with a few of its own. Read the Gospel of Thomas in " +

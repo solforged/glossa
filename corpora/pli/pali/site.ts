@@ -6,7 +6,7 @@ const VRI = "Chaṭṭha Saṅgāyana Tipiṭaka, Vipassana Research Institute";
 
 export const site: ReaderSite = {
   id: "pali",
-  name: "Pali",
+  name: "Dhammapada and Discourses",
   shortName: "Pali",
   eyebrow: "पालि · Pāḷi",
   lede: "The language of the oldest complete Buddhist scriptures. Read the Dhammapada and three well-known " +

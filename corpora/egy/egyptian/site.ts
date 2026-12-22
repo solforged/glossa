@@ -11,7 +11,7 @@ const work = (slug: string, abbr: string, title: string, english: string, papyru
 
 export const site: ReaderSite = {
   id: "egyptian",
-  name: "Middle Egyptian",
+  name: "Sinuhe and the Shipwrecked Sailor",
   shortName: "Middle Egyptian",
   eyebrow: "r-n-Km.t · Egyptian",
   lede: "The Tale of Sinuhe and the Tale of the Shipwrecked Sailor, sentence by sentence beside English. The text is the " +
