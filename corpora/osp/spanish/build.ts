@@ -5,7 +5,7 @@
 // (1044-1045) or restores unnumbered from the chronicles stands alone with its label, and his prose for a lacuna is a
 // paragraph. Every word has the lemma and grammar of data/tags.tsv, a lemma the model spells two ways taking one
 // spelling (lib/lemmas.ts), and its dictionary record holds Wiktionary's Old Spanish entry for the lemma and its
-// Spanish entry for the modern lemma.
+// Spanish entry for the modern lemma, leading with the poem's sense where lib/lemmas.ts names one.
 import { join } from "node:path";
 import { pack } from "../../../packs/osp";
 import type { Article, DictHit } from "../../../src/lib/dict";
@@ -15,7 +15,7 @@ import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
 import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../scripts/core/types";
 import { Wiktionary } from "../../../scripts/core/wiktionary";
 import { CACHE, PIDAL, TAGS, WIKTIONARY, WIKTIONARY_ES } from "./fetch";
-import { GLOSSES, spelling, unusedSpellings } from "./lib/lemmas";
+import { GLOSSES, SENSES, spelling, unusedSpellings } from "./lib/lemmas";
 import { keyed, lineText, parsePidal, tokenize, type PidalItem, type PidalLaisse } from "./lib/pidal";
 import { parseRose } from "./lib/rose";
 import { parseTags, type TagPart } from "./lib/tags";
@@ -176,11 +176,32 @@ function roman(n: number): string {
   return out;
 }
 
+/** An extract with each sense of `SENSES` for `dictionary` moved to the top of its entry, and the entry to the top. */
+function leading(jsonl: string, dictionary: "wikt" | "wikt-es"): string {
+  const entries = jsonl.split("\n").filter(Boolean).map((line) => JSON.parse(line) as { word: string; senses?: { glosses?: string[] }[] });
+  for (const [lemma, [from, word, sense]] of Object.entries(SENSES)) {
+    if (from !== dictionary) continue;
+    const begins = (s: { glosses?: string[] }) => Boolean(s.glosses?.at(-1)?.startsWith(sense));
+    const at = entries.findIndex((entry) => entry.word === word && entry.senses?.some(begins));
+    if (at < 0) throw new Error(`lib/lemmas.ts SENSES ${lemma}: no sense "${sense}" of ${word} in ${dictionary}`);
+    const [entry] = entries.splice(at, 1);
+    entry!.senses = [...entry!.senses!.filter(begins), ...entry!.senses!.filter((s) => !begins(s))];
+    entries.unshift(entry!);
+  }
+  return entries.map((entry) => JSON.stringify(entry)).join("\n");
+}
+
+/** A sense that only names another spelling and so says nothing of what the word means. */
+const REDIRECT = /^(?:(?:alternative|apocopic|obsolete) (?:form|spelling)|plural) of \S+$/u;
+
 // Dictionary records: Wiktionary's Old Spanish entry for the lemma, and the Spanish entry for its usual modern lemma.
-// An Old Spanish entry that only names another spelling still says what the word means (cort: "apocopic form of
-// corte; court"), so it stays; a modern one is a lemma's.
-const wikt = new Wiktionary(await Bun.file(WIKTIONARY).text(), { fold: pack.fold });
-const wiktEs = new Wiktionary(await Bun.file(WIKTIONARY_ES).text(), { fold: pack.fold, lemmasOnly: true });
+// An Old Spanish entry that names another spelling and says what the word means (cort: "apocopic form of corte;
+// court") stays; one that only names it gives way to the modern entry. A modern one is a lemma's, or else what there
+// is (muy: "apocopic form of mucho; very").
+const wikt = new Wiktionary(leading(await Bun.file(WIKTIONARY).text(), "wikt"), { fold: pack.fold });
+const spanish = leading(await Bun.file(WIKTIONARY_ES).text(), "wikt-es");
+const wiktEs = new Wiktionary(spanish, { fold: pack.fold, lemmasOnly: true });
+const wiktEsAll = new Wiktionary(spanish, { fold: pack.fold });
 const records = new Map<string, DictHit>();
 const glosses = new Map<string, string>();
 const coverage = { old: 0, modern: 0, none: 0 };
@@ -189,17 +210,23 @@ for (const [lemma, entry] of lemmas) {
   const { tokens } = entry;
   const key = pack.fold(lemma);
   const name = entry.capitals > tokens / 2;
-  const modern = pack.fold(usual(entry.modern)), upos = usual(entry.classes);
-  const old = wikt.has(key) ? wikt.article(key, name) : undefined;
-  const now = wiktEs.has(modern) ? wiktEs.article(modern, name) : undefined;
+  const sense = SENSES[lemma];
+  const modern = pack.fold(sense?.[0] === "wikt-es" ? sense[1] : usual(entry.modern)), upos = usual(entry.classes);
+  const es = wiktEs.has(modern) ? wiktEs : wiktEsAll;
+  const now = es.article(modern, name);
+  let old = sense?.[0] === "wikt-es" ? undefined : wikt.article(key, name);
+  if (now && old?.every((a) => a.sections.every((s) => s.senses!.every((x) => REDIRECT.test(x.gloss!))))) old = undefined;
   const record = records.get(key) ?? { entries: {} };
   if (old) record.entries.wikt ??= old;
   // Two lemmas of one record (el, él) may have two modern words.
   const heads = new Set(record.entries["wikt-es"]?.map((article) => article.head));
   if (now) record.entries["wikt-es"] = [...record.entries["wikt-es"] ?? [], ...now.filter((article) => !heads.has(article.head))];
   if (Object.keys(record.entries).length) records.set(key, record);
-  // The Old Spanish entry of the word's class, else the modern one, else whatever either has first.
-  glosses.set(lemma, GLOSSES[lemma] ?? ((old ? wikt.gloss(key, name, upos) : "") || (now ? wiktEs.gloss(modern, name, upos) : "")));
+  // The Old Spanish entry of the word's class, else the modern one, else whatever either has first. A name takes only
+  // the entry of a name, or the sense lib/lemmas.ts gives it: Bavieca the horse is no bavieca, 'dummy'.
+  const short = (dictionary: Wiktionary, word: string) =>
+    name && !sense && !dictionary.entries(word, name).some((e) => e.pos === "name") ? "" : dictionary.gloss(word, name, upos);
+  glosses.set(lemma, GLOSSES[lemma] ?? ((old ? short(wikt, key) : "") || (now ? short(es, modern) : "")));
   if (name) continue;
   if (old) coverage.old += tokens;
   else if (now) coverage.modern += tokens;
