@@ -84,28 +84,33 @@ export class Associations {
     }
   }
 
+  /** The words that go with a lemma, each with its Dice coefficient, or none where the lemma was never learnt. */
+  words(lemma: string): ReadonlyMap<string, number> | undefined {
+    if (!this.table) {
+      this.table = new Map();
+      for (const [key, count] of this.pairs) {
+        if (count < 2) continue;
+        const [greek, english] = key.split("\t") as [string, string];
+        const dice = (2 * count) / (this.greek.get(greek)! + this.english.get(english)!);
+        if (dice <= 0.12) continue;
+        const words = this.table.get(greek) ?? new Map<string, number>();
+        this.table.set(greek, words);
+        words.set(english, dice);
+      }
+    }
+    return this.table.get(lemma);
+  }
+
   /**
    * The share of a Greek verse's lemmas that find a word they go with in the English, weighted by how well. Verses whose
    * numbers agree score 0.5 at the median, verses one apart 0.08; a verse of lemmas never learnt scores NO_EVIDENCE, so
    * that a join with evidence for it wins over one without.
    */
   score(lemmas: ReadonlySet<string>, words: ReadonlySet<string>): number {
-    if (!this.table) {
-      this.table = new Map();
-      for (const [key, count] of this.pairs) {
-        if (count < 2) continue;
-        const [lemma, word] = key.split("\t") as [string, string];
-        const dice = (2 * count) / (this.greek.get(lemma)! + this.english.get(word)!);
-        if (dice <= 0.12) continue;
-        const words = this.table.get(lemma) ?? new Map<string, number>();
-        this.table.set(lemma, words);
-        words.set(word, dice);
-      }
-    }
     let total = 0;
     let counted = 0;
     for (const lemma of lemmas) {
-      const known = this.table.get(lemma);
+      const known = this.words(lemma);
       if (!known) continue;
       counted++;
       let best = 0;

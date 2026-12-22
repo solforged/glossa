@@ -4,15 +4,20 @@
 // to its lemma and grammar in lxx-morph (lib/align.ts; packs/grc/build/lxxmorph.ts), one row for each verse as
 // lxx-morph numbers it, in Rahlfs's order (alignment.ts). The English is Brenton's, verse by verse (lib/brenton.ts):
 // by number, and by the words where his numbers part from Rahlfs's. Each lemma's dictionary record holds its entries
-// in the Middle Liddell and the LSJ (packs/grc/build/lookup.ts).
+// in the Middle Liddell and the LSJ (packs/grc/build/lookup.ts). Rahlfs prints the Hebrew names without accents: a
+// name the New Testament or Dodson's lexicon has is listed under their spelling, with Dodson's entry, and any other is
+// glossed with Brenton's form of it (lib/names.ts).
 import { join } from "node:path";
+import type { Article } from "../../../../src/lib/dict";
 import { pack as greek } from "../../../../packs/grc";
 import { lookUpLemmas } from "../../../../packs/grc/build/lookup";
 import { lxxHeadwords, lxxMorph } from "../../../../packs/grc/build/lxxmorph";
 import { GRC_CACHE, LSJ_PARTS, lsjFile } from "../../../../packs/grc/build/sources";
+import { lemmaSpelling, letters } from "../../../../packs/grc/build/spellings";
 import { AnalysisTable } from "../../../../scripts/core/analyses";
+import { esc } from "../../../../scripts/core/html";
 import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../../scripts/core/types";
-import { type BibleState, cached, type CollectionBuild } from "../common";
+import { type BibleState, cached, type CollectionBuild, type Names } from "../common";
 import { CHAPTERS, DIFFERENCES, ENGLISH_ORDER, ENGLISH_ZONES, MOVES, ODES_ORDER, REPAIRS, UNPRINTED } from "./alignment";
 import { FIXES, fixWord, LEMMAS, NO_ENTRY } from "./annotation";
 import { BOOKS, type Book } from "./books";
@@ -22,7 +27,9 @@ import {
   splitBook,
 } from "./lib/brenton";
 import { type LxxWord, readLxxMorph } from "./lib/lxxmorph";
+import { brentonNames, type NamedVerse } from "./lib/names";
 import { readRahlfs, repairPage } from "./lib/rahlfs";
+import { redivide } from "./lib/redivide";
 import { BRENTON_FILE, lxxMorphFile, PSALMS, psalmFile, wikisourceFile } from "./sources";
 
 /** Share of tokens other than names whose lemma must have a dictionary entry. */
@@ -37,7 +44,7 @@ const INTRO = [
   "The English is Sir Lancelot Brenton’s translation (1844), made from the Sixtine edition (Rome, 1587), whose text " +
     "differs from Rahlfs’s now and then; for the books outside the Hebrew Bible, the edition used here mostly has the " +
     "King James Version’s Apocrypha. Words in square brackets are words the translators supplied. Rows are Rahlfs’s " +
-    "verses.",
+    "verses; where Brenton divides a passage otherwise, his clauses stand beside the Greek they translate.",
 ];
 
 /** A book's verses of Brenton in the order of Rahlfs's (alignment.ts ENGLISH_ORDER). */
@@ -83,7 +90,28 @@ interface BookText {
   split?: Split;
 }
 
-export async function build(state: BibleState): Promise<CollectionBuild> {
+/** A capitalized lemma short of its marks, without accent (Αζαριας) or a first vowel's breathing (Ιεροσόλυμα). */
+const bareName = (lemma: string): boolean => {
+  const marked = lemma.normalize("NFD");
+  return /^\p{Lu}/u.test(marked)
+    && (!/[\u0300\u0301\u0342]/u.test(marked) || (/^[ΑΕΗΙΟΥΩ]/u.test(marked) && !/[\u0313\u0314]/u.test(marked)));
+};
+
+export async function build(state: BibleState, names: Names): Promise<CollectionBuild> {
+  /** By a name's bare letters, how often lxx-morph writes each of its spellings with all their marks. */
+  const fullSpellings = new Map<string, Map<string, number>>();
+  /**
+   * A lemma as the reader lists it: a name short of its marks takes the spelling the New Testament or Dodson gives it,
+   * or else the one lxx-morph most often writes in full (Ραγουηλ and Ραγουήλ are one).
+   */
+  const listed = (lemma: string): string => {
+    const spelled = lemmaSpelling(lemma);
+    if (!bareName(spelled)) return spelled;
+    const key = letters(spelled);
+    const full = [...fullSpellings.get(key) ?? []].sort((a, b) => b[1] - a[1])[0]?.[0];
+    return names.get(key)?.lemma ?? full ?? spelled;
+  };
+  const namedVerses: NamedVerse[] = [];
   const brenton = parseBrenton(await read(BRENTON_FILE));
   const usedFixes = new Set<string>();
   const usedUnprinted = new Set<string>();
@@ -118,6 +146,15 @@ export async function build(state: BibleState): Promise<CollectionBuild> {
     });
     if (new Set(ids).size !== ids.length) throw new Error(`${book.file}: two verses have one number`);
     const lemmas = verses.map((verse) => greekLemmas(verse.words.map((word) => word.lemma)));
+    for (const { words } of verses) {
+      for (const { lemma } of words) {
+        const spelled = lemmaSpelling(lemma);
+        if (!/^\p{Lu}/u.test(spelled) || bareName(spelled)) continue;
+        const key = letters(spelled);
+        const spellings = fullSpellings.get(key) ?? new Map<string, number>();
+        fullSpellings.set(key, spellings.set(spelled, (spellings.get(spelled) ?? 0) + 1));
+      }
+    }
 
     let english: readonly BrentonVerse[] = [];
     let split: Split | undefined;
@@ -146,8 +183,30 @@ export async function build(state: BibleState): Promise<CollectionBuild> {
   let englishAlone = 0;
   let greekAlone = 0;
   let stretched = 0;
+  let redivided = 0;
 
-  for (const { book, ids, items, lemmas, english, split } of texts) {
+  // Each book's verses joined, by number and by words; then what every joined row teaches goes into dividing them again.
+  const joinedRows = texts.map(({ ids, lemmas, english, split }) => {
+    if (!split) return ids.map((id, greek) => ({ greek, id, english: [] }));
+    return placeEnglish(split, ids, english, (stretch) => {
+      stretched += stretch.english.length;
+      return joinVerses(
+        stretch.greek.map((g) => ({ ref: ids[g]!.replace(".", ":"), lemmas: lemmas[g]! })),
+        stretch.english.map((e) => ({ ref: english[e]!.ref, words: englishWords(english[e]!.text) })),
+        associations,
+      );
+    });
+  });
+  const learnt = new Associations();
+  texts.forEach(({ lemmas, english }, b) => {
+    for (const { greek, english: verses } of joinedRows[b]!) {
+      if (greek !== undefined && verses.length) {
+        learnt.learn(lemmas[greek]!, new Set(verses.flatMap((e) => [...englishWords(english[e]!.text)])));
+      }
+    }
+  });
+
+  for (const [b, { book, items, lemmas, english }] of texts.entries()) {
     const analyses = new AnalysisTable();
     const analyze = (word: LxxWord, form: string): number => {
       const morph = lxxMorph(word.pos, word.parsing, word.lemma);
@@ -155,8 +214,9 @@ export async function build(state: BibleState): Promise<CollectionBuild> {
         greek.describeMorph(morph); // Throws on any word class, feature or value without an English label.
         state.labelled.add(morph);
       }
-      lemmaTokens.set(word.lemma, (lemmaTokens.get(word.lemma) ?? 0) + 1);
-      const analysis: [string, string, "e"] = [word.lemma, morph, "e"];
+      const lemma = listed(word.lemma);
+      lemmaTokens.set(lemma, (lemmaTokens.get(lemma) ?? 0) + 1);
+      const analysis: [string, string, "e"] = [lemma, morph, "e"];
       state.paradigms.use(analysis);
       state.paradigms.attest(form, [analysis]);
       return analyses.add(analysis);
@@ -194,23 +254,35 @@ export async function build(state: BibleState): Promise<CollectionBuild> {
       return units;
     };
 
-    const join = split && ((stretch: Split["stretches"][number]) => {
-      stretched += stretch.english.length;
-      return joinVerses(
-        stretch.greek.map((g) => ({ ref: ids[g]!.replace(".", ":"), lemmas: lemmas[g]! })),
-        stretch.english.map((e) => ({ ref: english[e]!.ref, words: englishWords(english[e]!.text) })),
-        associations,
-      );
-    });
-    const placed = split && join ? placeEnglish(split, ids, english, join) : ids.map((id, greek) => ({ greek, id, english: [] }));
-    const rows: Row[] = placed.map(({ greek: g, id, english: verses }) => {
+    const portions = redivide(
+      joinedRows[b]!,
+      (g) => ({ lemmas: lemmas[g]!, length: items[g]!.reduce((total, item) => total + item.text.length + 1, 0) }),
+      english.map((verse) => verse.text),
+      learnt,
+    );
+    /** How many rows each verse of Brenton has been set in so far: the second and later portions take a number. */
+    const set = new Map<number, number>();
+    const rows: Row[] = joinedRows[b]!.map(({ greek: g, id, english: verses }, r) => {
+      const own = portions[r]!;
       if (g === undefined) englishAlone++;
-      else if (book.brenton && !verses.length) greekAlone++;
+      else if (book.brenton && !own.length) greekAlone++;
+      if (own.map(({ english: e }) => e).join() !== verses.join() || own.some(({ english: e, text }) => text !== english[e]!.text)) {
+        redivided++;
+      }
+      if (g !== undefined && own.length) {
+        const named = items[g]!.flatMap((item) => (item.kind === "word" ? [listed(item.word.lemma)] : []))
+          .filter((lemma) => /^\p{Lu}/u.test(lemma));
+        namedVerses.push({ names: new Set(named), english: own.map(({ text }) => text).join(" ") });
+      }
       return {
         id,
         sides: {
           grc: g === undefined ? [] : greekUnits(items[g]!, id),
-          en: verses.map((e): TextUnit => ({ key: `en-${english[e]!.ref}`, kind: "prose", lines: [english[e]!.text] })),
+          en: own.map(({ english: e, text }): TextUnit => {
+            const before = set.get(e) ?? 0;
+            set.set(e, before + 1);
+            return { key: `en-${english[e]!.ref}${before ? `-${before}` : ""}`, kind: "prose", lines: [text] };
+          }),
         },
       };
     });
@@ -235,9 +307,22 @@ export async function build(state: BibleState): Promise<CollectionBuild> {
   // Names may have no entry, and so may the Hebrew words the Septuagint transliterates, which Rahlfs prints without
   // accents (χερουβιν, αλληλουια).
   const isName = (lemma: string) => /^\p{Lu}/u.test(lemma) || !/[\u0300\u0301\u0342]/u.test(lemma.normalize("NFD"));
+  // Dodson's entries for the names the New Testament does not have, and Brenton's forms of the names Dodson lacks too.
+  const own = new Map<string, { entries: Record<string, Article[]>; gloss: string }>();
+  for (const lemma of lemmaTokens.keys()) {
+    const name = names.get(letters(lemma));
+    if (name?.lemma === lemma && name.own) own.set(lemma, name.own);
+  }
+  let fromBrenton = 0;
+  for (const [lemma, english] of brentonNames(namedVerses)) {
+    if (names.has(letters(lemma)) || Object.hasOwn(NO_ENTRY, lemma)) continue;
+    const gloss = `<i>${esc(english)}</i>, as Brenton’s English writes the name`;
+    own.set(lemma, { entries: { editorial: [{ head: lemma, sections: [{ senses: [{ gloss }] }] }] }, gloss: english });
+    fromBrenton++;
+  }
   const lookups = await lookUpLemmas({
-    lemmaTokens, read: (rel) => Bun.file(join(GRC_CACHE, rel)).text(), homeric: new Set(), noEntry: NO_ENTRY,
-    minCoverage: MIN_COVERAGE, names: isName, related: lxxHeadwords,
+    lemmaTokens, read: (rel) => Bun.file(join(GRC_CACHE, rel)).text(), homeric: new Map(), noEntry: NO_ENTRY,
+    minCoverage: MIN_COVERAGE, names: isName, related: lxxHeadwords, own,
     files: { liddell: "middle-liddell.xml", lsj: lsjFile, lsjParts: LSJ_PARTS },
   });
 
@@ -245,8 +330,9 @@ export async function build(state: BibleState): Promise<CollectionBuild> {
     works,
     lookups,
     summary: [
-      `words the page breaks in two: ${joined}; Brenton's verses joined by their words: ${stretched}, rows of Brenton ` +
-        `alone: ${englishAlone}, verses of Rahlfs without Brenton's: ${greekAlone}`,
+      `words the page breaks in two: ${joined}; Brenton's verses joined by their words: ${stretched}, rows divided ` +
+        `again by their clauses: ${redivided}, of Brenton alone: ${englishAlone}, verses of Rahlfs without his: ${greekAlone}`,
+      `names glossed from Dodson: ${own.size - fromBrenton}, from Brenton's English: ${fromBrenton}`,
     ],
   };
 }
