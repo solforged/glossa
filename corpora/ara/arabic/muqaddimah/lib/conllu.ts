@@ -78,6 +78,8 @@ function word(cols: readonly string[], where: string, inRange: boolean): Token {
   const form = cols[1]!;
   const [lemma, upos] = [cols[2]!, cols[3]!];
   if (lemma === "_" || upos === "_") throw new Error(`${where}: ${form} has no lemma or class`);
+  // The two orders look the same but are two lemmas; the edition writes the shadda first.
+  if (/[\u064B-\u0650]\u0651/u.test(lemma)) throw new Error(`${where}: ${lemma} writes a vowel before its shadda`);
   if (upos === "PUNCT") throw new Error(`${where}: ${form} is punctuation inside a multiword token`);
   const misc = miscPairs(cols[9]!, `${where}:${form}`);
   if (inRange && misc.SpaceAfter !== undefined) throw new Error(`${where}: ${form} carries SpaceAfter inside a multiword token`);

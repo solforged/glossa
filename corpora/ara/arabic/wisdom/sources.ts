@@ -1,10 +1,10 @@
 /** SHA-256 of data/conllu/<slug>.conllu: the tagger's reading of each source line, corrected by hand (tools/rows.ts). */
 export const CONLLU_SHA: Readonly<Record<string, string>> = {
-  hunayn: "95cf081226ae41130626183db58c76936b8f978e6d5d0081b0a00dcdf9302ba8",
-  medina: "1c0e9f66ab4612acf8e2c0613d3d0564e6e2c9d0437c1df555780131ce066bb7",
-  kindi: "74730d1f3d5af89577c7563309e387710e6fc532fc62ab634421f4a86155e55a",
-  tabari: "40f0e113253ea5a9ba604e2536eea4fba279cee60af334357dfc629cba2fa8d7",
-  tafhim: "14ff6197a6d0d96c5de7e8a8274e3a50093f79fca35af19500bf295fcdc98bea",
+  hunayn: "c26aa8cc7ffdeaa56eae79051b219f445929b33829043df8bfe10e21439c6b11",
+  medina: "c87bfebde72200b174e3918652154c21563c462102096e576899f55764618e44",
+  kindi: "9e945d7b274560eb2d034837b85723a1543a627769774a43d933954c343f1b10",
+  tabari: "a5325e717aa5fd070d2add8a9ecc4a68c6159da4e72c541bda0bfcfab0f03627",
+  tafhim: "f30cb9e42a5457d3d1475c92ceddbd8b676a21fed79d8f19c8d03b8cfe9e01e3",
 };
 
 // SHA-256 of the local bilingual editions. Each file names its source, modifications and reuse terms:

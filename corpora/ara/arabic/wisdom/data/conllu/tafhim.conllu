@@ -297,7 +297,7 @@
 19	الدار	دَار	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=د.و.ر|Diac=الدّارِ
 20-22	لأنه	_	_	_	_	_	_	_	_
 20	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-21	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+21	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 22	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 23-24	فوقه	_	_	_	_	_	_	_	_
 23	فوق	فَوْق	ADP	_	_	_	_	_	Diac=فَوْقَ
@@ -309,7 +309,7 @@
 28	بسيطا	بَسِيط	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ب.س.ط|Diac=بَسِيطاً
 29-31	لأنه	_	_	_	_	_	_	_	_
 29	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-30	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+30	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 31	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 32-33	كالمبسوط	_	_	_	_	_	_	_	_
 32	ك	كَ	ADP	_	_	_	_	_	Diac=كَ
@@ -336,7 +336,7 @@
 49	العمق	عُمْق	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ع.م.ق|Diac=العُمْقِ
 50-52	لأنه	_	_	_	_	_	_	_	_
 50	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-51	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+51	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 52	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 53	لو	لَو	SCONJ	_	_	_	_	_	Diac=لَوْ
 54	كان	كَانَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.و.ن|Diac=كانَ
@@ -377,7 +377,7 @@
 82	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
 83-84	لأن	_	_	_	_	_	_	_	_
 83	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-84	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+84	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 85	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
 86-87	تحته	_	_	_	_	_	_	_	_
 86	تحت	تَحْت	ADP	_	_	_	_	_	Diac=تَحْت
@@ -409,7 +409,7 @@
 107	آنية	إِناء	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=أ.ن.ي|Diac=آنِيَةٍ
 108-110	فإنهما	_	_	_	_	_	_	_	_
 108	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-109	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+109	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 110	هما	هُمَا	PRON	_	Case=Acc|Number=Dual|Person=3|PronType=Prs	_	_	_	Diac=هُما
 111	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 112	يمتزجان	اِمْتَزَج	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Dual|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=م.ز.ج|Diac=يَمْتَزِجانِ
@@ -474,7 +474,7 @@
 25	العرض	عَرْض	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ع.ر.ض|Diac=العَرْضُ
 26-28	لأنه	_	_	_	_	_	_	_	_
 26	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-27	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+27	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 28	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 29	لو	لَو	SCONJ	_	_	_	_	_	Diac=لَوْ
 30	كان	كَانَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.و.ن|Diac=كانَ
@@ -652,7 +652,7 @@
 72	مجردة	مُجَرَّد	NOUN	_	Case=Acc|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ج.ر.د|Diac=مُجَرَّدَةً
 73-75	فإنها	_	_	_	_	_	_	_	_
 73	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-74	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+74	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 75	ها	هِيَ	PRON	_	Case=Acc|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
 76	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 77	تتصور	تَصَوَّر	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ص.و.ر|Diac=تَتَصَوَّر

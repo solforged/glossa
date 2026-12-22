@@ -8,7 +8,7 @@
 4	مخنف	مِخْنَف	PROPN	_	_	_	_	_	Diac=مِخْنَفٍ
 5-7	فإنه	_	_	_	_	_	_	_	_
 5	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-6	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+6	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 7	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 8	ذكر	ذَكَر	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ذ.ك.ر|Diac=ذَكَرَ
 9	من	مِن	ADP	_	_	_	_	_	Diac=مِن
@@ -35,7 +35,7 @@
 27	من	مِن	ADP	_	_	_	_	_	Diac=مِن
 28	خبر	خَبَر	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=خ.ب.ر|Diac=خَبَرِ
 29	عمار	عَمّار	PROPN	_	_	_	_	_	Diac=عَمّار
-30	الدهني	الدُّهْنِيّ	PROPN	_	_	_	_	_	Diac=الدُّهْنِيِّ
+30	الدهني	الدُّهْنِيّ	PROPN	_	_	_	_	_	Diac=الدُّهْنِيِّ
 31	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
 32	أبي	أَب	NOUN	_	_	_	_	_	Root=أ.ب.و
 33	جعفر	جَعْفَر	PROPN	_	_	_	_	_	Diac=جَعْفَر
@@ -80,7 +80,7 @@
 4	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 5	سمعان	سِمْعان	PROPN	_	_	_	_	_	Diac=سِمْعانَ
 6	مولى	مَوْلَى	NOUN	_	Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=و.ل.ي|Diac=مَوْلَى
-7	الرباب	الرَّباب	PROPN	_	_	_	_	_	Diac=الرَّبابِ
+7	الرباب	الرَّباب	PROPN	_	_	_	_	_	Diac=الرَّبابِ
 8	ابنة	اِبْنَة	NOUN	_	Case=Gen|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنَةِ
 9	امرئ	اِمْرُؤ	PROPN	_	_	_	_	_	Diac=اِمْرِئ
 10	القيس	قَيْس	PROPN	_	Definite=Def	_	_	_	Diac=القَيْس
@@ -226,7 +226,7 @@
 2	الآن	الآن	ADV	_	_	_	_	_	Root=أ.و.ن|Diac=الآنَ
 3-5	فإني	_	_	_	_	_	_	_	_
 3	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-4	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+4	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 5	ي	أَنَا	PRON	_	Case=Acc|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=ي
 6	أريد	أَراد	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ر.و.د|Diac=أُرِيد
 7	مكة	مَكَّة	PROPN	_	_	_	_	_	Diac=مَكَّةَ|SpaceAfter=No
@@ -239,7 +239,7 @@
 12	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
 13-15	فإني	_	_	_	_	_	_	_	_
 13	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-14	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+14	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 15	ي	أَنَا	PRON	_	Case=Acc|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=ي
 16	أستخير	اِسْتَخار	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ي.ر|Diac=أَسْتَخِير
 17	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه|SpaceAfter=No
@@ -279,7 +279,7 @@
 22	،	،	PUNCT	_	_	_	_	_	_
 23-25	فإنها	_	_	_	_	_	_	_	_
 23	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-24	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+24	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 25	ها	هِيَ	PRON	_	Case=Acc|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
 26	بلدة	بَلْدَة	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ب.ل.د|Diac=بَلْدَةٌ
 27	مشئومة	مَشْؤُوم	ADJ	_	Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ش.#.م|Diac=مَشْئُومَة|SpaceAfter=No
@@ -317,7 +317,7 @@
 52	،	،	PUNCT	_	_	_	_	_	_
 53-55	فإنك	_	_	_	_	_	_	_	_
 53	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-54	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+54	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 55	ك	أَنْتَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=2|PronType=Prs	_	_	_	Diac=كَ
 56	سيد	سَيِّد	NOUN	_	_	_	_	_	Root=س.و.د|Diac=سَيِّدُ
 57	العرب	عَرَب	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ع.ر.ب|Diac=العَرَبِ|SpaceAfter=No
@@ -488,7 +488,7 @@
 86	،	،	PUNCT	_	_	_	_	_	_
 87	قد	قَدْ	AUX	_	_	_	_	_	Diac=قَدْ
 88	عرف	عَرَف	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ر.ف|Diac=عَرَفَ
-89	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+89	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 90	أهل	أَهْل	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ه.ل|Diac=أَهْلَ
 91	الحجاز	حِجاز	PROPN	_	Definite=Def	_	_	_	Diac=الحِجازِ
 92	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
@@ -511,7 +511,7 @@
 105	،	،	PUNCT	_	_	_	_	_	_
 106-107	وأن	_	_	_	_	_	_	_	_
 106	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-107	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+107	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 108	حسينا	حُسَيْن	PROPN	_	_	_	_	_	Diac=حُسَيْناً
 109	أعظم	أَعْظَم	ADJ	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ع.ظ.م|Diac=أَعْظَمُ
 110	في	فِي	ADP	_	_	_	_	_	Diac=فِي
@@ -588,7 +588,7 @@
 20	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 21	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
 22	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
-23	النعمان	النُّعْمان	PROPN	_	_	_	_	_	Diac=النُّعْمانِ
+23	النعمان	النُّعْمان	PROPN	_	_	_	_	_	Diac=النُّعْمانِ
 24	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 25	بشير	بَشِير	PROPN	_	_	_	_	_	Diac=بَشِير|SpaceAfter=No
 26	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
@@ -657,14 +657,14 @@
 
 # sent_id = tabari-5.4
 # text = إن معاوية قد هلك، وإن حسينا قد تقبض على القوم ببيعته، وقد خرج إلى مكة، وأنتم شيعته وشيعة أبيه، فإن كنتم تعلمون أنكم ناصروه ومجاهدو عدوه فاكتبوا إليه، وإن خفتم الوهل والفشل فلا تغروا الرجل من نفسه، قالوا:
-1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 2	معاوية	مُعاوِيَة	PROPN	_	_	_	_	_	Diac=مُعاوِيَةَ
 3	قد	قَدْ	AUX	_	_	_	_	_	Diac=قَدْ
 4	هلك	هَلَك	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ه.ل.ك|Diac=هَلَكَ|SpaceAfter=No
 5	،	،	PUNCT	_	_	_	_	_	_
 6-7	وإن	_	_	_	_	_	_	_	_
 6	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-7	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+7	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 8	حسينا	حُسَيْن	PROPN	_	_	_	_	_	Diac=حُسَيْناً
 9	قد	قَدْ	AUX	_	_	_	_	_	Diac=قَدْ
 10	تقبض	تَقَبَّض	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.ب.ض|Diac=تَقَبَّضَ
@@ -701,7 +701,7 @@
 34	كنتم	كَانَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.و.ن|Diac=كُنْتُم
 35	تعلمون	عَلِم	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ل.م|Diac=تَعْلَمُونَ
 36-37	أنكم	_	_	_	_	_	_	_	_
-36	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+36	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 37	كم	أَنْتُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=2|PronType=Prs	_	_	_	Diac=كُم
 38-39	ناصروه	_	_	_	_	_	_	_	_
 38	ناصرو	ناصِر	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ن.ص.ر|Diac=ناصِرُو
@@ -803,7 +803,7 @@
 8	صرد	صُرَد	PROPN	_	_	_	_	_	Diac=صُرَدٍ
 9-10	والمسيب	_	_	_	_	_	_	_	_
 9	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-10	المسيب	المُسَيَّب	PROPN	_	_	_	_	_	Diac=المُسَيَّبِ
+10	المسيب	المُسَيَّب	PROPN	_	_	_	_	_	Diac=المُسَيَّبِ
 11	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 12	نجبة	نَجَبَة	PROPN	_	_	_	_	_	Diac=نَجَبَةَ
 13-14	ورفاعة	_	_	_	_	_	_	_	_
@@ -839,7 +839,7 @@
 4	،	،	PUNCT	_	_	_	_	_	_
 5-7	فإنا	_	_	_	_	_	_	_	_
 5	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-6	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+6	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 7	ا	نَحْنُ	PRON	_	Case=Acc|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=ا
 8	نحمد	حَمِد	VERB	_	Aspect=Imp|Gender=Masc|Number=Plur|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.م.د|Diac=نَحْمَد
 9-10	إليك	_	_	_	_	_	_	_	_
@@ -891,7 +891,7 @@
 47	،	،	PUNCT	_	_	_	_	_	_
 48-49	وتأمر	_	_	_	_	_	_	_	_
 48	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-49	تأمر	تَأَمَّر	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.م.ر|Diac=تَأَمَّرَ
+49	تأمر	تَأَمَّر	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.م.ر|Diac=تَأَمَّرَ
 50-51	عليها	_	_	_	_	_	_	_	_
 50	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
 51	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
@@ -945,7 +945,7 @@
 # sent_id = tabari-6.4
 # text = إنه ليس علينا إمام، فأقبل لعل الله أن يجمعنا بك على الحق، والنعمان بن بشير في قصر الإمارة لسنا نجتمع معه في جمعة، ولا نخرج معه إلى عيد، ولو قد بلغنا أنك قد أقبلت إلينا أخرجناه حتى نلحقه بالشام إن شاء الله، والسلام ورحمة الله عليك.
 1-2	إنه	_	_	_	_	_	_	_	_
-1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 2	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 3	ليس	لَيْس	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|Polarity=Neg|VerbForm=Fin|Voice=Act	_	_	_	Root=ل.ي.س|Diac=لَيِسَ
 4-5	علينا	_	_	_	_	_	_	_	_
@@ -970,7 +970,7 @@
 19	،	،	PUNCT	_	_	_	_	_	_
 20-21	والنعمان	_	_	_	_	_	_	_	_
 20	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-21	النعمان	النُّعْمان	PROPN	_	_	_	_	_	Diac=النُّعْمانُ
+21	النعمان	النُّعْمان	PROPN	_	_	_	_	_	Diac=النُّعْمانُ
 22	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 23	بشير	بَشِير	PROPN	_	_	_	_	_	Diac=بَشِير
 24	في	فِي	ADP	_	_	_	_	_	Diac=فِي
@@ -1000,7 +1000,7 @@
 44	قد	قَدْ	AUX	_	_	_	_	_	Diac=قَدْ
 45	بلغنا	بَلَغ	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.ل.غ|Diac=بَلَغْنا
 46-47	أنك	_	_	_	_	_	_	_	_
-46	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+46	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 47	ك	أَنْتَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=2|PronType=Prs	_	_	_	Diac=كَ
 48	قد	قَدْ	AUX	_	_	_	_	_	Diac=قَدْ
 49	أقبلت	أَقْبَل	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.ب.ل|Diac=أَقْبَلَت
@@ -1101,7 +1101,7 @@
 49	قيس	قَيْس	PROPN	_	_	_	_	_	Diac=قَيْس
 50	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 51	مسهر	مُسْهِر	PROPN	_	_	_	_	_	Diac=مُسْهِرٍ
-52	الصيداوي	الصَّيْداوِيّ	PROPN	_	_	_	_	_	Diac=الصَّيْداوِيِّ
+52	الصيداوي	الصَّيْداوِيّ	PROPN	_	_	_	_	_	Diac=الصَّيْداوِيِّ
 53-54	وعبد	_	_	_	_	_	_	_	_
 53	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 54	عبد	عَبْد	PROPN	_	_	_	_	_	Diac=عَبْد
@@ -1117,7 +1117,7 @@
 63	عمارة	عُمارَة	PROPN	_	_	_	_	_	Diac=عُمارَةُ
 64	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 65	عبيد	عُبَيْد	PROPN	_	_	_	_	_	Diac=عُبَيْدٍ
-66	السلولي	السَّلُولِيّ	PROPN	_	_	_	_	_	Diac=السَّلُولِيِّ|SpaceAfter=No
+66	السلولي	السَّلُولِيّ	PROPN	_	_	_	_	_	Diac=السَّلُولِيِّ|SpaceAfter=No
 67	،	،	PUNCT	_	_	_	_	_	_
 68-69	فحملوا	_	_	_	_	_	_	_	_
 68	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -1165,7 +1165,7 @@
 10	هانئ	هانِئ	PROPN	_	_	_	_	_	Diac=هانِئُ
 11	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 12	هانئ	هانِئ	PROPN	_	_	_	_	_	Diac=هانِئُ
-13	السبيعي	السَّبِيعِيّ	PROPN	_	_	_	_	_	Diac=السَّبِيعِيِّ
+13	السبيعي	السَّبِيعِيّ	PROPN	_	_	_	_	_	Diac=السَّبِيعِيِّ
 14-15	وسعيد	_	_	_	_	_	_	_	_
 14	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 15	سعيد	سَعِيد	PROPN	_	_	_	_	_	Diac=سَعِيد
@@ -1215,11 +1215,11 @@
 15	،	،	PUNCT	_	_	_	_	_	_
 16-17	فحيهلا	_	_	_	_	_	_	_	SpaceAfter=No
 16	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-17	حيهلا	حَيَّهَلا	INTJ	_	_	_	_	_	Diac=حَيَّهَلا
+17	حيهلا	حَيَّهَلا	INTJ	_	_	_	_	_	Diac=حَيَّهَلا
 18	،	،	PUNCT	_	_	_	_	_	_
 19-20	فإن	_	_	_	_	_	_	_	_
 19	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-20	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+20	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 21	الناس	نَاس	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ن.و.س|Diac=النّاسَ
 22-23	ينتظرونك	_	_	_	_	_	_	_	SpaceAfter=No
 22	ينتظرون	اِنْتَظَر	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ن.ظ.ر|Diac=يَنْتَظِرُونَ
@@ -1283,13 +1283,13 @@
 23	عمرو	عَمْرو	PROPN	_	_	_	_	_	Diac=عَمْرو
 24	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 25	الحجاج	الحَجّاج	PROPN	_	_	_	_	_	Diac=الحَجّاجِ
-26	الزبيدي	الزُّبَيْدِيّ	PROPN	_	_	_	_	_	Diac=الزُّبَيْدِيُّ
+26	الزبيدي	الزُّبَيْدِيّ	PROPN	_	_	_	_	_	Diac=الزُّبَيْدِيُّ
 27-28	ومحمد	_	_	_	_	_	_	_	_
 27	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 28	محمد	مُحَمَّد	PROPN	_	_	_	_	_	Diac=مُحَمَّد
 29	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 30	عمير	عُمَيْر	PROPN	_	_	_	_	_	Diac=عُمَيْرٍ
-31	التميمي	التَّمِيمِيّ	PROPN	_	_	_	_	_	Diac=التَّمِيمِيُّ|SpaceAfter=No
+31	التميمي	التَّمِيمِيّ	PROPN	_	_	_	_	_	Diac=التَّمِيمِيُّ|SpaceAfter=No
 32	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
 # newpar id = tabari-11
@@ -1369,7 +1369,7 @@
 23	هانئ	هانِئ	PROPN	_	_	_	_	_	Diac=هانِئُ
 24	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 25	هانئ	هانِئ	PROPN	_	_	_	_	_	Diac=هانِئُ
-26	السبيعي	السَّبِيعِيّ	PROPN	_	_	_	_	_	Diac=السَّبِيعِيِّ
+26	السبيعي	السَّبِيعِيّ	PROPN	_	_	_	_	_	Diac=السَّبِيعِيِّ
 27-28	وسعيد	_	_	_	_	_	_	_	_
 27	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 28	سعيد	سَعِيد	PROPN	_	_	_	_	_	Diac=سَعِيد
@@ -1415,7 +1415,7 @@
 14	،	،	PUNCT	_	_	_	_	_	_
 15-16	فإن	_	_	_	_	_	_	_	_
 15	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-16	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+16	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 17	هانئا	هانِئ	PROPN	_	_	_	_	_	Diac=هانِئاً
 18-19	وسعيدا	_	_	_	_	_	_	_	_
 18	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
@@ -1465,7 +1465,7 @@
 # sent_id = tabari-13.3
 # text = إنه ليس علينا إمام، فأقبل لعل الله أن يجمعنا بك على الهدى والحق.
 1-2	إنه	_	_	_	_	_	_	_	_
-1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 2	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 3	ليس	لَيْس	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|Polarity=Neg|VerbForm=Fin|Voice=Act	_	_	_	Root=ل.ي.س|Diac=لَيِسَ
 4-5	علينا	_	_	_	_	_	_	_	_
@@ -1550,7 +1550,7 @@
 40	إلي	إِلَى	ADP	_	_	_	_	_	Diac=إِلَي
 41		أَنَا	PRON	_	Case=Gen|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=َّ
 42-43	أنه	_	_	_	_	_	_	_	_
-42	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+42	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 43	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 44	قد	قَدْ	AUX	_	_	_	_	_	Diac=قَدْ
 45	أجمع	أَجْمَع	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ج.م.ع|Diac=أَجْمَعَ
@@ -1692,7 +1692,7 @@
 25-26	وكانت	_	_	_	_	_	_	_	_
 25	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 26	كانت	كَانَ	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.و.ن|Diac=كانَت
-27	تشيع	تَشَيَّع	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ش.ي.ع|Diac=تَشَيَّعُ|SpaceAfter=No
+27	تشيع	تَشَيَّع	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ش.ي.ع|Diac=تَشَيَّعُ|SpaceAfter=No
 28	،	،	PUNCT	_	_	_	_	_	_
 29-30	وكان	_	_	_	_	_	_	_	_
 29	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
@@ -1829,7 +1829,7 @@
 # sent_id = tabari-15.6
 # text = إني قد أزمعت على الخروج، وأنا خارج، فقالوا له:
 1-2	إني	_	_	_	_	_	_	_	_
-1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 2	ي	أَنَا	PRON	_	Case=Acc|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=ِي
 3	قد	قَدْ	AUX	_	_	_	_	_	Diac=قَدْ
 4	أزمعت	أَزْمَع	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ز.م.ع|Diac=أَزْمَعْتُ
@@ -1852,7 +1852,7 @@
 # sent_id = tabari-15.7
 # text = إنا نخاف عليك أصحاب ابن زياد، فقال:
 1-2	إنا	_	_	_	_	_	_	_	_
-1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 2	ا	نَحْنُ	PRON	_	Case=Acc|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=ا
 3	نخاف	خَافَ	VERB	_	Aspect=Imp|Gender=Masc|Number=Plur|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.و.ف|Diac=نَخاف
 4-5	عليك	_	_	_	_	_	_	_	_
@@ -1870,7 +1870,7 @@
 # sent_id = tabari-15.8
 # text = إني والله لو قد استوت أخفافهما بالجدد لهان علي طلب من طلبني.
 1-2	إني	_	_	_	_	_	_	_	_
-1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 2	ي	أَنَا	PRON	_	Case=Acc|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=ِي
 3-4	والله	_	_	_	_	_	_	_	_
 3	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
@@ -1909,7 +1909,7 @@
 2	خرج	خَرَج	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ر.ج|Diac=خَرَجَ
 3-4	فتقدى	_	_	_	_	_	_	_	_
 3	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-4	تقدى	تَقَدَّى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.د.ي|Diac=تَقَدَّى
+4	تقدى	تَقَدَّى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.د.ي|Diac=تَقَدَّى
 5	في	فِي	ADP	_	_	_	_	_	Diac=فِي
 6	الطريق	طَرِيق	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ط.ر.ق|Diac=الطَّرِيقِ
 7	حتى	حَتَّى	ADP	_	_	_	_	_	Diac=حَتَّى
@@ -2125,13 +2125,13 @@
 10	قيس	قَيْس	PROPN	_	_	_	_	_	Diac=قَيْس
 11	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 12	مسهر	مُسْهِر	PROPN	_	_	_	_	_	Diac=مُسْهِرٍ
-13	الصيداوي	الصَّيْداوِيّ	PROPN	_	_	_	_	_	Diac=الصَّيْداوِيِّ
+13	الصيداوي	الصَّيْداوِيّ	PROPN	_	_	_	_	_	Diac=الصَّيْداوِيِّ
 14-15	وعمارة	_	_	_	_	_	_	_	_
 14	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 15	عمارة	عُمارَة	PROPN	_	_	_	_	_	Diac=عُمارَةُ
 16	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 17	عبيد	عُبَيْد	PROPN	_	_	_	_	_	Diac=عُبَيْدٍ
-18	السلولي	السَّلُولِيّ	PROPN	_	_	_	_	_	Diac=السَّلُولِيِّ
+18	السلولي	السَّلُولِيّ	PROPN	_	_	_	_	_	Diac=السَّلُولِيِّ
 19-20	وعبد	_	_	_	_	_	_	_	_
 19	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 20	عبد	عَبْد	PROPN	_	_	_	_	_	Diac=عَبْد
@@ -2275,7 +2275,7 @@
 21	قيس	قَيْس	PROPN	_	_	_	_	_	Diac=قَيْس
 22	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 23	مسهر	مُسْهِر	PROPN	_	_	_	_	_	Diac=مُسْهِرٍ
-24	الصيداوي	الصَّيْداوِيّ	PROPN	_	_	_	_	_	Diac=الصَّيْداوِيِّ
+24	الصيداوي	الصَّيْداوِيّ	PROPN	_	_	_	_	_	Diac=الصَّيْداوِيِّ
 25	إلى	إِلَى	ADP	_	_	_	_	_	Diac=إِلَى
 26	حسين	حُسَيْن	PROPN	_	_	_	_	_	Diac=حُسَيْن|SpaceAfter=No
 27	،	،	PUNCT	_	_	_	_	_	_
@@ -2298,7 +2298,7 @@
 3	،	،	PUNCT	_	_	_	_	_	_
 4-6	فإني	_	_	_	_	_	_	_	_
 4	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-5	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+5	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 6	ي	أَنَا	PRON	_	Case=Acc|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=ي
 7	أقبلت	أَقْبَل	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.ب.ل|Diac=أَقْبَلْتُ
 8	من	مِن	ADP	_	_	_	_	_	Diac=مِن
@@ -2511,7 +2511,7 @@
 17	ماء	مَاء	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=م.و.ه|Diac=ماءِ
 18-19	لطيئ	_	_	_	_	_	_	_	SpaceAfter=No
 18	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-19	طيئ	طَيِّئ	PROPN	_	_	_	_	_	Diac=طَيِّئٍ
+19	طيئ	طَيِّئ	PROPN	_	_	_	_	_	Diac=طَيِّئٍ
 20	،	،	PUNCT	_	_	_	_	_	_
 21-22	فنزل	_	_	_	_	_	_	_	_
 21	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -2597,7 +2597,7 @@
 21	دار	دَار	NOUN	_	Case=Nom|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=د.و.ر|Diac=دارُ
 22	مسلم	مُسْلِم	NOUN	_	Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=س.ل.م|Diac=مُسْلِم
 23	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
-24	المسيب	المُسَيَّب	PROPN	_	_	_	_	_	Diac=المُسَيَّبِ
+24	المسيب	المُسَيَّب	PROPN	_	_	_	_	_	Diac=المُسَيَّبِ
 25	—	—	PUNCT	_	_	_	_	_	_
 26-27	وأقبلت	_	_	_	_	_	_	_	_
 26	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
@@ -2665,7 +2665,7 @@
 3	،	،	PUNCT	_	_	_	_	_	_
 4-6	فإني	_	_	_	_	_	_	_	_
 4	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-5	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+5	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 6	ي	أَنَا	PRON	_	Case=Acc|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=ي
 7	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 8-9	أخبرك	_	_	_	_	_	_	_	_
@@ -2705,7 +2705,7 @@
 33	عن	عَن	ADP	_	_	_	_	_	Diac=عَنْ
 34	ما	مَا	PRON	_	PronType=Rel	_	_	_	Diac=مَا
 35	أنا	أَنَا	PRON	_	Gender=Masc|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=أَنا
-36	موطن	مُوَطِّن	ADJ	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=و.ط.ن|Diac=مُوَطِّنٌ
+36	موطن	مُوَطِّن	ADJ	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=و.ط.ن|Diac=مُوَطِّنٌ
 37-38	نفسي	_	_	_	_	_	_	_	_
 37	نفس	نَفْس	NOUN	_	Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ن.ف.س|Diac=نَفْس
 38	ي	أَنَا	PRON	_	Case=Gen|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=ِي
@@ -2932,7 +2932,7 @@
 11	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
 12	بلغ	بَلَغ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.ل.غ|Diac=بَلَغَ
 13	ذلك	ذٰلِكَ	DET	_	Gender=Masc|Number=Sing|PronType=Dem	_	_	_	Diac=ذٰلِكَ
-14	النعمان	النُّعْمان	PROPN	_	_	_	_	_	Diac=النُّعْمانِ
+14	النعمان	النُّعْمان	PROPN	_	_	_	_	_	Diac=النُّعْمانِ
 15	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
 16	بشير	بَشِير	PROPN	_	_	_	_	_	Diac=بَشِير|SpaceAfter=No
 17	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No

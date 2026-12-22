@@ -104,7 +104,7 @@ export const CONLLU_SHA: Readonly<Record<string, string>> = {
   "muqaddimah/discussion-1": "e3a6d445cd5c0623e36ee906dd9d166530cfacd471ed90a2fb4c147cd47c621a",
   "muqaddimah/discussion-2-1": "992ad5577ff77f9b6d6e3b419d3a290e88a9cc99d4aec5c28c7f023353e4fc7f",
   "muqaddimah/discussion-2-2": "fa0941f6d1684cdb95a6c205144f9fb0c3dc5c557b0a3c859f0f10a6b892151b",
-  "muqaddimah/discussion-2-3": "303c20a1df1fb4310e52df46cb631986c4c8d0eca1ad215eac5166bc5dbef72c",
+  "muqaddimah/discussion-2-3": "9aa1532e4b316c5f73c8c6e05f521ab209cb6a86f6f0e54544d587a1b6e3f5f8",
   "muqaddimah/discussion-3": "1e3937c447e09915a2db7760ce8d0582e3c217f1f19d547e2414f82e245c945c",
   "muqaddimah/discussion-4": "90de00720ddbe60eb5a4c63bf36cd6e61b9dcdfdc5960371c1b0b724f968c92e",
   "muqaddimah/discussion-5": "32d630eac6f824ca83f6ee08d11c945724912c9af3b17b7287dc8d5235afca30",

@@ -123,7 +123,7 @@
 41	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
 42	،	،	PUNCT	_	_	_	_	_	_
 43-44	إنهم	_	_	_	_	_	_	_	_
-43	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+43	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 44	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
 45	أمة	أُمَّة	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=أ.م.م|Diac=أُمَّةٌ
 46	واحدة	واحِد	NUM	_	Case=Nom|Definite=Ind|Gender=Fem|NumForm=Word|Number=Sing	_	_	_	Root=و.ح.د|Diac=واحِدَةٌ
@@ -315,7 +315,7 @@
 1-2	وبنو	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 2	بنو	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنُو
-3	النجار	النَّجّار	PROPN	_	_	_	_	_	Diac=النَّجّارِ
+3	النجار	النَّجّار	PROPN	_	_	_	_	_	Diac=النَّجّارِ
 4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
 5-6	ربعتهم	_	_	_	_	_	_	_	_
 5	ربعت	رِبْعَة	NOUN	_	Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ر.ب.ع|Diac=رِبْعَتِ
@@ -390,7 +390,7 @@
 1-2	وبنو	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 2	بنو	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنُو
-3	النبيت	النَّبِيت	PROPN	_	_	_	_	_	Diac=النَّبِيتِ
+3	النبيت	النَّبِيت	PROPN	_	_	_	_	_	Diac=النَّبِيتِ
 4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
 5-6	ربعتهم	_	_	_	_	_	_	_	_
 5	ربعت	رِبْعَة	NOUN	_	Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ر.ب.ع|Diac=رِبْعَتِ
@@ -462,7 +462,7 @@
 # text = وإن المؤمنين لا يتركون مفرحا بينهم أن يعطوه بالمعروف في فداء أو عقل.
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
 4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 5	يتركون	تَرَك	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ت.ر.ك|Diac=يَتْرُكُونَ
@@ -556,7 +556,7 @@
 # text = وإن المؤمنين المتقين على من بغى منهم، أو ابتغى دسيعة ظلم، أو إثم، أو عدوان، أو فساد بين المؤمنين،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
 4	المتقين	مُتَّقِي	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ت.ق.#|Diac=المُتَّقِينَ
 5	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
@@ -588,7 +588,7 @@
 # text = وإن أيديهم عليه جميعا، ولو كان ولد أحدهم، ولا يقتل مؤمن مؤمنا في كافر، ولا ينصر كافرا على مؤمن،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3-4	أيديهم	_	_	_	_	_	_	_	_
 3	أيدي	يَد	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ي.د.ي|Diac=أَيْدِيَ
 4	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
@@ -629,7 +629,7 @@
 # text = وإن ذمة الله واحدة، يجير عليهم أدناهم،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ذمة	ذِمَّة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ذ.م.م|Diac=ذِمَّةَ
 4	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
 5	واحدة	واحِد	NUM	_	Case=Nom|Definite=Ind|Gender=Fem|NumForm=Word|Number=Sing	_	_	_	Root=و.ح.د|Diac=واحِدَةٌ|SpaceAfter=No
@@ -648,7 +648,7 @@
 # text = وإن المؤمنين بعضهم موالي بعض دون الناس،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
 4-5	بعضهم	_	_	_	_	_	_	_	_
 4	بعض	بَعْض	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ع.ض
@@ -664,7 +664,7 @@
 # text = وإنه من تبعنا من يهود فإن له النصر والأسوة، غير مظلومين ولا متناصرين عليهم،
 1-3	وإنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
 5-6	تبعنا	_	_	_	_	_	_	_	_
@@ -674,7 +674,7 @@
 8	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودٍ
 9-10	فإن	_	_	_	_	_	_	_	_
 9	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-10	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+10	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 11-12	له	_	_	_	_	_	_	_	_
 11	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
 12	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
@@ -699,7 +699,7 @@
 # text = وإن سلم المؤمنين واحدة، لا يسالم مؤمن دون مؤمن في قتال في سبيل الله، إلا على سواء وعدل بينهم،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	سلم	سِلْم	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=س.ل.م|Diac=سِلْمَ
 4	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
 5	واحدة	واحِد	NUM	_	Case=Acc|Definite=Ind|Gender=Fem|NumForm=Word|Number=Sing	_	_	_	Root=و.ح.د|Diac=واحِدَةً|SpaceAfter=No
@@ -731,7 +731,7 @@
 # text = وإن كل غازية غزت معنا يعقب بعضها بعضا،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	كل	كُلّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلَّ
 4	غازية	غازِيَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=غ.ز.و|Diac=غازِيَةٍ
 5	غزت	غَزا	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=غ.ز.و|Diac=غَزَت
@@ -750,7 +750,7 @@
 # text = وإن المؤمنين يبيء بعضهم على بعض بما نال دماءهم في سبيل الله،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
 4	يبيء	أَباء	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.#.#|Diac=يُبِيء
 5-6	بعضهم	_	_	_	_	_	_	_	_
@@ -775,7 +775,7 @@
 # text = وإن المؤمنين المتقين على أحسن هدى وأقومه،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
 4	المتقين	مُتَّقِي	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ت.ق.#|Diac=المُتَّقِينَ
 5	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
@@ -792,7 +792,7 @@
 # text = وإنه لا يجير مشرك مالا لقريش ولا نفسا، ولا يحول دونه على مؤمن،
 1-3	وإنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 5	يجير	أَجار	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ج.و.ر|Diac=يُجِيرُ
@@ -822,7 +822,7 @@
 # text = وإنه من اعتبط مؤمنا قتلا عن بينة فإنه قود به إلا أن يرضى ولي المقتول،
 1-3	وإنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
 5	اعتبط	اِعْتَبَط	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ب.ط|Diac=اِعْتَبَطَ
@@ -832,7 +832,7 @@
 9	بينة	بَيِّنَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ب.#.ن|Diac=بَيِّنَةٍ
 10-12	فإنه	_	_	_	_	_	_	_	_
 10	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-11	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+11	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 12	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 13	قود	قَوَد	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ق.و.د|Diac=قَوَدٌ
 14-15	به	_	_	_	_	_	_	_	_
@@ -850,7 +850,7 @@
 # text = وإن المؤمنين عليه كافة، ولا يحل لهم إلا قيام عليه،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
 4-5	عليه	_	_	_	_	_	_	_	_
 4	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
@@ -876,7 +876,7 @@
 # text = وإنه لا يحل لمؤمن أقر بما في هذه الصحيفة، وآمن بالله واليوم الآخر، أن ينصر محدثا ولا يؤويه،
 1-3	وإنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 5	يحل	حَلّ	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.ل.ل|Diac=يَحِلّ
@@ -918,7 +918,7 @@
 # text = وأنه من نصره أو آواه، فإن عليه لعنة الله وغضبه يوم القيامة، ولا يؤخذ منه صرف ولا عدل،
 1-3	وأنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+2	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
 5-6	نصره	_	_	_	_	_	_	_	_
@@ -931,7 +931,7 @@
 10	،	،	PUNCT	_	_	_	_	_	_
 11-12	فإن	_	_	_	_	_	_	_	_
 11	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-12	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+12	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 13-14	عليه	_	_	_	_	_	_	_	_
 13	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
 14	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
@@ -963,7 +963,7 @@
 # text = وإنكم مهما اختلفتم فيه من شيء، فإن مرده إلى الله عز وجل، وإلى محمد صلى الله عليه وسلم،
 1-3	وإنكم	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	كم	أَنْتُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=2|PronType=Prs	_	_	_	Diac=كُم
 4	مهما	مَهْما	SCONJ	_	_	_	_	_	Diac=مَهْما
 5	اختلفتم	اِخْتَلَف	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ل.ف|Diac=اِخْتَلَفْتُم
@@ -975,7 +975,7 @@
 10	،	،	PUNCT	_	_	_	_	_	_
 11-12	فإن	_	_	_	_	_	_	_	_
 11	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-12	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+12	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 13-14	مرده	_	_	_	_	_	_	_	_
 13	مرد	مَرَدّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ر.د.د|Diac=مَرَدَّ
 14	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
@@ -1005,7 +1005,7 @@
 # text = وإن اليهود ينفقون مع المؤمنين ما داموا محاربين،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	اليهود	يَهُودِيّ	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=اليَهُودَ
 4	ينفقون	أَنْفَق	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ن.ف.ق|Diac=يُنْفِقُونَ
 5	مع	مَع	ADP	_	_	_	_	_	Diac=مَعَ
@@ -1020,7 +1020,7 @@
 # text = وإن يهود بني عوف أمة مع المؤمنين، لليهود دينهم، وللمسلمين دينهم، مواليهم وأنفسهم، إلا من ظلم وأثم، فإنه لا يوتغ إلا نفسه، وأهل بيته،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	يهود	يَهُودِيّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودَ
 4	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
 5	عوف	عَوْف	PROPN	_	_	_	_	_	Diac=عَوْف
@@ -1060,7 +1060,7 @@
 32	،	،	PUNCT	_	_	_	_	_	_
 33-35	فإنه	_	_	_	_	_	_	_	_
 33	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-34	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+34	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 35	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 36	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 37	يوتغ	أَوْتَغ	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=و.ت.غ|Diac=يُوتِغُ
@@ -1082,12 +1082,12 @@
 # text = وإن ليهود بني النجار مثل ما ليهود بني عوف،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3-4	ليهود	_	_	_	_	_	_	_	_
 3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
 4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
 5	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
-6	النجار	النَّجّار	PROPN	_	_	_	_	_	Diac=النَّجّارِ
+6	النجار	النَّجّار	PROPN	_	_	_	_	_	Diac=النَّجّارِ
 7	مثل	مِثْل	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=م.ث.ل|Diac=مِثْلَ
 8	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
 9-10	ليهود	_	_	_	_	_	_	_	_
@@ -1102,7 +1102,7 @@
 # text = وإن ليهود بني الحارث مثل ما ليهود بني عوف،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3-4	ليهود	_	_	_	_	_	_	_	_
 3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
 4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
@@ -1122,7 +1122,7 @@
 # text = وإن ليهود بني ساعدة مثل ما ليهود بني عوف،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3-4	ليهود	_	_	_	_	_	_	_	_
 3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
 4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
@@ -1142,7 +1142,7 @@
 # text = وإن ليهود بني جشم مثل ما ليهود بني عوف،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3-4	ليهود	_	_	_	_	_	_	_	_
 3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
 4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
@@ -1162,7 +1162,7 @@
 # text = وإن ليهود بني الأوس مثل ما ليهود بني عوف،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3-4	ليهود	_	_	_	_	_	_	_	_
 3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
 4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
@@ -1182,7 +1182,7 @@
 # text = وإن ليهود بني ثعلبة مثل ما ليهود بني عوف، إلا من ظلم وأثم، فإنه لا يوتغ إلا نفسه وأهل بيته،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3-4	ليهود	_	_	_	_	_	_	_	_
 3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
 4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
@@ -1205,7 +1205,7 @@
 19	،	،	PUNCT	_	_	_	_	_	_
 20-22	فإنه	_	_	_	_	_	_	_	_
 20	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-21	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+21	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 22	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 23	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 24	يوتغ	أَوْتَغ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=و.ت.غ|Diac=يُوتِغُ
@@ -1226,7 +1226,7 @@
 # text = وإن جفنة بطن من ثعلبة كأنفسهم،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	جفنة	جَفْنَة	PROPN	_	_	_	_	_	Diac=جَفْنَةَ
 4	بطن	بَطْن	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ب.ط.ن|Diac=بَطْنٌ
 5	من	مِن	ADP	_	_	_	_	_	Diac=مِن
@@ -1242,11 +1242,11 @@
 # text = وإن لبني الشطيبة مثل ما ليهود بني عوف،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3-4	لبني	_	_	_	_	_	_	_	_
 3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
 4	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
-5	الشطيبة	الشُّطَيْبَة	PROPN	_	_	_	_	_	Diac=الشُّطَيْبَةِ
+5	الشطيبة	الشُّطَيْبَة	PROPN	_	_	_	_	_	Diac=الشُّطَيْبَةِ
 6	مثل	مِثْل	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=م.ث.ل|Diac=مِثْلُ
 7	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
 8-9	ليهود	_	_	_	_	_	_	_	_
@@ -1261,7 +1261,7 @@
 # text = وإن البر دون الإثم،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	البر	بِرّ	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ب.ر.ر|Diac=البِرَّ
 4	دون	دُون	ADP	_	_	_	_	_	Diac=دُونَ
 5	الإثم	إِثْم	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=أ.ث.م|Diac=الإِثْمِ|SpaceAfter=No
@@ -1272,7 +1272,7 @@
 # text = وإن موالي ثعلبة كأنفسهم،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	موالي	مَوْلَى	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=و.ل.ي|Diac=مَوالِي
 4	ثعلبة	ثَعْلَبَة	PROPN	_	_	_	_	_	Diac=ثَعْلَبَةَ
 5-7	كأنفسهم	_	_	_	_	_	_	_	SpaceAfter=No
@@ -1286,7 +1286,7 @@
 # text = وإن بطانة يهود كأنفسهم،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	بطانة	بَطانَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ب.ط.ن|Diac=بَطانَةَ
 4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودٍ
 5-7	كأنفسهم	_	_	_	_	_	_	_	SpaceAfter=No
@@ -1300,7 +1300,7 @@
 # text = وإنه لا يخرج منهم أحد إلا بإذن محمد صلى الله عليه وسلم،
 1-3	وإنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 5	يخرج	خَرَج	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ر.ج|Diac=يَخْرُج
@@ -1328,7 +1328,7 @@
 # text = وإنه لا ينحجز على ثأر جرح،
 1-3	وإنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 5	ينحجز	اِنْحَجَز	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.ج.ز|Diac=يَنْحَجِزُ
@@ -1342,7 +1342,7 @@
 # text = وإنه من فتك فبنفسه فتك، وأهل بيته، إلا من ظلم،
 1-3	وإنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	من	مَن	PRON	_	_	_	_	_	Diac=مَنْ
 5	فتك	فَتَك	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.ت.ك|Diac=فَتَكَ
@@ -1370,7 +1370,7 @@
 # text = وإن الله على أبر هذا،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
 4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
 5	أبر	أَبَرّ	ADJ	_	Case=Gen|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ب.ر.ر|Diac=أَبَرِّ
@@ -1382,7 +1382,7 @@
 # text = وإن على اليهود نفقتهم وعلى المسلمين نفقتهم،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
 4	اليهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=اليَهُودِ
 5-6	نفقتهم	_	_	_	_	_	_	_	_
@@ -1402,7 +1402,7 @@
 # text = وإن بينهم النصر على من حارب أهل هذه الصحيفة،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3-4	بينهم	_	_	_	_	_	_	_	_
 3	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
 4	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
@@ -1420,7 +1420,7 @@
 # text = وإن بينهم النصح والنصيحة، والبر دون الإثم،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3-4	بينهم	_	_	_	_	_	_	_	_
 3	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
 4	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
@@ -1441,7 +1441,7 @@
 # text = وإنه لم يأثم امرؤ بحليفه،
 1-3	وإنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	لم	لَم	PART	_	Polarity=Neg	_	_	_	Diac=لَمْ
 5	يأثم	أَثِم	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=#.ث.م|Diac=يَأْثَم
@@ -1457,7 +1457,7 @@
 # text = وإن النصر للمظلوم،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	النصر	نَصْر	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ن.ص.ر|Diac=النَّصْرَ
 4-5	للمظلوم	_	_	_	_	_	_	_	SpaceAfter=No
 4	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
@@ -1469,7 +1469,7 @@
 # text = وإن اليهود ينفقون مع المؤمنين ما داموا محاربين،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	اليهود	يَهُودِيّ	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=اليَهُودَ
 4	ينفقون	أَنْفَق	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ن.ف.ق|Diac=يُنْفِقُونَ
 5	مع	مَع	ADP	_	_	_	_	_	Diac=مَعَ
@@ -1484,7 +1484,7 @@
 # text = وإن يثرب حرام جوفها لأهل هذه الصحيفة،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	يثرب	يَثْرِب	PROPN	_	_	_	_	_	Diac=يَثْرِب
 4	حرام	حَرام	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ح.ر.م|Diac=حَرامُ
 5-6	جوفها	_	_	_	_	_	_	_	_
@@ -1502,7 +1502,7 @@
 # text = وإن الجار كالنفس غير مضار ولا آثم،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	الجار	جَار	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ج.و.ر|Diac=الجارَ
 4-5	كالنفس	_	_	_	_	_	_	_	_
 4	ك	كَ	ADP	_	_	_	_	_	Diac=كَ
@@ -1520,7 +1520,7 @@
 # text = وإنه لا تجار حرمة إلا بإذن أهلها،
 1-3	وإنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 5	تجار	أَجار	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=ج.و.ر|Diac=تُجارُ
@@ -1539,7 +1539,7 @@
 # text = وإنه ما كان بين أهل هذه الصحيفة من حدث أو اشتجار يخاف فساده، فإن مرده إلى الله عز وجل، وإلى محمد رسول الله صلى الله عليه وسلم،
 1-3	وإنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	ما	مَا	PART	_	Polarity=Neg	_	_	_	Diac=ما
 5	كان	كَانَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.و.ن|Diac=كانَ
@@ -1558,7 +1558,7 @@
 17	،	،	PUNCT	_	_	_	_	_	_
 18-19	فإن	_	_	_	_	_	_	_	_
 18	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-19	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+19	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 20-21	مرده	_	_	_	_	_	_	_	_
 20	مرد	مَرَدّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ر.د.د|Diac=مَرَدَّ
 21	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
@@ -1590,7 +1590,7 @@
 # text = وإن الله على أتقى ما في هذه الصحيفة وأبره،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
 4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
 5	أتقى	أَتْقَى	NOUN	_	Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ت.ق.#|Diac=أَتْقَى
@@ -1609,7 +1609,7 @@
 # text = وإنه لا تجار قريش ولا من نصرها،
 1-3	وإنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 5	تجار	أَجار	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=ج.و.ر|Diac=تُجارُ
@@ -1628,7 +1628,7 @@
 # text = وإن بينهم النصر على من دهم يثرب،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3-4	بينهم	_	_	_	_	_	_	_	_
 3	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
 4	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
@@ -1658,7 +1658,7 @@
 11	،	،	PUNCT	_	_	_	_	_	_
 12-14	فإنهم	_	_	_	_	_	_	_	_
 12	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-13	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+13	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 14	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
 15-16	يصالحونه	_	_	_	_	_	_	_	_
 15	يصالحون	صالَح	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ص.ل.ح|Diac=يُصالِحُونَ
@@ -1674,7 +1674,7 @@
 # text = وإنهم إذا دعوا إلى مثل ذلك فإنه لهم على المؤمنين، إلا من حارب في الدين، على كل أناس حصتهم من جانبهم الذي قبلهم،
 1-3	وإنهم	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
 4	إذا	إِذا	SCONJ	_	_	_	_	_	Diac=إِذا
 5	دعوا	دَعا	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=د.ع.و|Diac=دَعَوْا
@@ -1683,7 +1683,7 @@
 8	ذلك	ذٰلِكَ	DET	_	Gender=Masc|Number=Sing|PronType=Dem	_	_	_	Diac=ذٰلِكَ
 9-11	فإنه	_	_	_	_	_	_	_	_
 9	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-10	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+10	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 11	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 12-13	لهم	_	_	_	_	_	_	_	_
 12	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
@@ -1718,7 +1718,7 @@
 # text = وإن يهود الأوس، مواليهم وأنفسهم، على مثل ما لأهل هذه الصحيفة.
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	يهود	يَهُودِيّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودَ
 4	الأوس	أَوْس	NOUN	_	Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=#.#.س|Diac=الأَوْس|SpaceAfter=No
 5	،	،	PUNCT	_	_	_	_	_	_
@@ -1793,7 +1793,7 @@
 # text = وإن البر دون الإثم، لا يكسب كاسب إلا على نفسه،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	البر	بِرّ	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ب.ر.ر|Diac=البِرَّ
 4	دون	دُون	ADP	_	_	_	_	_	Diac=دُونَ
 5	الإثم	إِثْم	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=أ.ث.م|Diac=الإِثْمِ|SpaceAfter=No
@@ -1813,7 +1813,7 @@
 # text = وإن الله على أصدق ما في هذه الصحيفة وأبره،
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
 4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
 5	أصدق	أَصْدَق	ADJ	_	Case=Gen|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ص.د.ق|Diac=أَصْدَقِ
@@ -1832,7 +1832,7 @@
 # text = وإنه لا يحول هذا الكتاب دون ظالم وآثم،
 1-3	وإنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 5	يحول	حَالَ	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.و.ل|Diac=يَحُول
@@ -1850,7 +1850,7 @@
 # text = وإنه من خرج آمن، ومن قعد آمن بالمدينة، إلا من ظلم أو أثم،
 1-3	وإنه	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
 5	خرج	خَرَج	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ر.ج|Diac=خَرَجَ
@@ -1877,7 +1877,7 @@
 # text = وإن الله جار لمن بر واتقى، ومحمد رسول الله صلى الله عليه وسلم.
 1-2	وإن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
 4	جار	جَار	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ج.و.ر|Diac=جارٌ
 5-6	لمن	_	_	_	_	_	_	_	_

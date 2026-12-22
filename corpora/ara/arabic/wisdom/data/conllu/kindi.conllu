@@ -91,7 +91,7 @@
 # newpar id = kindi-4
 # sent_id = kindi-4.1
 # text = إن أعلى الصناعات الإنسانية منزلة وأشرفها مرتبة صناعة الفلسفة، التي حدها علم الأشياء بحقائقها بقدر طاقة الإنسان؛ لأن غرض الفيلسوف في علمه إصابة الحق وفي عمله العمل بالحق، لا الفعل سرمدا، لأنا نمسك ويتصرم الفعل إذا انتهينا إلى الحق.
-1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 2	أعلى	أَعْلَى	ADJ	_	Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ع.ل.و|Diac=أَعْلَى
 3	الصناعات	صِناعَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Plur	_	_	_	Root=ص.ن.ع|Diac=الصِّناعاتِ
 4	الإنسانية	إِنْسانِيّ	ADJ	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=أ.ن.س|Diac=الإِنْسانِيَّةِ
@@ -122,7 +122,7 @@
 25	؛	؛	PUNCT	_	_	_	_	_	_
 26-27	لأن	_	_	_	_	_	_	_	_
 26	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-27	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+27	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 28	غرض	غَرَض	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=غ.ر.ض|Diac=غَرَضَ
 29	الفيلسوف	فَيْلَسُوف	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ف.ل.س.ف|Diac=الفَيْلَسُوفِ
 30	في	فِي	ADP	_	_	_	_	_	Diac=فِي
@@ -148,7 +148,7 @@
 46	،	،	PUNCT	_	_	_	_	_	_
 47-49	لأنا	_	_	_	_	_	_	_	_
 47	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-48	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+48	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 49	ا	نَحْنُ	PRON	_	Case=Acc|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=ا
 50	نمسك	أَمْسَك	VERB	_	Aspect=Imp|Gender=Masc|Number=Plur|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=م.س.ك|Diac=نُمْسِك
 51-52	ويتصرم	_	_	_	_	_	_	_	_
@@ -191,13 +191,13 @@
 21	،	،	PUNCT	_	_	_	_	_	_
 22-23	لأن	_	_	_	_	_	_	_	_
 22	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-23	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+23	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 24	كل	كُلّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلَّ
 25	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
 26-27	له	_	_	_	_	_	_	_	_
 26	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
 27	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
-28	إنية	إِنِّيَّة	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Diac=إِنِّيَّةِ
+28	إنية	إِنِّيَّة	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Diac=إِنِّيَّةِ
 29-30	له	_	_	_	_	_	_	_	_
 29	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
 30	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
@@ -213,7 +213,7 @@
 39	،	،	PUNCT	_	_	_	_	_	_
 40-41	لإنيات	_	_	_	_	_	_	_	_
 40	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-41	إنيات	إِنِّيَّة	NOUN	_	Case=Gen|Gender=Fem|Number=Plur	_	_	_	Diac=إِنِّيّاتٍ
+41	إنيات	إِنِّيَّة	NOUN	_	Case=Gen|Gender=Fem|Number=Plur	_	_	_	Diac=إِنِّيّاتٍ
 42	موجودة	مَوْجُود	ADJ	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=و.ج.د|Diac=مَوْجُودَةٍ|SpaceAfter=No
 43	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 
@@ -263,7 +263,7 @@
 37	،	،	PUNCT	_	_	_	_	_	_
 38-39	لأن	_	_	_	_	_	_	_	_
 38	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-39	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+39	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 40	علم	عِلْم	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ع.ل.م|Diac=عِلْمَ
 41	العلة	عِلَّة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ع.ل.ل|Diac=العِلَّةِ
 42	أشرف	أَشْرَف	ADJ	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ش.ر.ف|Diac=أَشْرَفُ
@@ -273,7 +273,7 @@
 46	؛	؛	PUNCT	_	_	_	_	_	_
 47-49	لأنا	_	_	_	_	_	_	_	_
 47	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-48	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+48	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 49	ا	نَحْنُ	PRON	_	Case=Acc|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=ا
 50	إنما	إِنَّما	PART	_	_	_	_	_	Diac=إِنَّما
 51	نعلم	عَلِم	VERB	_	Aspect=Imp|Gender=Masc|Number=Plur|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ل.م|Diac=نَعْلَم
@@ -299,7 +299,7 @@
 # text = لأن كل علة إما أن تكون عنصرا، وإما صورة، وإما فاعلة، أعني ما منه مبدأ الحركة، وإما متممة، أعني ما من أجله كان الشيء.
 1-2	لأن	_	_	_	_	_	_	_	_
 1	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-2	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+2	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 3	كل	كُلّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلَّ
 4	علة	عِلَّة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ع.ل.ل|Diac=عِلَّةٍ
 5	إما	إِمّا	CCONJ	_	_	_	_	_	Diac=إِمّا
@@ -328,7 +328,7 @@
 25-26	وإما	_	_	_	_	_	_	_	_
 25	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 26	إما	إِمّا	CCONJ	_	_	_	_	_	Diac=إِمّا
-27	متممة	مُتَمِّم	ADJ	_	Gender=Fem|Number=Sing	_	_	_	Root=ت.م.م|Diac=مُتَمِّمَةً|SpaceAfter=No
+27	متممة	مُتَمِّم	ADJ	_	Gender=Fem|Number=Sing	_	_	_	Root=ت.م.م|Diac=مُتَمِّمَةً|SpaceAfter=No
 28	،	،	PUNCT	_	_	_	_	_	_
 29	أعني	عَنَى	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ن.ي|Diac=أَعْنِي
 30	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
@@ -400,11 +400,11 @@
 5	»	»	PUNCT	_	_	_	_	_	_
 6-8	فإنها	_	_	_	_	_	_	_	_
 6	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-7	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+7	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 8	ها	هِيَ	PRON	_	Case=Acc|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
 9	باحثة	باحِث	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ب.ح.ث|Diac=باحِثَةٌ
 10	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
-11	الإنية	إِنِّيَّة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Diac=الإِنِّيَّةِ
+11	الإنية	إِنِّيَّة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Diac=الإِنِّيَّةِ
 12	فقط	فَقَط	ADV	_	_	_	_	_	Root=ف.ق.ط|Diac=فَقَط|SpaceAfter=No
 13	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 
@@ -414,14 +414,14 @@
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
 2	أما	أَمّا	PART	_	_	_	_	_	Diac=أَمّا
 3	كل	كُلّ	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلُّ
-4	إنية	إِنِّيَّة	NOUN	_	Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Diac=إِنِّيَّةِ
+4	إنية	إِنِّيَّة	NOUN	_	Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Diac=إِنِّيَّةِ
 5-6	لها	_	_	_	_	_	_	_	_
 5	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
 6	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
 7	جنس	جِنْس	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ج.ن.س|Diac=جِنْسٌ
 8-9	فإن	_	_	_	_	_	_	_	_
 8	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-9	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+9	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 10	الـ	ال	DET	_	_	_	_	_	Diac=ال|SpaceAfter=No
 11	«	«	PUNCT	_	_	_	_	_	SpaceAfter=No
 12	ما	مَا	PART	_	Polarity=Neg	_	_	_	Diac=ما|SpaceAfter=No
@@ -685,7 +685,7 @@
 # text = فإنهم، وإن قصروا عن بعض الحق، فقد كانوا لنا أنسابا وشركاء فيما أفادونا من ثمار فكرهم، التي صارت لنا سبلا وآلات مؤدية إلى علم كثير مما قصروا عن نيل حقيقته.
 1-3	فإنهم	_	_	_	_	_	_	_	SpaceAfter=No
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
 4	،	،	PUNCT	_	_	_	_	_	_
 5-6	وإن	_	_	_	_	_	_	_	_
@@ -773,7 +773,7 @@
 21	لسان	لِسان	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ل.س.ن|Diac=لِسانِ
 22	نا	نَحْنُ	PRON	_	Case=Gen|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
 23-24	أنه	_	_	_	_	_	_	_	_
-23	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+23	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 24	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 25	لم	لَم	PART	_	Polarity=Neg	_	_	_	Diac=لَمْ
 26	ينل	نَالَ	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ن.و.ل|Diac=يَنَل
@@ -914,7 +914,7 @@
 31	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
 32	نا	نَحْنُ	PRON	_	Case=Gen|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
 33	المطالب	مَطْلَب	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ط.ل.ب|Diac=المَطالِبَ
-34	الحقية	حَقِّيّ	ADJ	_	Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ح.ق.ق|Diac=الحَقِّيَّةِ
+34	الحقية	حَقِّيّ	ADJ	_	Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ح.ق.ق|Diac=الحَقِّيَّةِ
 35	الخفية	خَفِيّ	ADJ	_	Case=Acc|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=خ.ف.ي|Diac=الخَفِيَّةَ|SpaceAfter=No
 36	،	،	PUNCT	_	_	_	_	_	_
 37-38	بما	_	_	_	_	_	_	_	_
@@ -925,7 +925,7 @@
 40	نا	نَحْنُ	PRON	_	Case=Acc|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
 41	من	مِن	ADP	_	_	_	_	_	Diac=مِن
 42	المقدمات	مُقَدِّمَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Plur	_	_	_	Root=ق.د.م|Diac=المُقَدِّماتِ
-43	المسهلة	مُسَهِّل	ADJ	_	Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=س.ه.ل|Diac=المُسَهِّلَةِ
+43	المسهلة	مُسَهِّل	ADJ	_	Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=س.ه.ل|Diac=المُسَهِّلَةِ
 44-45	لنا	_	_	_	_	_	_	_	_
 44	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
 45	نا	نَحْنُ	PRON	_	Case=Gen|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
@@ -934,7 +934,7 @@
 48	؛	؛	PUNCT	_	_	_	_	_	_
 49-51	فإنهم	_	_	_	_	_	_	_	SpaceAfter=No
 49	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-50	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+50	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 51	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
 52	،	،	PUNCT	_	_	_	_	_	_
 53	لو	لَو	SCONJ	_	_	_	_	_	Diac=لَوْ
@@ -960,7 +960,7 @@
 70	،	،	PUNCT	_	_	_	_	_	_
 71	هذه	هٰذا	DET	_	Gender=Fem|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذِهِ
 72	الأوائل	أَوائِل	NOUN	_	Case=Nom|Definite=Def	_	_	_	Diac=الأَوائِلُ
-73	الحقية	حَقِّيّ	ADJ	_	Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ح.ق.ق|Diac=الحَقِّيَّةِ
+73	الحقية	حَقِّيّ	ADJ	_	Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ح.ق.ق|Diac=الحَقِّيَّةِ
 74	التي	الَّذِي	PRON	_	Gender=Fem|Number=Sing|PronType=Rel	_	_	_	Diac=الَّتِي
 75-76	بها	_	_	_	_	_	_	_	_
 75	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
@@ -978,7 +978,7 @@
 85	؛	؛	PUNCT	_	_	_	_	_	_
 86-87	فإن	_	_	_	_	_	_	_	_
 86	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-87	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+87	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 88	ذلك	ذٰلِكَ	DET	_	Gender=Masc|Number=Sing|PronType=Dem	_	_	_	Diac=ذٰلِكَ
 89	إنما	إِنَّما	PART	_	_	_	_	_	Diac=إِنَّما
 90	اجتمع	اِجْتَمَع	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ج.م.ع|Diac=اِجْتَمَعَ
@@ -1082,7 +1082,7 @@
 2	أما	أَمّا	PART	_	_	_	_	_	Diac=أَمّا
 3	أرسطوطاليس	أَرِسْطُوطالِيس	PROPN	_	_	_	_	_	Diac=أَرِسْطُوطالِيسُ|SpaceAfter=No
 4	،	،	PUNCT	_	_	_	_	_	_
-5	مبرز	مُبَرِّز	ADJ	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ر.ز|Diac=مُبَرِّزُ
+5	مبرز	مُبَرِّز	ADJ	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ر.ز|Diac=مُبَرِّزُ
 6	اليونانيين	يُونانِيّ	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Diac=اليُونانِيِّينَ
 7	في	فِي	ADP	_	_	_	_	_	Diac=فِي
 8	الفلسفة	فَلْسَفَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ف.ل.س.ف|Diac=الفَلْسَفَةِ|SpaceAfter=No
@@ -1198,7 +1198,7 @@
 33	،	،	PUNCT	_	_	_	_	_	_
 34-36	فإنه	_	_	_	_	_	_	_	_
 34	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-35	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+35	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 36	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 37	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 38	شيء	شَيْء	NOUN	_	Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ش.ي.أ|Diac=شَيْء
@@ -1366,19 +1366,19 @@
 12	الاتساع	اِتِّساع	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=و.س.ع|Diac=الاِتِّساعِ
 13	في	فِي	ADP	_	_	_	_	_	Diac=فِي
 14	القول	قَوْل	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ق.و.ل|Diac=القَوْلِ
-15	المحلل	مُحَلِّل	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ح.ل.ل|Diac=المُحَلِّلِ
+15	المحلل	مُحَلِّل	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ح.ل.ل|Diac=المُحَلِّلِ
 16-17	لعقد	_	_	_	_	_	_	_	_
 16	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
 17	عقد	عُقْدَة	NOUN	_	Case=Gen|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ع.ق.د|Diac=عُقَدِ
 18	العويص	عَوِيص	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ع.#.ص|Diac=العَوِيصِ
 19	الملتبسة	مُلْتَبِس	ADJ	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ل.ب.س|Diac=المُلْتَبِسَةِ|SpaceAfter=No
 20	،	،	PUNCT	_	_	_	_	_	_
-21	توقيا	تَوَقِّي	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=و.ق.ي|Diac=تَوَقِّياً
+21	توقيا	تَوَقِّي	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=و.ق.ي|Diac=تَوَقِّياً
 22	سوء	سُوء	NOUN	_	Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=س.و.أ|Diac=سُوء
 23	تأويل	تَأْوِيل	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.و.ل|Diac=تَأْوِيلِ
 24	كثير	كَثِير	ADJ	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ك.ث.ر|Diac=كَثِيرٍ
 25	من	مِن	ADP	_	_	_	_	_	Diac=مِن
-26	المتسمين	مُتَّسِم	ADJ	_	Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=و.س.م|Diac=المُتَّسِمِينَ
+26	المتسمين	مُتَّسِم	ADJ	_	Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=و.س.م|Diac=المُتَّسِمِينَ
 27-28	بالنظر	_	_	_	_	_	_	_	_
 27	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
 28	النظر	نَظَر	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ن.ظ.ر|Diac=النَّظَرِ
@@ -1538,7 +1538,7 @@
 51	؛	؛	PUNCT	_	_	_	_	_	_
 52-53	لأن	_	_	_	_	_	_	_	_
 52	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-53	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+53	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 54	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
 55	تجر	تَجَر	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ت.ج.ر|Diac=تَجَرَ
 56-57	بشيء	_	_	_	_	_	_	_	_
@@ -1601,7 +1601,7 @@
 # text = لأن في علم الأشياء بحقائقها علم الربوبية، وعلم الوحدانية، وعلم الفضيلة، وجملة علم كل نافع والسبيل إليه، والبعد عن كل ضار والاحتراس منه؛ واقتناء هذه جميعا هو الذي أتت به الرسل الصادقة عن الله جل ثناؤه.
 1-2	لأن	_	_	_	_	_	_	_	_
 1	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
-2	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+2	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 3	في	فِي	ADP	_	_	_	_	_	Diac=فِي
 4	علم	عِلْم	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ع.ل.م|Diac=عِلْمِ
 5	الأشياء	شَيْء	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ش.ي.أ|Diac=الأَشْياءِ
@@ -1674,7 +1674,7 @@
 # text = فإن الرسل الصادقة، صلوات الله عليها، إنما أتت بالإقرار بربوبية الله وحده، وبلزوم الفضائل المرتضاة عنده، وترك الرذائل المضادة للفضائل في ذواتها، وإيثارها.
 1-2	فإن	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
-2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 3	الرسل	رَسُول	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ر.س.ل|Diac=الرُّسُلَ
 4	الصادقة	صادِق	ADJ	_	Case=Acc|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ص.د.ق|Diac=الصّادِقَةَ|SpaceAfter=No
 5	،	،	PUNCT	_	_	_	_	_	_
@@ -1778,7 +1778,7 @@
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 2	ذلك	ذٰلِكَ	DET	_	Gender=Masc|Number=Sing|PronType=Dem	_	_	_	Diac=ذٰلِكَ
 3-4	أنه	_	_	_	_	_	_	_	_
-3	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+3	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 4	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 5-6	باضطرار	_	_	_	_	_	_	_	_
 5	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
@@ -1798,14 +1798,14 @@
 16	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 17	ذلك	ذٰلِكَ	DET	_	Gender=Masc|Number=Sing|PronType=Dem	_	_	_	Diac=ذٰلِكَ
 18-19	أنهم	_	_	_	_	_	_	_	_
-18	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+18	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
 19	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
 20	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 21	يخلون	خَلا	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ل.و|Diac=يَخْلُونَ
 22	من	مِن	ADP	_	_	_	_	_	Diac=مِن
 23	أن	أَنْ	SCONJ	_	_	_	_	_	Diac=أَنْ
 24	يقولوا	قَالَ	VERB	_	Aspect=Imp|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=يَقُولُوا
-25	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+25	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 26-27	اقتناءها	_	_	_	_	_	_	_	_
 26	اقتناء	اِقْتِناء	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ق.ن.#|Diac=اِقْتِناءَ
 27	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
@@ -1822,7 +1822,7 @@
 2	إن	إِنْ	SCONJ	_	_	_	_	_	Diac=إِنْ
 3	قالوا	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالُوا
 4-5	إنه	_	_	_	_	_	_	_	_
-4	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+4	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 5	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 6	يجب	وَجَب	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=و.ج.ب|Diac=يَجِب
 7	وجب	وَجَب	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=و.ج.ب|Diac=وَجَبَ
@@ -1838,7 +1838,7 @@
 14	إن	إِنْ	SCONJ	_	_	_	_	_	Diac=إِنْ
 15	قالوا	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالُوا
 16-17	إنها	_	_	_	_	_	_	_	_
-16	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+16	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 17	ها	هِيَ	PRON	_	Case=Acc|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
 18	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 19	تجب	وَجَب	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=و.ج.ب|Diac=تَجِب

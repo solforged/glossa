@@ -4827,7 +4827,7 @@
 70-71	وهم	_	_	_	_	_	_	_	_
 70	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 71	هم	هُمْ	PRON	_	Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُمْ
-72	أمم	أُمَّة	NOUN	_	Case=Nom|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=أ.م.م|Diac=أُمَمُ
+72	أمم	أُمَّة	NOUN	_	Case=Nom|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=أ.م.م|Diac=أُمَمُ
 73	الترك	تُرْك	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Diac=التَّرْكِ|SpaceAfter=No
 74	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 

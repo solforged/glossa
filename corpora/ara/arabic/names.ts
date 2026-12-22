@@ -580,6 +580,6 @@ export const NAMES: Readonly<Record<string, string>> = {
   "الحَجّاج": "al-Hajjaj ibn ‘Ali, a source of Abu Mikhnaf (Ṭab. 352.1).",
   "صُرَد": "Sulayman ibn Surad, a leader of the Shi‘a of Kufa; the meeting is in his house (Ṭab. 352.1).",
   "مُسْهِر": "Mushir; Qays ibn Mushir carries the Kufans’ letters to al-Husayn (Ṭab. 352.3).",
-  "الصَّيْداوِيّ": "al-Saydawi, ‘of the clan of al-Sayda’’, the byname of the messenger Qays ibn Mushir (Ṭab. 352.3).",
+  "الصَّيْداوِيّ": "al-Saydawi, ‘of the clan of al-Sayda’’, the byname of the messenger Qays ibn Mushir (Ṭab. 352.3).",
   "الحَنَفِيّ": "al-Hanafi, ‘of the tribe of Hanifa’, the byname of one of the Kufans’ messengers (Ṭab. 353.1).",
 };
