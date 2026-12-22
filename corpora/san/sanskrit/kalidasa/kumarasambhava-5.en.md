@@ -367,7 +367,7 @@ And she said to him: “Evidently you do not know Hara as he truly is, since you
 
 ## 5.76
 
-“Auspicious observances are practised by one intent on warding off misfortune, or by one eager for prosperity. What have these to do with him, the refuge of the world—these ways of people whose lives are blighted by hope?”
+“Auspicious observances are practised by one intent on warding off misfortune, or by one eager for prosperity. What have these to do with him, the refuge of the world, who wishes for nothing—these ways of people whose lives are blighted by hope?”
 
 ## 5.77
 
@@ -413,4 +413,4 @@ Seeing him, trembling, her slender body moist with sweat, her foot lifted and he
 
 ## 5.86
 
-When the Moon-crested said, “From today, you whose limbs are bowed down, I am your slave, bought by your austerities,” she let go the weariness born of her vows; for hardship, by its fruit, is made new again.
+When the Moon-crested said, “From today, you whose limbs are bowed down, I am your slave, bought by your austerities,” she at once let go the weariness born of her vows; for hardship, by its fruit, is made new again.

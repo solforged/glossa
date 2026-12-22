@@ -103,7 +103,7 @@ Some had faces of boars, fish, horses, asses and camels; others had the faces of
 
 ## 13.20
 
-Some had knees like pots, some had tusks as their weapons, and some claws; some had faces like skulls, some had many forms, some had half-broken faces, and some huge mouths.
+Some had neither knees nor thighs, some knees like pots, some had tusks as their weapons, and some claws; some had faces like skulls, some had many forms, some had half-broken faces, and some huge mouths.
 
 > The first half-verse is metrically defective in the transmitted text.
 
@@ -141,7 +141,7 @@ Seeing that, in the first watch of the night, the time of battle between Māra a
 
 ## 13.29
 
-A wind blew with violent force; the stars did not shine and the moon did not gleam; night spread the darkness thicker still, and all the oceans were stirred up.
+A wind blew violently from every side; the stars did not shine and the moon did not gleam; night spread the darkness thicker still, and all the oceans were stirred up.
 
 ## 13.30
 

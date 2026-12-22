@@ -15,7 +15,7 @@ Then Gaurī sent her friend to the Soul of the Universe with a message: “Let m
 
 ## 6.2
 
-Her message having been delivered by her friend, Pārvatī, composed and quiet towards her beloved, shone like a mango-shoot in spring.
+Her message having been delivered by her friend, Pārvatī, composed and quiet towards her beloved, shone like a mango bough that, with spring at hand, speaks through the cuckoo.
 
 ## 6.3
 
@@ -191,7 +191,7 @@ There the clouds cling to the peaks of the houses, and the sounds of drums, take
 
 ## 6.41
 
-There the wish-granting trees alone, their branch-cloths fluttering, supply the splendour of house-mechanisms and banners.
+There the wish-granting trees alone, their branch-cloths fluttering, supply, with no labour of the townsfolk, the splendour of banners on poles before the houses.
 
 ## 6.42
 
@@ -207,7 +207,7 @@ There life’s span ends with youth, the only ailment is the flower-armed god, a
 
 ## 6.45
 
-There women’s angers, with knitted brows, trembling lips and playful wagging fingers, make their lovers beg for favour.
+There women’s angers, with knitted brows, trembling lips and playful wagging fingers, make their lovers go on begging until they are forgiven.
 
 ## 6.46
 
@@ -223,7 +223,7 @@ Watched by doorkeepers with upturned faces, they swiftly came down at the mounta
 
 ## 6.49
 
-Having descended from the sky in order of seniority, that line of sages shone in the water.
+Having descended from the sky in order of seniority, that line of sages shone like a row of suns in the water.
 
 ## 6.50
 
@@ -289,7 +289,7 @@ Having spoken so, Himālaya said that very thing, as if twice, through the echo 
 
 ## 6.65
 
-Then the sages urged Aṅgiras to give examples and illustrations, and he answered the mountain king.
+Then the sages urged Aṅgiras, foremost in the art of illustration, to speak, and he answered the mountain king.
 
 ## 6.66
 

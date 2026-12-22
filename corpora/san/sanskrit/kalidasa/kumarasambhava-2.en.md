@@ -245,7 +245,7 @@ Then Bṛhaspati, lord of speech, with two eyes, which were more than the thousa
 
 ## 2.51
 
-“So, Lord, we wish for a creation to bring him to peace, as those who seek release want the dharma that cuts the bonds of karma.”
+“So, Lord, we wish for a general to be created to bring him to peace, as those who seek release want the dharma that cuts the bonds of karma.”
 
 > *Bhava* in the second half-verse is worldly existence (the cycle of rebirth).
 

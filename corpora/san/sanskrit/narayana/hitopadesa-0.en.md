@@ -65,7 +65,7 @@ Having heard this, the king, his mind distressed because his own sons, who had n
 
 ## 0.14
 
-“And further: better a miscarriage; better, too, no union at all; better a child born and dead; better a barren wife; better, too, dwelling in the womb—than a son who is unlearned, though he be endowed with beauty, wealth, and good qualities.”
+“And further: better a miscarriage; better, too, no union at all; better a child born and dead; better even that a daughter be born; better a barren wife; better, too, dwelling in the womb—than a son who is unlearned, though he be endowed with beauty, wealth, and good qualities.”
 
 ## 0.15
 

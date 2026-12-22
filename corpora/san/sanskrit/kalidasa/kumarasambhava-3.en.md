@@ -77,7 +77,7 @@ Then Ākhaṇḍala, lowering his foot from his thigh and honouring his footstoo
 
 ## 3.15
 
-“These gods desire a son born of Bhava’s virile power for their victory; and he, born from the body of Brahmā, his self fixed on Brahman, is to be won by the fall of a single arrow of yours.
+“These gods desire, for their victory, a general born of Bhava’s virile power; and he, born from the body of Brahmā, his self fixed on Brahman, is to be won by the fall of a single arrow of yours.
 
 > Bhava is Śiva. *brahmāṅgabhūḥ* (“born from the body of Brahmā”) is taken as describing Śiva.
 

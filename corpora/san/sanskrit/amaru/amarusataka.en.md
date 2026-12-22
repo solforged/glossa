@@ -153,7 +153,7 @@ Though she has knitted her brows, her gaze looks up at him all the more longingl
 
 ## 26
 
-At her husband’s first offence, with no advice from a friend, the young girl knows nothing to do. She only weeps, her lotus eyes turned aside, with tears sliding down from the roots of her clear cheeks, tumbling over her restless curls.
+At her husband’s first offence, with no advice from a friend, the young girl does not know how to hint her displeasure by a graceful turn of her body or a barbed word. She only weeps, her lotus eyes turned aside, with tears sliding down from the roots of her clear cheeks, tumbling over her restless curls.
 
 ## 27
 
@@ -411,7 +411,7 @@ When she had somehow rebuffed her lover, and he, faltering in his reply, had gon
 
 ## 74
 
-When the paths grew dim as day drew to its close and darkness crept up, the traveller’s wife, weary of stretching her sight along the road for her beloved, took a single sorrowful step towards the house at that moment—and then, thinking “Let him not have come!”, looked back again, her neck turned sharply.
+When the paths grew dim as day drew to its close and darkness crept up, the traveller’s wife, weary of straining her eyes along her beloved’s road as far as they could reach, took a single sorrowful step towards the house at that moment—and then, thinking “Let him not have come!”, looked back again, her neck turned sharply.
 
 > She fears that he may arrive just as she turns away.
 
@@ -561,7 +561,7 @@ She shakes her tender hand again and again and searches for her clothes; she thr
 
 ## 100
 
-“This is black, black; and, dearest, the body is white. Shall we go? Let us go; so be it—go, then, so be it.” “Long did I follow the path of my heart; he himself has become someone else. Friend, whose men are familiar?”
+“This is black, black; and, dearest, the body is white. Shall we go? Let us go; so be it—go, then, so be it.” “He who for so long followed every turn of my heart has become another man. Friend, whose men are familiar?”
 
 > Obscure. The first half reads as hesitant talk of leaving, the speaker unclear; the second is a woman’s lament to her friend that her lover has become a stranger.
 
@@ -571,7 +571,7 @@ She shakes her tender hand again and again and searches for her clothes; she thr
 
 ## 102
 
-“He called me”—“I have something to tell you”—to a lonely place; and I sat near him, attentive in my eagerness. Then, as he murmured something at my ear, he smelt my face and seized me—and I, friend, seized him hard by the lip!
+“He called me”—“I have something to tell you”—to a lonely place; and I sat near him, attentive in my eagerness. Then, as he murmured something at my ear, he smelt my face and seized me by the braid—and I, friend, seized him hard by the lip!
 
 > The heroine tells her friend.
 

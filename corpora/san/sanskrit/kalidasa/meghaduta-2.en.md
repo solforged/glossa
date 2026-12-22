@@ -59,7 +59,7 @@ A single wishing tree there brings forth the whole adornment of women: bright ga
 
 ## 2.13
 
-There the horses are dark as leaves and rival the sun’s steeds; there are elephants rising like mountains, rain-bearing like you, from the flow of rut; and there are warriors who stood in battle against the ten-faced Rāvaṇa, whose gleam of ornaments is put in the shade by the scars of Candrahāsa’s blade.
+There the horses are dark as leaves and rival the sun’s steeds; there are elephants rising like mountains, rain-bearing like you, from the flow of rut; and there are foremost warriors who stood in battle against the ten-faced Rāvaṇa, whose gleam of ornaments is put in the shade by the scars of Candrahāsa’s blade.
 
 > *Pratidaśamukham* is taken as “facing Rāvaṇa”; Candrahāsa is Rāvaṇa’s sword. The scars are the glory the warriors wear in place of jewels.
 
@@ -161,7 +161,7 @@ Her eye, its sidelong glance hemmed in by her hair, dull for lack of kohl, has f
 
 ## 2.36
 
-Her left thigh, too, now losing the marks of my nails, and robbed by fate of the net of pearls it knew so long, will be trembling—that thigh, fit for me at love’s end, pale as the stem of a fresh plantain.
+Her left thigh, too, now losing the marks of my nails, and robbed by fate of the net of pearls it knew so long, will be trembling—that thigh my hand was wont to stroke after love, pale as the stem of a fresh plantain.
 
 ## 2.37
 

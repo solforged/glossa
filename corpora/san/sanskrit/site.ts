@@ -12,28 +12,30 @@ const SOURCES = {
   en: "The reader’s own draft (AI-assisted, 2026)",
 } as const;
 
-/** A canto of the Araṇyakāṇḍa, the third book of the Rāmāyaṇa. */
-const aranyakanda = (canto: number, english: string, summary: string) => ({
-  slug: `ramayana-3-${canto}`,
-  abbr: `Rām. 3.${canto}`,
-  title: `Rāmāyaṇa, Araṇyakāṇḍa ${canto}`,
+/** The cantos of a book of the Rāmāyaṇa, under the episode they belong to. */
+const kanda = (book: number, name: string, group: string) => (canto: number, english: string, summary: string) => ({
+  slug: `ramayana-${book}-${canto}`,
+  abbr: `Rām. ${book}.${canto}`,
+  title: `Rāmāyaṇa, ${name} ${canto}`,
   english,
   summary,
   collection: "valmiki",
-  group: "The Abduction of Sītā",
+  group,
   levels: [{ name: "Book" }, { name: "Canto" }, { name: "Verse" }],
   sources: SOURCES,
 });
+const aranyakanda = kanda(3, "Araṇyakāṇḍa", "The Abduction of Sītā");
+const sundarakanda = kanda(5, "Sundarakāṇḍa", "Hanumān in Laṅkā");
 
 const valmiki: Collection = {
   info: {
     id: "valmiki",
     title: "Vālmīki",
-    subtitle: "Rāmāyaṇa · the first śloka and the abduction of Sītā",
+    subtitle: "Rāmāyaṇa · the first śloka, the abduction of Sītā and Hanumān in Laṅkā",
     group: "Epic",
     notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
   },
-  groups: ["Rāmāyaṇa", "The Abduction of Sītā"],
+  groups: ["Rāmāyaṇa", "The Abduction of Sītā", "Hanumān in Laṅkā"],
   credits: "",
   works: [{
     slug: "ramayana-1-1",
@@ -103,6 +105,110 @@ const valmiki: Collection = {
     aranyakanda(54, "The grove of aśoka trees",
       "Sītā, with a blade of grass set between them, answers that Rāma will destroy him. Rāvaṇa gives her twelve " +
       "months to yield and has her taken to the grove of aśoka trees, to be guarded by demon women."),
+    sundarakanda(1, "The leap across the ocean",
+      "Hanumān leaps from Mount Mahendra across the ocean to Laṅkā. On the way the mountain Maināka rises from the sea " +
+      "to offer him rest, Surasā, the mother of serpents, tries his strength, and the demoness Siṃhikā seizes his shadow."),
+    sundarakanda(2, "Laṅkā on its mountain",
+      "Hanumān surveys Laṅkā on its mountain, sees that no army could take it, and resolves to enter it at night in a " +
+      "small form so as not to be seen. At dusk, as the moon rises, he goes in."),
+    sundarakanda(3, "Into the city",
+      "Hanumān comes into Laṅkā and sees its splendor, its houses full of song and laughter, and the many-shaped demons " +
+      "who stand guard, and he makes his way to the house of the lord of the demons."),
+    sundarakanda(4, "Moonlight on Laṅkā",
+      "By the light of the full moon Hanumān looks into the houses of the demons at their pleasures and sees their " +
+      "wives, but nowhere does he see Sītā."),
+    sundarakanda(5, "The houses of the demon chiefs",
+      "Hanumān reaches the palace of Rāvaṇa, goes through the houses of the demon chiefs one after another, and sees " +
+      "the guards, elephants, halls and treasures of the king."),
+    sundarakanda(6, "The flying chariot",
+      "Among the houses of Rāvaṇa, Hanumān comes upon the flying chariot Puṣpaka with all its wrought wonders, but " +
+      "still does not find Sītā."),
+    sundarakanda(7, "The sleeping women",
+      "Searching for Sītā, Hanumān mounts the flying chariot Puṣpaka and passes into the great hall of Rāvaṇa, where " +
+      "the women of the king lie asleep after the night’s revels."),
+    sundarakanda(8, "Rāvaṇa asleep",
+      "Hanumān sees Rāvaṇa asleep on his couch among his women, and beside them Mandodarī, whom for a moment he takes " +
+      "to be Sītā."),
+    sundarakanda(9, "The drinking hall",
+      "Hanumān sees that the sleeping woman cannot be Sītā, goes through the drinking hall, and asks himself whether " +
+      "he has done wrong in looking on other men’s wives."),
+    sundarakanda(10, "The search begun again",
+      "Having searched every corner of the women’s quarters in vain, Hanumān fears that Sītā is dead and dreads to " +
+      "return, then rallies and begins to search again."),
+    sundarakanda(11, "Hanumān’s despair",
+      "Hanumān despairs: Sītā must have perished, and to go back with such news would be the death of Rāma and of all " +
+      "who love him. Then he thinks of the aśoka grove, which he has not yet searched, and turns toward it with a " +
+      "prayer to the gods."),
+    sundarakanda(12, "In the aśoka grove",
+      "Hanumān leaps into the aśoka grove, stripping the trees in his haste, and hides in a golden śiṃśapā tree above " +
+      "a stream, where he thinks Sītā must come."),
+    sundarakanda(13, "Sītā found",
+      "From his tree Hanumān looks over the aśoka grove and its shrine, and sees a thin, sorrowing woman among the " +
+      "demon women; by her looks and her ornaments he knows her for Sītā."),
+    sundarakanda(14, "Hanumān’s lament for Sītā",
+      "Hanumān grieves that such a woman should suffer so, and recalls all that has been done for her sake."),
+    sundarakanda(15, "The demon guards",
+      "By the light of the rising moon Hanumān sees the dreadful demon women who guard Sītā, and Sītā herself in their " +
+      "midst, and weeps for joy at having found her."),
+    sundarakanda(16, "Rāvaṇa comes to the grove",
+      "Toward dawn Rāvaṇa wakes and comes into the aśoka grove with a train of women carrying lamps, and Hanumān hides " +
+      "himself to watch."),
+    sundarakanda(17, "Sītā at Rāvaṇa’s coming",
+      "Sītā trembles at the sight of Rāvaṇa and crouches weeping on the ground, while he sets out to win her, to his " +
+      "own ruin."),
+    sundarakanda(18, "Rāvaṇa’s wooing",
+      "Rāvaṇa courts Sītā with sweet words, promising her jewels, pleasures and rule over all his queens, and " +
+      "disparaging the exiled Rāma."),
+    sundarakanda(19, "Sītā’s answer",
+      "Sītā, setting a blade of grass between herself and Rāvaṇa, scorns him, warns him that his sin will destroy " +
+      "Laṅkā, and foretells the coming of Rāma’s arrows."),
+    sundarakanda(20, "Rāvaṇa’s threat",
+      "Rāvaṇa threatens Sītā, giving her two months to yield; she answers him with defiance, and he orders the demon " +
+      "women to bend her to his will before Dhānyamālinī leads him away."),
+    sundarakanda(21, "The demon women’s counsel",
+      "When Rāvaṇa has gone, the demon women crowd round Sītā and urge her to accept him."),
+    sundarakanda(22, "Threats of the demon women",
+      "The demon women revile and threaten Sītā; she refuses them, and they talk of killing and devouring her, until " +
+      "she breaks down and weeps."),
+    sundarakanda(23, "Sītā clings to the aśoka",
+      "Sītā clings to a branch of the aśoka and laments, longing for death that will not come."),
+    sundarakanda(24, "Sītā’s defiance and despair",
+      "Rolling on the ground in her grief, Sītā declares that she will never yield to Rāvaṇa, wonders why Rāma has " +
+      "not come, and foretells the ruin of Laṅkā."),
+    sundarakanda(25, "Trijaṭā’s dream",
+      "The old demon woman Trijaṭā tells of a dream that foretells Rāma’s victory and Rāvaṇa’s ruin, and bids her " +
+      "companions seek Sītā’s pardon."),
+    sundarakanda(26, "The good omens",
+      "Sītā resolves to die and takes hold of a branch of the tree, when good omens show themselves to her."),
+    sundarakanda(27, "Sītā’s grief lifts",
+      "Good omens show themselves on Sītā’s body, and her grief lifts."),
+    sundarakanda(28, "Hanumān takes counsel",
+      "Hanumān weighs how he may speak to Sītā without frightening her or betraying himself to her guards, and settles " +
+      "on telling of Rāma."),
+    sundarakanda(29, "The story of Rāma",
+      "Within Sītā’s hearing Hanumān tells the story of Rāma, and she looks up and sees him in the tree."),
+    sundarakanda(30, "Sītā sees the monkey",
+      "Sītā, seeing a monkey in the tree, is shaken and wonders whether she dreams."),
+    sundarakanda(31, "Sītā tells her story",
+      "Hanumān asks Sītā who she is, and she tells him her story, from Kaikeyī’s demand to her own abduction."),
+    sundarakanda(32, "Rāma’s messenger",
+      "Hanumān gives Sītā the greetings of Rāma, Lakṣmaṇa and Sugrīva; as he comes nearer she fears he is Rāvaṇa in " +
+      "disguise, and he seeks to reassure her."),
+    sundarakanda(33, "The marks of Rāma",
+      "Sītā asks how Hanumān came to know Rāma and what Rāma looks like. Hanumān describes him, tells how the monkeys " +
+      "came to search for her, and speaks of his own birth; and at last she believes him."),
+    sundarakanda(34, "Rāma’s ring",
+      "Hanumān gives Sītā Rāma’s ring. She asks after her husband, and Hanumān tells her how he grieves for her."),
+    sundarakanda(35, "Hanumān offers to carry her",
+      "Hanumān offers to carry Sītā back to Rāma on his back, and shows her his full size; she declines."),
+    sundarakanda(36, "The token",
+      "Hanumān approves Sītā’s answer and asks for a token. She tells him of the crow that once attacked her on " +
+      "Mount Citrakūṭa, sends her messages, and gives him the jewel from her hair."),
+    sundarakanda(37, "Sītā’s doubt",
+      "Sītā asks how an army can ever cross the ocean; Hanumān assures her that the monkeys can, and that Rāma will " +
+      "come."),
+    sundarakanda(38, "The parting",
+      "Sītā gives Hanumān a last message and a memory to carry to Rāma, and he takes his leave of her."),
   ],
 };
 

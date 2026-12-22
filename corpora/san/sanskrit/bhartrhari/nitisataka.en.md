@@ -449,7 +449,7 @@ In forest or battle, amid enemies, water or fire, on the great ocean or a mounta
 
 ## 98
 
-Worship her, the blessed Good Action, who makes the good into villains and the learned into fools, friends into haters, and in an instant turns nectar, before your eyes, into hālāhala poison. Honour her, O good man, if you would enjoy the fruit you desire; do not set vain store by your many virtues, when calamities come.
+Worship her, the blessed Good Action, who turns villains into good men and fools into the learned, haters into friends, who makes the unseen plain before your eyes, and in an instant turns hālāhala poison into nectar. Honour her, O good man, if you would enjoy the fruit you desire; do not set vain store by your many virtues, when calamities come.
 
 > *Hālāhala* is the deadly poison that rose at the churning of the ocean. *Satkriyā* can mean “good action” or “hospitality, honour”; the rendering follows the preceding verses on the power of deeds.
 
@@ -459,9 +459,9 @@ Whoever sets about any work, good or bad, the wise man should first weigh carefu
 
 ## 100
 
-Cooking sesame seeds in a lapis lazuli pot over fires of sandalwood; ploughing the earth with golden ploughshare-tips for the sake of an arka root; making a hedge of camphor-blocks round kodrava millet—such is the unlucky man who, having reached this land of action, does not act.
+Cooking sesame seeds in a lapis lazuli pot over fires of sandalwood; ploughing the earth with golden ploughshare-tips for the sake of an arka root; making a hedge of camphor-blocks round kodrava millet—such is the unlucky man who, having reached this land of action, practises no austerity.
 
-> *Karmabhūmi*, “land of action”, is this world, where deeds are done and bear fruit. *Carati* has no object in the text; “act” is supplied.
+> *Karmabhūmi*, “land of action”, is this world, where deeds are done and bear fruit.
 
 ## 101
 
@@ -486,8 +486,6 @@ The steadfastness of the steadfast cannot be wiped away, however they are ill-tr
 ## 106
 
 He whose heart the arrow-glances of women do not cleave, anger does not burn, and whom the nooses of greed and the many objects of sense do not drag away—that steadfast man conquers this whole triple world.
-
-> The text lacks the subject of *na nirdahati*; “anger” (*kopa*) is supplied from the usual reading.
 
 ## 107
 

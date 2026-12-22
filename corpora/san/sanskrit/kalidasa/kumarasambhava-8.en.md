@@ -69,7 +69,7 @@ For a few days love was somehow made by Sthāṇu and by her; gradually, as she 
 
 ## 8.14
 
-She embraced her beloved, pressed against his chest; she did not withhold the mouth he sought; his hand, gone slack, she stopped.
+She embraced her beloved, pressed against his chest; she did not withhold the mouth he sought; his hand, grown eager to undo her girdle, she checked, though only feebly.
 
 ## 8.15
 
@@ -87,7 +87,7 @@ The skill in love that the young woman learned, becoming in private the pupil of
 
 ## 8.18
 
-Shaking her tender hand-shoots in pain, she soothed her lower lip, bitten and released, for a moment with the cool crescent that Śūlin bore on his crest.
+Shaking her tender hand-shoots in pain, Ambikā soothed her lower lip, bitten and released, for a moment with the cool crescent that Śūlin bore on his crest.
 
 > The crescent moon on Śiva’s head; Śūlin is “the Trident-bearer”.
 
@@ -171,7 +171,7 @@ Look: the sun, hanging at the edge of the western horizon, has made with his lon
 
 ## 8.35
 
-The tusked boars, leaders of the herds in the forest, having churned up the pool and passed the heat of the day, climb out as though with brittle lotus shoots bitten off still in their mouths.
+The tusked boars, leaders of the herds in the forest, having churned up the pool thick with mud and passed the heat of the day, climb out as though with brittle lotus shoots bitten off still in their mouths.
 
 ## 8.36
 

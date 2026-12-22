@@ -87,7 +87,7 @@ Then, having judged weighty the speech delivered by his beloved, which was dear 
 
 ## 2.18
 
-“The lion lives on elephants, their faces wet with rut, that he has killed himself; by his vigour, surely, a great man in the world seeks prosperity from no one else.
+“The lion lives on elephants, their faces wet with rut, that he has killed himself; the great man, surely, who makes the world look small beside his energy, seeks prosperity from no one else.
 
 ## 2.19
 

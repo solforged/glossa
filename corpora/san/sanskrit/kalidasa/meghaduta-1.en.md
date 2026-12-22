@@ -25,7 +25,7 @@ Standing before it, which stirred his longing, the servant of the king of kings 
 
 ## 1.4
 
-With the rains at hand, wishing to keep his beloved alive and to send her news of his well-being by the cloud, he offered it a welcome of fresh kuṭaja blossoms and greeted it gladly.
+With the rains at hand, wishing to keep his beloved alive and to send her news of his well-being by the cloud, he offered it a welcome of fresh kuṭaja blossoms and gladly greeted it with words of affection.
 
 ## 1.5
 
@@ -105,9 +105,9 @@ Having poured out your rain, take Revā’s water, pungent and scented with the 
 
 ## 1.22
 
-The deer, having seen the nīpa tawny-green with half-grown filaments, having grazed in the forests on the kandalī plants whose first buds have opened, and breathing the earth’s richer fragrance, will point out your path as you let fall your drops.
+The deer, having seen the nīpa tawny-green with half-grown filaments, having grazed in the forests on the kandalī plants along the marshes, whose first buds have opened, and breathing the earth’s richer fragrance, will point out your path as you let fall your drops.
 
-> The sentence runs across DCS’s line break: “kandalīś” ends the first line and its verb “jagdhvā” begins the second.
+> The sentence runs across DCS’s line break: “kandalīś” belongs to the first line and its verb “jagdhvā” begins the second.
 
 ## 1.23
 
@@ -201,9 +201,7 @@ At that hour the tears of wives whose lovers have wronged them are to be dried b
 
 ## 1.44
 
-In the water of the river Gambhīrā, clear as a tranquil mind, your reflected self, lovely by nature, will find entry. So you ought not, out of steadiness of heart, to make vain her glances, white as night lilies—
-
-> DCS’s text breaks off here, mid-sentence, after *moghīkartum* (“to make vain”); the rest of the verse is missing and is not supplied.
+In the water of the river Gambhīrā, clear as a tranquil mind, your reflected self, lovely by nature, will find entry. So you ought not, out of steadiness of heart, to make vain her glances, the darting leaps of little fish, white as night lilies.
 
 ## 1.45
 

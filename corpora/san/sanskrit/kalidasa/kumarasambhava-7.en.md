@@ -331,7 +331,7 @@ The women, drinking him in with their eyes, as he alone was to be seen, did not 
 
 ## 7.68
 
-“By this alliance with Īśvara, longed for in his heart’s wishes, the king of mountains will now hold his head even higher—it is already lofty from bearing the earth.”
+“By this alliance with Īśvara, friend, longed for in his heart’s wishes, the king of mountains will now hold his head even higher—it is already lofty from bearing the earth.”
 
 ## 7.69
 
@@ -433,7 +433,7 @@ Over the two Lakṣmī held up a lotus as a parasol, its long stalk for a handle
 
 ## 7.90
 
-Sarasvatī addressed that couple in two kinds of speech: the excellent bridegroom in a language purified by refinement, and the bride in one that was easily grasped in its composition.
+Sarasvatī praised that couple in two kinds of speech: the excellent bridegroom in a language purified by refinement, and the bride in one that was easily grasped in its composition.
 
 > The two kinds of speech are traditionally taken as Sanskrit (saṃskṛta, “refined”) and Prākrit.
 

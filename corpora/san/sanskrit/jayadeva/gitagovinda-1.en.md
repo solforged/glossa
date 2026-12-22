@@ -127,7 +127,7 @@ Homage to you, Kṛṣṇa, maker of the ten forms: you who lift up the Vedas, w
 
 ## 1.22
 
-You who wear earrings, who wear the lovely forest garland: victory, victory, god Hari!
+You who rest on the round breast of Kamalā, who wear earrings and the lovely forest garland: victory, victory, god Hari!
 
 > The second song begins here; its refrain is “jaya jayadeva hare”. *Deva* means “god”; the same syllables also yield the poet’s name, Jayadeva.
 
@@ -169,7 +169,7 @@ This auspicious, radiant song of the poet Śrī Jayadeva brings joy. Victory, vi
 
 ## 1.30
 
-May the chest of Madhusūdana, stamped with saffron clinging from the embrace of the slopes of Padmā’s breasts, as if showing his love openly, fulfil what you hold dear.
+May the chest of Madhusūdana, stamped with saffron clinging from the embrace of the slopes of Padmā’s breasts, as if showing his love openly, and streaming with the sweat of love’s play, fulfil what you hold dear.
 
 > Padmā: Lakṣmī, Viṣṇu’s consort. Madhusūdana, “slayer of Madhu”, is an epithet of Kṛṣṇa.
 
@@ -195,7 +195,7 @@ Hari plays in this spring rich with sap, dancing with the young women, friend—
 
 ## 1.35
 
-Where the masses of kiṃśuka flowers, bright as the claws of Love, tear the hearts of young men.
+Where the tamāla trees with their wreaths of new leaves yield to the rush of musk fragrance, and the masses of kiṃśuka flowers, bright as the claws of Love, tear the hearts of young men.
 
 > The red kiṃśuka (palāśa) blossom is compared to the claws of Manasija, “mind-born”, Kāma.
 
@@ -205,7 +205,7 @@ Hari plays in this spring rich with sap, dancing with the young women, friend—
 
 ## 1.37
 
-Where the clusters of pāṭali blossoms, joined by bees, make a show of the love-god’s quiver, Hari plays in this spring rich with sap, dancing with the young women, friend—in the spring that is so hard to bear for those parted from their lovers.
+Where the blossoming kesara flowers gleam like the golden staff of King Love, and the clusters of pāṭali blossoms, joined by bees, make a show of the love-god’s quiver, Hari plays in this spring rich with sap, dancing with the young women, friend—in the spring that is so hard to bear for those parted from their lovers.
 
 > The bees (*śilīmukha*, “arrow-faced”) on the pāṭali (trumpet-flower) blossoms make them look like the quiver of Smara (Kāma).
 
@@ -227,11 +227,11 @@ This song of the glorious Jayadeva, whose essence is remembering the feet of Har
 
 ## 1.42
 
-Perfuming the woods with the fragrant powders that the quivering pollen of half-opened jasmine creepers brings to light, the friend of the ketakī’s scent burns the heart here.
+Perfuming the woods with the fragrant powders that the quivering pollen of half-opened jasmine creepers brings to light, the wind, friend of the ketakī’s scent and very breath of the advancing god of love, burns the heart here.
 
 ## 1.43
 
-These days, which bring forth a fever in the ear, are somehow, somehow got through by travellers.
+These days, when the ears are fevered by the soft cries of cuckoos sporting on mango shoots set shaking by bees greedy for the scent of the opening honey, are somehow, somehow got through by travellers, thanks to the joy of union with their dearest that they win for a moment in intent thought.
 
 > “Fever of the ear” (*karṇajvara*): distress that comes through hearing, taken here as the sounds of spring that torment parted lovers.
 

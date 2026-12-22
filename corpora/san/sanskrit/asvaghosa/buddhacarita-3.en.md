@@ -85,7 +85,7 @@ Then, at the windows, there was no calm among those women—crowded together fro
 
 ## 3.19
 
-Emerging from the windows, the lotus-faces of the women shone like lotuses fastened to the mansions.
+Emerging from the windows, the lotus-faces of the women, their earrings jostling one another, shone like lotuses fastened to the mansions.
 
 ## 3.20
 

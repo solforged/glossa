@@ -161,8 +161,6 @@ Even now, as I was being led away from the bedchamber by captors whose dreadful,
 
 Even now by night and day my heart is tormented, because I no longer see before me at every step the face of my beloved, lovely as the full moon, whose charm shames Rati and breaks the pride of Kāma.
 
-> The text has a corrupt word after *niśi* (printed *divāṭṝ*); *divā* (“by day”) is evidently meant.
-
 ## 33
 
 Even now I think of her with unwavering mind, the attentive young woman who is my hope of life, the essence of whose burden of fresh youth no other man has enjoyed; may she alone be my refuge, even in another birth.
@@ -195,7 +193,7 @@ Even now no one in the world can describe her, my wife, whose like has never bee
 
 Even now I do not know her: is she Śiva’s wife fallen under a curse from the lord of the gods, or else Kṛṣṇa’s Lakṣmī? Or was she made by the Creator himself to bewilder the world, or out of a wish to see a jewel among young women?
 
-> *Kṛṣṇalakṣmī* can mean Lakṣmī as Kṛṣṇa’s consort or “dark Lakṣmī”. The last word of the verse is corrupt in the text; *dṛkṣayā vā* (“or out of a wish to see”) is evidently meant.
+> *Kṛṣṇalakṣmī* can mean Lakṣmī as Kṛṣṇa’s consort or “dark Lakṣmī”.
 
 ## 40
 
@@ -205,7 +203,7 @@ Even now I see the kohl of her eyes, her radiant face, her two ears at rest for 
 
 ## 41
 
-Even now her face, made of nectar, pale with the radiance of the spotless autumn moon, would steal the heart even of a sage, let alone mine; if I could reach it, my mind is set on kissing and drinking it without pause.
+Even now her face, made of nectar, pale with the radiance of the spotless autumn moon, would steal the heart even of a sage, let alone mine; if I could reach it, I would kiss and drink it without pause: so my heart aches.
 
 ## 42
 

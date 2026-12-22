@@ -1,0 +1,198 @@
+# The reader's own reading of a word in a sentence's text line, written here from the verse, where DCS leaves the word
+# out of its analysis or reads it wrongly: work, verse.half, the word's place in the line (from 0, after TEXT_REPAIRS),
+# the word as printed, and its parts as DCS would give them, "lemma UPOS features unsandhied" joined by " + " ("_" for
+# no features). A sixth column lists the DCS tokens a wrong reading stands for. build.ts throws on a word that neither
+# DCS nor this file reads, and on an entry it does not use.
+meghaduta-1	4.2	6	prītipramukhavacanaṃ	prīti NOUN Case=Cpd prīti + pramukha ADJ Case=Cpd pramukha + vacana NOUN Case=Acc|Gender=Neut|Number=Sing vacanam
+meghaduta-1	11.2	0	ā	ā ADP _ ā
+meghaduta-1	22.1	7	cānukaccham	ca CONJ _ ca + anu ADP _ anu + kaccha NOUN Case=Acc|Gender=Masc|Number=Sing kaccham
+meghaduta-1	44.2	8	caṭulaśaphorodvartanaprekṣitāni	caṭula ADJ Case=Cpd caṭula + śaphara NOUN Case=Cpd śaphara + udvartana NOUN Case=Cpd udvartana + prekṣita NOUN Case=Acc|Gender=Neut|Number=Plur prekṣitāni
+meghaduta-2	13.2	0	yodhāgraṇyaḥ	yodha NOUN Case=Cpd yodha + agraṇī NOUN Case=Nom|Gender=Masc|Number=Plur agraṇyaḥ
+meghaduta-2	36.2	3	hastasaṃvāhanānāṃ	hasta NOUN Case=Cpd hasta + saṃvāhana NOUN Case=Gen|Gender=Neut|Number=Plur saṃvāhanānām
+kumarasambhava-1	20.2	4	avedanājñaṃ	a PART _ a + vedanā NOUN Case=Cpd vedanā + jña ADJ Case=Acc|Gender=Masc|Number=Sing jñam
+kumarasambhava-1	24.1	5	cakāse	kāś VERB Tense=Past|Mood=Ind|Person=3|Number=Sing cakāse
+kumarasambhava-1	26.2	0	u	u PART _ u
+kumarasambhava-2	37.2	4	ā	ā ADP _ ā
+kumarasambhava-2	51.1	4	senānyaṃ	senānī NOUN Case=Acc|Gender=Masc|Number=Sing senānyam
+kumarasambhava-3	15.1	5	senānyam	senānī NOUN Case=Acc|Gender=Masc|Number=Sing senānyam
+kumarasambhava-5	21.1	6	dadhau	dhā VERB Tense=Past|Mood=Ind|Person=3|Number=Sing dadhau
+kumarasambhava-5	22.2	3	pāraṇāvidhir	pāraṇa NOUN Case=Cpd pāraṇā + vidhi NOUN Case=Nom|Gender=Masc|Number=Sing vidhiḥ
+kumarasambhava-5	76.2	1	nirāśiṣaḥ	nirāśis ADJ Case=Gen|Gender=Masc|Number=Sing nirāśiṣaḥ
+kumarasambhava-5	86.2	0	ahnāya	ahnāya ADV _ ahnāya
+kumarasambhava-6	2.2	1	ivābhyāśe	iva PART _ iva + abhyāśa NOUN Case=Loc|Gender=Masc|Number=Sing abhyāśe
+kumarasambhava-6	2.2	3	parabhṛtāmukhī	parabhṛta NOUN Case=Cpd parabhṛtā + mukha NOUN Case=Nom|Gender=Fem|Number=Sing mukhī
+kumarasambhava-6	40.1	1	vyajyante	vyañj VERB Tense=Pres|Mood=Ind|Voice=Pass|Person=3|Number=Plur vyajyante
+kumarasambhava-6	41.2	1	apaurādaranirmitā	a PART _ a + paura NOUN Case=Cpd paura + ādara NOUN Case=Cpd ādara + nirmā VERB Case=Nom|Gender=Fem|Number=Sing|VerbForm=Part nirmitā
+kumarasambhava-6	45.2	4	ā	ā ADP _ ā
+kumarasambhava-6	49.2	1	bhāskarālīva	bhāskara NOUN Case=Cpd bhāskara + āli NOUN Case=Nom|Gender=Fem|Number=Sing ālī + iva PART _ iva
+kumarasambhava-6	65.1	1	agraṇyam	agraṇī NOUN Case=Acc|Gender=Masc|Number=Sing agraṇyam
+kumarasambhava-6	68.1	1	adhāsyat	dhā VERB Tense=Fut|Mood=Cond|Person=3|Number=Sing adhāsyat
+kumarasambhava-7	68.2	1	āli	āli NOUN Case=Voc|Gender=Fem|Number=Sing āli
+kumarasambhava-7	71.1	1	anvag	anvañc ADV _ anvak
+kumarasambhava-7	90.1	7	nunāva	nu VERB Tense=Past|Mood=Ind|Person=3|Number=Sing nunāva
+kumarasambhava-8	14.2	0	mekhalāpaṇayalolatāṃ	mekhalā NOUN Case=Cpd mekhalā + apanaya NOUN Case=Cpd apaṇaya + lolatā NOUN Case=Acc|Gender=Fem|Number=Sing lolatām
+kumarasambhava-8	18.1	2	ambikā	ambikā NOUN Case=Nom|Gender=Fem|Number=Sing ambikā
+kumarasambhava-8	31.1	2	dūrayaty	dūray VERB Tense=Pres|Mood=Ind|Person=3|Number=Sing dūrayati
+kumarasambhava-8	35.1	3	gāḍhapaṅkam	gāḍha ADJ Case=Cpd gāḍha + paṅka NOUN Case=Acc|Gender=Neut|Number=Sing paṅkam
+kumarasambhava-8	70.2	4	ā	ā ADP _ ā
+nitisataka	6.2	3	kṣārāmbudher	kṣāra ADJ Case=Cpd kṣāra + ambudhi NOUN Case=Gen|Gender=Masc|Number=Sing ambudheḥ
+nitisataka	74.1	3	candro	candra NOUN Case=Nom|Gender=Masc|Number=Sing candraḥ
+nitisataka	74.1	4	vikāsayati	vikāsay VERB Tense=Pres|Mood=Ind|Person=3|Number=Sing vikāsayati
+nitisataka	93.2	12	mārjituṃ	mṛj VERB VerbForm=Inf mārjitum
+nitisataka	98.1	11	parokṣam	parokṣa ADJ Case=Acc|Gender=Neut|Number=Sing parokṣam
+nitisataka	100.2	12	tapo	tapas NOUN Case=Acc|Gender=Neut|Number=Sing tapaḥ
+nitisataka	106.1	7	kopakṛśānutāpaḥ	kopa NOUN Case=Cpd kopa + kṛśānu NOUN Case=Cpd kṛśānu + tāpa NOUN Case=Nom|Gender=Masc|Number=Sing tāpaḥ
+buddhacarita-3	19.1	2	parasparāyāsitakuṇḍalāni	paraspara ADJ Case=Cpd paraspara + āyāsay VERB Case=Cpd|VerbForm=Part āyāsita + kuṇḍala NOUN Case=Nom|Gender=Neut|Number=Plur kuṇḍalāni
+buddhacarita-13	20.1	0	ajānusakthā	a PART _ a + jānu NOUN Case=Cpd jānu + sakthi NOUN Case=Nom|Gender=Masc|Number=Plur sakthāḥ
+buddhacarita-13	29.1	0	viṣvag	viṣvañc ADV _ viṣvak
+buddhacarita-13	44.1	1	nirjigilur	nirgṛ VERB Tense=Past|Mood=Ind|Person=3|Number=Plur nirjigiluḥ
+kiratarjuniya-1	23.1	4	āvāridhi	ā ADP _ ā + vāridhi NOUN Case=Acc|Gender=Neut|Number=Sing vāridhi
+kiratarjuniya-1	36.1	2	viṣvag	viṣvañc ADV _ viṣvak
+kiratarjuniya-2	18.2	0	laghayan	laghay VERB Case=Nom|Gender=Masc|Number=Sing|Tense=Pres|VerbForm=Part laghayan
+amarusataka	26.1	7	savibhramāṅgavalanāvakroktisaṃsūcanam	sa ADV _ sa + vibhrama NOUN Case=Cpd vibhrama + aṅga NOUN Case=Cpd aṅga + valana NOUN Case=Cpd valana + vakra ADJ Case=Cpd vakra + ukti NOUN Case=Cpd ukti + saṃsūcana NOUN Case=Acc|Gender=Neut|Number=Sing saṃsūcanam
+amarusataka	67.1	8	badhāna	bandh VERB Tense=Pres|Mood=Imp|Person=2|Number=Sing badhāna
+amarusataka	74.1	0	ā	ā ADP _ ā
+amarusataka	100.2	1	yenaivaṃ	yad PRON Case=Ins|Gender=Masc|Number=Sing yena + evam ADV _ evam
+amarusataka	102.2	6	dharmille	dhammilla NOUN Case=Loc|Gender=Masc|Number=Sing dharmille
+ramayana-1-1	61.1	0	astreṇonmuham	astra NOUN Case=Ins|Gender=Neut|Number=Sing astreṇa + unmuc VERB Case=Acc|Gender=Masc|Number=Sing|VerbForm=Part unmuham
+ramayana-1-1	71.2	0	nirāmayo	nirāmaya ADJ Case=Nom|Gender=Masc|Number=Sing nirāmayaḥ
+ramayana-1-1	73.2	1	cāgnijaṃ	ca CONJ _ ca + agnija ADJ Case=Nom|Gender=Neut|Number=Sing agnijam
+ramayana-1-2	7.1	3	vālmīkena	vālmīka NOUN Case=Ins|Gender=Masc|Number=Sing vālmīkena
+ramayana-3-40	19.2	0	viṭapīnāṃ	viṭapin NOUN Case=Gen|Gender=Masc|Number=Plur viṭapīnām
+ramayana-3-44	7.1	0	śīghrasrotāś	śīghra ADJ Case=Cpd śīghra + srotas NOUN Case=Nom|Gender=Fem|Number=Sing srotāḥ
+ramayana-3-44	20.1	1	cārudati	cāru ADJ Case=Cpd cāru + dat NOUN Case=Voc|Gender=Fem|Number=Sing dati
+ramayana-3-44	21.1	0	karāntamitamadhyāsi	kara NOUN Case=Cpd kara + anta NOUN Case=Cpd anta + mā VERB Case=Cpd|VerbForm=Part mita + madhyā NOUN Case=Nom|Gender=Fem|Number=Sing madhyā + as VERB Tense=Pres|Mood=Ind|Person=2|Number=Sing asi
+ramayana-3-44	33.2	1	udveṣṭum	udveṣṭ VERB VerbForm=Inf udveṣṭum
+ramayana-3-49	14.1	3	pāvakārciṣam	pāvaka NOUN Case=Cpd pāvaka + arcis NOUN Case=Acc|Gender=Masc|Number=Sing arciṣam
+ramayana-3-49	27.2	2	svayambhūr	svayambhū NOUN Case=Nom|Gender=Masc|Number=Sing svayambhūḥ
+ramayana-3-50	28.2	3	kakṣyeva	kakṣyā NOUN Case=Nom|Gender=Fem|Number=Sing kakṣyā + iva PART _ iva
+ramayana-3-51	8.1	0	dhik	dhik ADV _ dhik
+ramayana-3-51	8.2	2	dhik	dhik ADV _ dhik
+ramayana-3-52	25.1	3	bhavadbhī	bhavat ADJ Case=Ins|Gender=Masc|Number=Plur bhavadbhiḥ
+ramayana-3-53	23.1	2	kṛthā	kṛ VERB Tense=Past|Mood=Jus|Person=2|Number=Sing kṛthāḥ
+ramayana-3-54	31.1	2	śokaparītāṅgī	śoka NOUN Case=Cpd śoka + parī VERB Case=Cpd|VerbForm=Part parīta + aṅga NOUN Case=Nom|Gender=Fem|Number=Sing aṅgī
+gitagovinda-1	22.1	0	śritakamalākucamaṇḍala	śri VERB Case=Cpd|VerbForm=Part śrita + kamalā NOUN Case=Cpd kamalā + kuca NOUN Case=Cpd kuca + maṇḍala NOUN Case=Voc|Gender=Masc|Number=Sing maṇḍala
+gitagovinda-1	22.1	2	e	e INTJ _ e
+gitagovinda-1	23.1	2	e	e INTJ _ e
+gitagovinda-1	24.1	2	e	e INTJ _ e
+gitagovinda-1	25.1	2	e	e INTJ _ e
+gitagovinda-1	26.1	2	e	e INTJ _ e
+gitagovinda-1	27.1	2	e	e INTJ _ e
+gitagovinda-1	28.1	2	e	e INTJ _ e
+gitagovinda-1	29.1	4	e	e INTJ _ e
+gitagovinda-1	30.2	2	khelatanaṅgakhedasvedāmbupūram	khel VERB Case=Cpd|Tense=Pres|VerbForm=Part khelat + anaṅga NOUN Case=Cpd anaṅga + kheda NOUN Case=Cpd kheda + sveda NOUN Case=Cpd sveda + ambu NOUN Case=Cpd ambu + pūra NOUN Case=Acc|Gender=Masc|Number=Sing pūram
+gitagovinda-1	35.1	0	mṛgamadasaurabharabhasavaśaṃvadanavadalamālatamāle	mṛga NOUN Case=Cpd mṛga + mada NOUN Case=Cpd mada + saurabha NOUN Case=Cpd saurabha + rabhasa NOUN Case=Cpd rabhasa + vaśaṃvada ADJ Case=Cpd vaśaṃvada + nava ADJ Case=Cpd nava + dala NOUN Case=Cpd dala + mālā NOUN Case=Cpd māla + tamāla NOUN Case=Loc|Gender=Masc|Number=Sing tamāle
+gitagovinda-1	37.1	0	madanamahīpatikanakadaṇḍarucikesarakusumavikāse	madana NOUN Case=Cpd madana + mahīpati NOUN Case=Cpd mahīpati + kanaka NOUN Case=Cpd kanaka + daṇḍa NOUN Case=Cpd daṇḍa + ruci NOUN Case=Cpd ruci + kesara NOUN Case=Cpd kesara + kusuma NOUN Case=Cpd kusuma + vikāsa NOUN Case=Loc|Gender=Masc|Number=Sing vikāse
+gitagovinda-1	42.2	5	prasaratasamabāṇaprāṇavatgandhavāhaḥ	prasṛ VERB Case=Cpd|Tense=Pres|VerbForm=Part prasarat + asamabāṇa NOUN Case=Cpd asamabāṇa + prāṇavat ADJ Case=Cpd prāṇavat + gandhavāha NOUN Case=Nom|Gender=Masc|Number=Sing gandhavāhaḥ
+gitagovinda-1	43.1	0	unmīlanmadhugandhalubdhamadhupavyādhūtacūtāṅkurakrīḍatkokilakākalīkalakalaiḥ	unmīl VERB Case=Cpd|Tense=Pres|VerbForm=Part unmīlat + madhu NOUN Case=Cpd madhu + gandha NOUN Case=Cpd gandha + lubh VERB Case=Cpd|VerbForm=Part lubdha + madhupa NOUN Case=Cpd madhupa + vyādhū VERB Case=Cpd|VerbForm=Part vyādhūta + cūta NOUN Case=Cpd cūta + aṅkura NOUN Case=Cpd aṅkura + krīḍ VERB Case=Cpd|Tense=Pres|VerbForm=Part krīḍat + kokila NOUN Case=Cpd kokila + kākali NOUN Case=Cpd kākalī + kalakala NOUN Case=Ins|Gender=Masc|Number=Plur kalakalaiḥ
+gitagovinda-1	43.2	5	dhyānāvadhānakṣaṇaprāptaprāṇasamāsamāgamarasollāsaiḥ	dhyāna NOUN Case=Cpd dhyāna + avadhāna NOUN Case=Cpd avadhāna + kṣaṇa NOUN Case=Cpd kṣaṇa + prāp VERB Case=Cpd|VerbForm=Part prāpta + prāṇa NOUN Case=Cpd prāṇa + sama ADJ Case=Cpd samā + samāgama NOUN Case=Cpd samāgama + rasa NOUN Case=Cpd rasa + ullāsa NOUN Case=Ins|Gender=Masc|Number=Plur ullāsaiḥ
+hitopadesa-0	14.2	12	kanyaiva	kanyā NOUN Case=Nom|Gender=Fem|Number=Sing kanyā + eva PART _ eva
+hitopadesa-0	14.2	13	janitā	jan VERB Case=Nom|Gender=Fem|Number=Sing|VerbForm=Part janitā
+rtusamhara-1	8.2	0	savallakīkākaligītanisvanair	sa ADV _ sa + vallakī NOUN Case=Cpd vallakī + kākali NOUN Case=Cpd kākali + gīta NOUN Case=Cpd gīta + nisvana NOUN Case=Ins|Gender=Masc|Number=Plur nisvanaiḥ
+rtusamhara-3	4.2	2	payodai	payoda NOUN Case=Ins|Gender=Masc|Number=Plur payodaiḥ
+rtusamhara-3	15.2	3	pattrāntalagnatuhināmbuvidhūyamānaḥ	pattra NOUN Case=Cpd pattra + anta NOUN Case=Cpd anta + lag VERB Case=Cpd|VerbForm=Part lagna + tuhina NOUN Case=Cpd tuhina + ambu NOUN Case=Cpd ambu + vidhū VERB Case=Nom|Gender=Masc|Number=Sing|Tense=Pres|Voice=Pass|VerbForm=Part vidhūyamānaḥ
+rtusamhara-4	4.2	4	ambujakāntibhāñji	ambuja NOUN Case=Cpd ambuja + kānti NOUN Case=Cpd kānti + bhāj ADJ Case=Acc|Gender=Neut|Number=Plur bhāñji
+rtusamhara-6	30.1	0	rucirakanakakāntīn	rucira ADJ Case=Cpd rucira + kanaka NOUN Case=Cpd kanaka + kānti NOUN Case=Acc|Gender=Masc|Number=Plur kāntīn
+rtusamhara-6	38.2	4	lokajit	loka NOUN Case=Cpd loka + jit ADJ Case=Nom|Gender=Masc|Number=Sing jit
+rtusamhara-6	38.2	8	vitarītarītu	vitṛ VERB Tense=Pres|Mood=Imp|Person=3|Number=Sing vitarītarītu
+caurapancasika	11.1	6	kṣutavati	kṣu VERB Case=Loc|Gender=Masc|Number=Sing|VerbForm=Part kṣutavati
+caurapancasika	26.2	6	śakyateti	śak VERB Tense=Pres|Mood=Ind|Voice=Pass|Person=3|Number=Sing śakyate + iti PART _ iti
+caurapancasika	28.2	1	skhaladvigaladaśrujalākulākṣīṃ	skhal VERB Case=Cpd|Tense=Pres|VerbForm=Part skhalat + vigal VERB Case=Cpd|Tense=Pres|VerbForm=Part vigalat + aśru NOUN Case=Cpd aśru + jala NOUN Case=Cpd jala + ākula ADJ Case=Cpd ākula + akṣa NOUN Case=Acc|Gender=Fem|Number=Sing akṣīm
+caurapancasika	30.2	3	udvattakeśanivahāṃ	udvṛt VERB Case=Cpd|VerbForm=Part udvatta + keśa NOUN Case=Cpd keśa + nivaha NOUN Case=Acc|Gender=Fem|Number=Sing nivahām
+caurapancasika	31.2	9	pāryateti	pāray VERB Tense=Pres|Mood=Ind|Voice=Pass|Person=3|Number=Sing pāryate + iti PART _ iti
+caurapancasika	32.1	3	divā	divā ADV _ divā
+caurapancasika	32.1	4	hṛdayaṃ	hṛdaya NOUN Case=Acc|Gender=Neut|Number=Sing hṛdayam
+caurapancasika	36.2	10	māṃ	mad PRON Case=Acc|Number=Sing mām
+caurapancasika	37.1	1	dhavati	dhāv VERB Tense=Pres|Mood=Ind|Person=3|Number=Sing dhavati
+caurapancasika	39.2	7	yuvatiratnadidṛkṣayā	yuvati NOUN Case=Cpd yuvati + ratna NOUN Case=Cpd ratna + didṛkṣā NOUN Case=Ins|Gender=Fem|Number=Sing didṛkṣayā
+caurapancasika	39.2	8	vā	vā CONJ _ vā
+caurapancasika	41.2	9	vyathate	vyath VERB Tense=Pres|Mood=Ind|Person=3|Number=Sing vyathate
+caurapancasika	43.1	4	'nyānyam	anya PRON Case=Cpd anya + anya PRON Case=Acc|Gender=Masc|Number=Sing anyam
+caurapancasika	47.2	0	aṅgāṃgasaṃgaparicumbanajātamohāṃ	aṅga NOUN Case=Cpd aṅga + aṅga NOUN Case=Cpd aṅga + saṅga NOUN Case=Cpd saṅga + paricumbana NOUN Case=Cpd paricumbana + jan VERB Case=Cpd|VerbForm=Part jāta + moha NOUN Case=Acc|Gender=Fem|Number=Sing mohām
+caurapancasika	49.1	4	nānyavidhinā	na PART _ na + anya PRON Case=Cpd anya + vidhi NOUN Case=Ins|Gender=Masc|Number=Sing vidhinā
+caurapancasika	49.1	5	kṣaṇam	kṣaṇa NOUN Case=Acc|Gender=Masc|Number=Sing kṣaṇam
+mahabharata-2-58	16.3	0	garīyāṃsau	garīyas ADJ Case=Nom|Gender=Masc|Number=Dual garīyāṃsau
+mahabharata-2-60	1.3	1	prātikāmīṃ	prātikāmin NOUN Case=Acc|Gender=Masc|Number=Sing prātikāmīm
+mahabharata-2-60	6.2	5	tadādevīt	tadā ADV _ tadā + dīv VERB Tense=Past|Mood=Ind|Person=3|Number=Sing adevīt
+mahabharata-2-61	10.2	1	asmin	idam PRON Case=Loc|Gender=Masc|Number=Sing asmin
+mahabharata-2-61	10.2	2	kṛtaṃ	kṛ VERB Case=Acc|Gender=Neut|Number=Sing|VerbForm=Part kṛtam
+mahabharata-2-64	9.2	1	prativijānanto	prativijñā VERB Case=Nom|Gender=Masc|Number=Plur|Tense=Pres|VerbForm=Part prativijānantaḥ
+mahabharata-2-64	10.2	0	ihaivaitāṃsturā	iha ADV _ iha + eva PART _ eva + etad PRON Case=Acc|Gender=Masc|Number=Plur etān + tura ADV _ turā
+mahabharata-2-65	9.2	1	prativijānanto	prativijñā VERB Case=Nom|Gender=Masc|Number=Plur|Tense=Pres|VerbForm=Part prativijānantaḥ
+mahabharata-3-56	15.2	2	sarvai	sarva PRON Case=Ins|Gender=Masc|Number=Plur sarvaiḥ
+mahabharata-3-59	9.1	3	suhṛttyāgaṃ	suhṛd NOUN Case=Cpd suhṛd + tyāga NOUN Case=Acc|Gender=Masc|Number=Sing tyāgam
+mahabharata-3-60	17.2	0	anveṣati	anviṣ VERB Tense=Pres|Mood=Ind|Person=3|Number=Sing anveṣati
+mahabharata-3-60	27.2	3	viśasya	viśas VERB VerbForm=Conv viśasya
+mahabharata-3-61	9.2	3	anveṣatī	anviṣ VERB Case=Nom|Gender=Fem|Number=Sing|Tense=Pres|VerbForm=Part anveṣatī
+mahabharata-3-61	10.1	0	nābibhyat	na PART _ na + bhī VERB Tense=Impf|Mood=Ind|Person=3|Number=Sing abibhyat
+mahabharata-3-61	35.2	1	divaspṛgbhir	divispṛś ADJ Case=Ins|Gender=Masc|Number=Plur divaspṛgbhiḥ
+mahabharata-3-61	104.1	3	naikānnaikāśca	na PART _ na + eka NUM Case=Acc|Gender=Masc|Number=Plur ekān + na PART _ na + eka NUM Case=Acc|Gender=Fem|Number=Plur ekāḥ + ca CONJ _ ca
+mahabharata-3-61	104.2	0	naikāṃśca	na PART _ na + eka NUM Case=Acc|Gender=Masc|Number=Plur ekān + ca CONJ _ ca
+mahabharata-3-61	104.2	3	naikāṃśca	na PART _ na + eka NUM Case=Acc|Gender=Masc|Number=Plur ekān + ca CONJ _ ca
+mahabharata-3-61	112.1	4	abhyasūyanta	abhyasūy VERB Tense=Impf|Mood=Ind|Person=3|Number=Plur abhyasūyanta
+mahabharata-3-62	4.2	4	dadhuḥ	dhā VERB Tense=Past|Mood=Ind|Person=3|Number=Plur dadhuḥ
+mahabharata-3-62	18.3	0	vastrārdhakartasaṃvītā	vastra NOUN Case=Cpd vastra + ardha NOUN Case=Cpd ardha + karta NOUN Case=Cpd karta + saṃvye VERB Case=Nom|Gender=Fem|Number=Sing|VerbForm=Part saṃvītā
+mahabharata-3-66	11.3	2	śanakai	śanakais ADV _ śanakaiḥ
+mahabharata-3-66	17.2	1	mātar	mātṛ NOUN Case=Voc|Gender=Fem|Number=Sing mātar
+mahabharata-3-67	8.2	1	janasaṃsatsu	jana NOUN Case=Cpd jana + saṃsad NOUN Case=Loc|Gender=Fem|Number=Plur saṃsatsu
+mahabharata-3-68	16.3	2	mātar	mātṛ NOUN Case=Voc|Gender=Fem|Number=Sing mātar
+mahabharata-3-69	3.2	0	vyadīryata	vidṛ VERB Tense=Impf|Mood=Ind|Voice=Pass|Person=3|Number=Sing vyadīryata
+mahabharata-3-71	26.2	0	viśrāmyatām	viśram VERB Tense=Pres|Mood=Imp|Voice=Pass|Person=3|Number=Sing viśrāmyatām
+mahabharata-3-74	4.1	3	mātar	mātṛ NOUN Case=Voc|Gender=Fem|Number=Sing mātar
+mahabharata-3-75	3.2	1	kosalāyām	kosala NOUN Case=Loc|Gender=Fem|Number=Sing kosalāyām
+mahabharata-3-77	2.2	0	pañcāśadbhir	pañcāśat NUM Case=Ins|Gender=Masc|Number=Plur pañcāśadbhiḥ
+mahabharata-3-277	35.1	4	cānupayan	ca CONJ _ ca + an PART _ an + upe VERB Case=Nom|Gender=Masc|Number=Sing|Tense=Pres|VerbForm=Part upayan
+mahabharata-3-278	17.2	0	sāṅkṛte	sāṃkṛti NOUN Case=Gen|Gender=Masc|Number=Sing sāṅkṛteḥ
+mahabharata-3-279	11.1	4	sauhṛdād	sauhṛda NOUN Case=Abl|Gender=Neut|Number=Sing sauhṛdāt
+mahabharata-3-280	16.2	0	vrato	vrata NOUN Case=Nom|Gender=Masc|Number=Sing vrataḥ
+mahabharata-3-280	29.3	4	vidūyatā	vidu VERB Case=Ins|Gender=Neut|Number=Sing|Tense=Pres|VerbForm=Part vidūyatā
+mahabharata-3-281	46.2	9	vyathanti	vyath VERB Tense=Pres|Mood=Ind|Person=3|Number=Plur vyathanti
+mahabharata-3-281	52.2	6	vyavasāmi	vyavasā VERB Tense=Pres|Mood=Ind|Person=1|Number=Sing vyavasāmi
+mahabharata-3-281	57.3	1	tvannāmadheyāś	tvad PRON Case=Cpd tvad + nāmadheya NOUN Case=Nom|Gender=Masc|Number=Plur nāmadheyāḥ
+mahabharata-3-282	9.2	7	arodatām	rud VERB Tense=Impf|Mood=Ind|Person=3|Number=Dual arodatām
+mahabharata-3-283	5.2	0	sacakṣur	sa ADV _ sa + cakṣus NOUN Case=Nom|Gender=Masc|Number=Sing cakṣuḥ
+mahabharata-3-283	5.2	1	vāpyacakṣur	vā CONJ _ vā + api PART _ api + a PART _ a + cakṣus NOUN Case=Nom|Gender=Masc|Number=Sing cakṣuḥ
+mahabharata-5-139	25.1	4	somakiḥ	somaki NOUN Case=Nom|Gender=Masc|Number=Sing somakiḥ
+ramayana-5-1	129.1	2	dattavaraḥ	dā VERB Case=Cpd|VerbForm=Part datta + vara NOUN Case=Nom|Gender=Masc|Number=Sing varaḥ
+ramayana-5-1	160.2	2	svargajidbhir	svarga NOUN Case=Cpd svarga + jit ADJ Case=Ins|Gender=Masc|Number=Plur jidbhiḥ
+ramayana-5-3	9.2	0	taptahāṭakaniryūhai	tap VERB Case=Cpd|VerbForm=Part tapta + hāṭaka NOUN Case=Cpd hāṭaka + niryūha NOUN Case=Ins|Gender=Masc|Number=Plur niryūhaiḥ
+ramayana-5-5	4.2	4	vṛtam	vṛ VERB Case=Acc|Gender=Neut|Number=Sing|VerbForm=Part vṛtam
+ramayana-5-5	12.2	5	niḥsvanam	niḥsvana ADJ Case=Acc|Gender=Neut|Number=Sing niḥsvanam
+ramayana-5-5	13.1	0	mahātmano	mahātman ADJ Case=Gen|Gender=Masc|Number=Sing mahātmanaḥ
+ramayana-5-7	64.2	3	prekṣantānimiṣā	prekṣ VERB Tense=Impf|Mood=Ind|Person=3|Number=Plur prekṣanta + animiṣa ADJ Case=Nom|Gender=Masc|Number=Plur animiṣāḥ
+ramayana-5-8	15.2	1	svaṅgulītalalakṣitau	su ADV _ su + aṅguli NOUN Case=Cpd aṅgulī + tala NOUN Case=Cpd tala + lakṣay VERB Case=Nom|Gender=Masc|Number=Dual|VerbForm=Part lakṣitau
+ramayana-5-9	13.1	0	varāhavārdhrāṇasakān	varāha NOUN Case=Cpd varāha + vārdhrāṇasa NOUN Case=Acc|Gender=Masc|Number=Plur vārdhrāṇasakān
+ramayana-5-9	15.1	1	vividhai	vividha ADJ Case=Ins|Gender=Masc|Number=Plur vividhaiḥ
+ramayana-5-11	2.1	3	niveśanān	niveśana NOUN Case=Acc|Gender=Masc|Number=Plur niveśanān
+ramayana-5-11	11.1	0	āho	āho INTJ _ āho
+ramayana-5-12	12.1	1	sarvābhidāvantaṃ	sarva PRON Case=Acc|Gender=Fem|Number=Plur sarvāḥ + abhidhāv VERB Case=Acc|Gender=Masc|Number=Sing|Tense=Pres|VerbForm=Part abhidāvantam
+ramayana-5-12	35.2	0	sachatrāḥ	sa ADV _ sa + chattra NOUN Case=Nom|Gender=Fem|Number=Plur chatrāḥ
+ramayana-5-13	7.1	0	ā	ā ADP _ ā
+ramayana-5-13	31.2	1	smṛtīm	smṛti NOUN Case=Acc|Gender=Fem|Number=Sing smṛtīm
+ramayana-5-14	4.2	0	nātyarthaṃ	na PART _ na + atyartham ADV _ atyartham
+ramayana-5-15	9.1	2	kālīḥ	kāla ADJ Case=Acc|Gender=Fem|Number=Plur kālīḥ
+ramayana-5-15	13.2	1	atimātrakucodarīḥ	atimātra ADJ Case=Cpd atimātra + kuca NOUN Case=Cpd kuca + udara NOUN Case=Acc|Gender=Fem|Number=Plur udarīḥ
+ramayana-5-17	17.1	0	gṛhītāmālitāṃ	grah VERB Case=Acc|Gender=Fem|Number=Sing|VerbForm=Part gṛhītām + ālī VERB Case=Acc|Gender=Fem|Number=Sing|VerbForm=Part ālitām
+ramayana-5-22	14.2	3	samantataḥ	samantataḥ ADV _ samantataḥ
+ramayana-5-24	6.1	0	dhiṅ	dhik ADV _ dhik
+ramayana-5-24	28.1	2	naṣṭabhartrī	naś VERB Case=Cpd|VerbForm=Part naṣṭa + bhartṛ NOUN Case=Nom|Gender=Fem|Number=Sing bhartrī
+ramayana-5-24	28.2	3	naṣṭabhartrī	naś VERB Case=Cpd|VerbForm=Part naṣṭa + bhartṛ NOUN Case=Nom|Gender=Fem|Number=Sing bhartrī
+ramayana-5-25	38.2	2	udīrayāṇaḥ	udīray VERB Case=Nom|Gender=Masc|Number=Sing|Tense=Pres|VerbForm=Part udīrayāṇaḥ
+ramayana-5-27	7.1	3	svakṣibhrukeśāntam	su ADV _ su + akṣi NOUN Case=Cpd akṣi + bhrū NOUN Case=Cpd bhru + keśānta NOUN Case=Nom|Gender=Neut|Number=Sing keśāntam
+ramayana-5-31	17.2	1	cen	ced SCONJ _ cet
+ramayana-5-31	17.2	2	na	na PART _ na
+ramayana-5-31	25.1	5	mānya	mānay VERB VerbForm=Conv mānya
+ramayana-5-32	10.1	1	dhig	dhik ADV _ dhik
+ramayana-5-32	10.1	2	dhik	dhik ADV _ dhik
+ramayana-5-34	26.2	3	sasuhṛjjanam	sa ADV _ sa + suhṛd NOUN Case=Cpd suhṛd + jana NOUN Case=Acc|Gender=Masc|Number=Sing janam
+ramayana-5-35	55.1	3	viśaseyur	viśas VERB Tense=Pres|Mood=Opt|Person=3|Number=Plur viśaseyuḥ
+ramayana-5-35	64.1	5	sarākṣasam	sa ADV _ sa + rākṣasa NOUN Case=Acc|Gender=Masc|Number=Sing rākṣasam
+ramayana-5-35	67.2	5	śarārciṣam	śara NOUN Case=Cpd śara + arcis NOUN Case=Acc|Gender=Masc|Number=Sing arciṣam
+ramayana-5-37	16.2	0	tvannimitto	tvad PRON Case=Cpd tvad + nimitta NOUN Case=Nom|Gender=Masc|Number=Sing nimittaḥ
+mahabharata-2-63	26.1	6	apāyāt	apāya NOUN Case=Abl|Gender=Masc|Number=Sing apāyāt	apāyāt
+mahabharata-3-61	98.1	2	agamaḥ	agama NOUN Case=Nom|Gender=Masc|Number=Sing agamaḥ	agamaḥ
+mahabharata-3-277	19.3	0	prasādayāmāsa	prasāday VERB Tense=Past|Mood=Ind|Formation=peri|Person=3|Number=Sing prasādayāmāsa	prasādayāmāsa
+mahabharata-3-296	25.2	1	āsīdasi	āsad VERB Tense=Pres|Mood=Ind|Person=2|Number=Sing āsīdasi	āsīd asi
+mahabharata-5-141	35.1	2	vadhiṣyadhvaṃ	vadh VERB Tense=Fut|Mood=Ind|Person=2|Number=Plur vadhiṣyadhvam	vadhiṣyadhvaṃ
+ramayana-3-49	33.1	4	khagādhipaḥ	khaga NOUN Case=Cpd khaga + adhipa NOUN Case=Nom|Gender=Masc|Number=Sing adhipaḥ	kharādhipaḥ
+ramayana-3-50	20.1	3	vadanaṃ	vadana NOUN Case=Nom|Gender=Neut|Number=Sing vadanam	vacanaṃ
