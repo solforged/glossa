@@ -6,6 +6,7 @@ import { identification, nameArticles } from "../../../scripts/core/names";
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
 import { parseMorph } from "../../../src/lib/morph";
 import { addGlossary } from "../../wisdom/glossary";
+import { closeStops } from "../../wisdom/print";
 import { build as buildMuqaddimah, dictionary, loadAnnotator } from "./muqaddimah/build";
 import { NAMES } from "./names";
 import { site } from "./site";
@@ -16,6 +17,7 @@ const muq = await buildMuqaddimah(annotator);
 const wisdom = await buildArabicWisdom(annotator);
 const lexicon = dictionary(annotator);
 const works = [...muq.works, ...wisdom.works];
+closeStops(works, "ar");
 if (site.works.map((w) => w.slug).join() !== works.map((w) => w.slug).join()) {
   throw new Error("The site lists other works than those built");
 }

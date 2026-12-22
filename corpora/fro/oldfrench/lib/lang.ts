@@ -25,7 +25,8 @@ export function parseLang(source: string): EnglishSection[] {
     }
     const section = sections.at(-1)!;
     const lines = paragraph.split("\n").map((line) => line.trim().replace(/_/gu, "")).filter(Boolean);
-    section.blocks.push((section.verse ? lines : [lines.join(" ")]).map(typeset));
+    // Prose lines break compounds at their hyphen ("tip-" | "toe").
+    section.blocks.push((section.verse ? lines : [lines.join(" ").replace(/(?<=\p{L}-) (?=\p{L})/gu, "")]).map(typeset));
   }
   return sections;
 }

@@ -129,7 +129,9 @@ export function parseLongfellow(text: string): Longfellow {
   }
   for (const c of CANTICHE) if (contents[c].length !== CANTOS[c]) throw new Error(`Gutenberg #1004: contents list ${contents[c].length} cantos of the ${c}`);
 
-  const parsed = cantos(lines.slice(first, appendix), (line) => {
+  // The transcription leaves two spaces after some closing quotation marks.
+  const poem = lines.slice(first, appendix).map((line) => line.replace(/(?<=\S) {2,}/gu, " "));
+  const parsed = cantos(poem, (line) => {
     const match = /^(Inferno|Purgatorio|Paradiso): Canto ([IVXL]+)$/u.exec(line);
     return match ? { cantica: match[1]!.toLowerCase() as Cantica, canto: roman(match[2]!) } : undefined;
   }, (line) => CANTICA_TITLE.test(line), "Gutenberg #1004");

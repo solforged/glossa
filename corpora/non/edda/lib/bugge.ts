@@ -55,7 +55,7 @@ export function parseBugge(html: string, table: AnalysisTable, opts: BuggeOption
     } else {
       if (opts.fromStanza) continue;
       const para = inline(tds.find((td) => td.attribs.colspan) ?? first)
-        .replace(/\s*\n\s*/g, " ")
+        .replace(/\s+/g, " ")
         .trim();
       if (para && /\p{L}/u.test(para)) units.push({ key: `${opts.keyPrefix}p${++n}`, kind: "prose", lines: [tokenize(para, table)] });
     }

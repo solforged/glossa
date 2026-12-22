@@ -63,6 +63,8 @@ function chineseUnits(text: string, book: number): LeggeUnit[] {
 /** Plain typographic quotes and dashes for Legge's ASCII ones. */
 function typeset(text: string): string {
   return text
+    // The one word the digitizer divided at a line's end; the other hyphens there are compounds ("Chung-kung").
+    .replace("adminis-trative", "administrative")
     .replace(/--/gu, "—")
     .replace(/(^|[\s(—‘“])'/gu, "$1‘")
     .replace(/'/gu, "’")
@@ -82,7 +84,7 @@ function englishChapters(lines: readonly string[], book: number): string[][] {
     const end = headings[i + 1]?.index ?? text.length;
     const paragraphs = text.slice(match.index + match[0].length, end)
       .split(/\n[ \t]+(?=\d+\.\s)/u)
-      .map((paragraph) => typeset(paragraph.replace(/\s+/gu, " ").trim()))
+      .map((paragraph) => typeset(paragraph.replace(/(\p{L}-)\r?\n\s*(?=\p{L})/gu, "$1").replace(/\s+/gu, " ").trim()))
       .filter(Boolean);
     if (!paragraphs.length) throw new Error(`Book ${book}: an empty English chapter`);
     return paragraphs;

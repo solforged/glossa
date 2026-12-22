@@ -115,7 +115,8 @@ export async function buildPrince(an: Annotator): Promise<Work> {
       if (!(first && addressIsHeading)) {
         sourceUnits.push({ key: `it-${chapter}.${par}`, kind: "prose", lines: [an.pieces(byPar.get(par)!, table)] });
         proseBlocks(placed.body.get(par) ?? []).forEach((text, index) => {
-          translation.push({ key: `en-${chapter}.${par}-${index}`, kind: "prose", lines: [text] });
+          // Ricci's chapter XXV doubles an "in" in the transcription.
+          translation.push({ key: `en-${chapter}.${par}-${index}`, kind: "prose", lines: [text.replace("believed in in our day", "believed in our day")] });
         });
       }
       if (omitted.has(par) && !noted) {

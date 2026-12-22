@@ -26,7 +26,8 @@ const unxml = (text: string): string =>
 const attribute = (line: string, name: string): string => {
   const value = new RegExp(` ${name}="([^"]*)"`, "u").exec(line)?.[1];
   if (value === undefined) throw new Error(`No ${name} in ${line}`);
-  return unxml(value);
+  // Thomas 57 ends a written word with a run of spaces; the letter the scribe inserted in 76 carries a stray Latin "b".
+  return unxml(value).trim().replace("\\bⲉ/", "\\ⲉ/");
 };
 
 /** The written words of a file, in order. A file of one chapter may leave it unmarked: give it as `chapter`. */

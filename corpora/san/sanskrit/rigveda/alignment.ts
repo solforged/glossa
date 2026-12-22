@@ -85,6 +85,9 @@ export function parseAufrecht(csv: string): Map<string, AufrechtStanza[]> {
   return byHymn;
 }
 
+/** A dash as the CSV types it: a run of hyphens, or one stuck to a single side ("food -I speak", "woke- and", "cause.-Come"). */
+const HYPHEN_DASH = /\s*-{2,}\s*|(?<=\S) -(?=[\p{L}'])|(?<=\p{L})- (?=\p{L})|(?<=[!?.:;,])-(?=\p{L})/gu;
+
 /** Parses VedaWeb's griffith.csv into a map from "MM.HHH.SS" stanza ids to Griffith's English text. */
 export function parseGriffith(csv: string): Map<string, string> {
   const out = new Map<string, string>();
@@ -93,7 +96,7 @@ export function parseGriffith(csv: string): Map<string, string> {
     const tab = rawLine.indexOf("\t");
     if (tab < 1) throw new Error(`Malformed Griffith row: ${rawLine}`);
     const id = rawLine.slice(0, tab);
-    const text = rawLine.slice(tab + 1).trim();
+    const text = rawLine.slice(tab + 1).replace(HYPHEN_DASH, " – ").replace(/–(?: –)+/g, "–").trim();
     if (out.has(id)) throw new Error(`Duplicate Griffith stanza: ${id}`);
     out.set(id, text);
   }
@@ -121,7 +124,7 @@ export function parseAddressees(json: string): Map<string, string> {
   const raw = JSON.parse(json) as Record<string, readonly (readonly [string, string])[]>;
   const out = new Map<string, string>();
   for (const [key, pairs] of Object.entries(raw)) {
-    const en = pairs[0]?.[1]?.trim().replace(/\.+$/u, "");
+    const en = pairs[0]?.[1]?.trim().replace(/\.+$/u, "").replace(/\s+/g, " ");
     if (!en) continue;
     out.set(key, en[0]!.toUpperCase() + en.slice(1));
   }

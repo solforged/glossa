@@ -6,6 +6,7 @@ import { identification, nameArticles } from "../../../scripts/core/names";
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
 import { parseMorph } from "../../../src/lib/morph";
 import { addGlossary } from "../../wisdom/glossary";
+import { closeStops } from "../../wisdom/print";
 import { build as buildShahnameh } from "./shahnameh/build";
 import { Annotator } from "./shahnameh/lib/annotate";
 import { NAMES } from "./names";
@@ -17,6 +18,7 @@ const shah = await buildShahnameh(annotator);
 const wisdom = await buildPersianWisdom(annotator);
 const lexicon = await annotator.dictionary();
 const works = [...shah.works, ...wisdom.works];
+closeStops(works, "fa");
 if (site.works.map((w) => w.slug).join() !== works.map((w) => w.slug).join()) {
   throw new Error("The site lists other works than those built");
 }

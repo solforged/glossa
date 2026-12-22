@@ -135,6 +135,13 @@ export function parseProiel(xml: string): ProielText {
 const JOINS: ReadonlySet<string> = new Set(["", "-"]);
 
 /**
+ * The transcriptions' doubled commas and spaces and their spaces before a stop are not the text's; a lacuna's "..."
+ * keeps its space.
+ */
+const tidy = (between: string): string =>
+  between.replace(/,(?: *,)+/gu, ",").replace(/ +(?=[,;:]|\.(?!\.))/gu, "").replace(/ {2,}/gu, " ");
+
+/**
  * A run of tokens as a line of pieces: each written word with one analysis per token (`analyze` gets the token's own
  * form as its segment when the written word holds several), and what is printed between words. Space at the line's
  * start and end is dropped, as lines are separated by the page. `joined` counts the written words of several tokens.
@@ -154,7 +161,7 @@ export function proielPieces(tokens: readonly ProielToken[], analyze: (token: Pr
     }
     if (group.length > 1 && counts) counts.joined++;
     out.push([surface, group.map((token) => analyze(token, group.length > 1 ? token.form : undefined))]);
-    const after = i + 1 < tokens.length ? between(i) : (tokens[i]!.after ?? "");
+    const after = tidy(i + 1 < tokens.length ? between(i) : (tokens[i]!.after ?? ""));
     if (after) out.push(after);
     i++;
   }

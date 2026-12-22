@@ -24,6 +24,9 @@ function verse(raw: string, id: number, side: keyof typeof CAESURA): string {
     return LACUNA;
   }
   const partialLacuna = id === 2228 || id === 2230;
+  // The page's ellipses at 2275 are Windows-1252 bytes read as control characters; 1515, 1974 and 2367 double a word.
+  raw = raw.replace(/\u0085/gu, "…").replace("to the the hall", "to the hall")
+    .replace("going to to the", "going to the").replace("son of of", "son of");
   // Slade usually uses four nonbreaking spaces, but also uses shorter runs,
   // including two separated by an ordinary space at 2606. Trim edge padding
   // before splitting on runs, except where the empty half-line marks a lacuna.

@@ -11,6 +11,9 @@ import { DATA } from "../fetch";
 import { CONLLU_SHA } from "../sources";
 import { loadVolume, tagText } from "./volume";
 
+/** The leader dots that lead a line of the contents pages to its page number. */
+const dropLeaders = (text: string): string => text.replace(/(?:\s*\.){3,}\s*|\s\.\s+(?=\d)/gu, " ");
+
 // The shell caches opened scans like other historical plates. Embedding the entire
 // set in the text pack would add 178 MiB to every reader's first passage.
 async function facsimile(page: string, path: string): Promise<SourceUnit> {
@@ -54,8 +57,10 @@ export async function meyerWorks(words: Words): Promise<Work[]> {
         offset += surface.form.length;
       }
     }
-    const source: SourceUnit[] = [{ key: `de-${id}`, kind, label, lines: [mergeStrings(line)] }];
-    const translation: TextUnit[] = [{ key: `en-${id}`, kind, label, lines: [en] }];
+    const contents = slug === "meyer-contents";
+    const pieces = mergeStrings(line);
+    const source: SourceUnit[] = [{ key: `de-${id}`, kind, label, lines: [contents ? pieces.map((piece) => (typeof piece === "string" ? dropLeaders(piece) : piece)) : pieces] }];
+    const translation: TextUnit[] = [{ key: `en-${id}`, kind, label, lines: [contents ? dropLeaders(en) : en] }];
     if (picture) source.push(await facsimile(page, picture));
     work.rows.push({ id, sides: { de: source, en: translation }, ...(type === "C" ? { continues: true } : {}) });
   }

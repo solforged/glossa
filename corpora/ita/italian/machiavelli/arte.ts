@@ -225,7 +225,8 @@ export async function buildArte(an: Annotator): Promise<Work> {
           key: `en-${bookNo}.${par}-${index}`,
           kind: "prose",
           ...(index === 0 && names ? { speaker: names.en } : {}),
-          lines: [block.text],
+          // The transcription of Farneworth doubles an "is" in book I.
+          lines: [block.text.replace("whether is is possible", "whether is possible")],
         };
         translation.push(unitOfBlock);
         for (const row of block.rows) unitOfSegment.set(row.id, unitOfBlock);

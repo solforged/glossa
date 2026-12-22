@@ -7,6 +7,7 @@ import { GLOSSARY } from "../../../packs/fra/build/glossary";
 import { FRENCH } from "../../../packs/fra/build/reader";
 import type { Work } from "../../../scripts/core/types";
 import { buildUdpipeReader, readConllu } from "../../../scripts/core/udpipe-reader";
+import { correctPrint, type PrintFixes } from "../print";
 import { align, extractNoteCalls } from "./align";
 import { extractEndnotes } from "./endnotes";
 import { modernKey, repairWord } from "./lemmas";
@@ -17,6 +18,11 @@ import { extractVolume, layouts, loadTome } from "./volume";
 import { linePieces } from "./words";
 
 const data = join(import.meta.dir, "data");
+
+/** Misprints of the transcriptions, by division and note. */
+const PRINT_FIXES: PrintFixes = {
+  "michelet-t4-l5-c5 michelet-145": ["Monarchia,II", "Monarchia, II"],
+};
 
 await buildUdpipeReader({
   site,
@@ -60,6 +66,6 @@ await buildUdpipeReader({
       }));
     }
     if (works.length !== site.works.length) throw new Error(`Site lists ${site.works.length} divisions; built ${works.length}`);
-    return works;
+    return correctPrint(works, PRINT_FIXES);
   },
 });

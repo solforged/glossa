@@ -54,7 +54,8 @@ const SENTENCE_END = /(?<=[.!?]["'”’]?(?:\[\d+\])?)\s+(?=["'“‘(]?\p{Lu})
 
 /** The translation's chapters as one run of sentences and stanzas, and its footnotes. */
 export function parseDasent(text: string): Dasent {
-  const lines = text.replace(/\r/g, "").split("\n");
+  // The transcription types Dasent's dashes as two hyphens.
+  const lines = text.replace(/\r/g, "").replace(/--/g, "—").split("\n");
   const start = lines.indexOf("CHAPTER I.");
   const notes = lines.indexOf("FOOTNOTES:");
   const end = lines.findIndex((line) => line.startsWith("*** END OF"));

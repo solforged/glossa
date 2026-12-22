@@ -32,6 +32,14 @@ const MISPRINTS: Readonly<Record<string, number>> = {
 /** Laisses the transcription gives no number of their own, by the laisse they are run into. */
 export const RUN_IN: Readonly<Record<number, number[]>> = { 26: [27], 71: [72], 114: [115] };
 
+/** Punctuation the transcription garbles, by the whole line. */
+const LINE_FIXES: Readonly<Record<string, string>> = {
+  "And very many people welcomed him on every side..": "And very many people welcomed him on every side.",
+  "And Minaya Alvar Fanez came there in noble guise..": "And Minaya Alvar Fanez came there in noble guise.",
+  "Now of his lord Alfonso the lord Cid took his leave..": "Now of his lord Alfonso the lord Cid took his leave.",
+  "\"Now what is this my henchmen ~ What is it that ye would?\"": "\"Now what is this my henchmen? What is it that ye would?\"",
+};
+
 const ROMAN: Readonly<Record<string, number>> = { I: 1, V: 5, X: 10, L: 50, C: 100 };
 export function roman(text: string): number {
   let n = 0;
@@ -55,7 +63,7 @@ export function parseRose(text: string): { cantares: RoseCantar[]; laisses: Rose
   for (const line of raw.slice(start + 1, end)) {
     const prev = lines.at(-1);
     if (prev !== undefined && prev.length >= 60 && /^[a-z]/u.test(line) && line.length < 30) lines[lines.length - 1] = `${prev} ${line}`;
-    else lines.push(line);
+    else lines.push(LINE_FIXES[line.trim()] ?? line);
   }
 
   const cantares: RoseCantar[] = [];

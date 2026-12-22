@@ -12,6 +12,16 @@ import { modernKey as sorelModernKey, repairWord as sorelRepair } from "./sorel/
 import { sorelWorks } from "./sorel/lib/works";
 import { NAMES } from "./names";
 import { site } from "./site";
+import { correctPrint, type PrintFixes } from "../print";
+
+/** Misprints of the Wikisource transcriptions, by work and row or note. */
+const PRINT_FIXES: PrintFixes = {
+  "alleu-1 42.3": [" . ", ". "],
+  "royaute-1-7 95.1": [" , ", ", "],
+  "book4-ch2 2": [".. »", ". »"],
+  "book1-ch1 9": ["Adelph,IV", "Adelph, IV"],
+  "book5-ch2 3": ["L. L..,", "L. L.,"],
+};
 
 /**
  * Replaces breaking ASCII spaces inside guillemets and before French high punctuation with U+00A0 (NBSP).
@@ -53,6 +63,6 @@ await buildUdpipeReader({
     if (site.works.map((w) => w.slug).join() !== works.map((w) => w.slug).join()) {
       throw new Error("The site lists other works than those built");
     }
-    return applyFrenchPunctuation(works);
+    return applyFrenchPunctuation(correctPrint(works, PRINT_FIXES));
   },
 });

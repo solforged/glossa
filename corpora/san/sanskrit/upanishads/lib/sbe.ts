@@ -78,7 +78,7 @@ export function convertSbeDiacritics(input: string): string {
 function unwrapTemplates(input: string): string {
   let text = input
     // Remove non-content formatting templates
-    .replace(/\{\{(?:rule|dhr|pbr)(?:\|[^}]*)?\}\}/giu, "")
+    .replace(/\{\{(?:rule|dhr|pbr|nop)(?:\|[^}]*)?\}\}/giu, "")
     .replace(/\{\{gap(?:\|[^}]*)?\}\}/giu, " ")
     .replace(/\{\{'\}\}/gu, "'")
     // Replace {{hws|left|full}} / {{hwe|right|full}} across page boundaries
@@ -107,9 +107,37 @@ function unwrapTemplates(input: string): string {
   return text;
 }
 
-/** Cleans a single Wikisource Page: wikitext, removing <noinclude> headers/footers and normalizing breaks. */
-function cleanPageRaw(wikitext: string): { body: string; endsWithNop: boolean } {
-  let text = wikitext
+/** Misprints of the Wikisource transcription. */
+const SBE_FIXES: readonly (readonly [string, string])[] = [
+  ["{''Kh''. Up.", "(''Kh''. Up."],
+  ["{Mu''nd''. Up.", "(Mu''nd''. Up."],
+  ["See ''Kh''., Up.", "See ''Kh''. Up."],
+  ["desires,is", "desires, is"],
+  // Double quotation marks where the single quotation closes or opens with a single one.
+  ['"Water.\'', "'Water.'"],
+  ['"We meditate', "'We meditate"],
+  ['"Do you know why that', "'Do you know why that"],
+  ['\'No, Sir," he', "'No, Sir,' he"],
+  ['"He who knows this\'', "'He who knows this'"],
+  ['my dear, "there was', "my dear, 'there was"],
+  ['"It is salt.\'', "'It is salt.'"],
+  ['"Very well;', "'Very well;"],
+  ['tell it me."', "tell it me.'"],
+  ['glory of countenance"', "glory of countenance'"],
+];
+
+/**
+ * Cleans a single Wikisource Page: wikitext, removing <noinclude> headers/footers and normalizing breaks. Footnote
+ * continuations (<ref follow>) go to `follows`: they close the page and would hide a word hyphenated across it.
+ */
+function cleanPageRaw(wikitext: string, follows: Map<string, string[]>): { body: string; endsWithNop: boolean } {
+  let text = SBE_FIXES.reduce((t, [wrong, right]) => t.replaceAll(wrong, right), wikitext)
+    .replace(/<ref\s+follow=["']?([^"'\s>]+)["']?\s*>([\s\S]*?)<\/ref>/giu, (_, name: string, body: string) => {
+      const list = follows.get(name) ?? [];
+      list.push(body.trim());
+      follows.set(name, list);
+      return "";
+    })
     .replace(/<noinclude>[\s\S]*?<\/noinclude>/giu, "")
     .replace(/<section\b[^>]*\/?>/giu, "")
     .replace(/<!--[\s\S]*?-->/gu, "")
@@ -121,7 +149,8 @@ function cleanPageRaw(wikitext: string): { body: string; endsWithNop: boolean } 
 
 /** Joins an ordered list of Wikisource Page: wikitexts, rejoining mid-sentence/hyphenated page breaks. */
 export function joinSbePages(pages: readonly string[]): string {
-  const cleaned = pages.map(cleanPageRaw).filter((p) => p.body.length > 0);
+  const follows = new Map<string, string[]>();
+  const cleaned = pages.map((page) => cleanPageRaw(page, follows)).filter((p) => p.body.length > 0);
   if (!cleaned.length) return "";
   let out = cleaned[0]!.body;
   for (let i = 1; i < cleaned.length; i++) {
@@ -147,18 +176,12 @@ export function joinSbePages(pages: readonly string[]): string {
     }
   }
   // Merge multi-page Wikisource <ref follow="id">...</ref> continuations into their opening <ref name="id">...</ref>.
-  const follows = new Map<string, string[]>();
-  out = out.replace(/<ref\s+follow=["']?([^"'\s>]+)["']?\s*>([\s\S]*?)<\/ref>/giu, (_, name: string, body: string) => {
-    const list = follows.get(name) ?? [];
-    list.push(body.trim());
-    follows.set(name, list);
-    return "";
-  });
   if (follows.size) {
     out = out.replace(/<ref\s+name=["']?([^"'\s>]+)["']?\s*>([\s\S]*?)<\/ref>/giu, (full, name: string, body: string) => {
       const extra = follows.get(name);
       if (!extra) return full;
-      return `<ref>${body.trimEnd()} ${extra.join(" ")}</ref>`;
+      // A compound broken at its hyphen ("Sâma-" | "veda") keeps the hyphen.
+      return `<ref>${extra.reduce((note, next) => note + (note.endsWith("-") ? "" : " ") + next, body.trimEnd())}</ref>`;
     });
   }
   return out;

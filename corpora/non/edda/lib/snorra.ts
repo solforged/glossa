@@ -142,10 +142,20 @@ export function parseBrodeur(html: string, page: string): BrodeurPage {
   };
   let chapter = "0";
   let n = 0;
-  const elements = scope.find("p, dl, div.wst-center").toArray();
+  const elements = scope.find("p, dl, div.wst-center, div.poem").toArray();
   for (const el of elements) {
-    if ($(el).parents('dl, .references, .reflist, .mw-references-wrap, table, [class*="wst-header"]').length) continue;
+    if ($(el).parents('dl, .poem, .references, .reflist, .mw-references-wrap, table, [class*="wst-header"]').length) continue;
     if ($(el).find("#dynamic_layout_overrider").length) continue;
+    if (hasClass(el, "poem")) {
+      // The gap Brodeur leaves between half-lines is typed as spaces.
+      const lines = corrected(inline(el, { skip: skipWs }))
+        .replace(/\u200b/g, "")
+        .split("\n")
+        .map((line) => line.replace(/\s+/g, " ").trim())
+        .filter(Boolean);
+      push({ key: `c${chapter}.s${++n}`, kind: "stanza", lines }, el);
+      continue;
+    }
     if (el.name === "div") continue; // centered titles are handled through their <p> children
     if (el.name === "dl") {
       // Nested <dl> blocks hold the following verse lines, which `find("dd")` returns in their own right.

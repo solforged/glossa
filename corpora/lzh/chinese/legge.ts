@@ -11,7 +11,14 @@ import type { LemmaState } from "../../../packs/lzh/build/state";
 import { amend, cached, type CollectionBuild, KYOTO_FILE } from "./common";
 import { markSenses } from "./senses";
 
+/** Misprints of the Wikisource pages, by work. */
+const MISPRINTS: Readonly<Record<string, readonly (readonly [wrong: string, right: string])[]>> = {
+  "mencius-1a": [["not lifted ,", "not lifted,"]],
+  "mencius-1b": [["in in motion", "in motion"]],
   "mencius-4b": [["禽於獸", "禽獸"]],
+  "mencius-6a": [["qi-willow ,", "qi-willow,"]],
+};
+
 /** A work of a Kyoto + Legge collection. */
 export interface LeggeWork {
   slug: string;
@@ -67,7 +74,11 @@ export async function buildLegge(id: string, workList: readonly LeggeWork[], sta
     const doc = docs.get(work.kyotoDoc);
     if (!doc) throw new Error(`${id}: missing Kyoto document ${work.kyotoDoc}`);
     markSenses(work.slug, doc.tokens);
-    const pairs = parseLeggeWikisource(await read(work.legge), work.slug);
+    const page = (MISPRINTS[work.slug] ?? []).reduce((text, [wrong, right]) => {
+      if (!text.includes(wrong)) throw new Error(`${work.slug}: the page no longer prints "${wrong}"`);
+      return text.replace(wrong, right);
+    }, await read(work.legge));
+    const pairs = parseLeggeWikisource(page, work.slug);
     const aligned = alignKyotoToPunctuated(doc.tokens, pairs.map((p) => p.zh), work.slug);
     if (aligned.lacking.length) throw new Error(`${work.slug}: the treebank lacks characters of Legge's Chinese, after ${aligned.lacking.join(", ")}`);
     same += aligned.same;
@@ -79,7 +90,12 @@ export async function buildLegge(id: string, workList: readonly LeggeWork[], sta
     const rows: Row[] = pairs.map((pair, i) => {
       const id = ids?.[i] ?? String(i + 1);
       const src: SourceUnit = { key: `kyoto-${work.keyStem}${id}`, kind: "prose", lines: [blockPieces(state, aligned.blocks[i]!, table)] };
-      const en: TextUnit[] = pair.en.map((para, j) => ({ key: `legge-${work.keyStem}${id}${j ? `.${j + 1}` : ""}`, kind: "prose", lines: [para] }));
+      // The pages type Legge's dash as a spaced hyphen.
+      const en: TextUnit[] = pair.en.map((para, j) => ({
+        key: `legge-${work.keyStem}${id}${j ? `.${j + 1}` : ""}`,
+        kind: "prose",
+        lines: [para.replace(/-- ?| - ?(?=["'])| -(?: |$)/gu, "—")],
+      }));
       return { id, sides: { lzh: [src], en } };
     });
     works.push({ slug: work.slug, rows, analyses: table.list, notes: {} });
