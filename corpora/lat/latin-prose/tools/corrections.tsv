@@ -1,0 +1,23 @@
+# form	lemma	UPOS	[feats]
+A.	aulus	PROPN	Abbr=Yes|InflClass=Ind
+C.	gaius	PROPN	Abbr=Yes|InflClass=Ind
+Cn.	gnaeus	PROPN	Abbr=Yes|InflClass=Ind
+D.	decimus	PROPN	Abbr=Yes|InflClass=Ind
+K.	caeso	PROPN	Abbr=Yes|InflClass=Ind
+L.	lucius	PROPN	Abbr=Yes|InflClass=Ind
+M.	marcus	PROPN	Abbr=Yes|InflClass=Ind
+P.	publius	PROPN	Abbr=Yes|InflClass=Ind
+Q.	quintus	PROPN	Abbr=Yes|InflClass=Ind
+Ser.	seruius	PROPN	Abbr=Yes|InflClass=Ind
+Sex.	sextus	PROPN	Abbr=Yes|InflClass=Ind
+Sp.	spurius	PROPN	Abbr=Yes|InflClass=Ind
+T.	titus	PROPN	Abbr=Yes|InflClass=Ind
+Ti.	tiberius	PROPN	Abbr=Yes|InflClass=Ind
+Ap.	appius	PROPN	Abbr=Yes|InflClass=Ind
+Mam.	mamercus	PROPN	Abbr=Yes|InflClass=Ind
+M'.	manius	PROPN	Abbr=Yes|InflClass=Ind
+Dilectissimis	dilectus	ADJ
+dilatam	differo	VERB
+dilaturos	differo	VERB
+incideram	incido	VERB
+incolentibus	incolo	VERB

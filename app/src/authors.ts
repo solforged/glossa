@@ -96,6 +96,13 @@ const CREDITS: Partial<Record<ReaderId, Credits>> = {
       "rupescissa-quinta-essentia": [{ name: "John of Rupescissa", native: "Ioannes de Rupescissa" }],
     },
   },
+  "latin-prose": {
+    collections: [
+      ["augustine", /^August\./, { name: "Augustine of Hippo", native: "Augustinus Hipponensis", sort: "Augustine" }],
+      ["livy", /^Liv\./, { name: "Livy", native: "Titus Livius" }],
+      ["gregory", /^Greg\./, { name: "Gregory of Tours", native: "Gregorius Turonensis", sort: "Gregory" }],
+    ],
+  },
   sanskrit: {
     collections: [
       ["valmiki", /^Rām\./, { name: "Vālmīki (traditional)", native: "वाल्मीकि" }],
@@ -266,6 +273,10 @@ const PERIODS: Record<string, Map<string, Period>> = {
     Augustan: ["vergil", "horace", "propertius", "tibullus", "ovid"],
     "Early Empire": ["seneca", "tacitus", "juvenal"],
     "Late antiquity and the Middle Ages": ["boethius", "aquinas", "alchemy"],
+  }),
+  "latin-prose": chronology({
+    Augustan: ["livy"],
+    "Late antiquity and the Middle Ages": ["augustine", "gregory"],
   }),
   sanskrit: chronology({
     Vedic: ["rigveda", "upanishads"],

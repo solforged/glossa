@@ -110,6 +110,8 @@ const AUTHORS: Readonly<Record<string, Names>> = {
   sallust: { lewis: "Sall.", prose: "Sall.|Sallust|Salluste" },
   seneca: { lewis: "Sen.", prose: "Sen.|Seneca|Sénèque" },
   tacitus: { lewis: "Tac.", prose: "Tac.|Tacit.|Tacitus|Tacite" },
+  augustine: { lewis: "Aug.|August.", prose: "Aug.|August.|Augustine|Augustin" },
+  "gregory of tours": { lewis: "Greg. Tur.", prose: "Greg. Tur.|Gregory of Tours|Grégoire de Tours|Grég. de Tours|Gregor. Tur.|Gregor von Tours" },
 };
 
 const WORKS: (readonly [work: Work, names: Names])[] = [];
@@ -359,6 +361,14 @@ latin("Sen. Ep.", CHAPTER, { lewis: "Ep.", prose: "Ep.|Epist.|Epp.|ad Lucil.|ad 
 latin("Tac. Agr.", CHAPTER_ROWS, { lewis: "Agr.", prose: "Agr.|Agric.|Agricola" }, "tacitus");
 latin("Tac. Germ.", CHAPTER_ROWS, { lewis: "G.", prose: "G.|Germ.|Germania|Germanie|German." }, "tacitus");
 latin("Tac. Dial.", CHAPTER_ROWS, { lewis: "Or.", prose: "Dial.|Dialogus" }, "tacitus");
+add("latin-prose", "Liv.", BOOK_CHAPTER,
+  { lewis: "=Liv.", prose: "=Liv.|=Livy|=Livius|=Tit. Liv.|=Tit.-Liv.|=T. Live|=Tite-Live" }, "livy", true);
+add("latin-prose", "August. Conf.", BOOK_CHAPTER, { lewis: "Conf.", prose: "Conf.|Confess.|Confessions" }, "augustine");
+add("latin-prose", "Greg. Tur. Hist.", BOOK_CHAPTER, {
+  lewis: "=Greg. Tur.|H.|Hist.",
+  prose: "=Greg. Tur.|=Gregory of Tours|=Grégoire de Tours|=Grég. de Tours|=Gregor. Tur.|=Gregor von Tours|Hist.|Hist. Franc.|"
+    + "Historia Francorum|H. F.|Histories",
+}, "gregory of tours", true);
 
 // The Poetic Edda as Bellows names its poems.
 const EDDA: readonly (readonly [stem: string, names: string])[] = [

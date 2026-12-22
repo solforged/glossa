@@ -87,6 +87,7 @@ export function resolvePackId(idOrCode: string): PackId | undefined {
 export const READERS = {
   greek: { pack: "grc", shelf: "greek-latin" },
   latin: { pack: "lat", shelf: "greek-latin" },
+  "latin-prose": { pack: "lat", shelf: "greek-latin" },
   edda: { pack: "non", shelf: "germanic" },
   oldenglish: { pack: "ang", shelf: "germanic" },
   nibelungen: { pack: "gmh", shelf: "germanic" },

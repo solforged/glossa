@@ -61,7 +61,7 @@ describe("Lewis & Short", () => {
     expect(read("Cic. Tusc. 1, 29, 71; id. Cat. 2, 13, 28; Cat. 64, 1", "lewis")).toEqual([
       "id. Cat. 2, 13, 28 → Cat. 2.28", "Cat. 64, 1 → Catull. 64.1",
     ]);
-    expect(read("Liv. 5, 1; id. Cat. 2, 13", "lewis")).toEqual([]);
+    expect(read("Plin. 5, 1; id. Cat. 2, 13", "lewis")).toEqual([]);
   });
 });
 
