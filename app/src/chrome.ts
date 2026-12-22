@@ -167,15 +167,32 @@ function applyTheme(theme: Theme): void {
   });
 }
 
+/** A new size or spacing re-wraps the whole page: the passage on the reading line stays there. */
+function keepPassage(change: () => void): void {
+  // The reading line of views/reader.ts, two fifths down.
+  const line = Math.max(140, window.innerHeight * 0.4);
+  // At the very top the title stays put instead.
+  const row = window.scrollY > 8
+    ? Array.from(document.querySelectorAll<HTMLElement>(".desk .row")).find((r) => r.getBoundingClientRect().bottom > line)
+    : undefined;
+  if (!row) return change();
+  const before = row.getBoundingClientRect();
+  // How far into the passage the line falls, so a long paragraph keeps its place too.
+  const into = (line - before.top) / before.height;
+  change();
+  const after = row.getBoundingClientRect();
+  window.scrollBy({ top: after.top + into * after.height - line, behavior: "instant" });
+}
+
 function applyFontSize(size: FontSize): void {
-  setFontSize(size);
+  keepPassage(() => setFontSize(size));
   document.querySelectorAll<HTMLButtonElement>("[data-size-set]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.sizeSet === size));
   });
 }
 
 function applyLineHeight(leading: LineHeight): void {
-  setLineHeight(leading);
+  keepPassage(() => setLineHeight(leading));
   document.querySelectorAll<HTMLButtonElement>("[data-leading-set]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.leadingSet === leading));
   });
@@ -270,8 +287,46 @@ function wireStorageBannerButton(): void {
 export function setRunningCite(cite: string): void {
   const el = document.getElementById("tb-cite");
   if (!el) return;
-  el.textContent = cite;
+  // Phones show only the place ("1.11.4", or a section's heading): the title beside it already names the work.
+  const cut = cite.includes(" · ") ? cite.indexOf(" · ") + 3 : cite.lastIndexOf(" ") + 1;
+  const work = document.createElement("span");
+  work.className = "cite-work";
+  work.textContent = cite.slice(0, cut);
+  el.replaceChildren(work, cite.slice(cut));
   el.hidden = !cite;
+}
+
+/**
+ * Tab and Shift+Tab go round the controls of `dialog` (and of the toast that may ask about it) instead of reaching the
+ * page behind.
+ */
+function trapTab(e: KeyboardEvent, dialog: Element): void {
+  if (e.key !== "Tab") return;
+  const items = [dialog, ...document.querySelectorAll(".toast")]
+    .flatMap((root) => Array.from(root.querySelectorAll<HTMLElement>("a[href], button, input, select, summary, [tabindex]")))
+    .filter((el) => el.tabIndex >= 0 && !el.matches(":disabled") && el.checkVisibility({ visibilityProperty: true }));
+  if (!items.length) return;
+  e.preventDefault();
+  const at = items.indexOf(document.activeElement as HTMLElement);
+  const next = at < 0 ? (e.shiftKey ? items.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + items.length) % items.length;
+  items[next]!.focus();
+}
+
+/**
+ * Holds Tab inside a modal dialog from now until it closes. Call before moving focus in; call the result on closing,
+ * with `true` to give focus back to whatever opened it.
+ */
+function holdFocus(dialog: Element): (giveBack: boolean) => void {
+  const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+  const onTab = (e: KeyboardEvent) => trapTab(e, dialog);
+  document.addEventListener("keydown", onTab);
+  return (giveBack) => {
+    document.removeEventListener("keydown", onTab);
+    if (!giveBack) return;
+    // The page behind may have been rendered again (a removed download): the same control by id stands for the opener.
+    const target = opener?.isConnected ? opener : opener?.id ? document.getElementById(opener.id) : null;
+    target?.focus();
+  };
 }
 
 /** The open contents drawer's toggle, for the palette; null on pages without one. */
@@ -769,8 +824,9 @@ export function wireTopbar(options: {
   wireStorageBannerButton();
   document.getElementById("tb-reload-shell")?.addEventListener("click", () => void reloadAppShell());
   const showPalette = () => {
-    closePop();
-    setContents(false);
+    // Focus first goes back to the panel's trigger, which the palette then returns to.
+    closePop(true);
+    setContents(false, true);
     openCommandPalette();
   };
   for (const id of ["tb-palette", "tb-cite"]) {
@@ -882,6 +938,7 @@ export function wireTopbar(options: {
   }
 
   const onKey = (e: KeyboardEvent) => {
+    if (openBtn && popOf(openBtn).getAttribute("role") === "dialog") trapTab(e, popOf(openBtn));
     if (e.key === "Escape" && openBtn) {
       closePop(true);
       return;
@@ -945,11 +1002,11 @@ export function wireTopbar(options: {
   window.addEventListener("glossa:review-updated", refreshReviewBadge);
   document.addEventListener("keydown", onKey);
   storageBtn?.addEventListener("click", () => {
-    closePop();
+    closePop(true);
     openStorageModal();
   });
   syncBtn?.addEventListener("click", () => {
-    closePop();
+    closePop(true);
     openSyncModal();
   });
   const unsubscribeSync = syncBtn && onSyncStatus((s) => {
@@ -992,8 +1049,6 @@ const foldCase = (text: string): string => text.normalize("NFD").replace(/\p{M}/
 
 export function openCommandPalette(): void {
   if (document.getElementById("cr-palette-modal")) return;
-  // Whatever had focus when it opened (the top bar's search, a reader word) gets it back when the palette is dismissed.
-  const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
   const ctx = appState.paletteContext;
   const reader = appState.catalog?.readers.find((r) => r.id === ctx.readerId);
   const readerHash = encodeURIComponent(ctx.readerId ?? "");
@@ -1048,16 +1103,17 @@ export function openCommandPalette(): void {
   let selected = 0;
   let actions: PaletteAction[] = [];
 
-  const close = () => {
+  // Whatever had focus when it opened (the top bar's search, a reader word) gets it back when the palette is dismissed.
+  const release = holdFocus(backdrop);
+  const close = (giveBack = false) => {
     document.removeEventListener("keydown", onKey);
-    window.removeEventListener("hashchange", close);
+    window.removeEventListener("hashchange", leave);
+    release(giveBack);
     backdrop.remove();
   };
+  const leave = () => close();
   /** Closes without choosing anything (Escape, ×, the backdrop), or before a command that stays on the page runs. */
-  const dismiss = () => {
-    close();
-    if (opener?.isConnected) opener.focus();
-  };
+  const dismiss = () => close(true);
 
   const buildSections = (rawQuery: string): PaletteSection[] => {
     const q = rawQuery.trim();
@@ -1313,7 +1369,7 @@ export function openCommandPalette(): void {
     if (tokens.length) {
       add("App", [
         ...(ctx.workSlug ? [] : themeActions),
-        { title: "Offline storage & backup", hint: "OPFS · user.db", run: () => openStorageModal() },
+        { title: "Offline storage & backup", hint: "Downloads", run: () => openStorageModal() },
         ...(STATIC ? [] : [{ title: "Sync across devices", hint: "Passkey", run: () => openSyncModal() }]),
       ], 4);
     }
@@ -1426,7 +1482,7 @@ export function openCommandPalette(): void {
   });
   document.addEventListener("keydown", onKey);
   // A route change (Back, a link) leaves the page the palette was opened on.
-  window.addEventListener("hashchange", close);
+  window.addEventListener("hashchange", leave);
   renderList();
   input.focus();
 }
@@ -1434,10 +1490,10 @@ export function openCommandPalette(): void {
 // ---------------------------------------------------------------------------------------------------------------
 // Offline Storage & user.db Backup Modal
 
-let closeActiveStorage: (() => void) | null = null;
+let closeActiveStorage: ((giveBack: boolean) => void) | null = null;
 
 export function openStorageModal(): void {
-  closeActiveStorage?.();
+  closeActiveStorage?.(true);
   const backdrop = document.createElement("div");
   backdrop.id = "cr-storage-modal";
   backdrop.className = "modal-backdrop";
@@ -1447,6 +1503,7 @@ export function openStorageModal(): void {
     const { corpus: corpusPacks = [], lang: langPacks = [] } = Object.groupBy(info.installed, (p) => p.kind);
     const sharedBytes = langPacks.reduce((sum, p) => sum + p.bytes, 0);
     const totalBytes = corpusPacks.reduce((sum, p) => sum + p.bytes, sharedBytes);
+    const collections = corpusPacks.reduce((n, p) => n + (Object.keys(p.collections ?? {}).length || 1), 0);
 
     backdrop.innerHTML = `<div class="modal-panel" role="dialog" aria-modal="true" aria-label="Offline storage">
       <div class="modal-head">
@@ -1462,27 +1519,28 @@ export function openStorageModal(): void {
               <td class="num"></td>
             </tr>
             <tr><td colspan="3" class="ui-text muted">
-              ${corpusPacks.length} text${corpusPacks.length === 1 ? "" : "s"}, ${langPacks.length} language pack${langPacks.length === 1 ? "" : "s"}
+              ${collections} collection${collections === 1 ? "" : "s"}, ${langPacks.length} dictionar${langPacks.length === 1 ? "y" : "ies"}
             </td></tr>
           </thead>
           <tbody>
             ${corpusPacks.map((p) => {
               const cat = appState.catalog?.readers.find((r) => r.id === p.packId);
               const colIds = p.collections ? Object.keys(p.collections) : [];
+              const titleOf = (cid: string) => cat?.collections?.find((c) => c.id === cid)?.title ?? cid;
+              const name = cat?.name ?? p.packId;
+              // A lone collection is what was downloaded, so the row says which one.
+              const label = colIds.length === 1 ? `${name} · ${titleOf(colIds[0]!)}` : name;
               const colRows = colIds.length > 1
-                ? colIds.map((cid) => {
-                  const colInfo = cat?.collections?.find((c) => c.id === cid);
-                  return `<tr class="storage-sub-row">
-                    <td>${esc(colInfo?.title ?? cid)}</td>
+                ? colIds.map((cid) => `<tr class="storage-sub-row">
+                    <td>${esc(titleOf(cid))}</td>
                     <td class="num muted">collection</td>
-                    <td class="num"><button class="rule-btn" type="button" data-rm-col-reader="${esc(p.packId)}" data-rm-col="${esc(cid)}" data-rm-pack="${esc(cat?.pack ?? "")}">Remove</button></td>
-                  </tr>`;
-                }).join("")
+                    <td class="num"><button class="rule-btn" type="button" aria-label="Remove ${esc(titleOf(cid))}" data-rm-col-reader="${esc(p.packId)}" data-rm-col="${esc(cid)}" data-rm-pack="${esc(cat?.pack ?? "")}">Remove</button></td>
+                  </tr>`).join("")
                 : "";
               return `<tr>
-                <th scope="row">${esc(cat?.name ?? p.packId)}</th>
+                <th scope="row">${esc(label)}</th>
                 <td class="num">${formatBytes(p.bytes)}</td>
-                <td class="num"><button class="rule-btn" type="button" data-rm-reader="${esc(p.packId)}" data-rm-pack="${esc(cat?.pack ?? "")}">${colIds.length > 1 ? "Remove all" : "Remove"}</button></td>
+                <td class="num"><button class="rule-btn" type="button" aria-label="Remove ${colIds.length > 1 ? "all of " : ""}${esc(label)}" data-rm-reader="${esc(p.packId)}" data-rm-pack="${esc(cat?.pack ?? "")}">${colIds.length > 1 ? "Remove all" : "Remove"}</button></td>
               </tr>${colRows}`;
             }).join("")}
             ${langPacks.length ? `<tr>
@@ -1494,29 +1552,31 @@ export function openStorageModal(): void {
           </tbody>
         </table></div>
         <section class="storage-backup">
-          <h3>Learner database</h3>
+          <h3>Your reading and words</h3>
           <div class="ui-text muted">Progress, bookmarks, vocabulary, cards</div>
           <div class="storage-actions">
             ${STATIC ? "" : '<button class="rule-btn" type="button" id="st-sync">Sync…</button>'}
-            <button class="rule-btn" type="button" id="st-export">Export user.db</button>
+            <button class="rule-btn" type="button" id="st-export">Export backup</button>
             <button class="rule-btn" type="button" id="st-import">Import</button>
             <input type="file" id="st-import-file" accept=".db,.sqlite,.sqlite3" hidden />
           </div>
         </section>
         <div class="ui-text muted">
-          SQLite ${esc(info.sqliteVersion)} · ${info.storageReason === "locked"
+          ${info.storageReason === "locked"
             ? info.storageMode === "opfs" ? "Paused (used by another tab)" : "Temporary memory (locked by another tab)"
-            : info.storageMode === "opfs" ? "OPFS persistent"
-            : info.storageReason === "unreadable" ? "Session memory (saved progress could not be opened)" : "Session memory"}
+            : info.storageMode === "opfs" ? "Saved on this device"
+            : info.storageReason === "unreadable" ? "Kept until this window closes (saved progress could not be opened)" : "Kept until this window closes"}
         </div>
       </div>
     </div>`;
 
-    backdrop.querySelector("#st-close")?.addEventListener("click", close);
+    backdrop.querySelector("#st-close")?.addEventListener("click", () => close(true));
     backdrop.querySelector("#st-sync")?.addEventListener("click", () => {
-      close();
+      close(true);
       openSyncModal();
     });
+    // A Remove button goes with its row; focus stays in the dialog.
+    if (backdrop.isConnected && !backdrop.contains(document.activeElement)) backdrop.querySelector<HTMLElement>("#st-close")?.focus();
     backdrop.querySelectorAll<HTMLButtonElement>("[data-rm-reader]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         btn.disabled = true;
@@ -1564,7 +1624,7 @@ export function openStorageModal(): void {
         a.download = `glossa-user-${new Date().toISOString().slice(0, 10)}.db`;
         a.click();
         URL.revokeObjectURL(url);
-        toast("Exported user.db");
+        toast("Exported backup");
       } catch (err) {
         toast(`Export failed: ${err instanceof Error ? err.message : String(err)}`);
       } finally {
@@ -1585,7 +1645,7 @@ export function openStorageModal(): void {
         const bytes = new Uint8Array(await file.arrayBuffer());
         appState.bootInfo = await db.call("importUserDb", { bytes });
         syncInstalled(appState.bootInfo.installed);
-        toast("Imported user.db");
+        toast("Imported backup");
         renderInner();
         void appState.renderRoute();
       } catch (err) {
@@ -1594,25 +1654,29 @@ export function openStorageModal(): void {
     });
   };
 
-  const close = () => {
+  const release = holdFocus(backdrop);
+  const close = (giveBack: boolean) => {
     if (closeActiveStorage === close) closeActiveStorage = null;
     document.removeEventListener("keydown", onKey);
-    window.removeEventListener("hashchange", close);
+    window.removeEventListener("hashchange", leave);
+    release(giveBack);
     backdrop.remove();
   };
+  const leave = () => close(false);
   closeActiveStorage = close;
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Escape") close();
+    if (e.key === "Escape") close(true);
   };
 
   backdrop.addEventListener("click", (e) => {
-    if (e.target === backdrop) close();
+    if (e.target === backdrop) close(true);
   });
   document.addEventListener("keydown", onKey);
   // Back or a link leaves the page; removing a pack re-renders the same route and keeps the modal open.
-  window.addEventListener("hashchange", close);
+  window.addEventListener("hashchange", leave);
   renderInner();
   document.body.append(backdrop);
+  backdrop.querySelector<HTMLElement>("#st-close")?.focus();
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1655,11 +1719,11 @@ function syncButtonHtml(cls = "bar-btn"): string {
   return `<button type="button" class="${cls}" id="tb-sync" data-sync-state="${s.state}" title="${esc(title)}">${esc(label)}</button>`;
 }
 
-let closeActiveSync: (() => void) | null = null;
+let closeActiveSync: ((giveBack: boolean) => void) | null = null;
 
 export function openSyncModal(): void {
   if (STATIC) return;
-  closeActiveSync?.();
+  closeActiveSync?.(true);
   const backdrop = document.createElement("div");
   backdrop.id = "cr-sync-modal";
   backdrop.className = "modal-backdrop";
@@ -1676,7 +1740,7 @@ export function openSyncModal(): void {
     let body: string;
     if (!passkeysSupported()) {
       body = `<p>This browser cannot use passkeys, so it cannot sign in to sync. Your words and cards stay on this device;
-        <em>Export user.db</em> under Offline storage moves them by hand.</p>`;
+        <em>Export backup</em> under Downloads moves them by hand.</p>`;
     } else if (s.state === "signed-out") {
       body = `<p>Sign in with a passkey to keep your words, tracked grammar and review cards the same on every device.
           There is no email or password: the passkey stays in your password manager or on your phone.</p>
@@ -1697,6 +1761,9 @@ export function openSyncModal(): void {
           on each device. A card comes up for review once its text is downloaded here.</p>
         <p class="sync-note"><button class="text-action muted-action" type="button" data-sync="delete">Delete account…</button></p>`;
     }
+    // A new status redraws the panel under the reader's focus: put it back on the same button, or on ×.
+    const inside = backdrop.contains(document.activeElement);
+    const at = (document.activeElement as HTMLElement | null)?.dataset.sync;
     backdrop.innerHTML = `<div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="sync-title">
       <div class="modal-head">
         <h2 id="sync-title">Sync across devices</h2>
@@ -1704,11 +1771,14 @@ export function openSyncModal(): void {
       </div>
       <div class="modal-body">${body}</div>
     </div>`;
-    backdrop.querySelector("#sync-close")?.addEventListener("click", close);
+    backdrop.querySelector("#sync-close")?.addEventListener("click", () => close(true));
     backdrop.querySelectorAll<HTMLButtonElement>("[data-sync]").forEach((btn) => {
       btn.disabled = busy;
       btn.addEventListener("click", () => void act(btn.dataset.sync!));
     });
+    if (inside) {
+      (backdrop.querySelector<HTMLElement>(`[data-sync="${at}"]:enabled`) ?? backdrop.querySelector<HTMLElement>("#sync-close"))?.focus();
+    }
   };
 
   const act = async (action: string) => {
@@ -1751,23 +1821,27 @@ export function openSyncModal(): void {
   const unsubscribe = onSyncStatus(() => {
     if (backdrop.isConnected) render();
   });
-  const close = () => {
+  const release = holdFocus(backdrop);
+  const close = (giveBack: boolean) => {
     if (closeActiveSync === close) closeActiveSync = null;
     unsubscribe();
     document.removeEventListener("keydown", onKey);
-    window.removeEventListener("hashchange", close);
+    window.removeEventListener("hashchange", leave);
+    release(giveBack);
     backdrop.remove();
   };
+  const leave = () => close(false);
   closeActiveSync = close;
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Escape") close();
+    if (e.key === "Escape") close(true);
   };
 
   backdrop.addEventListener("click", (e) => {
-    if (e.target === backdrop) close();
+    if (e.target === backdrop) close(true);
   });
   document.addEventListener("keydown", onKey);
-  window.addEventListener("hashchange", close);
+  window.addEventListener("hashchange", leave);
   render();
   document.body.append(backdrop);
+  backdrop.querySelector<HTMLElement>("#sync-close")?.focus();
 }

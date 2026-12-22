@@ -1044,7 +1044,15 @@ body:not(.marks-on) .tb-legend .lg-opt { opacity: 0.6; }
   border-radius: 2px;
   vertical-align: -0.08rem;
 }
-.offline-filter[aria-current]::before { background: currentColor; box-shadow: inset 0 0 0 2px var(--bg); }
+/* On is a filled box with a tick: a square inset in the box reads as a mixed state. */
+.offline-filter[aria-current]::before {
+  content: "✓";
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font: 700 0.7rem/0.85rem var(--ui);
+  text-align: center;
+}
 .shelf-directory, .guide-index {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
@@ -1369,7 +1377,11 @@ body:not(.marks-on) .tb-legend .lg-opt { opacity: 0.6; }
 @media (max-width: 380px) {
   .wordmark { font-size: 1.3rem; gap: 0.25rem; }
   .library-bar .bar-group > .bar-link { padding-inline: 0.15rem; }
-  .index-tabs { gap: 0 0.55rem; font-size: 0.75rem; }
+  .index-tabs { gap: 0 0.25rem; font-size: 0.75rem; }
+}
+/* At 320 px the name, Words, Review, Aa and ⋯ do not all fit on the line with the mark; the name goes on alone. */
+@media (max-width: 340px) {
+  .wordmark::before { display: none; }
 }
 
 /* ------------------------------------------------------------------ Reader and collection contents */
@@ -2052,7 +2064,8 @@ body.mode-source .row {
 .mark-known-btn:hover { color: var(--accent); }
 .bm-btn.is-saved { color: var(--accent); opacity: 1; }
 
-.col { min-width: 0; }
+/* A compound longer than its column breaks rather than running over the facing text or off the screen. */
+.col { min-width: 0; overflow-wrap: anywhere; }
 .col.translation { color: color-mix(in srgb, var(--fg) 86%, var(--muted)); }
 .text.is-selecting-source .col.translation { user-select: none; }
 
@@ -3935,6 +3948,19 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
   }
   .tb-menu-link,
   .tb-nav-continue { min-height: 44px; }
+
+  /* The contents drawer and the works on the home page are lists to tap. */
+  .contents-drawer .matter-line a { display: inline-block; padding-block: 0.5rem; }
+  .outline-entries a,
+  .outline-prep,
+  .ribbon-link { min-height: 40px; }
+  .ribbon-link { align-items: center; }
+  /* Passage numbers and the marks under them stay as small as printed; only what answers the finger grows. */
+  .row-gutter :is(.cite, .bm-btn, .mark-known-btn) { position: relative; }
+  .row-gutter :is(.cite, .bm-btn, .mark-known-btn)::after { content: ""; position: absolute; }
+  .row-gutter .cite::after { inset: -0.6rem -0.5rem -0.1rem; }
+  .row-gutter :is(.bm-btn, .mark-known-btn)::after { inset: -0.25rem -0.25rem -0.5rem; }
+  .row-actions { gap: 0.5rem; }
 }
 @media (pointer: coarse) and (min-width: 761px) {
   :root:has(.topbar.library-bar) {
@@ -3973,11 +3999,21 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
     padding: 0;
   }
   .crumb-back { color: var(--muted); }
+  /* The place is what a phone's bar must show whole; the title gives way to it. */
   .topbar .run-cite {
-    max-width: 17vw;
+    max-width: 40vw;
     overflow: hidden;
     text-overflow: ellipsis;
     display: block;
+  }
+  /* The work's abbreviation stays for screen readers (chrome.ts setRunningCite). */
+  .run-cite .cite-work {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .bar-pop .tb-caret { display: none; }
   .topbar .bar-pop .tb-dot { top: 0.65rem; right: 0.6rem; }
@@ -4192,6 +4228,13 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
   }
   /* The zoom rule is about typed text, so the longer placeholder can be smaller and still fit a 390px screen. */
   .palette-input::placeholder { font-size: 0.82rem; }
+}
+
+/* The narrowest phones cannot hold the title beside every button. Once the citation shows, it opens the same palette as
+   the magnifier, which gives up its place; the title is set tight. */
+@media (max-width: 360px) {
+  .topbar:has(#tb-cite:not([hidden])) #tb-palette { display: none; }
+  .topbar .crumb-trigger { gap: 0.15rem; padding-inline: 0; letter-spacing: 0; }
 }
 
 @media (pointer: coarse) {
