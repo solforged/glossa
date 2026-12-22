@@ -12,15 +12,28 @@ const SOURCES = {
   en: "The reader’s own draft (AI-assisted, 2026)",
 } as const;
 
+/** A canto of the Araṇyakāṇḍa, the third book of the Rāmāyaṇa. */
+const aranyakanda = (canto: number, english: string, summary: string) => ({
+  slug: `ramayana-3-${canto}`,
+  abbr: `Rām. 3.${canto}`,
+  title: `Rāmāyaṇa, Araṇyakāṇḍa ${canto}`,
+  english,
+  summary,
+  collection: "valmiki",
+  group: "The Abduction of Sītā",
+  levels: [{ name: "Book" }, { name: "Canto" }, { name: "Verse" }],
+  sources: SOURCES,
+});
+
 const valmiki: Collection = {
   info: {
     id: "valmiki",
     title: "Vālmīki",
-    subtitle: "Rāmāyaṇa · the first poem",
+    subtitle: "Rāmāyaṇa · the first śloka and the abduction of Sītā",
     group: "Epic",
     notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
   },
-  groups: ["Rāmāyaṇa"],
+  groups: ["Rāmāyaṇa", "The Abduction of Sītā"],
   credits: "",
   works: [{
     slug: "ramayana-1-1",
@@ -46,43 +59,245 @@ const valmiki: Collection = {
     group: "Rāmāyaṇa",
     levels: [{ name: "Book" }, { name: "Canto" }, { name: "Verse" }],
     sources: SOURCES,
-  }],
+  },
+    aranyakanda(40, "The golden deer",
+      "Threatened by Rāvaṇa, the demon Mārīca agrees against his will. The two drive to Rāma’s hermitage, where " +
+      "Mārīca takes the shape of a golden deer and grazes before the door until Sītā, gathering flowers, sees it."),
+    aranyakanda(41, "Sītā longs for the deer",
+      "Sītā calls Rāma and Lakṣmaṇa to look. Lakṣmaṇa warns that the deer is Mārīca, but Sītā longs to have it, alive " +
+      "or for its skin, and Rāma, himself caught by its beauty, leaves her in his brother’s charge and goes after it."),
+    aranyakanda(42, "The death of Mārīca",
+      "The deer draws Rāma far off. When he shoots it, Mārīca takes his own form again and, dying, cries out in " +
+      "Rāma’s voice for Sītā and Lakṣmaṇa. Rāma, afraid of what that cry will do, hurries back."),
+    aranyakanda(43, "Sītā drives Lakṣmaṇa away",
+      "Sītā hears the cry and orders Lakṣmaṇa to go to his brother. He will not leave her, and she turns on him with " +
+      "bitter accusations until, stung, he commends her to the gods of the forest and goes."),
+    aranyakanda(44, "Rāvaṇa in the guise of a holy man",
+      "Rāvaṇa comes to the hermitage as a wandering holy man, praises Sītā’s beauty and asks who she is. She takes " +
+      "him for a brahmin and receives him as a guest."),
+    aranyakanda(45, "Sītā tells her story",
+      "Sītā tells the supposed brahmin who she is and how Rāma came to be exiled. He declares that he is Rāvaṇa and " +
+      "asks her to be his chief queen in Laṅkā. She rejects him with scorn."),
+    aranyakanda(46, "Rāvaṇa’s boast",
+      "Rāvaṇa boasts of his conquests and of Laṅkā and scorns Rāma as a banished man. Sītā warns him that no one who " +
+      "lays hands on Rāma’s wife can live."),
+    aranyakanda(47, "The abduction",
+      "Rāvaṇa throws off his disguise, seizes Sītā by the hair and lifts her into his chariot. As she is borne " +
+      "through the sky she calls on Lakṣmaṇa, on Rāma, on the forest, the river and all living things to tell what " +
+      "has happened."),
+    aranyakanda(48, "Jaṭāyu’s warning",
+      "The old vulture Jaṭāyu wakes, sees Rāvaṇa with Sītā and reasons with him; then he challenges him to fight."),
+    aranyakanda(49, "Jaṭāyu’s fight",
+      "Jaṭāyu fights Rāvaṇa, breaks his bow and chariot and tears him with beak and talons. But the old bird tires; " +
+      "Rāvaṇa cuts off his wings and feet, and Sītā weeps over him as over one of her own kin."),
+    aranyakanda(50, "Nature mourns for Sītā",
+      "Rāvaṇa seizes Sītā again and flies off with her. Her flowers and ornaments fall to the earth, and the whole of " +
+      "nature mourns."),
+    aranyakanda(51, "Sītā’s reproach",
+      "In the air Sītā reviles Rāvaṇa as a thief and a coward and foretells his death at Rāma’s hands."),
+    aranyakanda(52, "The ornaments let fall",
+      "Sītā drops her shawl and ornaments among five monkeys on a mountain. Rāvaṇa crosses to Laṅkā, shuts her in his " +
+      "inner apartments and sends eight demons to watch Janasthāna."),
+    aranyakanda(53, "In Rāvaṇa’s palace",
+      "Rāvaṇa shows Sītā the splendours of his palace, offers her the rule of Laṅkā and lays his heads at her feet."),
+    aranyakanda(54, "The grove of aśoka trees",
+      "Sītā, with a blade of grass set between them, answers that Rāma will destroy him. Rāvaṇa gives her twelve " +
+      "months to yield and has her taken to the grove of aśoka trees, to be guarded by demon women."),
+  ],
 };
+
+const PARVANS = { 2: "Sabhāparvan", 3: "Āraṇyakaparvan", 5: "Udyogaparvan" } as const;
+
+/** A chapter of the Mahābhārata, under the episode it belongs to. */
+const mahabharata = (book: keyof typeof PARVANS, chapter: number, group: string, english: string, summary: string) => ({
+  slug: `mahabharata-${book}-${chapter}`,
+  abbr: `MBh. ${book}.${chapter}`,
+  title: `Mahābhārata, ${PARVANS[book]} ${chapter}`,
+  english,
+  summary,
+  collection: "vyasa",
+  group,
+  levels: [{ name: "Book" }, { name: "Chapter" }, { name: "Verse" }],
+  sources: SOURCES,
+});
 
 const vyasa: Collection = {
   info: {
     id: "vyasa",
     title: "Vyāsa",
-    subtitle: "Mahābhārata · the story of Nala",
+    subtitle: "Mahābhārata · the assembly hall, Nala, Sāvitrī, the Yakṣa, Karṇa",
     group: "Epic",
     notes: { credit: "Translator’s note to the reader’s own draft translation (AI-assisted, not yet reviewed).", introLabel: "About this translation" },
   },
-  groups: ["Mahābhārata"],
+  groups: ["Draupadī in the Assembly Hall", "Nala and Damayantī", "Sāvitrī", "The Yakṣa’s Questions", "Kṛṣṇa and Karṇa"],
   credits: "",
-  works: [{
-    slug: "mahabharata-3-50",
-    abbr: "MBh. 3.50",
-    title: "Mahābhārata, Āraṇyakaparvan 50",
-    english: "Nala and the golden swan",
-    summary: "The sage Bṛhadaśva begins the story of Nala for the exiled Yudhiṣṭhira. Nala, king of the Niṣadhas, and " +
-      "Damayantī, princess of Vidarbha, fall in love by report alone; a golden swan that Nala catches and frees carries " +
-      "his praises to her.",
-    collection: "vyasa",
-    group: "Mahābhārata",
-    levels: [{ name: "Book" }, { name: "Chapter" }, { name: "Verse" }],
-    sources: SOURCES,
-  }, {
-    slug: "mahabharata-3-51",
-    abbr: "MBh. 3.51",
-    title: "Mahābhārata, Āraṇyakaparvan 51",
-    english: "Damayantī’s self-choice is proclaimed",
-    summary: "Damayantī pines for Nala, and her father proclaims her svayaṃvara, at which she will choose her husband. " +
-      "The kings of the earth set out for Vidarbha; Nārada tells Indra of it, and the gods go too, meeting Nala on the way.",
-    collection: "vyasa",
-    group: "Mahābhārata",
-    levels: [{ name: "Book" }, { name: "Chapter" }, { name: "Verse" }],
-    sources: SOURCES,
-  }],
+  works: [
+    mahabharata(2, 56, "Draupadī in the Assembly Hall", "Vidura’s warning",
+      "The dice game is under way in the hall at Hāstinapura, and Śakuni, playing for Duryodhana, has won throw after " +
+      "throw from Yudhiṣṭhira. Vidura warns the blind king that the game will destroy the house."),
+    mahabharata(2, 57, "Draupadī in the Assembly Hall", "Duryodhana rebukes Vidura",
+      "Duryodhana turns on Vidura as an ungrateful partisan of the other side and tells him to go where he likes. " +
+      "Vidura answers that a counsellor who says unwelcome but wholesome things is rare."),
+    mahabharata(2, 58, "Draupadī in the Assembly Hall", "The stakes",
+      "The stakes. Yudhiṣṭhira loses his wealth, his cattle, his city, his brothers one by one, himself, and at last " +
+      "Draupadī."),
+    mahabharata(2, 59, "Draupadī in the Assembly Hall", "Vidura refuses to fetch Draupadī",
+      "Duryodhana orders Vidura to fetch Draupadī as a slave. Vidura refuses: a king who had already lost himself " +
+      "could not stake her, and this insult will destroy the Kurus."),
+    mahabharata(2, 60, "Draupadī in the Assembly Hall", "Draupadī dragged into the hall",
+      "A servant is sent for Draupadī; she sends back the question whether Yudhiṣṭhira had lost himself before he " +
+      "staked her. Duḥśāsana drags her into the hall by the hair. Bhīṣma cannot resolve the question."),
+    mahabharata(2, 61, "Draupadī in the Assembly Hall", "Draupadī’s question and Vidura’s parable",
+      "Bhīma turns his anger on Yudhiṣṭhira; Arjuna restrains him. Vikarṇa alone speaks for Draupadī, and Karṇa " +
+      "answers him. As Duḥśāsana tries to strip her, her garment is renewed again and again. Vidura tells how a false " +
+      "judge is punished."),
+    mahabharata(2, 62, "Draupadī in the Assembly Hall", "Bhīṣma’s answer and Bhīma’s anger",
+      "Draupadī asks her question again. Bhīṣma leaves it to Yudhiṣṭhira; Duryodhana offers to free her if the " +
+      "brothers disown him. Bhīma says that only reverence for his eldest brother holds him back."),
+    mahabharata(2, 63, "Draupadī in the Assembly Hall", "Bhīma’s vow and the boons",
+      "Karṇa calls Draupadī a slave’s wife. Duryodhana bares his thigh to her, and Bhīma vows to break it. After evil " +
+      "omens Dhṛtarāṣṭra offers her boons: she asks the freedom of Yudhiṣṭhira and then of his brothers."),
+    mahabharata(2, 64, "Draupadī in the Assembly Hall", "Bhīma restrained",
+      "Karṇa mocks the Pāṇḍavas as saved by a woman. Bhīma wants to kill their enemies there and then; Yudhiṣṭhira " +
+      "holds him back and goes to Dhṛtarāṣṭra."),
+    mahabharata(2, 65, "Draupadī in the Assembly Hall", "The Pāṇḍavas sent home",
+      "Dhṛtarāṣṭra gives the Pāṇḍavas back all they have lost, asks them to bear no grudge and sends them home to " +
+      "Indraprastha."),
+    mahabharata(3, 50, "Nala and Damayantī", "Nala and the golden swan",
+      "The sage Bṛhadaśva begins the story of Nala for the exiled Yudhiṣṭhira. Nala, king of the Niṣadhas, and " +
+      "Damayantī, princess of Vidarbha, fall in love by report alone; a golden swan that Nala catches and frees " +
+      "carries his praises to her."),
+    mahabharata(3, 51, "Nala and Damayantī", "Damayantī’s self-choice is proclaimed",
+      "Damayantī pines for Nala, and her father proclaims her svayaṃvara, at which she will choose her husband. The " +
+      "kings of the earth set out for Vidarbha; Nārada tells Indra of it, and the gods go too, meeting Nala on the " +
+      "way."),
+    mahabharata(3, 52, "Nala and Damayantī", "Nala as the gods’ messenger",
+      "Nala meets the four world-guardians on the road to Damayantī’s svayaṃvara. Having promised to serve them " +
+      "before he knew what they wanted, he is made to carry their suit to the woman he loves."),
+    mahabharata(3, 53, "Nala and Damayantī", "Nala before Damayantī",
+      "Damayantī tells Nala that she has chosen him, and finds a way to take him without offending the gods: all five " +
+      "shall come to the svayaṃvara, and there she will choose."),
+    mahabharata(3, 54, "Nala and Damayantī", "Damayantī chooses Nala",
+      "At the svayaṃvara Damayantī finds five men who look like Nala. She calls on the gods by the truth of her own " +
+      "faithfulness, knows Nala by the signs of a mortal, and takes him. The gods give him eight boons."),
+    mahabharata(3, 55, "Nala and Damayantī", "Kali’s anger",
+      "On their way home the gods meet Kali and Dvāpara, the spirits of the two worst ages and of the two worst " +
+      "throws of the dice. Kali, too late for the svayaṃvara, resolves to ruin Nala."),
+    mahabharata(3, 56, "Nala and Damayantī", "The first game of dice",
+      "After twelve years Kali finds a flaw in Nala’s purity and enters him. Nala’s brother Puṣkara challenges him to " +
+      "dice, and Nala, possessed, cannot stop."),
+    mahabharata(3, 57, "Nala and Damayantī", "The children are sent away",
+      "Damayantī sees that Nala cannot be stopped. She sends their two children to her father with Nala’s charioteer " +
+      "Vārṣṇeya, who then takes service with King Ṛtuparṇa of Ayodhyā."),
+    mahabharata(3, 58, "Nala and Damayantī", "The kingdom lost",
+      "Nala loses his kingdom. He leaves the city in a single garment with Damayantī; birds, which are the dice " +
+      "themselves, carry off even that. He points her the road to Vidarbha, but she will not leave him."),
+    mahabharata(3, 59, "Nala and Damayantī", "Damayantī left asleep",
+      "Nala will not go to Vidarbha in his ruin. At night in a wayside hall he cuts Damayantī’s garment in half, " +
+      "covers himself with one piece and, dragged this way and that by Kali, at last leaves her asleep."),
+    mahabharata(3, 60, "Nala and Damayantī", "The serpent and the hunter",
+      "Damayantī wakes alone. She wanders lamenting, is seized by a great serpent and saved by a hunter, and when the " +
+      "hunter would force himself on her, her curse kills him."),
+    mahabharata(3, 61, "Nala and Damayantī", "Alone in the forest",
+      "Damayantī searches the forest for Nala. She questions the tiger and the mountain, meets ascetics who foretell " +
+      "her reunion and then vanish, speaks to the ashoka tree, and at last comes upon a great caravan."),
+    mahabharata(3, 62, "Nala and Damayantī", "The caravan and the city of the Cedis",
+      "Wild elephants trample the caravan in the night. Damayantī reaches the city of the Cedis, where the queen " +
+      "mother takes her in as a chambermaid, under conditions that keep her safe."),
+    mahabharata(3, 63, "Nala and Damayantī", "The serpent Karkoṭaka",
+      "Nala saves the serpent Karkoṭaka from a forest fire. The serpent’s bite disfigures him, so that no one will " +
+      "know him, and sends Kali writhing; he is to go to King Ṛtuparṇa as the charioteer Bāhuka."),
+    mahabharata(3, 64, "Nala and Damayantī", "Bāhuka the charioteer",
+      "As Bāhuka, Nala becomes master of the stables to Ṛtuparṇa of Ayodhyā, with his old charioteer Vārṣṇeya under " +
+      "him. Every evening he recites a verse about an abandoned woman."),
+    mahabharata(3, 65, "Nala and Damayantī", "Sudeva finds Damayantī",
+      "Damayantī’s father sends brahmins to search for the pair. One of them, Sudeva, recognises her in the Cedi " +
+      "palace."),
+    mahabharata(3, 66, "Nala and Damayantī", "Home to Vidarbha",
+      "The queen mother learns from a mole between Damayantī’s brows that she is her own sister’s daughter. Damayantī " +
+      "goes home to Vidarbha."),
+    mahabharata(3, 67, "Nala and Damayantī", "The riddling message",
+      "Damayantī will not live without Nala. She sends brahmins out to sing a riddling message that only he could " +
+      "answer."),
+    mahabharata(3, 68, "Nala and Damayantī", "News from Ayodhyā",
+      "A brahmin brings back a charioteer’s answer from Ayodhyā. Damayantī sends word that she will choose a new " +
+      "husband the very next day."),
+    mahabharata(3, 69, "Nala and Damayantī", "The drive to Vidarbha",
+      "Ṛtuparṇa will drive to Vidarbha in a single day. Bāhuka, heartsick, chooses the horses, and as they fly " +
+      "Vārṣṇeya begins to suspect who his companion is."),
+    mahabharata(3, 70, "Nala and Damayantī", "The secret of the dice",
+      "On the road Ṛtuparṇa shows that he can count at a glance the leaves and nuts of a tree, the secret of the " +
+      "dice. He trades it to Bāhuka for the secret of horses, and Kali leaves Nala."),
+    mahabharata(3, 71, "Nala and Damayantī", "The sound of the chariot",
+      "Ṛtuparṇa reaches Kuṇḍina and finds no svayaṃvara. Damayantī hears the thunder of the chariot and knows it for " +
+      "Nala’s driving, yet cannot see him."),
+    mahabharata(3, 72, "Nala and Damayantī", "Keśinī questions Bāhuka",
+      "Damayantī sends her maid Keśinī to question Bāhuka. He weeps at the brahmin’s verses and repeats the answer he " +
+      "gave."),
+    mahabharata(3, 73, "Nala and Damayantī", "Bāhuka is watched",
+      "Keśinī watches Bāhuka and sees the marvels that only Nala can do. Damayantī tastes the meat he has cooked, and " +
+      "sends their children to him; he weeps over them."),
+    mahabharata(3, 74, "Nala and Damayantī", "Damayantī and Bāhuka",
+      "Damayantī has Bāhuka brought to her own rooms. She asks who but Nala would leave a sleeping wife; he answers " +
+      "that Kali drove him, and that he has heard she means to marry again."),
+    mahabharata(3, 75, "Nala and Damayantī", "Husband and wife reunited",
+      "Damayantī swears that the second svayaṃvara was a stratagem to bring him. The Wind, the sun and the moon are " +
+      "her witnesses. Nala puts on the serpent’s garment and is himself again."),
+    mahabharata(3, 76, "Nala and Damayantī", "Peace with Ṛtuparṇa",
+      "Nala presents himself to Bhīma and makes his peace with Ṛtuparṇa, giving him the secret of horses."),
+    mahabharata(3, 77, "Nala and Damayantī", "The kingdom won back",
+      "Nala returns to Niṣadha, stakes Damayantī’s wealth and his own life against Puṣkara, wins back his kingdom, " +
+      "and spares his brother."),
+    mahabharata(3, 78, "Nala and Damayantī", "The end of the tale",
+      "Nala brings Damayantī home. Bṛhadaśva ends the tale by comforting Yudhiṣṭhira and gives him the secret of the " +
+      "dice, and news comes of Arjuna’s austerities."),
+    mahabharata(3, 277, "Sāvitrī", "The birth of Sāvitrī",
+      "Yudhiṣṭhira asks whether there was ever a wife as devoted as Draupadī. Mārkaṇḍeya tells of Sāvitrī, born to " +
+      "the childless King Aśvapati by the grace of the goddess of the same name, and sent out to choose her own " +
+      "husband."),
+    mahabharata(3, 278, "Sāvitrī", "Sāvitrī chooses Satyavān",
+      "Sāvitrī has chosen Satyavān, son of the blind and dispossessed King Dyumatsena. Nārada warns that Satyavān " +
+      "will die in a year. She will not choose again."),
+    mahabharata(3, 279, "Sāvitrī", "Life in the hermitage",
+      "Aśvapati takes his daughter to the hermitage of the blind king. Sāvitrī lays aside her ornaments for bark " +
+      "cloth and serves her new family, counting the days."),
+    mahabharata(3, 280, "Sāvitrī", "The vow of three nights",
+      "When the fatal day is near, Sāvitrī keeps a fast of three nights. On the day itself she asks leave to go with " +
+      "her husband to the forest."),
+    mahabharata(3, 281, "Sāvitrī", "Sāvitrī and Yama",
+      "In the forest Satyavān’s head aches and he lies down in Sāvitrī’s lap. Yama himself comes for him. Sāvitrī " +
+      "follows, and by her words wins boon after boon, and at last her husband’s life."),
+    mahabharata(3, 282, "Sāvitrī", "The return to the hermitage",
+      "That same night the blind king suddenly recovers his sight. The hermits comfort the anxious parents until " +
+      "Sāvitrī and Satyavān return, and she tells them everything."),
+    mahabharata(3, 283, "Sāvitrī", "The boons fulfilled",
+      "Messengers come from the Śālvas: the usurper is dead, and the people call Dyumatsena back. The boons come " +
+      "true, and Mārkaṇḍeya holds Sāvitrī up to Yudhiṣṭhira as a figure of Draupadī."),
+    mahabharata(3, 295, "The Yakṣa’s Questions", "The brahmin’s fire-sticks",
+      "Near the end of the twelve years in the forest a deer runs off with a brahmin’s fire-sticks. The Pāṇḍavas " +
+      "chase it, lose it, and sit down tired and thirsty under a banyan."),
+    mahabharata(3, 296, "The Yakṣa’s Questions", "The brothers at the lake",
+      "Yudhiṣṭhira sends his brothers one by one for water. Each is warned by a voice not to drink before answering, " +
+      "each drinks, and each falls dead. At last the king goes himself."),
+    mahabharata(3, 297, "The Yakṣa’s Questions", "The Yakṣa’s questions",
+      "The Yakṣa’s questions. Yudhiṣṭhira finds his brothers dead by the lake, answers the voice that guards it, and " +
+      "is given one brother back. He chooses Nakula, Mādrī’s son, and all four are restored."),
+    mahabharata(3, 298, "The Yakṣa’s Questions", "Dharma’s boons",
+      "The yakṣa shows himself to be Dharma, Yudhiṣṭhira’s own father. He grants boons: the fire-sticks go back to " +
+      "the brahmin, and in the thirteenth year the brothers will not be recognized."),
+    mahabharata(5, 138, "Kṛṣṇa and Karṇa", "Kṛṣṇa offers Karṇa the kingdom",
+      "After his embassy to the Kurus has failed, Kṛṣṇa takes Karṇa up into his chariot. He tells him he is Kuntī’s " +
+      "son, the eldest of the Pāṇḍavas, and offers him the kingship."),
+    mahabharata(5, 139, "Kṛṣṇa and Karṇa", "Karṇa’s answer",
+      "Karṇa’s answer. He knows that what Kṛṣṇa says is true, but will not leave Duryodhana or the parents who " +
+      "brought him up. He asks that the secret be kept, and foresees the war as a great sacrifice."),
+    mahabharata(5, 140, "Kṛṣṇa and Karṇa", "Kṛṣṇa’s reply",
+      "Kṛṣṇa tells Karṇa that the Pāṇḍavas’ victory is certain, and that when Arjuna, Yudhiṣṭhira and Bhīma are seen " +
+      "in battle no age of the world will be left. He sends word to the Kurus to begin the war at the new moon."),
+    mahabharata(5, 141, "Kṛṣṇa and Karṇa", "The omens and the dream",
+      "Karṇa answers that he too sees what is coming: the omens, and dreams in which Yudhiṣṭhira and his brothers are " +
+      "in white and triumph, and the Kuru side goes south to death. He embraces Kṛṣṇa and takes his leave."),
+  ],
 };
 
 const kalidasa: Collection = {

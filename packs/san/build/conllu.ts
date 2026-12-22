@@ -90,6 +90,8 @@ export function parseConllu(source: string, repairForm: (text: string) => string
           throw new Error(`Unanalysed DCS word in ${meta.sent_id}: ${id}`);
         }
         const parsedMisc = fields(misc);
+        // "_" is DCS's empty value: the word is then read by its written form.
+        if (parsedMisc.Unsandhied === "_") delete parsedMisc.Unsandhied;
         if (parsedMisc.Unsandhied) parsedMisc.Unsandhied = repairForm(parsedMisc.Unsandhied);
         words.push({ id: Number(id), form: repairForm(form), lemma: repairSpelling(lemma), upos, features, misc: parsedMisc });
       }

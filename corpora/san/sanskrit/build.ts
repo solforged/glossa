@@ -96,8 +96,20 @@ const FORM_REPAIRS: Readonly<Record<string, string>> = {
   "357521:3": "śālinīnām", // stanaśālinīnāṃ, ṚtuS 4.2
   "357594:6": "bhāsām", // śaśāṅkabhāsāṃ, ṚtuS 6.4
   "357626:4": "juṣām", // kāntāmukhadyutijuṣām, ṚtuS 6.20
+  "194004:6": "upadiśo", // sopadiśo, MBh. 3.71.2
+  "125622:6": "āyuṣā", // gatāyuṣā, Rām. 3.53.21
+  "187544:8": "muṣaṃ", // yaśomuṣaṃ, MBh. 2.57.19
+  "188140:3": "asmatto", // varayāsmatto, MBh. 2.63.33
 };
 const repaired = new Set<string>();
+
+/** The verse and half of the sentences DCS leaves without a citation, by sentence id. */
+const CITATION_REPAIRS: Readonly<Record<string, readonly [verse: number, part: number]>> = {
+  "209523_1": [22, 3], // saṃvatsareṇa kṣīṇāyur dehanyāsaṃ kariṣyati, MBh. 3.278.22
+};
+
+/** A verse number DCS passes over, by work slug: the text is all there, under the neighboring numbers. */
+const SKIPPED_VERSES: Readonly<Record<string, number>> = { "mahabharata-3-70": 15 };
 
 /** A DCS file with FORM_REPAIRS made. */
 function repairForms(source: string): string {
@@ -123,18 +135,20 @@ for (const info of CLASSICAL_WORKS) {
   // DCS leaves out the first half of a few verses (Kum. 6.38): a verse may open at a later half, but not skip one.
   const lastHalf = new Map<number, number>();
   for (const sentence of parseConllu(repairForms(await Bun.file(join(CACHE, dcsFile(info.slug))).text()))) {
-    if (sentence.verse === null) throw new Error(`${info.abbr}: DCS sentence ${sentence.id} cites no verse`);
-    const halves = verses.get(sentence.verse) ?? [];
-    const after = lastHalf.get(sentence.verse);
-    if (sentence.part === null || (after === undefined ? sentence.part < 1 : sentence.part !== after + 1)) {
-      throw new Error(`${info.abbr}: DCS sentence ${sentence.id} is half ${sentence.part} of verse ${sentence.verse}, after ${after ?? 0}`);
+    const [verse, part] = CITATION_REPAIRS[sentence.id] ?? [sentence.verse, sentence.part];
+    if (verse === null || part === null) throw new Error(`${info.abbr}: DCS sentence ${sentence.id} cites no verse`);
+    const halves = verses.get(verse) ?? [];
+    const after = lastHalf.get(verse);
+    if (after === undefined ? part < 1 : part !== after + 1) {
+      throw new Error(`${info.abbr}: DCS sentence ${sentence.id} is half ${part} of verse ${verse}, after ${after ?? 0}`);
     }
-    lastHalf.set(sentence.verse, sentence.part);
+    lastHalf.set(verse, part);
     halves.push(sentence.tokens);
-    verses.set(sentence.verse, halves);
+    verses.set(verse, halves);
   }
   const order = [...verses.keys()];
-  if (order.some((verse, i) => verse !== i + 1)) throw new Error(`${info.abbr}: DCS's verses are not numbered 1–${order.length}`);
+  const skipped = SKIPPED_VERSES[info.slug] ?? Infinity;
+  if (order.some((verse, i) => verse !== (i + 1 < skipped ? i + 1 : i + 2))) throw new Error(`${info.abbr}: DCS's verses do not run in order`);
 
   const english = parseTranslation(await Bun.file(join(import.meta.dir, info.collection, `${info.slug}.en.md`)).text(), `${info.abbr} (English)`);
   const starts = english.rows.map(({ id }) => {
@@ -143,13 +157,13 @@ for (const info of CLASSICAL_WORKS) {
     return verse;
   });
   if (starts[0] !== 1 || starts.some((v, i) => i > 0 && v <= starts[i - 1]!)) throw new Error(`${info.abbr}: the English's rows do not run in order from the first verse`);
+  const at = starts.map((verse) => order.indexOf(verse));
 
   const table = new AnalysisTable();
   const notes: Record<string, string> = {};
   const rows = english.rows.map(({ id, paragraphs, notes: rowNotes }, r): Row => {
-    const last = r + 1 < starts.length ? starts[r + 1]! - 1 : order.length;
     const sa: SourceUnit[] = [];
-    for (let verse = starts[r]!; verse <= last; verse++) {
+    for (const verse of order.slice(at[r], at[r + 1])) {
       const halves = verses.get(verse)!;
       sa.push({
         key: `dcs-${idOf(verse)}`, kind: "stanza", label: String(verse),
