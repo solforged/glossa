@@ -1,13 +1,15 @@
 // Builds the Latin collections with one annotator, lexicon, set of inflection tables and concordance.
 import { pack as latin } from "../../../packs/lat";
 import { LatinAnnotator } from "../../../packs/lat/build/annotate";
-import { parseFrieze } from "../../../packs/lat/build/frieze";
 import { laslaWords, type LaslaWord } from "../../../packs/lat/build/lasla";
+import { LatinLemmas } from "../../../packs/lat/build/lemma";
 import { ParadigmBuilder } from "../../../packs/lat/build/paradigms";
 import { readWiktionary } from "../../../packs/lat/build/wiktionary";
 import type { LatinParadigm } from "../../../packs/lat/paradigm";
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
-import { sourceUnits, type Work } from "../../../scripts/core/types";
+import { sourceUnits, type Analysis } from "../../../scripts/core/types";
+import { Wiktionary } from "../../../scripts/core/wiktionary";
+import { WIKTIONARY } from "../vulgate/fetch";
 import { COLLECTIONS } from "./collections";
 import { cached } from "./common";
 import { site } from "./site";
@@ -24,54 +26,70 @@ for (const { id, words, shareCandidates } of COLLECTIONS) {
   if (id !== "vergil" && shareCandidates !== false) corpus.push(...annotated);
   for (const { lemma } of annotated) lemmas.add(lemma);
 }
-const annotator = new LatinAnnotator({ aeneid, corpus, frieze: parseFrieze(await read("frieze.xml")) });
+const annotator = new LatinAnnotator({
+  aeneid, corpus,
+  lemmas: new LatinLemmas([...lemmas, ...aeneid.map(({ lemma }) => lemma)],
+    { frieze: await read("frieze.xml"), lewisShort: await read("lewis-short.xml") }),
+  // The Vulgate's extract, whose entries the app already shows beside these (lang-lat merges both readers).
+  wiktionary: new Wiktionary(await Bun.file(WIKTIONARY).text(), { fold: latin.fold, lemmasOnly: true }),
+});
+// The annotator has what it needs of LASLA's million words.
+aeneid.length = 0;
+corpus.length = 0;
 
-const works: Work[] = [];
-const summaries: string[] = [];
-for (const { id, build } of COLLECTIONS) {
-  const built = await build(annotator);
-  works.push(...built.works);
-  summaries.push(`${id}:`, ...built.summary);
-}
-if (site.works.length !== works.length || site.works.some((w, i) => w.slug !== works[i]!.slug)) {
-  throw new Error("The site lists other works than those built");
-}
-
-const records = annotator.records(works.flatMap((work) => work.analyses), await read("lewis-short.xml"));
 const outputs = new Outputs(site.id);
 await outputs.reset();
 const concordance = new Concordance(site.sides);
 const paradigms = new ParadigmBuilder();
-let printed = 0;
-let glossed = 0;
-for (const work of works) {
-  const { analyses } = work;
-  for (const analysis of analyses) paradigms.use(analysis);
-  // The parts of a word split across two lines share the same array of analysis ids.
-  let surface = "";
-  let previous: readonly number[] | undefined;
-  for (const row of work.rows) {
-    for (const unit of sourceUnits(row, "la")) {
-      for (const line of unit.lines) {
-        for (const piece of line) {
-          if (typeof piece === "string") continue;
-          const [part, ids] = piece;
-          printed++;
-          if (ids.some((id) => records.has(latin.fold(analyses[id]![0])))) glossed++;
-          if (previous === ids) {
-            surface += part;
-          } else {
-            if (previous) paradigms.attest(surface, previous.map((id) => analyses[id]!));
-            surface = part;
-            previous = ids;
+const summaries: string[] = [];
+const used: Analysis[] = [];
+/** Printed words by the lemma keys of their readings, to count those with a dictionary entry once the records exist. */
+const printedByKeys = new Map<string, number>();
+let written = 0;
+// Each collection's works are written as it is built, so that the rows of all of them are never held at once.
+for (const { id, build } of COLLECTIONS) {
+  const built = await build(annotator);
+  summaries.push(`${id}:`, ...built.summary);
+  for (const work of built.works) {
+    if (site.works[written++]?.slug !== work.slug) throw new Error("The site lists other works than those built");
+    const { analyses } = work;
+    used.push(...analyses);
+    for (const analysis of analyses) paradigms.use(analysis);
+    // The parts of a word split across two lines share the same array of analysis ids.
+    let surface = "";
+    let previous: readonly number[] | undefined;
+    for (const row of work.rows) {
+      for (const unit of sourceUnits(row, "la")) {
+        for (const line of unit.lines) {
+          for (const piece of line) {
+            if (typeof piece === "string") continue;
+            const [part, ids] = piece;
+            const keys = ids.map((id) => latin.fold(analyses[id]![0])).join("\t");
+            printedByKeys.set(keys, (printedByKeys.get(keys) ?? 0) + 1);
+            if (previous === ids) {
+              surface += part;
+            } else {
+              if (previous) paradigms.attest(surface, previous.map((id) => analyses[id]!));
+              surface = part;
+              previous = ids;
+            }
           }
         }
       }
     }
+    if (previous) paradigms.attest(surface, previous.map((id) => analyses[id]!));
+    await outputs.writeWork(work);
+    console.log(statsLine(work.slug, work.rows.length, concordance.addWork(work.slug, work.rows, analyses)));
   }
-  if (previous) paradigms.attest(surface, previous.map((id) => analyses[id]!));
-  await outputs.writeWork(work);
-  console.log(statsLine(work.slug, work.rows.length, concordance.addWork(work.slug, work.rows, analyses)));
+}
+if (written !== site.works.length) throw new Error("The site lists other works than those built");
+
+const records = annotator.records(used);
+let printed = 0;
+let glossed = 0;
+for (const [keys, count] of printedByKeys) {
+  printed += count;
+  if (keys.split("\t").some((key) => records.has(key))) glossed += count;
 }
 
 const tables = new Map<string, LatinParadigm[]>();

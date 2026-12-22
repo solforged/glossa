@@ -77,25 +77,23 @@ test("Wiktionary fills a missing Old English name without repeating the primary 
 test("a collapsed secondary dictionary opens for a proper noun when the primary only defines the common word", () => {
   const fallback = dictionaryHtmlFor(pack, {
     entries: {
-      frieze: [{ head: "ceres", sections: [{ senses: [{ gloss: "grain, bread" }] }] }],
+      wikt: [{ head: "ceres", sections: [{ senses: [{ gloss: "grain, bread" }] }] }],
       "lewis-short": [{ head: "Ceres", sections: [{ senses: [{ gloss: "<i>the goddess of agriculture</i>" }] }] }],
-      wikt: [{ head: "Ceres", sections: [{ senses: [{ gloss: "Ceres" }] }] }],
     },
   }, { lemma: "Ceres", morph: "PROPN" });
   const [visible, common] = fallback.split('<details class="common-dictionary">', 2);
   expect(visible).toContain("<h4>Lewis & Short</h4>");
   expect(visible).not.toContain('<details class="dict-collapsed"><summary>Lewis & Short</summary>');
-  expect(visible).toContain('<details class="dict-collapsed"><summary>Wiktionary</summary>');
-  expect(common).toContain("<h4>Frieze–Dennison</h4>");
+  expect(common).toContain("<h4>Wiktionary</h4>");
   expect(common).toContain("grain, bread");
 
   const covered = dictionaryHtmlFor(pack, {
     entries: {
-      frieze: [{ head: "Ceres", sections: [{ senses: [{ gloss: "goddess of agriculture" }] }] }],
+      wikt: [{ head: "Ceres", sections: [{ senses: [{ gloss: "goddess of agriculture" }] }] }],
       "lewis-short": [{ head: "Ceres", sections: [{ senses: [{ gloss: "<i>the goddess of agriculture</i>" }] }] }],
     },
   }, { lemma: "Ceres", morph: "PROPN" });
-  expect(covered).toContain("<h4>Frieze–Dennison</h4>");
+  expect(covered).toContain("<h4>Wiktionary</h4>");
   expect(covered).toContain('<details class="dict-collapsed"><summary>Lewis & Short</summary>');
 });
 

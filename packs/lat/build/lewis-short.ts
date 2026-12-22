@@ -130,7 +130,8 @@ export function parseLewisShort(xml: string, wanted: (key: string) => boolean): 
     // Perseus divides a numbered sense where a label begins (I. "who has drunk enough", I. "Prop."): the number is shown once.
     let previous = "";
     const senses: Sense[] = senseEls.flatMap((sense) => {
-      const gloss = tidy(children(sense).map(render).join(""));
+      // A name's translation breaks off before the clan it names ("<i>a Roman surname in the</i> gens Quintia").
+      const gloss = tidy(children(sense).map(render).join("")).replace(/<\/i> (gens(?: \p{Lu}\p{Ll}+a\b)?)/u, " $1</i>");
       const n = `${sense.getAttribute("level")} ${sense.getAttribute("n")}`;
       const shown = n === previous ? undefined : marker(sense.getAttribute("n") ?? "");
       previous = n;

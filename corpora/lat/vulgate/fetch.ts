@@ -6,6 +6,7 @@ import { basename, join } from "node:path";
 import { pack } from "../../../packs/lat";
 import { cacheDir, fetchPinned, keepWiktionary } from "../../../scripts/core/fetch";
 import { parseProiel } from "../../../scripts/core/proiel";
+import { SOURCES as CLASSICAL } from "../latin/sources";
 import { lemmaSpellings } from "./latin";
 import { readClementine, type ClementineVerse } from "./lib/clementine";
 import { CLEMENTINE_SHA, KAIKKI_URL, SOURCES, WIKTIONARY_SHA } from "./sources";
@@ -53,6 +54,8 @@ export async function parallelAlignment(path: string, sha: string): Promise<Para
 if (import.meta.main) {
   const force = process.argv.includes("--force");
   await fetchPinned({ reader: "vulgate", sources: SOURCES }, force);
+  // The build spells its lemmas as the classical reader does, from that reader's dictionaries.
+  await fetchPinned({ reader: "latin", sources: { "frieze.xml": CLASSICAL["frieze.xml"]!, "lewis-short.xml": CLASSICAL["lewis-short.xml"]! } }, force);
   await keepWiktionary({
     reader: "vulgate", path: WIKTIONARY, sha: WIKTIONARY_SHA, url: KAIKKI_URL, language: "Latin", fold: pack.fold,
     keys: async () => {

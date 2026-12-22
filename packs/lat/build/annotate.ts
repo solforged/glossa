@@ -1,16 +1,19 @@
-// Annotates a Latin reader's printed words from LASLA and looks up their lemmas in Frieze's Aeneid vocabulary and in
-// Lewis and Short. A word aligned to LASLA's token (align.ts) takes its analysis; a word LASLA's edition replaces
-// takes the readings LASLA gives the same written form elsewhere in the corpus.
+// Annotates a Latin reader's printed words from LASLA, looks up their lemmas in Frieze's Aeneid vocabulary and in
+// Lewis and Short, and glosses them from Wiktionary or else those. A word aligned to LASLA's token (align.ts) takes its
+// analysis; a word LASLA's edition replaces takes the readings LASLA gives the same written form elsewhere in the corpus.
 import type { Article, ArticleSection, DictHit } from "../../../src/lib/dict";
 import { abridge } from "../../../scripts/core/abridge";
+import { isMeaning } from "../../../src/lib/gloss";
 import { parseMorph } from "../../../src/lib/morph";
 import type { AnalysisTable } from "../../../scripts/core/analyses";
 import type { Analysis } from "../../../scripts/core/types";
+import type { Wiktionary } from "../../../scripts/core/wiktionary";
 import { pack as latin } from "../index";
 import type { AlignedWord } from "./align";
-import { friezeArticles, friezeGloss, type FriezeEntry } from "./frieze";
+import { friezeArticles, friezeClasses, friezeForm, friezeGloss, type FriezeEntry } from "./frieze";
 import type { LaslaToken, LaslaWord } from "./lasla";
-import { LEWIS_SHORT_ENTRIES, parseLewisShort, type LewisShortEntry } from "./lewis-short";
+import { capitalize, fittingEntry, isCapital, narrow, type LatinLemmas } from "./lemma";
+import type { LewisShortEntry } from "./lewis-short";
 import { laslaMorph } from "./morph";
 
 export interface AnnotatorOptions {
@@ -21,25 +24,19 @@ export interface AnnotatorOptions {
   aeneid: readonly LaslaWord[];
   /** LASLA's words of the Latin texts: a word LASLA's edition replaces takes their readings of its form. */
   corpus: readonly LaslaWord[];
-  frieze: readonly FriezeEntry[];
+  /** The dictionaries and the spelling of the lemmas, shared with the Vulgate. */
+  lemmas: LatinLemmas;
+  /** Wiktionary's entries, whose first sense is a lemma's short gloss. */
+  wiktionary: Wiktionary;
 }
 
 /** Longest Lewis and Short article kept, in characters of senses (cum, the conjunction, alone is 200 KB). */
 const LEWIS_SHORT_LIMIT = 14_000;
 
-/**
- * Other headwords to look a lemma up under when Lewis and Short has none of its own, in order: spellings it prefers
- * (adolescens as adulescens, intelligo as intellego), a deponent under its active form (reuertor, reverto), and a
- * word LASLA lemmatizes as a substantive or adverb under its adjective (boni, honestum, recte under bonus, honestus,
- * rectus; maiores under maior; prudenter under prudens).
- */
-const VARIANTS: readonly (readonly [RegExp, string])[] = [
-  [/^adol/u, "adul"], [/llig/u, "lleg"], [/or$/u, "o"],
-  [/i$/u, "us"], [/um$/u, "us"], [/e$/u, "us"], [/ae$/u, "a"], [/es$/u, ""], [/nter$/u, "ns"], [/on$/u, "o"],
-];
-
 interface Homograph { lemma: string; variant: string; upos: string; count: number; classes: Set<string> }
-const homographKey = (word: LaslaWord) => `${word.lemma}\t${word.variant}`;
+/** LASLA's number tells homographs apart; an unnumbered lemma's word class does (liber the book, līber free). */
+const homographKey = (word: LaslaWord) =>
+  `${word.lemma}\t${word.variant || `\t${word.upos === "AUX" ? "VERB" : word.upos}`}`;
 
 export class LatinAnnotator {
   /** Printed words by how they met LASLA's, with the readings' outcome and LASLA's words in them. */
@@ -48,21 +45,24 @@ export class LatinAnnotator {
   readonly labelled = new Set<string>();
   /** The lemma shown for each homograph. */
   readonly displayLemmas = new Map<Homograph, string>();
-  /** Homographs shown under LASLA's lemma, as no Frieze headword gives it. */
+  /** Homographs no Frieze headword spells. */
   unmarkedLemmas = 0;
   /** Lemmas found in Lewis and Short, and of them those found under another headword (VARIANTS). */
   readonly lewisShort = { found: 0, variant: 0 };
 
   private readonly homographs = new Map<string, Homograph>();
   private readonly attested = new Map<string, Map<string, { word: LaslaWord; count: number }>>();
-  private readonly frieze = new Map<string, FriezeEntry[]>();
+  private readonly lemmas: LatinLemmas;
+  private readonly wiktionary: Wiktionary;
   private readonly entryOf = new Map<Homograph, FriezeEntry>();
   /** Word classes of the LASLA readings each entry describes. */
   private readonly entryClasses = new Map<FriezeEntry, Set<string>>();
   private readonly glossEntries = new Map<string, FriezeEntry[]>();
   private readonly lewisShortGlosses = new Map<string, LewisShortEntry[]>();
 
-  constructor({ aeneid, corpus, frieze }: AnnotatorOptions) {
+  constructor({ aeneid, corpus, lemmas, wiktionary }: AnnotatorOptions) {
+    this.lemmas = lemmas;
+    this.wiktionary = wiktionary;
     // Each Aeneid homograph's count and word classes, to find its Frieze entry.
     for (const word of aeneid) {
       const h = this.homograph(word);
@@ -76,13 +76,15 @@ export class LatinAnnotator {
       readings.set(reading, { word, count: (readings.get(reading)?.count ?? 0) + 1 });
       this.attested.set(latin.fold(word.form), readings);
     }
-    // Frieze's entries per LASLA lemma. A lemma with several entries (ut: result, manner, question) matches each LASLA
-    // homograph to the entry with its Aeneid count; DCC counted the entries from LASLA, so 5,543 of 5,598 lemmas agree
-    // exactly. The rest take the entry with the nearest count.
-    for (const entry of frieze) this.frieze.set(entry.lemma, [...(this.frieze.get(entry.lemma) ?? []), entry]);
+    // A lemma with several Frieze entries (ut: result, manner, question) matches each LASLA homograph to the entry of
+    // its word class with its Aeneid count; DCC counted the entries from LASLA, so 5,543 of 5,598 lemmas agree exactly.
+    // The rest take the entry with the nearest count.
     for (const h of this.homographs.values()) {
-      const entries = this.frieze.get(h.lemma);
-      if (!entries) continue;
+      const all = lemmas.frieze.get(h.lemma);
+      if (!all) continue;
+      let entries = narrow(all, (entry) => friezeClasses(entry)?.some((upos) => h.classes.has(upos)) ?? true);
+      // A name's headword has a capital (Līber the god, liber the book).
+      entries = narrow(entries, (entry) => isCapital(friezeForm(entry) ?? "") === h.classes.has("PROPN"));
       const exact = entries.filter((entry) => entry.count === h.count);
       const nearest = [...entries].sort((a, b) => Math.abs(a.count - h.count) - Math.abs(b.count - h.count))[0]!;
       const entry = entries.length === 1 ? entries[0]! : exact.length === 1 ? exact[0]! : nearest;
@@ -100,18 +102,18 @@ export class LatinAnnotator {
   }
 
   /**
-   * The lemma as shown: the form of the Frieze headword that is LASLA's lemma, with Frieze's macrons and v (cano →
-   * canō, uir → vir, ab in "ā, ab, abs", que → -que). Otherwise LASLA's own lemma, capitalized for names.
+   * The lemma as shown: the headword of the homograph's Frieze entry (cano → canō, uir → vir, ab in "ā, ab, abs",
+   * que → -que), else as LatinLemmas spells it, capitalized for names.
    */
   private displayLemma(h: Homograph): string {
     let lemma = this.displayLemmas.get(h);
     if (lemma) return lemma;
-    const entries = this.entryOf.has(h) ? [this.entryOf.get(h)!] : this.frieze.get(h.lemma) ?? [];
-    const forms = entries.flatMap((entry) => entry.headword.split(/,|\s+(?:or|and)\s+|[()]/u).map((part) => part.trim()));
-    lemma = forms.find((form) => form && latin.fold(form).replace(/^-/u, "") === h.lemma);
+    const entry = this.entryOf.get(h);
+    lemma = entry && friezeForm(entry);
     if (!lemma) {
-      this.unmarkedLemmas++;
-      lemma = h.variant === "N" || h.variant === "A" || h.upos === "PROPN" ? h.lemma[0]!.toUpperCase() + h.lemma.slice(1) : h.lemma;
+      const name = h.variant === "N" || h.variant === "A" || h.upos === "PROPN" || isCapital(h.lemma);
+      lemma = this.lemmas.spell(name ? capitalize(h.lemma) : h.lemma, h.upos);
+      if (!this.lemmas.frieze.has(latin.fold(h.lemma))) this.unmarkedLemmas++;
     }
     this.displayLemmas.set(h, lemma);
     return lemma;
@@ -161,26 +163,19 @@ export class LatinAnnotator {
 
   /**
    * Dictionary records for every lemma the analyses use, keyed like the shards: the fold of the lemma as shown (canō →
-   * cano, -que → -que), which is LASLA's lemma except for the hyphen of an enclitic. `lewisShort` is the dictionary's
-   * XML; a lemma is looked up under LASLA's lemma, else under its VARIANTS, and the record says which headword
-   * when Frieze has no entry.
+   * cano, -que → -que), which is LASLA's lemma except for the hyphen of an enclitic. A lemma is looked up in Lewis and
+   * Short under LASLA's lemma, else under another headword (LatinLemmas.listed), and the record says which when Frieze
+   * has no entry.
    */
-  records(analyses: readonly Analysis[], lewisShort: string): Map<string, DictHit> {
+  records(analyses: readonly Analysis[]): Map<string, DictHit> {
     const laslaLemma = new Map<string, string>();
-    for (const [h, lemma] of this.displayLemmas) laslaLemma.set(latin.fold(lemma), h.lemma);
-    const keys = new Set(analyses.map((a) => latin.fold(a[0])));
-    const candidates = (lemma: string) => [lemma, ...VARIANTS.flatMap(([from, to]) => (from.test(lemma) ? [lemma.replace(from, to)] : []))];
-    const wanted = new Set([...keys].flatMap((key) => candidates(laslaLemma.get(key)!)));
-    const { entries: parsed, total } = parseLewisShort(lewisShort, (key) => wanted.has(key));
-    if (total !== LEWIS_SHORT_ENTRIES) throw new Error(`Lewis and Short has ${total} entries, expected ${LEWIS_SHORT_ENTRIES}`);
-    const byKey = new Map<string, LewisShortEntry[]>();
-    for (const entry of parsed) for (const key of entry.keys) byKey.set(key, [...byKey.get(key) ?? [], entry]);
+    for (const [h, lemma] of this.displayLemmas) laslaLemma.set(latin.fold(lemma), latin.fold(h.lemma));
 
     const records = new Map<string, DictHit>();
-    for (const key of keys) {
+    for (const key of new Set(analyses.map((a) => latin.fold(a[0])))) {
       const lemma = laslaLemma.get(key)!;
       const entries: DictHit["entries"] = {};
-      const frieze = this.frieze.get(lemma);
+      const frieze = this.lemmas.frieze.get(lemma);
       if (frieze) {
         this.glossEntries.set(key, frieze);
         // Classes open the fitting section only when every homograph found its entry by count.
@@ -188,33 +183,48 @@ export class LatinAnnotator {
           .every((h) => frieze.length === 1 || this.entryOf.get(h)?.count === h.count);
         entries.frieze = friezeArticles(frieze.map((entry) => ({ entry, classes: exact ? [...this.entryClasses.get(entry) ?? []] : [] })));
       }
-      const via = candidates(lemma).find((candidate) => byKey.has(candidate));
-      if (via !== undefined) {
-        const found = byKey.get(via)!;
-        this.lewisShortGlosses.set(key, found);
-        entries["lewis-short"] = lewisShortArticles(found);
+      const found = this.lemmas.listed(lemma);
+      if (found) {
+        this.lewisShortGlosses.set(key, found.entries);
+        entries["lewis-short"] = lewisShortArticles(found.entries);
         this.lewisShort.found++;
-        if (via !== lemma) this.lewisShort.variant++;
+        if (found.via !== lemma) this.lewisShort.variant++;
       }
-      if (!frieze && via === undefined) continue;
-      const listed = via !== undefined && via !== lemma && !frieze ? entries["lewis-short"]![0]!.head : undefined;
+      if (!frieze && !found) continue;
+      const listed = found && found.via !== lemma && !frieze ? entries["lewis-short"]![0]!.head : undefined;
       records.set(key, { entries, ...(listed ? { via: listed } : {}) });
     }
     return records;
   }
 
   /**
-   * The lexicon gloss of a lemma (after `records`): Frieze's entry for the reading's word class, else its most frequent;
-   * without one, Lewis and Short's.
+   * The lexicon gloss of a lemma (after `records`), from a dictionary of all Latin: the first sense of Wiktionary's
+   * entry for the reading's word class (in the article of the headword spelled as the lemma, else the longest), else
+   * Lewis and Short's first translation. Only a word neither glosses takes the Aeneid vocabulary's definition, as does
+   * an enclitic, whose italics in Lewis and Short are examples.
    */
   glossFor = (lemma: string, morph: string): string => {
-    const byCount = [...this.glossEntries.get(latin.fold(lemma)) ?? []].sort((a, b) => b.count - a.count);
+    const key = latin.fold(lemma);
     const upos = parseMorph(morph).upos;
-    const best = byCount.find((entry) => this.entryClasses.get(entry)?.has(upos)) ?? byCount[0];
-    if (best) return friezeGloss(best);
-    // Lewis and Short's first translation, from the entry for the reading's word class when one says so.
-    const lewisShort = (this.lewisShortGlosses.get(latin.fold(lemma)) ?? []).filter((entry) => entry.gloss);
-    return (lewisShort.find((entry) => entry.section.classes?.includes(upos)) ?? lewisShort[0])?.gloss ?? "";
+    const style = { numeral: upos === "NUM" };
+    // Each article's first section of the class: a word's relative pronoun comes before its interrogative.
+    const articles = (this.wiktionary.article(key, upos === "PROPN") ?? []).flatMap(({ head, sections }) => {
+      const senses = sections.find((section) => section.classes?.includes(upos))?.senses;
+      if (!senses) return [];
+      // Undoes the escaping of Wiktionary's article (scripts/core/html.ts `esc`) for a gloss shown as plain text.
+      const gloss = senses[0]!.gloss.replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&");
+      return isMeaning(gloss, style) ? [{ head, gloss, length: senses.reduce((n, sense) => n + sense.gloss.length, 0) }] : [];
+    }).sort((a, b) => b.length - a.length);
+    const wikt = articles.find(({ head }) => head === lemma) ?? articles[0];
+    if (wikt) return wikt.gloss;
+    if (!key.startsWith("-")) {
+      const listed = (this.lewisShortGlosses.get(key) ?? []).filter((entry) => isMeaning(entry.gloss, style));
+      const lewisShort = fittingEntry(listed, lemma, upos);
+      if (lewisShort) return lewisShort.gloss;
+    }
+    const byCount = [...this.glossEntries.get(key) ?? []].sort((a, b) => b.count - a.count);
+    const frieze = byCount.find((entry) => this.entryClasses.get(entry)?.has(upos)) ?? byCount[0];
+    return frieze ? friezeGloss(frieze) : "";
   };
 }
 

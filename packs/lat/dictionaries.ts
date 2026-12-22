@@ -1,11 +1,17 @@
 import type { Dictionary } from "../../src/lang/types";
 
+// The word panel's short gloss comes from the first of these that has one: the dictionaries of all Latin before the
+// vocabulary to Vergil.
 export const DICTIONARIES: readonly Dictionary[] = [{
-  id: "frieze",
-  title: "Frieze–Dennison",
-  fullTitle: "Frieze’s Aeneid vocabulary (Frieze and Dennison 1902, Dickinson College Commentaries)",
+  // The Vulgate edition's Wiktionary entries stay shared so classical Latin inherits definitions and paradigms.
+  id: "wikt",
+  title: "Wiktionary",
+  fullTitle: "Wiktionary, Latin entries (via kaikki.org)",
   style: "article",
-  corpusOnly: true,
+  collapsed: true,
+  // Its record of a spelling holds words that differ only in quantity (dīcō, say, and dicō, dedicate) as articles of
+  // one class: the brief gloss ranks them by headword, class and length, as Lewis and Short's.
+  partialClasses: true,
 }, {
   id: "lewis-short",
   title: "Lewis & Short",
@@ -15,12 +21,11 @@ export const DICTIONARIES: readonly Dictionary[] = [{
   italicGlosses: true,
   partialClasses: true,
 }, {
-  // The Vulgate edition's Wiktionary entries stay shared so classical Latin inherits fallback definitions and paradigms.
-  id: "wikt",
-  title: "Wiktionary",
-  fullTitle: "Wiktionary, Latin entries (via kaikki.org)",
+  id: "frieze",
+  title: "Frieze–Dennison",
+  fullTitle: "Frieze’s Aeneid vocabulary (Frieze and Dennison 1902, Dickinson College Commentaries)",
   style: "article",
-  collapsed: true,
+  corpusOnly: true,
 }, {
   // Vulgate cross-lingual alignments stay corpus-local, ordered with Old Testament sources before the Greek New Testament.
   id: "hebrew",

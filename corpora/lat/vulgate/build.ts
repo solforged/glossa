@@ -5,9 +5,12 @@
 // (scripts/core/proiel-bible.ts).
 import { join } from "node:path";
 import { pack } from "../../../packs/lat";
+import { capitalize, LatinLemmas } from "../../../packs/lat/build/lemma";
 import { fold } from "../../../packs/lat/spelling";
+import { parseProiel } from "../../../scripts/core/proiel";
 import { buildBibleReader, type SupplementToken } from "../../../scripts/core/proiel-bible";
 import { Wiktionary } from "../../../scripts/core/wiktionary";
+import { cached as classical } from "../latin/common";
 import { CLEMENTINE_ROWS, clementineRows, JOINED, PARTIAL, RENUMBER } from "./alignment";
 import { BOOKS, collectionOf, type NEW_TESTAMENT, type VulgateBook } from "./books";
 import { CACHE, clementineVerses, HEBREW, parallelAlignment, SEPTUAGINT, WIKTIONARY } from "./fetch";
@@ -99,7 +102,8 @@ const parallels = [
 ];
 const unpaired = new Set(parallels.flatMap(({ id, alignment }) => Object.keys(alignment.verses).map((key) => `${id} ${key}`)));
 const supplement = new Map<string, Map<string, readonly SupplementToken[]>>();
-for (const verse of await clementineVerses()) {
+const verses = await clementineVerses();
+for (const verse of verses) {
   if (rowTexts.get(verse.book)?.get(verse.id) !== verse.text) throw new Error(`${verse.book} ${verse.id} is not the Clementine's verse`);
   const key = `${verse.book} ${verse.id}`;
   const words = verse.tokens.flatMap((token) => token.words).map(() => ({} as Record<string, string>));
@@ -127,6 +131,12 @@ for (const verse of await clementineVerses()) {
 if (unpaired.size) throw new Error(`Alignments pair verses the Clementine lacks: ${[...unpaired].join(", ")}`);
 
 const wiktionary = new Wiktionary(await Bun.file(WIKTIONARY).text(), { fold, lemmasOnly: true });
+const treebankLemma = (lemma: string) => lemmaOf(lemma, (key) => wiktionary.has(key));
+const lemmas = new LatinLemmas([
+  ...parseProiel(await read("proiel/latin-nt.xml")).divisions
+    .flatMap((d) => d.sentences.flatMap((s) => s.tokens.flatMap((token) => (token.lemma ? [treebankLemma(token.lemma)] : [])))),
+  ...verses.flatMap((v) => v.tokens.flatMap((t) => t.words.map((w) => treebankLemma(w.lemma)))),
+], { frieze: await classical()("frieze.xml"), lewisShort: await classical()("lewis-short.xml") });
 
 await buildBibleReader({
   site, pack, side: "la",
@@ -142,7 +152,12 @@ await buildBibleReader({
     },
   },
   rules: RULES,
-  lemma: (lemma) => lemmaOf(lemma, (key) => wiktionary.has(key)),
+  // Spelled as the classical reader spells it, so that the whole-language glossary has one entry for the word. The
+  // Clementine's tagger leaves some names' lemmas in lower case.
+  lemma: (lemma, upos) => {
+    const own = treebankLemma(lemma);
+    return lemmas.spell(upos === "PROPN" ? capitalize(own) : own, upos);
+  },
   wiktionary,
   renumber: RENUMBER,
   joined: JOINED,

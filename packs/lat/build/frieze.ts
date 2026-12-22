@@ -4,6 +4,7 @@
 // -0, -1 … for further entries of the same lemma (vt, vt-0 … for ut).
 import type { Article, ArticleSection, Sense } from "../../../src/lib/dict";
 import { esc } from "../../../scripts/core/html";
+import { fold } from "../spelling";
 
 export interface FriezeEntry {
   slug: string;
@@ -41,13 +42,33 @@ export function parseFrieze(xml: string): FriezeEntry[] {
   return entries;
 }
 
+/** The headword form that is the entry's lemma ("ab" in "ā, ab, abs", canō, -que), if the headword prints one. */
+export const friezeForm = (entry: FriezeEntry): string | undefined =>
+  entry.headword.split(/,|\s+(?:or|and)\s+|[()]/u).map((part) => part.trim())
+    .find((form) => form && fold(form).replace(/^-/u, "") === entry.lemma);
+
+/**
+ * The word classes (UD UPOS) a headword's parts say it is: a verb's conjugation, a noun's gender, an adjective's
+ * endings. Particles, adverbs and pronouns print none.
+ */
+export function friezeClasses({ headword }: FriezeEntry): readonly string[] | undefined {
+  if (/,\s*[1-4]\b|\birreg\b|\bdep\./u.test(headword)) return ["VERB", "AUX"];
+  if (/,\s*[mfnc]\./u.test(headword)) return ["NOUN", "PROPN"];
+  if (/,\s*(?:\p{L}*era,\s*\p{L}*erum|a,\s*um|e)(?:$|[\s,;)])/u.test(headword)) return ["ADJ", "DET", "NUM"];
+  return undefined;
+}
+
+/** Frieze cites the Aeneid by book and line alone ("11.553"), which reads as a reference into the work at hand. */
+const AENEID_REFERENCE = /\b\d{1,2}\.\d{1,4}\b/gu;
+
 /**
  * A definition's parts: a leading parenthesis is its grammar ("(conj., denoting result), so that, …"); a definition
  * numbered 1., 2. … (names shared by several people) is one sense per number.
  */
 function section(body: string): ArticleSection {
-  const lead = /^(\([^()]*\)),?\s*/u.exec(body);
-  const rest = lead ? body.slice(lead[0].length) : body;
+  const cited = body.replace(AENEID_REFERENCE, "Aen. $&");
+  const lead = /^(\([^()]*\)),?\s*/u.exec(cited);
+  const rest = lead ? cited.slice(lead[0].length) : cited;
   let senses: Sense[] = [{ gloss: esc(rest) }];
   if (/^1\.\s/u.test(rest)) {
     const parts: Sense[] = [];
@@ -65,8 +86,11 @@ function section(body: string): ArticleSection {
   return { ...(lead ? { grammar: esc(lead[1]!) } : {}), senses };
 }
 
-/** The definition without its grammar note, for the lexicon's short gloss. */
-export const friezeGloss = (entry: FriezeEntry): string => entry.body.replace(/^\([^()]*\),?\s*/u, "");
+/** The definition without its grammar note and line references, for the lexicon's short gloss. */
+export const friezeGloss = (entry: FriezeEntry): string =>
+  entry.body.replace(/^\([^()]*\),?\s*/u, "").replace(/,?\s*\b\d{1,2}\.\d{1,4}\b(?:,?\s*et al\.)?/gu, "")
+    // The separators between references are left behind.
+    .replace(/^[\s;,]+/u, "").replace(/;(?:\s*;)+/gu, ";");
 
 /**
  * Articles for one lemma's entries, most frequent first: one article per headword, one section per entry. A section
