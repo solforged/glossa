@@ -1,0 +1,26 @@
+// One-line glosses (LanguagePack.glosses) for the common words whose Wiktionary entry opens with another sense than the
+// Cid's (seer "to sit", grado "degree"), only names another form (mio, ver) or says nothing of the name.
+export const GLOSSES: Readonly<Record<string, string>> = {
+  "mio DET": "my",
+  "por ADP": "for; by; through",
+  "nos PRON": "we, us",
+  "Campeador PROPN": "the Campeador (champion), the Cid",
+  "Carrión PROPN": "Carrión, a town in Castile",
+  "Minaya PROPN": "Minaya, byname of Álvar Fáñez",
+  "mandar VERB": "to order, command; to send",
+  "tierra NOUN": "land; earth",
+  "plazer VERB": "to please",
+  "ya ADV": "already; now; oh (in an address)",
+  "sabor NOUN": "pleasure, desire",
+  "grado NOUN": "will, pleasure; thanks",
+  "fincar VERB": "to stay, remain",
+  "aver NOUN": "property, wealth, money",
+  "Pero PROPN": "Pero (Peter)",
+  "qué PRON": "what",
+  "pesar VERB": "to grieve, be a sorrow to",
+  "vos PRON": "you (plural or polite)",
+  "çiento NUM": "a hundred",
+  "nin CCONJ": "nor, and not",
+  "dueña NOUN": "lady",
+  "prender VERB": "to take, seize",
+};

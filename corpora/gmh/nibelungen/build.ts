@@ -3,12 +3,12 @@
 // lemmas, the grammar of data/tags.tsv (lib/lemmas.ts gives the words MHDBDB leaves unlemmatized a lemma), and
 // Needler's stanza of the same number. Parzival is a work per book and a row per section of thirty lines: MHDBDB's text
 // with its lemmas and word classes (lib/parzival.ts) and the lines of Weston's translation set against them
-// (lib/weston.ts). Every word's dictionary record holds Wright's glossary entry and Wiktionary's, found by the lemma,
+// (lib/weston.ts). Every word's dictionary record holds Wright's glossary entries and Wiktionary's, found by the lemma,
 // its alias (lib/lemmas.ts ALIASES) or its loose key.
 import { join } from "node:path";
 import { pack } from "../../../packs/gmh";
 import { hitsMorph } from "../../../packs/gmh/build/hits";
-import { parseWright, spellings } from "../../../packs/gmh/build/wright";
+import { parseWright, spellings, type WrightEntry } from "../../../packs/gmh/build/wright";
 import type { Article, DictHit } from "../../../src/lib/dict";
 import { briefGlossFor } from "../../../src/lib/entry-html";
 import { parseMorph } from "../../../src/lib/morph";
@@ -267,14 +267,38 @@ if (unusedLemmas.length) throw new Error(`LEMMAS that no word used: ${unusedLemm
 // Dictionary records: Wright's entries by every spelling of their headwords, Wiktionary's; each by the fold and by the
 // loose key.
 const wright = parseWright(await read("wright.txt"));
+// Two things in Wright's print read as glosses: an italic "or" is taken for the translation (geschëhen: "or"), and a
+// paragraph number of the Primer closes some lines ("find, 9.4 note.").
+for (const { article } of wright) {
+  for (const sense of article.sections.flatMap((section) => section.senses ?? [])) {
+    sense.gloss = sense.gloss.replace(/<i>(or|and)<\/i>/gu, "$1")
+      .replace(/(?:[,;]\s*\d+(?:\.\d+)?(?:,?\s*note(?:\s+\d+)?)?)+(?=\.?$)/u, "");
+  }
+}
+/** An entry that only sends the reader elsewhere: "die = Middle Germ. form of dër", "gan, see gunnen". */
+const isReference = (entry: WrightEntry) => /^(?:=|see <i>)/u.test(entry.article.sections[0]?.senses?.[0]?.gloss ?? "");
 const wrightBy = (key: (word: string) => string) => {
-  const index = new Map<string, Article[]>();
+  const index = new Map<string, WrightEntry[]>();
   for (const entry of wright) {
     for (const spelling of new Set(entry.heads.flatMap(spellings).map(key))) {
-      index.set(spelling, [...index.get(spelling) ?? [], entry.article]);
+      index.set(spelling, [...index.get(spelling) ?? [], entry]);
     }
   }
+  // The keys ignore vowel length, so a reference from another word can share a real entry's key (gan beside gān), and
+  // the language pack's order by headword would put it first.
+  for (const [spelling, entries] of index) {
+    const real = entries.filter((entry) => !isReference(entry));
+    if (real.length) index.set(spelling, real);
+  }
   return index;
+};
+/** A headword or lemma with Wright's macron written as MHDBDB's circumflex. */
+const circumflexed = (word: string) => word.normalize("NFD").replace(/\u0304/gu, "\u0302").normalize("NFC");
+/** The articles under a lemma's key, those headed by the lemma itself first: sîn's "his" and "be" before sin "sense". */
+const ordered = (entries: readonly WrightEntry[], lemma: string): Article[] => {
+  const want = circumflexed(lemma);
+  const named = (entry: WrightEntry) => entry.heads.flatMap(spellings).some((head) => circumflexed(head) === want);
+  return entries.toSorted((a, b) => Number(named(b)) - Number(named(a))).map((entry) => entry.article);
 };
 const wrightExact = wrightBy(pack.fold);
 const wrightLoose = wrightBy(dictionaryKey);
@@ -286,24 +310,27 @@ const wiktLoose = new Wiktionary(wiktText, { fold: dictionaryKey, lemmasOnly: tr
 const lookups = (lemma: string) => [lemma, ...Object.hasOwn(ALIASES, lemma) ? [ALIASES[lemma]!] : []];
 const usedAliases = new Set<string>();
 const records = new Map<string, DictHit>();
+const wrightOf = new Map<string, WrightEntry[]>();
 const coverage = { wright: 0, wikt: 0, none: 0, lemmas: 0 };
 const without = new Map<string, number>();
-const glosses = new Map<string, string>();
 for (const [key, { lemma, name, tokens }] of lemmas) {
   if (Object.hasOwn(ALIASES, lemma)) usedAliases.add(lemma);
   const tries = lookups(lemma);
-  const wrightHit = tries.map((t) => wrightExact.get(pack.fold(t))).find(Boolean)
+  // An alias's entry goes before a bare reference under the lemma itself, which is how die is filed under dër.
+  const exact = tries.flatMap((t) => wrightExact.get(pack.fold(t)) ? [wrightExact.get(pack.fold(t))!] : []);
+  const wrightHit = exact.find((entries) => !entries.every(isReference)) ?? exact[0]
     ?? tries.map((t) => wrightLoose.get(dictionaryKey(t))).find(Boolean);
   const wiktKey = tries.find((t) => wiktExact.has(pack.fold(t)));
   const wiktLooseKey = tries.find((t) => wiktLoose.has(dictionaryKey(t)));
   const wikt = wiktKey !== undefined ? wiktExact.article(pack.fold(wiktKey), name)
     : wiktLooseKey !== undefined ? wiktLoose.article(dictionaryKey(wiktLooseKey), name) : undefined;
   const entries: Record<string, Article[]> = {};
-  if (wrightHit) entries.wright = wrightHit;
+  if (wrightHit) {
+    wrightOf.set(key, wrightHit);
+    entries.wright = ordered(wrightHit, lemma);
+  }
   if (wikt) entries.wikt = wikt;
   if (Object.keys(entries).length) records.set(key, { entries });
-  // The lexicon's gloss is the word panel's: Wright's first meaning (not its labels and paragraph numbers), else Wiktionary's.
-  glosses.set(key, briefGlossFor(pack, records.get(key), { lemma }));
   if (name) continue;
   if (wrightHit) coverage.wright += tokens;
   else if (wikt) coverage.wikt += tokens;
@@ -334,9 +361,16 @@ const concordance = new Concordance(site.sides);
 for (const work of works) await outputs.writeWork(work);
 for (const work of works) console.log(statsLine(work.slug, work.rows.length, concordance.addWork(work.slug, work.rows, work.analyses)));
 await outputs.writeShards("lex", records);
-await concordance.write(outputs, (lemma) => {
+// The lexicon's gloss is the word panel's: Wright's first meaning (not its labels), else Wiktionary's. Lemmas that share
+// a record (sin, sîn) each take their own article first.
+await concordance.write(outputs, (lemma, morph) => {
   const lines = [NAMES, PARZIVAL_NAMES].flatMap((names) => Object.hasOwn(names, lemma) ? [names[lemma]!] : []);
-  return lines.length ? [...new Set(lines.map(identification))].join("; ") : glosses.get(pack.fold(lemma)) ?? "";
+  if (lines.length) return [...new Set(lines.map(identification))].join("; ");
+  const key = pack.fold(lemma);
+  const record = records.get(key);
+  const entries = wrightOf.get(key);
+  const hit = entries ? { entries: { ...record!.entries, wright: ordered(entries, lemma) } } : record;
+  return briefGlossFor(pack, hit, { lemma, morph });
 });
 
 const percent = (n: number, of: number) => `${((100 * n) / of).toFixed(2)}%`;

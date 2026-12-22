@@ -35,10 +35,11 @@ export const LEMMAS: Readonly<Record<string, string>> = {
 
 /**
  * Lemmas the dictionaries spell otherwise than MHDBDB, with the headword they use: MHDBDB's soln is Wright's suln, its
- * swaz Wright's swër (whose neuter it is). Tried after the lemma itself and before the loose key.
+ * swaz Wright's swër (whose neuter it is), its article die a form of Wright's dër. Tried after the lemma itself and
+ * before the loose key; an entry under the lemma that only refers elsewhere gives way to the alias's.
  */
 export const ALIASES: Readonly<Record<string, string>> = {
-  soln: "suln", swaz: "swër", "küniginne": "küneginne", "hôchzît": "hōchgezīt", schier: "schiere",
+  die: "dër", soln: "suln", swaz: "swër", "küniginne": "küneginne", "hôchzît": "hōchgezīt", schier: "schiere",
   antwerten: "antwürten", nidere: "nider", "kurzwîle": "kurzewīle", bezzist: "beste",
 };
 

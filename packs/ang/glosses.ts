@@ -1,0 +1,25 @@
+// One-line glosses (LanguagePack.glosses) for common readings that the reader's own lexicon (corpora/ang/oldenglish/data)
+// leaves to Bosworth–Toller, whose entry opens with a note on usage, with Latin or with another word class.
+export const GLOSSES: Readonly<Record<string, string>> = {
+  "þā ADV": "then; when",
+  "ne ADV": "not",
+  "hē DET": "his, her, its, their",
+  "cuman VERB": "come",
+  "gān VERB": "go, walk",
+  "mid ADP": "with",
+  "þā SCONJ": "when; then",
+  "þonne SCONJ": "when; than",
+  "hwæt PRON": "what",
+  "gehȳran VERB": "hear; obey",
+  "ne CCONJ": "nor, not",
+  "healdan VERB": "hold, keep",
+  "þonne ADV": "then",
+  "biddan VERB": "ask, pray; command",
+  "ūt ADV": "out",
+  "sǣ NOUN": "sea",
+  "helm NOUN": "helmet; protector",
+  "mōd NOUN": "mind, heart, spirit; courage",
+  "onfōn VERB": "receive, take",
+  "self ADJ": "self; same",
+  "Hrōþgār PROPN": "Hrothgar, king of the Danes",
+};
