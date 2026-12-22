@@ -3,6 +3,14 @@ import type { Dictionary } from "../../src/lang/types";
 /** Corpus-specific lexica first (Autenrieth for Homer, Dodson for NT), then shared Middle Liddell and collapsed LSJ. */
 export const DICTIONARIES: readonly Dictionary[] = [
   {
+    id: "glossary",
+    title: "In these texts",
+    fullTitle: "Glosses of words as these texts use them",
+    style: "names",
+    anyPos: true,
+    corpusOnly: true,
+  },
+  {
     id: "autenrieth",
     title: "Autenrieth",
     fullTitle: "Autenrieth’s Homeric Dictionary (1891, Perseus Digital Library)",

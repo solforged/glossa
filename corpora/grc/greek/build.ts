@@ -6,6 +6,7 @@
 // data/, with the forms the texts attest), one concordance and one search index.
 import { pack as greek } from "../../../packs/grc";
 import { lookUpLemmas } from "../../../packs/grc/build/lookup";
+import { lxxHeadwords } from "../../../packs/grc/build/lxxmorph";
 import { ParadigmBuilder } from "../../../packs/grc/build/paradigms";
 import { LSJ_PARTS, lsjFile } from "../../../packs/grc/build/sources";
 import { parseExtract, readWiktionary } from "../../../packs/grc/build/wiktionary";
@@ -39,6 +40,11 @@ if (site.works.map((w) => w.slug).join() !== works.map((w) => w.slug).join()) th
 
 const { records, glosses, summary: lookupSummary } = await lookUpLemmas({
   lemmaTokens, read: cached(), noEntry, minCoverage: MIN_COVERAGE, names: true, homeric,
+  // GLAUx gives a substantive or an adverb as its own lemma where the dictionaries have it under the adjective (ποτόν,
+  // οἷον, ὀρεινή), and keeps Ionic -η where they head the word in -α (σμύρνη).
+  related: (lemma) => /^\p{Ll}/u.test(lemma)
+    ? [...lxxHeadwords(lemma), ...lemma.endsWith("η") ? [`${lemma.slice(0, -1)}α`] : []]
+    : [],
   files: { autenrieth: "autenrieth.xml", liddell: "middle-liddell.xml", lsj: lsjFile, lsjParts: LSJ_PARTS },
 });
 

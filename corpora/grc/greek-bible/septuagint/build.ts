@@ -274,11 +274,15 @@ export async function build(state: BibleState, names: Names): Promise<Collection
           .filter((lemma) => /^\p{Lu}/u.test(lemma));
         namedVerses.push({ names: new Set(named), english: own.map(({ text }) => text).join(" ") });
       }
+      // A verse whose words the dealing out gave wholly to another says where they stand.
+      const gone = !own.length && verses.length
+        ? joinedRows[b]!.find((_, other) => portions[other]!.some(({ english: e }) => e === verses[0]))!.id
+        : undefined;
       return {
         id,
         sides: {
           grc: g === undefined ? [] : greekUnits(items[g]!, id),
-          en: own.map(({ english: e, text }): TextUnit => {
+          en: gone ? [{ key: `en-${id}-at`, kind: "head" as const, lines: [`Brenton’s words for this verse stand in ${gone}.`] }] : own.map(({ english: e, text }): TextUnit => {
             const before = set.get(e) ?? 0;
             set.set(e, before + 1);
             return { key: `en-${english[e]!.ref}${before ? `-${before}` : ""}`, kind: "prose", lines: [text] };

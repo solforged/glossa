@@ -1,0 +1,127 @@
+{"head": "ὅς", "pos": "pronoun", "gloss": "who, which, that", "classes": ["PRON", "ADJ", "DET", "ADV", "CCONJ", "ADP", "VERB"]}
+{"head": "τις", "pos": "pronoun", "gloss": "someone, something; some, any", "classes": ["PRON", "ADJ", "DET"]}
+{"head": "πρός", "pos": "preposition", "gloss": "to, toward; at, in addition to", "classes": ["ADP", "ADV", "SCONJ"]}
+{"head": "ὡς", "pos": "conjunction", "gloss": "as, how; that, so that", "classes": ["SCONJ", "ADV", "PART", "ADP"]}
+{"head": "ἄν", "pos": "particle", "gloss": "would, might (marks a possibility or a general case)", "classes": ["PART", "ADV"]}
+{"head": "ἐκ", "pos": "preposition", "gloss": "out of, from", "classes": ["ADP", "ADV", "SCONJ"]}
+{"head": "κατά", "pos": "preposition", "gloss": "down; according to, throughout", "classes": ["ADP", "ADV"]}
+{"head": "περί", "pos": "preposition", "gloss": "around; about, concerning", "classes": ["ADP", "ADV"]}
+{"head": "ἐπί", "pos": "preposition", "gloss": "on, upon; to, against", "classes": ["ADP", "ADV", "SCONJ", "PART"]}
+{"head": "διά", "pos": "preposition", "gloss": "through; because of", "classes": ["ADP", "ADV"]}
+{"head": "ὑπό", "pos": "preposition", "gloss": "under; by (of the agent)", "classes": ["ADP", "ADV"]}
+{"head": "μετά", "pos": "preposition", "gloss": "with; after", "classes": ["ADP", "ADV"]}
+{"head": "παρά", "pos": "preposition", "gloss": "beside; from, to", "classes": ["ADP", "ADV"]}
+{"head": "ὑπέρ", "pos": "preposition", "gloss": "over; on behalf of", "classes": ["ADP", "ADJ", "ADV"]}
+{"head": "ὅτι", "pos": "conjunction", "gloss": "that; because", "classes": ["SCONJ", "ADV", "PART", "ADP"]}
+{"head": "μέν", "pos": "particle", "gloss": "on the one hand; indeed", "classes": ["PART", "ADV", "ADP"]}
+{"head": "ἑαυτοῦ", "pos": "pronoun", "gloss": "himself, herself, itself", "classes": ["PRON", "ADJ"]}
+{"head": "ἐάν", "pos": "conjunction", "gloss": "if (ever)", "classes": ["SCONJ", "ADV", "ADP"]}
+{"head": "οἷος", "pos": "pronoun", "gloss": "such as, of what sort", "classes": ["PRON", "ADJ", "PART", "SCONJ", "ADV", "CCONJ", "NOUN"]}
+{"head": "πρῶτος", "pos": "adjective", "gloss": "first, foremost", "classes": ["ADJ", "NOUN", "ADV"]}
+{"head": "φαίνω", "pos": "verb", "gloss": "to show; in the middle, to appear", "classes": ["VERB"]}
+{"head": "πράσσω", "pos": "verb", "gloss": "to do, accomplish; to fare", "classes": ["VERB", "ADJ"]}
+{"head": "χράω", "pos": "verb", "gloss": "in the middle, to use, treat; in the active, to give an oracle", "classes": ["VERB", "ADJ"]}
+{"head": "νομίζω", "pos": "verb", "gloss": "to think, believe; to hold as a custom", "classes": ["VERB", "ADJ"]}
+{"head": "συμβαίνω", "pos": "verb", "gloss": "to happen, turn out; to agree", "classes": ["VERB", "NOUN"]}
+{"head": "ἕ", "pos": "pronoun", "gloss": "him, her, it; himself, herself", "classes": ["PRON", "INTJ", "DET"]}
+{"head": "μέντοι", "pos": "particle", "gloss": "however, yet; to be sure", "classes": ["PART", "CCONJ", "ADV"]}
+{"head": "δῆμος", "pos": "noun", "gloss": "the people; a township, district", "classes": ["NOUN", "PROPN"]}
+{"head": "ἵστημι", "pos": "verb", "gloss": "to set up, make stand; to stand", "classes": ["VERB"]}
+{"head": "τυγχάνω", "pos": "verb", "gloss": "to happen (to be); to hit, obtain", "classes": ["VERB", "NOUN", "ADJ"]}
+{"head": "πειράω", "pos": "verb", "gloss": "to try, attempt", "classes": ["VERB", "ADJ"]}
+{"head": "φοβέω", "pos": "verb", "gloss": "to frighten; in the passive, to fear", "classes": ["VERB"]}
+{"head": "φοβέομαι", "pos": "verb", "gloss": "to fear, be afraid", "classes": ["VERB"]}
+{"head": "γράφω", "pos": "verb", "gloss": "to write; to draw", "classes": ["VERB", "ADJ"]}
+{"head": "ὑπάρχω", "pos": "verb", "gloss": "to be, be available; to begin", "classes": ["VERB"]}
+{"head": "δίκη", "pos": "noun", "gloss": "justice, right; a lawsuit, penalty", "classes": ["NOUN"]}
+{"head": "οὐσία", "pos": "noun", "gloss": "property; being, essence", "classes": ["NOUN"]}
+{"head": "ἄξιος", "pos": "adjective", "gloss": "worthy, worth", "classes": ["ADJ", "ADV"]}
+{"head": "ἐλαχύς", "pos": "adjective", "gloss": "small; less, least", "classes": ["ADJ", "ADV", "NOUN"]}
+{"head": "διαφέρω", "pos": "verb", "gloss": "to differ, excel; to matter", "classes": ["VERB"]}
+{"head": "ἐπιστήμη", "pos": "noun", "gloss": "knowledge, understanding, science", "classes": ["NOUN"]}
+{"head": "βάρβαρος", "pos": "adjective", "gloss": "not Greek, foreign; a barbarian", "classes": ["ADJ", "NOUN"]}
+{"head": "ἱκανός", "pos": "adjective", "gloss": "enough, sufficient; capable", "classes": ["ADJ", "ADV", "NOUN"]}
+{"head": "ὁμολογέω", "pos": "verb", "gloss": "to agree, admit", "classes": ["VERB"]}
+{"head": "τιμή", "pos": "noun", "gloss": "honor; price", "classes": ["NOUN"]}
+{"head": "ὕστερον", "pos": "adverb", "gloss": "later, afterward", "classes": ["ADV", "ADJ", "NOUN"]}
+{"head": "αἰτία", "pos": "noun", "gloss": "cause; blame, a charge", "classes": ["NOUN"]}
+{"head": "εὐθύς", "pos": "adverb", "gloss": "straight; at once", "classes": ["ADV", "ADJ", "NOUN", "ADP"]}
+{"head": "ἵνα", "pos": "conjunction", "gloss": "in order that; where", "classes": ["SCONJ", "ADV"]}
+{"head": "ὥστε", "pos": "conjunction", "gloss": "so that, so as to", "classes": ["SCONJ", "PART", "ADV"]}
+{"head": "χρῆμα", "pos": "noun", "gloss": "thing, matter; in the plural, money, property", "classes": ["NOUN"]}
+{"head": "πρᾶγμα", "pos": "noun", "gloss": "matter, affair, thing; in the plural, trouble", "classes": ["NOUN"]}
+{"head": "εἶδος", "pos": "noun", "gloss": "form, kind; appearance", "classes": ["NOUN"]}
+{"head": "τρόπος", "pos": "noun", "gloss": "way, manner; character", "classes": ["NOUN"]}
+{"head": "χώρα", "pos": "noun", "gloss": "land, country; place", "classes": ["NOUN"]}
+{"head": "νόμος", "pos": "noun", "gloss": "law, custom", "classes": ["NOUN"]}
+{"head": "κύριος", "pos": "noun", "gloss": "lord, master; having authority", "classes": ["NOUN", "ADJ", "ADV"]}
+{"head": "ἀποκρίνω", "pos": "verb", "gloss": "to separate; in the middle, to answer", "classes": ["VERB"]}
+{"head": "διαλέγω", "pos": "verb", "gloss": "to pick out; in the middle, to converse, discuss", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἕπομαι", "pos": "verb", "gloss": "to follow", "classes": ["VERB"]}
+{"head": "ἀποδείκνυμι", "pos": "verb", "gloss": "to show, prove; to appoint", "classes": ["VERB"]}
+{"head": "κομίζω", "pos": "verb", "gloss": "to carry, bring; to recover", "classes": ["VERB"]}
+{"head": "αἰσχρός", "pos": "adjective", "gloss": "shameful; ugly", "classes": ["ADJ", "ADV"]}
+{"head": "τύχη", "pos": "noun", "gloss": "fortune, chance", "classes": ["NOUN"]}
+{"head": "ἀξιόω", "pos": "verb", "gloss": "to think worthy or right; to ask", "classes": ["VERB", "ADJ"]}
+{"head": "τελευτάω", "pos": "verb", "gloss": "to finish; to die", "classes": ["VERB", "NOUN"]}
+{"head": "οἰκεῖος", "pos": "adjective", "gloss": "of one's household; one's own", "classes": ["ADJ", "ADV"]}
+{"head": "ἀμφί", "pos": "preposition", "gloss": "around, about", "classes": ["ADP", "ADV"]}
+{"head": "αὐτοκράτωρ", "pos": "noun", "gloss": "with full powers; an emperor", "classes": ["NOUN", "ADJ"]}
+{"head": "χάρις", "pos": "noun", "gloss": "grace, favor; thanks", "classes": ["NOUN"]}
+{"head": "ἀγών", "pos": "noun", "gloss": "contest, struggle; trial", "classes": ["NOUN"]}
+{"head": "παραδίδωμι", "pos": "verb", "gloss": "to hand over, hand down; to betray", "classes": ["VERB", "ADJ"]}
+{"head": "πολιτικός", "pos": "adjective", "gloss": "of citizens, civic, political", "classes": ["ADJ", "ADV"]}
+{"head": "ἐπιχειρέω", "pos": "verb", "gloss": "to attempt, undertake; to attack", "classes": ["VERB", "ADJ"]}
+{"head": "πατρίς", "pos": "noun", "gloss": "native land", "classes": ["NOUN", "ADJ"]}
+{"head": "ἀγορά", "pos": "noun", "gloss": "marketplace; assembly", "classes": ["NOUN"]}
+{"head": "τρέφω", "pos": "verb", "gloss": "to nourish, rear, keep", "classes": ["VERB"]}
+{"head": "μῦθος", "pos": "noun", "gloss": "word, speech; story, myth", "classes": ["NOUN"]}
+{"head": "φόβος", "pos": "noun", "gloss": "fear, terror; in Homer, flight", "classes": ["NOUN"]}
+{"head": "φαῦλος", "pos": "adjective", "gloss": "poor, mean; slight, simple", "classes": ["ADJ", "ADV"]}
+{"head": "τάξις", "pos": "noun", "gloss": "order, arrangement; rank, post", "classes": ["NOUN"]}
+{"head": "ἦθος", "pos": "noun", "gloss": "character, custom; in the plural, haunts", "classes": ["NOUN"]}
+{"head": "θύω", "pos": "verb", "gloss": "to sacrifice", "classes": ["VERB"]}
+{"head": "συνίστημι", "pos": "verb", "gloss": "to put together; to form, arise", "classes": ["VERB"]}
+{"head": "δόρυ", "pos": "noun", "gloss": "spear; timber", "classes": ["NOUN"]}
+{"head": "Λακεδαιμόνιος", "pos": "adjective", "gloss": "Lacedaemonian, Spartan", "classes": ["ADJ", "PROPN", "ADV"]}
+{"head": "Πομπήϊος", "pos": "name", "gloss": "Pompey", "classes": ["PROPN"]}
+{"head": "Συρακούσιος", "pos": "adjective", "gloss": "Syracusan", "classes": ["ADJ"]}
+{"head": "Κάτων", "pos": "name", "gloss": "Cato", "classes": ["PROPN"]}
+{"head": "Ἕλλην", "pos": "name", "gloss": "a Greek", "classes": ["PROPN", "ADJ"]}
+{"head": "πότερος", "pos": "particle", "gloss": "which of two; whether", "classes": ["PART", "PRON", "ADV", "ADJ"]}
+{"head": "ἥκω", "pos": "verb", "gloss": "to have come, be present", "classes": ["VERB"]}
+{"head": "ἐνταῦθα", "pos": "adverb", "gloss": "here, there; then", "classes": ["ADV"]}
+{"head": "ὅπλον", "pos": "noun", "gloss": "weapon, shield; in the plural, arms", "classes": ["NOUN"]}
+{"head": "δράω", "pos": "verb", "gloss": "to do", "classes": ["VERB", "ADJ"]}
+{"head": "δεινός", "pos": "adjective", "gloss": "terrible; clever, extraordinary", "classes": ["ADJ", "ADV"]}
+{"head": "λόγος", "pos": "noun", "gloss": "word, speech; account, reason", "classes": ["NOUN"]}
+{"head": "δέω", "pos": "verb", "gloss": "it is necessary (δεῖ); to lack; to bind", "classes": ["VERB", "NOUN"]}
+{"head": "ἄρχω", "pos": "verb", "gloss": "to rule; in the middle, to begin", "classes": ["VERB", "ADJ"]}
+{"head": "γίγνομαι", "pos": "verb", "gloss": "to become, happen, be born", "classes": ["VERB", "NOUN"]}
+{"head": "αὐτός", "pos": "pronoun", "gloss": "self; the same; him, her, it", "classes": ["PRON", "ADJ", "ADV", "VERB"]}
+{"head": "κελεύω", "pos": "verb", "gloss": "to order, bid, urge", "classes": ["VERB"]}
+{"head": "σκοπέω", "pos": "verb", "gloss": "to look at, consider", "classes": ["VERB", "ADJ"]}
+{"head": "δόξα", "pos": "noun", "gloss": "opinion; reputation, glory", "classes": ["NOUN"]}
+{"head": "ξένος", "pos": "adjective", "gloss": "stranger, foreigner; guest-friend", "classes": ["ADJ", "ADV", "NOUN"]}
+{"head": "ἀλλήλων", "pos": "pronoun", "gloss": "one another", "classes": ["PRON", "ADJ", "NOUN"]}
+{"head": "τοσοῦτος", "pos": "pronoun", "gloss": "so much, so great, so many", "classes": ["PRON", "ADJ"]}
+{"head": "ἀρετή", "pos": "noun", "gloss": "excellence, virtue, courage", "classes": ["NOUN"]}
+{"head": "σῶμα", "pos": "noun", "gloss": "body", "classes": ["NOUN"]}
+{"head": "θυμός", "pos": "noun", "gloss": "spirit, heart; anger", "classes": ["NOUN"]}
+{"head": "καθίστημι", "pos": "verb", "gloss": "to set up, appoint, establish", "classes": ["VERB", "NOUN"]}
+{"head": "μάχη", "pos": "noun", "gloss": "battle, fight", "classes": ["NOUN"]}
+{"head": "πόλεμος", "pos": "noun", "gloss": "war", "classes": ["NOUN", "VERB"]}
+{"head": "φίλος", "pos": "adjective", "gloss": "dear, friendly, a friend; one's own", "classes": ["ADJ", "NOUN", "ADV"]}
+{"head": "ἕτερος", "pos": "pronoun", "gloss": "the other (of two); another", "classes": ["PRON", "ADJ", "NOUN", "ADV"]}
+{"head": "πως", "pos": "adverb", "gloss": "somehow, in any way", "classes": ["ADV", "PART"]}
+{"head": "σύ", "pos": "pronoun", "gloss": "you", "classes": ["PRON", "ADV", "PART", "ADJ", "NOUN"]}
+{"head": "γε", "pos": "particle", "gloss": "at least, indeed", "classes": ["PART", "ADV"]}
+{"head": "οὖν", "pos": "particle", "gloss": "therefore, then", "classes": ["PART", "CCONJ", "ADV", "ADP"]}
+{"head": "κρατύς", "pos": "adjective", "gloss": "strong; best, strongest", "classes": ["ADJ"]}
+{"head": "ἀρχή", "pos": "noun", "gloss": "beginning; rule, office", "classes": ["NOUN", "ADV"]}
+{"head": "μόνος", "pos": "adjective", "gloss": "alone, only", "classes": ["ADJ", "ADV", "PART"]}
+{"head": "χρυσίον", "pos": "noun", "gloss": "gold", "classes": ["NOUN", "ADJ"]}
+{"head": "ὅριον", "pos": "noun", "gloss": "boundary; in the plural, territory", "classes": ["NOUN", "ADJ"]}
+{"head": "ἀλλόφυλος", "pos": "noun", "gloss": "foreign; in the Septuagint, a Philistine", "classes": ["NOUN", "ADJ"]}
+{"head": "μιμνήσκω", "pos": "verb", "gloss": "to remember, remind", "classes": ["VERB"]}
+{"head": "μιμνῄσκω", "pos": "verb", "gloss": "to remember, remind", "classes": ["VERB"]}

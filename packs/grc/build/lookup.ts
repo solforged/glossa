@@ -4,7 +4,9 @@
 // New Testament of the Greek Bible reader (corpora/grc/greek-bible/new-testament/build.ts), which brings Dodson's entries
 // of its own, and lxx-morph's for its Septuagint (corpora/grc/greek-bible/septuagint/build.ts), some of which the
 // dictionaries list under another headword; mergeLookups joins those two collections' lookups.
+import { join } from "node:path";
 import type { Article, DictHit } from "../../../src/lib/dict";
+import { buildGlossary, type GlossaryItem, readGlossaryJsonl } from "../../../scripts/core/glossary";
 import { isMeaning } from "../../../src/lib/gloss";
 import { abridge } from "../../../scripts/core/abridge";
 import { pack as greek } from "../index";
@@ -84,6 +86,13 @@ export function editorialNote(note: string): string {
     .replace(/:\s*(?:neither dictionary|none of the dictionaries|the LSJ|later than either dictionary)\b[^]*$/iu, "")
     .trim();
 }
+
+/**
+ * The hand-checked glosses (glossary.jsonl) of frequent words whose dictionary translation is not the word as these
+ * readers' texts use it: by lemma. Each stands first in the panel for its classes and is the lemma's gloss.
+ */
+const GLOSSARY: ReadonlyMap<string, GlossaryItem[]> =
+  Map.groupBy(readGlossaryJsonl(join(import.meta.dir, "glossary.jsonl")), (item) => item.head);
 
 export async function lookUpLemmas({
   lemmaTokens, read, files, homeric, noEntry: listed, minCoverage, names, own, related,
@@ -191,6 +200,15 @@ export async function lookUpLemmas({
     }
     records.set(key, { ...kept, entries: { ...kept.entries, ...entries } });
     glosses.set(lemma, mine?.gloss || note || glossOf(lemma));
+  }
+  for (const lemma of lemmas) {
+    const items = GLOSSARY.get(lemma);
+    if (!items) continue;
+    const key = greek.fold(lemma);
+    const hit = records.get(key) ?? { entries: {} };
+    const own = buildGlossary(items, greek.fold, "glossary.jsonl").values().next().value!.article;
+    records.set(key, { ...hit, entries: { ...hit.entries, glossary: [...hit.entries.glossary ?? [], own] } });
+    glosses.set(lemma, items[0]!.gloss);
   }
 
   const per: Record<string, number> = {};
