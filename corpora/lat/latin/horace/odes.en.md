@@ -24,7 +24,7 @@ Sleep, Lydia dear?’
 
 ## 1.25.9
 
-In turn, a worthless hag, you'll weep
+In turn, a worthless hag, you’ll weep
 
 For haughty rakes, in alley lone,
 
@@ -38,17 +38,17 @@ When flaming love and lust, that goad
 
 The dams of horses to despair,
 
-Rage in your liver's sore abode,
+Rage in your liver’s sore abode,
 
-You'll wail, and swear
+You’ll wail, and swear
 
 ## 1.25.17
 
 That merry youth would rather wear
 
-Green ivy and the myrtle's shade,
+Green ivy and the myrtle’s shade,
 
-And give the East, bleak winter's fere,
+And give the East, bleak winter’s fere,
 
 The leaves that fade.
 
@@ -56,7 +56,7 @@ The leaves that fade.
 
 Not yet with neck subdued she bears
 
-The yoke, nor does a yoke-mate's share,
+The yoke, nor does a yoke-mate’s share,
 
 Nor, when the bull to mounting rears,
 
@@ -64,7 +64,7 @@ Has strength his weight in love to bear:
 
 ## 2.5.5
 
-Your heifer's heart is where the mead
+Your heifer’s heart is where the mead
 
 Is green; she now in stream will lave
 
@@ -84,7 +84,7 @@ With purple dye the dusky spray.
 
 ## 2.5.13
 
-Soon she'll pursue you (Time runs wild,
+Soon she’ll pursue you (Time runs wild,
 
 And all the years it takes from you
 
@@ -106,7 +106,7 @@ Or Gyges, that fair Cnidian wight,
 
 Whom in a choir of maidens place,
 
-And strangers, keen howe'er they be,
+And strangers, keen howe’er they be,
 
 Would miss the difference, with that face
 
@@ -116,9 +116,9 @@ Of boy or girl, those tresses free.
 
 See you not, Pyrrhus, what you dare,
 
-Who stir a Gaetule lioness' brood?
+Who stir a Gaetule lioness’ brood?
 
-Soon, craven robber, you'll forswear
+Soon, craven robber, you’ll forswear
 
 The stubborn feud,
 
@@ -146,9 +146,9 @@ His foot has set
 
 Bare on the palm, while breezes play
 
-On shoulders where sweet locks are toss'd,
+On shoulders where sweet locks are toss’d,
 
-Like Nireus, or whom, snatch'd away,
+Like Nireus, or whom, snatch’d away,
 
 Wet Ida lost.
 
@@ -158,14 +158,14 @@ Cruel still, and strong in all the gifts that Venus can bestow,
 
 When the down you little look for on your haughtiness shall grow,
 
-When the locks that now float wanton o'er your shoulders shall be shed,
+When the locks that now float wanton o’er your shoulders shall be shed,
 
 And the colour that out-blushes now the bloom of roses red
 
 Change, and turn, O Ligurinus, to a rough and bristly face,
 
-‘Ah!’ you'll cry, as oft as in the glass a stranger takes your place,
+‘Ah!’ you’ll cry, as oft as in the glass a stranger takes your place,
 
 ‘Why was not the mind I now have mine when I was yet a lad?
 
-Or, with this mind, why return not those unblemish'd cheeks I had?’
+Or, with this mind, why return not those unblemish’d cheeks I had?’

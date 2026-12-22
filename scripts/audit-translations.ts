@@ -410,7 +410,7 @@ function auditPrince(strictCache: boolean): CheckResult {
   };
 }
 
-/** Explicit allowlist for Thomson's single non-Dedication 1-0 omission in Discorsi (repeated Livy quote). */
+/** Explicit allowlist for Thomson's single 1-0 omission in Discorsi (repeated Livy quote). */
 const DISCORSI_ALLOWED_ONE_ZERO: ReadonlySet<string> = new Set(["disc-3-10-2-13"]);
 
 /** Audit Machiavelli — Discorsi (Thomson, PG #10827). */
@@ -436,20 +436,6 @@ function auditDiscorsi(strictCache: boolean): CheckResult {
       .slice(1)
       .map((l) => l.split("\t"));
     const expectedItIds = itIdsBySection.get(section) ?? [];
-
-    if (section === "0-0") {
-      // Dedication has no English in Thomson; every Dedication sentence is allowlisted as 1-0.
-      errors.push(
-        ...checkAlignmentItalianCoverage({
-          label: `Discorsi ${section}`,
-          expectedItIds,
-          alignRows,
-          allowedOneZeroIds: new Set(expectedItIds),
-        }),
-      );
-      continue;
-    }
-
     const sectionAllowed = new Set([...DISCORSI_ALLOWED_ONE_ZERO].filter((id) => id.startsWith(`disc-${section}-`)));
     errors.push(
       ...checkAlignmentItalianCoverage({
@@ -485,7 +471,8 @@ function auditDiscorsi(strictCache: boolean): CheckResult {
     const missing = sentRows.map((r) => r[0]!).filter((id) => !used.has(id));
     if (missing.length) errors.push(`Discorsi ${section}: ${missing.length} unaligned clauses (${missing.slice(0, 5).join(", ")})`);
 
-    allVendored.push(...fullWords);
+    // Thomson leaves out the Dedication: its English is the reader's own.
+    if (section !== "0-0") allVendored.push(...fullWords);
   }
 
   const noteRows = readFileSync(join(MACH_DATA, "discorsi", "notes", "notes.tsv"), "utf-8")
