@@ -215,7 +215,10 @@ export class ReaderDbClient {
     return () => this.storageListeners.delete(listener);
   }
 
-  /** Runs synchronously right before an active OPFS lease is paused (e.g. to flush debounced reading progress). */
+  /**
+   * Runs synchronously right before an active OPFS lease is paused (e.g. to flush debounced reading progress). The
+   * listener added last runs first, so a page saves its place before the app's sync reads what to push.
+   */
   onBeforePause(listener: () => void): () => void {
     this.beforePauseListeners.add(listener);
     return () => this.beforePauseListeners.delete(listener);
@@ -323,7 +326,7 @@ export class ReaderDbClient {
     if (this.lease === "active" && !this.pausing) {
       this.pausing = true;
       try {
-        for (const fn of this.beforePauseListeners) {
+        for (const fn of [...this.beforePauseListeners].reverse()) {
           try {
             fn();
           } catch {

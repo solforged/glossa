@@ -64,8 +64,8 @@ export interface ProgressRecord {
 
 /** A work with a saved place, as the home page lists it. */
 export interface ReadingRecord extends ProgressRecord {
-  /** Rows in the work, so furthestOrd reads as a share of it. */
-  rows: number;
+  /** Rows in the work, so furthestOrd reads as a share of it; null while the work is not on this device. */
+  rows: number | null;
   finished: boolean;
 }
 
@@ -839,11 +839,11 @@ export interface WorkerMethods {
   getPassages: (args: { readerId: string; slug: string; cites: readonly string[] }) => (EditionPassage | null)[];
   /** Keeps the reading place; reaching the last row also marks the work finished. */
   saveProgress: (args: { corpusId: string; workSlug: string; cite: string; ord: number }) => void;
-  /** Every installed work with a saved place, the latest read first. */
+  /** Every work with a saved place, the latest read first. */
   getReadingList: () => ReadingRecord[];
   /** Marks a work finished or not; cite and ord make the saved place when there is none yet. */
   setFinished: (args: { corpusId: string; workSlug: string; finished: boolean; cite: string; ord: number }) => void;
-  /** Every bookmark in an installed work, the latest first. */
+  /** Every bookmarked passage, the latest first. */
   getBookmarks: () => BookmarkRecord[];
   toggleBookmark: (args: { corpusId: string; workSlug: string; cite: string; label?: string }) => boolean;
   setBookmarkLabel: (args: { corpusId: string; workSlug: string; cite: string; label: string }) => void;
@@ -978,7 +978,12 @@ export interface WorkerMethods {
   getSyncChanges: () => { cursor: number; through: number; items: SyncItem[] };
   /** Merges pulled items and records their cursor; after a sync's last push, also how far its changes reached. */
   /** `resend`: the merge left something the server does not hold, so another sync should follow. */
-  applySyncItems: (args: { items: SyncItem[]; cursor: number; pushedThrough?: number }) => { changed: number; resend: boolean; dueReviewCount: number };
+  applySyncItems: (args: { items: SyncItem[]; cursor: number; pushedThrough?: number }) => {
+    changed: number;
+    resend: boolean;
+    dueReviewCount: number;
+    recentProgress: ProgressRecord[];
+  };
   /** Forgets the sync position: the next sync pushes every change and pulls every item. */
   resetSync: () => void;
   exportUserDb: () => Uint8Array;

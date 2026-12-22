@@ -142,6 +142,26 @@ CREATE TABLE para_blocks (
 `;
 
 /**
+ * A bookmark is known on every device by when it was made. Its citation only says where this device's text has the
+ * passage, and two devices may each have marked the same passage before they synced (listBookmarks in sync-store.ts).
+ */
+const BOOKMARKS_TABLE = `
+CREATE TABLE IF NOT EXISTS bookmarks (
+  corpus_id TEXT NOT NULL,
+  work_slug TEXT NOT NULL,
+  cite TEXT NOT NULL,
+  label TEXT,
+  created_at INTEGER NOT NULL,
+  -- As on progress, for cite.
+  quote TEXT,
+  placed INTEGER,
+  -- When it was made or last labelled. Sync pushes what changed since the last push.
+  changed_at INTEGER,
+  PRIMARY KEY (corpus_id, work_slug, created_at)
+) WITHOUT ROWID;
+`;
+
+/**
  * SQLite DDL for the local learner database (`user.db`, in OPFS on web or app data dir on native).
  * Joins against any installed corpus/language pack by stable natural keys `(lang, lemma, homograph)`
  * and `(corpus_id, work_slug, cite)`. Idempotent so the app shell can run it safely on every boot.
@@ -278,20 +298,18 @@ CREATE TABLE IF NOT EXISTS progress (
   updated_at INTEGER NOT NULL,
   -- The opening words of the row last_cite names, by which it is found again in a rebuilt text.
   quote TEXT,
-  -- The reader reached the last row, or marked the work finished by hand.
+  -- NULL until last_cite has been checked against the text on this device. Stays on this device.
+  placed INTEGER,
+  -- The reader reached the last row, or marked the work finished by hand; finished_at is when that last changed.
   finished INTEGER NOT NULL DEFAULT 0,
+  finished_at INTEGER,
   PRIMARY KEY (corpus_id, work_slug)
 ) WITHOUT ROWID;
-
-CREATE TABLE IF NOT EXISTS bookmarks (
-  corpus_id TEXT NOT NULL,
-  work_slug TEXT NOT NULL,
-  cite TEXT NOT NULL,
-  label TEXT,
-  created_at INTEGER NOT NULL,
-  -- As progress.quote, for cite.
-  quote TEXT,
-  PRIMARY KEY (corpus_id, work_slug, cite)
+${BOOKMARKS_TABLE}
+-- As card_tombstones.
+CREATE TABLE IF NOT EXISTS bookmark_tombstones (
+  key TEXT PRIMARY KEY,
+  at INTEGER NOT NULL
 ) WITHOUT ROWID;
 
 CREATE TABLE IF NOT EXISTS lookup_log (
@@ -331,11 +349,13 @@ export function migrateMovedCorpora(
       adapter.exec("UPDATE highlights SET corpus_id = ? WHERE corpus_id = ?", [newId, oldId]);
       adapter.exec("UPDATE lookup_log SET corpus_id = ? WHERE corpus_id = ?", [newId, oldId]);
       adapter.exec(
-        "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at, quote, finished) "
-        + "SELECT ?, work_slug, last_cite, furthest_ord, updated_at, quote, finished FROM progress WHERE corpus_id = ? "
+        "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at, quote, finished, finished_at) "
+        + "SELECT ?, work_slug, last_cite, furthest_ord, updated_at, quote, finished, finished_at FROM progress WHERE corpus_id = ? "
         + "ON CONFLICT(corpus_id, work_slug) DO UPDATE SET "
         + "furthest_ord = MAX(progress.furthest_ord, excluded.furthest_ord), "
         + "finished = MAX(progress.finished, excluded.finished), "
+        + "finished_at = COALESCE(MAX(progress.finished_at, excluded.finished_at), progress.finished_at, excluded.finished_at), "
+        + "placed = NULL, "
         + "last_cite = CASE WHEN excluded.updated_at > progress.updated_at THEN excluded.last_cite ELSE progress.last_cite END, "
         + "quote = CASE WHEN excluded.updated_at > progress.updated_at THEN excluded.quote ELSE progress.quote END, "
         + "updated_at = MAX(progress.updated_at, excluded.updated_at)",
@@ -343,8 +363,8 @@ export function migrateMovedCorpora(
       );
       adapter.exec("DELETE FROM progress WHERE corpus_id = ?", [oldId]);
       adapter.exec(
-        "INSERT OR IGNORE INTO bookmarks (corpus_id, work_slug, cite, label, created_at, quote) "
-        + "SELECT ?, work_slug, cite, label, created_at, quote FROM bookmarks WHERE corpus_id = ?",
+        "INSERT OR IGNORE INTO bookmarks (corpus_id, work_slug, cite, label, created_at, quote, changed_at) "
+        + "SELECT ?, work_slug, cite, label, created_at, quote, changed_at FROM bookmarks WHERE corpus_id = ?",
         [newId, oldId],
       );
       adapter.exec("DELETE FROM bookmarks WHERE corpus_id = ?", [oldId]);
@@ -373,6 +393,7 @@ export function ensureUserDbSchema(
   const highlightCols = new Set(adapter.tableColumns("highlights"));
   const addedDueAt = !cardCols.has("due_at");
   const addedStatusAt = !vocabCols.has("status_at");
+  const addedPlaceSync = !adapter.tableColumns("progress").includes("finished_at");
   adapter.exec("BEGIN");
   try {
     // A vocab table without its schedule columns (seen in a user.db written by an uncommitted build) would
@@ -393,13 +414,25 @@ export function ensureUserDbSchema(
     for (const [table, columns] of [
       ["cards", ["quote TEXT", "origin TEXT", "placed INTEGER", "saved_lemma TEXT", "saved_homograph TEXT"]],
       ["highlights", ["quote TEXT", "origin TEXT", "placed INTEGER"]],
-      ["progress", ["quote TEXT", "finished INTEGER NOT NULL DEFAULT 0"]],
+      ["progress", ["quote TEXT", "finished INTEGER NOT NULL DEFAULT 0", "finished_at INTEGER", "placed INTEGER"]],
       ["bookmarks", ["quote TEXT"]],
     ] as const) {
       const present = new Set(adapter.tableColumns(table));
       for (const column of columns) {
         if (!present.has(column.split(" ")[0]!)) adapter.exec(`ALTER TABLE ${table} ADD COLUMN ${column}`);
       }
+    }
+    if (addedPlaceSync) {
+      adapter.exec("UPDATE progress SET finished_at = updated_at WHERE finished = 1");
+      adapter.exec("ALTER TABLE bookmarks RENAME TO bookmarks_by_cite");
+      adapter.exec(BOOKMARKS_TABLE);
+      adapter.exec(
+        "INSERT OR IGNORE INTO bookmarks (corpus_id, work_slug, cite, label, created_at, quote, changed_at) "
+        + "SELECT corpus_id, work_slug, cite, label, created_at, quote, created_at FROM bookmarks_by_cite",
+      );
+      adapter.exec("DROP TABLE bookmarks_by_cite");
+      // Neither synced before: push the ones here, and pull any that came while this device did not keep them.
+      adapter.exec("DELETE FROM meta WHERE k IN ('sync_cursor', 'sync_pushed_through')");
     }
     if (!highlightCols.has("side")) {
       adapter.exec("ALTER TABLE highlights ADD COLUMN side TEXT");

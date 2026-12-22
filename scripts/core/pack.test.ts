@@ -1006,8 +1006,9 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
 
     expect(db.query<{ corpus_id: string }, []>("SELECT corpus_id FROM cards").all()).toEqual([{ corpus_id: "greek" }]);
     expect(db.query<{ corpus_id: string }, []>("SELECT corpus_id FROM lookup_log").all()).toEqual([{ corpus_id: "greek" }]);
-    expect(db.query<{ corpus_id: string; cite: string }, []>("SELECT corpus_id, cite FROM bookmarks").all())
-      .toEqual([{ corpus_id: "greek", cite: "1.1" }]);
+    // Both are kept, each the same bookmark to other devices still; the lists show one to a passage.
+    expect(db.query<{ corpus_id: string; label: string }, []>("SELECT corpus_id, label FROM bookmarks").all())
+      .toEqual([{ corpus_id: "greek", label: "opening" }, { corpus_id: "greek", label: "dup" }]);
     expect(db.query<{ corpus_id: string; last_cite: string; furthest_ord: number; updated_at: number; quote: string }, []>(
       "SELECT corpus_id, last_cite, furthest_ord, updated_at, quote FROM progress",
     ).all()).toEqual([{ corpus_id: "greek", last_cite: "1.50", furthest_ord: 12, updated_at: 500, quote: "at 1.50" }]);

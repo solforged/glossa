@@ -9,10 +9,15 @@ import {
   collectChanges,
   deleteCard,
   deleteHighlight,
+  labelBookmark,
+  listBookmarks,
   readSyncMeta,
   repushAll,
   restoreCard,
   restoreHighlight,
+  savePlace,
+  setFinished,
+  toggleBookmark,
   type SyncSql,
 } from "./sync-store";
 import { nextSyncTimestamp } from "./study";
@@ -102,7 +107,9 @@ describe("sync store", () => {
   test("skips items it cannot read or does not keep, and still advances the cursor", () => {
     const phone = device();
     const items: SyncItem[] = [
-      { kind: "bookmark", key: '["greek","iliad","1.1"]', value: "{}", at: 1 },
+      { kind: "shelf", key: '["greek","iliad"]', value: "{}", at: 1 },
+      { kind: "bookmark", key: '["greek","iliad","1.1"]', value: '{"cite":"1.1","quote":null,"label":null}', at: 1 },
+      { kind: "place", key: '["greek","iliad"]', value: '{"cite":"1.1","quote":null}', at: 1 },
       { kind: "vocab", key: "λόγος", value: "3", at: 1 },
       { kind: "vocab", key: '["grc","λόγος",""]', value: "2", at: 1 },
       { kind: "card", key: '["grc","λόγος","","greek","iliad","1.1",3,"word"]', value: '{"createdAt":"yesterday"}', at: 1 },
@@ -328,6 +335,148 @@ describe("sync store", () => {
     expect(raw.query("SELECT side, start_tok, end_tok, placed, edited_at, scheduled_at FROM highlights").get())
       .toEqual({ side: null, start_tok: 0, end_tok: 2, placed: null, edited_at: 1, scheduled_at: 9 });
     expect(raw.query("SELECT v FROM meta WHERE k = 'sync_cursor'").all()).toEqual([]);
+  });
+});
+
+const ILIAD = { corpusId: "greek", workSlug: "iliad-1" };
+const at = (cite: string, quote: string | null = null) => ({ ...ILIAD, cite, quote });
+const place = (d: Device) => d.raw.query("SELECT last_cite, furthest_ord, finished FROM progress").get();
+const marks = (d: Device) => listBookmarks(d.sql).map((b) => [b.cite, b.label]);
+
+describe("reading places and bookmarks on two devices", () => {
+  test("the latest reading is the place on both, wherever it left off, and how far the work was read is kept", async () => {
+    const sync = await account();
+    const [laptop, phone] = [device(), device()];
+    savePlace(laptop.sql, at("1.400"), 400, NOW + 10);
+    await sync(laptop, NOW + 20);
+    await sync(phone, NOW + 30);
+    expect(place(phone)).toEqual({ last_cite: "1.400", furthest_ord: 400, finished: 0 });
+
+    // The phone turns back to reread; the laptop's older place does not win when it syncs after.
+    savePlace(phone.sql, at("1.20"), 20, NOW + 40);
+    await sync(phone, NOW + 50);
+    await sync(laptop, NOW + 60);
+    for (const d of [laptop, phone]) expect(place(d)).toEqual({ last_cite: "1.20", furthest_ord: 400, finished: 0 });
+  });
+
+  test("a place read offline before the other device's last reading does not undo it", async () => {
+    const sync = await account();
+    const [laptop, phone] = [device(), device()];
+    savePlace(phone.sql, at("1.50"), 50, NOW + 10);
+    savePlace(laptop.sql, at("1.90"), 90, NOW + 20);
+    await sync(laptop, NOW + 30);
+    await sync(phone, NOW + 40);
+    await sync(laptop, NOW + 50);
+    for (const d of [laptop, phone]) expect(place(d)).toMatchObject({ last_cite: "1.90" });
+  });
+
+  test("reading on after a sync counts as later on a device whose clock runs behind", async () => {
+    const sync = await account();
+    const [laptop, slow] = [device(), device()];
+    savePlace(laptop.sql, at("1.90"), 90, NOW + 1000);
+    await sync(laptop, NOW + 1010);
+    await sync(slow, NOW + 1020);
+    savePlace(slow.sql, at("1.95"), 95, NOW + 500);
+    await sync(slow, NOW + 1100);
+    await sync(laptop, NOW + 1200);
+    expect(place(laptop)).toMatchObject({ last_cite: "1.95" });
+  });
+
+  test("a finished mark, and taking it back, reach the other device without moving the place", async () => {
+    const sync = await account();
+    const [laptop, phone] = [device(), device()];
+    savePlace(laptop.sql, at("1.611"), 610, NOW + 10);
+    setFinished(laptop.sql, ILIAD, true, NOW + 10);
+    await sync(laptop, NOW + 20);
+    await sync(phone, NOW + 30);
+    expect(place(phone)).toEqual({ last_cite: "1.611", furthest_ord: 610, finished: 1 });
+    setFinished(phone.sql, ILIAD, false, NOW + 40);
+    savePlace(laptop.sql, at("1.1"), 0, NOW + 50);
+    for (const [d, t] of [[phone, 60], [laptop, 70], [phone, 80]] as const) await sync(d, NOW + t);
+    for (const d of [laptop, phone]) expect(place(d)).toEqual({ last_cite: "1.1", furthest_ord: 610, finished: 0 });
+  });
+
+  test("a mark that arrives ahead of its place in one answer is kept", () => {
+    const phone = device();
+    const key = '["greek","iliad-1"]';
+    expect(applyItems(phone.sql, [
+      { kind: "finished", key, value: "1", at: 5 },
+      { kind: "place", key, value: '{"cite":"1.611","quote":null,"furthest":610}', at: 5 },
+    ], { cursor: 1 })).toBe(2);
+    expect(place(phone)).toMatchObject({ finished: 1 });
+  });
+
+  test("a passage bookmarked on both devices is one bookmark, with its label, and goes from both when removed", async () => {
+    const sync = await account();
+    const [laptop, phone] = [device(), device()];
+    toggleBookmark(laptop.sql, at("1.1"), "the wrath", NOW + 10);
+    toggleBookmark(phone.sql, at("1.1"), null, NOW + 20);
+    toggleBookmark(phone.sql, at("1.7"), null, NOW + 25);
+    for (const [d, t] of [[laptop, 30], [phone, 40], [laptop, 50]] as const) await sync(d, NOW + t);
+    for (const d of [laptop, phone]) expect(marks(d)).toEqual([["1.7", null], ["1.1", "the wrath"]]);
+
+    labelBookmark(phone.sql, at("1.1"), "invocation", NOW + 60);
+    await sync(phone, NOW + 70);
+    await sync(laptop, NOW + 80);
+    expect(marks(laptop)).toEqual([["1.7", null], ["1.1", "invocation"]]);
+
+    expect(toggleBookmark(laptop.sql, at("1.1"), null, NOW + 90)).toBe(false);
+    await sync(laptop, NOW + 100);
+    await sync(phone, NOW + 110);
+    for (const d of [laptop, phone]) expect(marks(d)).toEqual([["1.7", null]]);
+    // Undo makes it again, and nothing is left to send afterwards.
+    expect(toggleBookmark(laptop.sql, at("1.1"), "invocation", NOW + 120)).toBe(true);
+    for (const [d, t] of [[laptop, 130], [phone, 140], [laptop, 150], [phone, 160]] as const) await sync(d, NOW + t);
+    for (const d of [laptop, phone]) {
+      expect(marks(d)).toEqual([["1.1", "invocation"], ["1.7", null]]);
+      expect(collectChanges(d.sql, readSyncMeta(d.sql).pushedThrough)).toEqual([]);
+    }
+  });
+
+  test("a bookmark that a rebuilt text renumbered is still the same one to a device with the old text", async () => {
+    const sync = await account();
+    const [updated, old] = [device(), device()];
+    toggleBookmark(old.sql, at("3.5", "μῆνιν ἄειδε"), null, NOW + 10);
+    await sync(old, NOW + 20);
+    await sync(updated, NOW + 30);
+    // As the worker does on finding the words at 3.6; then the reader marks what is 3.5 there.
+    expect(updated.raw.query("SELECT cite, quote, placed FROM bookmarks").get()).toEqual({ cite: "3.5", quote: "μῆνιν ἄειδε", placed: null });
+    updated.raw.query("UPDATE bookmarks SET cite = '3.6', placed = 1").run();
+    toggleBookmark(updated.sql, at("3.5", "ἄνδρα μοι"), null, NOW + 40);
+    expect(marks(updated)).toEqual([["3.5", null], ["3.6", null]]);
+
+    toggleBookmark(updated.sql, at("3.6"), null, NOW + 50);
+    await sync(updated, NOW + 60);
+    await sync(old, NOW + 70);
+    expect(old.raw.query("SELECT quote FROM bookmarks").all()).toEqual([{ quote: "ἄνδρα μοι" }]);
+  });
+
+  test("a user database from before places synced keeps them, and sends and pulls everything once more", () => {
+    const { raw, sql } = device();
+    const adapter = {
+      exec: (s: string, bind?: unknown[]) => (bind ? raw.query(s).run(...(bind as SQLQueryBindings[])) : raw.exec(s)),
+      tableColumns: (table: string) => raw.query<{ name: string }, []>(`PRAGMA table_info(${table})`).all().map((r) => r.name),
+    };
+    raw.exec(`
+      DROP TABLE bookmarks;
+      DROP TABLE bookmark_tombstones;
+      ALTER TABLE progress DROP COLUMN finished_at;
+      ALTER TABLE progress DROP COLUMN placed;
+      CREATE TABLE bookmarks (
+        corpus_id TEXT NOT NULL, work_slug TEXT NOT NULL, cite TEXT NOT NULL, label TEXT, created_at INTEGER NOT NULL, quote TEXT,
+        PRIMARY KEY (corpus_id, work_slug, cite)
+      ) WITHOUT ROWID;
+      INSERT INTO bookmarks VALUES ('greek', 'iliad-1', '1.1', 'the wrath', 100, 'μῆνιν'), ('greek', 'iliad-1', '1.7', NULL, 200, NULL);
+      INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at, finished) VALUES ('greek', 'iliad-1', '1.611', 610, 300, 1), ('greek', 'iliad-2', '2.1', 0, 400, 0);
+      INSERT INTO meta (k, v) VALUES ('sync_cursor', '42'), ('sync_pushed_through', '900');
+    `);
+    ensureUserDbSchema(adapter);
+    ensureUserDbSchema(adapter);
+    expect(listBookmarks(sql).map((b) => [b.cite, b.label, b.created_at, b.quote])).toEqual([["1.7", null, 200, null], ["1.1", "the wrath", 100, "μῆνιν"]]);
+    expect(readSyncMeta(sql)).toEqual({ cursor: 0, pushedThrough: 0 });
+    expect(collectChanges(sql, 0).map((i) => [i.kind, i.at])).toEqual([
+      ["bookmark", 100], ["bookmark", 200], ["place", 300], ["place", 400], ["finished", 300],
+    ]);
   });
 });
 

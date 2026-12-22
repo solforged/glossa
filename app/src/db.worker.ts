@@ -104,6 +104,8 @@ import {
   cardKey,
   collectChanges,
   itemWords,
+  labelBookmark,
+  listBookmarks,
   deleteCard as deleteCardRow,
   deleteHighlight as deleteHighlightRow,
   readSyncMeta,
@@ -111,6 +113,10 @@ import {
   resetSyncMeta,
   restoreCard as restoreCardRow,
   restoreHighlight as restoreHighlightRow,
+  savePlace,
+  setFinished as setFinishedMark,
+  toggleBookmark as toggleBookmarkRow,
+  type StoredBookmark as BookmarkRow,
   type StoredCard as CardRow,
   type StoredHighlight as HighlightRow,
   type SyncSql,
@@ -888,16 +894,26 @@ function placeSavedItems(): void {
     side: string | null;
   };
   type PlaceItem = Item & { cite: string };
+  type BookmarkItem = PlaceItem & { created_at: number };
+  type ProgressItem = PlaceItem & { furthest_ord: number };
   const cards = queryRows<CardItem>(userDb, "SELECT id, corpus_id, work_slug, cite, tok_idx, quote, origin FROM cards WHERE placed IS NULL");
   const highlights = queryRows<HighlightItem>(
     userDb,
     "SELECT id, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, quote, origin, side FROM highlights WHERE placed IS NULL",
   );
-  const bookmarks = queryRows<PlaceItem>(userDb, "SELECT corpus_id, work_slug, cite, quote FROM bookmarks WHERE quote IS NULL");
-  const progress = queryRows<PlaceItem>(userDb, "SELECT corpus_id, work_slug, last_cite AS cite, quote FROM progress WHERE quote IS NULL");
+  const bookmarks = queryRows<BookmarkItem>(userDb, "SELECT corpus_id, work_slug, created_at, cite, quote FROM bookmarks WHERE placed IS NULL");
+  const progress = queryRows<ProgressItem>(
+    userDb, "SELECT corpus_id, work_slug, last_cite AS cite, quote, furthest_ord FROM progress WHERE placed IS NULL",
+  );
   if (!cards.length && !highlights.length && !bookmarks.length && !progress.length) return;
 
   const texts = new Map<string, LetterText>();
+  const wholeText = (corpusFile: string, workId: number, side: string | null): LetterText => {
+    const key = `${corpusFile}\0${workId}\0${side ?? ""}`;
+    let text = texts.get(key);
+    if (!text) texts.set(key, text = letterText(anchorRows(corpusFile, workId, side)));
+    return text;
+  };
   // An older app rewrites a phrase on a translation without its side; the quoted words still tell which it was.
   const lostSide = (item: Item, at: Anchor) => {
     const quote = parseQuote(item.quote);
@@ -923,10 +939,20 @@ function placeSavedItems(): void {
     }
     // The same words, as this text prints them: lists show the quote.
     if (quoteHolds(around, at, quote)) return { quote: encodeQuote(quoteAnchor(around, at)!), at };
-    const key = `${item.corpus_id}\0${workId}\0${side ?? ""}`;
-    let text = texts.get(key);
-    if (!text) texts.set(key, text = letterText(anchorRows(corpusFile, workId, side)));
-    return { quote: item.quote, at: findQuote(text, quote) };
+    return { quote: item.quote, at: findQuote(wholeText(corpusFile, workId, side), quote) };
+  };
+  // The row a bookmark or reading place names here, by its opening words; one whose words are gone stays at its citation.
+  const placeRow = (item: PlaceItem): { cite: string; quote: string | null; movedTo?: number } | null => {
+    if (!isWorkInPacks(item.corpus_id, item.work_slug)) return null;
+    const opening = openingInWork(item.corpus_id, item.work_slug, item.cite);
+    if (item.quote === null) return { cite: item.cite, quote: opening };
+    if (opening !== null && rowOpensWith(opening, item.quote)) return { cite: item.cite, quote: item.quote };
+    const corpusFile = `corpus-${item.corpus_id}.db`;
+    const workId = getCorpusCache(corpusFile).worksBySlug.get(item.work_slug)!.id;
+    const row = findOpening(wholeText(corpusFile, workId, null), item.quote);
+    return row && row.cite !== item.cite
+      ? { cite: row.cite, quote: item.quote, movedTo: rowOrd(getPackDb(corpusFile), workId, row.cite)! }
+      : { cite: item.cite, quote: item.quote };
   };
 
   let quoted = false;
@@ -965,19 +991,23 @@ function placeSavedItems(): void {
       );
     }
     for (const b of bookmarks) {
-      if (!isWorkInPacks(b.corpus_id, b.work_slug)) continue;
+      const res = placeRow(b);
+      if (!res) continue;
       execSql(
         userDb,
-        "UPDATE bookmarks SET quote = ? WHERE corpus_id = ? AND work_slug = ? AND cite = ?",
-        [openingInWork(b.corpus_id, b.work_slug, b.cite), b.corpus_id, b.work_slug, b.cite],
+        "UPDATE bookmarks SET cite = ?, quote = ?, placed = 1 WHERE corpus_id = ? AND work_slug = ? AND created_at = ?",
+        [res.cite, res.quote, b.corpus_id, b.work_slug, b.created_at],
       );
     }
     for (const p of progress) {
-      if (!isWorkInPacks(p.corpus_id, p.work_slug)) continue;
+      const res = placeRow(p);
+      if (!res) continue;
+      // Row numbers changed with the rows, so how far the reader got is known only as far as a place that moved.
+      const furthest = res.movedTo ?? Math.min(p.furthest_ord, rowCountOf(p.corpus_id, p.work_slug) - 1);
       execSql(
         userDb,
-        "UPDATE progress SET quote = ? WHERE corpus_id = ? AND work_slug = ?",
-        [openingInWork(p.corpus_id, p.work_slug, p.cite), p.corpus_id, p.work_slug],
+        "UPDATE progress SET last_cite = ?, quote = ?, furthest_ord = ?, placed = 1 WHERE corpus_id = ? AND work_slug = ?",
+        [res.cite, res.quote, furthest, p.corpus_id, p.work_slug],
       );
     }
     userDb.exec("COMMIT");
@@ -1014,38 +1044,14 @@ function moveSavedWords(pulled?: ReadonlySet<string>): void {
 
 /** Checks a reader's saved items against the text just installed for it. */
 function replaceSavedItems(corpusId: string): void {
-  execSql(userDb, "UPDATE cards SET placed = NULL WHERE corpus_id = ?", [corpusId]);
-  execSql(userDb, "UPDATE highlights SET placed = NULL WHERE corpus_id = ?", [corpusId]);
+  for (const table of ["cards", "highlights", "bookmarks", "progress"]) {
+    execSql(userDb, `UPDATE ${table} SET placed = NULL WHERE corpus_id = ?`, [corpusId]);
+  }
   placeSavedItems();
-
-  const corpusFile = `corpus-${corpusId}.db`;
-  const corpusDb = getPackDb(corpusFile);
-  const texts = new Map<number, LetterText>();
-  // The row a bookmark or reading place now belongs to, when it is another than the one it names.
-  const movedTo = (workSlug: string, cite: string, quote: string): { cite: string; ord: number } | null => {
-    const work = getCorpusCache(corpusFile).worksBySlug.get(workSlug);
-    if (!work) return null;
-    const here = queryOne<{ src_text: string }>(corpusDb, "SELECT src_text FROM rows WHERE work_id = ? AND cite = ?", [work.id, cite]);
-    if (here && rowOpensWith(here.src_text, quote)) return null;
-    let text = texts.get(work.id);
-    if (!text) texts.set(work.id, text = letterText(anchorRows(corpusFile, work.id, null)));
-    const row = findOpening(text, quote);
-    return row && row.cite !== cite ? { cite: row.cite, ord: rowOrd(corpusDb, work.id, row.cite)! } : null;
-  };
-  for (const b of queryRows<{ work_slug: string; cite: string; quote: string }>(
-    userDb, "SELECT work_slug, cite, quote FROM bookmarks WHERE corpus_id = ? AND quote IS NOT NULL", [corpusId],
-  )) {
-    const to = movedTo(b.work_slug, b.cite, b.quote);
-    if (to) execSql(userDb, "UPDATE OR REPLACE bookmarks SET cite = ? WHERE corpus_id = ? AND work_slug = ? AND cite = ?", [to.cite, corpusId, b.work_slug, b.cite]);
-  }
-  for (const p of queryRows<{ work_slug: string; last_cite: string; quote: string }>(
-    userDb, "SELECT work_slug, last_cite, quote FROM progress WHERE corpus_id = ? AND quote IS NOT NULL", [corpusId],
-  )) {
-    const to = movedTo(p.work_slug, p.last_cite, p.quote);
-    // Row numbers changed with the rows, so how far the reader got is known only as far as this place.
-    if (to) execSql(userDb, "UPDATE progress SET last_cite = ?, furthest_ord = ? WHERE corpus_id = ? AND work_slug = ?", [to.cite, to.ord, corpusId, p.work_slug]);
-  }
 }
+
+const bookmarkRecord = (b: BookmarkRow): BookmarkRecord =>
+  ({ corpusId: b.corpus_id, workSlug: b.work_slug, cite: b.cite, label: b.label, createdAt: b.created_at });
 
 function getRecentProgress(limit = 5): ProgressRecord[] {
   const rows = queryRows<{
@@ -2178,17 +2184,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       }
     }
 
-    const bookmarks = queryRows<{ work_slug: string; cite: string; label: string | null; created_at: number }>(
-      userDb,
-      "SELECT work_slug, cite, label, created_at FROM bookmarks WHERE corpus_id = ? ORDER BY created_at DESC",
-      [readerId],
-    ).map((b): BookmarkRecord => ({
-      corpusId: readerId,
-      workSlug: b.work_slug,
-      cite: b.cite,
-      label: b.label,
-      createdAt: b.created_at,
-    }));
+    const bookmarks = listBookmarks(syncSqlOf(userDb)).filter((b) => b.corpus_id === readerId).map(bookmarkRecord);
 
     return {
       readerId,
@@ -2990,71 +2986,46 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
   },
 
   saveProgress({ corpusId, workSlug, cite, ord }): void {
-    execSql(
-      userDb,
-      "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at, quote, finished) VALUES (?, ?, ?, ?, ?, ?, ?) "
-      + "ON CONFLICT(corpus_id, work_slug) DO UPDATE SET last_cite = excluded.last_cite, quote = excluded.quote, "
-      + "furthest_ord = MAX(progress.furthest_ord, excluded.furthest_ord), updated_at = excluded.updated_at, "
-      + "finished = MAX(progress.finished, excluded.finished)",
-      [corpusId, workSlug, cite, ord, Date.now(), openingInWork(corpusId, workSlug, cite), ord >= rowCountOf(corpusId, workSlug) - 1 ? 1 : 0],
-    );
+    const sql = syncSqlOf(userDb);
+    const now = Date.now();
+    savePlace(sql, { corpusId, workSlug, cite, quote: openingInWork(corpusId, workSlug, cite) }, ord, now);
+    if (ord >= rowCountOf(corpusId, workSlug) - 1) setFinishedMark(sql, { corpusId, workSlug }, true, now);
   },
 
   getReadingList(): ReadingRecord[] {
     return queryRows<{ corpus_id: string; work_slug: string; last_cite: string; furthest_ord: number; updated_at: number; finished: number }>(
       userDb, "SELECT corpus_id, work_slug, last_cite, furthest_ord, updated_at, finished FROM progress ORDER BY updated_at DESC",
-    ).filter((p) => isWorkInPacks(p.corpus_id, p.work_slug)).map((p) => ({
+    ).map((p) => ({
       corpusId: p.corpus_id,
       workSlug: p.work_slug,
       lastCite: p.last_cite,
       furthestOrd: p.furthest_ord,
       updatedAt: p.updated_at,
-      rows: rowCountOf(p.corpus_id, p.work_slug),
+      rows: isWorkInPacks(p.corpus_id, p.work_slug) ? rowCountOf(p.corpus_id, p.work_slug) : null,
       finished: p.finished === 1,
     }));
   },
 
   setFinished({ corpusId, workSlug, finished, cite, ord }): void {
-    execSql(
-      userDb,
-      "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at, quote, finished) VALUES (?, ?, ?, ?, ?, ?, ?) "
-      + "ON CONFLICT(corpus_id, work_slug) DO UPDATE SET finished = excluded.finished",
-      [corpusId, workSlug, cite, ord, Date.now(), openingInWork(corpusId, workSlug, cite), finished ? 1 : 0],
-    );
+    const sql = syncSqlOf(userDb);
+    const now = Date.now();
+    if (!queryOne(userDb, "SELECT 1 FROM progress WHERE corpus_id = ? AND work_slug = ?", [corpusId, workSlug])) {
+      savePlace(sql, { corpusId, workSlug, cite, quote: openingInWork(corpusId, workSlug, cite) }, ord, now);
+    }
+    setFinishedMark(sql, { corpusId, workSlug }, finished, now);
   },
 
   getBookmarks(): BookmarkRecord[] {
-    return queryRows<{ corpus_id: string; work_slug: string; cite: string; label: string | null; created_at: number }>(
-      userDb, "SELECT corpus_id, work_slug, cite, label, created_at FROM bookmarks ORDER BY created_at DESC",
-    ).filter((b) => isWorkInPacks(b.corpus_id, b.work_slug)).map((b) => ({
-      corpusId: b.corpus_id, workSlug: b.work_slug, cite: b.cite, label: b.label, createdAt: b.created_at,
-    }));
+    return listBookmarks(syncSqlOf(userDb)).map(bookmarkRecord);
   },
 
   toggleBookmark({ corpusId, workSlug, cite, label }): boolean {
-    const exists = queryOne<{ cite: string }>(
-      userDb,
-      "SELECT cite FROM bookmarks WHERE corpus_id = ? AND work_slug = ? AND cite = ?",
-      [corpusId, workSlug, cite],
-    );
-    if (exists) {
-      execSql(userDb, "DELETE FROM bookmarks WHERE corpus_id = ? AND work_slug = ? AND cite = ?", [corpusId, workSlug, cite]);
-      return false;
-    }
-    execSql(
-      userDb,
-      "INSERT INTO bookmarks (corpus_id, work_slug, cite, label, created_at, quote) VALUES (?, ?, ?, ?, ?, ?)",
-      [corpusId, workSlug, cite, label ?? null, Date.now(), openingInWork(corpusId, workSlug, cite)],
-    );
-    return true;
+    const quote = openingInWork(corpusId, workSlug, cite);
+    return toggleBookmarkRow(syncSqlOf(userDb), { corpusId, workSlug, cite, quote }, label ?? null, Date.now());
   },
 
   setBookmarkLabel({ corpusId, workSlug, cite, label }): void {
-    execSql(
-      userDb,
-      "UPDATE bookmarks SET label = ? WHERE corpus_id = ? AND work_slug = ? AND cite = ?",
-      [label.trim() || null, corpusId, workSlug, cite],
-    );
+    labelBookmark(syncSqlOf(userDb), { corpusId, workSlug, cite }, label.trim() || null, Date.now());
   },
 
   saveCard(input) {
@@ -3518,9 +3489,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       }, ord, card.tokIdx);
     }
 
-    for (const b of queryRows<{ corpus_id: string; work_slug: string; cite: string; label: string | null; created_at: number; quote: string | null }>(
-      userDb, "SELECT corpus_id, work_slug, cite, label, created_at, quote FROM bookmarks",
-    )) {
+    for (const b of listBookmarks(syncSqlOf(userDb))) {
       const work = workOf(b.corpus_id, b.work_slug);
       const pack = READERS[b.corpus_id as ReaderId]?.pack;
       add({
@@ -4936,14 +4905,14 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     if (changed > 0) {
       // Pulled word statuses change which forms a status-filtered form search returns.
       invalidateFormSearchCache();
-      // A pulled card or phrase was saved in the other device's text, which may be cut differently from this one's.
+      // What was pulled was saved in the other device's text, which may be cut differently from this one's.
       placeSavedItems();
       // And its word may be spelled as that device's text has it.
       moveSavedWords(itemWords(items));
     }
     // A merge the server lacks, or a repaired phrase, lowered what counts as pushed.
     const resend = pushedThrough !== undefined && readSyncMeta(sql).pushedThrough < pushedThrough;
-    return { changed, resend, dueReviewCount: getDueReviewCount() };
+    return { changed, resend, dueReviewCount: getDueReviewCount(), recentProgress: getRecentProgress() };
   },
 
   resetSync(): void {
@@ -4987,7 +4956,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       // Apply migrations on the staged copy, then reconcile installed_packs with this device's local packs
       // so importing a backup from another device never orphans OPFS files or drops installed packs.
       initUserDbSchema(probe);
-      probe.exec("UPDATE cards SET placed = NULL; UPDATE highlights SET placed = NULL");
+      probe.exec("UPDATE cards SET placed = NULL; UPDATE highlights SET placed = NULL; UPDATE bookmarks SET placed = NULL; UPDATE progress SET placed = NULL");
       // Another device's backup carries its sync position; this device starts over and merges it with the account.
       resetSyncMeta(syncSqlOf(probe));
       const localInstalled = listInstalledPacks();

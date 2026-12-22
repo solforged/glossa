@@ -1696,9 +1696,9 @@ function syncedAgo(at: number): string {
 function syncButton(s: SyncStatus): { label: string; title: string } {
   switch (s.state) {
     case "signed-out":
-      return { label: "Sign in", title: "Sign in with a passkey to sync your words and cards across devices" };
+      return { label: "Sign in", title: "Sign in with a passkey to sync your reading and words across devices" };
     case "syncing":
-      return { label: "Syncing…", title: "Syncing your words and cards" };
+      return { label: "Syncing…", title: "Syncing your reading and words" };
     case "failed":
       return { label: "Not synced", title: `Sync failed: ${s.message}` };
     case "idle":
@@ -1739,17 +1739,17 @@ export function openSyncModal(): void {
     const s = syncStatus();
     let body: string;
     if (!passkeysSupported()) {
-      body = `<p>This browser cannot use passkeys, so it cannot sign in to sync. Your words and cards stay on this device;
+      body = `<p>This browser cannot use passkeys, so it cannot sign in to sync. Your reading and words stay on this device;
         <em>Export backup</em> under Downloads moves them by hand.</p>`;
     } else if (s.state === "signed-out") {
-      body = `<p>Sign in with a passkey to keep your words, tracked grammar and review cards the same on every device.
+      body = `<p>Sign in with a passkey to keep your place in each text, bookmarks, phrases, words and review cards the same on every device.
           There is no email or password: the passkey stays in your password manager or on your phone.</p>
         <div class="sync-actions">
           <button class="rule-btn primary" type="button" data-sync="sign-in">Sign in with a passkey</button>
           <button class="rule-btn" type="button" data-sync="create">Create an account</button>
         </div>
         <p class="ui-text muted sync-note">On a device without the passkey, choose your phone when the browser asks for one.
-          Signing in merges this device's words and cards with the account's.</p>`;
+          Signing in merges this device's reading and words with the account's.</p>`;
     } else {
       body = `<p class="ui-text" role="status">${statusLine(s)}</p>
         <div class="sync-actions">
@@ -1757,8 +1757,8 @@ export function openSyncModal(): void {
           <button class="rule-btn" type="button" data-sync="add">Add a passkey on this device</button>
           <button class="rule-btn" type="button" data-sync="sign-out">Sign out</button>
         </div>
-        <p class="ui-text muted sync-note">Words, tracked grammar and review cards sync; reading progress and bookmarks stay
-          on each device. A card comes up for review once its text is downloaded here.</p>
+        <p class="ui-text muted sync-note">Your place in each text, bookmarks, phrases, words, tracked grammar and review cards
+          sync. A card comes up for review once its text is downloaded here.</p>
         <p class="sync-note"><button class="text-action muted-action" type="button" data-sync="delete">Delete account…</button></p>`;
     }
     // A new status redraws the panel under the reader's focus: put it back on the same button, or on ×.
@@ -1805,10 +1805,10 @@ export function openSyncModal(): void {
         toast("Added a passkey on this device");
       } else if (action === "sign-out") {
         await signOut();
-        toast("Signed out. Your words and cards stay on this device.");
+        toast("Signed out. Your reading and words stay on this device.");
       } else if (action === "delete-confirmed") {
         await deleteAccount();
-        toast("Deleted the account. Your words and cards stay on this device.");
+        toast("Deleted the account. Your reading and words stay on this device.");
       }
     } catch (err) {
       toast(err instanceof Error ? err.message : String(err), { durationMs: 5200 });

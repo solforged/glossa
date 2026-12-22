@@ -182,7 +182,7 @@ function wireShortIndex(root: HTMLElement): () => void {
 async function placeLabel(readerId: string, slug: string, cite: string, work: CiteWork | undefined): Promise<string> {
   if (cite === "t") return "Start";
   if (!work) return cite;
-  if (!isBareCite(cite)) {
+  if (!isBareCite(cite) && isWorkInstalled(readerId, slug)) {
     const found = await db.call("findRowOrd", { readerId, slug, cite });
     const row = found && (await db.call("getWorkRows", { readerId, slug, startOrd: found.ord, limit: 1 })).rows[0];
     const heading = row && sectionLabel(row);
@@ -459,7 +459,7 @@ function readings(records: readonly ReadingRecord[]): Promise<Reading[]> {
     const target = next ?? work;
     const place = next ? byWork.get(`${reader.id}/${next.slug}`)?.lastCite : record.lastCite;
     const nextSeries = next && seriesFor(reader.id, next.slug);
-    const percent = record.furthestOrd && Math.max(1, Math.floor((100 * record.furthestOrd) / record.rows));
+    const percent = record.rows && record.furthestOrd ? Math.max(1, Math.floor((100 * record.furthestOrd) / record.rows)) : 0;
     return {
       record,
       reader,
@@ -470,6 +470,7 @@ function readings(records: readonly ReadingRecord[]): Promise<Reading[]> {
         : nextSeries ? `Start ${nextSeries.unit} ${nextSeries.part}` : "Start the next part",
       status: done ? "Finished"
         : record.finished ? (unit ? `${unit[0]!.toUpperCase()}${unit.slice(1)} finished` : "This part finished")
+        : record.rows === null ? "Not on this device yet"
         : percent ? `${percent}% read` : "Just begun",
       share: record.finished ? 100 : percent,
       action: record.finished ? "Mark unfinished" : unit ? `Mark ${unit} finished` : "Mark finished",
@@ -636,11 +637,14 @@ export async function renderLibrary(host: ViewHost, params = new URLSearchParams
     const id = resolvePackId(s.lang);
     return id && s.due > 0 ? [{ id, due: s.due }] : [];
   }).sort((a, b) => b.due - a.due);
+  // Read or kept on another device, a work may not be on this one: opening it downloads it.
+  const shown = (p: { corpusId: string; workSlug: string }) => !params.has("offline") || isWorkInstalled(p.corpusId, p.workSlug);
   const [books, bookmarks] = await Promise.all([
-    readings(records),
-    Promise.all(marks.map((b) => {
+    readings(records.filter(shown)),
+    Promise.all(marks.filter(shown).flatMap((b) => {
       const reader = findCatalogReader(b.corpusId);
-      return savedBookmark(b, reader, reader?.works.find((w) => w.slug === b.workSlug));
+      const work = reader?.works.find((w) => w.slug === b.workSlug);
+      return work ? [savedBookmark(b, reader, work)] : [];
     })),
   ]);
 

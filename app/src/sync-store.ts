@@ -1,8 +1,9 @@
 // The device's side of sync: which rows of user.db go to the server as items, and how items pulled from it merge back.
-// Word statuses, tracked grammar, review cards and phrases sync; lookups, reading progress and bookmarks stay on the
-// device. The server keeps one value per item: the later change, at equal times the greater value, a deletion counting
-// least. A card or phrase both sides have is merged here by halves, what the learner wrote and where it stands in
-// review, each from the side that wrote it last, and a merge the server does not hold is pushed back to it.
+// Word statuses, tracked grammar, review cards, phrases, bookmarks and reading places sync; lookups stay on the device.
+// The server keeps one value per item: the later change, at equal times the greater value, a deletion counting least.
+// A card or phrase both sides have is merged here by halves, what the learner wrote and where it stands in review, each
+// from the side that wrote it last, and a merge the server does not hold is pushed back to it. A bookmark or reading
+// place travels with the opening words of its passage, by which each device finds it in its own text.
 import { MAX_KEY_CHARS, MAX_VALUE_CHARS, type SyncItem } from "../../src/lib/sync-wire";
 import { parseQuote } from "./anchors";
 import { isHighlightReviewState, normalizeTags, parseTagsJson, type HighlightReviewState } from "./highlights";
@@ -77,7 +78,20 @@ export type HighlightState = Times & {
 
 export type StoredHighlight = HighlightState & Placement & { id: string };
 
+/** One work of a reader. */
+type WorkId = { corpusId: string; workSlug: string };
+
+/** A passage of a work, with its opening words where they are known. */
+type Passage = WorkId & { cite: string; quote: string | null };
+
+export type StoredBookmark = {
+  corpus_id: string; work_slug: string; cite: string; label: string | null; created_at: number; quote: string | null;
+};
+
 type Change =
+  | { kind: "bookmark"; key: string; work: WorkId; createdAt: number; state: { cite: string; quote: string | null; label: string | null } | null; at: number }
+  | { kind: "place"; place: Passage; furthest: number; at: number }
+  | { kind: "finished"; work: WorkId; finished: boolean; at: number }
   | { kind: "vocab"; lang: string; lemma: string; homograph: string; status: VocabStatus; at: number }
   | { kind: "grammar"; lang: string; feat: string; status: VocabStatus; at: number }
   | { kind: "card"; key: string; card: CardIdentity; state: CardState | null; at: number }
@@ -246,6 +260,79 @@ export function restoreHighlight(sql: SyncSql, highlight: StoredHighlight, delet
   });
 }
 
+const bookmarkKey = (b: Pick<StoredBookmark, "corpus_id" | "work_slug" | "created_at">) =>
+  JSON.stringify([b.corpus_id, b.work_slug, b.created_at]);
+
+const buryBookmark = (sql: SyncSql, key: string, at: number) =>
+  sql.exec("INSERT INTO bookmark_tombstones (key, at) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET at = excluded.at", [key, at]);
+
+/**
+ * Every bookmark, the latest first and one to a passage: where two devices each made one, the one with a label, else
+ * the one changed last.
+ */
+export function listBookmarks(sql: SyncSql): StoredBookmark[] {
+  const seen = new Set<string>();
+  return sql.rows<StoredBookmark>(
+    "SELECT corpus_id, work_slug, cite, label, created_at, quote FROM bookmarks ORDER BY label IS NULL, changed_at DESC",
+  ).filter((b) => {
+    const passage = `${b.corpus_id}\0${b.work_slug}\0${b.cite}`;
+    return !seen.has(passage) && seen.add(passage);
+  }).sort((a, b) => b.created_at - a.created_at);
+}
+
+/** Bookmarks a passage, or takes back every bookmark on it. Returns whether it is now bookmarked. */
+export function toggleBookmark(sql: SyncSql, at: Passage, label: string | null, now: number): boolean {
+  return transaction(sql, () => {
+    const pushed = readMetaNumber(sql, PUSHED_THROUGH);
+    const removed = sql.rows<StoredBookmark & { changed_at: number | null }>(
+      "DELETE FROM bookmarks WHERE corpus_id = ? AND work_slug = ? AND cite = ? RETURNING *", [at.corpusId, at.workSlug, at.cite],
+    );
+    for (const b of removed) buryBookmark(sql, bookmarkKey(b), nextSyncTimestamp(now, b.changed_at, pushed));
+    if (removed.length) return false;
+    sql.exec(
+      "INSERT INTO bookmarks (corpus_id, work_slug, cite, label, created_at, quote, placed, changed_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)",
+      [at.corpusId, at.workSlug, at.cite, label, now, at.quote, nextSyncTimestamp(now, pushed)],
+    );
+    return true;
+  });
+}
+
+export function labelBookmark(sql: SyncSql, at: WorkId & { cite: string }, label: string | null, now: number): void {
+  const where = "corpus_id = ? AND work_slug = ? AND cite = ?";
+  const bind = [at.corpusId, at.workSlug, at.cite];
+  const last = sql.rows<{ at: number | null }>(`SELECT MAX(changed_at) AS at FROM bookmarks WHERE ${where}`, bind)[0]!.at;
+  sql.exec(
+    `UPDATE bookmarks SET label = ?, changed_at = ? WHERE ${where}`,
+    [label, nextSyncTimestamp(now, last, readMetaNumber(sql, PUSHED_THROUGH)), ...bind],
+  );
+}
+
+/** Keeps the reading place, later than any it follows even when this clock runs behind the device that wrote that one. */
+export function savePlace(sql: SyncSql, place: Passage, ord: number, now: number): void {
+  const last = sql.rows<{ at: number }>(
+    "SELECT updated_at AS at FROM progress WHERE corpus_id = ? AND work_slug = ?", [place.corpusId, place.workSlug],
+  )[0]?.at;
+  sql.exec(
+    `INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at, quote, placed) VALUES (?, ?, ?, ?, ?, ?, 1)
+     ON CONFLICT(corpus_id, work_slug) DO UPDATE SET last_cite = excluded.last_cite, quote = excluded.quote, placed = 1,
+       furthest_ord = MAX(progress.furthest_ord, excluded.furthest_ord), updated_at = excluded.updated_at`,
+    [
+      place.corpusId, place.workSlug, place.cite, ord,
+      nextSyncTimestamp(now, last, readMetaNumber(sql, PUSHED_THROUGH)), place.quote,
+    ],
+  );
+}
+
+/** Marks a work that has a reading place finished or not. */
+export function setFinished(sql: SyncSql, work: WorkId, finished: boolean, now: number): void {
+  const bind = [work.corpusId, work.workSlug];
+  const last = sql.rows<{ at: number | null }>("SELECT finished_at AS at FROM progress WHERE corpus_id = ? AND work_slug = ?", bind)[0]?.at;
+  sql.exec(
+    "UPDATE progress SET finished = ?1, finished_at = ?2 WHERE corpus_id = ?3 AND work_slug = ?4 AND finished <> ?1",
+    [finished ? 1 : 0, nextSyncTimestamp(now, last, readMetaNumber(sql, PUSHED_THROUGH)), ...bind],
+  );
+}
+
 /** Every change made after `after` (ms), as items for the server. */
 export function collectChanges(sql: SyncSql, after: number): SyncItem[] {
   const items: SyncItem[] = [];
@@ -281,6 +368,35 @@ export function collectChanges(sql: SyncSql, after: number): SyncItem[] {
   for (const r of sql.rows<{ id: string; at: number }>("SELECT id, at FROM highlight_tombstones WHERE at > ?", [after])) {
     items.push({ kind: "highlight", key: r.id, value: null, at: r.at });
   }
+  // A row one of an older app's tabs wrote has no changed_at.
+  for (const { at, ...b } of sql.rows<StoredBookmark & { at: number }>(
+    `SELECT corpus_id, work_slug, cite, label, created_at, quote, COALESCE(changed_at, created_at) AS at FROM bookmarks
+     WHERE COALESCE(changed_at, created_at) > ?`,
+    [after],
+  )) {
+    items.push({ kind: "bookmark", key: bookmarkKey(b), value: JSON.stringify({ cite: b.cite, quote: b.quote, label: b.label }), at });
+  }
+  for (const r of sql.rows<{ key: string; at: number }>("SELECT key, at FROM bookmark_tombstones WHERE at > ?", [after])) {
+    items.push({ kind: "bookmark", key: r.key, value: null, at: r.at });
+  }
+  for (const r of sql.rows<{ corpus_id: string; work_slug: string; last_cite: string; quote: string | null; furthest_ord: number; updated_at: number }>(
+    "SELECT corpus_id, work_slug, last_cite, quote, furthest_ord, updated_at FROM progress WHERE updated_at > ?",
+    [after],
+  )) {
+    items.push({
+      kind: "place",
+      key: JSON.stringify([r.corpus_id, r.work_slug]),
+      value: JSON.stringify({ cite: r.last_cite, quote: r.quote, furthest: r.furthest_ord }),
+      at: r.updated_at,
+    });
+  }
+  // After the places: a mark is kept on the row its work's place makes.
+  for (const r of sql.rows<{ corpus_id: string; work_slug: string; finished: number; finished_at: number }>(
+    "SELECT corpus_id, work_slug, finished, finished_at FROM progress WHERE finished_at > ?",
+    [after],
+  )) {
+    items.push({ kind: "finished", key: JSON.stringify([r.corpus_id, r.work_slug]), value: String(r.finished), at: r.finished_at });
+  }
   // An item the server would refuse (a note longer than it keeps) stays on this device instead of failing every sync.
   return items.filter((i) => i.key.length <= MAX_KEY_CHARS && (i.value === null || i.value.length <= MAX_VALUE_CHARS));
 }
@@ -293,6 +409,15 @@ function parseKey(key: string): unknown[] | null {
   try {
     const parsed: unknown = JSON.parse(key);
     return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseFields(value: string): Record<string, unknown> | null {
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return typeof parsed === "object" && parsed !== null ? parsed as Record<string, unknown> : null;
   } catch {
     return null;
   }
@@ -405,6 +530,25 @@ function parseItem(item: SyncItem): Change | null {
     const [lang, feat] = key;
     if (key.length !== 2 || typeof lang !== "string" || typeof feat !== "string") return null;
     return isStatus(status) ? { kind: "grammar", lang, feat, status, at: item.at } : null;
+  }
+  if (item.kind === "bookmark" || item.kind === "place" || item.kind === "finished") {
+    const [corpusId, workSlug, createdAt] = key;
+    if (typeof corpusId !== "string" || !corpusId || typeof workSlug !== "string" || !workSlug) return null;
+    const work = { corpusId, workSlug };
+    if (item.kind === "finished") {
+      return key.length === 2 && (status === 0 || status === 1) ? { kind: "finished", work, finished: status === 1, at: item.at } : null;
+    }
+    const fields = item.value === null ? null : parseFields(item.value);
+    const { cite, quote, label, furthest } = fields ?? {};
+    const passage = typeof cite === "string" && cite && isStringOrNull(quote) ? { cite, quote } : null;
+    if (item.kind === "place") {
+      return key.length === 2 && passage && Number.isSafeInteger(furthest) && (furthest as number) >= 0
+        ? { kind: "place", place: { ...work, ...passage }, furthest: furthest as number, at: item.at } : null;
+    }
+    if (key.length !== 3 || typeof createdAt !== "number") return null;
+    if (item.value === null) return { kind: "bookmark", key: item.key, work, createdAt, state: null, at: item.at };
+    return passage && isStringOrNull(label)
+      ? { kind: "bookmark", key: item.key, work, createdAt, state: { ...passage, label }, at: item.at } : null;
   }
   if (item.kind === "card") {
     const [lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind] = key;
@@ -619,6 +763,51 @@ function applyHighlight(sql: SyncSql, change: Extract<Change, { kind: "highlight
   return true;
 }
 
+/** Leaves `placed` NULL, for the worker to find the passage in this device's text. */
+function applyBookmark(sql: SyncSql, change: Extract<Change, { kind: "bookmark" }>): boolean {
+  const { work, createdAt, state, at } = change;
+  const id = [work.corpusId, work.workSlug, createdAt];
+  const local = sql.rows<{ at: number }>(
+    "SELECT COALESCE(changed_at, created_at) AS at FROM bookmarks WHERE corpus_id = ? AND work_slug = ? AND created_at = ?", id,
+  )[0];
+  const current = local ?? sql.rows<{ at: number }>("SELECT at FROM bookmark_tombstones WHERE key = ?", [change.key])[0];
+  // Two copies of one time are the same change, cited as two texts number it; over a deletion of that time a copy wins.
+  if (current && (at < current.at || (at === current.at && (local || !state)))) return false;
+  if (!state) {
+    sql.exec("DELETE FROM bookmarks WHERE corpus_id = ? AND work_slug = ? AND created_at = ?", id);
+    buryBookmark(sql, change.key, at);
+    return local !== undefined;
+  }
+  sql.exec("DELETE FROM bookmark_tombstones WHERE key = ?", [change.key]);
+  sql.exec(
+    `INSERT INTO bookmarks (corpus_id, work_slug, created_at, cite, quote, label, changed_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(corpus_id, work_slug, created_at) DO UPDATE SET cite = excluded.cite, quote = excluded.quote, label = excluded.label,
+       changed_at = excluded.changed_at, placed = NULL`,
+    [...id, state.cite, state.quote, state.label, at],
+  );
+  return true;
+}
+
+/**
+ * The later reading is the place, wherever it left off; how far the work was ever read is kept from both. That is a row
+ * number, so between two cuts of a text it is close, not exact.
+ */
+function applyPlace(sql: SyncSql, { place, furthest, at }: Extract<Change, { kind: "place" }>): boolean {
+  const later = "excluded.updated_at > progress.updated_at";
+  return sql.rows(
+    `INSERT INTO progress (corpus_id, work_slug, last_cite, quote, furthest_ord, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(corpus_id, work_slug) DO UPDATE SET
+       last_cite = CASE WHEN ${later} THEN excluded.last_cite ELSE progress.last_cite END,
+       quote = CASE WHEN ${later} THEN excluded.quote ELSE progress.quote END,
+       placed = CASE WHEN ${later} THEN NULL ELSE progress.placed END,
+       furthest_ord = MAX(progress.furthest_ord, excluded.furthest_ord),
+       updated_at = MAX(progress.updated_at, excluded.updated_at)
+     WHERE ${later} OR excluded.furthest_ord > progress.furthest_ord
+     RETURNING 1 AS changed`,
+    [place.corpusId, place.workSlug, place.cite, place.quote, furthest, at],
+  ).length > 0;
+}
+
 /** Whether the change altered user.db. */
 function applyChange(sql: SyncSql, change: Change): boolean {
   switch (change.kind) {
@@ -646,6 +835,16 @@ function applyChange(sql: SyncSql, change: Change): boolean {
       return applyCard(sql, change);
     case "highlight":
       return applyHighlight(sql, change);
+    case "bookmark":
+      return applyBookmark(sql, change);
+    case "place":
+      return applyPlace(sql, change);
+    case "finished":
+      return sql.rows(
+        `UPDATE progress SET finished = ?1, finished_at = ?2
+         WHERE corpus_id = ?3 AND work_slug = ?4 AND (finished_at IS NULL OR finished_at < ?2) RETURNING 1 AS changed`,
+        [change.finished ? 1 : 0, change.at, change.work.corpusId, change.work.workSlug],
+      ).length > 0;
   }
 }
 
@@ -707,10 +906,17 @@ function transaction<T>(sql: SyncSql, run: () => T): T {
 export function applyItems(sql: SyncSql, items: readonly SyncItem[], meta: { cursor: number; pushedThrough?: number }): number {
   return transaction(sql, () => {
     let changed = 0;
+    const finished: Change[] = [];
+    const apply = (change: Change) => {
+      if (applyChange(sql, change)) changed++;
+    };
     for (const item of items) {
       const change = parseItem(item);
-      if (change && applyChange(sql, change)) changed++;
+      // The server answers in no set order, and a mark needs the row its work's place makes.
+      if (change?.kind === "finished") finished.push(change);
+      else if (change) apply(change);
     }
+    finished.forEach(apply);
     writeMetaNumber(sql, CURSOR, meta.cursor);
     if (meta.pushedThrough !== undefined) {
       // Merged records dated within what was pushed go with the next push.

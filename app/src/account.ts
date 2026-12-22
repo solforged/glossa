@@ -1,7 +1,7 @@
 // Passkey sign-in and keeping user.db in sync with the account (server/accounts.ts, server/sync.ts). The session token
 // lives in localStorage, apart from user.db, so a user.db backup never carries it; user.db keeps the sync position.
-// A device syncs when it opens, when it comes back into view or online, and shortly after the learner changes a word,
-// a tracked feature or a card.
+// A device syncs when it opens, when it comes back into view or online, shortly after the learner changes something
+// saved, and every so often as they read on.
 import {
   browserSupportsWebAuthn,
   sendSignal,
@@ -20,27 +20,34 @@ const SESSION_KEY = "cr-sync-session";
 const LAST_SYNC_KEY = "cr-sync-last";
 /** Requests stay well under the server's 1 MiB body limit. */
 const MAX_BATCH_BYTES = 768 * 1024;
-const WRITE_DELAY_MS = 2000;
+/** How long after the last edit a sync starts. */
+const EDIT_DELAY_MS = 2000;
+/** How long after the reading place first moves: it moves every few seconds, and leaving the page sends it at once. */
+const PLACE_DELAY_MS = 10_000;
 
 /** Worker calls that change what syncs: each schedules a sync. A lookup can make a word Learning and start its card. */
-const SYNCED_WRITES: Partial<Record<WorkerMethodName, true>> = {
-  lookupWord: true,
-  setVocabStatus: true,
-  bulkSetVocabStatus: true,
-  setGrammarStatus: true,
-  saveCard: true,
-  deleteCard: true,
-  restoreCard: true,
-  setCardNote: true,
-  saveHighlight: true,
-  updateHighlight: true,
-  deleteHighlight: true,
-  restoreHighlight: true,
-  submitReview: true,
-  restoreReview: true,
-  submitHighlightReview: true,
-  restoreHighlightReview: true,
-  importUserDb: true,
+const SYNCED_WRITES: Partial<Record<WorkerMethodName, "edit" | "place">> = {
+  lookupWord: "edit",
+  setVocabStatus: "edit",
+  bulkSetVocabStatus: "edit",
+  setGrammarStatus: "edit",
+  saveCard: "edit",
+  deleteCard: "edit",
+  restoreCard: "edit",
+  setCardNote: "edit",
+  saveHighlight: "edit",
+  updateHighlight: "edit",
+  deleteHighlight: "edit",
+  restoreHighlight: "edit",
+  submitReview: "edit",
+  restoreReview: "edit",
+  submitHighlightReview: "edit",
+  restoreHighlightReview: "edit",
+  toggleBookmark: "edit",
+  setBookmarkLabel: "edit",
+  setFinished: "edit",
+  saveProgress: "place",
+  importUserDb: "edit",
 };
 
 export type SyncStatus =
@@ -202,7 +209,8 @@ function batchesOf(items: readonly SyncItem[]): SyncItem[][] {
 /** One sync: push this device's changes in batches, merging what each answer brings back. */
 async function runSync(token: string, rerender: boolean): Promise<void> {
   const lastSyncedAt = status.state === "signed-out" ? null : status.lastSyncedAt;
-  setStatus({ state: "syncing", lastSyncedAt });
+  // One that follows the learner's own writes goes unannounced: as they read it would flash every few seconds.
+  if (rerender) setStatus({ state: "syncing", lastSyncedAt });
   try {
     const { cursor, through, items } = await db.call("getSyncChanges");
     const batches = batchesOf(items);
@@ -225,6 +233,8 @@ async function runSync(token: string, rerender: boolean): Promise<void> {
       // Two devices' edits were joined here: push the result without waiting for the next write.
       if (applied.resend) queued = { rerender: queued?.rerender ?? false };
       appState.bootInfo.dueReviewCount = applied.dueReviewCount;
+      appState.bootInfo.recentProgress = applied.recentProgress;
+      appState.bootInfo.latestProgress = applied.recentProgress[0] ?? null;
     }
     window.dispatchEvent(new Event("glossa:review-updated"));
     const now = Date.now();
@@ -283,17 +293,20 @@ let writeTimer: number | undefined;
 /** Starts syncing in the background: now, after writes, and whenever the page returns to view or the network. */
 export function startSync(): void {
   db.onDone((method) => {
-    if (!SYNCED_WRITES[method] || !readStorage(SESSION_KEY)) return;
+    const write = SYNCED_WRITES[method];
+    if (!write || !readStorage(SESSION_KEY)) return;
+    // A sync already waiting takes the place along.
+    if (write === "place" && writeTimer !== undefined) return;
     clearTimeout(writeTimer);
     writeTimer = window.setTimeout(() => {
       writeTimer = undefined;
       void syncNow(false);
-    }, WRITE_DELAY_MS);
+    }, write === "place" ? PLACE_DELAY_MS : EDIT_DELAY_MS);
   });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") void syncNow(true);
   });
-  // Leaving (hidden, another tab claiming storage, pagehide): start pushing the last reviews before the worker lets go of
+  // Leaving (hidden, another tab claiming storage, pagehide): start pushing the last changes before the worker lets go of
   // OPFS. The change list is read ahead of the pause; the merge of the answer reopens storage briefly if it must.
   db.onBeforePause(() => {
     if (writeTimer === undefined) return;

@@ -401,7 +401,8 @@ export async function renderWorkView(
   const initialHighlight = targetHighlightId ? workHighlights.find((h) => h.id === targetHighlightId) : undefined;
   const effectiveTargetCite = targetCite ?? initialHighlight?.startCite;
   // Set by this view on the history entry it left: Back and reload return to where the page was.
-  const kept = (history.state as { place?: { cite: string; offset?: number; held: boolean } } | null)?.place;
+  // `saved` is the work's saved place as it stood then.
+  const kept = (history.state as { place?: { cite: string; offset?: number; held: boolean; saved?: string | null } } | null)?.place;
   const restore = kept && kept.cite === targetCite ? kept : undefined;
   const savedCite = meta.progress?.lastCite;
 
@@ -2615,9 +2616,9 @@ export async function renderWorkView(
   const returnBar = document.getElementById("return-bar")!;
   const returnBtn = document.getElementById("return-btn")!;
   let returnTo: { cite: string; offset?: number } | undefined;
-  const offerReturn = (cite: string, offset?: number) => {
+  const offerReturn = (cite: string, offset?: number, lead = "Back to") => {
     returnTo = { cite, offset };
-    returnBtn.textContent = `Back to ${cite === "t" ? "the start" : citeText(cite)}`;
+    returnBtn.textContent = `${lead} ${cite === "t" ? "the start" : citeText(cite)}`;
     returnBar.hidden = false;
   };
 
@@ -2635,7 +2636,7 @@ export async function renderWorkView(
     params.delete("w");
     params.delete("hl");
     params.delete("note");
-    history.replaceState({ place: { cite, offset, held } }, "", `${workPath}?${params}`);
+    history.replaceState({ place: { cite, offset, held, saved: lastSavedCite ?? null } }, "", `${workPath}?${params}`);
   };
 
   /** Names the passage in the running head and the contents drawer, and aims `k` at its row. */
@@ -2808,6 +2809,11 @@ export async function renderWorkView(
     }
     if (how === "restore") {
       aimAtPlace(true);
+      // Read on since, on another device or another visit: offer that place, and keep it unless they read on from here.
+      if (savedCite && restore?.saved !== undefined && restore.saved !== savedCite && mark && mark.ord !== found.ord) {
+        held = true;
+        offerReturn(savedCite, undefined, "Continue at");
+      }
       return;
     }
 
