@@ -37,6 +37,7 @@ const numbered: Record<string, [title: string, unit?: string]> = {
   "italian/discorsi": ["Discorsi"],
   "spanish/cantar": ["Cantar de mio Cid", "part"],
   "nibelungen/adventure": ["Nibelungenlied", "adventure"],
+  "nibelungen/parzival": ["Parzival"],
   "chinese/analects": ["Analects"],
   "sanskrit/bhagavad-gita": ["Bhagavadgītā", "chapter"],
   "sanskrit/mandala": ["Ṛgveda", "maṇḍala"],

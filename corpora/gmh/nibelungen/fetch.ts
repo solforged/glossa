@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { pack } from "../../../packs/gmh";
 import { cacheDir, fetchPinned, keepWiktionary } from "../../../scripts/core/fetch";
 import { ALIASES, LEMMAS, looseKey } from "./lib/lemmas";
-import { parseLexicon, parseStanzas } from "./lib/mhdbdb";
+import { parseLexicon, parseParzival, parseStanzas } from "./lib/mhdbdb";
+import { PARZIVAL_FORMS } from "./lib/parzival";
 import { KAIKKI_URL, MIRRORS, SOURCES, TAGS_SHA, WIKTIONARY_SHA } from "./sources";
 import { sha256 } from "../../../scripts/core/pins";
 
@@ -27,13 +28,16 @@ if (import.meta.main) {
     fold: dictionaryKey,
     keys: async () => {
       const lexicon = parseLexicon(await Bun.file(join(CACHE, "lexicon.xml")).text());
-      const words = parseStanzas(await Bun.file(join(CACHE, "NLB.tei.xml")).text())
-        .flatMap((stanza) => stanza.lines.flat()).flatMap((item) => item.kind === "w" ? [item] : []);
+      const words = [
+        ...parseStanzas(await Bun.file(join(CACHE, "NLB.tei.xml")).text()).flatMap((stanza) => stanza.lines.flat()),
+        ...parseParzival(await Bun.file(join(CACHE, "PZ.tei.xml")).text(), 6).flatMap((line) => line.items),
+      ].flatMap((item) => item.kind === "w" ? [item] : []);
       // Every lemma MHDBDB gives, and for the words it leaves without one, the written form and every lemma the rules
       // may choose.
       const lemmas = [
         ...words.map((word) => word.lemmaRef ? lexicon.get(word.lemmaRef)! : word.form),
         ...Object.values(LEMMAS), ...Object.values(ALIASES), "ich", "wir", "dû", "ir", "er", "ez", "sie",
+        ...Object.values(PARZIVAL_FORMS).map((reading) => reading.split(" ")[0]!),
       ];
       return new Set(lemmas.map(dictionaryKey));
     },

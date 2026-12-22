@@ -1,8 +1,10 @@
-// Builds the Nibelungenlied edition into generated/nibelungen/. Run `READER=nibelungen bun run fetch` first.
-// A work per adventure and a row per stanza: MHDBDB's text of manuscript B with its lemmas, the grammar of
-// data/tags.tsv (lib/lemmas.ts gives the words MHDBDB leaves unlemmatized a lemma), and Needler's stanza of the same
-// number. Every word's dictionary record holds Wright's glossary entry and Wiktionary's, found by the lemma, its
-// alias (lib/lemmas.ts ALIASES) or its loose key.
+// Builds the Nibelungenlied and Parzival, Books I–VI, into generated/nibelungen/. Run `READER=nibelungen bun run fetch`
+// first. The Nibelungenlied is a work per adventure and a row per stanza: MHDBDB's text of manuscript B with its
+// lemmas, the grammar of data/tags.tsv (lib/lemmas.ts gives the words MHDBDB leaves unlemmatized a lemma), and
+// Needler's stanza of the same number. Parzival is a work per book and a row per section of thirty lines: MHDBDB's text
+// with its lemmas and word classes (lib/parzival.ts) and the lines of Weston's translation set against them
+// (lib/weston.ts). Every word's dictionary record holds Wright's glossary entry and Wiktionary's, found by the lemma,
+// its alias (lib/lemmas.ts ALIASES) or its loose key.
 import { join } from "node:path";
 import { pack } from "../../../packs/gmh";
 import { hitsMorph } from "../../../packs/gmh/build/hits";
@@ -16,14 +18,22 @@ import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../scripts/co
 import { Wiktionary } from "../../../scripts/core/wiktionary";
 import { CACHE, dictionaryKey, TAGS, WIKTIONARY } from "./fetch";
 import { ALIASES, LEMMAS, personalLemma } from "./lib/lemmas";
-import { parseLexicon, parseStanzas, type MhdbdbWord } from "./lib/mhdbdb";
+import {
+  parseLexicon, parseParzival, parseStanzas, type MhdbdbLine, type MhdbdbWord, type ParzivalLine,
+} from "./lib/mhdbdb";
 import { parseNeedler } from "./lib/needler";
+import { ParzivalReader } from "./lib/parzival";
+import { alignSections, parseWeston, westonKey } from "./lib/weston";
 import { NAMES } from "./names";
-import { site } from "./site";
+import { PARZIVAL_NAMES } from "./parzival-names";
+import { PARZIVAL_BOOKS, site } from "./site";
 import { identification, nameArticles } from "../../../scripts/core/names";
 
-/** Share of the words that are not names whose lemma must have a Wright or Wiktionary entry. */
-const MIN_COVERAGE = 0.94;
+/**
+ * Share of the words that are not names whose lemma must have a Wright or Wiktionary entry: about 94% of the
+ * Nibelungenlied's and 91% of Parzival's, whose vocabulary goes further beyond a primer's glossary.
+ */
+const MIN_COVERAGE = 0.92;
 
 const read = (rel: string) => Bun.file(join(CACHE, rel)).text();
 const stanzas = parseStanzas(await read("NLB.tei.xml"));
@@ -34,7 +44,9 @@ const adventures = parseNeedler(await read("needler.txt"));
 const tagLines = (await Bun.file(TAGS).text()).trimEnd().split("\n").map((line) => line.split("\t"));
 const tagsOf = new Map(tagLines.map(([n, tags]) => [Number(n), tags!.split(" ").map((tag) => tag.split("/"))]));
 if (stanzas.length !== 2379 || tagsOf.size !== stanzas.length) throw new Error(`${stanzas.length} stanzas, ${tagsOf.size} tagged`);
-if (adventures.length !== site.works.length) throw new Error(`Needler has ${adventures.length} adventures`);
+if (adventures.length !== site.works.length - PARZIVAL_BOOKS.length) {
+  throw new Error(`Needler has ${adventures.length} adventures`);
+}
 if (adventures.flatMap((a) => a.stanzas).length !== stanzas.length) throw new Error("Needler's stanzas are not the German's");
 
 /**
@@ -115,56 +127,77 @@ const lemmas = new Map<string, { lemma: string; name: boolean; tokens: number }>
 const labelled = new Set<string>();
 const stanzaOf = new Map(stanzas.map((stanza) => [stanza.n, stanza]));
 
-const works: Work[] = adventures.map((adventure, a) => {
+/** Counts a word under its lemma, and says whether the lemma is a name's, so that the word takes a capital. */
+function tally(lemma: string, morph: string): boolean {
+  if (!labelled.has(morph)) {
+    pack.describeMorph(morph); // Throws on any word class, feature or value without an English label.
+    labelled.add(morph);
+  }
+  const capital = /^\p{Lu}/u.test(lemma);
+  const key = pack.fold(lemma);
+  const entry = lemmas.get(key) ?? { lemma, name: capital || upos(morph) === "PROPN", tokens: 0 };
+  entry.tokens++;
+  lemmas.set(key, entry);
+  return capital;
+}
+
+/**
+ * Lines as pieces. MHDBDB's text is in lower case: a sentence's first word and a name take their capital. `state` says
+ * whether the next word opens a sentence; `read` gives a word's analyses.
+ */
+function pieces(
+  text: readonly MhdbdbLine[], state: { sentence: boolean }, read: (word: MhdbdbWord) => { name: boolean; ids: number[] },
+): Piece[][] {
+  return text.map((items) => {
+    const line: Piece[] = [];
+    let glued = true;
+    for (const item of items) {
+      if (item.kind === "pc") {
+        const mark = QUOTES[item.text] ?? item.text;
+        if (/^[.!?]$/u.test(mark)) state.sentence = true;
+        if (item.join === "left") line.push(mark);
+        else {
+          if (!glued) line.push(" ");
+          line.push(mark);
+          glued = true;
+        }
+        continue;
+      }
+      const { name, ids } = read(item);
+      if (!glued) line.push(" ");
+      line.push([name || state.sentence ? item.form[0]!.toUpperCase() + item.form.slice(1) : item.form, ids]);
+      state.sentence = false;
+      glued = false;
+    }
+    // Adjacent strings as one.
+    return line.reduce<Piece[]>((out, piece) => {
+      if (typeof piece === "string" && typeof out.at(-1) === "string") out[out.length - 1] += piece;
+      else out.push(piece);
+      return out;
+    }, []);
+  });
+}
+
+const parzivalLines = parseParzival(await read("PZ.tei.xml"), PARZIVAL_BOOKS.length);
+const parzivalWords = parzivalLines.flatMap((line) => line.items.flatMap((item) => item.kind === "w" ? [item] : []));
+const parzival = new ParzivalReader(lexicon, parzivalWords);
+
+const nibelungen: Work[] = adventures.map((adventure, a) => {
   const analyses = new AnalysisTable();
   const notes: Record<string, string> = {};
   const rows: Row[] = adventure.stanzas.map((english) => {
     const stanza = stanzaOf.get(english.n)!;
-    // MHDBDB's text is in lower case: a stanza's first word, a sentence's and a name take their capital.
-    let sentence = true;
-    const lines: Piece[][] = stanza.lines.map((items) => {
-      const line: Piece[] = [];
-      let glued = true;
-      for (const item of items) {
-        if (item.kind === "pc") {
-          const text = QUOTES[item.text] ?? item.text;
-          if (/^[.!?]$/u.test(text)) sentence = true;
-          if (item.join === "left") line.push(text);
-          else {
-            if (!glued) line.push(" ");
-            line.push(text);
-            glued = true;
-          }
-          continue;
-        }
-        // A reading's possessor follows from its lemma, which may follow from its tag.
-        let name = false;
-        const ids = readings.get(item.id)!.map(([tag, base]) => {
-          const lemma = lemmaOf(item, base);
-          const morph = hitsMorph(tag, lemma)!;
-          if (!labelled.has(morph)) {
-            pack.describeMorph(morph); // Throws on any word class, feature or value without an English label.
-            labelled.add(morph);
-          }
-          const capital = /^\p{Lu}/u.test(lemma);
-          name ||= capital;
-          const key = pack.fold(lemma);
-          const entry = lemmas.get(key) ?? { lemma, name: capital || upos(morph) === "PROPN", tokens: 0 };
-          entry.tokens++;
-          lemmas.set(key, entry);
-          return analyses.add([lemma, morph, "e"]);
-        });
-        if (!glued) line.push(" ");
-        line.push([name || sentence ? item.form[0]!.toUpperCase() + item.form.slice(1) : item.form, ids]);
-        sentence = false;
-        glued = false;
-      }
-      // Adjacent strings as one.
-      return line.reduce<Piece[]>((out, piece) => {
-        if (typeof piece === "string" && typeof out.at(-1) === "string") out[out.length - 1] += piece;
-        else out.push(piece);
-        return out;
-      }, []);
+    const lines = pieces(stanza.lines, { sentence: true }, (word) => {
+      // A reading's possessor follows from its lemma, which may follow from its tag.
+      let name = false;
+      const ids = readings.get(word.id)!.map(([tag, base]) => {
+        const lemma = lemmaOf(word, base);
+        const morph = hitsMorph(tag, lemma)!;
+        name = tally(lemma, morph) || name;
+        parzival.learn(word.form, lemma, morph);
+        return analyses.add([lemma, morph, "e"]);
+      });
+      return { name, ids };
     });
     const noteKeys = english.notes.map((note, i) => {
       const key = `n${english.n}-${i + 1}`;
@@ -177,6 +210,56 @@ const works: Work[] = adventures.map((adventure, a) => {
   });
   return { slug: site.works[a]!.slug, rows, analyses: analyses.list, notes };
 });
+
+/**
+ * The book a line is read in: MHDBDB's, save that Wolfram's defense of himself, 114.5–116.4, opens Book III as in
+ * Weston's translation.
+ */
+const bookOf = ({ book, section, n }: ParzivalLine): number =>
+  (section === 114 && n >= 5) || section === 115 || (section === 116 && n <= 4) ? 3 : book;
+
+const parzivalBooks: Work[] = parseWeston(await read("weston.txt"), PARZIVAL_BOOKS.length).map((book, b) => {
+  const sections: ParzivalLine[][] = [];
+  for (const line of parzivalLines) {
+    if (bookOf(line) !== b + 1) continue;
+    if (sections.at(-1)?.[0]!.section !== line.section) sections.push([]);
+    sections.at(-1)!.push(line);
+  }
+  const english = book.paragraphs.flatMap((paragraph, p) => paragraph.map((text) => ({ text, p })));
+  const starts = alignSections(sections.map((section) => ({
+    lines: section.length,
+    names: new Set(section.flatMap((line) => line.items).flatMap((item) => {
+      const lemma = item.kind === "w" && item.lemmaRef ? lexicon.get(item.lemmaRef)! : "";
+      return /^\p{Lu}/u.test(lemma) ? [westonKey(lemma)] : [];
+    })),
+  })), english.map((line) => line.text));
+
+  const analyses = new AnalysisTable();
+  const state = { sentence: true };
+  const rows: Row[] = sections.map((section, i) => {
+    const id = `${section[0]!.section}.${section[0]!.n}`;
+    const lines = pieces(section.map((line) => line.items), state, (word) => {
+      let name = false;
+      const ids = parzival.read(word).map(({ lemma, morph }) => {
+        name = tally(lemma, morph) || name;
+        return analyses.add([lemma, morph, "e"]);
+      });
+      return { name, ids };
+    });
+    const en: TextUnit[] = [];
+    let paragraph: number | undefined;
+    for (const { text, p } of english.slice(starts[i], starts[i + 1])) {
+      if (p !== paragraph) en.push({ key: `en${id}-${en.length + 1}`, kind: "stanza", stichic: true, lines: [] });
+      en.at(-1)!.lines.push(text);
+      paragraph = p;
+    }
+    const gmh: SourceUnit[] = [{ key: `s${id}`, kind: "stanza", firstLine: section[0]!.n, lines }];
+    return { id, sides: { gmh, en } };
+  });
+  return { slug: PARZIVAL_BOOKS[b]!.slug, rows, analyses: analyses.list, notes: {}, intro: book.argument };
+});
+if (parzival.unread.size) throw new Error(`Parzival: words without a reading: ${[...parzival.unread].join(", ")}`);
+const works = [...nibelungen, ...parzivalBooks];
 
 const unusedLemmas = Object.keys(LEMMAS).filter((form) => !usedLemmas.has(form));
 if (unusedLemmas.length) throw new Error(`LEMMAS that no word used: ${unusedLemmas.join(", ")}`);
@@ -232,7 +315,11 @@ for (const [key, { lemma, name, tokens }] of lemmas) {
 }
 const unusedAliases = Object.keys(ALIASES).filter((lemma) => !usedAliases.has(lemma));
 if (unusedAliases.length) throw new Error(`ALIASES that no lemma used: ${unusedAliases.join(", ")}`);
-for (const [key, articles] of nameArticles(NAMES, works, "gmh", pack.fold)) {
+const nameEntries = nameArticles(NAMES, nibelungen, "gmh", pack.fold);
+for (const [key, articles] of nameArticles(PARZIVAL_NAMES, parzivalBooks, "gmh", pack.fold)) {
+  nameEntries.set(key, [...nameEntries.get(key) ?? [], ...articles]);
+}
+for (const [key, articles] of nameEntries) {
   records.set(key, { entries: { names: articles, ...records.get(key)?.entries } });
 }
 const counted = coverage.wright + coverage.wikt + coverage.none;
@@ -247,10 +334,13 @@ const concordance = new Concordance(site.sides);
 for (const work of works) await outputs.writeWork(work);
 for (const work of works) console.log(statsLine(work.slug, work.rows.length, concordance.addWork(work.slug, work.rows, work.analyses)));
 await outputs.writeShards("lex", records);
-await concordance.write(outputs, (lemma) => Object.hasOwn(NAMES, lemma)
-  ? identification(NAMES[lemma]!) : glosses.get(pack.fold(lemma)) ?? "");
+await concordance.write(outputs, (lemma) => {
+  const lines = [NAMES, PARZIVAL_NAMES].flatMap((names) => Object.hasOwn(names, lemma) ? [names[lemma]!] : []);
+  return lines.length ? [...new Set(lines.map(identification))].join("; ") : glosses.get(pack.fold(lemma)) ?? "";
+});
 
 const percent = (n: number, of: number) => `${((100 * n) / of).toFixed(2)}%`;
+console.log(`Parzival words ${parzivalWords.length}`);
 console.log(`words ${words.length}; two readings ${[...readings.values()].filter((r) => r.length > 1).length}; ` +
   `a malformed tag replaced by the other pass's ${malformed}; labelled morphologies ${labelled.size}`);
 console.log(`lemmas by rule: ${Object.entries(ruleCounts).map(([rule, n]) => `${rule} ${n}`).join(", ")}; ` +

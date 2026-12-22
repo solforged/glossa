@@ -1,9 +1,11 @@
-// Nibelungenlied: the Middle High German epic in Bartsch and de Boor's text of manuscript B, lemmatized by
+// Two Middle High German epics. The Nibelungenlied in Bartsch and de Boor's text of manuscript B, lemmatized by
 // MHDBDB and tagged by machine, beside George Henry Needler's verse translation, a stanza to a row and a work to each
-// of the thirty-nine adventures.
+// of the thirty-nine adventures. Parzival, Books I–VI, as lemmatized by MHDBDB, beside Jessie L. Weston's verse
+// translation, thirty lines to a row and a work to each book.
 import type { ReaderSite, WorkInfo } from "../../../src/sites/types";
 
-const GROUPS = ["Part One: Siegfried’s Death", "Part Two: Kriemhild’s Revenge"] as const;
+const PARZIVAL = "Parzival, Books I–VI";
+const GROUPS = ["Part One: Siegfried’s Death", "Part Two: Kriemhild’s Revenge", PARZIVAL] as const;
 const LEVELS = [{ name: "Adventure" }, { name: "Stanza" }] as const;
 const SOURCES = {
   gmh: "Bartsch and de Boor, manuscript B, as lemmatized by MHDBDB (CC BY-NC-SA 4.0); grammar machine-tagged",
@@ -92,6 +94,33 @@ export const ADVENTURES: readonly (readonly [string, string])[] = [
     "sword, and Hildebrand strikes her down."],
 ];
 
+/** Parzival's books: Weston's title of each, and what happens in it. */
+export const PARZIVAL_BOOKS: readonly { slug: string; title: string; summary: string }[] = (
+  [
+    ["Gamuret", "Gahmuret of Anjou seeks fame in the East, wins the black queen Belakane, leaves her before their son " +
+      "Feirefiz is born, and comes to Spain."],
+    ["Herzeleide", "Gahmuret wins the tourney at Kanvoleis and with it Queen Herzeloyde. He is killed in the East, " +
+      "and she bears his son Parzival."],
+    ["Gurnemanz", "Herzeloyde brings up Parzival in the forest, ignorant of knighthood. He leaves her, shames " +
+      "Jeschute, kills the Red Knight Ither at Arthur’s court and is taught chivalry by Gurnemanz."],
+    ["Kondwiramur", "Parzival frees Queen Condwiramurs from her besiegers at Pelrapeire and marries her, and then " +
+      "sets out to see his mother."],
+    ["Anfortas", "At Munsalvaesche Parzival sees the Grail and the suffering of its king and asks no question. The " +
+      "castle is empty by morning, and Sigune curses him."],
+    ["Arthur", "Arthur’s court finds Parzival lost in thought over three drops of blood on the snow. He joins the " +
+      "Round Table, where Cundrie the sorceress denounces him for his silence."],
+  ] as const
+).map(([title, summary], i) => ({ slug: `parzival-${i + 1}`, title, summary }));
+
+const parzival: WorkInfo[] = PARZIVAL_BOOKS.map(({ slug, title, summary }, i) => ({
+  slug, abbr: "Parz.", title: `Parzival, Book ${["I", "II", "III", "IV", "V", "VI"][i]}: ${title}`, english: "",
+  summary, collection: "parzival", group: PARZIVAL, levels: [{ name: "Section" }, { name: "Line" }],
+  sources: {
+    gmh: "Wolfram von Eschenbach, after Leitzmann’s edition, as lemmatized by MHDBDB (CC BY-NC-SA 4.0)",
+    en: "Jessie L. Weston (1894)",
+  },
+}));
+
 // The title carries the heading itself, so the contents drawer lists it; there is no second English title to give.
 const works: WorkInfo[] = ADVENTURES.map(([heading, summary], i) => ({
   slug: `adventure-${i + 1}`, abbr: `Nib. ${i + 1}`, title: `Adventure ${i + 1}: ${heading}`, english: "", summary,
@@ -100,32 +129,48 @@ const works: WorkInfo[] = ADVENTURES.map(([heading, summary], i) => ({
 
 export const site: ReaderSite = {
   id: "nibelungen",
-  name: "Nibelungenlied",
-  shortName: "Nibelungenlied",
-  eyebrow: "Der Nibelunge nôt · Middle High German",
-  lede: "The great heroic epic of medieval Germany, written down about 1200: Siegfried’s wooing of Kriemhild and his " +
-    "murder, and her revenge at the court of Etzel, king of the Huns. Each stanza stands beside Needler’s English " +
-    "stanza of the same number. Click any word for its lemma, its grammar and the glossary of Wright’s Middle High " +
-    "German Primer.",
+  name: "Nibelungenlied and Parzival",
+  shortName: "Nibelungen & Parzival",
+  eyebrow: "Der Nibelunge nôt · Parzivâl · Middle High German",
+  lede: "Two epics of medieval Germany, of about 1200. The Nibelungenlied tells of Siegfried’s wooing of Kriemhild and " +
+    "his murder, and of her revenge at the court of Etzel, king of the Huns; each stanza stands beside Needler’s " +
+    "English stanza of the same number. Wolfram von Eschenbach’s Parzival, here to the end of its sixth book, follows " +
+    "a fatherless youth to Arthur’s court and the castle of the Grail, beside Weston’s translation. Click any word for " +
+    "its lemma and the glossary of Wright’s Middle High German Primer.",
   credits: "Middle High German text and lemmas: the Mittelhochdeutsche Begriffsdatenbank (MHDBDB, Salzburg), after " +
-    "Karl Bartsch and Helmut de Boor’s edition of manuscript B, " +
+    "Karl Bartsch and Helmut de Boor’s edition of manuscript B and Albert Leitzmann’s of Parzival, " +
     '<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: this reader’s Middle High ' +
     "German data may be reused only non-commercially and under the same licence. Grammar: proposed by a tagger " +
     "trained on the Referenzkorpus Mittelhochdeutsch and chosen by a language model, unchecked by hand. English: " +
-    "George Henry Needler (1904), public domain, via Project Gutenberg. Dictionaries: Joseph Wright, A Middle High " +
+    "George Henry Needler (1904) and Jessie L. Weston (1894), public domain, via Project Gutenberg. Dictionaries: Joseph Wright, A Middle High " +
     "German Primer (1917), public domain, via Project Gutenberg, and Wiktionary’s Middle High German entries, " +
     '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.',
-  corpus: "the Nibelungenlied",
+  corpus: "the two epics",
   searchHint: "Case, circumflexes and umlauts are optional, and <i>ae</i>, <i>oe</i> match <i>æ</i>, <i>œ</i>: " +
     "<i>kunic</i> finds <i>künic</i>, <i>hochzit</i> finds <i>hôchzît</i>.",
   searchPlaceholder: "e.g. Kriemhilt, “alten maeren”, treasure",
   countNote: "Counts use MHDBDB’s lemmas; for the pronouns and particles it leaves unlemmatized, the lemma follows " +
-    "from the word’s tag or its lemma elsewhere in the poem. Where the two tagging passes disagree, a word has both " +
+    "from the word’s tag or its lemma elsewhere. Where the two tagging passes disagree, a word has both " +
     "readings. Glosses come from Wright’s glossary or, for words it lacks, Wiktionary (CC BY-SA 4.0).",
   sides: [{ id: "gmh", role: "source", label: "Middle High German" }, { id: "en", role: "translation", label: "English", lang: "en" }],
-  collections: [{ id: "nibelungenlied", title: "Nibelungenlied", subtitle: "Der Nibelunge nôt" }],
+  collections: [
+    { id: "nibelungenlied", title: "Nibelungenlied", subtitle: "Der Nibelunge nôt" },
+    {
+      id: "parzival",
+      title: "Parzival",
+      subtitle: "Wolfram von Eschenbach",
+      intro: "Wolfram’s romance of the Grail, in rhymed couplets cited by section of thirty lines and line (Parz. " +
+        "224.1); the first six of its sixteen books are here. Words have a lemma and word class but no inflection. " +
+        "Jessie L. Weston’s translation renders about two of Wolfram’s lines in one; it is set against the German " +
+        "section by section by machine, so a line or two of English may stand in the next or last section.",
+      notes: { credit: "Jessie L. Weston (1894)", introLabel: "Argument (Weston)" },
+      sourceNotes: {
+        e: `<span class="badge" title="Lemma and word class from MHDBDB, the class where it allows several as in the tagged Nibelungenlied; no inflection is given">MHDBDB</span>`,
+      },
+    },
+  ],
   groups: GROUPS,
-  works,
+  works: [...works, ...parzival],
   sourceNotes: {
     e: `<span class="badge" title="Lemma from MHDBDB; part of speech and inflection tagged by machine (a tagger trained on ReM proposed, a language model chose) and not checked by hand">machine-tagged</span>`,
   },

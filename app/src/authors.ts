@@ -187,6 +187,7 @@ const CREDITS: Partial<Record<ReaderId, Credits>> = {
       ["bogdanov", /^(Emp\.|Tekt\.|Marx)/, { name: "Alexander Bogdanov", native: "Александр Богданов", sort: "Bogdanov" }],
     ],
   },
+  nibelungen: { collections: [["parzival", /^Parz\./, { name: "Wolfram von Eschenbach" }]] },
   marx: {
     collections: [["marx-engels", /^(Manif\.|Thes\.|Cap\.)/, marx]],
     works: { manifest: [marx, engels], vorreden: [marx, engels] },
