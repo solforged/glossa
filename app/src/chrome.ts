@@ -169,7 +169,7 @@ function applyTheme(theme: Theme): void {
   });
 }
 
-/** A new size or spacing re-wraps the whole page: the passage on the reading line stays there. */
+/** A new size, spacing, script or reading aid lays out the whole page anew: the passage on the reading line stays there. */
 function keepPassage(change: () => void): void {
   // The reading line of views/reader.ts, two fifths down.
   const line = Math.max(140, window.innerHeight * 0.4);
@@ -903,7 +903,7 @@ export function wireTopbar(options: {
       btn.setAttribute("aria-pressed", String(btn.dataset.script === scriptId));
     });
     appState.paletteContext.scriptNextLabel = scriptId ? (options.pack.scriptLabel ?? options.pack.name) : scripts[0]!.label;
-    options.onScriptChange?.();
+    keepPassage(() => options.onScriptChange?.());
     restoreScriptButtonLangs();
   };
   if (options.readerId && options.pack && scripts?.length) {
@@ -939,7 +939,7 @@ export function wireTopbar(options: {
           help.hidden = !note;
         }
         syncHighlightDots();
-        options.onReadingAidChange?.(mode);
+        keepPassage(() => options.onReadingAidChange?.(mode));
       });
     });
   }
