@@ -29,7 +29,7 @@ import {
   type DictEntry,
   type WiktGloss,
 } from "../../../packs/non/build/lexicon";
-import { parseBrodeur, parseSnorra } from "./lib/snorra";
+import { parseBrodeur, parseSnorra, splitParagraphs, type BrodeurPage } from "./lib/snorra";
 import { sourceUnits, type TextUnit, type SourceUnit, type Row, type Work } from "../../../scripts/core/types";
 import type { RawWork } from "./raw";
 import { site } from "./site";
@@ -47,8 +47,8 @@ const wiktGlosses = indexWiktionary(wiktionary, index);
 console.log(`form index: ${index.size.toLocaleString()} spellings`);
 
 const bellows = parseBellows(await read("bellows/bellows.html"));
-const brodeur: Record<string, TextUnit[]> = {};
-for (const s of ["prologue", "gylfaginning", "skaldskaparmal"]) brodeur[s] = parseBrodeur(await read(`brodeur/${s}.html`));
+const brodeur: Record<string, BrodeurPage> = {};
+for (const s of ["prologue", "gylfaginning", "skaldskaparmal"]) brodeur[s] = parseBrodeur(await read(`brodeur/${s}.html`), s);
 
 // Bellows's index of names glosses proper nouns and names unanalysed capitalized words in the prose.
 const names = new NameIndex(
@@ -155,10 +155,14 @@ async function rawWork(def: WorkDef): Promise<RawWork> {
     notes = b.notes;
     intro = b.intro;
   }
-  if (def.brodeur === "grottasongr") {
+  if (def.brodeur) {
     // Brodeur translates Gróttasöngr inside Skáldskaparmál XLII.
-    en = brodeur.skaldskaparmal!.filter((u) => u.key.startsWith("c42.") && u.kind === "stanza");
-  } else if (def.brodeur) en = brodeur[def.brodeur]!;
+    const song = def.brodeur === "grottasongr";
+    const page = brodeur[song ? "skaldskaparmal" : def.brodeur]!;
+    const units = song ? page.units.filter((u) => u.key.startsWith("c42.") && u.kind === "stanza") : page.units;
+    en = units;
+    notes = Object.fromEntries(units.flatMap((u) => u.notes ?? []).map((key) => [key, page.notes[key]!]));
+  }
 
   return { slug: def.slug, on, en, analyses: table.list, notes, intro };
 }
@@ -166,6 +170,8 @@ async function rawWork(def: WorkDef): Promise<RawWork> {
 // ---------------------------------------------------------------- alignment
 
 interface AlignFile {
+  /** "key@phrase" ends English paragraph `key` before `phrase`; the rest becomes `keyb`. */
+  split?: string[];
   rows: { id?: string; on: string[]; en: string[] }[];
   omit?: { on?: string[]; en?: string[] };
 }
@@ -205,7 +211,8 @@ async function align(def: WorkDef, raw: RawWork): Promise<Row[]> {
   const curated = (await file.exists()) ? ((await file.json()) as AlignFile) : undefined;
   const spec = curated?.rows ?? defaultRows(def, raw);
   const onBy = new Map(raw.on.map((u) => [u.key, u]));
-  const enBy = new Map(raw.en.map((u) => [u.key, u]));
+  const english = splitParagraphs(raw.en, curated?.split ?? []);
+  const enBy = new Map(english.map((u) => [u.key, u]));
   // Units deliberately left out (e.g. verses Brodeur quotes around Gróttasöngr that are not part of it).
   const used = new Set<string>([
     ...(curated?.omit?.on ?? []).map((k) => `on:${k}`),
@@ -228,7 +235,7 @@ async function align(def: WorkDef, raw: RawWork): Promise<Row[]> {
   }
   const leftover = [
     ...raw.on.filter((u) => !used.has(`on:${u.key}`)).map((u) => `on:${u.key}`),
-    ...raw.en.filter((u) => !used.has(`en:${u.key}`)).map((u) => `en:${u.key}`),
+    ...english.filter((u) => !used.has(`en:${u.key}`)).map((u) => `en:${u.key}`),
   ];
   if (leftover.length) throw new Error(`${def.slug}: units missing from alignment: ${leftover.join(", ")}`);
   return rows;

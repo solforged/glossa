@@ -5,6 +5,7 @@
 import { join } from "node:path";
 import { ROOT } from "../../../scripts/core/outputs";
 import type { TextUnit, SourceUnit, Piece } from "../../../scripts/core/types";
+import { splitParagraphs } from "./lib/snorra";
 import type { RawWork } from "./raw";
 
 const [cmd, slug] = process.argv.slice(2);
@@ -31,11 +32,13 @@ if (!(await file.exists())) {
   process.exit(1);
 }
 const spec = (await file.json()) as {
+  split?: string[];
   rows: { id?: string; on: string[]; en: string[] }[];
   omit?: { on?: string[]; en?: string[] };
 };
 const onBy = new Map(raw.on.map((u) => [u.key, u]));
-const enBy = new Map(raw.en.map((u) => [u.key, u]));
+const english = splitParagraphs(raw.en, spec.split ?? []);
+const enBy = new Map(english.map((u) => [u.key, u]));
 const errors: string[] = [];
 const seen = new Map<string, number>();
 for (const [i, r] of spec.rows.entries()) {
@@ -54,7 +57,7 @@ for (const [i, r] of spec.rows.entries()) {
 for (const k of spec.omit?.on ?? []) seen.has(`on:${k}`) ? errors.push(`omitted on unit ${k} is also in a row`) : seen.set(`on:${k}`, -1);
 for (const k of spec.omit?.en ?? []) seen.has(`en:${k}`) ? errors.push(`omitted en unit ${k} is also in a row`) : seen.set(`en:${k}`, -1);
 for (const u of raw.on) if (!seen.has(`on:${u.key}`)) errors.push(`on unit ${u.key} is not in any row`);
-for (const u of raw.en) if (!seen.has(`en:${u.key}`)) errors.push(`en unit ${u.key} is not in any row`);
+for (const u of english) if (!seen.has(`en:${u.key}`)) errors.push(`en unit ${u.key} is not in any row`);
 
 for (const [i, r] of spec.rows.entries()) {
   const on = (r.on ?? []).map((k) => onBy.get(k)).filter(Boolean) as SourceUnit[];

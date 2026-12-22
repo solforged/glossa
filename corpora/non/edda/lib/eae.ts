@@ -23,6 +23,8 @@ export function parseEae(xml: string, entityText: string): Map<string, El> {
   const keep = new Set(["amp", "lt", "gt", "quot", "apos"]);
   const body = xml
     .slice(xml.indexOf("<TEI"))
+    // Völuspá 17's "þrír" is corrected to a lone accent in the edition's normalized text.
+    .replace("<corr>´</corr>", "<corr>þrír</corr>")
     .replace(/&(\w+);/g, (m, name) => (keep.has(name) ? m : (ents.get(name) ?? "")));
   const doc = new DOMParser().parseFromString(body, "text/xml");
   const divs = new Map<string, El>();
