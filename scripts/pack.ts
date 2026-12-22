@@ -231,6 +231,8 @@ async function runPack(argv: readonly string[]): Promise<void> {
 
   const citedBy = await citedByNotes();
   for (const id of targets) {
+    // A reader's texts stay in memory until they are compressed, so none is loaded before those ahead of it have begun.
+    await limitCompress(async () => {});
     const genDir = join(ROOT, "generated", id);
     const { site } = (await import(join(corpusDir(id), "site.ts"))) as { site: ReaderSite };
     const { packId, pack, langRecords, corpusRecords, allPara, corpusPara } = await mergeLangShards(id);
@@ -252,7 +254,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
     if (populatedCols.length > 1) {
       const colJobs = populatedCols.map(({ col, works: colWorks }) => {
         const sliced = sliceCollectionData(activeSite, pack, colWorks, lexicon, corpusRecords, allPara, langRecords);
-        const built = buildCorpusWirePack({
+        const { wireBytes, catalogWorks, stats } = buildCorpusWirePack({
           site: activeSite,
           pack,
           packId,
@@ -262,25 +264,25 @@ async function runPack(argv: readonly string[]): Promise<void> {
           corpusDict: sliced.corpusDict,
           corpusPara: sliced.corpusPara,
         });
-        wires.push(built.wireBytes);
+        wires.push(wireBytes);
         return limitCompress(async (): Promise<CatalogCollection> => {
-          const wire = await writeWirePackFile(built.wireBytes, `corpus-${id}.db`, outDir, {
+          const wire = await writeWirePackFile(wireBytes, `corpus-${id}.db`, outDir, {
             wireStem: `corpus-${id}-${col.id}`,
           });
-          const bpt = built.stats.tokens ? (wire.zstBytes / built.stats.tokens).toFixed(2) : "0.00";
+          const bpt = stats.tokens ? (wire.zstBytes / stats.tokens).toFixed(2) : "0.00";
           console.log(
             `corpus-${`${id}-${col.id}`.padEnd(20)} ${fmtMB(wire.bytes)} raw  ${fmtMB(wire.zstBytes)} zst (${bpt} B/tok)`
-            + `  (${built.stats.works} works, ${built.stats.rows} rows, ${built.stats.tokens.toLocaleString()} tokens)`,
+            + `  (${stats.works} works, ${stats.rows} rows, ${stats.tokens.toLocaleString()} tokens)`,
           );
           return {
             id: col.id,
             title: col.title,
             ...(col.subtitle ? { subtitle: col.subtitle } : {}),
             ...(col.group ? { group: col.group } : {}),
-            rows: built.stats.rows,
-            tokens: built.stats.tokens,
-            lemmas: built.stats.lemmas,
-            works: built.catalogWorks,
+            rows: stats.rows,
+            tokens: stats.tokens,
+            lemmas: stats.lemmas,
+            works: catalogWorks,
             ...wire,
           };
         });
@@ -344,7 +346,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
       const activeLex = loadedWorkInfos.length === site.works.length
         ? lexicon
         : sliceCollectionData(activeSite, pack, works, lexicon, corpusRecords, allPara, langRecords).lexicon;
-      const built = buildCorpusWirePack({
+      const { wireBytes, catalogWorks, stats } = buildCorpusWirePack({
         site: activeSite,
         pack,
         packId,
@@ -353,7 +355,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
         corpusDict: corpusRecords,
         corpusPara,
       });
-      wires.push(built.wireBytes);
+      wires.push(wireBytes);
       let dbBytes: number | undefined;
       if (writeDb) {
         const dbStats = await buildCorpusPack({
@@ -372,12 +374,12 @@ async function runPack(argv: readonly string[]): Promise<void> {
 
       corpusJobs.push(
         limitCompress(async () => {
-          const wire = await writeWirePackFile(built.wireBytes, `corpus-${id}.db`, outDir);
-          const bpt = built.stats.tokens ? (wire.zstBytes / built.stats.tokens).toFixed(2) : "0.00";
+          const wire = await writeWirePackFile(wireBytes, `corpus-${id}.db`, outDir);
+          const bpt = stats.tokens ? (wire.zstBytes / stats.tokens).toFixed(2) : "0.00";
           console.log(
             `corpus-${id.padEnd(20)} ${fmtMB(wire.bytes)} raw  ${fmtMB(wire.zstBytes)} zst (${bpt} B/tok)`
             + `${dbBytes !== undefined ? `  ${fmtMB(dbBytes)} db` : ""}`
-            + `  (${built.stats.works} works, ${built.stats.rows} rows, ${built.stats.tokens.toLocaleString()} tokens)`,
+            + `  (${stats.works} works, ${stats.rows} rows, ${stats.tokens.toLocaleString()} tokens)`,
           );
           return {
             id,
@@ -388,10 +390,10 @@ async function runPack(argv: readonly string[]): Promise<void> {
             language: pack.name,
             eyebrow: activeSite.eyebrow,
             ftsIncluded: includeFts,
-            rows: built.stats.rows,
-            tokens: built.stats.tokens,
-            lemmas: built.stats.lemmas,
-            works: built.catalogWorks,
+            rows: stats.rows,
+            tokens: stats.tokens,
+            lemmas: stats.lemmas,
+            works: catalogWorks,
             ...wire,
             ...(dbBytes !== undefined ? { bytes: dbBytes } : {}),
           };

@@ -727,7 +727,7 @@ export function citeHoldings(work: Work, info: WorkInfo, sourceSideId: string, t
 /** Builds a lossless columnar `CRPK` v4 wire payload for one corpus, verifying posting counts against `lexicon.json`. */
 export function buildCorpusWirePack(input: CorpusWireBuildInput): {
   wireBytes: Uint8Array;
-  /** What `wireBytes` encodes. */
+  /** What `wireBytes` encodes, to check it by. It holds the whole text: let go of it once checked. */
   wireInput: CorpusWireInput;
   /** The packed works as `catalog.json` lists them. */
   catalogWorks: CatalogWork[];
