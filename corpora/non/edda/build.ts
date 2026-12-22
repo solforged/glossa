@@ -364,7 +364,9 @@ const lexicon: SagaLexicon = {
   inflClass: (lemma) => parseMorph(classMorphs.get(lemma)?.get("VERB") ?? "").feats.InflClass?.[0],
 };
 for (const def of SAGAS) {
-  const work = sagaWork(def.slug, await read(def.text), await read(def.translation), def.headings, lexicon);
+  const { opens } = (await Bun.file(join(import.meta.dir, "alignment", `${def.slug}.json`)).json()) as
+    { opens: Record<string, string> };
+  const work = sagaWork(def.slug, await read(def.text), await read(def.translation), def.headings, lexicon, opens);
   await Bun.write(join(ROOT, ".cache", "raw", `${def.slug}.json`), JSON.stringify(work, null, 1));
   record(work);
 }

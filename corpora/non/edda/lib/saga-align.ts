@@ -108,3 +108,59 @@ export function alignSpans(on: readonly Span[], en: readonly Span[]): Bead[] {
   }
   return beads.reverse();
 }
+
+/**
+ * The rows' sentences with the cuts the length model gets wrong set right: `opens` names the words a row's English
+ * opens on (`alignment/<slug>.json`), which may stand inside a sentence, where Dasent runs two rows' clauses
+ * together. A row left with no words is one he leaves out.
+ */
+export function reopen(rows: readonly DasentUnit[][], ids: readonly string[],
+  opens: Readonly<Record<string, string>>): DasentUnit[][] {
+  const units = rows.flat();
+  // All the English as one string, and where each sentence and each row starts in it.
+  const texts = units.map((unit) => unit.lines.join("\n"));
+  const at: number[] = [];
+  let length = 0;
+  for (const text of texts) {
+    at.push(length);
+    length += text.length + 1;
+  }
+  const full = texts.join("\n");
+  let unit = 0;
+  const starts = rows.map((row) => {
+    const start = at[unit] ?? full.length;
+    unit += row.length;
+    return start;
+  });
+  const unknown = new Set(Object.keys(opens));
+  for (const [i, id] of ids.entries()) {
+    const phrase = opens[id];
+    if (phrase === undefined) continue;
+    unknown.delete(id);
+    const found = full.indexOf(phrase, starts[i - 1] ?? 0);
+    if (found < 0) throw new Error(`alignment ${id}: no "${phrase}" after the row before`);
+    starts[i] = found;
+  }
+  if (unknown.size) throw new Error(`alignment: no rows ${[...unknown].join(", ")}`);
+  starts.push(full.length);
+  let next = 0;
+  return ids.map((id, i) => {
+    const from = starts[i]!;
+    const to = starts[i + 1]!;
+    if (to < from) throw new Error(`alignment ${ids[i + 1]}: opens before ${id} does`);
+    const out: DasentUnit[] = [];
+    while (next < units.length && at[next]! + texts[next]!.length <= from) next++;
+    for (let k = next; k < units.length && at[k]! < to; k++) {
+      const whole = units[k]!;
+      const begin = Math.max(0, from - at[k]!);
+      const end = Math.min(texts[k]!.length, to - at[k]!);
+      if (begin === 0 && end === texts[k]!.length) out.push(whole);
+      else {
+        if (whole.verse) throw new Error(`alignment ${id}: a cut inside a stanza`);
+        const part = texts[k]!.slice(begin, end).trim();
+        if (part) out.push({ lines: [part], opens: whole.opens && begin === 0 });
+      }
+    }
+    return out;
+  });
+}

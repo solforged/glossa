@@ -81,6 +81,15 @@ export interface Section {
   names: ReadonlySet<string>;
 }
 
+/** Sections that `alignSections` opens on the wrong line of Weston, by the words the right line opens with. */
+export const WESTON_OPENS: Readonly<Record<string, string>> = {
+  "179.1": "Thou shalt give unto me Liassé",
+  "217.1": "May be one might speak unto her",
+  "281.1": "Thro' many a stranger country",
+  "300.1": "So came he unto the Waleis",
+  "301.1": "The king of free heart forgives thee",
+};
+
 /** A line of Weston may close a section where it closes a sentence. */
 const SENTENCE_END = /[.!?]['"’”)]*$/u;
 

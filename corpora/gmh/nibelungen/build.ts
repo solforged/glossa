@@ -23,7 +23,7 @@ import {
 } from "./lib/mhdbdb";
 import { parseNeedler } from "./lib/needler";
 import { ParzivalReader } from "./lib/parzival";
-import { alignSections, parseWeston, westonKey } from "./lib/weston";
+import { alignSections, parseWeston, westonKey, WESTON_OPENS } from "./lib/weston";
 import { NAMES } from "./names";
 import { PARZIVAL_NAMES } from "./parzival-names";
 import { PARZIVAL_BOOKS, site } from "./site";
@@ -232,6 +232,7 @@ const nibelungen: Work[] = adventures.map((adventure, a) => {
 const bookOf = ({ book, section, n }: ParzivalLine): number =>
   (section === 114 && n >= 5) || section === 115 || (section === 116 && n <= 4) ? 3 : book;
 
+const unopened = new Set(Object.keys(WESTON_OPENS));
 const parzivalBooks: Work[] = parseWeston(await read("weston.txt"), PARZIVAL_BOOKS.length).map((book, b) => {
   const sections: ParzivalLine[][] = [];
   for (const line of parzivalLines) {
@@ -247,11 +248,20 @@ const parzivalBooks: Work[] = parseWeston(await read("weston.txt"), PARZIVAL_BOO
       return /^\p{Lu}/u.test(lemma) ? [westonKey(lemma)] : [];
     })),
   })), english.map((line) => line.text));
+  const ids = sections.map(([first]) => `${first!.section}.${first!.n}`);
+  for (const [i, id] of ids.entries()) {
+    const words = WESTON_OPENS[id];
+    if (words === undefined) continue;
+    unopened.delete(id);
+    const at = english.findIndex((line, l) => l >= (starts[i - 1] ?? 0) && line.text.startsWith(words));
+    if (at < 0 || at > (starts[i + 1] ?? english.length)) throw new Error(`Weston ${id}: no "${words}" between its neighbours`);
+    starts[i] = at;
+  }
 
   const analyses = new AnalysisTable();
   const state = { sentence: true };
   const rows: Row[] = sections.map((section, i) => {
-    const id = `${section[0]!.section}.${section[0]!.n}`;
+    const id = ids[i]!;
     const lines = pieces(section.map((line) => line.items), state, (word) => {
       let name = false;
       const ids = parzival.read(word).map((reading) => {
@@ -274,6 +284,7 @@ const parzivalBooks: Work[] = parseWeston(await read("weston.txt"), PARZIVAL_BOO
   return { slug: PARZIVAL_BOOKS[b]!.slug, rows, analyses: analyses.list, notes: {}, intro: book.argument };
 });
 if (parzival.unread.size) throw new Error(`Parzival: words without a reading: ${[...parzival.unread].join(", ")}`);
+if (unopened.size) throw new Error(`WESTON_OPENS: no sections ${[...unopened].join(", ")}`);
 const works = [...nibelungen, ...parzivalBooks];
 
 const unusedLemmas = Object.keys(LEMMAS).filter((form) => !usedLemmas.has(form));

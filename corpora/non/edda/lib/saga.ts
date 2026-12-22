@@ -53,18 +53,21 @@ export interface Dasent {
 const SENTENCE_END = /(?<=[.!?]["'”’]?(?:\[\d+\])?)\s+(?=["'“‘(]?\p{Lu})|(?<=;["'”’]?(?:\[\d+\])?)\s+/u;
 
 /** Slips in the transcription of Dasent: [as it has them, as printed]. Each is found once. */
-const DASENT_SLIPS: readonly (readonly [string, string])[] = [
+const DASENT_SLIPS: readonly (readonly [string | RegExp, string])[] = [
   ["patted their ships asunder", "parted their ships asunder"],
   ["had on a guilded", "had on a gilded"],
   ["Now Ingialld tuns for", "Now Ingialld turns for"],
+  // A page of Mord's pleading is typed twice over, the first time breaking off in mid-sentence.
+  [/(?<=declare his suit\nfirst\.)\n[\s\S]*?declare his suit first"\./, ""],
 ];
 
 /** The translation's chapters as one run of sentences and stanzas, and its footnotes. */
 export function parseDasent(text: string): Dasent {
   // The transcription types Dasent's dashes as two hyphens.
   const lines = DASENT_SLIPS.reduce((out, [typed, meant]) => {
-    if (!out.includes(typed)) throw new Error(`Dasent: no "${typed}"; remove the repair`);
-    return out.replace(typed, meant);
+    const repaired = out.replace(typed, meant);
+    if (repaired === out) throw new Error(`Dasent: no "${typed}"; remove the repair`);
+    return repaired;
   }, text.replace(/\r/g, "").replace(/--/g, "—")).split("\n");
   const start = lines.indexOf("CHAPTER I.");
   const notes = lines.indexOf("FOOTNOTES:");

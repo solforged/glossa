@@ -7,7 +7,7 @@ import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../../scripts
 import { formatMorph } from "../../../../src/lib/morph";
 import { nameMorph } from "./names";
 import { parseDasent, parseSagaXml, type DasentUnit, type SagaToken } from "./saga";
-import { alignSpans, englishSpan, nameKey, type Span } from "./saga-align";
+import { alignSpans, englishSpan, nameKey, reopen, type Span } from "./saga-align";
 import { lemmaTag, oldSpelling, spellingTag } from "./saga-spelling";
 
 /** What the reader's dictionaries and other texts know of Old Norse words. */
@@ -238,6 +238,7 @@ function translationUnits(key: string, units: readonly DasentUnit[], footnotes: 
 
 export function sagaWork(
   slug: string, xml: string, translation: string, headings: readonly string[], lexicon: SagaLexicon,
+  opens: Readonly<Record<string, string>>,
 ): Work {
   const chapters = parseSagaXml(xml);
   if (chapters.length !== headings.length) throw new Error(`${slug}: ${chapters.length} chapters, ${headings.length} headings`);
@@ -285,10 +286,12 @@ export function sagaWork(
 
   const table = new AnalysisTable({ morph: (lemma, morph) => pronounMorph(lemma, nameMorph(lemma, morph)) });
   const notes: Record<string, string> = {};
+  const ids = paragraphs.map(({ chapter, n }) => `${chapter}.${n}`);
+  const cut = reopen(translated, ids, opens);
   const rows: Row[] = paragraphs.map(({ chapter, n, sentences: text }, i) => {
-    const id = `${chapter}.${n}`;
+    const id = ids[i]!;
     const source: SourceUnit = { key: id, kind: "prose", lines: [line(text, table, lexicon)] };
-    const en = translationUnits(id, translated[i]!, footnotes, notes);
+    const en = translationUnits(id, cut[i]!, footnotes, notes);
     if (n === 1) en.unshift({ key: `h${chapter}`, kind: "head", lines: [headings[chapter - 1]!] });
     return { id, sides: { non: [source], en } };
   });
