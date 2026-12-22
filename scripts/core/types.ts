@@ -99,6 +99,11 @@ export interface Work {
   analyses: Analysis[];
   notes: Record<string, string>;
   intro?: string[];
+  /**
+   * The work's contents where its citation levels do not name its divisions (Beowulf's fitts, in a poem cited by line):
+   * the row each opens at, its number and its title. Listed in place of the outline the rows would give.
+   */
+  outline?: readonly { cite: string; num: string; text: string }[];
 }
 
 /** A lexicon entry (data/lexicon.json). */

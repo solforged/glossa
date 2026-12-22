@@ -30,6 +30,7 @@ import { parseThorpe } from "./lib/thorpe";
 import { NAMES } from "./names";
 import { site } from "./site";
 import { esc } from "../../../scripts/core/html";
+import { nameSense } from "../../../scripts/core/names";
 
 const read = (rel: string) => Bun.file(join(CACHE, rel)).text();
 
@@ -236,7 +237,7 @@ if (works.map((work) => work.slug).join() !== site.works.map((work) => work.slug
 const proseRecords = lexicon.records();
 for (const [key, name] of names) {
   const hit: DictHit = proseRecords.get(key) ?? { entries: {} };
-  const article: Article = { head: name.lemma, works: [...name.works], sections: [{ senses: [{ gloss: esc(described.get(key)!) }] }] };
+  const article: Article = { head: name.lemma, works: [...name.works], sections: [{ senses: [{ gloss: nameSense(described.get(key)!) }] }] };
   proseRecords.set(key, { ...hit, entries: { ...hit.entries, names: [article] } });
 }
 const records = new Map<string, DictHit>();

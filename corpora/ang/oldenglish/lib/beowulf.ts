@@ -23,6 +23,56 @@ const INTRO = [
     "king in a ship with arms and treasure and let the sea carry him away. This scene retains its separately reviewed readings.",
 ];
 
+/**
+ * What happens in the opening lines ("") and in each numbered fitt after them, by the manuscript’s number as Slade
+ * prints it; the manuscript has no number XXIV.
+ */
+const FITTS: Readonly<Record<string, string>> = {
+  "": "Scyld Scefing’s reign and ship burial",
+  I: "Heorot is built, and Grendel hears the singing",
+  II: "Grendel’s raids on Heorot",
+  III: "Beowulf sails to Denmark",
+  IIII: "The coast guard lets the Geats land",
+  V: "Wulfgar announces them at Heorot",
+  VI: "Beowulf asks to fight Grendel",
+  VII: "Hrothgar’s welcome and the feast",
+  VIII: "Unferth taunts Beowulf about Breca",
+  VIIII: "Beowulf’s answer; Wealhtheow bears the cup",
+  X: "Beowulf waits for Grendel unarmed",
+  XI: "Grendel comes, and Beowulf grips him",
+  XII: "Grendel loses his arm and flees",
+  XIII: "Rejoicing; the tales of Sigemund and Heremod",
+  XIIII: "Hrothgar’s thanks; Beowulf tells of the fight",
+  XV: "The feast and Hrothgar’s gifts",
+  XVI: "The lay of Finnsburh: Hnæf’s funeral",
+  XVII: "Finnsburh: Hengest’s revenge; Wealhtheow’s cup",
+  XVIII: "The great neck-ring; Wealhtheow’s plea",
+  XVIIII: "Grendel’s mother carries off Æschere",
+  XX: "Hrothgar describes the monsters’ mere",
+  XXI: "The ride to the mere; Unferth lends Hrunting",
+  XXII: "The fight under the water",
+  XXIII: "The giant sword; Grendel’s head brought back",
+  XXV: "Beowulf gives the hilt; Hrothgar on Heremod",
+  XXVI: "Hrothgar’s warning against pride",
+  XXVII: "Beowulf takes leave of Hrothgar",
+  XXVIII: "The voyage home; Hygd and Modthryth",
+  XXVIIII: "At Hygelac’s court: Freawaru and Ingeld",
+  "[XXX]": "Ingeld’s feud foreseen; the fights retold",
+  XXXI: "Gifts to Hygelac; Beowulf as king; the dragon",
+  XXXII: "The thief, the hoard and its last guardian",
+  XXXIII: "The dragon burns the land",
+  XXXIIII: "Beowulf at the barrow recalls King Hrethel",
+  XXXV: "The Swedish wars; the fight begins",
+  XXXVI: "Wiglaf comes to his lord’s side",
+  XXXVII: "The dragon is slain; Beowulf’s wound",
+  XXXVIII: "The treasure; Beowulf’s last words and death",
+  XXXVIIII: "Wiglaf rebukes those who fled",
+  XL: "A messenger foretells war: Ravenswood",
+  XLI: "Ravenswood: the death of Ongentheow",
+  XLII: "The curse on the gold; the hoard carried out",
+  XLIII: "Beowulf’s funeral",
+};
+
 export function buildBeowulf(lines: readonly SladeLine[], words: BeowulfWords): Work {
   const analyses = new AnalysisTable();
   const rows = lines.map(({ id, ang, en, heading }): Row => {
@@ -60,5 +110,10 @@ export function buildBeowulf(lines: readonly SladeLine[], words: BeowulfWords): 
     };
   });
   words.finish();
-  return { slug: "beowulf", rows, analyses: analyses.list, notes: {}, intro: INTRO };
+  const outline = [{ id: lines[0]!.id, heading: "" }, ...lines.filter((line) => line.heading)].map(({ id, heading }) => {
+    const text = FITTS[heading!];
+    if (text === undefined) throw new Error(`No title for fitt ${heading}`);
+    return { cite: id, num: heading!, text };
+  });
+  return { slug: "beowulf", rows, analyses: analyses.list, notes: {}, intro: INTRO, outline };
 }

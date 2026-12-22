@@ -957,12 +957,9 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
     translationSides.forEach((side, idx) => {
       if (hasTrSide[idx]) activeSideIds.push(side.id);
     });
-    const outline = buildWorkOutline(info.levels, outlineRows).map((e) => ({
-      cite: e.id,
-      ord: e.ord,
-      num: e.num,
-      text: e.text,
-    }));
+    const ordOf = work.outline && new Map(work.rows.map((row, ord) => [row.id, ord]));
+    const outline = work.outline?.map(({ cite, num, text }) => ({ cite, ord: ordOf!.get(cite)!, num, text }))
+      ?? buildWorkOutline(info.levels, outlineRows).map((e) => ({ cite: e.id, ord: e.ord, num: e.num, text: e.text }));
 
     const { levels, span, joined } = citeHoldings(work, info, sourceSideId, translationSideIds);
     packedWorks.push({
