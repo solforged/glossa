@@ -81,7 +81,13 @@ export const ANNOTATION: ProseAnnotation = {
   MISSING: {},
   EXTRA: {},
   SECTION_NUMBERS: {},
-  ENGLISH_SPLITS: {},
+  // Where the English's section marks stand a clause or a sentence off.
+  ENGLISH_SPLITS: {
+    "Xen. Anab. 1.2.11": "Thence he marched two stages, twelve parasangs, to the inhabited city of Ceramon",
+    "Xen. Anab. 7.7.21": "that you were wrong in getting angry",
+    "Xen. Hell. 1.7.2": "As for those generals who had taken part", "Xen. Hell. 1.7.7": "and many of the citizens rose",
+    "Xen. Hell. 2.3.41": "I objected, also, when they said", "Xen. Hell. 7.1.29": "But when, as he was",
+  },
   ENGLISH_JOINS: {},
   SKIPPED: {},
 };

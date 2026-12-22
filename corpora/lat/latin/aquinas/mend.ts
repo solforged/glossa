@@ -78,6 +78,7 @@ const ENGLISH: Readonly<Record<string, readonly (readonly [string, string])[]>> 
   "summa-contra-gentiles-4 4.34.31": [["more. just as", "more, just as"]],
   "summa-contra-gentiles-4 4.35.8": [["cannot~ indeed", "cannot, indeed"]],
   "summa-contra-gentiles-4 4.36.6": [["Christ~ it", "Christ, it"]],
+  "summa-contra-gentiles-4 4.62.12": [["cannot he individuated", "cannot be individuated"]],
   "summa-contra-gentiles-4 4.44.4": [["thing. not formed", "thing not formed"]],
   "summa-contra-gentiles-4 4.52.1": [["Greatest~ of", "Greatest, of"]],
   "summa-contra-gentiles-4 4.55.28": [["there. fore", "therefore"]],
@@ -100,8 +101,41 @@ const STRAYED: readonly (readonly [slug: string, from: string, to: string, latin
   ["summa-theologiae-i", "22.0.2", "22.0.2", "Primo, utrum Deo conveniat providentia."],
 ];
 
+/**
+ * Passages whose English the mirror's table cuts a sentence off the Latin, by work and passage: the words that open
+ * the passage, standing either in the passage before or within the passage's own cell.
+ */
+const OPENS: readonly (readonly [slug: string, id: string, opening: string])[] = [
+  ["summa-theologiae-i", "13.5.8", "Therefore it must be said that these names"],
+  ["summa-theologiae-i", "14.4.6", "Hence as His essence itself"],
+  ["summa-theologiae-i", "32.2.7", "Hence also we signify divine things"],
+  ["summa-theologiae-i", "86.2.7", "Therefore infinity is potentially"],
+  ["summa-theologiae-i", "104.1.9", "Thus whenever a natural effect"],
+  ["summa-theologiae-i", "109.1.6", "But if we consider them in relation to imperfect grace"],
+  ["summa-theologiae-i", "117.1.10", "Wherefore anyone who teaches"],
+  ["summa-contra-gentiles-4", "4.62.13", "Wherefore, with the subject removed"],
+];
+
 /** Repairs the edition's passages in place. */
 export function mend(edition: ReadonlyMap<string, readonly Passage[]>): void {
+  for (const [slug, id, opening] of OPENS) {
+    const passages = edition.get(slug);
+    if (!passages) continue;
+    const at = passages.findIndex((passage) => passage.id === id);
+    const own = passages[at];
+    const before = passages[at - 1];
+    if (!own || !before) throw new Error(`${slug}: no passage ${id} with one before it`);
+    const early = before.en.indexOf(opening);
+    if (early >= 0) {
+      own.en = `${before.en.slice(early)} ${own.en}`;
+      before.en = before.en.slice(0, early).trimEnd();
+    } else {
+      const cut = own.en.indexOf(opening);
+      if (cut <= 0) throw new Error(`${slug} ${id}: "${opening}" does not stand in its English or the one before`);
+      before.en = `${before.en} ${own.en.slice(0, cut).trimEnd()}`;
+      own.en = own.en.slice(cut);
+    }
+  }
   for (const [slug, from, to, latin] of STRAYED) {
     const source = edition.get(slug)?.find(({ id }) => id === from);
     const target = edition.get(slug)?.find(({ id }) => id === to);

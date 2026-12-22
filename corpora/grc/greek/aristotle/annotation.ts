@@ -30,6 +30,16 @@ export const ANNOTATION: AristotleAnnotation = {
       [`18" n="11"><p><gap reason="omitted" rend=". . ."/></p>`, `18" n="11"><p>Many who entangle well are bad at the denouement.</p>`],
       [`18" n="12"><p rend="align(indent)"> One must remember, as we have often said, not to make a tragedy an epic structure: </p>`, `18" n="12"><p>Both should always be mastered.</p>`],
       [`18" n="13"><p>by epic I mean`, `18" n="13"><p>One must remember, as we have often said, not to make a tragedy an epic structure: by epic I mean`],
+      // Here he sets a section's number a clause or a sentence off the Greek's.
+      [`<foreign xml:lang="grc">Ξ</foreign>.</p></div>\n<div type="textpart" subtype="subchapter" xml:base="urn:cts:greekLit:tlg0086.tlg034.perseus-eng2:21" n="23"><p>Feminine are all that end in those of the vowels that are always long, `, `<foreign xml:lang="grc">Ξ</foreign>. Feminine are all that end in those of the vowels that are always long,</p></div>\n<div type="textpart" subtype="subchapter" n="23"><p>`],
+      [`commonplace. The clearest diction is that made up of ordinary words, but it is commonplace.</p></div>`, `commonplace.</p></div>`],
+      [`n="2"><p><milestone n="20" resp="Bekker" unit="line"/>An example`, `n="2"><p>The clearest diction is that made up of ordinary words, but it is commonplace. <milestone n="20" resp="Bekker" unit="line"/>An example`],
+      [`in this sense or in that, </p></div>\n<div type="textpart" subtype="subchapter" xml:base="urn:cts:greekLit:tlg0086.tlg034.perseus-eng2:25" n="24"><p>and keeping`, `in this sense or in that, and keeping`],
+      [`some unwarrantable presupposition and having`, `some unwarrantable presupposition</p></div>\n<div type="textpart" subtype="subchapter" n="24"><p>and having`],
+      [`Pindarus is unknown.</note></p></div> \n<div type="textpart" subtype="subchapter" xml:base="urn:cts:greekLit:tlg0086.tlg034.perseus-eng2:26" n="5"><p>`, `Pindarus is unknown.</note> `],
+      [`predecessors, since according`, `predecessors,</p></div>\n<div type="textpart" subtype="subchapter" n="5"><p>since according`],
+      [`If then it is vulgar, it must obviously be inferior.</p></div>`, `</p></div>`],
+      [`n="6"><p rend="align(indent)"> First of all, this is not`, `n="6"><p rend="align(indent)">If then it is vulgar, it must obviously be inferior. First of all, this is not`],
     ],
   },
   TEXT_FIXES: {

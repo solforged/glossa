@@ -56,12 +56,31 @@ export function repairCitations(source: string): { source: string; moved: number
 }
 
 /**
- * Sections whose English opens in the section before on Wikisource, by citation: the words that open it there. In
- * 108 the mark of section 38 stands a sentence late and that of 39 is missing.
+ * Sections whose English's mark stands a clause or a sentence off on Wikisource, by citation: the words that open
+ * the section, standing either in the section before or within the section's own text. In 108 the mark of section 38
+ * stands a sentence late and that of 39 is missing.
  */
 const ENGLISH_SPLITS: Readonly<Record<string, string>> = {
+  "30.17": "And if we are willing to examine",
+  "76.7": "Why it is, however",
+  "94.57": "but gold and silver, with the iron",
+  "95.25": "What? Do you suppose that your summer snow",
+  "98.18": "Why discuss it further?",
+  "99.2": "“Is it solace that you look for?",
+  "100.2": "This is indeed what his style declares",
+  "105.4": "Hatred comes either",
   "108.38": "All the words that these men utter",
   "108.39": "Since therefore I have given you",
+  "110.16": "Has a business filled up this whole life",
+  "113.32": "Those who wish their virtue",
+  "114.7": "To be sure, we bestow upon him",
+  "114.12": "Indeed you ought not to wonder",
+  "116.4": "The wise man can safely control",
+  "117.8": "If good health is an indifferent quality",
+  "120.3": "only the honourable can be good",
+  "121.11": "Nature is easier to understand",
+  "121.15": "The child is toothless",
+  "124.9": "What, then, is the distinction",
 };
 
 /** Gummere's sections of a letter with ENGLISH_SPLITS made; `used` collects the splits made. */
@@ -71,15 +90,37 @@ export function repairEnglish(letter: number, sections: readonly EnglishSection[
     const [l, n] = at.split(".").map(Number) as [number, number];
     if (l !== letter) continue;
     const before = out[n - 2];
-    const p = before?.paragraphs.findIndex((paragraph) => paragraph.kind === "prose" && paragraph.lines[0]!.includes(opening)) ?? -1;
-    if (!before || p < 0) throw new Error(`Gummere ${at}: "${opening}" is not in section ${n - 1}`);
-    const paragraph = before.paragraphs[p]!;
+    const own = out[n - 1];
+    const i = [...before?.paragraphs ?? [], ...own?.paragraphs ?? []]
+      .findIndex((paragraph) => paragraph.kind === "prose" && paragraph.lines[0]!.includes(opening));
+    if (!before || i < 0) throw new Error(`Gummere ${at}: "${opening}" is in neither section ${n - 1} nor ${n}`);
+    const early = i < before.paragraphs.length;
+    const section = early ? before : own!;
+    const p = early ? i : i - before.paragraphs.length;
+    const paragraph = section.paragraphs[p]!;
     const cut = paragraph.lines[0]!.indexOf(opening);
-    const moved = [{ kind: "prose" as const, lines: [paragraph.lines[0]!.slice(cut)], notes: [] }, ...before.paragraphs.slice(p + 1)];
-    before.paragraphs.splice(p, Infinity, ...(cut > 0 ? [{ ...paragraph, lines: [paragraph.lines[0]!.slice(0, cut).trimEnd()] }] : []));
-    if (out[n - 1]) out[n - 1]!.paragraphs.unshift(...moved);
-    else if (out.length === n - 1) out.push({ n: String(n), paragraphs: moved });
-    else throw new Error(`Gummere ${at}: no section ${n} to open`);
+    const head = cut > 0 ? [{ ...paragraph, lines: [paragraph.lines[0]!.slice(0, cut).trimEnd()] }] : [];
+    const tail = { kind: "prose" as const, lines: [paragraph.lines[0]!.slice(cut)], notes: cut > 0 ? [] : paragraph.notes };
+    if (early) {
+      const moved = [tail, ...before.paragraphs.slice(p + 1)];
+      before.paragraphs.splice(p, Infinity, ...head);
+      if (own) own.paragraphs.unshift(...moved);
+      else if (out.length === n - 1) out.push({ n: String(n), paragraphs: moved });
+      else throw new Error(`Gummere ${at}: no section ${n} to open`);
+    } else {
+      const moved = [...section.paragraphs.slice(0, p), ...head];
+      if (!moved.length) throw new Error(`Gummere ${at}: section ${n} opens on "${opening}" as printed`);
+      section.paragraphs.splice(0, p + 1, tail);
+      // The first words moved back finish the paragraph the section before breaks off in.
+      const last = before.paragraphs.at(-1);
+      const first = moved[0]!;
+      if (last?.kind === "prose" && first.kind === "prose") {
+        before.paragraphs[before.paragraphs.length - 1] =
+          { ...last, lines: [`${last.lines[0]} ${first.lines[0]}`], notes: [...last.notes, ...first.notes] };
+        moved.shift();
+      }
+      before.paragraphs.push(...moved);
+    }
     used.add(at);
   }
   return out;

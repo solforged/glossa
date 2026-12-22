@@ -307,6 +307,7 @@ const OPENS: Readonly<Record<string, string>> = {
   "8.7.5": "“They will be here in good time,” Manlius",
   "8.7.18": "My natural love of my children",
   "8.8.6": "This front line consisted of youths",
+  "8.8.7": "This body of thirty companies",
   "8.8.8": "and they consisted of 180 men",
   "8.9.10": "he appeared something awful",
   "8.13.6": "who were much the strongest force",

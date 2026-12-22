@@ -1166,6 +1166,15 @@ export const ANNOTATION: ProseAnnotation = {
   },
   ENGLISH_SPLITS: {
     "Plut. Cam. 6.4": "But in such matters",
+    // Where the English's section marks stand a clause or a sentence off.
+    "Plut. Aem. 5.3": "Is this not handsome?", "Plut. Alex. 3.5": "the first that Parmenio",
+    "Plut. Brut. 14.3": "Hither, then, the senate", "Plut. Brut. 20.8": "These men, indeed, having previously",
+    "Plut. Cat. Min. 23.2": "he was seeking to frighten", "Plut. Cat. Min. 64.2": "For by that time all",
+    "Plut. Cor. 21.2": "For when pain is transmuted", "Plut. Dion 5.9": "The tyrant was ridiculing",
+    "Plut. Dion 11.7": "For he did not return", "Plut. Lyc. 27.4": "For along with strange people",
+    "Plut. Mar. 37.4": "Manius was persuaded", "Plut. Pomp. 10.7": "Pompey, then, admiring",
+    "Plut. Pyrrh. 4.3": "In the great battle which all the kings", "Plut. Sull. 14.2": "he did not make light of it",
+    "Plut. Tim. 36.9": "the greatest of which was",
   },
   ENGLISH_JOINS: {
     "Plut. Cam. 38.4": "Perrin divides the Greek’s 38.3 in two",

@@ -8,6 +8,78 @@ import { BREAK, tidyEnglish } from "../lib/english";
 const section = (id: string) => `<milestone unit="section" n="${id}"/>`;
 const supplement = "<note>Glossa: the bracketed text is supplied from the Greek (AI-assisted draft), not part of the Perseus English.</note>";
 
+/**
+ * Sections whose milestone the Loeb sets a clause or a sentence away from the Greek's: the words that open them,
+ * as the XML has them.
+ */
+const SECTION_OPENS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  laws: {
+    "637a": "The rules about pleasures at", "654a": "the very gods, who were given", "659b": "thus swearing falsely out of",
+    "669d": "and men, the clash of instruments", "672b": "and misunderstood.", "673a": "just as tune is the peculiar",
+    "677e": "Yes, I mean him.", "680e": "for amongst these the eldest", "682e": "but in such a way that there ensued",
+    "695d": "and also incorporated in the law", "701c": "while the last stage of all", "705a": "and the more so because, as you say",
+    "761a": "and for these purposes they shall make", "776c": "The reason is that our language",
+    "797c": "is he who is always innovating", "801e": "Next to these, it will be most proper",
+    "822a": "which you describe as marvellous", "840a": "because of his contests at", "842a": "and love affairs in general",
+    "849c": "Thirdly, on the twentieth day", "874b": "shall give public warning in the", "880e": "will best secure for them",
+    "881a": "nor that of the Avengers", "882b": "and he shall take charge of him", "887e": "in addressing the gods in prayers",
+    "897b": "and sweetness, and all those", "898c": "So now there is no longer any difficulty", "901d": "of whom both agree that",
+    "910d": "to any gods whatsoever", "919a": "But as things are now, whenever a man", "925a": "going up through brothers",
+    "934b": "both he himself and those who behold", "943c": "and he who wishes shall be tried", "944d": "a trial shall be held, but the judge",
+    "949b": "And in general, during a trial", "952d": "he shall be put to death—if, that is", "958b": "and this he shall do in each case",
+    "958e": "but they shall fill up those places",
+  },
+  "alcibiades-2": {
+    "141d": "if one is going to be injured", "142a": "who in their time have desired", "142b": "Of course, if these dangers",
+  },
+  cratylus: { "385e": "I see that states have their own", "389e": "we must not forget this", "429d": "Do you mean to say that it is impossible" },
+  euthydemus: { "280a": "and the luck—a wise one" },
+  gorgias: { "457a": "whereas the others have perverted", "468a": "sometimes of the bad, and sometimes of neither", "483b": "Indeed this endurance of wrong" },
+  "hippias-major": { "287e": 'the beautiful is.</p></said> <said who="#Hippias"><label>Hipp.</label> <p>And what difference' },
+  letters: { "336a": "any other principle than this", "342d": "and from the three previously mentioned" },
+  lovers: { "133b": "if I should ever consider", "134e": "Then whom should we be justified" },
+  lysis: { "209d": "Do you think he will entrust", "215e": "And then the speaker pursued" },
+  phaedo: { "62b": "It would seem unreasonable", "78e": "or cloaks, or any other", "94b": "and that our reasoning would have come" },
+  phaedrus: { "254d": "and breaking their agreement", "279b": "in his mind. This is the message" },
+  philebus: {
+    "11c": "who are capable of taking part", "19a": "but each possesses a definite", "41a": "you have said quite the reverse",
+    "47d": "and now I add, what I did not say", "49a": "And of all the virtues, is not wisdom", "56e": "or incomparably large",
+  },
+  protagoras: { "325a": "is rather justice and temperance", "334d": "I forget the subject", "354a": "and deprive us of other pleasures" },
+  republic: {
+    "349e": 'and another unmusical?</q> <q type="spoken">I do.</q>', "443d": "but with regard to that which is within", "463b": "Saviors and helpers", "463c": "and of the outsider as not",
+    "487e": '<q type="spoken">How, then,</q> he replied', "494a": "or can they believe in anything", "533b": "This, at any rate", "534a": 'belief,<note anchored="true" resp="Loeb" place="unspecified">Always avoid',
+    "544d": "For, no doubt, there are hereditary", "566c": '<q type="spoken">Yes, indeed.</q> <q type="spoken">And when he sees this', "601b": "or anything whatever. So mighty",
+  },
+  symposium: {
+    "184a": "Now our law has", "191c": "and bringing forth not on each other", "192e": "and weld you together", "202e": "between divine and",
+    "205b": "when we say that all men love", "214d": "you are surely not convinced", "214e": "You mean it?",
+  },
+  timaeus: {
+    "36b": "He went on to fill up the 4:3", "44c": "the man becomes wholly sound", "50c": "nowhere and in no wise", "51c": "self-subsisting realities",
+    "73b": "As regards the bones", "81b": "are compelled to copy", "86d": "and pains, and keeps", "86e": "for no one is voluntarily",
+  },
+};
+
+/** The XML with each section's milestone moved to where SECTION_OPENS says it opens. */
+export function reopened(xml: string, work: string, opens: Readonly<Record<string, string>> = SECTION_OPENS[work] ?? {}): string {
+  for (const [id, opening] of Object.entries(opens)) {
+    const marks = [...xml.matchAll(new RegExp(`<milestone\\b[^>]*\\bn="${id}"[^>]*/>`, "gu"))]
+      .filter((m) => m[0].includes('unit="section"'));
+    const words = opening.split(" ").map((word) => word.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")).join("\\s+");
+    const found = [...xml.matchAll(new RegExp(words, "gu"))];
+    if (marks.length !== 1 || found.length !== 1) {
+      throw new Error(`${work} ${id}: ${marks.length} milestones and ${found.length} of "${opening}"`);
+    }
+    const [mark, at] = [marks[0]!, found[0]!.index];
+    const [from, to] = [mark.index, mark.index + mark[0].length];
+    xml = at < from
+      ? xml.slice(0, at) + mark[0] + xml.slice(at, from) + xml.slice(to)
+      : xml.slice(0, from) + xml.slice(to, at) + mark[0] + xml.slice(at);
+  }
+  return xml;
+}
+
 /** Corrections to the pinned TEI. Match the printed wording so an edition change can't silently move a cut. */
 function corrected(xml: string, work: string): string {
   const amend = (before: string, after: string) => {
@@ -58,7 +130,7 @@ function corrected(xml: string, work: string): string {
       amend("the habit and figure of the goddess indicate", `the habit and figure of the goddess${supplement} [—for as women and men alike practiced the arts of war, the people of those days followed that custom in dedicating an armed image of the goddess—] indicate`);
       break;
   }
-  return xml;
+  return reopened(xml, work);
 }
 
 /** A named <said> is a speaker's turn; the speeches quoted by a narrator are embedded in his turn. */

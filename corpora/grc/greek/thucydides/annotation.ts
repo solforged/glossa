@@ -86,7 +86,13 @@ export const ANNOTATION: ProseAnnotation = {
   MISSING: {},
   EXTRA: {},
   SECTION_NUMBERS: {},
-  ENGLISH_SPLITS: {},
+  // Where the English's section marks stand a clause or a sentence off.
+  ENGLISH_SPLITS: {
+    "Thuc. 3.59.4": "And at the same time we adjure", "Thuc. 3.98.2": "A great many were overtaken",
+    "Thuc. 4.126.5": "Thus the present enemy", "Thuc. 5.65.5": "He accordingly stayed",
+    "Thuc. 6.40.1": "even now, if it is not a case", "Thuc. 7.31.1": "Demosthenes, whom we left",
+    "Thuc. 7.57.11": "These all lived on the Hellenic side", "Thuc. 8.23.4": "Informed of this by the Eresians",
+  },
   ENGLISH_JOINS: {},
   SKIPPED: {},
 };
