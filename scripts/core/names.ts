@@ -4,9 +4,9 @@
 
 import type { Article } from "../../src/lib/dict";
 import { esc } from "./html";
-import { sourceUnits, type Work } from "./types";
+import { sourceUnits, type Analysis, type Work } from "./types";
 
-/** Every name used this often has a line. */
+/** Every name used this often has a line, unless the reader sets another count. */
 const MIN_TOKENS = 3;
 
 /** Where an identification ends: before the first cited place, or at a full stop that is no abbreviation's. */
@@ -27,38 +27,59 @@ export function nameSense(line: string): string {
 }
 
 /**
- * The name entries for a reader's shards by folded lemma: each described name with the works that use it. Throws on a
- * frequent name without a line and on a line whose name no word has.
+ * Counts the names in works as they come, for a build that does not hold them all at once. `isName` says which analyses
+ * are names, for annotation that has no PROPN. A written form is read by its first analysis, unless `everyWord` says
+ * that its analyses are the words it joins, any of which may be a name.
  */
+export function nameTally(
+  side: string, isName: (analysis: Analysis) => boolean = (analysis) => analysis[1].startsWith("PROPN"), everyWord = false,
+) {
+  const used = new Map<string, { tokens: number; works: Set<string> }>();
+  return {
+    add(work: Work): void {
+      for (const row of work.rows) for (const unit of sourceUnits(row, side)) for (const line of unit.lines) for (const piece of line) {
+        if (typeof piece === "string") continue;
+        for (const id of everyWord ? piece[1] : piece[1].slice(0, 1)) {
+          const analysis = work.analyses[id]!;
+          if (!isName(analysis)) continue;
+          let name = used.get(analysis[0]);
+          if (!name) used.set(analysis[0], name = { tokens: 0, works: new Set() });
+          name.tokens++;
+          name.works.add(work.slug);
+        }
+      }
+    },
+    /**
+     * The name entries for a reader's shards by folded lemma: each described name with the works that use it. Throws on
+     * a name used `minTokens` times without a line and on a line whose name no word has.
+     */
+    articles(names: Readonly<Record<string, string>>, fold: (word: string) => string, minTokens = MIN_TOKENS): Map<string, Article[]> {
+      const missing = [...used].filter(([lemma, name]) => name.tokens >= minTokens && !Object.hasOwn(names, lemma));
+      if (missing.length) throw new Error(`Names without a line in names.ts: ${missing.map(([lemma]) => lemma).join(", ")}`);
+      const articles = new Map<string, Article[]>();
+      const unused: string[] = [];
+      for (const [lemma, line] of Object.entries(names)) {
+        const name = used.get(lemma);
+        if (!name) {
+          unused.push(lemma);
+          continue;
+        }
+        const article: Article = { head: lemma, works: [...name.works], sections: [{ senses: [{ gloss: nameSense(line) }] }] };
+        const key = fold(lemma);
+        articles.set(key, [...articles.get(key) ?? [], article]);
+      }
+      if (unused.length) throw new Error(`names.ts describes names that no word has: ${unused.join(", ")}`);
+      return articles;
+    },
+  };
+}
+
+/** `nameTally` over works a build holds at once. */
 export function nameArticles(
   names: Readonly<Record<string, string>>, works: readonly Work[], side: string, fold: (word: string) => string,
+  minTokens?: number, isName?: (analysis: Analysis) => boolean, everyWord?: boolean,
 ): Map<string, Article[]> {
-  const used = new Map<string, { tokens: number; works: Set<string> }>();
-  for (const work of works) {
-    for (const row of work.rows) for (const unit of sourceUnits(row, side)) for (const line of unit.lines) for (const piece of line) {
-      if (typeof piece === "string") continue;
-      const analysis = work.analyses[piece[1][0]!];
-      if (!analysis || !analysis[1].startsWith("PROPN")) continue;
-      let name = used.get(analysis[0]);
-      if (!name) used.set(analysis[0], name = { tokens: 0, works: new Set() });
-      name.tokens++;
-      name.works.add(work.slug);
-    }
-  }
-  const missing = [...used].filter(([lemma, name]) => name.tokens >= MIN_TOKENS && !Object.hasOwn(names, lemma));
-  if (missing.length) throw new Error(`Names without a line in names.ts: ${missing.map(([lemma]) => lemma).join(", ")}`);
-  const articles = new Map<string, Article[]>();
-  const unused: string[] = [];
-  for (const [lemma, line] of Object.entries(names)) {
-    const name = used.get(lemma);
-    if (!name) {
-      unused.push(lemma);
-      continue;
-    }
-    const article: Article = { head: lemma, works: [...name.works], sections: [{ senses: [{ gloss: nameSense(line) }] }] };
-    const key = fold(lemma);
-    articles.set(key, [...articles.get(key) ?? [], article]);
-  }
-  if (unused.length) throw new Error(`names.ts describes names that no word has: ${unused.join(", ")}`);
-  return articles;
+  const tally = nameTally(side, isName, everyWord);
+  for (const work of works) tally.add(work);
+  return tally.articles(names, fold, minTokens);
 }
