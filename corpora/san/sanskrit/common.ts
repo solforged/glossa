@@ -51,7 +51,7 @@ export interface Lookups {
 
 /**
  * Looks every lemma of the collections up. A lemma several collections have gets the DCS rows of all of them, those of
- * the earlier collection first, and the lexicon takes its gloss from the first row that has an article; the Macdonell
+ * the earlier collection first, and the lexicon takes its gloss from the first row that states a meaning; the Macdonell
  * and names entries depend on the lemma alone; the Vedic Index's, on a collection that asks for it having the lemma.
  */
 export function lookUp(dictionaries: Dictionaries, builds: readonly CollectionBuild[]): Lookups {
@@ -73,7 +73,14 @@ export function lookUp(dictionaries: Dictionaries, builds: readonly CollectionBu
     const dcsArticles = [...matches.values()].flatMap((row) => {
       const article = dictionaryArticle(row);
       if (!article) return [];
-      if (!glosses.has(key)) glosses.set(key, row.meanings.join("; "));
+      if (!glosses.has(key)) {
+        // A cross-reference ("= mahat") and a grammarians' term are not the word's meaning, and "ifc." (at the end of
+        // a compound) or "[ibc.]" (at its start) only says where the meaning holds.
+        const meanings = row.meanings
+          .filter((meaning) => !/^(?:=|\[gramm\.\])/u.test(meaning))
+          .map((meaning) => meaning.replace(/^(?:ifc\.|\[ibc\.\])\s*/u, ""));
+        if (meanings.length) glosses.set(key, meanings.join("; "));
+      }
       return [article];
     });
     if (dcsArticles.length) entries.dcs = dcsArticles;

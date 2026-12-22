@@ -18,6 +18,12 @@ describe("Rigveda Aufrecht normalization and Devanagari conversion", () => {
     expect(iastToDevanagari(normalizeAufrecht("mīḷhúṣe"))).toBe("मीळ्हुषे");
   });
 
+  test("writes the vowel under an independent svarita once", () => {
+    expect(normalizeAufrecht("vīryāā̀ṇi ny ūā̀ ṣú divīā̀va sáhas tanvaì")).toBe("vīryāṇi ny ū ṣu divīva sahas tanvi");
+    // A real hiatus or diphthong under an accent stays.
+    expect(normalizeAufrecht("dyaùṣ dūráādhīḥ suūtáyo")).toBe("dyauṣ dūraādhīḥ suūtayo");
+  });
+
   test("preserves Vedic pluta 3 and cleans editorial markers", () => {
     expect(normalizeAufrecht("adháḥ svid āsī́3d upári svid āsī3t")).toBe("adhaḥ svid āsī3d upari svid āsī3t");
     expect(iastToDevanagari(normalizeAufrecht("āsī3t"))).toBe("आसी३त्");

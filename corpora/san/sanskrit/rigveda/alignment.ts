@@ -31,6 +31,9 @@ export function normalizeAufrecht(text: string): string {
     .replaceAll("ś", "\uE001")
     .replaceAll("Ś", "\uE002")
     .normalize("NFD")
+    // Where an independent svarita meets the next accent, VedaWeb writes a second vowel to carry the mark:
+    // `vīryāā̀ṇi` is vīryāṇi, `divīā̀va` divīva, `tanvaì` tanvi.
+    .replace(/(?<=[aiu]\u0304)a\u0304\u0300|a(?=i\u0300)/gu, "")
     // Drop Vedic pitch accents (grave U+0300, acute U+0301); keep macrons, underdots, candrabindu, and vocalic rings.
     .replace(/[\u0300\u0301]/gu, "")
     .normalize("NFC")
