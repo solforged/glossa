@@ -279,7 +279,8 @@ export class AraLexicon {
       .filter((entry) => !isFn || !isLetter(entry))
       .map((entry) => glossOf(this.article(entry)))
       .find(Boolean);
-    const gloss = wikt?.gloss || laneGloss || "";
+    // A name takes no gloss from Lane, who leaves proper names out: what he has under its letters is the common word.
+    const gloss = wikt?.gloss || (upos !== "PROPN" && laneGloss) || "";
     const shownRoot = this.root(lemma, root, upos);
     return {
       entries: { ...(lane.length ? { lane } : {}), ...(wikt ? { wikt: wikt.articles } : {}) },

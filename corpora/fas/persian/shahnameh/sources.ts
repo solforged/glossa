@@ -107,5 +107,5 @@ export const CONLLU_SHA: Readonly<Record<Section, string>> = {
 };
 
 /** SHA-256 of data/wiktionary.jsonl. */
-export const WIKTIONARY_SHA = "f2d24bf6cdc11150284a389677e0dbacd7e82dbc2f58b76ac24eef79c95f226f";
+export const WIKTIONARY_SHA = "afd98a3e812fc8225b06d104df5d8be3a70220b5e709681512eeb3e38d68833e";
 // <pins:end>

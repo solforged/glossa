@@ -1,15 +1,16 @@
-"""Machine pre-pass for the Persian annotation: Stanza's Persian pipeline (UD_Persian-PerDT model) over Ganjoor's couplets,
-written as draft CoNLL-U, one file per Ganjoor section, in the layout of data/ANNOTATION.md. The draft is the starting
-point of the hand annotation, not the annotation: Stanza is trained on modern prose, does not split clitics in this
-text and often misreads classical forms, so every word is then corrected by hand in data/conllu/.
+"""Machine pre-pass for the Persian annotation: Stanza's Persian pipeline (UD_Persian-PerDT model) over the lines of a
+TSV (number, "<section>.<number>", text): Ganjoor's couplets, or the source lines of the House of Wisdom
+(../../wisdom/tools/lines.ts). It writes draft CoNLL-U, one file per section, in the layout of data/ANNOTATION.md. The
+draft is the starting point of the hand annotation, not the annotation: Stanza is trained on modern prose, does not
+split clitics in this text and often misreads classical forms, so every word is then corrected by hand in data/conllu/.
 
     uv venv --python 3.12 ~/.cache/shahnameh-tools/.venv
     uv pip install --python ~/.cache/shahnameh-tools/.venv/bin/python stanza==1.15.1
     bun corpora/shahnameh/tools/dump.ts fa > /tmp/couplets.tsv
     ~/.cache/shahnameh-tools/.venv/bin/python corpora/shahnameh/tools/tag.py /tmp/couplets.tsv <out dir>
 
-Tokens are the text's space-separated words, with the punctuation marks ، ؟ ! split off; the hemistich break is a "..."
-token. The draft has no multiword tokens: the annotator adds them.
+Tokens are the text's space-separated words, with the punctuation marks split off; the break between a couplet's
+hemistichs, " ... ", is a "..." token. The draft has no multiword tokens: the annotator adds them.
 """
 
 import os
@@ -18,7 +19,7 @@ import sys
 
 import stanza
 
-PUNCT = "،؟!:"
+PUNCT = "،؟!:.؛«»()[]-"
 
 # The feature inventory of data/ANNOTATION.md; Stanza's other features (Voice) are dropped from the draft.
 ALLOWED = {
@@ -45,10 +46,10 @@ def draft(lemma: str, upos: str, feats: str) -> tuple[str, str]:
 
 
 def tokens(hemistich: str) -> list[tuple[str, bool]]:
-    """(token, space after) for one hemistich."""
+    """(token, space after) for one hemistich or prose line."""
     out: list[tuple[str, bool]] = []
     for word in hemistich.split(" "):
-        parts = [p for p in re.split(f"([{PUNCT}])", word) if p]
+        parts = [p for p in re.split(f"([{re.escape(PUNCT)}])", word) if p]
         for i, part in enumerate(parts):
             out.append((part, i == len(parts) - 1))
     return out
@@ -63,8 +64,9 @@ def main(couplets_tsv: str, out_dir: str) -> None:
     rows = [line.rstrip("\n").split("\t") for line in open(couplets_tsv, encoding="utf-8") if line.strip()]
     sentences = []
     for n, where, text in rows:
-        first, second = text.split(" ... ")
-        toks = tokens(first) + [("...", True)] + tokens(second)
+        toks = []
+        for half in text.split(" ... "):
+            toks += [("...", True), *tokens(half)] if toks else tokens(half)
         sentences.append((n, where, text, toks))
     doc = nlp([[t for t, _ in toks] for _, _, _, toks in sentences])
     for (n, where, text, toks), sent in zip(sentences, doc.sentences):

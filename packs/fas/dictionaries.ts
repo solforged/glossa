@@ -1,11 +1,9 @@
 import type { Dictionary } from "../../src/lang/types";
-import { READING_GLOSSARY } from "../reading-glossary";
 
 export const WIKTIONARY_CREDIT =
   "Wiktionary's Persian entries, extracted by kaikki.org (Tatu Ylonen's wiktextract); text under CC BY-SA 4.0 and the GFDL.";
 
 export const DICTIONARIES: readonly Dictionary[] = [
-  READING_GLOSSARY,
   {
     id: "wikt",
     title: "Wiktionary",

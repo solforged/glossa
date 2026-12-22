@@ -9,6 +9,7 @@
 import { join } from "node:path";
 import { fold } from "../../../../packs/fas/spelling";
 import { cacheDir, fetchPinned, keepWiktionary } from "../../../../scripts/core/fetch";
+import { CONLLU_SHA as WISDOM_CONLLU } from "../wisdom/sources";
 import { parseSection } from "./lib/conllu";
 import { DERIVED, GANJOOR, KAIKKI_URL, SECTIONS, STEINGASS, WIKTIONARY_SHA } from "./sources";
 
@@ -28,11 +29,16 @@ export async function fetchAll(argv: readonly string[]): Promise<void> {
   }, force);
   await keepWiktionary({
     reader: "shahnameh", path: WIKTIONARY, sha: WIKTIONARY_SHA, url: KAIKKI_URL, language: "Persian", fold,
+    // The Persian reader's lemmas: the Shahnameh's sections and the House of Wisdom's works.
     keys: async () => {
       const lemmas = new Set<string>();
-      for (const section of SECTIONS) {
-        for (const couplet of parseSection(await Bun.file(join(DATA, "conllu", `${section}.conllu`)).text(), section)) {
-          for (const surface of couplet.surfaces) for (const word of surface.words) lemmas.add(fold(word.lemma));
+      const files = [
+        ...SECTIONS.map((section) => [join(DATA, "conllu", `${section}.conllu`), section] as const),
+        ...Object.keys(WISDOM_CONLLU).map((slug) => [join(import.meta.dir, "..", "wisdom", "data", "conllu", `${slug}.conllu`), slug] as const),
+      ];
+      for (const [path, section] of files) {
+        for (const sentence of parseSection(await Bun.file(path).text(), section)) {
+          for (const surface of sentence.surfaces) for (const word of surface.words) lemmas.add(fold(word.lemma));
         }
       }
       return lemmas;

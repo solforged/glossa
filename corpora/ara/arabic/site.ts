@@ -15,7 +15,7 @@ export const site: ReaderSite = {
   corpus: "the Arabic texts",
   searchHint: muqaddimah.searchHint,
   searchPlaceholder: muqaddimah.searchPlaceholder,
-  countNote: `${muqaddimah.countNote} In the House of Wisdom selections, counts include only forms annotated in the reading glossary.`,
+  countNote: muqaddimah.countNote,
   sides: wisdom.sides,
   collections: [
     ...muqaddimah.collections,

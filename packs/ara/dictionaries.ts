@@ -1,5 +1,4 @@
 import type { Dictionary } from "../../src/lang/types";
-import { READING_GLOSSARY } from "../reading-glossary";
 
 /** The credit Perseus requires wherever its text of Lane's Lexicon is used (the files' availability statement). */
 export const LANE_CREDIT =
@@ -125,7 +124,6 @@ const AUTHORITIES: Readonly<Record<string, string>> = {
 };
 
 export const DICTIONARIES: readonly Dictionary[] = [
-  READING_GLOSSARY,
   {
     id: "wikt",
     title: "Wiktionary",

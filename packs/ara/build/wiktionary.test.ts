@@ -69,6 +69,54 @@ describe("Arabic Wiktionary redirects", () => {
     expect(wikt.lookup("إِلَه", "NOUN")?.articles.map((a) => a.head)).toEqual(["إِلٰه"]);
   });
 
+  test("glosses a verbal noun by its relation, not by another meaning of its verb", () => {
+    const wikt = new Wiktionary({ entries: [
+      {
+        word: "عمران", voc: "عُمْرَان", pos: "noun", head: "",
+        senses: [{ glosses: ["verbal noun of عَمَرَ (ʕamara, “to cause to thrive”) (form I)"], tags: ["form-of"], form_of: ["عَمَرَ"] }],
+      },
+      { word: "عمر", voc: "عَمَرَ", pos: "verb", head: "", senses: [{ glosses: ["to live long"] }] },
+      { word: "عمر", voc: "عَمَرَ", pos: "verb", head: "", senses: [{ glosses: ["to make prosperous, to cause to thrive"] }] },
+    ] });
+    const found = wikt.lookup("عُمْران", "NOUN")!;
+    expect(found.gloss).toBe("verbal noun of عَمَرَ “to cause to thrive”");
+    expect(found.articles.map((a) => a.head)).toEqual(["عُمْرَان", "عَمَرَ"]);
+    expect(found.articles[1]!.sections[0]!.senses![0]!.gloss).toBe("to make prosperous, to cause to thrive");
+  });
+
+  test("puts what a word means before what it is a form of, and entries of the lemma's class first", () => {
+    const wikt = new Wiktionary({ entries: [
+      {
+        word: "ملك", voc: "مُلْك", pos: "noun", head: "",
+        senses: [
+          { glosses: ["verbal noun of مَلَكَ (malaka) (form I)"], tags: ["form-of"], form_of: ["مَلَكَ"] },
+          { glosses: ["rule, reign"] },
+        ],
+      },
+      { word: "ست", voc: "سِتّ", pos: "num", head: "", senses: [{ glosses: ["masculine of سِتَّة (sitta, “six”)"], tags: ["form-of"], form_of: ["سِتَّة"] }] },
+      { word: "ست", voc: "سِتّ", pos: "noun", head: "", senses: [{ glosses: ["lady"] }] },
+      { word: "ستة", voc: "سِتَّة", pos: "num", head: "", senses: [{ glosses: ["six"] }] },
+      { word: "رأي", voc: "رَأْي", pos: "noun", head: "", senses: [{ glosses: ["an opinion"] }] },
+      { word: "رأى", voc: "رَأَى", pos: "verb", head: "", senses: [{ glosses: ["to see"] }] },
+    ] });
+    expect(wikt.lookup("مُلْك", "NOUN")?.articles[0]?.sections[0]?.senses?.[0]?.gloss).toBe("rule, reign");
+    expect(wikt.lookup("سِتّ", "NUM")?.gloss).toBe("six");
+    expect(wikt.lookup("رَأَى", "VERB")?.gloss).toBe("to see");
+  });
+
+  test("does not give a name the common word spelt like it", () => {
+    const wikt = new Wiktionary({ entries: [
+      { word: "مهرة", voc: "مُهْرَة", pos: "noun", head: "", senses: [{ glosses: ["filly"] }] },
+      {
+        word: "مرة", voc: "مُرَّة", pos: "noun", head: "",
+        senses: [{ glosses: ["feminine singular of مُرّ (murr)"], tags: ["form-of"], form_of: ["مُرّ"] }],
+      },
+      { word: "مر", voc: "مُرّ", pos: "adj", head: "", senses: [{ glosses: ["bitter"] }] },
+    ] });
+    expect(wikt.lookup("مَهْرَة", "PROPN")).toBeUndefined();
+    expect(wikt.lookup("مُرَّة", "PROPN")?.gloss).toBe("feminine singular of مُرّ “bitter”");
+  });
+
   test("extractWiktionary keeps abbreviation tags and does not pull abbreviation targets", async () => {
     const dir = mkdtempSync(join(tmpdir(), "glossa-ara-wikt-"));
     try {

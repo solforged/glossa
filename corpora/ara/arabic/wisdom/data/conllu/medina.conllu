@@ -1,0 +1,1904 @@
+# newpar id = medina-1
+# sent_id = medina-1.1
+# text = قال ابن إسحاق:
+1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
+2	ابن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي|Diac=اِبْن
+3	إسحاق	إِسْحاق	PROPN	_	_	_	_	_	Diac=إِسْحاق|SpaceAfter=No
+4	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = medina-1.2
+# text = وكتب رسول الله صلى الله عليه وسلم كتابا بين المهاجرين والأنصار، وادع فيه يهود وعاهدهم، وأقرهم على دينهم وأموالهم، وشرط لهم، واشترط عليهم:
+1-2	وكتب	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	كتب	كَتَب	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.ت.ب|Diac=كَتَبَ
+3	رسول	رَسُول	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ر.س.ل|Diac=رَسُولُ
+4	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+5	صلى	صَلَّى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ص.ل.و|Diac=صَلَّى
+6	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+7-8	عليه	_	_	_	_	_	_	_	_
+7	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
+8	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+9-10	وسلم	_	_	_	_	_	_	_	_
+9	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+10	سلم	سَلَّم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=س.ل.م|Diac=سَلَّمَ
+11	كتابا	كِتاب	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ك.ت.ب|Diac=كِتاباً
+12	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+13	المهاجرين	مُهاجِر	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ه.ج.ر|Diac=المُهاجِرِينَ
+14-15	والأنصار	_	_	_	_	_	_	_	SpaceAfter=No
+14	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+15	الأنصار	أَنْصار	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ن.ص.ر|Diac=الأَنْصارِ
+16	،	،	PUNCT	_	_	_	_	_	_
+17	وادع	وادَع	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=و.د.ع|Diac=وادَعَ
+18-19	فيه	_	_	_	_	_	_	_	_
+18	في	فِي	ADP	_	_	_	_	_	Diac=فِي
+19	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+20	يهود	يَهُودِيّ	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودٌ
+21-23	وعاهدهم	_	_	_	_	_	_	_	SpaceAfter=No
+21	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+22	عاهد	عاهَد	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ه.د|Diac=عاهَدَ
+23	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+24	،	،	PUNCT	_	_	_	_	_	_
+25-27	وأقرهم	_	_	_	_	_	_	_	_
+25	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+26	أقر	أَقَرّ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.ر.ر|Diac=أَقَرَّ
+27	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+28	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+29-30	دينهم	_	_	_	_	_	_	_	_
+29	دين	دِين	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=د.ي.ن|Diac=دِينِ
+30	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+31-33	وأموالهم	_	_	_	_	_	_	_	SpaceAfter=No
+31	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+32	أموال	مَال	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=م.و.ل|Diac=أَمْوالِ
+33	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+34	،	،	PUNCT	_	_	_	_	_	_
+35-36	وشرط	_	_	_	_	_	_	_	_
+35	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+36	شرط	شَرَط	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ش.ر.ط|Diac=شَرَطَ
+37-38	لهم	_	_	_	_	_	_	_	SpaceAfter=No
+37	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
+38	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+39	،	،	PUNCT	_	_	_	_	_	_
+40-41	واشترط	_	_	_	_	_	_	_	_
+40	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+41	اشترط	اِشْتَرَط	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ش.ر.ط|Diac=اِشْتَرَطَ
+42-43	عليهم	_	_	_	_	_	_	_	SpaceAfter=No
+42	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
+43	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+44	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-2
+# sent_id = medina-2.1
+# text = بسم الله الرحمن الرحيم، هذا كتاب من محمد النبي صلى الله عليه وسلم، بين المؤمنين والمسلمين من قريش ويثرب، ومن تبعهم، فلحق بهم، وجاهد معهم، إنهم أمة واحدة من دون الناس،
+1-2	بسم	_	_	_	_	_	_	_	_
+1	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+2	سم	اِسْم	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=س.م.و|Diac=سْمِ
+3	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+4	الرحمن	رَحْمٰن	ADJ	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ر.ح.م|Diac=الرَّحْمٰنُ
+5	الرحيم	رَحِيم	ADJ	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ر.ح.م|Diac=الرَّحِيمُ|SpaceAfter=No
+6	،	،	PUNCT	_	_	_	_	_	_
+7	هذا	هٰذا	DET	_	Gender=Masc|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذا
+8	كتاب	كِتاب	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ك.ت.ب|Diac=كِتابٌ
+9	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+10	محمد	مُحَمَّد	PROPN	_	_	_	_	_	Diac=مُحَمَّد
+11	النبي	نَبِيّ	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ن.ب.أ|Diac=النَّبِيِّ
+12	صلى	صَلَّى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ص.ل.و|Diac=صَلَّى
+13	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+14-15	عليه	_	_	_	_	_	_	_	_
+14	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
+15	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+16-17	وسلم	_	_	_	_	_	_	_	SpaceAfter=No
+16	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+17	سلم	سَلَّم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=س.ل.م|Diac=سَلَّمَ
+18	،	،	PUNCT	_	_	_	_	_	_
+19	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+20	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
+21-22	والمسلمين	_	_	_	_	_	_	_	_
+21	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+22	المسلمين	مُسْلِم	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=س.ل.م|Diac=المُسْلِمِينَ
+23	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+24	قريش	قُرَيْش	PROPN	_	_	_	_	_	Diac=قُرَيْشٍ
+25-26	ويثرب	_	_	_	_	_	_	_	SpaceAfter=No
+25	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+26	يثرب	يَثْرِب	PROPN	_	_	_	_	_	Diac=يَثْرِب
+27	،	،	PUNCT	_	_	_	_	_	_
+28-29	ومن	_	_	_	_	_	_	_	_
+28	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+29	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+30-31	تبعهم	_	_	_	_	_	_	_	SpaceAfter=No
+30	تبع	تَبِع	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ت.ب.ع|Diac=تَبِعَ
+31	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+32	،	،	PUNCT	_	_	_	_	_	_
+33-34	فلحق	_	_	_	_	_	_	_	_
+33	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+34	لحق	لَحِق	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ل.ح.ق|Diac=لَحِقَ
+35-36	بهم	_	_	_	_	_	_	_	SpaceAfter=No
+35	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+36	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+37	،	،	PUNCT	_	_	_	_	_	_
+38-39	وجاهد	_	_	_	_	_	_	_	_
+38	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+39	جاهد	جاهَد	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ج.ه.د|Diac=جاهَدَ
+40-41	معهم	_	_	_	_	_	_	_	SpaceAfter=No
+40	مع	مَع	ADP	_	_	_	_	_	Diac=مَعَ
+41	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+42	،	،	PUNCT	_	_	_	_	_	_
+43-44	إنهم	_	_	_	_	_	_	_	_
+43	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+44	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+45	أمة	أُمَّة	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=أ.م.م|Diac=أُمَّةٌ
+46	واحدة	واحِد	NUM	_	Case=Nom|Definite=Ind|Gender=Fem|NumForm=Word|Number=Sing	_	_	_	Root=و.ح.د|Diac=واحِدَةٌ
+47	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+48	دون	دُون	ADP	_	_	_	_	_	Diac=دُونِ
+49	الناس	نَاس	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ن.و.س|Diac=النّاسِ|SpaceAfter=No
+50	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-3
+# sent_id = medina-3.1
+# text = المهاجرون من قريش على ربعتهم يتعاقلون، بينهم، وهم يفدون عانيهم بالمعروف والقسط بين المؤمنين،
+1	المهاجرون	مُهاجِر	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ه.ج.ر|Diac=المُهاجِرُونَ
+2	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+3	قريش	قُرَيْش	PROPN	_	_	_	_	_	Diac=قُرَيْشٍ
+4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+5-6	ربعتهم	_	_	_	_	_	_	_	_
+5	ربعت	رِبْعَة	NOUN	_	Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ر.ب.ع|Diac=رِبْعَتِ
+6	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+7	يتعاقلون	تَعاقَل	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ق.ل|SpaceAfter=No
+8	،	،	PUNCT	_	_	_	_	_	_
+9-10	بينهم	_	_	_	_	_	_	_	SpaceAfter=No
+9	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+10	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+11	،	،	PUNCT	_	_	_	_	_	_
+12-13	وهم	_	_	_	_	_	_	_	_
+12	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+13	هم	هُمْ	PRON	_	Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+14	يفدون	فَدَى	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.د.#|Diac=يَفْدُونَ
+15-16	عانيهم	_	_	_	_	_	_	_	_
+15	عاني	عانِي	ADJ	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ع.ن.#|Diac=عانِي
+16	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+17-18	بالمعروف	_	_	_	_	_	_	_	_
+17	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+18	المعروف	مَعْرُوف	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ع.ر.ف|Diac=المَعْرُوفِ
+19-20	والقسط	_	_	_	_	_	_	_	_
+19	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+20	القسط	قِسْط	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ق.س.ط|Diac=القِسْطِ
+21	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+22	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ|SpaceAfter=No
+23	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-4
+# sent_id = medina-4.1
+# text = وبنو عوف على ربعتهم يتعاقلون معاقلهم الأولى، كل طائفة تفدي عانيها بالمعروف والقسط بين المؤمنين،
+1-2	وبنو	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	بنو	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنُو
+3	عوف	عَوْف	PROPN	_	_	_	_	_	Diac=عَوْف
+4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+5-6	ربعتهم	_	_	_	_	_	_	_	_
+5	ربعت	رِبْعَة	NOUN	_	Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ر.ب.ع|Diac=رِبْعَتِ
+6	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+7	يتعاقلون	تَعاقَل	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ق.ل
+8-9	معاقلهم	_	_	_	_	_	_	_	_
+8	معاقل	مَعْقُلَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ع.ق.ل|Diac=مَعاقِلَ
+9	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+10	الأولى	أَوْلَى	ADJ	_	Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=#.ل.#|Diac=الأَوْلَى|SpaceAfter=No
+11	،	،	PUNCT	_	_	_	_	_	_
+12	كل	كُلّ	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلُّ
+13	طائفة	طائِفَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ط.و.ف|Diac=طائِفَةٍ
+14	تفدي	فَدَى	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.د.#|Diac=تَفَدَى
+15-16	عانيها	_	_	_	_	_	_	_	_
+15	عاني	عانِي	ADJ	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ع.ن.#|Diac=عانِي
+16	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+17-18	بالمعروف	_	_	_	_	_	_	_	_
+17	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+18	المعروف	مَعْرُوف	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ع.ر.ف|Diac=المَعْرُوفِ
+19-20	والقسط	_	_	_	_	_	_	_	_
+19	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+20	القسط	قِسْط	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ق.س.ط|Diac=القِسْطِ
+21	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+22	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ|SpaceAfter=No
+23	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-5
+# sent_id = medina-5.1
+# text = وبنو ساعدة على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة منهم تفدي عانيها بالمعروف والقسط بين المؤمنين،
+1-2	وبنو	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	بنو	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنُو
+3	ساعدة	ساعِدَة	PROPN	_	_	_	_	_	Diac=ساعِدَةَ
+4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+5-6	ربعتهم	_	_	_	_	_	_	_	_
+5	ربعت	رِبْعَة	NOUN	_	Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ر.ب.ع|Diac=رِبْعَتِ
+6	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+7	يتعاقلون	تَعاقَل	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ق.ل
+8-9	معاقلهم	_	_	_	_	_	_	_	_
+8	معاقل	مَعْقُلَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ع.ق.ل|Diac=مَعاقِلَ
+9	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+10	الأولى	أَوْلَى	ADJ	_	Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=#.ل.#|Diac=الأَوْلَى|SpaceAfter=No
+11	،	،	PUNCT	_	_	_	_	_	_
+12-13	وكل	_	_	_	_	_	_	_	_
+12	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+13	كل	كُلّ	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلُّ
+14	طائفة	طائِفَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ط.و.ف|Diac=طائِفَةٍ
+15-16	منهم	_	_	_	_	_	_	_	_
+15	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+16	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+17	تفدي	فَدَى	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.د.#|Diac=تَفَدَى
+18-19	عانيها	_	_	_	_	_	_	_	_
+18	عاني	عانِي	ADJ	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ع.ن.#|Diac=عانِي
+19	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+20-21	بالمعروف	_	_	_	_	_	_	_	_
+20	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+21	المعروف	مَعْرُوف	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ع.ر.ف|Diac=المَعْرُوفِ
+22-23	والقسط	_	_	_	_	_	_	_	_
+22	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+23	القسط	قِسْط	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ق.س.ط|Diac=القِسْطِ
+24	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+25	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ|SpaceAfter=No
+26	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-6
+# sent_id = medina-6.1
+# text = وبنو الحارث على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة تفدي عانيها بالمعروف والقسط بين المؤمنين،
+1-2	وبنو	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	بنو	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنُو
+3	الحارث	الحارِث	PROPN	_	_	_	_	_	Diac=الحارِثِ
+4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+5-6	ربعتهم	_	_	_	_	_	_	_	_
+5	ربعت	رِبْعَة	NOUN	_	Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ر.ب.ع|Diac=رِبْعَتِ
+6	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+7	يتعاقلون	تَعاقَل	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ق.ل
+8-9	معاقلهم	_	_	_	_	_	_	_	_
+8	معاقل	مَعْقُلَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ع.ق.ل|Diac=مَعاقِلَ
+9	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+10	الأولى	أَوْلَى	ADJ	_	Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=#.ل.#|Diac=الأَوْلَى|SpaceAfter=No
+11	،	،	PUNCT	_	_	_	_	_	_
+12-13	وكل	_	_	_	_	_	_	_	_
+12	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+13	كل	كُلّ	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلُّ
+14	طائفة	طائِفَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ط.و.ف|Diac=طائِفَةٍ
+15	تفدي	فَدَى	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.د.#|Diac=تَفَدَى
+16-17	عانيها	_	_	_	_	_	_	_	_
+16	عاني	عانِي	ADJ	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ع.ن.#|Diac=عانِي
+17	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+18-19	بالمعروف	_	_	_	_	_	_	_	_
+18	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+19	المعروف	مَعْرُوف	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ع.ر.ف|Diac=المَعْرُوفِ
+20-21	والقسط	_	_	_	_	_	_	_	_
+20	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+21	القسط	قِسْط	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ق.س.ط|Diac=القِسْطِ
+22	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+23	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ|SpaceAfter=No
+24	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-7
+# sent_id = medina-7.1
+# text = وبنو جشم على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة منهم تفدي عانيها بالمعروف والقسط بين المؤمنين،
+1-2	وبنو	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	بنو	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنُو
+3	جشم	جُشَم	PROPN	_	_	_	_	_	Diac=جُشَمَ
+4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+5-6	ربعتهم	_	_	_	_	_	_	_	_
+5	ربعت	رِبْعَة	NOUN	_	Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ر.ب.ع|Diac=رِبْعَتِ
+6	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+7	يتعاقلون	تَعاقَل	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ق.ل
+8-9	معاقلهم	_	_	_	_	_	_	_	_
+8	معاقل	مَعْقُلَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ع.ق.ل|Diac=مَعاقِلَ
+9	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+10	الأولى	أَوْلَى	ADJ	_	Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=#.ل.#|Diac=الأَوْلَى|SpaceAfter=No
+11	،	،	PUNCT	_	_	_	_	_	_
+12-13	وكل	_	_	_	_	_	_	_	_
+12	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+13	كل	كُلّ	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلُّ
+14	طائفة	طائِفَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ط.و.ف|Diac=طائِفَةٍ
+15-16	منهم	_	_	_	_	_	_	_	_
+15	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+16	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+17	تفدي	فَدَى	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.د.#|Diac=تَفَدَى
+18-19	عانيها	_	_	_	_	_	_	_	_
+18	عاني	عانِي	ADJ	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ع.ن.#|Diac=عانِي
+19	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+20-21	بالمعروف	_	_	_	_	_	_	_	_
+20	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+21	المعروف	مَعْرُوف	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ع.ر.ف|Diac=المَعْرُوفِ
+22-23	والقسط	_	_	_	_	_	_	_	_
+22	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+23	القسط	قِسْط	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ق.س.ط|Diac=القِسْطِ
+24	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+25	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ|SpaceAfter=No
+26	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-8
+# sent_id = medina-8.1
+# text = وبنو النجار على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة منهم تفدي عانيها بالمعروف والقسط بين المؤمنين،
+1-2	وبنو	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	بنو	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنُو
+3	النجار	النَّجّار	PROPN	_	_	_	_	_	Diac=النَّجّارِ
+4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+5-6	ربعتهم	_	_	_	_	_	_	_	_
+5	ربعت	رِبْعَة	NOUN	_	Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ر.ب.ع|Diac=رِبْعَتِ
+6	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+7	يتعاقلون	تَعاقَل	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ق.ل
+8-9	معاقلهم	_	_	_	_	_	_	_	_
+8	معاقل	مَعْقُلَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ع.ق.ل|Diac=مَعاقِلَ
+9	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+10	الأولى	أَوْلَى	ADJ	_	Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=#.ل.#|Diac=الأَوْلَى|SpaceAfter=No
+11	،	،	PUNCT	_	_	_	_	_	_
+12-13	وكل	_	_	_	_	_	_	_	_
+12	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+13	كل	كُلّ	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلُّ
+14	طائفة	طائِفَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ط.و.ف|Diac=طائِفَةٍ
+15-16	منهم	_	_	_	_	_	_	_	_
+15	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+16	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+17	تفدي	فَدَى	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.د.#|Diac=تَفَدَى
+18-19	عانيها	_	_	_	_	_	_	_	_
+18	عاني	عانِي	ADJ	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ع.ن.#|Diac=عانِي
+19	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+20-21	بالمعروف	_	_	_	_	_	_	_	_
+20	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+21	المعروف	مَعْرُوف	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ع.ر.ف|Diac=المَعْرُوفِ
+22-23	والقسط	_	_	_	_	_	_	_	_
+22	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+23	القسط	قِسْط	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ق.س.ط|Diac=القِسْطِ
+24	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+25	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ|SpaceAfter=No
+26	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-9
+# sent_id = medina-9.1
+# text = وبنو عمرو بن عوف على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة تفدي عانيها بالمعروف والقسط بين المؤمنين،
+1-2	وبنو	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	بنو	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنُو
+3	عمرو	عَمْرو	PROPN	_	_	_	_	_	Diac=عَمْرو
+4	بن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي
+5	عوف	عَوْف	PROPN	_	_	_	_	_	Diac=عَوْف
+6	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+7-8	ربعتهم	_	_	_	_	_	_	_	_
+7	ربعت	رِبْعَة	NOUN	_	Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ر.ب.ع|Diac=رِبْعَتِ
+8	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+9	يتعاقلون	تَعاقَل	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ق.ل
+10-11	معاقلهم	_	_	_	_	_	_	_	_
+10	معاقل	مَعْقُلَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ع.ق.ل|Diac=مَعاقِلَ
+11	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+12	الأولى	أَوْلَى	ADJ	_	Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=#.ل.#|Diac=الأَوْلَى|SpaceAfter=No
+13	،	،	PUNCT	_	_	_	_	_	_
+14-15	وكل	_	_	_	_	_	_	_	_
+14	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+15	كل	كُلّ	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلُّ
+16	طائفة	طائِفَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ط.و.ف|Diac=طائِفَةٍ
+17	تفدي	فَدَى	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.د.#|Diac=تَفَدَى
+18-19	عانيها	_	_	_	_	_	_	_	_
+18	عاني	عانِي	ADJ	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ع.ن.#|Diac=عانِي
+19	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+20-21	بالمعروف	_	_	_	_	_	_	_	_
+20	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+21	المعروف	مَعْرُوف	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ع.ر.ف|Diac=المَعْرُوفِ
+22-23	والقسط	_	_	_	_	_	_	_	_
+22	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+23	القسط	قِسْط	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ق.س.ط|Diac=القِسْطِ
+24	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+25	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ|SpaceAfter=No
+26	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-10
+# sent_id = medina-10.1
+# text = وبنو النبيت على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة تفدي عانيها بالمعروف والقسط بين المؤمنين،
+1-2	وبنو	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	بنو	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنُو
+3	النبيت	النَّبِيت	PROPN	_	_	_	_	_	Diac=النَّبِيتِ
+4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+5-6	ربعتهم	_	_	_	_	_	_	_	_
+5	ربعت	رِبْعَة	NOUN	_	Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ر.ب.ع|Diac=رِبْعَتِ
+6	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+7	يتعاقلون	تَعاقَل	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ق.ل
+8-9	معاقلهم	_	_	_	_	_	_	_	_
+8	معاقل	مَعْقُلَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ع.ق.ل|Diac=مَعاقِلَ
+9	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+10	الأولى	أَوْلَى	ADJ	_	Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=#.ل.#|Diac=الأَوْلَى|SpaceAfter=No
+11	،	،	PUNCT	_	_	_	_	_	_
+12-13	وكل	_	_	_	_	_	_	_	_
+12	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+13	كل	كُلّ	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلُّ
+14	طائفة	طائِفَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ط.و.ف|Diac=طائِفَةٍ
+15	تفدي	فَدَى	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.د.#|Diac=تَفَدَى
+16-17	عانيها	_	_	_	_	_	_	_	_
+16	عاني	عانِي	ADJ	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ع.ن.#|Diac=عانِي
+17	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+18-19	بالمعروف	_	_	_	_	_	_	_	_
+18	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+19	المعروف	مَعْرُوف	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ع.ر.ف|Diac=المَعْرُوفِ
+20-21	والقسط	_	_	_	_	_	_	_	_
+20	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+21	القسط	قِسْط	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ق.س.ط|Diac=القِسْطِ
+22	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+23	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ|SpaceAfter=No
+24	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-11
+# sent_id = medina-11.1
+# text = وبنو الأوس على ربعتهم يتعاقلون معاقلهم الأولى، وكل طائفة منهم تفدي عانيها بالمعروف والقسط بين المؤمنين،
+1-2	وبنو	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	بنو	اِبْن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنُو
+3	الأوس	الأَوْس	PROPN	_	_	_	_	_	Diac=الأَوْسِ
+4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+5-6	ربعتهم	_	_	_	_	_	_	_	_
+5	ربعت	رِبْعَة	NOUN	_	Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ر.ب.ع|Diac=رِبْعَتِ
+6	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+7	يتعاقلون	تَعاقَل	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ق.ل
+8-9	معاقلهم	_	_	_	_	_	_	_	_
+8	معاقل	مَعْقُلَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ع.ق.ل|Diac=مَعاقِلَ
+9	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+10	الأولى	أَوْلَى	ADJ	_	Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=#.ل.#|Diac=الأَوْلَى|SpaceAfter=No
+11	،	،	PUNCT	_	_	_	_	_	_
+12-13	وكل	_	_	_	_	_	_	_	_
+12	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+13	كل	كُلّ	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلُّ
+14	طائفة	طائِفَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ط.و.ف|Diac=طائِفَةٍ
+15-16	منهم	_	_	_	_	_	_	_	_
+15	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+16	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+17	تفدي	فَدَى	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.د.#|Diac=تَفَدَى
+18-19	عانيها	_	_	_	_	_	_	_	_
+18	عاني	عانِي	ADJ	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ع.ن.#|Diac=عانِي
+19	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+20-21	بالمعروف	_	_	_	_	_	_	_	_
+20	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+21	المعروف	مَعْرُوف	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ع.ر.ف|Diac=المَعْرُوفِ
+22-23	والقسط	_	_	_	_	_	_	_	_
+22	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+23	القسط	قِسْط	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ق.س.ط|Diac=القِسْطِ
+24	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+25	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ|SpaceAfter=No
+26	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-12
+# sent_id = medina-12.1
+# text = وإن المؤمنين لا يتركون مفرحا بينهم أن يعطوه بالمعروف في فداء أو عقل.
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
+4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+5	يتركون	تَرَك	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ت.ر.ك|Diac=يَتْرُكُونَ
+6	مفرحا	مُفْرَح	ADJ	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ف.ر.ح|Diac=مُفْرَحاً
+7-8	بينهم	_	_	_	_	_	_	_	_
+7	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+8	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+9	أن	أَنْ	SCONJ	_	_	_	_	_	Diac=أَنْ
+10-11	يعطوه	_	_	_	_	_	_	_	_
+10	يعطو	أَعْطَى	VERB	_	Aspect=Imp|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ط.و|Diac=يُعْطُو
+11	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+12-13	بالمعروف	_	_	_	_	_	_	_	_
+12	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+13	المعروف	مَعْرُوف	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ع.ر.ف|Diac=المَعْرُوفِ
+14	في	فِي	ADP	_	_	_	_	_	Diac=فِي
+15	فداء	فِداء	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ف.د.ي|Diac=فِداءِ
+16	أو	أَو	CCONJ	_	_	_	_	_	Diac=أَوْ
+17	عقل	عَقْل	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ع.ق.ل|Diac=عَقْلٍ|SpaceAfter=No
+18	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-13
+# sent_id = medina-13.1
+# text = قال ابن هشام:
+1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
+2	ابن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي|Diac=اِبْن
+3	هشام	هِشام	PROPN	_	_	_	_	_	Diac=هِشام|SpaceAfter=No
+4	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = medina-13.2
+# text = المفرح:
+1	المفرح	مُفْرَح	ADJ	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ف.ر.ح|Diac=المُفْرَحُ|SpaceAfter=No
+2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = medina-13.3
+# text = المثقل بالدين والكثير العيال.
+1	المثقل	مُثْقَل	ADJ	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ث.ق.ل|Diac=المُثْقَلُ
+2-3	بالدين	_	_	_	_	_	_	_	_
+2	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+3	الدين	دِين	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=د.ي.ن|Diac=الدِّينِ
+4-5	والكثير	_	_	_	_	_	_	_	_
+4	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+5	الكثير	كَثِير	ADJ	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ك.ث.ر|Diac=الكَثِيرُ
+6	العيال	عِيال	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ع.ي.ل|Diac=العِيالِ|SpaceAfter=No
+7	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = medina-13.4
+# text = قال الشاعر:
+1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
+2	الشاعر	شاعِر	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ش.ع.ر|Diac=الشّاعِرُ|SpaceAfter=No
+3	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = medina-13.5
+# text = إذا أنت لم تبرح تؤدى أمانة
+1	إذا	إِذا	SCONJ	_	_	_	_	_	Diac=إِذا
+2	أنت	أَنْتَ	PRON	_	Gender=Masc|Number=Sing|Person=2|PronType=Prs	_	_	_	Diac=أَنْتَ
+3	لم	لَم	PART	_	Polarity=Neg	_	_	_	Diac=لَمْ
+4	تبرح	بَرِح	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.ر.ح|Diac=تَبْرَح
+5	تؤدى	أَدَّى	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=أ.د.ي|Diac=تُؤَدَّى
+6	أمانة	أَمانَة	NOUN	_	Case=Acc|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=أ.م.ن|Diac=أَمانَةً|SpaceAfter=No
+
+# newpar id = medina-14
+# sent_id = medina-14.1
+# text = وتحمل أخرى أفرحتك الودائع
+1-2	وتحمل	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	تحمل	حَمَل	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.م.ل|Diac=تَحْمِل
+3	أخرى	أُخْرَى	ADJ	_	Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=أ.خ.ر|Diac=أُخْرَى
+4-5	أفرحتك	_	_	_	_	_	_	_	_
+4	أفرحت	أَفْرَح	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.ر.ح|Diac=أَفْرَحَتْ
+5	ك	أَنْتَ	PRON	_	Case=Acc|Gender=Fem|Number=Sing|Person=2|PronType=Prs	_	_	_	Diac=كِ
+6	الودائع	وَدِيعَة	NOUN	_	Case=Nom|Definite=Def|Gender=Fem|Number=Plur	_	_	_	Root=#.د.ع|Diac=الوَدائِعُ|SpaceAfter=No
+
+# newpar id = medina-15
+# sent_id = medina-15.1
+# text = وأن لا يحالف مؤمن مولى مؤمن دونه،
+1-2	وأن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	أن	أَنْ	SCONJ	_	_	_	_	_	Diac=أَنْ
+3	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+4	يحالف	حالَف	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.ل.ف|Diac=يُحالِف
+5	مؤمن	مُؤْمِن	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.م.ن|Diac=مُؤْمِنٌ
+6	مولى	مَوْلَى	NOUN	_	Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=و.ل.ي|Diac=مَوْلَى
+7	مؤمن	مُؤْمِن	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.م.ن|Diac=مُؤْمِنٍ
+8-9	دونه	_	_	_	_	_	_	_	SpaceAfter=No
+8	دون	دُون	ADP	_	_	_	_	_	Diac=دُونَ
+9	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+10	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-16
+# sent_id = medina-16.1
+# text = وإن المؤمنين المتقين على من بغى منهم، أو ابتغى دسيعة ظلم، أو إثم، أو عدوان، أو فساد بين المؤمنين،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
+4	المتقين	مُتَّقِي	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ت.ق.#|Diac=المُتَّقِينَ
+5	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+6	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+7	بغى	بَغَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.غ.ي|Diac=بَغَى
+8-9	منهم	_	_	_	_	_	_	_	SpaceAfter=No
+8	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+9	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+10	،	،	PUNCT	_	_	_	_	_	_
+11	أو	أَو	CCONJ	_	_	_	_	_	Diac=أَوْ
+12	ابتغى	اِبْتَغَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.غ.ي|Diac=اِبْتَغَى
+13	دسيعة	دَسِيعَة	NOUN	_	Gender=Fem|Number=Sing	_	_	_	Root=د.س.ع|Diac=دَسِيعَةَ
+14	ظلم	ظُلْم	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ظ.ل.م|Diac=ظُلْمٍ|SpaceAfter=No
+15	،	،	PUNCT	_	_	_	_	_	_
+16	أو	أَو	CCONJ	_	_	_	_	_	Diac=أَوْ
+17	إثم	إِثْم	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.ث.م|Diac=إِثْمٍ|SpaceAfter=No
+18	،	،	PUNCT	_	_	_	_	_	_
+19	أو	أَو	CCONJ	_	_	_	_	_	Diac=أَوْ
+20	عدوان	عُدْوان	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ع.د.و|Diac=عُدْوانٍ|SpaceAfter=No
+21	،	،	PUNCT	_	_	_	_	_	_
+22	أو	أَو	CCONJ	_	_	_	_	_	Diac=أَوْ
+23	فساد	فَساد	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ف.س.د|Diac=فَسادٍ
+24	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+25	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ|SpaceAfter=No
+26	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-17
+# sent_id = medina-17.1
+# text = وإن أيديهم عليه جميعا، ولو كان ولد أحدهم، ولا يقتل مؤمن مؤمنا في كافر، ولا ينصر كافرا على مؤمن،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3-4	أيديهم	_	_	_	_	_	_	_	_
+3	أيدي	يَد	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ي.د.ي|Diac=أَيْدِيَ
+4	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+5-6	عليه	_	_	_	_	_	_	_	_
+5	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
+6	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+7	جميعا	جَمِيع	NOUN	_	Case=Acc|Definite=Ind|Gender=Fem|Number=Plur	_	_	_	Root=ج.م.ع|Diac=جَمِيعاً|SpaceAfter=No
+8	،	،	PUNCT	_	_	_	_	_	_
+9-10	ولو	_	_	_	_	_	_	_	_
+9	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+10	لو	لَو	SCONJ	_	_	_	_	_	Diac=لَوْ
+11	كان	كَانَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.و.ن|Diac=كانَ
+12	ولد	وَلَد	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=و.ل.د|Diac=وَلَدُ
+13-14	أحدهم	_	_	_	_	_	_	_	SpaceAfter=No
+13	أحد	أَحَد	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ح.د|Diac=أَحَدِ
+14	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+15	،	،	PUNCT	_	_	_	_	_	_
+16-17	ولا	_	_	_	_	_	_	_	_
+16	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+17	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+18	يقتل	قَتَل	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=ق.ت.ل|Diac=يُقْتَل
+19	مؤمن	مُؤْمِن	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.م.ن|Diac=مُؤْمِنٌ
+20	مؤمنا	مُؤْمِن	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.م.ن|Diac=مُؤْمِناً
+21	في	فِي	ADP	_	_	_	_	_	Diac=فِي
+22	كافر	كافِر	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ك.ف.ر|Diac=كافِرٍ|SpaceAfter=No
+23	،	،	PUNCT	_	_	_	_	_	_
+24-25	ولا	_	_	_	_	_	_	_	_
+24	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+25	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+26	ينصر	نَصَر	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ن.ص.ر|Diac=يَنْصُر
+27	كافرا	كافِر	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ك.ف.ر|Diac=كافِراً
+28	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+29	مؤمن	مُؤْمِن	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.م.ن|Diac=مُؤْمِنٍ|SpaceAfter=No
+30	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-18
+# sent_id = medina-18.1
+# text = وإن ذمة الله واحدة، يجير عليهم أدناهم،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ذمة	ذِمَّة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ذ.م.م|Diac=ذِمَّةَ
+4	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+5	واحدة	واحِد	NUM	_	Case=Nom|Definite=Ind|Gender=Fem|NumForm=Word|Number=Sing	_	_	_	Root=و.ح.د|Diac=واحِدَةٌ|SpaceAfter=No
+6	،	،	PUNCT	_	_	_	_	_	_
+7	يجير	أَجار	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ج.و.ر|Diac=يُجِيرُ
+8-9	عليهم	_	_	_	_	_	_	_	_
+8	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
+9	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+10-11	أدناهم	_	_	_	_	_	_	_	SpaceAfter=No
+10	أدنا	أَدْنَى	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=د.ن.و|Diac=أَدْناُ
+11	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+12	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-19
+# sent_id = medina-19.1
+# text = وإن المؤمنين بعضهم موالي بعض دون الناس،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
+4-5	بعضهم	_	_	_	_	_	_	_	_
+4	بعض	بَعْض	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ع.ض
+5	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+6	موالي	مَوْلَى	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=و.ل.ي|Diac=مَوالِي
+7	بعض	بَعْض	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ب.ع.ض
+8	دون	دُون	ADP	_	_	_	_	_	Diac=دُونَ
+9	الناس	نَاس	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ن.و.س|Diac=النّاسِ|SpaceAfter=No
+10	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-20
+# sent_id = medina-20.1
+# text = وإنه من تبعنا من يهود فإن له النصر والأسوة، غير مظلومين ولا متناصرين عليهم،
+1-3	وإنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+5-6	تبعنا	_	_	_	_	_	_	_	_
+5	تبع	تَبِع	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ت.ب.ع|Diac=تَبِعَ
+6	نا	نَحْنُ	PRON	_	Case=Acc|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
+7	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+8	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودٍ
+9-10	فإن	_	_	_	_	_	_	_	_
+9	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+10	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+11-12	له	_	_	_	_	_	_	_	_
+11	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
+12	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+13	النصر	نَصْر	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ن.ص.ر|Diac=النَّصْرَ
+14-15	والأسوة	_	_	_	_	_	_	_	SpaceAfter=No
+14	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+15	الأسوة	أُسْوَة	NOUN	_	Case=Acc|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=#.س.#|Diac=الأُسْوَةَ
+16	،	،	PUNCT	_	_	_	_	_	_
+17	غير	غَيْر	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=غ.ي.ر|Diac=غَيْرُ
+18	مظلومين	مَظْلُوم	ADJ	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Plur	_	_	_	Root=ظ.ل.م|Diac=مَظْلُومِينَ
+19-20	ولا	_	_	_	_	_	_	_	_
+19	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+20	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+21	متناصرين	مُتَناصِر	ADJ	_	Gender=Masc|Number=Plur	_	_	_	Root=ن.ص.ر|Diac=مُتَناصِرِينَ
+22-23	عليهم	_	_	_	_	_	_	_	SpaceAfter=No
+22	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
+23	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+24	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-21
+# sent_id = medina-21.1
+# text = وإن سلم المؤمنين واحدة، لا يسالم مؤمن دون مؤمن في قتال في سبيل الله، إلا على سواء وعدل بينهم،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	سلم	سِلْم	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=س.ل.م|Diac=سِلْمَ
+4	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
+5	واحدة	واحِد	NUM	_	Case=Acc|Definite=Ind|Gender=Fem|NumForm=Word|Number=Sing	_	_	_	Root=و.ح.د|Diac=واحِدَةً|SpaceAfter=No
+6	،	،	PUNCT	_	_	_	_	_	_
+7	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+8	يسالم	سالَم	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=س.ل.م|Diac=يُسالِم
+9	مؤمن	مُؤْمِن	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.م.ن|Diac=مُؤْمِنٌ
+10	دون	دُون	ADP	_	_	_	_	_	Diac=دُونَ
+11	مؤمن	مُؤْمِن	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.م.ن|Diac=مُؤْمِنٍ
+12	في	فِي	ADP	_	_	_	_	_	Diac=فِي
+13	قتال	قِتال	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ق.ت.ل|Diac=قِتالٍ
+14	في	فِي	ADP	_	_	_	_	_	Diac=فِي
+15	سبيل	سَبِيل	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=س.ب.ل|Diac=سَبِيلِ
+16	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه|SpaceAfter=No
+17	،	،	PUNCT	_	_	_	_	_	_
+18	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+19	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+20	سواء	سَواء	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=س.و.ي|Diac=سَواءِ
+21-22	وعدل	_	_	_	_	_	_	_	_
+21	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+22	عدل	عَدْل	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ع.د.ل|Diac=عَدْلٍ
+23-24	بينهم	_	_	_	_	_	_	_	SpaceAfter=No
+23	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+24	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+25	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-22
+# sent_id = medina-22.1
+# text = وإن كل غازية غزت معنا يعقب بعضها بعضا،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	كل	كُلّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلَّ
+4	غازية	غازِيَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=غ.ز.و|Diac=غازِيَةٍ
+5	غزت	غَزا	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=غ.ز.و|Diac=غَزَت
+6-7	معنا	_	_	_	_	_	_	_	_
+6	مع	مَع	ADP	_	_	_	_	_	Diac=مَعَ
+7	نا	نَحْنُ	PRON	_	Case=Gen|Number=Plur|Person=1|PronType=Prs	_	_	_	Diac=نا
+8	يعقب	أَعْقَب	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ق.ب|Diac=يُعْقِب
+9-10	بعضها	_	_	_	_	_	_	_	_
+9	بعض	بَعْض	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ع.ض
+10	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+11	بعضا	بَعْض	NOUN	_	Case=Acc|Definite=Ind	_	_	_	Root=ب.ع.ض|Diac=بَعْضاً|SpaceAfter=No
+12	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-23
+# sent_id = medina-23.1
+# text = وإن المؤمنين يبيء بعضهم على بعض بما نال دماءهم في سبيل الله،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
+4	يبيء	أَباء	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.#.#|Diac=يُبِيء
+5-6	بعضهم	_	_	_	_	_	_	_	_
+5	بعض	بَعْض	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ع.ض
+6	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+7	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+8	بعض	بَعْض	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ب.ع.ض
+9-10	بما	_	_	_	_	_	_	_	_
+9	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+10	ما	مَا	PRON	_	PronType=Rel	_	_	_	Diac=مَا
+11	نال	نَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ن.و.ل|Diac=نالَ
+12-13	دماءهم	_	_	_	_	_	_	_	_
+12	دماء	دَم	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=د.م.ي|Diac=دِماءَ
+13	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+14	في	فِي	ADP	_	_	_	_	_	Diac=فِي
+15	سبيل	سَبِيل	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=س.ب.ل|Diac=سَبِيلِ
+16	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه|SpaceAfter=No
+17	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-24
+# sent_id = medina-24.1
+# text = وإن المؤمنين المتقين على أحسن هدى وأقومه،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
+4	المتقين	مُتَّقِي	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ت.ق.#|Diac=المُتَّقِينَ
+5	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+6	أحسن	أَحْسَن	ADJ	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ح.س.ن|Diac=أَحْسَنِ
+7	هدى	هُدَى	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ه.د.ي|Diac=هُدىً
+8-10	وأقومه	_	_	_	_	_	_	_	SpaceAfter=No
+8	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+9	أقوم	أَقْوَم	ADJ	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ق.#.م|Diac=أَقْوَمِ
+10	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+11	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-25
+# sent_id = medina-25.1
+# text = وإنه لا يجير مشرك مالا لقريش ولا نفسا، ولا يحول دونه على مؤمن،
+1-3	وإنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+5	يجير	أَجار	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ج.و.ر|Diac=يُجِيرُ
+6	مشرك	مُشْرِك	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ش.ر.ك|Diac=مُشْرِكٌ
+7	مالا	مَال	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=م.و.ل|Diac=مالاً
+8-9	لقريش	_	_	_	_	_	_	_	_
+8	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+9	قريش	قُرَيْش	PROPN	_	_	_	_	_	Diac=قُرَيْش
+10-11	ولا	_	_	_	_	_	_	_	_
+10	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+11	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+12	نفسا	نَفْس	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ن.ف.س|Diac=نَفْساً|SpaceAfter=No
+13	،	،	PUNCT	_	_	_	_	_	_
+14-15	ولا	_	_	_	_	_	_	_	_
+14	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+15	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+16	يحول	حَالَ	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.و.ل|Diac=يَحُول
+17-18	دونه	_	_	_	_	_	_	_	_
+17	دون	دُون	ADP	_	_	_	_	_	Diac=دُونَ
+18	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+19	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+20	مؤمن	مُؤْمِن	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.م.ن|Diac=مُؤْمِنٍ|SpaceAfter=No
+21	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-26
+# sent_id = medina-26.1
+# text = وإنه من اعتبط مؤمنا قتلا عن بينة فإنه قود به إلا أن يرضى ولي المقتول،
+1-3	وإنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+5	اعتبط	اِعْتَبَط	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ب.ط|Diac=اِعْتَبَطَ
+6	مؤمنا	مُؤْمِن	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.م.ن|Diac=مُؤْمِناً
+7	قتلا	قَتْل	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ق.ت.ل|Diac=قَتْلاً
+8	عن	عَن	ADP	_	_	_	_	_	Diac=عَن
+9	بينة	بَيِّنَة	NOUN	_	Case=Gen|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ب.#.ن|Diac=بَيِّنَةٍ
+10-12	فإنه	_	_	_	_	_	_	_	_
+10	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+11	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+12	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+13	قود	قَوَد	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ق.و.د|Diac=قَوَدٌ
+14-15	به	_	_	_	_	_	_	_	_
+14	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+15	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+16	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+17	أن	أَنْ	SCONJ	_	_	_	_	_	Diac=أَنْ
+18	يرضى	رَضِي	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ر.ض.و|Diac=يَرْضَى
+19	ولي	وَلِيّ	NOUN	_	Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=و.ل.ي|Diac=وَلِيّ
+20	المقتول	مَقْتُول	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ق.ت.ل|Diac=المَقْتُولِ|SpaceAfter=No
+21	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-27
+# sent_id = medina-27.1
+# text = وإن المؤمنين عليه كافة، ولا يحل لهم إلا قيام عليه،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	المؤمنين	مُؤْمِن	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
+4-5	عليه	_	_	_	_	_	_	_	_
+4	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
+5	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+6	كافة	كافَّة	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ك.ف.ف|Diac=كافَةً|SpaceAfter=No
+7	،	،	PUNCT	_	_	_	_	_	_
+8-9	ولا	_	_	_	_	_	_	_	_
+8	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+9	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+10	يحل	حَلّ	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.ل.ل|Diac=يَحِلّ
+11-12	لهم	_	_	_	_	_	_	_	_
+11	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
+12	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+13	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+14	قيام	قِيام	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ق.و.م|Diac=قِيامٌ
+15-16	عليه	_	_	_	_	_	_	_	SpaceAfter=No
+15	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
+16	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+17	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-28
+# sent_id = medina-28.1
+# text = وإنه لا يحل لمؤمن أقر بما في هذه الصحيفة، وآمن بالله واليوم الآخر، أن ينصر محدثا ولا يؤويه،
+1-3	وإنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+5	يحل	حَلّ	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.ل.ل|Diac=يَحِلّ
+6-7	لمؤمن	_	_	_	_	_	_	_	_
+6	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+7	مؤمن	مُؤْمِن	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.م.ن|Diac=مُؤْمِنٍ
+8	أقر	أَقَرّ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.ر.ر|Diac=أَقَرَّ
+9-10	بما	_	_	_	_	_	_	_	_
+9	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+10	ما	مَا	PRON	_	PronType=Rel	_	_	_	Diac=مَا
+11	في	فِي	ADP	_	_	_	_	_	Diac=فِي
+12	هذه	هٰذا	DET	_	Gender=Fem|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذِهِ
+13	الصحيفة	صَحِيفَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ص.ح.ف|Diac=الصَّحِيفَةِ|SpaceAfter=No
+14	،	،	PUNCT	_	_	_	_	_	_
+15-16	وآمن	_	_	_	_	_	_	_	_
+15	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+16	آمن	آمَن	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.م.ن|Diac=آمَنَ
+17-18	بالله	_	_	_	_	_	_	_	_
+17	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+18	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰهِ
+19-20	واليوم	_	_	_	_	_	_	_	_
+19	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+20	اليوم	يَوْم	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ي.و.م|Diac=اليَوْمِ
+21	الآخر	آخِر	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=أ.خ.ر|Diac=الآخِرِ|SpaceAfter=No
+22	،	،	PUNCT	_	_	_	_	_	_
+23	أن	أَنْ	SCONJ	_	_	_	_	_	Diac=أَنْ
+24	ينصر	نَصَر	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ن.ص.ر|Diac=يَنْصُر
+25	محدثا	مُحْدِث	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ح.د.ث|Diac=مُحْدِثاً
+26-27	ولا	_	_	_	_	_	_	_	_
+26	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+27	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+28-29	يؤويه	_	_	_	_	_	_	_	SpaceAfter=No
+28	يؤوي	آوَى	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.و.ي|Diac=يُؤْوِي
+29	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+30	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-29
+# sent_id = medina-29.1
+# text = وأنه من نصره أو آواه، فإن عليه لعنة الله وغضبه يوم القيامة، ولا يؤخذ منه صرف ولا عدل،
+1-3	وأنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	أن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+5-6	نصره	_	_	_	_	_	_	_	_
+5	نصر	نَصَر	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ن.ص.ر|Diac=نَصَرَ
+6	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+7	أو	أَو	CCONJ	_	_	_	_	_	Diac=أَوْ
+8-9	آواه	_	_	_	_	_	_	_	SpaceAfter=No
+8	آوا	آوَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.و.ي|Diac=آوَى
+9	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+10	،	،	PUNCT	_	_	_	_	_	_
+11-12	فإن	_	_	_	_	_	_	_	_
+11	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+12	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+13-14	عليه	_	_	_	_	_	_	_	_
+13	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
+14	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+15	لعنة	لَعْنَة	NOUN	_	Case=Nom|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ل.ع.ن|Diac=لَعْنَةُ
+16	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+17-19	وغضبه	_	_	_	_	_	_	_	_
+17	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+18	غضب	غَضَب	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=غ.ض.ب|Diac=غَضَبِ
+19	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+20	يوم	يَوْم	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ي.و.م|Diac=يَوْمَ
+21	القيامة	قِيامَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ق.و.م|Diac=القِيامَةِ|SpaceAfter=No
+22	،	،	PUNCT	_	_	_	_	_	_
+23-24	ولا	_	_	_	_	_	_	_	_
+23	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+24	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+25	يؤخذ	أَخَذ	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=أ.خ.ذ|Diac=يُؤْخَذُ
+26-27	منه	_	_	_	_	_	_	_	_
+26	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+27	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+28	صرف	صَرْف	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ص.ر.ف|Diac=صَرْفٌ
+29-30	ولا	_	_	_	_	_	_	_	_
+29	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+30	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+31	عدل	عَدْل	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ع.د.ل|Diac=عَدْلٌ|SpaceAfter=No
+32	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-30
+# sent_id = medina-30.1
+# text = وإنكم مهما اختلفتم فيه من شيء، فإن مرده إلى الله عز وجل، وإلى محمد صلى الله عليه وسلم،
+1-3	وإنكم	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	كم	أَنْتُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=2|PronType=Prs	_	_	_	Diac=كُم
+4	مهما	مَهْما	SCONJ	_	_	_	_	_	Diac=مَهْما
+5	اختلفتم	اِخْتَلَف	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ل.ف|Diac=اِخْتَلَفْتُم
+6-7	فيه	_	_	_	_	_	_	_	_
+6	في	فِي	ADP	_	_	_	_	_	Diac=فِي
+7	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+8	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+9	شيء	شَيْء	NOUN	_	Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ش.ي.أ|Diac=شَيْء|SpaceAfter=No
+10	،	،	PUNCT	_	_	_	_	_	_
+11-12	فإن	_	_	_	_	_	_	_	_
+11	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+12	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+13-14	مرده	_	_	_	_	_	_	_	_
+13	مرد	مَرَدّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ر.د.د|Diac=مَرَدَّ
+14	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+15	إلى	إِلَى	ADP	_	_	_	_	_	Diac=إِلَى
+16	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+17	عز	عَزّ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ز.ز|Diac=عَزَّ
+18-19	وجل	_	_	_	_	_	_	_	SpaceAfter=No
+18	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+19	جل	جَلّ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ج.ل.ل|Diac=جَلَّ
+20	،	،	PUNCT	_	_	_	_	_	_
+21-22	وإلى	_	_	_	_	_	_	_	_
+21	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+22	إلى	إِلَى	ADP	_	_	_	_	_	Diac=إِلَى
+23	محمد	مُحَمَّد	PROPN	_	_	_	_	_	Diac=مُحَمَّد
+24	صلى	صَلَّى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ص.ل.و|Diac=صَلَّى
+25	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+26-27	عليه	_	_	_	_	_	_	_	_
+26	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
+27	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+28-29	وسلم	_	_	_	_	_	_	_	SpaceAfter=No
+28	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+29	سلم	سَلَّم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=س.ل.م|Diac=سَلَّمَ
+30	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-31
+# sent_id = medina-31.1
+# text = وإن اليهود ينفقون مع المؤمنين ما داموا محاربين،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	اليهود	يَهُودِيّ	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=اليَهُودَ
+4	ينفقون	أَنْفَق	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ن.ف.ق|Diac=يُنْفِقُونَ
+5	مع	مَع	ADP	_	_	_	_	_	Diac=مَعَ
+6	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
+7	ما	مَا	PART	_	Polarity=Neg	_	_	_	Diac=ما
+8	داموا	دَامَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=د.و.م|Diac=دامُوا
+9	محاربين	مُحارِب	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Plur	_	_	_	Root=ح.ر.ب|Diac=مُحارِبِينَ|SpaceAfter=No
+10	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-32
+# sent_id = medina-32.1
+# text = وإن يهود بني عوف أمة مع المؤمنين، لليهود دينهم، وللمسلمين دينهم، مواليهم وأنفسهم، إلا من ظلم وأثم، فإنه لا يوتغ إلا نفسه، وأهل بيته،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	يهود	يَهُودِيّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودَ
+4	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+5	عوف	عَوْف	PROPN	_	_	_	_	_	Diac=عَوْف
+6	أمة	أُمَّة	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=أ.م.م|Diac=أُمَّةٌ
+7	مع	مَع	ADP	_	_	_	_	_	Diac=مَعَ
+8	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ|SpaceAfter=No
+9	،	،	PUNCT	_	_	_	_	_	_
+10-11	لليهود	_	_	_	_	_	_	_	_
+10	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+11	ليهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=ليَهُودِ
+12-13	دينهم	_	_	_	_	_	_	_	SpaceAfter=No
+12	دين	دِين	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=د.ي.ن|Diac=دِينُ
+13	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+14	،	،	PUNCT	_	_	_	_	_	_
+15-17	وللمسلمين	_	_	_	_	_	_	_	_
+15	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+16	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+17	لمسلمين	مُسْلِم	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=س.ل.م|Diac=لمُسْلِمِينَ
+18-19	دينهم	_	_	_	_	_	_	_	SpaceAfter=No
+18	دين	دِين	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=د.ي.ن|Diac=دِينُ
+19	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+20	،	،	PUNCT	_	_	_	_	_	_
+21-22	مواليهم	_	_	_	_	_	_	_	_
+21	موالي	مَوْلَى	NOUN	_	Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=و.ل.ي|Diac=مَوالِيَ
+22	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+23-25	وأنفسهم	_	_	_	_	_	_	_	SpaceAfter=No
+23	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+24	أنفس	نَفْس	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ن.ف.س|Diac=أَنْفُسِ
+25	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+26	،	،	PUNCT	_	_	_	_	_	_
+27	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+28	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+29	ظلم	ظَلَم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ظ.ل.م|Diac=ظَلَمَ
+30-31	وأثم	_	_	_	_	_	_	_	SpaceAfter=No
+30	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+31	أثم	أَثِم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.ث.م|Diac=أَثِمَ
+32	،	،	PUNCT	_	_	_	_	_	_
+33-35	فإنه	_	_	_	_	_	_	_	_
+33	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+34	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+35	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+36	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+37	يوتغ	أَوْتَغ	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=و.ت.غ|Diac=يُوتِغُ
+38	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+39-40	نفسه	_	_	_	_	_	_	_	SpaceAfter=No
+39	نفس	نَفْس	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ن.ف.س|Diac=نَفْسَ
+40	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+41	،	،	PUNCT	_	_	_	_	_	_
+42-43	وأهل	_	_	_	_	_	_	_	_
+42	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+43	أهل	أَهْل	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ه.ل|Diac=أَهْلَ
+44-45	بيته	_	_	_	_	_	_	_	SpaceAfter=No
+44	بيت	بَيْت	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ي.ت|Diac=بَيْتِ
+45	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+46	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-33
+# sent_id = medina-33.1
+# text = وإن ليهود بني النجار مثل ما ليهود بني عوف،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3-4	ليهود	_	_	_	_	_	_	_	_
+3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
+5	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+6	النجار	النَّجّار	PROPN	_	_	_	_	_	Diac=النَّجّارِ
+7	مثل	مِثْل	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=م.ث.ل|Diac=مِثْلَ
+8	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
+9-10	ليهود	_	_	_	_	_	_	_	_
+9	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+10	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
+11	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+12	عوف	عَوْف	PROPN	_	_	_	_	_	Diac=عَوْف|SpaceAfter=No
+13	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-34
+# sent_id = medina-34.1
+# text = وإن ليهود بني الحارث مثل ما ليهود بني عوف،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3-4	ليهود	_	_	_	_	_	_	_	_
+3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
+5	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+6	الحارث	الحارِث	PROPN	_	_	_	_	_	Diac=الحارِثِ
+7	مثل	مِثْل	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=م.ث.ل|Diac=مِثْلَ
+8	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
+9-10	ليهود	_	_	_	_	_	_	_	_
+9	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+10	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
+11	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+12	عوف	عَوْف	PROPN	_	_	_	_	_	Diac=عَوْف|SpaceAfter=No
+13	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-35
+# sent_id = medina-35.1
+# text = وإن ليهود بني ساعدة مثل ما ليهود بني عوف،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3-4	ليهود	_	_	_	_	_	_	_	_
+3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
+5	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+6	ساعدة	ساعِدَة	PROPN	_	_	_	_	_	Diac=ساعِدَةَ
+7	مثل	مِثْل	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=م.ث.ل|Diac=مِثْلَ
+8	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
+9-10	ليهود	_	_	_	_	_	_	_	_
+9	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+10	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
+11	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+12	عوف	عَوْف	PROPN	_	_	_	_	_	Diac=عَوْف|SpaceAfter=No
+13	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-36
+# sent_id = medina-36.1
+# text = وإن ليهود بني جشم مثل ما ليهود بني عوف،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3-4	ليهود	_	_	_	_	_	_	_	_
+3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
+5	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+6	جشم	جُشَم	PROPN	_	_	_	_	_	Diac=جُشَمَ
+7	مثل	مِثْل	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=م.ث.ل|Diac=مِثْلُ
+8	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
+9-10	ليهود	_	_	_	_	_	_	_	_
+9	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+10	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
+11	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+12	عوف	عَوْف	PROPN	_	_	_	_	_	Diac=عَوْف|SpaceAfter=No
+13	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-37
+# sent_id = medina-37.1
+# text = وإن ليهود بني الأوس مثل ما ليهود بني عوف،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3-4	ليهود	_	_	_	_	_	_	_	_
+3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
+5	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+6	الأوس	أَوْس	PROPN	_	Definite=Def	_	_	_	Diac=الأَوْس
+7	مثل	مِثْل	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=م.ث.ل|Diac=مِثْلَ
+8	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
+9-10	ليهود	_	_	_	_	_	_	_	_
+9	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+10	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
+11	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+12	عوف	عَوْف	PROPN	_	_	_	_	_	Diac=عَوْف|SpaceAfter=No
+13	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-38
+# sent_id = medina-38.1
+# text = وإن ليهود بني ثعلبة مثل ما ليهود بني عوف، إلا من ظلم وأثم، فإنه لا يوتغ إلا نفسه وأهل بيته،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3-4	ليهود	_	_	_	_	_	_	_	_
+3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
+5	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+6	ثعلبة	ثَعْلَبَة	PROPN	_	_	_	_	_	Diac=ثَعْلَبَةَ
+7	مثل	مِثْل	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=م.ث.ل|Diac=مِثْلَ
+8	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
+9-10	ليهود	_	_	_	_	_	_	_	_
+9	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+10	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
+11	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+12	عوف	عَوْف	PROPN	_	_	_	_	_	Diac=عَوْف|SpaceAfter=No
+13	،	،	PUNCT	_	_	_	_	_	_
+14	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+15	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+16	ظلم	ظَلَم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ظ.ل.م|Diac=ظَلَمَ
+17-18	وأثم	_	_	_	_	_	_	_	SpaceAfter=No
+17	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+18	أثم	أَثِم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.ث.م|Diac=أَثِمَ
+19	،	،	PUNCT	_	_	_	_	_	_
+20-22	فإنه	_	_	_	_	_	_	_	_
+20	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+21	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+22	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+23	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+24	يوتغ	أَوْتَغ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=و.ت.غ|Diac=يُوتِغُ
+25	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+26-27	نفسه	_	_	_	_	_	_	_	_
+26	نفس	نَفْس	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ن.ف.س|Diac=نَفْسَ
+27	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+28-29	وأهل	_	_	_	_	_	_	_	_
+28	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+29	أهل	أَهْل	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ه.ل|Diac=أَهْلَ
+30-31	بيته	_	_	_	_	_	_	_	SpaceAfter=No
+30	بيت	بَيْت	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ي.ت|Diac=بَيْتِ
+31	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+32	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-39
+# sent_id = medina-39.1
+# text = وإن جفنة بطن من ثعلبة كأنفسهم،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	جفنة	جَفْنَة	PROPN	_	_	_	_	_	Diac=جَفْنَةَ
+4	بطن	بَطْن	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ب.ط.ن|Diac=بَطْنٌ
+5	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+6	ثعلبة	ثَعْلَبَة	PROPN	_	_	_	_	_	Diac=ثَعْلَبَةَ
+7-9	كأنفسهم	_	_	_	_	_	_	_	SpaceAfter=No
+7	ك	كَ	ADP	_	_	_	_	_	Diac=كَ
+8	أنفس	نَفْس	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ن.ف.س|Diac=أَنْفُسِ
+9	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+10	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-40
+# sent_id = medina-40.1
+# text = وإن لبني الشطيبة مثل ما ليهود بني عوف،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3-4	لبني	_	_	_	_	_	_	_	_
+3	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+4	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+5	الشطيبة	الشُّطَيْبَة	PROPN	_	_	_	_	_	Diac=الشُّطَيْبَةِ
+6	مثل	مِثْل	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=م.ث.ل|Diac=مِثْلُ
+7	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
+8-9	ليهود	_	_	_	_	_	_	_	_
+8	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+9	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودِ
+10	بني	اِبْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ب.ن.ي|Diac=بَنِي
+11	عوف	عَوْف	PROPN	_	_	_	_	_	Diac=عَوْف|SpaceAfter=No
+12	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-41
+# sent_id = medina-41.1
+# text = وإن البر دون الإثم،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	البر	بِرّ	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ب.ر.ر|Diac=البِرَّ
+4	دون	دُون	ADP	_	_	_	_	_	Diac=دُونَ
+5	الإثم	إِثْم	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=أ.ث.م|Diac=الإِثْمِ|SpaceAfter=No
+6	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-42
+# sent_id = medina-42.1
+# text = وإن موالي ثعلبة كأنفسهم،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	موالي	مَوْلَى	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=و.ل.ي|Diac=مَوالِي
+4	ثعلبة	ثَعْلَبَة	PROPN	_	_	_	_	_	Diac=ثَعْلَبَةَ
+5-7	كأنفسهم	_	_	_	_	_	_	_	SpaceAfter=No
+5	ك	كَ	ADP	_	_	_	_	_	Diac=كَ
+6	أنفس	نَفْس	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ن.ف.س|Diac=أَنْفُسِ
+7	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+8	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-43
+# sent_id = medina-43.1
+# text = وإن بطانة يهود كأنفسهم،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	بطانة	بَطانَة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ب.ط.ن|Diac=بَطانَةَ
+4	يهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودٍ
+5-7	كأنفسهم	_	_	_	_	_	_	_	SpaceAfter=No
+5	ك	كَ	ADP	_	_	_	_	_	Diac=كَ
+6	أنفس	نَفْس	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ن.ف.س|Diac=أَنْفُسِ
+7	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+8	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-44
+# sent_id = medina-44.1
+# text = وإنه لا يخرج منهم أحد إلا بإذن محمد صلى الله عليه وسلم،
+1-3	وإنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+5	يخرج	خَرَج	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ر.ج|Diac=يَخْرُج
+6-7	منهم	_	_	_	_	_	_	_	_
+6	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+7	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+8	أحد	أَحَد	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.ح.د|Diac=أَحَدٌ
+9	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+10-11	بإذن	_	_	_	_	_	_	_	_
+10	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+11	إذن	إِذْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ذ.ن|Diac=إِذْنِ
+12	محمد	مُحَمَّد	PROPN	_	_	_	_	_	Diac=مُحَمَّد
+13	صلى	صَلَّى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ص.ل.و|Diac=صَلَّى
+14	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+15-16	عليه	_	_	_	_	_	_	_	_
+15	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
+16	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+17-18	وسلم	_	_	_	_	_	_	_	SpaceAfter=No
+17	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+18	سلم	سَلَّم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=س.ل.م|Diac=سَلَّمَ
+19	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-45
+# sent_id = medina-45.1
+# text = وإنه لا ينحجز على ثأر جرح،
+1-3	وإنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+5	ينحجز	اِنْحَجَز	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.ج.ز|Diac=يَنْحَجِزُ
+6	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+7	ثأر	ثَأْر	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ث.#.ر|Diac=ثَأْرِ
+8	جرح	جُرْح	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ج.ر.ح|Diac=جُرْحٍ|SpaceAfter=No
+9	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-46
+# sent_id = medina-46.1
+# text = وإنه من فتك فبنفسه فتك، وأهل بيته، إلا من ظلم،
+1-3	وإنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	من	مَن	PRON	_	_	_	_	_	Diac=مَنْ
+5	فتك	فَتَك	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.ت.ك|Diac=فَتَكَ
+6-9	فبنفسه	_	_	_	_	_	_	_	_
+6	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+7	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+8	نفس	نَفْس	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ن.ف.س|Diac=نَفْسِ
+9	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+10	فتك	فَتَك	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.ت.ك|Diac=فَتَكَ|SpaceAfter=No
+11	،	،	PUNCT	_	_	_	_	_	_
+12-13	وأهل	_	_	_	_	_	_	_	_
+12	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+13	أهل	أَهْل	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ه.ل|Diac=أَهْلُ
+14-15	بيته	_	_	_	_	_	_	_	SpaceAfter=No
+14	بيت	بَيْت	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ب.ي.ت|Diac=بَيْتِ
+15	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+16	،	،	PUNCT	_	_	_	_	_	_
+17	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+18	من	مَن	PRON	_	_	_	_	_	Diac=مَنْ
+19	ظلم	ظَلَم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ظ.ل.م|Diac=ظَلَمَ|SpaceAfter=No
+20	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-47
+# sent_id = medina-47.1
+# text = وإن الله على أبر هذا،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+5	أبر	أَبَرّ	ADJ	_	Case=Gen|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ب.ر.ر|Diac=أَبَرِّ
+6	هذا	هٰذا	DET	_	Gender=Masc|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذا|SpaceAfter=No
+7	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-48
+# sent_id = medina-48.1
+# text = وإن على اليهود نفقتهم وعلى المسلمين نفقتهم،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+4	اليهود	يَهُودِيّ	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=اليَهُودِ
+5-6	نفقتهم	_	_	_	_	_	_	_	_
+5	نفقت	نَفَقَة	NOUN	_	Case=Nom|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ن.ف.ق|Diac=نَفَقَتُ
+6	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+7-8	وعلى	_	_	_	_	_	_	_	_
+7	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+8	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+9	المسلمين	مُسْلِم	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=س.ل.م|Diac=المُسْلِمِينَ
+10-11	نفقتهم	_	_	_	_	_	_	_	SpaceAfter=No
+10	نفقت	نَفَقَة	NOUN	_	Case=Nom|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ن.ف.ق|Diac=نَفَقَتُ
+11	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+12	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-49
+# sent_id = medina-49.1
+# text = وإن بينهم النصر على من حارب أهل هذه الصحيفة،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3-4	بينهم	_	_	_	_	_	_	_	_
+3	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+4	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+5	النصر	نَصْر	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ن.ص.ر|Diac=النَّصْرُ
+6	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+7	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+8	حارب	حارَب	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.ر.ب|Diac=حارَبَ
+9	أهل	أَهْل	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ه.ل|Diac=أَهْلَ
+10	هذه	هٰذا	DET	_	Gender=Fem|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذِهِ
+11	الصحيفة	صَحِيفَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ص.ح.ف|Diac=الصَّحِيفَةِ|SpaceAfter=No
+12	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-50
+# sent_id = medina-50.1
+# text = وإن بينهم النصح والنصيحة، والبر دون الإثم،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3-4	بينهم	_	_	_	_	_	_	_	_
+3	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+4	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+5	النصح	نَصْح	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ن.ص.ح|Diac=النَّصْحُ
+6-7	والنصيحة	_	_	_	_	_	_	_	SpaceAfter=No
+6	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+7	النصيحة	نَصِيحَة	NOUN	_	Case=Nom|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ن.ص.ح|Diac=النَّصِيحَةُ
+8	،	،	PUNCT	_	_	_	_	_	_
+9-10	والبر	_	_	_	_	_	_	_	_
+9	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+10	البر	بِرّ	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ب.ر.ر|Diac=البِرَّ
+11	دون	دُون	ADP	_	_	_	_	_	Diac=دُونَ
+12	الإثم	إِثْم	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=أ.ث.م|Diac=الإِثْمِ|SpaceAfter=No
+13	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-51
+# sent_id = medina-51.1
+# text = وإنه لم يأثم امرؤ بحليفه،
+1-3	وإنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	لم	لَم	PART	_	Polarity=Neg	_	_	_	Diac=لَمْ
+5	يأثم	أَثِم	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=#.ث.م|Diac=يَأْثَم
+6	امرؤ	اِمْرُؤ	NOUN	_	Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=م.ر.أ|Diac=اِمْرُؤ
+7-9	بحليفه	_	_	_	_	_	_	_	SpaceAfter=No
+7	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+8	حليف	حَلِيف	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ح.ل.ف|Diac=حَلِيفِ
+9	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+10	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-52
+# sent_id = medina-52.1
+# text = وإن النصر للمظلوم،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	النصر	نَصْر	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ن.ص.ر|Diac=النَّصْرَ
+4-5	للمظلوم	_	_	_	_	_	_	_	SpaceAfter=No
+4	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+5	لمظلوم	مَظْلُوم	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ظ.ل.م|Diac=لمَظْلُومِ
+6	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-53
+# sent_id = medina-53.1
+# text = وإن اليهود ينفقون مع المؤمنين ما داموا محاربين،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	اليهود	يَهُودِيّ	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=اليَهُودَ
+4	ينفقون	أَنْفَق	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ن.ف.ق|Diac=يُنْفِقُونَ
+5	مع	مَع	ADP	_	_	_	_	_	Diac=مَعَ
+6	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ
+7	ما	مَا	PART	_	Polarity=Neg	_	_	_	Diac=ما
+8	داموا	دَامَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=د.و.م|Diac=دامُوا
+9	محاربين	مُحارِب	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Plur	_	_	_	Root=ح.ر.ب|Diac=مُحارِبِينَ|SpaceAfter=No
+10	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-54
+# sent_id = medina-54.1
+# text = وإن يثرب حرام جوفها لأهل هذه الصحيفة،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	يثرب	يَثْرِب	PROPN	_	_	_	_	_	Diac=يَثْرِب
+4	حرام	حَرام	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ح.ر.م|Diac=حَرامُ
+5-6	جوفها	_	_	_	_	_	_	_	_
+5	جوف	جَوْف	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ج.و.ف|Diac=جَوْفِ
+6	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+7-8	لأهل	_	_	_	_	_	_	_	_
+7	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+8	أهل	أَهْل	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ه.ل|Diac=أَهْلِ
+9	هذه	هٰذا	DET	_	Gender=Fem|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذِهِ
+10	الصحيفة	صَحِيفَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ص.ح.ف|Diac=الصَّحِيفَةِ|SpaceAfter=No
+11	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-55
+# sent_id = medina-55.1
+# text = وإن الجار كالنفس غير مضار ولا آثم،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	الجار	جَار	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ج.و.ر|Diac=الجارَ
+4-5	كالنفس	_	_	_	_	_	_	_	_
+4	ك	كَ	ADP	_	_	_	_	_	Diac=كَ
+5	النفس	نَفْس	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ن.ف.س|Diac=النَّفْسِ
+6	غير	غَيْر	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=غ.ي.ر|Diac=غَيْرُ
+7	مضار	مُضارّ	ADJ	_	Case=Gen|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ض.ر.ر|Diac=مُضارٍّ
+8-9	ولا	_	_	_	_	_	_	_	_
+8	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+9	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+10	آثم	آثِم	ADJ	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.ث.م|Diac=آثِمٌ|SpaceAfter=No
+11	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-56
+# sent_id = medina-56.1
+# text = وإنه لا تجار حرمة إلا بإذن أهلها،
+1-3	وإنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+5	تجار	أَجار	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=ج.و.ر|Diac=تُجارُ
+6	حرمة	حُرْمَة	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ح.ر.م|Diac=حُرْمَةٌ
+7	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+8-9	بإذن	_	_	_	_	_	_	_	_
+8	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+9	إذن	إِذْن	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ذ.ن|Diac=إِذْنِ
+10-11	أهلها	_	_	_	_	_	_	_	SpaceAfter=No
+10	أهل	أَهْل	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ه.ل|Diac=أَهْلِ
+11	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+12	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-57
+# sent_id = medina-57.1
+# text = وإنه ما كان بين أهل هذه الصحيفة من حدث أو اشتجار يخاف فساده، فإن مرده إلى الله عز وجل، وإلى محمد رسول الله صلى الله عليه وسلم،
+1-3	وإنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	ما	مَا	PART	_	Polarity=Neg	_	_	_	Diac=ما
+5	كان	كَانَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.و.ن|Diac=كانَ
+6	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+7	أهل	أَهْل	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ه.ل|Diac=أَهْلِ
+8	هذه	هٰذا	DET	_	Gender=Fem|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذِهِ
+9	الصحيفة	صَحِيفَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ص.ح.ف|Diac=الصَّحِيفَةِ
+10	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+11	حدث	حَدَث	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ح.د.ث|Diac=حَدَثٍ
+12	أو	أَو	CCONJ	_	_	_	_	_	Diac=أَوْ
+13	اشتجار	اِشْتِجار	NOUN	_	_	_	_	_	Root=ش.ج.ر|Diac=اِشْتِجارٍ
+14	يخاف	خَافَ	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.و.ف|Diac=يَخاف
+15-16	فساده	_	_	_	_	_	_	_	SpaceAfter=No
+15	فساد	فَساد	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ف.س.د|Diac=فَسادَ
+16	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+17	،	،	PUNCT	_	_	_	_	_	_
+18-19	فإن	_	_	_	_	_	_	_	_
+18	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+19	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+20-21	مرده	_	_	_	_	_	_	_	_
+20	مرد	مَرَدّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ر.د.د|Diac=مَرَدَّ
+21	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+22	إلى	إِلَى	ADP	_	_	_	_	_	Diac=إِلَى
+23	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+24	عز	عَزّ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.ز.ز|Diac=عَزَّ
+25-26	وجل	_	_	_	_	_	_	_	SpaceAfter=No
+25	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+26	جل	جَلّ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ج.ل.ل|Diac=جَلَّ
+27	،	،	PUNCT	_	_	_	_	_	_
+28-29	وإلى	_	_	_	_	_	_	_	_
+28	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+29	إلى	إِلَى	ADP	_	_	_	_	_	Diac=إِلَى
+30	محمد	مُحَمَّد	PROPN	_	_	_	_	_	Diac=مُحَمَّد
+31	رسول	رَسُول	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ر.س.ل|Diac=رَسُولِ
+32	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+33	صلى	صَلَّى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ص.ل.و|Diac=صَلَّى
+34	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+35-36	عليه	_	_	_	_	_	_	_	_
+35	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
+36	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+37-38	وسلم	_	_	_	_	_	_	_	SpaceAfter=No
+37	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+38	سلم	سَلَّم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=س.ل.م|Diac=سَلَّمَ
+39	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-58
+# sent_id = medina-58.1
+# text = وإن الله على أتقى ما في هذه الصحيفة وأبره،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+5	أتقى	أَتْقَى	NOUN	_	Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ت.ق.#|Diac=أَتْقَى
+6	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
+7	في	فِي	ADP	_	_	_	_	_	Diac=فِي
+8	هذه	هٰذا	DET	_	Gender=Fem|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذِهِ
+9	الصحيفة	صَحِيفَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ص.ح.ف|Diac=الصَّحِيفَةِ
+10-12	وأبره	_	_	_	_	_	_	_	SpaceAfter=No
+10	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+11	أبر	أَبَرّ	ADJ	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.ر.ر|Diac=أَبَرِّ
+12	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+13	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-59
+# sent_id = medina-59.1
+# text = وإنه لا تجار قريش ولا من نصرها،
+1-3	وإنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+5	تجار	أَجار	VERB	_	Aspect=Imp|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=ج.و.ر|Diac=تُجارُ
+6	قريش	قُرَيْش	PROPN	_	_	_	_	_	Diac=قُرَيْشٍ
+7-8	ولا	_	_	_	_	_	_	_	_
+7	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+8	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+9	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+10-11	نصرها	_	_	_	_	_	_	_	SpaceAfter=No
+10	نصر	نَصَر	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ن.ص.ر|Diac=نَصَرَ
+11	ها	هِيَ	PRON	_	Case=Acc|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
+12	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-60
+# sent_id = medina-60.1
+# text = وإن بينهم النصر على من دهم يثرب،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3-4	بينهم	_	_	_	_	_	_	_	_
+3	بين	بَيْن	ADP	_	_	_	_	_	Diac=بَيِّنَ
+4	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+5	النصر	نَصْر	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ن.ص.ر|Diac=النَّصْرُ
+6	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+7	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+8	دهم	دَهَم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=د.ه.م|Diac=دَهَمَ
+9	يثرب	يَثْرِب	PROPN	_	_	_	_	_	Diac=يَثْرِب|SpaceAfter=No
+10	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-61
+# sent_id = medina-61.1
+# text = وإذا دعوا إلى صلح يصالحونه ويلبسونه، فإنهم يصالحونه ويلبسونه،
+1-2	وإذا	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إذا	إِذا	SCONJ	_	_	_	_	_	Diac=إِذا
+3	دعوا	دَعا	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=د.ع.و|Diac=دَعَوْا
+4	إلى	إِلَى	ADP	_	_	_	_	_	Diac=إِلَى
+5	صلح	صُلْح	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ص.ل.ح|Diac=صُلْحٍ
+6-7	يصالحونه	_	_	_	_	_	_	_	_
+6	يصالحون	صالَح	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ص.ل.ح|Diac=يُصالِحُونَ
+7	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+8-10	ويلبسونه	_	_	_	_	_	_	_	SpaceAfter=No
+8	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+9	يلبسون	لَبِس	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ل.ب.س|Diac=يَلْبَسُونَ
+10	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+11	،	،	PUNCT	_	_	_	_	_	_
+12-14	فإنهم	_	_	_	_	_	_	_	_
+12	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+13	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+14	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+15-16	يصالحونه	_	_	_	_	_	_	_	_
+15	يصالحون	صالَح	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ص.ل.ح|Diac=يُصالِحُونَ
+16	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+17-19	ويلبسونه	_	_	_	_	_	_	_	SpaceAfter=No
+17	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+18	يلبسون	لَبِس	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ل.ب.س|Diac=يَلْبَسُونَ
+19	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+20	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-62
+# sent_id = medina-62.1
+# text = وإنهم إذا دعوا إلى مثل ذلك فإنه لهم على المؤمنين، إلا من حارب في الدين، على كل أناس حصتهم من جانبهم الذي قبلهم،
+1-3	وإنهم	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+4	إذا	إِذا	SCONJ	_	_	_	_	_	Diac=إِذا
+5	دعوا	دَعا	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=د.ع.و|Diac=دَعَوْا
+6	إلى	إِلَى	ADP	_	_	_	_	_	Diac=إِلَى
+7	مثل	مِثْل	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=م.ث.ل|Diac=مِثْلِ
+8	ذلك	ذٰلِكَ	DET	_	Gender=Masc|Number=Sing|PronType=Dem	_	_	_	Diac=ذٰلِكَ
+9-11	فإنه	_	_	_	_	_	_	_	_
+9	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
+10	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+11	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+12-13	لهم	_	_	_	_	_	_	_	_
+12	ل	لِ	ADP	_	_	_	_	_	Diac=لَ
+13	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+14	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+15	المؤمنين	مُؤْمِن	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=أ.م.ن|Diac=المُؤْمِنِينَ|SpaceAfter=No
+16	،	،	PUNCT	_	_	_	_	_	_
+17	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+18	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+19	حارب	حارَب	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.ر.ب|Diac=حارَبَ
+20	في	فِي	ADP	_	_	_	_	_	Diac=فِي
+21	الدين	دِين	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=د.ي.ن|Diac=الدِّينِ|SpaceAfter=No
+22	،	،	PUNCT	_	_	_	_	_	_
+23	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+24	كل	كُلّ	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ك.ل.ل|Diac=كُلِّ
+25	أناس	إِنْسان	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Plur	_	_	_	Root=أ.ن.س|Diac=أُناسٍ
+26-27	حصتهم	_	_	_	_	_	_	_	_
+26	حصت	حِصَّة	NOUN	_	Case=Nom|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ح.ص.ص|Diac=حِصَّتُ
+27	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+28	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+29-30	جانبهم	_	_	_	_	_	_	_	_
+29	جانب	جانِب	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ج.ن.ب|Diac=جانِبِ
+30	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هِم
+31	الذي	الَّذِي	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=الَّذِي
+32-33	قبلهم	_	_	_	_	_	_	_	SpaceAfter=No
+32	قبل	قِبَل	NOUN	_	Case=Acc|Definite=Cons	_	_	_	Root=ق.ب.ل|Diac=قِبَلَ
+33	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+34	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-63
+# sent_id = medina-63.1
+# text = وإن يهود الأوس، مواليهم وأنفسهم، على مثل ما لأهل هذه الصحيفة.
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	يهود	يَهُودِيّ	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Plur	_	_	_	Root=ي.ه.د|Diac=يَهُودَ
+4	الأوس	أَوْس	NOUN	_	Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=#.#.س|Diac=الأَوْس|SpaceAfter=No
+5	،	،	PUNCT	_	_	_	_	_	_
+6-7	مواليهم	_	_	_	_	_	_	_	_
+6	موالي	مَوْلَى	NOUN	_	Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=و.ل.ي|Diac=مَوالِيَ
+7	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+8-10	وأنفسهم	_	_	_	_	_	_	_	SpaceAfter=No
+8	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+9	أنفس	نَفْس	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ن.ف.س|Diac=أَنْفُسَ
+10	هم	هُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
+11	،	،	PUNCT	_	_	_	_	_	_
+12	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+13	مثل	مِثْل	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=م.ث.ل|Diac=مِثْلِ
+14	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
+15-16	لأهل	_	_	_	_	_	_	_	_
+15	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+16	أهل	أَهْل	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ه.ل|Diac=أَهْلِ
+17	هذه	هٰذا	DET	_	Gender=Fem|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذِهِ
+18	الصحيفة	صَحِيفَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ص.ح.ف|Diac=الصَّحِيفَةِ|SpaceAfter=No
+19	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = medina-63.2
+# text = مع البر المحض؟
+1	مع	مَع	ADP	_	_	_	_	_	Diac=مَعَ
+2	البر	بِرّ	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ب.ر.ر|Diac=البِرَّ
+3	المحض	مَحْض	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=م.ح.ض|Diac=المَحْضِ|SpaceAfter=No
+4	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = medina-63.3
+# text = من أهل هذه الصحيفة.
+1	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+2	أهل	أَهْل	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ه.ل|Diac=أَهْلِ
+3	هذه	هٰذا	DET	_	Gender=Fem|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذِهِ
+4	الصحيفة	صَحِيفَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ص.ح.ف|Diac=الصَّحِيفَةِ|SpaceAfter=No
+5	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-64
+# sent_id = medina-64.1
+# text = قال ابن هشام:
+1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
+2	ابن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي|Diac=اِبْن
+3	هشام	هِشام	PROPN	_	_	_	_	_	Diac=هِشام|SpaceAfter=No
+4	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = medina-64.2
+# text = ويقال:
+1-2	ويقال	_	_	_	_	_	_	_	SpaceAfter=No
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	يقال	قَالَ	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=ق.و.ل|Diac=يُقال
+3	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = medina-64.3
+# text = مع البر المحسن من أهل هذه الصحيفة.
+1	مع	مَع	ADP	_	_	_	_	_	Diac=مَعَ
+2	البر	بِرّ	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ب.ر.ر|Diac=البِرَّ
+3	المحسن	مُحْسِن	ADJ	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ح.س.ن|Diac=المُحْسِنِ
+4	من	مِن	ADP	_	_	_	_	_	Diac=مِن
+5	أهل	أَهْل	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=أ.ه.ل|Diac=أَهْلِ
+6	هذه	هٰذا	DET	_	Gender=Fem|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذِهِ
+7	الصحيفة	صَحِيفَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ص.ح.ف|Diac=الصَّحِيفَةِ|SpaceAfter=No
+8	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-65
+# sent_id = medina-65.1
+# text = قال ابن إسحاق:
+1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
+2	ابن	اِبْن	NOUN	_	_	_	_	_	Root=ب.ن.ي|Diac=اِبْن
+3	إسحاق	إِسْحاق	PROPN	_	_	_	_	_	Diac=إِسْحاق|SpaceAfter=No
+4	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# sent_id = medina-65.2
+# text = وإن البر دون الإثم، لا يكسب كاسب إلا على نفسه،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	البر	بِرّ	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ب.ر.ر|Diac=البِرَّ
+4	دون	دُون	ADP	_	_	_	_	_	Diac=دُونَ
+5	الإثم	إِثْم	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=أ.ث.م|Diac=الإِثْمِ|SpaceAfter=No
+6	،	،	PUNCT	_	_	_	_	_	_
+7	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+8	يكسب	كَسَب	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.س.ب|Diac=يَكْسِب
+9	كاسب	كاسِب	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ك.س.ب|Diac=كاسِبٌ
+10	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+11	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+12-13	نفسه	_	_	_	_	_	_	_	SpaceAfter=No
+12	نفس	نَفْس	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ن.ف.س|Diac=نَفْسِ
+13	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+14	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-66
+# sent_id = medina-66.1
+# text = وإن الله على أصدق ما في هذه الصحيفة وأبره،
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+4	على	عَلَى	ADP	_	_	_	_	_	Diac=عَلَى
+5	أصدق	أَصْدَق	ADJ	_	Case=Gen|Definite=Cons|Gender=Fem|Number=Plur	_	_	_	Root=ص.د.ق|Diac=أَصْدَقِ
+6	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
+7	في	فِي	ADP	_	_	_	_	_	Diac=فِي
+8	هذه	هٰذا	DET	_	Gender=Fem|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذِهِ
+9	الصحيفة	صَحِيفَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=ص.ح.ف|Diac=الصَّحِيفَةِ
+10-12	وأبره	_	_	_	_	_	_	_	SpaceAfter=No
+10	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+11	أبر	أَبَرّ	ADJ	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.ر.ر|Diac=أَبَرِّ
+12	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+13	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-67
+# sent_id = medina-67.1
+# text = وإنه لا يحول هذا الكتاب دون ظالم وآثم،
+1-3	وإنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
+5	يحول	حَالَ	VERB	_	Aspect=Imp|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ح.و.ل|Diac=يَحُول
+6	هذا	هٰذا	DET	_	Gender=Masc|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذا
+7	الكتاب	كِتاب	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ك.ت.ب|Diac=الكِتابُ
+8	دون	دُون	ADP	_	_	_	_	_	Diac=دُونَ
+9	ظالم	ظالِم	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ظ.ل.م|Diac=ظالِمٍ
+10-11	وآثم	_	_	_	_	_	_	_	SpaceAfter=No
+10	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+11	آثم	آثِم	ADJ	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.ث.م|Diac=آثِمٌ
+12	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-68
+# sent_id = medina-68.1
+# text = وإنه من خرج آمن، ومن قعد آمن بالمدينة، إلا من ظلم أو أثم،
+1-3	وإنه	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
+4	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+5	خرج	خَرَج	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ر.ج|Diac=خَرَجَ
+6	آمن	أَمَّن	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.م.ن|Diac=أَمَّنَ|SpaceAfter=No
+7	،	،	PUNCT	_	_	_	_	_	_
+8-9	ومن	_	_	_	_	_	_	_	_
+8	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+9	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+10	قعد	قَعَد	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.ع.د|Diac=قَعَدَ
+11	آمن	أَمَّن	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.م.ن|Diac=أَمَّنَ
+12-13	بالمدينة	_	_	_	_	_	_	_	SpaceAfter=No
+12	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
+13	المدينة	مَدِينَة	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=م.د.ن|Diac=المَدِينَةِ
+14	،	،	PUNCT	_	_	_	_	_	_
+15	إلا	إِلّا	ADP	_	_	_	_	_	Diac=إِلّا
+16	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+17	ظلم	ظَلَم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ظ.ل.م|Diac=ظَلَمَ
+18	أو	أَو	CCONJ	_	_	_	_	_	Diac=أَوْ
+19	أثم	أَثِم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.ث.م|Diac=أَثِمَ|SpaceAfter=No
+20	،	،	PUNCT	_	_	_	_	_	SpaceAfter=No
+
+# newpar id = medina-69
+# sent_id = medina-69.1
+# text = وإن الله جار لمن بر واتقى، ومحمد رسول الله صلى الله عليه وسلم.
+1-2	وإن	_	_	_	_	_	_	_	_
+1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+2	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
+3	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+4	جار	جَار	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ج.و.ر|Diac=جارٌ
+5-6	لمن	_	_	_	_	_	_	_	_
+5	ل	لِ	ADP	_	_	_	_	_	Diac=لِ
+6	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
+7	بر	بَرّ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.ر.ر|Diac=بَرَّ
+8-9	واتقى	_	_	_	_	_	_	_	SpaceAfter=No
+8	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+9	اتقى	اِتَّقَى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=و.ق.ي|Diac=اِتَّقَى
+10	،	،	PUNCT	_	_	_	_	_	_
+11-12	ومحمد	_	_	_	_	_	_	_	_
+11	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+12	محمد	مُحَمَّد	PROPN	_	_	_	_	_	Diac=مُحَمَّد
+13	رسول	رَسُول	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ر.س.ل|Diac=رَسُولُ
+14	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+15	صلى	صَلَّى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ص.ل.و|Diac=صَلَّى
+16	الله	اللَّه	PROPN	_	Definite=Def	_	_	_	Diac=اللّٰه
+17-18	عليه	_	_	_	_	_	_	_	_
+17	علي	عَلَى	ADP	_	_	_	_	_	Diac=عَلَي
+18	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
+19-20	وسلم	_	_	_	_	_	_	_	SpaceAfter=No
+19	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
+20	سلم	سَلَّم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=س.ل.م|Diac=سَلَّمَ
+21	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No

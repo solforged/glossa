@@ -1,12 +1,14 @@
 import { join } from "node:path";
-import { pack } from "../../../../packs/fas";
 import { cacheDir } from "../../../../scripts/core/fetch";
 import { readPinned } from "../../../../scripts/core/pins";
 import { buildWisdom, loadEditions, type Edition } from "../../../wisdom/build";
+import type { Annotator } from "../shahnameh/lib/annotate";
+import { parseSection } from "../shahnameh/lib/conllu";
 import { site } from "./site";
-import { PINS, sources } from "./sources";
+import { CONLLU_SHA, PINS, sources } from "./sources";
 
-export async function build() {
+/** The checked-in editions, and Bayhaqī's, whose Persian is Ganjoor's. */
+export async function editions(): Promise<Map<string, Edition>> {
 const facing = await Bun.file(join(import.meta.dir, "data/hasanak.json")).json() as Omit<Edition, "rows"> & {
   rows: { id: string; english: string }[];
 };
@@ -31,5 +33,14 @@ for (const [file, [, sha]] of Object.entries(sources)) {
 if (rows.length !== facing.rows.length) throw new Error("Bayhaqī: unmatched English passages");
 const editions = await loadEditions(import.meta.dir, PINS);
 editions.set("hasanak", { ...facing, rows });
-return buildWisdom(site, pack, editions);
+return editions;
+}
+
+export async function build(an: Annotator) {
+  return buildWisdom(site, "fa", await editions(), async (slug) => {
+    const name = `data/conllu/${slug}.conllu`;
+    // A sentence of the annotation is a source line of the edition.
+    const lines = parseSection(await readPinned(join(import.meta.dir, name), CONLLU_SHA[slug]!, name), slug);
+    return lines.map((line) => ({ text: line.text, pieces: (table) => an.pieces(line, table) }));
+  });
 }

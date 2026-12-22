@@ -8,6 +8,13 @@ export const sources = {
   "sh30.json": [`${base}/sh30.json`, "d909d1affacbfe0247e1825a9ce8bc7e68b5dbb5f20d88e9979046d8cd3fd65e"],
 } as const;
 
+/** SHA-256 of data/conllu/<slug>.conllu: the tagger's reading of each source line, corrected by hand (tools/lines.ts). */
+export const CONLLU_SHA: Readonly<Record<string, string>> = {
+  daneshnama: "fdf76116908649aaaed493439e057630baad0b93b63caee44bb608e31a56273f",
+  hasanak: "3a105ca1a6ed83163cc2b2eb9540b8d331773ec05cff7539ce3b9b0eea53f799",
+  tafhim: "a6b2cf9d3b091126cfc2d6a250832ef0355a714a336fb8d2a76bdb61882fb195",
+};
+
 // Local parallel text: Moʿīn–Meškāt, Logic, Hamadan printing (1383 Š.), pp. 1–10.
 export const PINS = {
   daneshnama: "ce7775e060862caffffbd5b461a4b760e26a1f0ecc179d01e4c7ce9bcad1371a",

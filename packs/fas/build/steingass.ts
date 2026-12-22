@@ -73,9 +73,18 @@ export class Steingass {
     }
   }
 
-  /** The entries whose headword folds like `word`, in the dictionary's order. */
+  /**
+   * The entries whose headword folds like `word`, in the dictionary's order. Steingass heads many Arabic nouns as Arabic
+   * writes them, where Persian ends them otherwise (رحمة for رحمت, لواء for لوا): a word without an entry of its own is
+   * looked up in the Arabic spelling.
+   */
   lookup(word: string): readonly SteingassEntry[] {
-    return this.byKey.get(fold(word)) ?? [];
+    const own = this.byKey.get(fold(word));
+    if (own) return own;
+    const arabic = word.endsWith("ت") ? `${word.slice(0, -1)}ة` : word.endsWith("ا") ? `${word}ء` : undefined;
+    if (!arabic) return [];
+    // The fold reads ة as ه, so a Persian word in ه has the same key: only heads that print the Arabic ending count.
+    return this.byKey.get(fold(arabic))?.filter((entry) => entry.head.endsWith(arabic.slice(-1))) ?? [];
   }
 
   /** The entry with this id in the SQLite file. */

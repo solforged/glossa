@@ -9,6 +9,9 @@
 // of the English Wiktionary's own bookkeeping and are left out. Wiktionary records a verbal noun, a plural, a
 // participle or another spelling as an entry of its own that "names" its base word (form_of, alt_of); a lookup that
 // finds only such entries follows them to the base word, two steps at most, and the extract carries what they point to.
+// The base word's meaning stands for the entry's own, except where it cannot: a verbal noun or a participle is not
+// glossed as its verb, nor a name as a common word. Such an entry stays, ahead of its base, and is glossed by the
+// relation ("verbal noun of عَمَرَ “to cause to thrive”").
 //
 // A lemma's entries are the ones whose vocalized head word has its letters and vowels (vocalKey, in the first of the lemma's
 // spellings, build/keys.ts, that has any; a head word of "X or Y" alternates counts as each); when none has, the entries spelt
@@ -74,14 +77,14 @@ const POS: Readonly<Record<string, { label: string; classes: readonly string[] }
 
 /**
  * The classes whose entries stand for a lemma of a class when no entry has its vowels, by the classes `POS` gives each of
- * Wiktionary's parts of speech. Nouns, proper nouns and adjectives are one class of word in Arabic grammar, and CAMeL's
- * noun_prop (UD PROPN) is given to many common nouns (مَعَادِن) and to nisba adjectives. CAMeL and Wiktionary also label
+ * Wiktionary's parts of speech. Nouns and adjectives are one class of word in Arabic grammar. A name is only a name's:
+ * a common word with other vowels is another word (مَهْرَة the tribe, مُهْرَة "filly"). CAMeL and Wiktionary also label
  * function words alike only in part: إِلّا is ADP or SCONJ to CAMeL and a particle or a conjunction to Wiktionary, a particle
  * is an adverb, a preposition or a conjunction as its use goes, and a tanwin adverb (جَمِيعاً, غالِباً) is an adverb or
  * the adjective or noun it comes from. A lemma of a class not listed has no near class.
  */
 const NEAR: Readonly<Record<string, readonly string[]>> = {
-  NOUN: ["NOUN", "PROPN", "ADJ"], PROPN: ["NOUN", "PROPN", "ADJ"], ADJ: ["NOUN", "PROPN", "ADJ"],
+  NOUN: ["NOUN", "PROPN", "ADJ"], PROPN: ["PROPN"], ADJ: ["NOUN", "PROPN", "ADJ"],
   VERB: ["VERB"], AUX: ["AUX", "VERB", "PART", "ADV"],
   ADP: ["ADP", "PART", "ADV", "CCONJ", "SCONJ"],
   CCONJ: ["CCONJ", "SCONJ", "PART", "ADV", "ADP"], SCONJ: ["CCONJ", "SCONJ", "PART", "ADV", "ADP"],
@@ -255,8 +258,14 @@ export const markArabic = (text: string): string => esc(text).replace(ARABIC_RUN
 /** A sense that only names an inflected form or another spelling of a base word. */
 const derived = (sense: WiktSense): boolean => Boolean(sense.form_of?.length) || Boolean(sense.alt_of?.length) || Boolean(sense.tags?.some((tag) => Object.hasOwn(CLASSIFYING_TAGS, tag)));
 
+/** An entry that says nothing of its own. */
+const onlyNames = (entry: WiktEntry): boolean => entry.senses.every(derived);
+
 /** The gloss as printed: a parent sense introduces its children ("introduces a verb clause …: to, that; …"). */
 const glossOf = (sense: WiktSense): string => sense.glosses.join(": ");
+
+/** The meaning of the base word that a sense quotes: "verbal noun of عَمَرَ (ʕamara, “to cause to thrive”) (form I)". */
+const quoted = (sense: WiktSense): string | undefined => /“([^”]+)”/u.exec(glossOf(sense))?.[1];
 
 export interface WiktLookup {
   /** One article per vocalized head word found, a section per part of speech. */
@@ -286,13 +295,16 @@ export class Wiktionary {
    * The entries spelt like `word` with its vocalization, in the first of its spellings (build/keys.ts) that has any, else (when
    * `fallback`, the lemma's class, is given) those spelt in any of them whose part of speech is a near class of it (`NEAR`) and whose
    * head word has the word's shadda (`sameShape`). A wrong word is worse than none: the vocal key leaves the sukun out, so that
-   * a noun's key is a verb's (نَهْر, نَهَرَ), and no verb is taken for a noun, an adjective or a name.
+   * a noun's key is a verb's (نَهْر, نَهَرَ; رَأْي "opinion", رَأَى "to see"), and neither is taken for the other: no verb for a
+   * noun, an adjective or a name, no noun, adjective or name for a verb.
    */
   private spelt(word: string, fallback?: string): { entries: WiktEntry[]; exact: boolean } {
     const keys = keysOf(word);
     const nominal = fallback === "NOUN" || fallback === "ADJ" || fallback === "PROPN";
+    const other = (pos: string): boolean =>
+      nominal ? pos === "verb" : fallback === "VERB" && (pos === "noun" || pos === "adj" || pos === "name");
     for (const [key, vocal] of keys) {
-      const exact = (this.bySkeleton.get(key) ?? []).filter((entry) => vocalKeys(entry).has(vocal) && !(nominal && entry.pos === "verb"));
+      const exact = (this.bySkeleton.get(key) ?? []).filter((entry) => vocalKeys(entry).has(vocal) && !other(entry.pos));
       if (exact.length) return { entries: exact, exact: true };
     }
     if (fallback === undefined) return { entries: [], exact: true };
@@ -302,41 +314,64 @@ export class Wiktionary {
     return { entries: all.filter(fits), exact: false };
   }
 
+  /** The entries of the words an entry names, the homograph with the meaning it quotes first. */
+  private bases(entry: WiktEntry): WiktEntry[] {
+    const found = redirects(entry).flatMap((target) => this.spelt(target).entries);
+    const meaning = entry.senses.map(quoted).find(Boolean);
+    if (!meaning) return found;
+    const means = (base: WiktEntry): number => (base.senses.some((sense) => glossOf(sense).includes(meaning)) ? 0 : 1);
+    return found.sort((a, b) => means(a) - means(b));
+  }
+
+  /** What an entry that only names a base word says of its meaning: "verbal noun of عَمَرَ “to cause to thrive”". */
+  private relation(entry: WiktEntry): string {
+    const sense = entry.senses[0]!;
+    const own = this.bases(entry).flatMap((base) => base.senses).find((each) => !derived(each));
+    const meaning = quoted(sense) ?? (own && glossOf(own));
+    const label = shortGloss(glossOf(sense));
+    return meaning ? `${label} “${shortGloss(meaning)}”` : label;
+  }
+
   lookup(lemma: string, upos: string): WiktLookup | undefined {
     const first = this.spelt(lemma, upos);
-    // Entries that only name another word are the base word's inflections or spellings: they bring its entries, and are
-    // listed themselves only when nothing else was found.
-    let found = first.entries.filter((entry) => entry.senses.some((sense) => !derived(sense)));
-    const named = first.entries.filter((entry) => !found.includes(entry));
-    let step = named;
+    // Entries that only name another word bring its entries, and are listed themselves when the word named cannot
+    // gloss the lemma (a verb cannot gloss a noun or an adjective, only a name's entry a name), or when nothing else was
+    // found.
+    const named = first.entries.filter(onlyNames);
+    const kept = named.filter((entry) => {
+      const bases = this.bases(entry);
+      return bases.length > 0 && bases.every((base) =>
+        upos === "PROPN" ? base.pos !== "name" : base.pos === "verb" && entry.pos !== "verb");
+    });
+    const seen = new Set(first.entries);
     const followed: WiktEntry[] = [];
+    let step = named;
     for (let hop = 0; hop < 2 && step.length; hop++) {
-      const targets = [...new Set(step.flatMap(redirects))];
-      step = targets.flatMap((target) => this.spelt(target).entries).filter((entry) => !found.includes(entry) && !followed.includes(entry) && !named.includes(entry));
+      step = step.flatMap((entry) => this.bases(entry)).filter((entry) => !seen.has(entry) && seen.add(entry));
       followed.push(...step);
     }
-    found = [...found, ...followed];
+    let found = [...first.entries.filter((entry) => !onlyNames(entry)), ...kept, ...followed];
     if (!found.length) found = named;
     if (!found.length) return undefined;
 
+    // Entries of the lemma's class first: حَدِيث is a noun's "talk" before an adjective's "new", and سِتّ a numeral before
+    // "lady". Among function words the lemma's own form goes first too: vocalKey drops the final short vowel, so
+    // بِ/فَ/لِ/كَ/سَ match their bare letter pages.
     const isFn = Object.hasOwn(FUNCTION_CLASSES, upos);
-    if (isFn && found.length > 1) {
-      // vocalKey drops the final short vowel, so بِ/فَ/لِ/كَ/سَ match their bare letter pages; rank fitting function words first.
-      const near = Object.hasOwn(NEAR, upos) ? NEAR[upos]! : [];
-      const target = fold(lemma);
-      const tier = (entry: WiktEntry): number => {
-        if (isLetter(entry)) return 3;
-        const classes = POS[entry.pos]!.classes;
-        if (classes.includes(upos)) return 0;
-        if (classes.some((cls) => near.includes(cls))) return 1;
-        return 2;
-      };
-      const exactForm = (entry: WiktEntry): number => (headWords(entry).some((head) => fold(head) === target) ? 0 : 1);
-      found = found
-        .map((entry, index) => ({ entry, index, tier: tier(entry), exact: exactForm(entry) }))
-        .sort((a, b) => a.tier - b.tier || a.exact - b.exact || a.index - b.index)
-        .map(({ entry }) => entry);
-    }
+    const near = Object.hasOwn(NEAR, upos) ? NEAR[upos]! : [];
+    const target = fold(lemma);
+    const tier = (entry: WiktEntry): number => {
+      if (isFn && isLetter(entry)) return 3;
+      const classes = POS[entry.pos]!.classes;
+      if (classes.includes(upos)) return 0;
+      if (classes.some((cls) => near.includes(cls))) return 1;
+      return 2;
+    };
+    const otherForm = (entry: WiktEntry): number => (!isFn || headWords(entry).some((head) => fold(head) === target) ? 0 : 1);
+    found = found
+      .map((entry, index) => ({ entry, index, tier: tier(entry), other: otherForm(entry) }))
+      .sort((a, b) => a.tier - b.tier || a.other - b.other || a.index - b.index)
+      .map(({ entry }) => entry);
 
     const byHead = new Map<string, ArticleSection[]>();
     for (const entry of found) {
@@ -346,18 +381,20 @@ export class Wiktionary {
     }
     const articles = [...byHead].map(([head, sections]) => ({ head, sections }));
     const glossable = isFn ? found.filter((entry) => !isLetter(entry)) : found;
-    const real = glossable.find((entry) => entry.senses.some((sense) => !derived(sense)));
-    const gloss = real ? glossOf(real.senses.find((sense) => !derived(sense))!) : glossable[0] ? glossOf(glossable[0].senses[0]!) : "";
+    const top = glossable.find((entry) => kept.includes(entry) || !onlyNames(entry)) ?? glossable[0];
+    const sense = top?.senses.find((each) => !derived(each));
+    const gloss = sense ? shortGloss(glossOf(sense)) : top ? this.relation(top) : "";
     const lemmaKeys = new Set(keysOf(lemma).map(([, vocal]) => vocal));
     const own = [...vocalKeys(found[0]!)].some((vocal) => lemmaKeys.has(vocal));
-    return { articles, ...(own ? {} : { via: found[0]!.voc }), gloss: shortGloss(gloss), match: first.exact ? "exact" : "letters" };
+    return { articles, ...(own ? {} : { via: found[0]!.voc }), gloss, match: first.exact ? "exact" : "letters" };
   }
 
   private section(entry: WiktEntry): ArticleSection {
     const pos = POS[entry.pos]!;
-    // Wiktionary's own order: its first sense is the common one. A sense that only names a base word stays when it is
-    // all the entry has (and reads "plural of كِتَاب"); beside real senses it is the entry's own relation and is kept first.
-    const senses: Sense[] = entry.senses.slice(0, 10).map((sense, i, all) => {
+    // Wiktionary's own order, the first sense the common one, except that a sense which only names a base word ("verbal
+    // noun of مَلَكَ") goes after those that say what the word means: the page's first sense is the word's short gloss.
+    const ordered = [...entry.senses.filter((sense) => !derived(sense)), ...entry.senses.filter(derived)];
+    const senses: Sense[] = ordered.slice(0, 10).map((sense, i, all) => {
       const shown = (sense.tags ?? []).filter((tag) => Object.hasOwn(SHOWN_TAGS, tag)).map((tag) => SHOWN_TAGS[tag]!);
       const label = [...shown, ...sense.topics ?? []];
       return {

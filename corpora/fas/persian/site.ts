@@ -15,7 +15,7 @@ export const site: ReaderSite = {
   corpus: "the Persian texts",
   searchHint: shahnameh.searchHint,
   searchPlaceholder: shahnameh.searchPlaceholder,
-  countNote: `${shahnameh.countNote} In the House of Wisdom selections, counts include only forms annotated in the reading glossary.`,
+  countNote: shahnameh.countNote,
   sides: wisdom.sides,
   collections: [
     {

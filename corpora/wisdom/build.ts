@@ -1,11 +1,8 @@
 import { join } from "node:path";
-import { READING_GLOSSARY } from "../../packs/reading-glossary";
 import { AnalysisTable } from "../../scripts/core/analyses";
 import { esc } from "../../scripts/core/html";
 import { readPinned } from "../../scripts/core/pins";
 import type { Piece, Row, Work } from "../../scripts/core/types";
-import type { LanguagePack } from "../../src/lang/types";
-import type { DictHit } from "../../src/lib/dict";
 import type { ReaderSite } from "../../src/sites/types";
 import { loadTafhim } from "../tafhim/edition";
 
@@ -20,7 +17,14 @@ export interface Edition {
     speaker?: string | [source: string, english: string];
     note?: string;
   }[];
+  /** Words with a reading of their own here, by written form: its gloss shows as the word's meaning in context. */
   glossary: Record<string, [lemma: string, morphology: string, gloss: string]>;
+}
+
+/** A source line as its tagger read it: the line, and its pieces with their words' analyses added to `table`. */
+export interface TaggedLine {
+  text: string;
+  pieces(table: AnalysisTable): Piece[];
 }
 
 /** A local edition checked in with its English. Neither building nor verifying needs network access. */
@@ -57,59 +61,61 @@ function englishFacing(edition: Edition, code: string, pieces: (line: string) =>
   return { rows, notes };
 }
 
-// Match the exact surface (including combining marks and internal Persian half-spaces), not the search fold:
-// homographs folded together for search need not share a reading. Unglossed stretches stay ordinary text.
-const word = /\p{L}[\p{L}\p{M}]*(?:[\u200C\u200D][\p{L}\p{M}]+)*/gu;
+/** A work's edition, and `compose`, which lays out its rows, asking `pieces` for each source line in reading order. */
+async function open(slug: string, code: string, editions: ReadonlyMap<string, Edition>) {
+  const edition = slug === "tafhim" ? await loadTafhim(code) : editions.get(slug);
+  if (!edition) throw new Error(`${slug}: missing edition`);
+  const compose = (pieces: (line: string) => Piece[]): Pick<Work, "rows" | "notes"> =>
+    "compose" in edition ? edition.compose(pieces) : englishFacing(edition, code, pieces, slug);
+  return { edition, compose };
+}
 
-export async function buildWisdom(site: ReaderSite, pack: LanguagePack, editions: ReadonlyMap<string, Edition>): Promise<{
-  works: Work[];
-  dict: Map<string, DictHit>;
-  glosses: Map<string, string>;
-  summary: string[];
-}> {
-  const dict = new Map<string, DictHit>();
+/** The source-language lines of a work, in reading order: what its tagger is run over. */
+export async function sourceLines(slug: string, code: string, editions: ReadonlyMap<string, Edition>): Promise<string[]> {
+  const lines: string[] = [];
+  (await open(slug, code, editions)).compose((line) => {
+    lines.push(line);
+    return [line];
+  });
+  return lines;
+}
+
+export async function buildWisdom(site: ReaderSite, code: string, editions: ReadonlyMap<string, Edition>,
+  tagged: (slug: string) => Promise<TaggedLine[]>,
+): Promise<{ works: Work[]; glosses: Map<string, string>; summary: string[] }> {
+  /** The reading gloss of a lemma that stands alone as a glossed word, for a lemma no dictionary defines. */
   const glosses = new Map<string, string>();
   const works: Work[] = [];
   const summary: string[] = [];
   for (const { slug } of site.works) {
-    const edition = slug === "tafhim" ? await loadTafhim(pack.code) : editions.get(slug);
-    if (!edition) throw new Error(`${slug}: missing edition`);
+    const lines = await tagged(slug);
+    const { edition, compose } = await open(slug, code, editions);
     const table = new AnalysisTable();
-    const readings = new Map<string, number>();
-    for (const [surface, [lemma, morph, gloss]] of Object.entries(edition.glossary)) {
-      if (!lemma || !gloss?.trim()) throw new Error(`${slug}: missing reading for ${surface}`);
-      pack.describeMorph(morph); // A word panel must know how to display each analysis.
-      readings.set(surface, table.add([lemma, morph, "e"]));
-      if (!glosses.has(lemma)) glosses.set(lemma, gloss);
-      const key = pack.fold(lemma);
-      let hit = dict.get(key);
-      if (!hit) dict.set(key, hit = { entries: { [READING_GLOSSARY.id]: [] } });
-      hit.entries[READING_GLOSSARY.id]!.push({ head: surface, sections: [{ senses: [{ gloss: esc(gloss) }] }] });
-    }
-
     const used = new Set<string>();
-    function pieces(line: string): Piece[] {
-      const parts: Piece[] = [];
-      let cursor = 0;
-      for (const { 0: surface, index } of line.matchAll(word)) {
-        const analysis = readings.get(surface);
-        if (analysis === undefined) continue;
-        if (index > cursor) parts.push(line.slice(cursor, index));
-        parts.push([surface, [analysis], 0, edition!.glossary[surface]![2]]);
-        used.add(surface);
-        cursor = index + surface.length;
+    let at = 0;
+    const { rows, notes } = compose((text) => {
+      const line = lines[at++];
+      if (line?.text !== text) {
+        throw new Error(`${slug}: line ${at} of the annotation is ${JSON.stringify(line?.text)}, of the text ${JSON.stringify(text)}`);
       }
-      if (cursor < line.length) parts.push(line.slice(cursor));
-      return parts;
-    }
-
-    const { rows, notes } = "compose" in edition ? edition.compose(pieces) : englishFacing(edition, pack.code, pieces, slug);
+      return line.pieces(table).map((piece) => {
+        if (typeof piece === "string" || !Object.hasOwn(edition.glossary, piece[0])) return piece;
+        const [surface, ids] = piece;
+        const gloss = edition.glossary[surface]![2];
+        if (!gloss?.trim()) throw new Error(`${slug}: missing reading for ${surface}`);
+        used.add(surface);
+        const lemma = table.list[ids[0]!]![0];
+        if (ids.length === 1 && !glosses.has(lemma)) glosses.set(lemma, gloss);
+        return [surface, ids, 0, gloss];
+      });
+    });
     if (!rows.length) throw new Error(`${slug}: no readings`);
-    for (const surface of readings.keys()) if (!used.has(surface)) throw new Error(`${slug}: glossary form absent from text: ${surface}`);
+    if (at !== lines.length) throw new Error(`${slug}: the annotation has ${lines.length} lines, the text ${at}`);
+    for (const surface of Object.keys(edition.glossary)) if (!used.has(surface)) throw new Error(`${slug}: glossary form absent from text: ${surface}`);
     const intro = [esc(edition.source), edition.links.map(({ url, label }) =>
       `<a href="${esc(new URL(url).href).replaceAll('"', '&quot;')}">${esc(label)}</a>`).join(" · ")];
     works.push({ slug, rows, intro, notes, analyses: table.list });
     summary.push(`${slug}: ${rows.length} aligned passages; ${used.size} glossed forms`);
   }
-  return { works, dict, glosses, summary };
+  return { works, glosses, summary };
 }
