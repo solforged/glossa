@@ -771,6 +771,8 @@ export interface WorkerMethods {
    * division, a line, a lettered page or poem, or a unit's label. Null when the work does not hold it.
    */
   findRowOrd: (args: { readerId: string; slug: string; cite: string }) => { ord: number; cite: string; line?: number } | null;
+  /** Whether the installed copy of a reader holds the work: one older than the catalogue may not. */
+  hasWork: (args: { readerId: string; slug: string }) => boolean;
   /** Words of the rows with `fromOrd <= ord < toOrd`. */
   getSectionVocab: (args: { readerId: string; slug: string; fromOrd: number; toOrd: number }) => SectionVocab;
   lookupWord: (args: {

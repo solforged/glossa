@@ -9,6 +9,7 @@ import type { BootInfo, InstalledPackRecord } from "./protocol";
 import { esc } from "./render";
 import {
   appState,
+  collectionUpdateBytes,
   loadCatalog,
   dismissToast,
   findCatalogReader,
@@ -19,6 +20,7 @@ import {
   isWorkInstalled,
   languageEditions,
   packIdForReader,
+  readerUpdateBytes,
   readStorage,
   requestPersistentStorage,
   syncInstalled,
@@ -215,11 +217,17 @@ async function renderRoute(): Promise<void> {
     // Work reading view (#/<reader>/read/<slug>) auto-installs only the owning collection when split.
     if (segs[1] === "read" && segs[2]) {
       const workSlug = segs[2];
-      if (!isWorkInstalled(readerId, workSlug)) {
+      const collection = findCollectionForWork(catReader, workSlug);
+      const initialCol = collection?.id;
+      // A text added since its collection was downloaded comes with the collection's update.
+      const outdated = catReader && (collection ? collectionUpdateBytes(catReader, collection) : readerUpdateBytes(catReader)) > 0;
+      const here = isWorkInstalled(readerId, workSlug)
+        && (!outdated || await db.call("hasWork", { readerId, slug: workSlug }));
+      if (seq !== routeSeq) return;
+      if (!here) {
         finish(renderAutoInstall(hostFor(), readerId, location.hash, workSlug));
         return;
       }
-      const initialCol = findCollectionForWork(catReader, workSlug)?.id;
       const [, { renderWorkView }] = await Promise.all([
         ensureManuscriptCss(readerId, initialCol),
         import("./views/reader"),

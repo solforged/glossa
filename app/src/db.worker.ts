@@ -2468,6 +2468,10 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     return { tokens, words };
   },
 
+  hasWork({ readerId, slug }): boolean {
+    return isWorkInPacks(readerId, slug);
+  },
+
   findRowOrd({ readerId, slug, cite }): { ord: number; cite: string; line?: number } | null {
     const corpusFile = `corpus-${readerId}.db`;
     const corpusDb = getPackDb(corpusFile);
