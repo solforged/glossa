@@ -278,7 +278,7 @@
 2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
 # sent_id = futuh-11.1.11
-# text = والله ما أدرى، إلا أنه نزل بى رجل فأكرمت قراه، فقال له رسول الله صلى الله عليه وسلم:
+# text = والله ما أدرى، إلا أنه نزل بى رجل فأكرمت قراه،
 1-2	والله	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 2	الله	اللَّه	PROPN	_	Case=Gen|Definite=Def	_	_	_	Diac=اللّٰهِ
@@ -301,6 +301,10 @@
 15	قرا	قِرًى	NOUN	_	Case=Acc|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ق.ر.ي|Diac=قِرَى
 16	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 17	،	،	PUNCT	_	_	_	_	_	_
+
+# newpar id = futuh-11.2
+# sent_id = futuh-11.2.1
+# text = فقال له رسول الله صلى الله عليه وسلم:
 18-19	فقال	_	_	_	_	_	_	_	_
 18	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
 19	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
@@ -319,8 +323,7 @@
 29	سلم	سَلَّم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=س.ل.م|Diac=سَلَّمَ
 30	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# newpar id = futuh-11.2
-# sent_id = futuh-11.2.1
+# sent_id = futuh-11.2.2
 # text = «وإنك لفلان؟
 1	«	«	PUNCT	_	_	_	_	_	SpaceAfter=No
 2-4	وإنك	_	_	_	_	_	_	_	_
@@ -332,22 +335,22 @@
 6	فلان	فُلان	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ف.ل.ن|Diac=فُلانٌ
 7	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.2
+# sent_id = futuh-11.2.3
 # text = قال:
 1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.3
+# sent_id = futuh-11.2.4
 # text = نعم.
 1	نعم	نَعَم	INTJ	_	_	_	_	_	Diac=نَعَمْ|SpaceAfter=No
 2	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.4
+# sent_id = futuh-11.2.5
 # text = قال:
 1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.5
+# sent_id = futuh-11.2.6
 # text = فكيف أم فلان؟
 1-2	فكيف	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -356,24 +359,24 @@
 4	فلان	فُلان	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ف.ل.ن|Diac=فُلانٍ|SpaceAfter=No
 5	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.6
+# sent_id = futuh-11.2.7
 # text = قال:
 1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.7
+# sent_id = futuh-11.2.8
 # text = بخير.
 1-2	بخير	_	_	_	_	_	_	_	SpaceAfter=No
 1	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
 2	خير	خَيْر	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=خ.ي.ر|Diac=خَيْرٍ
 3	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.8
+# sent_id = futuh-11.2.9
 # text = قال:
 1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.9
+# sent_id = futuh-11.2.10
 # text = فكيف حالكم؟
 1-2	فكيف	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -383,12 +386,12 @@
 4	كم	أَنْتُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=2|PronType=Prs	_	_	_	Diac=كُم
 5	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.10
+# sent_id = futuh-11.2.11
 # text = قال:
 1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.11
+# sent_id = futuh-11.2.12
 # text = بخير، وقد كان رسول الله صلى الله عليه وسلم قال له حين ارتحل من عنده:
 1-2	بخير	_	_	_	_	_	_	_	SpaceAfter=No
 1	ب	بِ	ADP	_	_	_	_	_	Diac=بِ
@@ -420,7 +423,7 @@
 22	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 23	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.12
+# sent_id = futuh-11.2.13
 # text = إذا سمعت بنبى قد ظهر بتهامة فأته فإنك تصيب منه خيرا، فقال له رسول الله صلى الله عليه وسلم:
 1	إذا	إِذا	SCONJ	_	_	_	_	_	Diac=إِذا
 2	سمعت	سَمِع	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=س.م.ع|Diac=سَمِعْتَ
@@ -464,7 +467,7 @@
 31	سلم	سَلَّم	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=س.ل.م|Diac=سَلَّمَ
 32	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.13
+# sent_id = futuh-11.2.14
 # text = «تمن ما شئت فإنك لن تتمنى اليوم شيئا إلا أعطيتكه قال فإنى أسألك ضأنا ثمانين، قال:
 1	«	«	PUNCT	_	_	_	_	_	SpaceAfter=No
 2	تمن	تَمَنَّى	VERB	_	Gender=Masc|Mood=Imp|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=م.ن.ي|Diac=تَمَنَّ
@@ -497,7 +500,7 @@
 25	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 26	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.14
+# sent_id = futuh-11.2.15
 # text = فضحك رسول الله صلى الله عليه وسلم ثم قال:
 1-2	فضحك	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -516,7 +519,7 @@
 12	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 13	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.15
+# sent_id = futuh-11.2.16
 # text = يا عبد الرحمن بن عوف، قم فأوفها إياه، ثم أقبل رسول الله صلى الله عليه وسلم على أصحابه فقال:
 1	يا	يَا	PART	_	_	_	_	_	Diac=يا
 2	عبد	عَبْد	PROPN	_	Case=Acc	_	_	_	Diac=عَبْدَ
@@ -554,7 +557,7 @@
 28	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
 29	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.16
+# sent_id = futuh-11.2.17
 # text = ما كان أحوج هذا الشيخ إلى أن يكون مثل عجوز موسى، قال:
 1	ما	مَا	PART	_	_	_	_	_	Diac=ما
 2	كان	كَانَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.و.ن|Diac=كانَ
@@ -571,7 +574,7 @@
 13	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 14	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.17
+# sent_id = futuh-11.2.18
 # text = قلنا يا رسول الله، وما عجوز موسى؟
 1	قلنا	قَالَ	VERB	_	Aspect=Perf|Number=Plur|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قُلْنا
 2	يا	يَا	PART	_	_	_	_	_	Diac=يا
@@ -585,13 +588,13 @@
 9	موسى	مُوسَى	PROPN	_	Case=Gen	_	_	_	Diac=مُوسَى|SpaceAfter=No
 10	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.18
+# sent_id = futuh-11.2.19
 # text = قال:
 1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.19
-# text = بنت يوسف عمرت حتى صارت عجوزا كبيرة ذاهبة البصر، فلما أسرى موسى ببنى إسرائيل غشيتهم ضبابة حالت بينهم وبين الطريق أن يبصروه، وقيل لموسى لن تعبر إلا ومعك عظام يوسف، قال:
+# sent_id = futuh-11.2.20
+# text = بنت يوسف عمرت حتى صارت عجوزا كبيرة ذاهبة البصر، فلما أسرى موسى ببنى إسرائيل غشيتهم ضبابة حالت بينهم وبين الطريق أن يبصروه،
 1	بنت	بِنْت	NOUN	_	Case=Nom|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ب.ن.و|Diac=بِنْتُ
 2	يوسف	يُوسُف	PROPN	_	Case=Gen	_	_	_	Diac=يُوسُفَ
 3	عمرت	عَمِر	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ع.م.ر|Diac=عَمِرَتْ
@@ -628,6 +631,10 @@
 28	يبصرو	أَبْصَر	VERB	_	Aspect=Imp|Gender=Masc|Mood=Sub|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.ص.ر|Diac=يُبْصِرُو
 29	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 30	،	،	PUNCT	_	_	_	_	_	_
+
+# newpar id = futuh-11.3
+# sent_id = futuh-11.3.1
+# text = وقيل لموسى لن تعبر إلا ومعك عظام يوسف، قال:
 31-32	وقيل	_	_	_	_	_	_	_	_
 31	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 32	قيل	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=ق.و.ل|Diac=قِيلَ
@@ -647,7 +654,7 @@
 44	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 45	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.2.20
+# sent_id = futuh-11.3.2
 # text = ومن يدرى أين موضعها، قالوا:
 1-2	ومن	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
@@ -661,8 +668,7 @@
 8	قالوا	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالُوا|SpaceAfter=No
 9	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# newpar id = futuh-11.3
-# sent_id = futuh-11.3.1
+# sent_id = futuh-11.3.3
 # text = ابنته عجوز كبيرة ذاهبة البصر تركناها فى الديار، قال:
 1-2	ابنته	_	_	_	_	_	_	_	_
 1	ابنت	اِبْنَة	NOUN	_	Case=Nom|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ب.ن.ي|Diac=اِبْنَتُ
@@ -680,7 +686,7 @@
 12	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 13	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.2
+# sent_id = futuh-11.3.4
 # text = فرجع موسى، فلما سمعت حسه قالت:
 1-2	فرجع	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -697,7 +703,7 @@
 10	قالت	قَالَ	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَتْ|SpaceAfter=No
 11	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.3
+# sent_id = futuh-11.3.5
 # text = موسى، قال موسى قالت:
 1	موسى	مُوسَى	PROPN	_	Case=Nom	_	_	_	Diac=مُوسَى|SpaceAfter=No
 2	،	،	PUNCT	_	_	_	_	_	_
@@ -706,7 +712,7 @@
 5	قالت	قَالَ	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَتْ|SpaceAfter=No
 6	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.4
+# sent_id = futuh-11.3.6
 # text = ما ردك، قال:
 1	ما	مَا	PRON	_	PronType=Int	_	_	_	Diac=ما
 2-3	ردك	_	_	_	_	_	_	_	SpaceAfter=No
@@ -716,7 +722,7 @@
 5	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 6	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.5
+# sent_id = futuh-11.3.7
 # text = أمرت أن أحمل عظام يوسف، قالت:
 1	أمرت	أَمَر	VERB	_	Aspect=Perf|Number=Sing|Person=1|VerbForm=Fin|Voice=Pass	_	_	_	Root=أ.م.ر|Diac=أُمِرْتُ
 2	أن	أَنْ	SCONJ	_	_	_	_	_	Diac=أَنْ
@@ -727,7 +733,7 @@
 7	قالت	قَالَ	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَتْ|SpaceAfter=No
 8	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.6
+# sent_id = futuh-11.3.8
 # text = ما كنتم لتعبروا إلا وأنا معكم، قال:
 1	ما	مَا	PART	_	Polarity=Neg	_	_	_	Diac=ما
 2	كنتم	كَانَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.و.ن|Diac=كُنْتُم
@@ -745,7 +751,7 @@
 11	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 12	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.7
+# sent_id = futuh-11.3.9
 # text = دلينى على عظام يوسف، قالت:
 1-2	دلينى	_	_	_	_	_	_	_	_
 1	دلي	دَلّ	VERB	_	Gender=Fem|Mood=Imp|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=د.ل.ل|Diac=دُلِّي
@@ -757,7 +763,7 @@
 7	قالت	قَالَ	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَتْ|SpaceAfter=No
 8	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.8
+# sent_id = futuh-11.3.10
 # text = لا أفعل إلا أن تعطينى ما سألتك قال:
 1	لا	لَا	PART	_	Polarity=Neg	_	_	_	Diac=لا
 2	أفعل	فَعَل	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.ع.ل|Diac=أَفْعَلُ
@@ -773,7 +779,7 @@
 10	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 11	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.9
+# sent_id = futuh-11.3.11
 # text = فلك ما سألت، قالت:
 1-3	فلك	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -785,7 +791,7 @@
 7	قالت	قَالَ	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَت|SpaceAfter=No
 8	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.10
+# sent_id = futuh-11.3.12
 # text = خذ بيدى، فأخذ بيدها فانتهت به إلى عمود على شاطئ النيل فى أصله سكة من حديد موتدة فيها سلسلة، فقالت:
 1	خذ	أَخَذ	VERB	_	Gender=Masc|Mood=Imp|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.خ.ذ|Diac=خُذْ
 2-4	بيدى	_	_	_	_	_	_	_	SpaceAfter=No
@@ -829,7 +835,7 @@
 32	قالت	قَالَ	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَتْ
 33	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.11
+# sent_id = futuh-11.3.13
 # text = إنا كنا دفناه من ذلك الجانب فأخصب ذلك الجانب وأجدب ذا الجانب، فحولناه الى هذا الجانب فأخصب هذا الجانب وأجدب ذاك، فلما رأينا ذلك، جمعنا عظامه فجعلناها فى صندوق من حديد وألقيناها فى وسط النيل، فأخصب الجانبان جميعا قال:
 1-2	إنا	_	_	_	_	_	_	_	_
 1	إن	أَنَّ	SCONJ	_	_	_	_	_	Diac=أَنّ
@@ -903,7 +909,7 @@
 58	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 59	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.12
+# sent_id = futuh-11.3.14
 # text = فحمل الصندوق على رقبته وأخذ بيدها فألحقها بالعسكر، وقال لها:
 1-2	فحمل	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -936,7 +942,7 @@
 21	ها	هِيَ	PRON	_	Case=Gen|Gender=Fem|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=ها
 22	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.13
+# sent_id = futuh-11.3.15
 # text = سلى ما شئت، قالت:
 1	سلى	سَأَل	VERB	_	Gender=Fem|Mood=Imp|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=س.أ.ل|Diac=سَلِي
 2	ما	مَا	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=ما
@@ -945,7 +951,7 @@
 5	قالت	قَالَ	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَتْ|SpaceAfter=No
 6	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.14
+# sent_id = futuh-11.3.16
 # text = فإنى أسأل أن أكون أنا وأنت فى درجة واحدة فى الجنة، ويرد على بصرى وشبابى حتى أكون شابة كما كنت، قال:
 1-3	فإنى	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -986,7 +992,7 @@
 31	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 32	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-11.3.15
+# sent_id = futuh-11.3.17
 # text = فلك ذلك.
 1-3	فلك	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ

@@ -1,6 +1,6 @@
-import { countWords, parseOpenITI } from "../lib/openiti";
-const text = await Bun.file(process.argv[2] ?? "/tmp/muq-research/arabic/openiti/Shamela0012320-ara1.mARkdown").text();
-const works = parseOpenITI(text);
+import { countWords } from "../lib/openiti";
+import { readText } from "../lib/texts";
+const works = await readText("muqaddimah");
 let total = 0;
 for (const work of works) {
   const words = work.rows.reduce((sum, row) => sum + countWords(row.text), 0);

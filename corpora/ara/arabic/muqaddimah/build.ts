@@ -54,12 +54,14 @@ interface TextData {
   works: OitiWork[];
 }
 
-export async function build(): Promise<{
-  works: Work[];
-  records: Map<string, DictHit>;
-  glossFor: (lemma: string, morph: string) => string;
-  summary: string[];
-}> {
+/** The shelf's annotator, over Lane and the Wiktionary extract: one for every work of the Arabic reader. */
+export async function loadAnnotator(): Promise<Annotator> {
+  const wiktionary = join(DATA, "wiktionary.json");
+  await readPinned(wiktionary, WIKTIONARY_SHA, "data/wiktionary.json");
+  return new Annotator(await loadAraLexicon({ laneDir: join(CACHE, DERIVED.lane), wiktionary }));
+}
+
+export async function build(an: Annotator): Promise<{ works: Work[]; summary: string[] }> {
 const texts: TextData[] = [];
 for (const id of TEXT_IDS) {
   const units = await loadUnits(id);
@@ -80,11 +82,6 @@ for (const [index, work] of listedWorks.entries()) {
     throw new Error(`${work.slug}: the site's English title "${site.works[index]!.english}" is not units.json's "${work.title_en}"`);
   }
 }
-
-const wiktionary = join(DATA, "wiktionary.json");
-await readPinned(wiktionary, WIKTIONARY_SHA, "data/wiktionary.json");
-const lexicon = await loadAraLexicon({ laneDir: join(CACHE, DERIVED.lane), wiktionary });
-const an = new Annotator(lexicon);
 
 const rowsOf = new Map<string, OitiRow>(texts.flatMap((text) => text.works.flatMap((work) => work.rows.map((row) => [row.pid, row] as const))));
 
@@ -190,7 +187,21 @@ for (const text of texts) {
   }
 }
 
-// ---------------------------------------------------------------- dictionary records and glosses
+const allRows = works.flatMap((work) => work.rows);
+return {
+  works,
+  summary: [`rows: ${allRows.length} (${allRows.filter((row) => row.continues).length} carrying on the paragraph before); ` +
+    `translator's notes: ${texts.reduce((sum, text) => sum + [...text.notes.values()].reduce((count, list) => count + list.length, 0), 0)}`],
+};
+}
+
+/** The dictionary records, concordance glosses and coverage figures of every word `an` has annotated. */
+export function dictionary(an: Annotator): {
+  records: Map<string, DictHit>;
+  glossFor: (lemma: string, morph: string) => string;
+  summary: string[];
+} {
+const lexicon = an.lexicon;
 // One record per folded lemma: Lane's and Wiktionary's entries for each (root, class) the lemma occurs with, the most
 // frequent first, and the lemma's root as its reading.
 const byLemma = new Map<string, Occurrence[]>();
@@ -235,7 +246,11 @@ for (const [lemma, occurrences] of byLemma) {
   }
   if (Object.keys(hit.entries).length || hit.reading) records.set(key, hit);
 }
-const glossFor = (lemma: string, morph: string): string => glosses.get(`${lemma}\t${parseMorph(morph).upos}`) ?? lemmaGlosses.get(lemma) ?? "";
+// A lemma's gloss in another class stands in for a missing one, except for a name, which is not the common word.
+const glossFor = (lemma: string, morph: string): string => {
+  const { upos } = parseMorph(morph);
+  return glosses.get(`${lemma}\t${upos}`) ?? (upos === "PROPN" ? "" : lemmaGlosses.get(lemma) ?? "");
+};
 
 const unusedLexicon = lexicon.unused();
 if (unusedLexicon.length) throw new Error(`Exception-table entries of the Arabic pack that nothing used: ${unusedLexicon.join(", ")}`);
@@ -256,9 +271,7 @@ for (const [slug, tally] of an.tallies) {
   summary.push(`${slug}: common words with an entry: ${tally.commonWithEntry} of ${tally.common} (${tally.common ? ((100 * tally.commonWithEntry) / tally.common).toFixed(2) : "–"}%); ` +
     `lemmas ${tally.covered.size} of ${tally.lemmas.size}; lemmas without an entry: ${tally.missing.size}, most frequent: ${missing}`);
 }
-const allRows = works.flatMap((work) => work.rows);
-summary.push(`rows: ${allRows.length} (${allRows.filter((row) => row.continues).length} carrying on the paragraph before); ` +
-  `translator's notes: ${texts.reduce((sum, text) => sum + [...text.notes.values()].reduce((count, list) => count + list.length, 0), 0)}; lemmas ${byLemma.size} (${withRoot} with a root); ` +
+summary.push(`lemmas ${byLemma.size} (${withRoot} with a root); ` +
   `dictionary records: ${records.size} (${[...records.values()].filter((hit) => hit.notes).length} with Lane's root articles only)`);
-return { works, records, glossFor, summary };
+return { records, glossFor, summary };
 }

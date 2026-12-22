@@ -4986,12 +4986,16 @@
 53	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
 # sent_id = futuh-26.47.5
-# text = أتموا صلاتكم، وأخذ الرجل فأوثق، ودعى لمعاوية الطبيب فقال الطبيب:
+# text = أتموا صلاتكم،
 1	أتموا	أَتَمّ	VERB	_	Gender=Masc|Mood=Imp|Number=Plur|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=ت.م.م|Diac=أَتِمُّوا
 2-3	صلاتكم	_	_	_	_	_	_	_	SpaceAfter=No
 2	صلات	صَلاة	NOUN	_	Case=Acc|Definite=Cons|Gender=Fem|Number=Sing	_	_	_	Root=ص.ل.و|Diac=صَلاتَ
 3	كم	أَنْتُمْ	PRON	_	Case=Gen|Gender=Masc|Number=Plur|Person=2|PronType=Prs	_	_	_	Diac=كُم
 4	،	،	PUNCT	_	_	_	_	_	_
+
+# newpar id = futuh-26.48
+# sent_id = futuh-26.48.1
+# text = وأخذ الرجل فأوثق، ودعى لمعاوية الطبيب فقال الطبيب:
 5-6	وأخذ	_	_	_	_	_	_	_	_
 5	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 6	أخذ	أَخَذ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=أ.خ.ذ|Diac=أُخِذَ
@@ -5013,8 +5017,7 @@
 18	الطبيب	طَبِيب	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=ط.ب.ب|Diac=الطَّبِيبُ|SpaceAfter=No
 19	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# newpar id = futuh-26.48
-# sent_id = futuh-26.48.1
+# sent_id = futuh-26.48.2
 # text = إن هذا الخنجر إلا يكن مسموما فإنه ليس عليك بأس، فأعد الطبيب العقاقير التى تشرب إن كان مسموما، ثم أمر بعض من يعرفها من تباعه أن يسقيه إن عقل لسانه حتى يلحس الخنجر، ثم نحسه فلم يجده مسموما، فكبر وكبر من عنده من الناس.
 1	إن	إِنَّ	SCONJ	_	_	_	_	_	Diac=إِنَّ
 2	هذا	هٰذا	DET	_	Gender=Masc|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذا
@@ -5095,7 +5098,7 @@
 63	الناس	نَاس	NOUN	_	Case=Gen|Definite=Def|Gender=Masc|Number=Plur	_	_	_	Root=ن.و.س|Diac=النّاسِ|SpaceAfter=No
 64	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-26.48.2
+# sent_id = futuh-26.48.3
 # text = ثم خرج خارجة بن حذافة، وهو أحد بنى عدى بن كعب من عند معاوية إلى الناس، فقال:
 1	ثم	ثُمَّ	CCONJ	_	_	_	_	_	Diac=ثُمَّ
 2	خرج	خَرَج	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ر.ج|Diac=خَرَجَ
@@ -5122,8 +5125,8 @@
 21	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
 22	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-26.48.3
-# text = هذا أمر عظيم ليس بأمير المؤمنين بأس بحمد الله وأخذ يذكر الناس وشد عليه أحد الحروريين الباقيين يحسبه عمرو بن العاص فضربه بالسيف على الذؤابة فقتله، فرماه الناس بالثياب، وتعاونوا عليه أخذوه وأوثقوه، واستل الثالث السيف فشد على أهل المسجد، وصبر له سعيد بن مالك بن شهاب، وعليه ممطر تحته السيف مشرج على قائمه، فأهوى بيده فأدخلها الممطر على شرج السيف فلم يحلها حتى غشيه الحرورى فنحاه لمنكبه، فضربه ضربة خالطت سحره، ثم استل سعيد السيف فاختلف هو والحرورى ضربتين، فضرب الحرورى ضربة العين أذهب عينه اليسرى، وضربه سعيد فطرح يمينه بالسيف وعلاه بالسيف حتى قتله، ونزف سعيد فاحتمل نزيفا، فلم يلبث أن توفي، فقال وهو يخبر من يدخل عليه:
+# sent_id = futuh-26.48.4
+# text = هذا أمر عظيم ليس بأمير المؤمنين بأس بحمد الله وأخذ يذكر الناس وشد عليه أحد الحروريين الباقيين يحسبه عمرو بن العاص فضربه بالسيف على الذؤابة فقتله، فرماه الناس بالثياب، وتعاونوا عليه أخذوه وأوثقوه، واستل الثالث السيف فشد على أهل المسجد، وصبر له سعيد بن مالك بن شهاب، وعليه ممطر تحته السيف مشرج على قائمه، فأهوى بيده فأدخلها الممطر على شرج السيف فلم يحلها حتى غشيه الحرورى فنحاه لمنكبه، فضربه ضربة خالطت سحره، ثم استل سعيد السيف فاختلف هو والحرورى ضربتين، فضرب الحرورى ضربة العين أذهب عينه اليسرى، وضربه سعيد فطرح يمينه بالسيف وعلاه بالسيف حتى قتله،
 1	هذا	هٰذا	DET	_	Gender=Masc|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذا
 2	أمر	أَمْر	NOUN	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=أ.م.ر|Diac=أَمْرٌ
 3	عظيم	عَظِيم	ADJ	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ع.ظ.م|Diac=عَظِيمٌ
@@ -5329,6 +5332,10 @@
 160	قتل	قَتَل	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.ت.ل|Diac=قَتَلَ
 161	ه	هُوَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 162	،	،	PUNCT	_	_	_	_	_	_
+
+# newpar id = futuh-26.49
+# sent_id = futuh-26.49.1
+# text = ونزف سعيد فاحتمل نزيفا، فلم يلبث أن توفي، فقال وهو يخبر من يدخل عليه:
 163-164	ونزف	_	_	_	_	_	_	_	_
 163	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 164	نزف	نَزَف	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Pass	_	_	_	Root=ن.ز.ف|Diac=نُزِفَ
@@ -5359,8 +5366,7 @@
 184	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هِ
 185	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# newpar id = futuh-26.49
-# sent_id = futuh-26.49.1
+# sent_id = futuh-26.49.2
 # text = أما والله لو شئت لنجوت مع الناس، ولكنى تحرجت أن أوليه ظهرى ومعى السيف.
 1	أما	أَمَا	PART	_	_	_	_	_	Diac=أَمَا
 2-3	والله	_	_	_	_	_	_	_	_
@@ -5393,7 +5399,7 @@
 23	السيف	سَيْف	NOUN	_	Case=Nom|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=س.ي.ف|Diac=السَّيْفُ|SpaceAfter=No
 24	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-26.49.2
+# sent_id = futuh-26.49.3
 # text = ودخل رجل من كلب فقال:
 1-2	ودخل	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
@@ -5406,24 +5412,24 @@
 7	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
 8	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-26.49.3
+# sent_id = futuh-26.49.4
 # text = هذا طعن معاوية؟
 1	هذا	هٰذا	DET	_	Gender=Masc|Number=Sing|PronType=Dem	_	_	_	Diac=هٰذا
 2	طعن	طَعَن	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ط.ع.ن|Diac=طَعَنَ
 3	معاوية	مُعاوِيَة	PROPN	_	Case=Acc	_	_	_	Diac=مُعاوِيَةَ|SpaceAfter=No
 4	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-26.49.4
+# sent_id = futuh-26.49.5
 # text = قالوا:
 1	قالوا	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالُوا|SpaceAfter=No
 2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-26.49.5
+# sent_id = futuh-26.49.6
 # text = نعم.
 1	نعم	نَعَم	INTJ	_	_	_	_	_	Diac=نَعَم|SpaceAfter=No
 2	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-26.49.6
+# sent_id = futuh-26.49.7
 # text = فامتلخ السيف فضرب عنقه، فأخذ الكلبى فسجن، وقيل له قد اتهمت بنفسك، فقال:
 1-2	فامتلخ	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -5462,7 +5468,7 @@
 26	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
 27	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-26.49.7
+# sent_id = futuh-26.49.8
 # text = إنما قتلته غضبا لله، فلما سئل عنه وجد بريئا فأرسل.
 1	إنما	إِنَّما	PART	_	_	_	_	_	Diac=إِنَّما
 2-3	قتلته	_	_	_	_	_	_	_	_

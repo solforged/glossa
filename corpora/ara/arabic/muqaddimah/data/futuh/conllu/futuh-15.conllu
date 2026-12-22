@@ -824,7 +824,7 @@
 89	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
 # sent_id = futuh-15.7.5
-# text = عندى علم ما تريدون إلا أن لى قرموسا لا أستطيع أن اعطله، فليقعد رجل منكم مكانى يعمل فيه وأعطونى دابة كدوابكم وألبسونى ثيابا كثيابكم ففعلوا وكان فى المدينة ابن لبعض ملوكهم قد ساءت حالته فأتاه القرموسى فسأله القيام بملك أبيه وطلبه فقال:
+# text = عندى علم ما تريدون إلا أن لى قرموسا لا أستطيع أن اعطله، فليقعد رجل منكم مكانى يعمل فيه وأعطونى دابة كدوابكم وألبسونى ثيابا كثيابكم ففعلوا
 1-2	عندى	_	_	_	_	_	_	_	_
 1	عند	عِنْد	ADP	_	_	_	_	_	Diac=عِنْدِ
 2	ى	أَنَا	PRON	_	Case=Gen|Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=ي
@@ -880,6 +880,10 @@
 42-43	ففعلوا	_	_	_	_	_	_	_	_
 42	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
 43	فعلوا	فَعَل	VERB	_	Aspect=Perf|Gender=Masc|Number=Plur|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.ع.ل|Diac=فَعَلُوا
+
+# newpar id = futuh-15.8
+# sent_id = futuh-15.8.1
+# text = وكان فى المدينة ابن لبعض ملوكهم قد ساءت حالته فأتاه القرموسى فسأله القيام بملك أبيه وطلبه فقال:
 44-45	وكان	_	_	_	_	_	_	_	_
 44	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
 45	كان	كَانَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.و.ن|Diac=كانَ
@@ -922,8 +926,7 @@
 73	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
 74	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# newpar id = futuh-15.8
-# sent_id = futuh-15.8.1
+# sent_id = futuh-15.8.2
 # text = ليس يخرج هذا يريد الملك من مدينة منف، فقال:
 1	ليس	لَيْس	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ل.ي.س|Diac=لَيْسَ
 2	يخرج	خَرَج	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ر.ج|Diac=يَخْرُجُ
@@ -939,7 +942,7 @@
 11	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
 12	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.2
+# sent_id = futuh-15.8.3
 # text = أنا أخرجه لك، وجمع له مالا، ثم أقبل القرموسى حتى دخل على بولة، فأخبره أن عنده علم ما سأل عنه، فقال له:
 1	أنا	أَنَا	PRON	_	Number=Sing|Person=1|PronType=Prs	_	_	_	Diac=أَنا
 2-3	أخرجه	_	_	_	_	_	_	_	_
@@ -988,7 +991,7 @@
 36	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 37	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.3
+# sent_id = futuh-15.8.4
 # text = أخبرنى كم عدد نجوم السماء؟
 1-2	أخبرنى	_	_	_	_	_	_	_	_
 1	أخبر	أَخْبَر	VERB	_	Gender=Masc|Mood=Imp|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ب.ر|Diac=أَخْبِرْ
@@ -999,7 +1002,7 @@
 6	السماء	سَماء	NOUN	_	Case=Gen|Definite=Def|Gender=Fem|Number=Sing	_	_	_	Root=س.م.و|Diac=السَّماءِ|SpaceAfter=No
 7	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.4
+# sent_id = futuh-15.8.5
 # text = فأخرج القرموسى جرابا من رمل كان معه فنثره بين يديه، وقال له:
 1-2	فأخرج	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -1029,7 +1032,7 @@
 20	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 21	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.5
+# sent_id = futuh-15.8.6
 # text = مثل عدد هذا، قال:
 1	مثل	مِثْل	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=م.ث.ل|Diac=مِثْلُ
 2	عدد	عَدَد	NOUN	_	Case=Gen|Definite=Cons|Gender=Masc|Number=Sing	_	_	_	Root=ع.د.د|Diac=عَدَدِ
@@ -1038,7 +1041,7 @@
 5	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 6	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.6
+# sent_id = futuh-15.8.7
 # text = وما يدريك؟
 1-2	وما	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ
@@ -1048,12 +1051,12 @@
 4	ك	أَنْتَ	PRON	_	Case=Acc|Gender=Masc|Number=Sing|Person=2|PronType=Prs	_	_	_	Diac=كَ
 5	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.7
+# sent_id = futuh-15.8.8
 # text = قال:
 1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.8
+# sent_id = futuh-15.8.9
 # text = مر من يعده، قال:
 1	مر	أَمَر	VERB	_	Gender=Masc|Mood=Imp|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=أ.م.ر|Diac=مُرْ
 2	من	مَن	PRON	_	Gender=Masc|Number=Sing|PronType=Rel	_	_	_	Diac=مَنْ
@@ -1064,7 +1067,7 @@
 6	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 7	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.9
+# sent_id = futuh-15.8.10
 # text = فكم مقدار ما تستحق الشمس كل يوم على ابن آدم؟
 1-2	فكم	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -1080,12 +1083,12 @@
 11	آدم	آدَم	PROPN	_	Case=Gen	_	_	_	Diac=آدَمَ|SpaceAfter=No
 12	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.10
+# sent_id = futuh-15.8.11
 # text = قال:
 1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.11
+# sent_id = futuh-15.8.12
 # text = قيراطا، لأن العامل يعمل يومه إلى الليل فيأخذ ذلك فى أجرته، قال:
 1	قيراطا	قِيراط	NOUN	_	Case=Acc|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ق.ر.ط|Diac=قِيراطاً|SpaceAfter=No
 2	،	،	PUNCT	_	_	_	_	_	_
@@ -1111,7 +1114,7 @@
 18	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 19	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.12
+# sent_id = futuh-15.8.13
 # text = فما يفعل الله عز وجل كل يوم؟
 1-2	فما	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -1126,7 +1129,7 @@
 9	يوم	يَوْم	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ي.و.م|Diac=يَوْمٍ|SpaceAfter=No
 10	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.13
+# sent_id = futuh-15.8.14
 # text = قال له:
 1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
 2-3	له	_	_	_	_	_	_	_	SpaceAfter=No
@@ -1134,7 +1137,7 @@
 3	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 4	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.14
+# sent_id = futuh-15.8.15
 # text = أريك ذلك غدا، فخرج معه حتى أوقفه على أحد وزرائه الذي أقعده القرموسى مكانه، فقال له:
 1-2	أريك	_	_	_	_	_	_	_	_
 1	أري	أَرَى	VERB	_	Aspect=Imp|Mood=Ind|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ر.أ.ي|Diac=أُرِي
@@ -1174,7 +1177,7 @@
 27	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 28	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.15
+# sent_id = futuh-15.8.16
 # text = يفعل الله عز وجل كل يوم أن يذل قوما ويعز قوما ويميت قوما، ومن ذلك أن هذا وزير من وزرائك قاعد يعمل على قرموس، وأنا صاحب قرموس على دابة من دواب الملوك، وعلى لباس من لباسهم أو كما قال له، وأن فلان بن فلان قد أغلق عليك مدينة منف، فرجع مبادرا فإذا مدينة منف قد أغلقت، ووثبوا مع الغلام على بولة فخلعوه فوسوس فكان يقعد على باب مدينة منف يوسوس ويهذى فذلك قول القبط إذا كلم أحدهم بما لا يريد قال:
 1	يفعل	فَعَل	VERB	_	Aspect=Imp|Gender=Masc|Mood=Ind|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ف.ع.ل|Diac=يَفْعَلُ
 2	الله	اللَّه	PROPN	_	Case=Nom|Definite=Def	_	_	_	Diac=اللّٰهُ
@@ -1308,7 +1311,7 @@
 109	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 110	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.16
+# sent_id = futuh-15.8.17
 # text = شجناك من بولة، يريد بذلك الملك لوسوسته.
 1-2	شجناك	_	_	_	_	_	_	_	_
 1	شجنا	شَجَن	NOUN	_	Case=Nom|Definite=Cons|Gender=Masc|Number=Dual	_	_	_	Root=ش.ج.ن|Diac=شَجَنا
@@ -1327,7 +1330,7 @@
 12	ه	هُوَ	PRON	_	Case=Gen|Gender=Masc|Number=Sing|Person=3|PronType=Prs	_	_	_	Diac=هُ
 13	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-15.8.17
+# sent_id = futuh-15.8.18
 # text = والله أعلم.
 1-2	والله	_	_	_	_	_	_	_	_
 1	و	وَ	CCONJ	_	_	_	_	_	Diac=وَ

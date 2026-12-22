@@ -18,15 +18,12 @@
 //                                      "verse" row; its `lines` keep the line breaks and " ... " is the break between
 //                                      the hemistichs, kept in the text as the edition prints it.
 //
-// Rows. A paragraph of more than SPLIT_ABOVE (250) words is too long for a parallel reader, so it becomes several rows
-// cut at the ends of the sentences tools/camel_run.py cuts for the CoNLL-U: after . ؟ ! : (not the colon of a "89: 6"
-// reference) and the paragraph's end, and, because the edition punctuates long stretches hardly at all, inside a
-// sentence of more than 110 words at the cut camel_run.py gives it (after a comma, else before a conjunction word, in the
-// 50th to 90th word). The cut is greedy: each row as near TARGET (150) words as the sentence ends allow and not above 250
-// unless one sentence is longer, and a last piece under MIN_TAIL (40) words joins the row before it. Headings and verse
-// rows are never cut, and a paragraph of up to 250 words stays whole. Rows are numbered in order after the cut (`pid`),
-// and a row that carries on the edition's paragraph of the row before it has `continues` set, so the reader can show
-// where the edition's paragraphs begin.
+// Rows. A paragraph too long for a parallel reader becomes several rows, cut at the ends of sentences. The edition
+// punctuates long stretches hardly at all, so where those rows begin was read off by hand: data/<text>/cuts.tsv lists,
+// for each cut, the first line of the paragraph in the file and the first words of the row that begins there. Headings
+// and verse rows are never cut. Rows are numbered in order after the cut (`pid`), and a row that carries on the
+// edition's paragraph of the row before it has `continues` set, so the reader can show where the edition's paragraphs
+// begin.
 //
 // One footnote body is in the text itself (line 2918, LEAKED_FOOTNOTES); everything else the parser does not explain
 // throws: a line that is none of the kinds above, a character outside the Arabic letters, digits and the punctuation
@@ -37,10 +34,8 @@
 export const FIRST_LINE = 39;
 export const LAST_LINE = 3204;
 
-/** A prose paragraph above this many words is cut into rows; the rows aim at TARGET words and a short tail joins the row before. */
-export const SPLIT_ABOVE = 250;
-export const TARGET = 150;
-export const MIN_TAIL = 40;
+/** By the first line of a paragraph in the file, the first words of each row it is cut into after the first. */
+export type Cuts = ReadonlyMap<number, readonly string[]>;
 
 export type RowKind = "head" | "prose" | "verse";
 
@@ -129,11 +124,11 @@ const LEAKED_FOOTNOTES: readonly { line: number; text: string }[] = [
 ];
 
 /**
- * Shamela line 2062 ("# الإقليم السابع") starts a new "# " line mid-sentence after "...وبقيتها في" (discussion-2.85),
- * mistaking the closing phrase for a zone heading. Keeping it as its own row preserves CoNLL-U alignment, while marking
- * it `continues` suppresses a spurious paragraph mark before the lowercase continuation.
+ * Shamela line 2062 reads "# الإقليم السابع": the converter took the closing words of the sentence "وبقيتها في الإقليم
+ * السابع" for a zone heading and started a new line there. The words before them belong to its row, which carries on
+ * the paragraph before.
  */
-const CONTINUING_LINES = new Set([2062]);
+const BROKEN_SENTENCE = { line: 2062, carried: "وبقيتها في" };
 
 const HEADING = /^### (\|{1,4}) (.*)$/u;
 const PAGE = /PageV\d+P\d+/gu;
@@ -178,78 +173,22 @@ interface Draft {
   last: number;
 }
 
-const CLOSERS_ONLY = /^[»)\]]+[.؟!:]*$/u;
-const CONJUNCTION_WORD = /^[وف][\u0621-\u064A\u0671]{2,}$/u;
-/** tools/camel_run.py's cap on a sentence: one longer than CAP + SLACK words is cut in a window of CAP words (CUT_FROM..CAP). */
-const SENTENCE_CAP = 90;
-const CUT_FROM = 50;
-const SLACK = 20;
-
-/** A sentence of more than SENTENCE_CAP + SLACK words, cut after a comma, else before a conjunction word, else at the cap. */
-function capSentence(chunks: string[]): string[][] {
-  const out: string[][] = [];
-  let rest = chunks;
-  while (rest.length > SENTENCE_CAP + SLACK) {
-    let at: number | undefined;
-    for (let k = SENTENCE_CAP; k >= CUT_FROM && at === undefined; k--) if (rest[k - 1]!.endsWith("،")) at = k;
-    for (let k = SENTENCE_CAP; k >= CUT_FROM && at === undefined; k--) if (CONJUNCTION_WORD.test(rest[k]!)) at = k;
-    at ??= SENTENCE_CAP;
-    out.push(rest.slice(0, at));
-    rest = rest.slice(at);
+/** The rows of a prose paragraph: itself, or the pieces that begin with the words of `starts`, in order. */
+export function splitParagraph(text: string, starts: readonly string[] = []): string[] {
+  const padded = `${text} `;
+  const pieces: string[] = [];
+  let from = 0;
+  for (const start of starts) {
+    const at = padded.indexOf(` ${start} `, from);
+    if (at < 0) throw new Error(`no row begins ${JSON.stringify(start)} after ${JSON.stringify(text.slice(from, from + 80))}`);
+    pieces.push(text.slice(from, at));
+    from = at + 1;
   }
-  out.push(rest);
-  return out;
+  pieces.push(text.slice(from));
+  return pieces;
 }
 
-/**
- * A paragraph's sentences, as tools/camel_run.py cuts them for the CoNLL-U: after a word ending in . ؟ ! : (not the colon
- * of a "89: 6" reference, not before a lone closing mark), and a sentence that is still too long cut again by capSentence.
- */
-export function splitSentences(text: string): string[] {
-  const chunks = text.split(" ");
-  const sentences: string[][] = [];
-  let current: string[] = [];
-  chunks.forEach((chunk, i) => {
-    current.push(chunk);
-    const next = chunks[i + 1];
-    if (next === undefined || !END_OF_SENTENCE.test(chunk)) return;
-    if (/\d:$/u.test(chunk) && /^\d/u.test(next)) return;
-    if (CLOSERS_ONLY.test(next)) return;
-    sentences.push(current);
-    current = [];
-  });
-  if (current.length) sentences.push(current);
-  return sentences.flatMap(capSentence).map((sentence) => sentence.join(" "));
-}
-
-/** The rows of a prose paragraph: itself when it has at most SPLIT_ABOVE words, else pieces cut at sentence ends. */
-export function splitParagraph(text: string): string[] {
-  if (countWords(text) <= SPLIT_ABOVE) return [text];
-  const pieces: { sentences: string[]; words: number }[] = [];
-  let current = { sentences: [] as string[], words: 0 };
-  for (const sentence of splitSentences(text)) {
-    const words = countWords(sentence);
-    if (current.sentences.length) {
-      const joined = current.words + words;
-      const keeps = current.words < TARGET && joined <= SPLIT_ABOVE &&
-        (joined <= TARGET || joined - TARGET < TARGET - current.words);
-      if (!keeps) {
-        pieces.push(current);
-        current = { sentences: [], words: 0 };
-      }
-    }
-    current.sentences.push(sentence);
-    current.words += words;
-  }
-  pieces.push(current);
-  if (pieces.length > 1 && pieces.at(-1)!.words < MIN_TAIL) {
-    const tail = pieces.pop()!;
-    pieces.at(-1)!.sentences.push(...tail.sentences);
-  }
-  return pieces.map((piece) => piece.sentences.join(" "));
-}
-
-export function parseOpenITI(markdown: string): OitiWork[] {
+export function parseOpenITI(markdown: string, cuts: Cuts): OitiWork[] {
   const file = markdown.split("\n");
   if (file.length < LAST_LINE) throw new Error(`the file has ${file.length} lines, not ${LAST_LINE} or more`);
 
@@ -325,6 +264,13 @@ export function parseOpenITI(markdown: string): OitiWork[] {
     if (!usedFootnotes.has(leak.line)) throw new Error(`LEAKED_FOOTNOTES: line ${leak.line} was not used`);
   }
 
+  const broken = drafts.findIndex((draft) => draft.first === BROKEN_SENTENCE.line);
+  const before = drafts[broken - 1]!;
+  const tail = before.parts.at(-1)!;
+  if (!tail.endsWith(` ${BROKEN_SENTENCE.carried}`)) throw new Error(`line ${BROKEN_SENTENCE.line}: the paragraph before does not end ${JSON.stringify(BROKEN_SENTENCE.carried)}`);
+  before.parts[before.parts.length - 1] = tail.slice(0, -BROKEN_SENTENCE.carried.length - 1);
+  drafts[broken]!.parts.unshift(BROKEN_SENTENCE.carried);
+
   // Cut the drafts into works at the lines WORKS names.
   const works: OitiWork[] = [];
   let at = 0;
@@ -338,13 +284,13 @@ export function parseOpenITI(markdown: string): OitiWork[] {
       const draft = drafts[at]!;
       if (draft.last > spec.last) throw new Error(`${spec.slug}: a row from line ${draft.first} runs past line ${spec.last}`);
       const text = draft.kind === "verse" ? draft.lines.join(" ") : draft.parts.join(" ");
-      (draft.kind === "prose" ? splitParagraph(text) : [text]).forEach((piece, k) => {
+      (draft.kind === "prose" ? splitParagraph(text, cuts.get(draft.first)) : [text]).forEach((piece, k) => {
         const n = rows.length + 1;
         rows.push({
           pid: `${spec.slug}.${n}`, work: spec.slug, n, kind: draft.kind, text: piece, source: [draft.first, draft.last],
           ...(draft.kind === "head" ? { level: draft.level! } : {}),
           ...(draft.kind === "verse" ? { lines: draft.lines } : {}),
-          ...(k > 0 || CONTINUING_LINES.has(draft.first) ? { continues: true as const } : {}),
+          ...(k > 0 || draft.first === BROKEN_SENTENCE.line ? { continues: true as const } : {}),
         });
       });
       at++;

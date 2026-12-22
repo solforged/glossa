@@ -23,10 +23,10 @@
 //                                      words kept.
 //
 // After the marks go, a space left before a closing mark (، . : ؛ ؟ ! » )) or after an opening one (« () is removed. A
-// paragraph of more than 250 words is cut at sentence ends as the Muqaddimah's are (splitParagraph), the later pieces
+// long paragraph is cut into rows at sentence ends as the Muqaddimah's are (data/futuh/cuts.tsv), the later pieces
 // marked `continues`. Anything else throws: a line that is none of these, a character outside the Arabic letters and
 // the text's punctuation, a section that is not where FUTUH_WORKS says.
-import { splitParagraph, type OitiRow, type OitiWork } from "./openiti";
+import { splitParagraph, type Cuts, type OitiRow, type OitiWork } from "./openiti";
 
 /** The sections the reader covers, in the file's order. The English titles are this project's own. */
 export const FUTUH_WORKS: readonly { slug: string; heading: string; titleEn: string }[] = [
@@ -106,7 +106,7 @@ interface Paragraph {
   last: number;
 }
 
-export function parseFutuh(markdown: string): OitiWork[] {
+export function parseFutuh(markdown: string, cuts: Cuts): OitiWork[] {
   const file = markdown.split("\n");
   const start = file.indexOf(HEADER_END);
   if (start < 0) throw new Error(`the file has no "${HEADER_END}" line`);
@@ -167,7 +167,7 @@ export function parseFutuh(markdown: string): OitiWork[] {
         rows.push({ ...base, pid: `${spec.slug}.${n}`, n, text: paragraph.parts.join(" "), lines: paragraph.parts });
         continue;
       }
-      splitParagraph(paragraph.parts.join(" ")).forEach((piece, k) => {
+      splitParagraph(paragraph.parts.join(" "), cuts.get(paragraph.first)).forEach((piece, k) => {
         const n = rows.length + 1;
         rows.push({ ...base, pid: `${spec.slug}.${n}`, n, text: piece, ...(k > 0 ? { continues: true as const } : {}) });
       });

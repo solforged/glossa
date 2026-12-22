@@ -56,7 +56,7 @@ book-one.14	The edition prints إذ لا يمكن وجوده دون ذلك من 
 book-one.15	The edition prints ومنهما (dual); read ومنها, “among them”.
 discussion-1.2	The edition repeats the clause من الزراعة والحصاد والدراس الذي يخرج الحب من غلاف السنبل ويحتاج كل واحد من هذه (the second copy prints الدارس); the dittographic repetition is omitted in the translation.
 discussion-1.5	The edition prints أن للإنسان خاصة طبيعية without the pronoun suffix; read أنه (“that it [royal authority] is a natural property of man”), as required by the masculine verb وقد يوجد that follows.
-discussion-1.6	The edition’s sentence is incomplete: the previous row ends إلى غاية (“to an end”) and this row continues وأنه لا بد للبشر من الحكم الوازع; the likely reading is إلى غايته (“to its end”). Translated as printed.
+discussion-1.5	The edition’s sentence is incomplete at إلى غاية (“to an end”) وأنه لا بد للبشر من الحكم الوازع; the likely reading is إلى غايته (“to its end”). Translated as printed.
 discussion-1.6	In Ibn Khaldūn’s Maghribī usage, المجوس (“Magians”) denotes not only Zoroastrians but all peoples without a revealed scripture.
 discussion-1.6	The edition prints وإنما مدركة الشرع; read مدركه, “it is perceived only through the revealed law”.
 discussion-2.1	The edition prints الأشجار (“trees”); read البحار, “seas”, as the discussion covers seas, rivers and zones.
@@ -72,7 +72,8 @@ discussion-2.14	In وهي التي بين القطب ودائرة معدل ال�
 discussion-2.15	The edition prints الأفق الشمالي (“the northern horizon”); read القطب الشمالي, “the north pole”.
 discussion-2.19	The edition prints مقابلة (“opposite”); read مقابله (“its counterpart”, subject of كان).
 discussion-2.19	The edition prints لغيبة الماء (“because of the absence of the water”), which contradicts the argument that the sea covers that region; read لغلبة الماء, “because of the predominance of water”, as in Quatremère and Būlāq.
-discussion-2.23	The edition prints حملة (“a load”) and وإلى آخر السابع (“and to the end of the seventh”); read جملة (“total”) and وفي آخر السابع (“and at the end of the seventh”).
+discussion-2.22	The edition prints حملة (“a load”); read جملة (“total”).
+discussion-2.23	The edition prints وإلى آخر السابع (“and to the end of the seventh”); read وفي آخر السابع (“and at the end of the seventh”).
 discussion-2.24	The edition prints زخار بن زخار (Zakhkhār ibn Zakhkhār); read روجار بن روجار (Roger son of Roger, i.e., King Roger II of Sicily).
 discussion-2.24	The edition prints بعد خروج صقلية من إمارة مالقة (“after Sicily’s leaving the emirate of Malaga”); read سلفه, “his ancestors”, referring to al-Idrīsī’s Ḥammūdid forebears.
 discussion-2.24	The edition prints القدري (“al-Qadarī”); read العذري, al-ʿUdhrī, the Andalusian geographer.
@@ -101,9 +102,9 @@ discussion-2.49	The edition prints أرض سجستان وكوهستان في ا�
 discussion-2.50	The edition prints الحلج; read الخلج, “the Khalaj”.
 discussion-2.51	The edition repeats the clause إلى أن يخرج إلى الجزء التاسع قريبا من شمال هذا الجزء before the mountain range; the dittographic first copy (which contradicts the river’s westward course) is omitted in the translation.
 discussion-2.51	The edition prints فيجوز (“passes/crosses”); read فيحوز (“encloses/confines”, cf. تحوزها at discussion-2.52).
-discussion-2.52	The edition prints يمرها بطا (a shifted space); read يمر هابطا, “flows down”.
+discussion-2.51	The edition prints يمرها بطا (a shifted space); read يمر هابطا, “flows down”.
 discussion-2.52	The edition prints آمد (“Āmid”); read آمل, “Āmul”, the Khurāsān town on the Jayḥūn.
-discussion-2.52	The edition prints أسر وشنة (with a shifted space); read أسروشنة (Usrūshana), matching the shifted-space error يمرها بطا in the same row.
+discussion-2.52	The edition prints أسر وشنة (with a shifted space); read أسروشنة (Usrūshana), matching the shifted-space error يمرها بطا in the row before.
 discussion-2.53	The edition prints التغرغر (al-Tagharghur, twice; likely التغزغز, the Toghuzghuz, cf. discussion-3.9), prints أرض فرغانة أيضا إلى آخر الجزء شرقا (“eastward”, likely a slip for غربا, “westward”), and omits آخر (“the end of”) in إلى الجزء شرقا وشمالا, which the translation supplies.
 discussion-2.53	The edition prints وأهل (“and the people of”); read وأكثر (“and most of”), as the predicate مجالات (“roaming grounds”) requires.
 discussion-2.55	The edition prints تحت طنجة من البحر المحيط إلى البحر الرومي (omitting the verb يخرج, “issues”, and printing a stray إلى) and من هذا الإقليم الثالث والخامس (omitting a conjunction before “the third and fifth”); the translation follows the standard reading.
@@ -115,7 +116,7 @@ discussion-2.58	The edition prints قلعة رياح (Qalʿat Riyāḥ); read ق
 discussion-2.58	The edition prints والسالك (“and the wayfarer”); read والمسالك (“and roads/ways”).
 discussion-2.59	The edition prints أبكيردة (Abkīrda); read أنكبردة (Ankubarda, i.e., Lombardy/Longobardia), as at discussion-2.75.
 discussion-2.60	The edition prints والمغمور (“the flooded”); read والمعمور, “the inhabited”, as the sentence requires.
-discussion-2.61	The edition prints ويجوز (“and passes”); read ويحوز (“and encloses/bounds”, cf. يحيط بها at discussion-2.63).
+discussion-2.60	The edition prints ويجوز (“and passes”); read ويحوز (“and encloses/bounds”, cf. يحيط بها at discussion-2.63).
 discussion-2.61	The edition prints متاخمة لغزة وطرابلس (“adjoining Gaza and Tripoli”); as at discussion-2.46, غزة is likely a corruption of عرقة (ʿArqa).
 discussion-2.61	The edition prints وفي مصيات (“and in Maṣyāt”); read عن مصيات (“north of Maṣyāt”).
 discussion-2.62	The edition prints الذروب (al-Dhurūb); read الدروب (al-Durūb, “the Passes”), as elsewhere in this row and in discussion-2.61.
@@ -134,7 +135,7 @@ discussion-2.68	The edition prints الجوزخان (“al-Jūzkhān”); read �
 discussion-2.72	The edition prints أيلة (Ayla); read أبلة (Ābila, i.e., Ávila, east of Salamanca).
 discussion-2.72	The edition prints شقونية (Shaqūniya); read شقوبية (Segovia).
 discussion-2.72	The edition prints برغشت (Burghusht); read برغش (Burgos).
-discussion-2.73	The edition prints وبطرف البحر (“and the end of the sea”); read الجبل (“the mountain”, i.e., the Pyrenees), as the following “the range we mentioned earlier” confirms.
+discussion-2.72	The edition prints وبطرف البحر (“and the end of the sea”); read الجبل (“the mountain”, i.e., the Pyrenees), as the following “the range we mentioned earlier” confirms.
 discussion-2.74	The edition prints برغشت here as in discussion-2.72, stating both lands were already mentioned; geographically this region north of Gascony corresponds to Bourges rather than Spanish Burgos.
 discussion-2.74	The edition prints قطعة أرض من البحر الرومي (“a piece of land of the Mediterranean”); the stray word أرض is omitted in the translation.
 discussion-2.75	The edition prints البحر المحيط (“the Encircling Ocean”), an error for البحر الرومي (“the Mediterranean”); the translation reads the Mediterranean.
@@ -167,7 +168,7 @@ discussion-2.95	The edition prints سحرب (Saḥrab) here, a variant of شحر
 discussion-2.96	The edition prints يجوزها (“passes through it”); read يحوزها (“encloses/bounds it”, cf. discussion-2.51, 2.61, and 2.89).
 discussion-2.96	In أحاطت به من شرقه وشماله (“wrapping around it on its east and north”), the feminine verb attaches to the land of Gog wrapping around Mount Qūqiyā, whereas discussion-2.91 applies the same phrase to a strip of the Encircling Ocean surrounding Magog.
 discussion-3.2	The edition prints والذي يليهما والثاني والسادس with a stray conjunction و before الثاني; read هما الثاني والسادس (or omit و), “the zones next to those — the second and the sixth”.
-discussion-3.7	The edition prints فالأول والثاني للحر والسواد والسابع للبرد والبياض, omitting والسادس (“and the sixth”) after naming “the other four zones” in discussion-3.6; critical editions read والسادس والسابع, supplied in brackets.
+discussion-3.6	The edition prints فالأول والثاني للحر والسواد والسابع للبرد والبياض, omitting والسادس (“and the sixth”) after naming “the other four zones” in discussion-3.6; critical editions read والسادس والسابع, supplied in brackets.
 discussion-3.7	The edition prints الربع المعتدل (“the temperate quarter”); read الرابع المعتدل (“the temperate fourth [zone]”), matching السابع and الرابع in the same sentence.
 discussion-3.9	The edition prints الطغرغر (al-Ṭughurghur), a common scribal misdotting of التغزغز (the Toghuzghuz Turks). Translated as printed.
 discussion-3.9	The edition prints والفراسة (“discernment”); read والغراسة, “planting”, as in Quatremère.
@@ -177,13 +178,13 @@ discussion-5.3	The edition prints بعد- أفظارها- (with stray hyphens); 
 discussion-5.4	The edition prints السمن حملة; read جملة (“entirely”).
 discussion-5.4	The edition prints المخشنين (“who live roughly”), contradicting the argument; read المخصبين, “who live in plenty”, matching مخصبين في العيش earlier in the same paragraph.
 discussion-5.7	The edition prints أهل الرياضيات (“people of mathematics”); read أهل الرياضات (“practitioners of spiritual exercises”), matching والرياضة later in the same row.
-discussion-5.9	The edition prints مدار الأغذية (“the circulation of foods”); the sense points to مضار الأغذية, “the harms of foods”. Translated as printed.
+discussion-5.8	The edition prints مدار الأغذية (“the circulation of foods”); the sense points to مضار الأغذية, “the harms of foods”. Translated as printed.
 discussion-5.9	The edition prints القربيون; read الفربيون, furbiyūn (euphorbium).
 discussion-6.2	The edition prints بينهم (“between them”); read بينه, “between Himself”.
 discussion-6.3	The edition prints الغاية (“extremity”), translated as printed; standard editions read الغيبة (“absence/trance”), matching discussion-6.2 and discussion-6.22.
-discussion-6.9	The edition prints بصدقة (“by almsgiving”) twice, in وهو شاهد بصدقة and شاهدة بصدقة; read بصدقه, “to his truthfulness”.
+discussion-6.8	The edition prints بصدقة (“by almsgiving”) twice, in وهو شاهد بصدقة and شاهدة بصدقة; read بصدقه, “to his truthfulness”.
 discussion-6.10	The edition prints كان الصدق لها أكثر (“truthfulness for it”); read التصديق, “acceptance of its truth”, as the following المصدق (“those who accept it as true”) confirms.
-discussion-6.13	The edition prints بالاستعداد الغريب (“by a remarkable predisposition”); read بالاستعداد القريب, “by a proximate predisposition”, matching the technical term in discussion-6.32.
+discussion-6.12	The edition prints بالاستعداد الغريب (“by a remarkable predisposition”); read بالاستعداد القريب, “by a proximate predisposition”, matching the technical term in discussion-6.32.
 discussion-6.13	The edition prints عالم القدرة (“the world of power”); read عالم القردة, “the world of monkeys”, as de Slane has.
 discussion-6.14	The edition prints ومن المفكرة (“and from the faculty of thought”); read وهي المفكرة, “namely, the faculty of thought”.
 discussion-6.15	The edition prints متخيلة (“as imagined”); standard editions add وغير متخيلة (“whether imagined or not”).
@@ -225,4 +226,4 @@ discussion-6.65	The edition prints وهذه كلها مدارك للغيب غي�
 discussion-6.68	The edition prints بينهما (dual); read بينها, “among them” (the letters).
 discussion-6.71	The edition prints والمعدومات (“and non-existing things”); critical editions read والمعلومات (“and objects of knowledge”), matching “in existence or in knowledge” in discussion-6.72.
 discussion-6.71	The edition prints المشتراة بالدراهم, omitting والفلوس (“and the fulūs”), though discussion-6.72 adds the bird bought with the fulūs to the eight bought with the dirhams to reach nine; supplied in brackets.
-discussion-6.72	The edition prints فلوس الدراهم (plural); read فلوس الدرهم, “the fulūs of a dirham”.
+discussion-6.71	The edition prints فلوس الدراهم (plural); read فلوس الدرهم, “the fulūs of a dirham”.

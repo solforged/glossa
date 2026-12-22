@@ -7473,7 +7473,7 @@
 6	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 
 # sent_id = futuh-22.126.15
-# text = فقمت فأخبرتهم، ثم صلى، ودخل منزله، واستقبل القبلة، فدعا بدعوات، ثم جلس، فقال:
+# text = فقمت فأخبرتهم،
 1-2	فقمت	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
 2	قمت	قَامَ	VERB	_	Aspect=Perf|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.م|Diac=قُمْتُ
@@ -7482,6 +7482,10 @@
 4	أخبرت	أَخْبَر	VERB	_	Aspect=Perf|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=خ.ب.ر|Diac=أَخْبَرْتُ
 5	هم	هُمْ	PRON	_	Case=Acc|Gender=Masc|Number=Plur|Person=3|PronType=Prs	_	_	_	Diac=هُم
 6	،	،	PUNCT	_	_	_	_	_	_
+
+# newpar id = futuh-22.127
+# sent_id = futuh-22.127.1
+# text = ثم صلى، ودخل منزله، واستقبل القبلة، فدعا بدعوات، ثم جلس، فقال:
 7	ثم	ثُمَّ	CCONJ	_	_	_	_	_	Diac=ثُمَّ
 8	صلى	صَلَّى	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ص.ل.و|Diac=صَلَّى|SpaceAfter=No
 9	،	،	PUNCT	_	_	_	_	_	_
@@ -7512,8 +7516,7 @@
 28	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
 29	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# newpar id = futuh-22.127
-# sent_id = futuh-22.127.1
+# sent_id = futuh-22.127.2
 # text = يا جارية، هل من طعام؟
 1	يا	يَا	PART	_	_	_	_	_	Diac=يا
 2	جارية	جارِيَة	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ج.ر.ي|Diac=جارِيَةُ|SpaceAfter=No
@@ -7523,7 +7526,7 @@
 6	طعام	طَعام	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ط.ع.م|Diac=طَعامٍ|SpaceAfter=No
 7	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.2
+# sent_id = futuh-22.127.3
 # text = فأتت بخبز وزيت.
 1-2	فأتت	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -7536,14 +7539,14 @@
 6	زيت	زَيْت	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ز.ي.ت|Diac=زَيْتٍ
 7	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.3
+# sent_id = futuh-22.127.4
 # text = فقال:
 1-2	فقال	_	_	_	_	_	_	_	SpaceAfter=No
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
 2	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
 3	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.4
+# sent_id = futuh-22.127.5
 # text = كل، فأكلت على حياء؛ ثم قال:
 1	كل	أَكَل	VERB	_	Gender=Masc|Mood=Imp|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.ل.ل|Diac=كُلْ|SpaceAfter=No
 2	،	،	PUNCT	_	_	_	_	_	_
@@ -7557,7 +7560,7 @@
 9	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 10	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.5
+# sent_id = futuh-22.127.6
 # text = كل فإن المسافر يحب الطعام، فلو كنت آكلا لأكلت معك، فأصبت على حياء، ثم قال:
 1	كل	أَكَل	VERB	_	Gender=Masc|Mood=Imp|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.ل.ل|Diac=كُلْ
 2-3	فإن	_	_	_	_	_	_	_	_
@@ -7589,7 +7592,7 @@
 23	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 24	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.6
+# sent_id = futuh-22.127.7
 # text = يا جارية، هل من تمر؟
 1	يا	يَا	PART	_	_	_	_	_	Diac=يا
 2	جارية	جارِيَة	NOUN	_	Case=Nom|Definite=Ind|Gender=Fem|Number=Sing	_	_	_	Root=ج.ر.ي|Diac=جارِيَةُ|SpaceAfter=No
@@ -7599,7 +7602,7 @@
 6	تمر	تَمْر	NOUN	_	Case=Gen|Definite=Ind|Gender=Masc|Number=Sing	_	_	_	Root=ت.م.ر|Diac=تَمْرٍ|SpaceAfter=No
 7	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.7
+# sent_id = futuh-22.127.8
 # text = فأتت بتمر فى طبق، فقال:
 1-2	فأتت	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -7615,12 +7618,12 @@
 9	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ
 10	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.8
+# sent_id = futuh-22.127.9
 # text = كل.
 1	كل	أَكَل	VERB	_	Gender=Masc|Mood=Imp|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.ل.ل|Diac=كُلْ|SpaceAfter=No
 2	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.9
+# sent_id = futuh-22.127.10
 # text = فأكلت على حياء، ثم قال:
 1-2	فأكلت	_	_	_	_	_	_	_	_
 1	ف	فَ	CCONJ	_	_	_	_	_	Diac=فَ
@@ -7632,7 +7635,7 @@
 7	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 8	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.10
+# sent_id = futuh-22.127.11
 # text = ماذا قلت يا معاوية حين أتيت المسجد؟
 1	ماذا	ماذا	PRON	_	PronType=Int	_	_	_	Diac=ماذا
 2	قلت	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=2|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قُلْتَ
@@ -7643,12 +7646,12 @@
 7	المسجد	مَسْجِد	NOUN	_	Case=Acc|Definite=Def|Gender=Masc|Number=Sing	_	_	_	Root=س.ج.د|Diac=المَسْجِدَ|SpaceAfter=No
 8	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.11
+# sent_id = futuh-22.127.12
 # text = قال:
 1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.12
+# sent_id = futuh-22.127.13
 # text = قلته أمير المؤمنين قائل.
 1-2	قلته	_	_	_	_	_	_	_	_
 1	قلت	قَالَ	VERB	_	Aspect=Perf|Number=Sing|Person=1|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قُلْتُ
@@ -7658,12 +7661,12 @@
 5	قائل	قائِل	ADJ	_	Case=Nom|Definite=Ind|Gender=Masc|Number=Sing|VerbForm=Part|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قائِلٌ|SpaceAfter=No
 6	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.13
+# sent_id = futuh-22.127.14
 # text = قال:
 1	قال	قَالَ	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ق.و.ل|Diac=قالَ|SpaceAfter=No
 2	:	:	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.14
+# sent_id = futuh-22.127.15
 # text = بئس ما قلت أو بئس ما ظننت، لئن نمت النهار لأضيعن الرعية، ولئن نمت الليل لأضيعن نفسى، فكيف بالنوم مع هذين يا معاوية؟.
 1	بئس	بِئْس	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ب.أ.س|Diac=بِئْسَ
 2	ما	مَا	PRON	_	PronType=Rel	_	_	_	Diac=ما
@@ -7706,7 +7709,7 @@
 33	؟	؟	PUNCT	_	_	_	_	_	SpaceAfter=No
 34	.	.	PUNCT	_	_	_	_	_	SpaceAfter=No
 
-# sent_id = futuh-22.127.15
+# sent_id = futuh-22.127.16
 # text = ثم كتب عمرو بن العاص بعد ذلك، كما حدثنا إبراهيم بن سعيد البلوى إلى عمر بن الخطاب أما بعد، فإنى فتحت مدينة لا أصف ما فيها، غير أنى أصبت فيها أربعة آلاف منية بأربعة آلاف حمام، وأربعين ألف يهودى عليهم الجزية، وأربعمائة ملهى للملوك.
 1	ثم	ثُمَّ	CCONJ	_	_	_	_	_	Diac=ثُمَّ
 2	كتب	كَتَب	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Fin|Voice=Act	_	_	_	Root=ك.ت.ب|Diac=كَتَبَ

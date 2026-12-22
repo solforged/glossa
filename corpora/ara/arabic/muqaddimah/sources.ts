@@ -98,19 +98,19 @@ export const UNITS: Readonly<Record<TextId, readonly string[]>> = {
 /** SHA-256 of data/<text>/conllu/<unit>.conllu, by "<text>/<unit>". */
 export const CONLLU_SHA: Readonly<Record<string, string>> = {
   "muqaddimah/preface": "7b3bdeb71507dbbb657d1007e835585a91f7c1dd1b6c6f051a395fcb7c69b985",
-  "muqaddimah/introduction-1": "2b4164c942fc84f18c6fe2eed82be43e230a3a87ac3835dc4b76069502305f5a",
-  "muqaddimah/introduction-2": "61ce91008dd20ddaac90115bb9932e18bf205ecef58f4fed57c442942495b5ff",
-  "muqaddimah/book-one": "68d0e881262d77737f67dac15fd98c8721f9dc6362071a8e91f059b6a136a66c",
-  "muqaddimah/discussion-1": "582d8f2f99bf374aa9935f406bf6e7c9c084f9dde6abedd63d3e860a1d150803",
-  "muqaddimah/discussion-2-1": "fbcaefe3ff285d4a50ed9598b41e5c396b8ce4cda80366a7b18655b344376e78",
-  "muqaddimah/discussion-2-2": "64fb274bc1813c04c2b9f7cf8d29eae01727e6dc0b775bd5a6ceea5155df8fd8",
-  "muqaddimah/discussion-2-3": "d5bae953914f3ec2f8bec1616ca2baa70df2609d6550d48166fb26541fcbf3a1",
-  "muqaddimah/discussion-3": "6454c68eecdb09933e8e428b90a1643248803955cd19d87d3447969d15ddd815",
+  "muqaddimah/introduction-1": "588dd56602df013fa48fb2b5bdca3ae1b2c0ed96e8bb9c79882fc2bae8f33819",
+  "muqaddimah/introduction-2": "522ca29f989bd18da5c859ccaa85d323c4f642851e550d506d985ada9d60249c",
+  "muqaddimah/book-one": "45a4d09920ba3ac59d1523d2283076c6eb1ef8a8ff69f3c475875d85a1a74c87",
+  "muqaddimah/discussion-1": "e3a6d445cd5c0623e36ee906dd9d166530cfacd471ed90a2fb4c147cd47c621a",
+  "muqaddimah/discussion-2-1": "992ad5577ff77f9b6d6e3b419d3a290e88a9cc99d4aec5c28c7f023353e4fc7f",
+  "muqaddimah/discussion-2-2": "fa0941f6d1684cdb95a6c205144f9fb0c3dc5c557b0a3c859f0f10a6b892151b",
+  "muqaddimah/discussion-2-3": "303c20a1df1fb4310e52df46cb631986c4c8d0eca1ad215eac5166bc5dbef72c",
+  "muqaddimah/discussion-3": "1e3937c447e09915a2db7760ce8d0582e3c217f1f19d547e2414f82e245c945c",
   "muqaddimah/discussion-4": "90de00720ddbe60eb5a4c63bf36cd6e61b9dcdfdc5960371c1b0b724f968c92e",
-  "muqaddimah/discussion-5": "dd1164f54973a417bcf0ca45ba485d81e69457a26ea4ffdc8e27b1b368f4eaa3",
-  "muqaddimah/discussion-6-1": "08632fe5e131ff14dc3f0d1692aa359386daf8e8190a91df8f84ce38999dd219",
-  "muqaddimah/discussion-6-2": "801840157205a6e9aec97a918346e59342d9c8a0e2fec3320af2b26e604dd747",
-  "muqaddimah/discussion-6-3": "da71728b1f4b168494d9e059e3ce884ca7d1692eebbaff0715892b819379f439",
+  "muqaddimah/discussion-5": "32d630eac6f824ca83f6ee08d11c945724912c9af3b17b7287dc8d5235afca30",
+  "muqaddimah/discussion-6-1": "038287bed1d18169277a7d5e39098b305d271768c774b2fb332a1055f3c77de0",
+  "muqaddimah/discussion-6-2": "844e01968c522831540556276092a4e92f5c9d62f44f04723ea7d316ca46fad8",
+  "muqaddimah/discussion-6-3": "2f44bbaa8ead0c58c048d88db426bc36b04ad3f83fc061807e055ddc1b543dfa",
   "ifada/ifada-preface": "f074d32d6239730e0a4a6c1eba96f61bc5841b61920823c7a2742b5161f5cf6f",
   "ifada/ifada-1-1": "0b0ef796d0be04e22bd552b380c66d93df0aa9b251fa1070b6ab9755273deb45",
   "ifada/ifada-1-2": "694eec352b6c19826a9b7673d07e5e1ef693ecff249650bb3aa9c47fcd7dc60e",
@@ -132,11 +132,11 @@ export const CONLLU_SHA: Readonly<Record<string, string>> = {
   "futuh/futuh-8": "b0eba8c6e143dfe24b7f58c8c103de9857c1e67b0120626ff2e23821482923c0",
   "futuh/futuh-9": "2977422e341662ab6b71b6f375f33ad9b1fad1da7376071919f3958192442deb",
   "futuh/futuh-10": "e5c2a27271825585f2c45d79c58c63434f3485ce97cbc91cc637cd92c96c601a",
-  "futuh/futuh-11": "c3f33df2803c199ee7998059a2ac172f382afee773d757de36721bed68a2efb7",
+  "futuh/futuh-11": "102f68c7c70030d96e34ae07e873c82e76ffe130487938e53b91b3c57a12b929",
   "futuh/futuh-12": "c623ecd1aed82df69068331f4d771966d4f3b249506f8dacedeb095a65224ef3",
   "futuh/futuh-13": "6ab3877fe88535f24b0bfb43e80299e28f6122830f634668c050480f630e2aa9",
   "futuh/futuh-14": "3db84f210f817ec08ce48bd53962f57ed8b41d0f5b92936e1971b2935c6be854",
-  "futuh/futuh-15": "efd12540980a5b39f3178f61f1b668244b9531a0fefffbcc98565e235fc76bc5",
+  "futuh/futuh-15": "9da4a3cdefeb0dd72723be9fb870532a00f5c6517ed43ee48aac1f6f41898978",
   "futuh/futuh-16": "a69a295c7232e0fc4d17346f02e2a5b9036797689c3f22e8410d131ad81d5e24",
   "futuh/futuh-17": "864fd11ef2ff9d0dd1ff3de6d1fd32158267f2136f83f6191ad5fd3e2ecc85ff",
   "futuh/futuh-18": "16ae1878fedfa8c9cc471eb3239df6918e4f911b0da3996b4b89022dd925c080",
@@ -144,11 +144,11 @@ export const CONLLU_SHA: Readonly<Record<string, string>> = {
   "futuh/futuh-20": "488a08b7135f5b097c5a3118fc9be63f5b3647d92d22bc1935ec84d24fcb2a99",
   "futuh/futuh-21": "e48a2f4c06ed1caca5728d0f2bc068c1f999916d1d2a683e815413755cf82022",
   "futuh/futuh-22-1": "ee61bf11f831c1cd13dfd10c393637558d59df21a61eadf455cff2130dbbd262",
-  "futuh/futuh-22-2": "9bb6cfc0fafb087f2de0137adda7d46e1c609e642276fe885be63055233b997c",
+  "futuh/futuh-22-2": "f6eaf7064dbda4588e5a5779d26ac2143556c81990b7e9e342ae336c47798a2a",
   "futuh/futuh-23": "dd71d4a01b1f47f9bcc4aaa336b4713441c6dc945df94e72c1b4a51edc3d53ff",
   "futuh/futuh-24": "bd429921c6db5e6012da0b4eb9f4d369ecc8839bc4fd74d7d23f6fe4a15fe444",
   "futuh/futuh-25": "71047ad51451149d8989dfeb8085f51f8db21981c47ae0b12bc8be288b0d2430",
-  "futuh/futuh-26-1": "d59113148c41bc0c8e7d0c4bbaa9aa3f23ee05e97107ab86939fc1f5e1781d37",
+  "futuh/futuh-26-1": "05a9f491eb9cff2b57de056776bb8ba42dbd3753e3c9bd8705bb42d2a808c6b1",
   "futuh/futuh-26-2": "fe2a28bf69dcb79c5031a1503824fb93353d325f4ccce847e5df07228d908ddf",
   "futuh/futuh-27": "f17673e205629797887cfa7fb506784fbfdc79cba2cf40ab334f9da2645d7e10",
   "futuh/futuh-28": "6544bc06f8931e521bfe26b3087b33299461c85faf67d5b9c344017f0d2409c4",
@@ -163,7 +163,7 @@ export const CONLLU_SHA: Readonly<Record<string, string>> = {
   "futuh/futuh-37": "4fe56cec68d8a72cca1fac0a7408ed976a199820e8347c6f919057c96570a4ec",
   "futuh/futuh-38": "4bab3c589544af2b0d2fa2751463887ac9fc4b9a2137634135ce86299d909381",
   "futuh/futuh-39": "571c396c58fe11acae15d98077cab4da2805ad18fb0de89623666bdf0898d961",
-  "futuh/futuh-40": "ae11f67664a010065516ce7cf88d6b807ae57806a963c79c5bd01992ce927782",
+  "futuh/futuh-40": "57acb55015f1f5b1356de8ef8e8593cf178174abe8a3a73ac0c742dcc4af14a5",
 };
 
 /** SHA-256 of data/<text>/units.json. */
@@ -174,5 +174,5 @@ export const UNITS_SHA: Readonly<Record<TextId, string>> = {
 };
 
 /** SHA-256 of data/wiktionary.json. */
-export const WIKTIONARY_SHA = "135ebeb1b7d6b34dc8bb83fa2be70be706761ae804458ee2be6cb8ba989d05a0";
+export const WIKTIONARY_SHA = "6b7524380d4cdc7ab5430797f0878db588babb3f287382a037a815b7635cc931";
 // <pins:end>
