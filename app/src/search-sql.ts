@@ -1,16 +1,26 @@
 import type { SearchArgs } from "./protocol";
 import type { ParsedSearchQuery } from "./study";
 
+export interface SearchSql {
+  bind: (string | number)[];
+  /** Each work with matches, counted. */
+  works: string;
+  /** The matching rows' ids in reading order. */
+  rows: string;
+  /** The matching rows whole, for what only their text can settle. */
+  texts: string;
+}
+
 /**
  * One database's predicate for a search, including on pre-FTS packs: its works with matches, counted, and the matching
  * rows in reading order. `workIds` narrows it (null: the whole edition). Null when the query names nothing.
  */
 export function searchSql(
-  { ftsQuery, terms: rawTerms, trTerms }: ParsedSearchQuery,
+  { ftsQuery, terms: rawTerms, trTerms }: Pick<ParsedSearchQuery, "ftsQuery" | "terms" | "trTerms">,
   side: SearchArgs["side"],
   hasFts: boolean,
   workIds: number[] | null,
-) {
+): SearchSql | null {
   const usedFts = hasFts && !!ftsQuery;
   const plainTerms = trTerms.length ? trTerms : rawTerms;
   if (!usedFts && !rawTerms.length && !plainTerms.length) return null;
@@ -46,5 +56,6 @@ export function searchSql(
     bind,
     works: `SELECT r.work_id, count(*) AS n ${match} GROUP BY r.work_id`,
     rows: `SELECT r.id ${match} ORDER BY r.id`,
+    texts: `SELECT r.id, r.work_id, r.cite, r.src_text, r.tr_text, r.tok_blob, r.layout_json ${match} ORDER BY r.id`,
   };
 }

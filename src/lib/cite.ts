@@ -153,6 +153,7 @@ const WORK_NAMES: Readonly<Record<string, string>> = {
   "Disc.": "discorsi",
   "AdG.": "arte della guerra",
   "Cid": "cantar de mio cid|poema de mio cid",
+  "Beow.": "beo",
   "Faust I": "faust",
   // The Tanakh by its Hebrew names.
   "Gen": "בראשית",
@@ -223,6 +224,10 @@ const AUTHORS: readonly (readonly [names: string, works: readonly string[]])[] =
   ["boeth|boethius|boece", ["Cons."]],
 ];
 const AUTHOR_WORKS = AUTHORS.flatMap(([names, works]) => names.split("|").map((name) => [name, works] as const));
+
+/** Whether an abbreviation without its number is one of an author's works. */
+const isBy = (stem: string, works: readonly string[]): boolean =>
+  works.some((w) => w.endsWith(" ") ? stem.startsWith(w) : stem === w);
 
 /** Words for what a number counts, which a citation may spell out ("q. 2", "c. 13", "v. 1085"). */
 const LABEL = /^(?:a|art|bk|book|c|cap|ch|chap|l|lib|lines?|ll|no|p|pp|q|qu|v|verse|vv)$/;
@@ -644,7 +649,7 @@ function matchWorks<W extends CiteWork>(typed: string, works: readonly W[]): { h
   for (const work of works) {
     const names = namesOf(work);
     for (const { text, author, by } of queries) {
-      if (by && !by.some((w) => w.endsWith(" ") ? names.stem.startsWith(w) : names.stem === w)) continue;
+      if (by && !isBy(names.stem, by)) continue;
       for (const [key, rank] of names.names) {
         if (text !== key && !(text.startsWith(key) && text[key.length] === " ")) continue;
         let rest = text.slice(key.length + 1).split(" ").filter(Boolean);
@@ -662,10 +667,14 @@ function matchWorks<W extends CiteWork>(typed: string, works: readonly W[]): { h
         const known = held.get(work);
         const match: Match<W> = { work, cite: "", length, rank };
         if (known && !better(match, known)) continue;
-        const cite = citeIn(work, names, rest);
+        let cite = citeIn(work, names, rest);
+        // A chapter printed whole is still cited with the line in it ("Laozi 1.1"), which yields to a work numbering both.
+        const lined = cite === undefined && rest.length === 2 && /^\d+$/.test(rest[1]!)
+          && work.levels.length === 1 && work.levels[0]!.name === "Chapter";
+        if (lined) cite = citeIn(work, names, rest.slice(0, 1));
         if (cite !== undefined) {
           match.cite = cite;
-          if (unlettered(work, cite)) match.rank += 2;
+          if (lined || unlettered(work, cite)) match.rank += 2;
           held.set(work, match);
         } else if (rest.some((t) => /\d/.test(t)) && (!named || better(match, named))) named = match;
       }
@@ -710,7 +719,12 @@ export function lookupCite<W extends CiteWork>(
     for (const match of held.values()) if (!primary || better(match, primary)) primary = match;
     if (primary) break;
   }
-  if (!primary) return { targets: [], missing: (local.named ?? remote.named)?.work };
+  if (!primary) {
+    // Else a book we lack by an author we hold ("Tac. Ann. 1.1"): any work of theirs says the citation was understood.
+    const by = /\d/.test(typed) ? AUTHOR_WORKS.find(([name]) => typed.startsWith(`${name} `))?.[1] : undefined;
+    const theirs = (work: W) => by !== undefined && isBy(namesOf(work).stem, by);
+    return { targets: [], missing: (local.named ?? remote.named)?.work ?? here.find(theirs) ?? elsewhere.find(theirs) };
+  }
 
   const names = namesOf(primary.work);
   const parts = primary.cite ? primary.cite.split(".") : [];

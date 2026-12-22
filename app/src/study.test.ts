@@ -255,15 +255,18 @@ describe("what review has ahead", () => {
 });
 
 describe("FTS5 query builder & snippet highlighter", () => {
-  test("escapes FTS5 operators, supports phrases, prefix matching, and CJK splitting", () => {
+  test("escapes FTS5 operators, supports phrases, asks for beginnings only with *, and splits CJK", () => {
     const q1 = buildFtsQuery('NOT "principe nuovo" virtù', itaPack.searchKey, itaPack.searchContext, "src");
-    expect(q1.ftsQuery).toBe('src:"not" AND src:"principe nuovo" AND src:"virtu"*');
+    expect(q1.ftsQuery).toBe('src:"not" AND src:"principe nuovo" AND src:"virtu"');
+    const starred = buildFtsQuery('virt* "principe nuo"* princ', itaPack.searchKey, itaPack.searchContext, "src");
+    expect(starred.ftsQuery).toBe('src:"virt"* AND src:"principe nuo"* AND src:"princ"');
+    expect(starred.typed.map((t) => t.raw)).toEqual(["virt", "principe nuo", "princ"]);
 
     const q2 = buildFtsQuery("學而", lzhPack.searchKey, lzhPack.searchContext, "src");
     expect(q2.ftsQuery).toBe('src:"學 而"');
 
     const q3 = buildFtsQuery("عُمران", araPack.searchKey, araPack.searchContext);
-    expect(q3.ftsQuery).toBe('"عمران"*');
+    expect(q3.ftsQuery).toBe('"عمران"');
   });
 
   test("matches terms across columns when one term needs different source and translation folds", () => {
@@ -278,30 +281,32 @@ describe("FTS5 query builder & snippet highlighter", () => {
   test("preserves unfolded English translation terms in Latin, Italian, and Old Norse queries", () => {
     // Latin folds v->u and j->i on src, but English translations stay unfolded.
     const latTr = buildFtsQuery("love Juno", latPack.searchKey, latPack.searchContext, "tr");
-    expect(latTr.ftsQuery).toBe('tr:"love" AND tr:"juno"*');
+    expect(latTr.ftsQuery).toBe('tr:"love" AND tr:"juno"');
     expect(latTr.trTerms).toEqual(["love", "juno"]);
 
     const latBoth = buildFtsQuery("love", latPack.searchKey, latPack.searchContext);
-    expect(latBoth.ftsQuery).toBe('(src:"loue"* OR tr:"love"*)');
+    expect(latBoth.ftsQuery).toBe('(src:"loue" OR tr:"love")');
     expect(latBoth.terms).toEqual(["loue"]);
     expect(latBoth.trTerms).toEqual(["love"]);
 
-    // Apostrophes and hyphens remain intact for unicode61 phrase matching on tr without trailing *.
+    // Apostrophes and hyphens remain intact for unicode61 phrase matching on tr.
     const itaTr = buildFtsQuery("God's grace", itaPack.searchKey, itaPack.searchContext, "tr");
-    expect(itaTr.ftsQuery).toBe('tr:"god\'s" AND tr:"grace"*');
+    expect(itaTr.ftsQuery).toBe('tr:"god\'s" AND tr:"grace"');
     const nonTr = buildFtsQuery("well-known", nonPack.searchKey, nonPack.searchContext, "tr");
     expect(nonTr.ftsQuery).toBe('tr:"well-known"');
 
-    // Translation snippet highlighting uses trTerms (matching "love", not "loue") and handles accents.
-    const trHtml = highlightSnippet("Fierce Juno's love for naïve Carthage.", latTr.trTerms);
+    // Translation snippet highlighting folds as a translation (matching "love", not "loue").
+    const trHtml = highlightSnippet("Fierce Juno's love for naïve Carthage.", latTr.typed);
     expect(trHtml).toContain("<mark>Juno</mark>");
     expect(trHtml).toContain("<mark>love</mark>");
   });
 
-  test("highlights folded source matches with <mark>", () => {
-    const html = highlightSnippet("E quanta virtù si trovi nel principe nuovo.", ["virtu", "principe"], itaPack);
-    expect(html).toContain("<mark>virtù</mark>");
-    expect(html).toContain("<mark>principe</mark>");
+  test("marks whole source words, with the accents typed and any left out", () => {
+    const text = "La virtù, la virtu, e le virtuose opere.";
+    const marked = (query: string) => highlightSnippet(text, buildFtsQuery(query, itaPack.searchKey).typed, itaPack);
+    expect(marked("virtu")).toBe("La <mark>virtù</mark>, la <mark>virtu</mark>, e le virtuose opere.");
+    expect(marked("virtù")).toBe("La <mark>virtù</mark>, la virtu, e le virtuose opere.");
+    expect(marked("virtu*")).toContain("<mark>virtuose</mark>");
   });
 });
 

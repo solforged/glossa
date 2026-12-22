@@ -89,7 +89,7 @@ import {
   type SpanTokenInput,
 } from "./highlights";
 import {
-  glossaryPage, indexGlossary, lemmaConcordance, searchWorkHits, searchWorks, textMatcher, type GlossaryIndex,
+  glossaryPage, indexGlossary, lemmaConcordance, searchWorkHits, searchWorks, type GlossaryIndex,
   type ReferenceEdition, type SearchNote,
 } from "./reference-query";
 import { createStorageGate } from "./storage-gate";
@@ -3370,16 +3370,14 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     };
   },
 
-  getNotes({ query, readerIds }): NoteEntry[] {
+  getNotes({ readerIds }): NoteEntry[] {
     const wanted = readerIds && new Set(readerIds);
-    const matches = textMatcher(query ?? "");
     const workOf = (corpusId: string, slug: string) =>
       isWorkInPacks(corpusId, slug) ? getCorpusCache(`corpus-${corpusId}.db`).worksBySlug.get(slug) : undefined;
     // Each entry with where it stands in its work, by which the list is set in reading order.
     const found: { entry: NoteEntry; work: number; row: number; tok: number }[] = [];
     const add = (entry: NoteEntry, row: number, tok: number) => {
       if (wanted && !wanted.has(entry.readerId)) return;
-      if (query && ![entry.quote, entry.note, ...entry.tags].some((text) => text && matches(text))) return;
       found.push({ entry, work: workOf(entry.readerId, entry.workSlug)?.id ?? Infinity, row, tok });
     };
     const place = (corpusId: string, workSlug: string, lang: string) => {

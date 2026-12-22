@@ -1,6 +1,6 @@
 // Glossary, lemma concordance and full-text search in a collection, an edition or a whole language.
 import type { LanguagePack } from "../../../src/lang/types";
-import { formatCite } from "../../../src/lib/cite";
+import { formatCite, lookupCite } from "../../../src/lib/cite";
 import { dictionaryHtmlFor } from "../../../src/lib/entry-html";
 import { readerHasForms, renderTopbar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
@@ -11,7 +11,7 @@ import type {
 import { esc, formatDueDate, formSearchExamples, grammarInventoryGroups, renderLemmaReadingHtml, renderVocabStatusBar } from "../render";
 import {
   appState, findCatalogReader, findCollectionForWork, go, isCollectionInstalled, languageCrumbs, languageEditions, libraryCrumbs,
-  packIdForReader, readerCrumbs, toast,
+  packIdForReader, readerCrumbs, toast, workHash,
 } from "../state";
 import { buildFtsQuery, highlightSnippet, isRtlLang, nextVocabStatus, scriptLangForText, truncateAtWord, VOCAB_KNOWN, VOCAB_LABELS, VOCAB_LEARNING, VOCAB_NEW, vocabCycleHint, type VocabStatus } from "../study";
 import { partialCoverageHtml, wirePartialCoverage } from "./library";
@@ -19,6 +19,7 @@ import type { ViewHost } from "../view-host";
 import { SIDE_SEP, UNIT_SEP, type PackedSiteMeta } from "../../../src/lib/pack-codec";
 import { seriesFor } from "../series";
 import { foldTranslation } from "../../../src/lib/search-highlight";
+import { textMatcher } from "../reference-query";
 import { PACK_CODES } from "../../../src/sites/registry";
 
 function referenceScope(readerId: string, packId: string, params: URLSearchParams): ReferenceScope {
@@ -384,6 +385,9 @@ export async function renderGlossary(host: ViewHost, readerId: string, params: U
   };
 }
 
+/** A word in this many works or fewer shows them all; one in more, its collections. */
+const OPEN_WORKS_UP_TO = 12;
+
 export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaId: number, params: URLSearchParams): Promise<() => void> {
   const { root } = host;
   const packId = packIdForReader(readerId);
@@ -391,8 +395,14 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
   const kept = keptListPlace<number>();
   let concOffset = kept?.loaded ?? 0;
   const concLimit = 60;
+  /** The one work the concordance is confined to, as "readerId/slug"; "" for all of them. */
+  let work = params.get("work") ?? "";
+  const concordanceArgs = () => {
+    const [edition, slug] = work.split("/");
+    return { ...scope, packId, lemmaId, concOffset, concLimit, ...(slug ? { work: { readerId: edition!, slug } } : {}) };
+  };
   const [data, inventory] = await Promise.all([
-    db.call("getLemmaDetail", { ...scope, packId, lemmaId, concOffset, concLimit }),
+    db.call("getLemmaDetail", concordanceArgs()),
     db.call("getGrammarInventory", { readerId }),
   ]);
   const pack = await loadLanguagePack(packId || data.langCode);
@@ -417,25 +427,28 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
       </section>`
     : "";
 
-  // On a phone, name each run of books once: "Il. 1 (2) · 5 (3) · … · Od. 2 (1)".
-  let previousBook: string | undefined;
-  const byWorkHtml = data.byWork.length > 1
-    ? `<p class="folio-meta">${data.byWork.map((w, i) => {
-        const prefix = data.byWork[i - 1]?.readerId === w.readerId ? "" : header.editionPrefix(w.readerId);
-        const wLang = scriptLangForText(w.title, pack.code);
-        const title = `<bdi${wLang ? ` lang="${esc(wLang)}"` : ""}>${esc(w.title)}</bdi>`;
-        const series = seriesFor(w.readerId, w.slug);
-        if (series?.unit !== "book") {
-          previousBook = undefined;
-          return `${prefix}${title} (${w.count})`;
-        }
-        const book = `${w.readerId}/${series.title}`;
-        const label = previousBook === book ? series.part
-          : findCatalogReader(w.readerId)?.works.find((work) => work.slug === w.slug)?.abbr ?? `${series.title} ${series.part}`;
-        previousBook = book;
-        return `${prefix}<span class="lemma-book">${title}<bdi title="${esc(w.title)}">${esc(label)}</bdi> (${w.count})</span>`;
-      }).join(" · ")}</p>`
-    : "";
+  // The works the word occurs in, by collection; choosing one confines the concordance to it.
+  const workKey = (w: { readerId: string; slug: string }) => `${w.readerId}/${w.slug}`;
+  const workItem = (w: (typeof data.byWork)[number]): string => {
+    const book = seriesFor(w.readerId, w.slug)?.unit === "book"
+      ? findCatalogReader(w.readerId)?.works.find((work) => work.slug === w.slug)?.abbr : undefined;
+    const lang = scriptLangForText(w.title, pack.code);
+    return `<li><button type="button" class="text-action" data-work="${esc(workKey(w))}" aria-pressed="${work === workKey(w)}" title="${esc(w.title)}">
+      <bdi${lang ? ` lang="${esc(lang)}"` : ""}>${esc(book ?? w.title)}</bdi> <span class="lemma-n">${w.count.toLocaleString("en")}</span></button></li>`;
+  };
+  const collections = Map.groupBy(data.byWork, (w) =>
+    `${w.readerId}/${findCollectionForWork(findCatalogReader(w.readerId), w.slug)?.id ?? ""}`);
+  const worksHtml = data.byWork.length < 2 ? "" : [...collections.values()].map((works) => {
+    const { readerId: edition, slug } = works[0]!;
+    const reader = findCatalogReader(edition);
+    const title = findCollectionForWork(reader, slug)?.title ?? reader?.shortName ?? edition;
+    const open = data.byWork.length <= OPEN_WORKS_UP_TO || works.some((w) => workKey(w) === work);
+    return `<details class="lemma-collection"${open ? " open" : ""}>
+      <summary>${header.editionPrefix(edition)}${esc(title)}
+        <span class="lemma-n">${counted(works.reduce((n, w) => n + w.count, 0), "occurrence")} in ${counted(works.length, "work")}</span></summary>
+      <ul class="lemma-works">${works.map(workItem).join("")}</ul>
+    </details>`;
+  }).join("");
 
   host.commit(`${renderTopbar({
     crumbs: [
@@ -455,8 +468,7 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
           <h1 lang="${esc(pack.code)}">${esc(data.lemma.lemma)}</h1>
         </div>
         <p class="folio-sub">${lemmaReadingHtml ? `${lemmaReadingHtml} · ` : ""}${esc(morphLabel.pos)}${data.lemma.gloss ? ` — ${esc(data.lemma.gloss)}` : ""}</p>
-        <p class="folio-meta">${data.lemma.count.toLocaleString("en")} occurrence${data.lemma.count === 1 ? "" : "s"}${data.vocab.lookups ? ` · looked up ${data.vocab.lookups}×` : ""}</p>
-        ${byWorkHtml}
+        <p class="folio-meta"><button type="button" class="text-action" id="conc-jump">${counted(data.lemma.count, "occurrence")} ↓</button>${data.vocab.lookups ? ` · looked up ${data.vocab.lookups}×` : ""}</p>
         <div class="wp-learn-bar">
           ${renderVocabStatusBar(data.langCode, data.lemma.lemma, data.lemma.homograph, data.lemma.id, data.vocab.status, data.cards.length > 0)}
           <span id="lemma-save-slot"></span>
@@ -471,9 +483,11 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
 
     <section style="margin-top:2.2rem;padding-top:1.2rem;border-top:1px solid var(--border)">
       <div class="filter-strip">
-        <span class="lang-heading">Concordance (${data.totalPostings.toLocaleString("en")})</span>
+        <span class="lang-heading" id="conc-heading"></span>
         ${header.picker}
       </div>
+      <div id="conc-works">${worksHtml}</div>
+      <p class="ui-text" id="conc-filter" hidden></p>
       <div id="conc-wrap"></div>
     </section>
   </main>`);
@@ -483,6 +497,9 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
   wireScope(root, params);
 
   const concWrap = document.getElementById("conc-wrap")!;
+  const concHeading = document.getElementById("conc-heading")!;
+  const concFilter = document.getElementById("conc-filter")!;
+  const worksEl = document.getElementById("conc-works")!;
   const cardsWrap = document.getElementById("lemma-cards-wrap")!;
   const saveSlot = document.getElementById("lemma-save-slot")!;
   const savedCards: SavedCardRecord[] = [...data.cards];
@@ -545,9 +562,32 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
     </section>`;
   };
 
+  const loadPage = async (nextOffset: number) => {
+    const seq = ++concSeq;
+    try {
+      const next = await db.call("getLemmaDetail", { ...concordanceArgs(), concOffset: nextOffset });
+      if (unmounted || seq !== concSeq) return;
+      concOffset = nextOffset;
+      renderConcordance(next.concordance, next.totalPostings);
+    } catch (err) {
+      if (!unmounted && seq === concSeq) {
+        toast(`Could not load concordance: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+  };
+
   const renderConcordance = (hits: typeof data.concordance, total: number) => {
     currentHits = hits;
     currentTotal = total;
+    concHeading.textContent = `Concordance (${total.toLocaleString("en")})`;
+    const chosen = data.byWork.find((w) => workKey(w) === work);
+    concFilter.hidden = !chosen;
+    concFilter.innerHTML = chosen
+      ? `In <bdi>${esc(chosen.title)}</bdi> · <button type="button" class="text-action" data-work="">All works</button>`
+      : "";
+    for (const button of worksEl.querySelectorAll<HTMLButtonElement>("[data-work]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.work === work));
+    }
     if (!total) {
       concWrap.innerHTML = `<p class="muted">No occurrences in ${esc(header.title)}.</p>`;
       return;
@@ -572,20 +612,6 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
         </div>`
       : ""}`;
     applyDisplayScript(concWrap, readerId, pack);
-
-    const loadPage = async (nextOffset: number) => {
-      const seq = ++concSeq;
-      try {
-        const next = await db.call("getLemmaDetail", { ...scope, packId, lemmaId, concOffset: nextOffset, concLimit });
-        if (unmounted || seq !== concSeq) return;
-        concOffset = nextOffset;
-        renderConcordance(next.concordance, next.totalPostings);
-      } catch (err) {
-        if (!unmounted && seq === concSeq) {
-          toast(`Could not load concordance: ${err instanceof Error ? err.message : String(err)}`);
-        }
-      }
-    };
     concWrap.querySelector("#conc-prev")?.addEventListener("click", () => void loadPage(Math.max(0, concOffset - concLimit)));
     concWrap.querySelector("#conc-next")?.addEventListener("click", () => void loadPage(concOffset + concLimit));
   };
@@ -631,6 +657,20 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
     const hit = currentHits[Number(btn.dataset.concSave)];
     if (hit) void saveConcordanceCard(hit, btn);
   });
+
+  const chooseWork = (e: Event) => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-work]");
+    if (!button) return;
+    work = button.dataset.work === work ? "" : button.dataset.work!;
+    setFilter(params, "work", work);
+    void loadPage(0).then(() => {
+      if (!unmounted) concHeading.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  };
+  worksEl.addEventListener("click", chooseWork);
+  concFilter.addEventListener("click", chooseWork);
+  // The dictionary comes first and can run long.
+  document.getElementById("conc-jump")!.addEventListener("click", () => concHeading.scrollIntoView({ behavior: "smooth" }));
 
   renderSavedCards();
   renderConcordance(data.concordance, data.totalPostings);
@@ -815,8 +855,9 @@ export async function renderSearch(host: ViewHost, readerId: string | null, para
       </div>
       ${page.reach}
       <div class="search-line">
-        <input type="search" id="sr-q" value="${esc(rawQuery)}" placeholder="${esc(page.placeholder)}" aria-label="Search" autocomplete="off" spellcheck="false" dir="auto" />
+        <input type="search" id="sr-q" value="${esc(rawQuery)}" placeholder="${esc(page.placeholder)}" aria-label="Search" aria-describedby="sr-rule" autocomplete="off" spellcheck="false" dir="auto" />
       </div>
+      <p class="ui-text muted" id="sr-rule">Whole words; end one with * to find words beginning with it. Accents you type must match.</p>
       <div class="folio-row filter-strip">
         <label>Search in
           <select id="sr-side">
@@ -829,6 +870,7 @@ export async function renderSearch(host: ViewHost, readerId: string | null, para
         ${page.extras}
       </div>
     </header>
+    <section class="sr-goto" id="sr-goto" aria-label="Go to a passage" hidden></section>
     <section class="sr-saved" id="sr-saved" aria-labelledby="sr-saved-head" hidden></section>
     <ul class="sr-groups" id="sr-list"></ul>
     <p class="muted" id="sr-none" hidden></p>
@@ -839,6 +881,7 @@ export async function renderSearch(host: ViewHost, readerId: string | null, para
 
   const inputEl = document.getElementById("sr-q") as HTMLInputElement;
   const countEl = document.getElementById("sr-count")!;
+  const gotoEl = document.getElementById("sr-goto")!;
   const savedEl = document.getElementById("sr-saved")!;
   const listEl = document.getElementById("sr-list")!;
   const noneEl = document.getElementById("sr-none")!;
@@ -868,7 +911,7 @@ export async function renderSearch(host: ViewHost, readerId: string | null, para
     const top = (href: string) => `<div class="passage-top"><a class="passage-cite" href="${href}">${esc(cite)}</a></div>`;
 
     if ("note" in hit) {
-      const html = highlightSnippet(hit.note.text, [...shown.trTerms, ...shown.terms], undefined, context * 2);
+      const html = highlightSnippet(hit.note.text, shown.typed, undefined, context * 2);
       return `<li class="passage-item">
         ${top(`${passage}&note=${encodeURIComponent(hit.note.key)}`)}
         ${snippetLabel("Footnote")}<p class="passage-tr" lang="${esc(hit.note.lang ?? "en")}">${html}</p>
@@ -877,8 +920,9 @@ export async function renderSearch(host: ViewHost, readerId: string | null, para
 
     const srcAttrs = `lang="${esc(pack.code)}"${pack.dir ? ` dir="${pack.dir}"` : ""}`;
     const wholeWords = Boolean(activeDisplayScript(edition, pack));
-    const srcHtml = search.side === "tr" ? "" : highlightSnippet(hit.srcText, shown.terms, pack, context, wholeWords);
-    const trHtml = hit.trText && search.side !== "src" ? highlightSnippet(hit.trText, shown.trTerms, undefined, context) : "";
+    const srcHtml = search.side === "tr" ? ""
+      : highlightSnippet(hit.srcText, shown.typed, pack, context, wholeWords, new Set(hit.marks));
+    const trHtml = hit.trText && search.side !== "src" ? highlightSnippet(hit.trText, shown.typed, undefined, context) : "";
     const { trSide } = shown;
     const detectedTr = hit.trText ? scriptLangForText(hit.trText, trSide?.lang) : "";
     const trLang = !trSide?.lang || (detectedTr && trSide.lang.toLowerCase().split("-")[0] === "en") ? detectedTr : trSide.lang;
@@ -971,11 +1015,38 @@ export async function renderSearch(host: ViewHost, readerId: string | null, para
     groups.splice(at, 0, group);
   };
 
+  // The searched editions' works, which a citation is read against first, and everyone else's.
+  const searched = new Set(page.noteReaderIds);
+  const readers = appState.catalog?.readers ?? [];
+  const citedHere = readers.filter((r) => searched.has(r.id)).flatMap((r) => r.works);
+  const citedElsewhere = readers.filter((r) => !searched.has(r.id)).flatMap((r) => r.works);
+
+  /** Where a typed citation leads, above what the words find. */
+  const showJumps = (query: string) => {
+    const { targets, missing } = lookupCite(query, citedHere, citedElsewhere);
+    // A work's title alone is a search for the words; a number or a passage asks to be taken there.
+    const cited = /\d/.test(query) || targets.some((t) => t.cite);
+    gotoEl.hidden = !cited || !(targets.length || missing);
+    if (gotoEl.hidden) return;
+    const items = targets.slice(0, 8).map(({ work, cite }) => {
+      const owner = readers.find((r) => r.works.includes(work))!;
+      const label = cite ? formatCite(work, cite) : work.title;
+      const lang = scriptLangForText(label, PACK_CODES[packIdForReader(owner.id) as keyof typeof PACK_CODES]);
+      return `<li class="passage-item"><div class="passage-top">
+        <a class="passage-cite" href="${workHash(owner.id, work.slug, cite)}">Go to <bdi${lang ? ` lang="${esc(lang)}"` : ""}>${esc(label)}</bdi></a>
+        <span class="passage-stats">${esc(cite ? `${work.title} · ${owner.shortName}` : owner.shortName)}</span>
+      </div></li>`;
+    }).join("");
+    gotoEl.innerHTML = targets.length
+      ? `<ul class="passage-list">${items}</ul>`
+      : `<p class="ui-text muted">“${esc(query)}” is not a passage in this library.</p>`;
+  };
+
   /** The learner's own notes that match, above the texts. */
   const showNotes = (notes: readonly NoteEntry[], query: string) => {
     savedEl.hidden = !notes.length;
     if (!notes.length) return;
-    const terms = buildFtsQuery(query, foldTranslation).trTerms;
+    const { typed } = buildFtsQuery(query, foldTranslation);
     const items = notes.map((n) => {
       const work = `#/${encodeURIComponent(n.readerId)}/read/${encodeURIComponent(n.workSlug)}?cite=${encodeURIComponent(n.cite)}`;
       const href = !n.placed ? work
@@ -989,7 +1060,7 @@ export async function renderSearch(host: ViewHost, readerId: string | null, para
           <span class="passage-stats">${n.kind === "card" ? "Card" : "Phrase"}</span>
         </div>
         ${n.quote ? `<p class="passage-src" lang="${esc(quoteLang)}" dir="auto">${esc(truncateAtWord(n.quote, 160).text)}</p>` : ""}
-        ${n.note ? `<p class="passage-tr" dir="auto">${highlightSnippet(n.note, terms)}</p>` : ""}
+        ${n.note ? `<p class="passage-tr" dir="auto">${highlightSnippet(n.note, typed)}</p>` : ""}
         ${n.tags.length ? `<p class="ui-text muted">${n.tags.map((t) => `#${esc(t)}`).join(" ")}</p>` : ""}
       </li>`;
     }).join("");
@@ -1012,6 +1083,7 @@ export async function renderSearch(host: ViewHost, readerId: string | null, para
     const seq = ++searchSeq;
     const stale = () => unmounted || seq !== searchSeq;
     const search = { query: rawQuery.trim(), side: sideFilter };
+    showJumps(search.query);
     let cleared = false;
     // The last search's results stay on screen until this one's first answer.
     const clear = () => {
@@ -1028,10 +1100,12 @@ export async function renderSearch(host: ViewHost, readerId: string | null, para
       clear();
       return true;
     }
-    const answer = await db.call("getNotes", { query: search.query, readerIds: page.noteReaderIds });
+    const answer = await db.call("getNotes", { readerIds: page.noteReaderIds });
     if (stale()) return false;
+    const matches = textMatcher(search.query, false);
     const notes = answer.filter((n) => {
       if (n.kind === "bookmark" || !(n.note || n.tags.length)) return false;
+      if (![n.quote, n.note, ...n.tags].some((text) => text && matches(text))) return false;
       if (search.side !== "all" && (n.side === "source") !== (search.side === "src")) return false;
       const collection = page.targets[0]?.collection;
       return !collection || collection === "all"
@@ -1051,8 +1125,9 @@ export async function renderSearch(host: ViewHost, readerId: string | null, para
     }
     clear();
     showCount(undefined);
-    noneEl.hidden = groups.length > 0 || notes.length > 0;
-    noneEl.textContent = `No passages or footnotes match “${search.query}”.`;
+    noneEl.hidden = groups.length > 0 || notes.length > 0 || !gotoEl.hidden;
+    noneEl.innerHTML = `No passages or footnotes match “${esc(search.query)}”.${search.query.endsWith("*") ? ""
+      : ' <button type="button" class="text-action">Search for words beginning with it</button>'}`;
     return true;
   };
 
@@ -1087,6 +1162,11 @@ export async function renderSearch(host: ViewHost, readerId: string | null, para
     setFilter(params, "q", rawQuery.trim());
     window.clearTimeout(debounce);
     debounce = window.setTimeout(() => void search(), 110);
+  });
+  noneEl.addEventListener("click", (e) => {
+    if (!(e.target as HTMLElement).closest("button")) return;
+    inputEl.value = `${rawQuery.trim()}*`;
+    inputEl.dispatchEvent(new Event("input"));
   });
   const sideSelect = root.querySelector<HTMLSelectElement>("#sr-side")!;
   sideSelect.value = sideFilter;

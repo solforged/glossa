@@ -4745,7 +4745,11 @@ dialog.fig-lightbox::backdrop {
 .lemma-page .folio-head { border-bottom: 0; padding-bottom: 0; }
 .lemma-page .folio-row > :is(p, .wp-learn-bar) { grid-column: 1 / -1; flex-basis: 100%; }
 .lemma-page .wp-learn-bar { margin-block: 0.9rem 0; }
-.lemma-book bdi[title] { display: none; }
+.lemma-collection summary { padding: 0.2rem 0; font-size: 0.95rem; cursor: pointer; }
+.lemma-works { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin: 0.1rem 0 0.6rem; padding: 0; list-style: none; }
+.lemma-works button { font-family: var(--serif); font-size: 0.92rem; color: var(--fg); text-align: start; }
+.lemma-works button[aria-pressed="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.lemma-n { font-family: var(--ui); font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 .folio-head.search-head { margin-bottom: 0; border-bottom: 0; padding-bottom: 1rem; }
 .search-head .search-line { margin-top: 0.75rem; }
@@ -4755,9 +4759,6 @@ dialog.fig-lightbox::backdrop {
 .search-head .filter-strip > a { margin-left: auto; }
 
 @media (max-width: 760px) {
-  .lemma-book { white-space: nowrap; }
-  .lemma-book bdi:first-child { display: none; }
-  .lemma-book bdi[title] { display: inline; }
   .lemma-page .wp-learn-bar { padding-block: 0.1rem; }
   .lemma-page .vpill { min-height: 40px; }
 
@@ -5352,7 +5353,7 @@ body:has(.guide-strip):not(.mode-source) .row-gutter:has(.passage-jump) { top: c
 .sr-n { color: var(--muted); font: 0.78rem/1.4 var(--ui); font-variant-numeric: tabular-nums; }
 .sr-group-body { padding: 0 0 var(--line-half) 1.55rem; }
 #sr-list .passage-item { padding: var(--line-quarter) 0; }
-#sr-list .passage-cite, .sr-saved .passage-cite { font-family: var(--ui); font-size: 0.82rem; font-weight: 500; font-variant-caps: normal; }
+#sr-list .passage-cite, .sr-saved .passage-cite, .sr-goto .passage-cite { font-family: var(--ui); font-size: 0.82rem; font-weight: 500; font-variant-caps: normal; }
 .sr-label {
   float: left;
   margin-inline-end: 0.6em;
@@ -5369,6 +5370,10 @@ body:has(.guide-strip):not(.mode-source) .row-gutter:has(.passage-jump) { top: c
 .sr-saved { margin-bottom: var(--line); border-bottom: 1.5px solid var(--rule); }
 .sr-saved .lib-kicker { font: 500 0.9rem/1.4 var(--ui); font-variant-caps: all-small-caps; letter-spacing: 0.1em; margin: 0; }
 .sr-saved .passage-item { padding: var(--line-quarter) 0; }
+.sr-goto { margin-bottom: var(--line-half); padding-block: var(--line-quarter); border-bottom: 1.5px solid var(--rule); }
+.sr-goto .passage-item { padding: var(--line-quarter) 0; }
+.sr-goto .passage-top { margin: 0; }
+.sr-goto p { margin: 0; }
 @media (max-width: 760px) {
   .sr-group-body { padding-inline-start: 0; }
   .sr-n { grid-column: 2; }

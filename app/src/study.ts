@@ -5,7 +5,7 @@ export { isRtlLang } from "../../src/lib/entry-html";
 import { formatMorph, parseMorph } from "../../src/lib/morph";
 import { decodeIdList, SIDE_SEP, UNIT_SEP } from "../../src/lib/pack-codec";
 import type { Paradigm } from "../../src/lib/paradigm";
-import { foldTranslation, renderHighlightedSnippet } from "../../src/lib/search-highlight";
+import { foldTranslation, queryTerm, renderHighlightedSnippet, searchFold } from "../../src/lib/search-highlight";
 
 /**
  * Learner state of a word stored in `user.db` `vocab.status` (and of a grammar feature in `grammar.status`).
@@ -362,9 +362,15 @@ export function summarizeReviewScope(
 
 const CJK_RUN = /\p{Script=Han}/gu;
 const EDGE_PUNCT = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
-const PLAIN_TOKEN = /^[\p{L}\p{N}]+$/u;
+
+/** A word or quoted phrase of a query, its `*` taken off: `prefix` when that asked for words beginning with it. */
+export interface TypedTerm {
+  raw: string;
+  prefix: boolean;
+}
 
 export interface ParsedSearchQuery {
+  typed: TypedTerm[];
   /** Folded source-side terms for highlighting `srcText` (folded via `searchKey`). */
   terms: string[];
   /** Plain translation-side terms for highlighting `trText` (without source-specific folds like Latin v→u). */
@@ -377,6 +383,9 @@ export interface ParsedSearchQuery {
  * Converts a user's search string into a safe SQLite FTS5 MATCH expression matching `rows_fts.src`
  * (pack-folded + Han-spaced) and `rows_fts.tr` (unfolded English/translation text).
  * Never throws FTS5 syntax errors on punctuation or keywords.
+ *
+ * Words match whole; a `*` after a word or phrase lets its last word be only begun. The index ignores accents, so the
+ * accents typed are checked against what it finds (src/lib/search-highlight.ts).
  */
 export function buildFtsQuery(
   rawQuery: string,
@@ -384,53 +393,45 @@ export function buildFtsQuery(
   searchContext?: (key: string) => string,
   column?: "src" | "tr",
 ): ParsedSearchQuery {
-  const applyKey = (s: string) => {
-    const k = searchKey(s);
-    return searchContext ? searchContext(k) : k;
-  };
-  const makeToken = (text: string, isPhrase: boolean, isLast: boolean): string => {
-    const escaped = text.replaceAll('"', '""');
-    const prefix = !isPhrase && isLast && PLAIN_TOKEN.test(text) && text.length >= 2 ? "*" : "";
-    return `"${escaped}"${prefix}`;
-  };
+  const applyKey = searchFold({ searchKey, searchContext });
+  const makeToken = (text: string, prefix: boolean): string => `"${text.replaceAll('"', '""')}"${prefix ? "*" : ""}`;
 
+  const typed: TypedTerm[] = [];
   const terms: string[] = [];
   const trTerms: string[] = [];
   const clauses: string[] = [];
-  const matches = [...rawQuery.matchAll(/"([^"]+)"|“([^”]+)”|(\S+)/g)];
 
-  for (let i = 0; i < matches.length; i++) {
-    const m = matches[i]!;
-    const isPhrase = m[1] !== undefined || m[2] !== undefined;
-    const raw = (m[1] ?? m[2] ?? m[3] ?? "").trim();
-    if (!raw) continue;
-    const isLast = i === matches.length - 1;
+  for (const m of rawQuery.matchAll(/"([^"]+)"(\**)|“([^”]+)”(\**)|(\S+)/g)) {
+    const written = (m[1] ?? m[3] ?? m[5]!).trim();
+    const raw = written.replace(/\*+$/, "");
+    const prefix = raw !== written || Boolean(m[2] || m[4]);
 
     const srcFolded = applyKey(raw).replace(EDGE_PUNCT, "");
     const trFolded = foldTranslation(raw).replace(EDGE_PUNCT, "");
     if (srcFolded) terms.push(srcFolded);
     if (trFolded) trTerms.push(trFolded);
+    if (srcFolded || trFolded) typed.push({ raw, prefix });
 
     const srcFts = srcFolded.replace(CJK_RUN, " $& ").replace(/\s+/gu, " ").trim();
     const trFts = trFolded.replace(CJK_RUN, " $& ").replace(/\s+/gu, " ").trim();
 
     if (column === "src") {
-      if (srcFts) clauses.push(`src:${makeToken(srcFts, isPhrase, isLast)}`);
+      if (srcFts) clauses.push(`src:${makeToken(srcFts, prefix)}`);
     } else if (column === "tr") {
-      if (trFts) clauses.push(`tr:${makeToken(trFts, isPhrase, isLast)}`);
+      if (trFts) clauses.push(`tr:${makeToken(trFts, prefix)}`);
     } else if (srcFts && trFts) {
-      const srcTok = makeToken(srcFts, isPhrase, isLast);
-      const trTok = makeToken(trFts, isPhrase, isLast);
+      const srcTok = makeToken(srcFts, prefix);
+      const trTok = makeToken(trFts, prefix);
       clauses.push(srcTok === trTok ? srcTok : `(src:${srcTok} OR tr:${trTok})`);
     } else if (srcFts) {
-      clauses.push(`src:${makeToken(srcFts, isPhrase, isLast)}`);
+      clauses.push(`src:${makeToken(srcFts, prefix)}`);
     } else if (trFts) {
-      clauses.push(`tr:${makeToken(trFts, isPhrase, isLast)}`);
+      clauses.push(`tr:${makeToken(trFts, prefix)}`);
     }
   }
 
   // FTS5 does not allow implicit AND next to a parenthesized column alternative.
-  return { terms, trTerms, ftsQuery: clauses.join(" AND ") };
+  return { typed, terms, trTerms, ftsQuery: clauses.join(" AND ") };
 }
 
 /** Diacritic- and Latin-ligature-insensitive lowercase folding for gloss/translation matching (`Kṛṣṇa` → `krsna`, `Æneas` → `aeneas`). */
@@ -458,24 +459,21 @@ export function matchesTextQuery(
 }
 
 /**
- * Produces an HTML snippet with `<mark>` around matched terms, trimmed to ~240 chars around the first hit.
- * Falls back to a plain leading excerpt if FTS matched a segmented/unsandhied form not literally present in `text`.
+ * An HTML snippet with `<mark>` around what a query's words find (folded as `pack` does, else as a translation is) and
+ * around the `surfaces` the database found, trimmed to ~240 chars around the first; a leading excerpt without one.
  */
 export function highlightSnippet(
   text: string,
-  terms: readonly string[],
+  typed: readonly TypedTerm[],
   pack?: Pick<LanguagePack, "searchKey" | "searchContext">,
   maxChars = 240,
   wholeWords = false,
+  surfaces?: ReadonlySet<string>,
 ): string {
   const clean = text.replaceAll(SIDE_SEP, " ").replaceAll(UNIT_SEP, " ").replace(/\n+/g, " ").replace(/\s+/g, " ").trim();
   if (!clean) return "";
-  return renderHighlightedSnippet(clean, terms, {
-    foldFn: pack ? pack.searchKey : foldTranslation,
-    contextFn: pack?.searchContext,
-    maxChars,
-    wholeWords,
-  });
+  const fold = pack ? searchFold(pack) : foldTranslation;
+  return renderHighlightedSnippet(clean, typed.map((t) => queryTerm(t.raw, t.prefix, fold)), { fold, surfaces, maxChars, wholeWords });
 }
 
 // ---------------------------------------------------------------------------------------------------------------

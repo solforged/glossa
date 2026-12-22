@@ -217,6 +217,32 @@ describe("works that carry what they hold", () => {
   });
 });
 
+describe("citations as readers write them", () => {
+  const chapter = [{ name: "Chapter" }];
+  const some: CiteWork[] = [
+    { slug: "daojing", abbr: "Dao", title: "道經", english: "The Classic of the Way", levels: chapter, span: ["1", "37"] },
+    { slug: "dejing", abbr: "De", title: "德經", english: "The Classic of Virtue", levels: chapter, span: ["38", "81"] },
+    { slug: "agricola", abbr: "Tac. Agr.", title: "Agricola", levels: [{ name: "Chapter" }, { name: "Section" }] },
+    { slug: "beowulf", abbr: "Beow.", title: "Beowulf", levels: [{ name: "Line" }] },
+  ];
+  const found = (input: string) => {
+    const { targets, missing } = lookupCite(input, some);
+    return missing ? `missing ${missing.slug}` : targets.map((t) => `${t.work.slug} ${t.cite}`).join(", ");
+  };
+  test("takes the chapter of a chapter and line where chapters are printed whole", () => {
+    expect(found("Laozi 1.1")).toBe("daojing 1");
+    expect(found("Laozi 40.2")).toBe("dejing 40");
+  });
+  test("reads a shortened title", () => {
+    expect(found("Beo. 100")).toBe("beowulf 100");
+  });
+  test("tells an author's book that is not held from words it does not understand", () => {
+    expect(found("Tac. Ann. 1.1")).toBe("missing agricola");
+    expect(found("Tacitus on Germany")).toBe("");
+    expect(found("love 1")).toBe("");
+  });
+});
+
 describe("citeSpan", () => {
   test("lists each chapter's verses, with gaps, only for works of several chapters", () => {
     expect(citeSpan(["h-1", "1.1", "1.2", "2.1", "2.3", "5.2"], "Verse")).toEqual(["1.1", "5.2", "1:2 1-1,3-3 5:2-2"]);

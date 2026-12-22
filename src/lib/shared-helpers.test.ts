@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { pack as araPack } from "../../packs/ara";
 import { pack as fasPack } from "../../packs/fas";
+import { pack as grcPack } from "../../packs/grc";
 import { pack as latPack } from "../../packs/lat";
 import { pack as nonPack } from "../../packs/non";
 import { pack as sanPack } from "../../packs/san";
@@ -8,7 +9,9 @@ import { dictionaryHtmlFor } from "./entry-html";
 import { readingForms } from "./morph";
 import { buildWorkOutline } from "./outline";
 import { isParadigmSpellingCompatible, selectParadigm, type Paradigm } from "./paradigm";
-import { foldTranslation, renderHighlightedSnippet } from "./search-highlight";
+import {
+  foldTranslation, queryTerm, renderHighlightedSnippet, searchFold, type SearchFold, type SnippetOptions,
+} from "./search-highlight";
 
 describe("shared readingForms", () => {
   test("merges single-feature variations and counts the readings after the first form", () => {
@@ -113,74 +116,48 @@ describe("shared buildWorkOutline", () => {
 });
 
 describe("shared search-highlight", () => {
-  test("highlights folded terms and widens to whole words when requested", () => {
-    expect(foldTranslation("café")).toBe("cafe");
-    expect(renderHighlightedSnippet("parayopetāste narāḥ", ["narah"], {
-      foldFn: sanPack.searchKey,
-      contextFn: sanPack.searchContext,
-    })).toBe("parayopetāste <mark>narāḥ</mark>");
+  const marked = (text: string, query: string, fold: SearchFold, options: Partial<SnippetOptions> = {}, prefix = false) =>
+    renderHighlightedSnippet(text, [queryTerm(query, prefix, fold)], { fold, ...options });
 
-    const whole = renderHighlightedSnippet("arma virumque cano", ["uir"], {
-      foldFn: latPack.searchKey,
-      wholeWords: true,
-    });
-    expect(whole).toBe("arma <mark>virumque</mark> cano");
+  test("marks folded terms and widens to whole words when requested", () => {
+    expect(foldTranslation("café")).toBe("cafe");
+    expect(marked("parayopetāste narāḥ", "narah", searchFold(sanPack))).toBe("parayopetāste <mark>narāḥ</mark>");
+    expect(marked("kṛṣṇa-arjunau gatau", "kṛṣṇa", searchFold(sanPack), { wholeWords: true }))
+      .toBe("<mark>kṛṣṇa-arjunau</mark> gatau");
+  });
+
+  test("matches whole words only, unless a beginning is asked for, and whatever an edition segmented", () => {
+    expect(marked("arma virumque cano", "uir", latPack.searchKey)).toBe("arma virumque cano");
+    expect(marked("arma virumque cano", "uir", latPack.searchKey, {}, true)).toBe("arma <mark>virumque</mark> cano");
+    expect(marked("و بِخاکِ، افتاد", "خاک", fasPack.searchKey, { surfaces: new Set(["بِخاکِ"]) }))
+      .toBe("و <mark>بِخاکِ</mark>، افتاد");
+  });
+
+  test("asks for the accents typed, taking a grave for its acute and a Devanagari query as transliterated", () => {
+    expect(marked("καὶ καῖ", "καί", grcPack.searchKey)).toBe("<mark>καὶ</mark> καῖ");
+    expect(marked("καὶ καῖ", "και", grcPack.searchKey)).toBe("<mark>καὶ</mark> <mark>καῖ</mark>");
+    expect(marked("rāma uvāca", "राम", searchFold(sanPack))).toBe("<mark>rāma</mark> uvāca");
   });
 
   test("keeps a matched letter's trailing vowel signs inside the highlight", () => {
-    const hit = renderHighlightedSnippet("سُهرابِ گُرد", ["سهراب"], { foldFn: fasPack.searchKey });
-    expect(hit).toBe("<mark>سُهرابِ</mark> گُرد");
-  });
-
-  test("expands Arabic-script matches to whole words automatically without swallowing punctuation", () => {
-    expect(renderHighlightedSnippet("قال العلماء في ذلك", ["علم"], {
-      foldFn: araPack.searchKey,
-    })).toBe("قال <mark>العلماء</mark> في ذلك");
-
-    expect(renderHighlightedSnippet("و بِخاکِ، افتاد", [fasPack.searchKey("خاک")], {
-      foldFn: fasPack.searchKey,
-    })).toBe("و <mark>بِخاکِ</mark>، افتاد");
-
-    expect(renderHighlightedSnippet("العلماء", ["علم", "ماء"], {
-      foldFn: araPack.searchKey,
-    })).toBe("<mark>العلماء</mark>");
-
-    expect(renderHighlightedSnippet("beginnings of conquest", ["con"], {
-      foldFn: foldTranslation,
-    })).toBe("beginnings of <mark>con</mark>quest");
+    expect(marked("سُهرابِ گُرد", "سهراب", fasPack.searchKey)).toBe("<mark>سُهرابِ</mark> گُرد");
   });
 
   test("snaps truncated snippet boundaries to whitespace and bounds giant tokens", () => {
-    expect(renderHighlightedSnippet("والحكم العادل في البلاد", ["غيرموجود"], {
-      foldFn: araPack.searchKey,
-      maxChars: 8,
-    })).toBe("والحكم …");
-
-    expect(renderHighlightedSnippet("beginnings of conquest", ["beg"], {
-      foldFn: foldTranslation,
-      maxChars: 17,
-    })).toBe("<mark>beg</mark>innings of …");
+    expect(marked("والحكم العادل في البلاد", "غيرموجود", araPack.searchKey, { maxChars: 8 })).toBe("والحكم …");
+    expect(marked("beginnings of conquest", "beg", foldTranslation, { maxChars: 17 }, true))
+      .toBe("<mark>beginnings</mark> of …");
 
     const giant = "a".repeat(120);
-    const trimmed = renderHighlightedSnippet(giant, ["zzz"], { foldFn: foldTranslation, maxChars: 20 });
-    expect(trimmed).toBe(`${"a".repeat(20)} …`);
+    expect(marked(giant, "zzz", foldTranslation, { maxChars: 20 })).toBe(`${"a".repeat(20)} …`);
 
-    const afterGiant = renderHighlightedSnippet(`${"a".repeat(100)} target tail`, ["target"], {
-      foldFn: foldTranslation,
-      maxChars: 60,
-    });
+    const afterGiant = marked(`${"a".repeat(100)} target tail`, "target", foldTranslation, { maxChars: 60 });
     expect(afterGiant.startsWith("… ")).toBe(true);
     expect(afterGiant).toContain("<mark>target</mark>");
     expect(afterGiant.length).toBeLessThan(100);
 
-    const midMark = renderHighlightedSnippet("سُهراب", ["zzz"], { foldFn: fasPack.searchKey, maxChars: 1 });
-    expect(midMark).toBe("سُ …");
-
-    expect(renderHighlightedSnippet("hello world", ["zzz"], {
-      foldFn: foldTranslation,
-      maxChars: 8,
-      wholeWords: true,
-    })).toBe("hello world");
+    expect(marked("سُهراب", "zzz", fasPack.searchKey, { maxChars: 1 })).toBe("سُ …");
+    expect(marked("hello world", "zzz", foldTranslation, { maxChars: 8, wholeWords: true })).toBe("hello world");
   });
 });
 

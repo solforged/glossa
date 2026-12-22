@@ -104,6 +104,14 @@ test("a concordance page crossing the edition boundary resolves each analysis an
   expect(tail.concordance).toMatchObject([{ readerId: "prose", rowCite: "3", excerpt: { match: "arma" } }]);
 });
 
+test("a concordance confined to one work pages only its occurrences and still counts every work", () => {
+  const page = lemmaConcordance(editions, { ...detail, work: { readerId: "poems", slug: "book-3" } }, noun);
+  expect(page.totalPostings).toBe(1);
+  expect(page.concordance).toMatchObject([{ readerId: "poems", workSlug: "book-3", rowCite: "3" }]);
+  expect(page.byWork.map((w) => [w.readerId, w.slug, w.count]))
+    .toEqual(lemmaConcordance(editions, detail, noun).byWork.map((w) => [w.readerId, w.slug, w.count]));
+});
+
 test("a hit cites the matched word's own line and names the word, in the original or else the translation", () => {
   const verse = edition("verse", ["iliad"], true);
   const source = "Μῆνιν ἄειδε\nθεὰ Πηληϊάδεω\nοὐλομένην ἣ";
@@ -116,8 +124,24 @@ test("a hit cites the matched word's own line and names the word, in the origina
   expect(find("πηληϊάδεω", "src")).toMatchObject({ cite: "5.34", word: "Πηληϊάδεω" });
   expect(find("μῆνιν", "all")).toMatchObject({ cite: "5.33", word: "Μῆνιν" });
   expect(find("goddess", "all")).toMatchObject({ cite: "5.33", word: "goddess" });
-  // A word begun in the original yields to the whole word in the translation.
+  // Only the translation has this word.
   expect(find("the", "all")).toMatchObject({ cite: "5.33", word: "the" });
+});
+
+test("a word is found whole, with the accents typed on it, and a beginning only when asked for", () => {
+  const book = edition("accents", ["goethe"], true);
+  book.ed.spelling = { searchKey: (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase() };
+  book.passage(1, 1, "schon", 1, "already");
+  book.passage(2, 1, "schön", 1, "fair");
+  book.passage(3, 1, "Schöne", 1, "beauty");
+  const found = (query: string) => searchWorkHits(book.ed, {
+    readerId: "accents", workSlug: "book-1", query, side: "all", offset: 0, limit: 5,
+  }).hits.map((hit) => hit.cite);
+  expect(found("schön")).toEqual(["2"]);
+  expect(found("schon")).toEqual(["1", "2"]);
+  expect(found("schön*")).toEqual(["2", "3"]);
+  expect(searchWorks(book.ed, { readerId: "accents", collection: "all", query: "schön", side: "all" }))
+    .toMatchObject([{ passages: 1 }]);
 });
 
 for (const hasFts of [true, false]) {
@@ -148,10 +172,11 @@ for (const hasFts of [true, false]) {
   });
 }
 
-test("a note matches whole words whatever their accents, the last one only begun, and Chinese without spaces", () => {
+test("a filter box matches whole words, the last one only begun while typing, and Chinese without spaces", () => {
   expect(textMatcher("rex")("Grex et rēx.")).toBe(true);
   expect(textMatcher("rex")("Grex.")).toBe(false);
   expect(textMatcher("dux reg")("Regis dux")).toBe(true);
+  expect(textMatcher("dux reg", false)("Regis dux")).toBe(false);
   expect(textMatcher("reg dux")("Regis dux")).toBe(false);
   expect(textMatcher('"dux et rex"')("Dux, et rex")).toBe(true);
   expect(textMatcher('"dux et rex"')("rex et dux")).toBe(false);

@@ -14,7 +14,7 @@ import type { Paradigm } from "../../src/lib/paradigm";
 import type { SyncItem } from "../../src/lib/sync-wire";
 import type { TextQuote } from "./anchors";
 import type { HighlightReviewState, SpanTokenInput } from "./highlights";
-import type { BulkVocabChange, ParadigmClozeCell, ReviewItemKind, ReviewRating, ReviewUpdate, UpcomingReviews, VocabStatus } from "./study";
+import type { BulkVocabChange, ParadigmClozeCell, ReviewItemKind, ReviewRating, ReviewUpdate, TypedTerm, UpcomingReviews, VocabStatus } from "./study";
 
 export interface InstalledPackRecord {
   file: string;
@@ -445,6 +445,8 @@ export interface SearchPassageHit {
   word?: string;
   srcText: string;
   trText: string | null;
+  /** The words of the original that match, as printed: an edition's segmented readings are known only to its database. */
+  marks: string[];
 }
 
 export interface SearchNoteHit {
@@ -461,9 +463,8 @@ export interface SearchWorkHits {
   workLevels: PackedWorkMeta["levels"];
   srcLabel?: string;
   trSide?: PackedSiteMeta["sides"][number];
-  /** The query as the edition folded it, for marking the matched words. */
-  terms: string[];
-  trTerms: string[];
+  /** The query's words, for marking what they find in the translation and the footnotes. */
+  typed: TypedTerm[];
 }
 
 /** A word the learner has marked or looked up, as it occurs in a language's editions on the device. */
@@ -792,11 +793,13 @@ export interface WorkerMethods {
     offset: number;
     limit: number;
   }) => LexiconPage;
+  /** `work` confines the concordance and its total to one work; the counts by work stay whole. */
   getLemmaDetail: (args: ReferenceScope & {
     packId: string;
     lemmaId: number;
     concOffset: number;
     concLimit: number;
+    work?: { readerId: string; slug: string };
   }) => LemmaDetailData;
   searchCorpus: (args: SearchArgs) => SearchWork[];
   searchWork: (args: Omit<SearchArgs, "collection"> & { workSlug: string; offset: number; limit: number }) => SearchWorkHits;
@@ -886,8 +889,8 @@ export interface WorkerMethods {
     endCite: string;
     endTok: number;
   }) => SpanBreakdownData;
-  /** Saved phrases, noted cards and bookmarks by language, edition and reading order; a query keeps those holding it. */
-  getNotes: (args: { query?: string; readerIds?: string[] }) => NoteEntry[];
+  /** Saved phrases, noted cards and bookmarks by language, edition and reading order. */
+  getNotes: (args: { readerIds?: string[] }) => NoteEntry[];
   /** `readerIds`: the language's editions on the device, the first one's glossary preferred for links. */
   getMyWords: (args: { lang: string; readerIds: string[] }) => MyWordsData;
   getLanguageSummary: () => LanguageSummary[];
