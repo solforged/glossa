@@ -15,6 +15,11 @@ export const LEMMA_FIXES: Readonly<Record<string, string>> = {
   "benignita'": "benignità",
   "Belzebu'": "Belzebù",
   terrremoto: "terremoto",
+  // Lemmatizer faults.
+  perficere: "perfetto",
+  deserere: "diserto",
+  so: "sapere",
+  "benche+": "benché",
 };
 
 /**

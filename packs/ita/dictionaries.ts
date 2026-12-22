@@ -17,4 +17,11 @@ export const DICTIONARIES: readonly Dictionary[] = [{
   title: "Wiktionary",
   fullTitle: "Wiktionary, Italian entries (via kaikki.org)",
   style: "article",
+}, {
+  // corpora/ita/italian/glossary.jsonl: words the other dictionaries do not explain.
+  id: "glossary",
+  title: "Glossary",
+  fullTitle: "Corpus glossary of the reader’s words",
+  style: "article",
+  corpusOnly: true,
 }];

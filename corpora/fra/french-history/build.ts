@@ -10,6 +10,7 @@ import { buildUdpipeReader, readConllu } from "../../../scripts/core/udpipe-read
 import { align, extractNoteCalls } from "./align";
 import { extractEndnotes } from "./endnotes";
 import { modernKey, repairWord } from "./lemmas";
+import { NAMES } from "./names";
 import { englishHeadings, site } from "./site";
 import { CONLLU_SHA, tomeNumbers } from "./sources";
 import { extractVolume, layouts, loadTome } from "./volume";
@@ -21,6 +22,7 @@ await buildUdpipeReader({
   site,
   language: FRENCH,
   glossary: GLOSSARY,
+  names: NAMES,
   minCoverage: 0.99,
   repair: repairWord,
   lookupKeys: (key) => [modernKey(key), key].filter((k): k is string => k !== undefined),

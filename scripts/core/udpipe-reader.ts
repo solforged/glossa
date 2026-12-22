@@ -16,6 +16,7 @@ import { buildGlossary, glossFor, type GlossaryItem } from "./glossary";
 import { esc } from "./html";
 import { Concordance, Outputs, statsLine } from "./outputs";
 import { readPinned, readText } from "./pins";
+import { identification, nameArticles } from "./names";
 import { parseSourceTsv, parseTsvMap } from "./source-tsv";
 import type { Piece, Row, SourceUnit, TextUnit, Work } from "./types";
 import { Wiktionary } from "./wiktionary";
@@ -37,6 +38,8 @@ export interface UdpipeLanguage {
    * extract; returns the word itself when there is nothing to repair.
    */
   repair?: (word: Token) => Token;
+  /** A lemma that is no word to click (digits, a list mark): a token of such lemmas alone stays plain text. */
+  plain?: (lemma: string) => boolean;
 }
 
 /** A word as the reader shows it: UDPipe's lemma and morphology, repaired. */
@@ -47,6 +50,8 @@ export interface UdpipeReader {
   language: UdpipeLanguage;
   /** The reader's own terms, which Wiktionary lacks or glosses too narrowly. */
   glossary: readonly GlossaryItem[];
+  /** Who and what the reader's names are (its names.ts): a name listed gets its line in the panel and as its gloss. */
+  names?: Readonly<Record<string, string>>;
   /** Minimum share of common words (not names or foreign words) with a dictionary entry. */
   minCoverage: number;
   /** Repairs UDPipe's lemma and morphology of a word; the lemma is shown as given. `Words.repairing` gives a collection its own. */
@@ -125,7 +130,7 @@ const isForeign = (lemma: string, upos: string, feats: ReturnType<typeof parseMo
 
 /** Builds a `Words` converter that populates `lemmas` and leaves foreign-script tokens as plain unannotated text. */
 export function udpipeWords(
-  language: Pick<UdpipeLanguage, "pack" | "letters" | "repair">,
+  language: Pick<UdpipeLanguage, "pack" | "letters" | "repair" | "plain">,
   repair?: UdpipeReader["repair"],
   lemmas: Map<string, LemmaRecord> = new Map(),
   labelled: Set<string> = new Set(),
@@ -140,7 +145,7 @@ export function udpipeWords(
       });
       // UDPipe splits and mis-tags embedded non-target-script words (e.g. Greek in German/French): emit plain text
       // so mergeStrings rejoins adjacent fragments without clickable analyses or bogus lemmas.
-      if (repaired.every(({ lemma }) => isForeignScript(lemma, letters))) return surf.form;
+      if (repaired.every(({ lemma }) => isForeignScript(lemma, letters) || language.plain?.(lemma))) return surf.form;
       const isMulti = repaired.length > 1;
       const ids = repaired.map(({ w, lemma, morph }) => {
         if (!labelled.has(morph)) {
@@ -213,6 +218,12 @@ export async function buildUdpipeReader(reader: UdpipeReader): Promise<void> {
       missing.set(lemma, tokens);
     }
   }
+  const names = reader.names ?? {};
+  for (const [key, articles] of nameArticles(names, works, pack.code, pack.fold, Number.POSITIVE_INFINITY)) {
+    const record = records.get(key);
+    if (record) record.entries.names = articles;
+    else records.set(key, { entries: { names: articles } });
+  }
   const counted = coverage.wikt + coverage.glossary + coverage.none;
   const topMissing = [...missing].sort((a, b) => b[1] - a[1]).map(([l, n]) => `${l} (${n})`);
   if (coverage.none > (1 - reader.minCoverage) * counted) {
@@ -231,9 +242,11 @@ export async function buildUdpipeReader(reader: UdpipeReader): Promise<void> {
     const name = upos === "PROPN";
     const native = !name && !isForeign(lemma, upos, feats, letters);
     const glossHit = glossary.get(key);
-    return (glossHit && glossFor(glossHit, upos))
+    const identified = Object.hasOwn(names, lemma) ? identification(names[lemma]!) : "";
+    return (name && identified)
+      || (glossHit && glossFor(glossHit, upos))
       || lookupKeys(key, native).map((k) => wikt.gloss(k, name, upos) || wiktFallback.gloss(k, name, upos)).find(Boolean)
-      || "";
+      || identified;
   });
 
   const pct = (n: number) => `${((100 * n) / counted).toFixed(2)}%`;

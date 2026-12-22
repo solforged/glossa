@@ -1,7 +1,9 @@
 // Hand-checked glosses of the commonest French words that Wiktionary glosses wrongly or by a secondary sense first
 // ("de": from; "dès": an audio caption; "cour": courtyard), for every French reader's word panel. A headword that reads
 // differently by word class has an item for each.
-import type { GlossaryItem } from "../../../scripts/core/glossary";
+import { join } from "node:path";
+import { readGlossaryJsonl, type GlossaryItem } from "../../../scripts/core/glossary";
+import { fold } from "../spelling";
 
 /** A people's adjective, and its noun, which Wiktionary gives as the language alone (or a chipmunk, for suisse). */
 const people = (head: string, noun: string, adjective: string): GlossaryItem[] => [
@@ -12,7 +14,7 @@ const people = (head: string, noun: string, adjective: string): GlossaryItem[] =
 /** A Roman numeral with the ordinal's e ("au VIe siècle"), which lookup reads as a word: vie, ve, ive, ixe. */
 const ordinal = (head: string, gloss: string): GlossaryItem => ({ head, pos: "numeral", gloss, classes: ["ADJ", "NUM", "PROPN"] });
 
-export const GLOSSARY: readonly GlossaryItem[] = [
+const COMMON: readonly GlossaryItem[] = [
   // Articles and pronouns.
   { head: "le", pos: "article", gloss: "the", classes: ["DET"] },
   { head: "le", pos: "pronoun", gloss: "him, her, it, them (object)", classes: ["PRON"] },
@@ -213,4 +215,12 @@ export const GLOSSARY: readonly GlossaryItem[] = [
   ordinal("XVIIe", "seventeenth"),
   ordinal("XVIIIe", "eighteenth"),
   ordinal("XIXe", "nineteenth"),
+];
+
+const COMMON_HEADS = new Set(COMMON.map((item) => fold(item.head)));
+
+// glossary.jsonl has the words of the French readers that Wiktionary lacks: old and rare forms, foreign words.
+export const GLOSSARY: readonly GlossaryItem[] = [
+  ...COMMON,
+  ...readGlossaryJsonl(join(import.meta.dir, "glossary.jsonl")).filter((item) => !COMMON_HEADS.has(fold(item.head))),
 ];

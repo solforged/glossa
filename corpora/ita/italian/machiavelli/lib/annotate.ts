@@ -8,6 +8,9 @@ import { LEMMA_FIXES } from "../alignment";
 import type { Sentence, Token } from "./conllu";
 import { toPackMorph, type MorphStats } from "./morph";
 
+/** A number written in figures, Arabic or Roman. */
+const NUMERAL = /^(?:\d+|[IVXL]+)$/u;
+
 /** One work's word counts and Wiktionary coverage. */
 export interface Tally {
   words: number;
@@ -88,6 +91,11 @@ export class Annotator {
           return;
         }
         if (words.length !== surface.words.length) throw new Error(`${sentence.id}: ${surface.form} joins punctuation and words`);
+        // A number in figures is text, not a word to look up (a Roman one is its own lemma, unlike the article "I").
+        if (NUMERAL.test(surface.form) && words[0]!.lemma === surface.form) {
+          pushText(surface.form);
+          return;
+        }
         this.tally.words++;
         if (words.length > 1) this.tally.multiword++;
         const ids = words.map((word) => table.add(this.analysis(word, `${sentence.id} ${word.form}`, words.length > 1 ? word.form : undefined)));

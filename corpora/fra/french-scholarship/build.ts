@@ -10,6 +10,7 @@ import { fustelWorks } from "./fustel/lib/works";
 import { GLOSSARY as SOREL_GLOSSARY } from "./sorel/lib/glossary";
 import { modernKey as sorelModernKey, repairWord as sorelRepair } from "./sorel/lib/lemmas";
 import { sorelWorks } from "./sorel/lib/works";
+import { NAMES } from "./names";
 import { site } from "./site";
 
 /**
@@ -33,12 +34,14 @@ function applyFrenchPunctuation(works: Work[]): Work[] {
 
 // The authors' glossaries come first: Fustel's gens is the Roman clan, not the French word for people.
 const authorTerms = [...FUSTEL_GLOSSARY, ...SOREL_GLOSSARY];
-const authorHeads = new Set(authorTerms.map((item) => item.head));
+const authorHeads = new Set(authorTerms.map((item) => FRENCH.pack.fold(item.head)));
 
 await buildUdpipeReader({
   site,
-  language: FRENCH,
-  glossary: [...authorTerms, ...FRENCH_GLOSSARY.filter((item) => !authorHeads.has(item.head))],
+  // Digits (dates, list marks) are no words to click.
+  language: { ...FRENCH, plain: (lemma) => /^\d/u.test(lemma) },
+  names: NAMES,
+  glossary: [...authorTerms, ...FRENCH_GLOSSARY.filter((item) => !authorHeads.has(FRENCH.pack.fold(item.head)))],
   minCoverage: 0.99,
   // Prefer modern 1864-era headwords first, then the exact folded key, then Sorel's initial e -> é fallback.
   lookupKeys: (key) => [fustelModernKey(key), key, sorelModernKey(key)].filter((k): k is string => k !== undefined),
