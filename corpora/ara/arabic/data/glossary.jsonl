@@ -1,0 +1,117 @@
+{"head": "وَ", "pos": "conjunction", "gloss": "and", "classes": ["CCONJ"]}
+{"head": "هُوَ", "pos": "pronoun", "gloss": "he, it; him, his, its", "classes": ["PRON"]}
+{"head": "مِن", "pos": "preposition", "gloss": "from, of", "classes": ["ADP"]}
+{"head": "فَ", "pos": "conjunction", "gloss": "and so, then", "classes": ["CCONJ"]}
+{"head": "هِيَ", "pos": "pronoun", "gloss": "she, it (also for plurals of things); her, its", "classes": ["PRON"]}
+{"head": "بِ", "pos": "preposition", "gloss": "by, with, in", "classes": ["ADP"]}
+{"head": "هُمْ", "pos": "pronoun", "gloss": "they; them, their", "classes": ["PRON"]}
+{"head": "عَلَى", "pos": "preposition", "gloss": "on, over, against", "classes": ["ADP"]}
+{"head": "عَن", "pos": "preposition", "gloss": "from, about; on the authority of", "classes": ["ADP"]}
+{"head": "مَا", "pos": "pronoun", "gloss": "what; that which", "classes": ["PRON"]}
+{"head": "ذٰلِكَ", "pos": "determiner", "gloss": "that", "classes": ["DET"]}
+{"head": "نَحْنُ", "pos": "pronoun", "gloss": "we; us, our", "classes": ["PRON"]}
+{"head": "أَنَّ", "pos": "conjunction", "gloss": "that", "classes": ["SCONJ"]}
+{"head": "لَا", "pos": "particle", "gloss": "not; no", "classes": ["PART"]}
+{"head": "أَنَا", "pos": "pronoun", "gloss": "I; me, my", "classes": ["PRON"]}
+{"head": "ثُمَّ", "pos": "conjunction", "gloss": "then, afterwards", "classes": ["CCONJ"]}
+{"head": "حَدَّث", "pos": "verb", "gloss": "to relate, report (a tradition)", "classes": ["VERB"]}
+{"head": "أَنْتَ", "pos": "pronoun", "gloss": "you (one man); your", "classes": ["PRON"]}
+{"head": "قَدْ", "pos": "particle", "gloss": "already (marks a completed act); may", "classes": ["AUX"]}
+{"head": "أَنْ", "pos": "conjunction", "gloss": "that; to", "classes": ["SCONJ"]}
+{"head": "إِنَّ", "pos": "conjunction", "gloss": "indeed, truly", "classes": ["SCONJ"]}
+{"head": "مَن", "pos": "pronoun", "gloss": "who; whoever", "classes": ["PRON"]}
+{"head": "كُلّ", "pos": "noun", "gloss": "all, each, every", "classes": ["NOUN"]}
+{"head": "أَهْل", "pos": "noun", "gloss": "people, inhabitants; family", "classes": ["NOUN"]}
+{"head": "عِنْد", "pos": "preposition", "gloss": "at, with; in the view of", "classes": ["ADP"]}
+{"head": "جُزْء", "pos": "noun", "gloss": "part, section", "classes": ["NOUN"]}
+{"head": "لَم", "pos": "particle", "gloss": "did not", "classes": ["PART"]}
+{"head": "إِذا", "pos": "conjunction", "gloss": "when, if", "classes": ["SCONJ"]}
+{"head": "غَيْر", "pos": "noun", "gloss": "other than; not", "classes": ["NOUN"]}
+{"head": "حَتَّى", "pos": "conjunction", "gloss": "until, so that", "classes": ["SCONJ"]}
+{"head": "أَنْتُمْ", "pos": "pronoun", "gloss": "you (plural); your", "classes": ["PRON"]}
+{"head": "إِلّا", "pos": "preposition", "gloss": "except; only (after a negative)", "classes": ["ADP"]}
+{"head": "كَما", "pos": "conjunction", "gloss": "just as", "classes": ["SCONJ"]}
+{"head": "بَعْض", "pos": "noun", "gloss": "some, part of", "classes": ["NOUN"]}
+{"head": "أَو", "pos": "conjunction", "gloss": "or", "classes": ["CCONJ"]}
+{"head": "رَأَى", "pos": "verb", "gloss": "to see; to hold as an opinion", "classes": ["VERB"]}
+{"head": "هُمَا", "pos": "pronoun", "gloss": "the two of them; their", "classes": ["PRON"]}
+{"head": "صَلَّى", "pos": "verb", "gloss": "to pray; (of God) to bless", "classes": ["VERB"]}
+{"head": "خَرَج", "pos": "verb", "gloss": "to go out, come out", "classes": ["VERB"]}
+{"head": "رَسُول", "pos": "noun", "gloss": "messenger, envoy (often the Prophet)", "classes": ["NOUN"]}
+{"head": "نَفْس", "pos": "noun", "gloss": "self; soul", "classes": ["NOUN"]}
+{"head": "صاحِب", "pos": "noun", "gloss": "companion; owner, holder of", "classes": ["NOUN"]}
+{"head": "إِقْلِيم", "pos": "noun", "gloss": "zone (clime); province", "classes": ["NOUN"]}
+{"head": "سَلَّم", "pos": "verb", "gloss": "to grant peace; to greet; to hand over", "classes": ["VERB"]}
+{"head": "لَيْس", "pos": "verb", "gloss": "is not", "classes": ["VERB"]}
+{"head": "جَعَل", "pos": "verb", "gloss": "to make, place, appoint", "classes": ["VERB"]}
+{"head": "آخِر", "pos": "noun", "gloss": "last; end", "classes": ["NOUN"]}
+{"head": "أَحَد", "pos": "noun", "gloss": "one; anyone", "classes": ["NOUN"]}
+{"head": "رُوم", "pos": "noun", "gloss": "the Byzantines, the Romans", "classes": ["NOUN"]}
+{"head": "أَمْر", "pos": "noun", "gloss": "matter, affair; command", "classes": ["NOUN"]}
+{"head": "عِلْم", "pos": "noun", "gloss": "knowledge; science", "classes": ["NOUN"]}
+{"head": "خَبَر", "pos": "noun", "gloss": "report, account", "classes": ["NOUN"]}
+{"head": "حَدِيث", "pos": "noun", "gloss": "report, tradition (ḥadīth); talk", "classes": ["NOUN"]}
+{"head": "مُسْلِم", "pos": "noun", "gloss": "Muslim", "classes": ["NOUN"]}
+{"head": "مَغْرِب", "pos": "noun", "gloss": "the west; the Maghrib; sunset", "classes": ["NOUN"]}
+{"head": "ذِراع", "pos": "noun", "gloss": "cubit; forearm", "classes": ["NOUN"]}
+{"head": "نَحْو", "pos": "noun", "gloss": "toward; about; way", "classes": ["NOUN"]}
+{"head": "قَوْم", "pos": "noun", "gloss": "people, group", "classes": ["NOUN"]}
+{"head": "يَد", "pos": "noun", "gloss": "hand", "classes": ["NOUN"]}
+{"head": "يَا", "pos": "particle", "gloss": "O (in address)", "classes": ["PART"]}
+{"head": "بَاب", "pos": "noun", "gloss": "gate, door; chapter", "classes": ["NOUN"]}
+{"head": "أَخْبَر", "pos": "verb", "gloss": "to inform, tell", "classes": ["VERB"]}
+{"head": "أَكْثَر", "pos": "adjective", "gloss": "more; most", "classes": ["ADJ"]}
+{"head": "مُؤْمِن", "pos": "noun", "gloss": "believer", "classes": ["NOUN"]}
+{"head": "وَقَع", "pos": "verb", "gloss": "to fall; to happen", "classes": ["VERB"]}
+{"head": "دَوْلَة", "pos": "noun", "gloss": "dynasty; state", "classes": ["NOUN"]}
+{"head": "قَرْيَة", "pos": "noun", "gloss": "village, town", "classes": ["NOUN"]}
+{"head": "مَوْضِع", "pos": "noun", "gloss": "place, position", "classes": ["NOUN"]}
+{"head": "بَعَث", "pos": "verb", "gloss": "to send; to raise (the dead)", "classes": ["VERB"]}
+{"head": "عَهْد", "pos": "noun", "gloss": "covenant, pact; time (of a ruler)", "classes": ["NOUN"]}
+{"head": "أَمِير", "pos": "noun", "gloss": "commander, governor, prince", "classes": ["NOUN"]}
+{"head": "قِبْط", "pos": "noun", "gloss": "the Copts", "classes": ["NOUN"]}
+{"head": "حَقّ", "pos": "noun", "gloss": "truth; right, due", "classes": ["NOUN"]}
+{"head": "سَبَب", "pos": "noun", "gloss": "cause, reason", "classes": ["NOUN"]}
+{"head": "فَتَح", "pos": "verb", "gloss": "to open; to conquer", "classes": ["VERB"]}
+{"head": "قَدِم", "pos": "verb", "gloss": "to arrive, come", "classes": ["VERB"]}
+{"head": "حَرْف", "pos": "noun", "gloss": "letter; edge", "classes": ["NOUN"]}
+{"head": "دَعا", "pos": "verb", "gloss": "to call; to pray to", "classes": ["VERB"]}
+{"head": "مَوْلَى", "pos": "noun", "gloss": "client, freedman; master", "classes": ["NOUN"]}
+{"head": "اِخْتَطّ", "pos": "verb", "gloss": "to mark out a plot for settlement", "classes": ["VERB"]}
+{"head": "جَزِيرَة", "pos": "noun", "gloss": "island; al-Jazīra (upper Mesopotamia)", "classes": ["NOUN"]}
+{"head": "وَلِي", "pos": "verb", "gloss": "to govern, hold office; to come next to", "classes": ["VERB"]}
+{"head": "دُون", "pos": "preposition", "gloss": "below; without; other than", "classes": ["ADP"]}
+{"head": "وَجْه", "pos": "noun", "gloss": "face; manner, way; side", "classes": ["NOUN"]}
+{"head": "ذَات", "pos": "noun", "gloss": "self, essence; she of, that of", "classes": ["NOUN"]}
+{"head": "عُمْران", "pos": "noun", "gloss": "civilization, settled society", "classes": ["NOUN"]}
+{"head": "إِدْراك", "pos": "noun", "gloss": "perception", "classes": ["NOUN"]}
+{"head": "سَمْت", "pos": "noun", "gloss": "direction; zenith", "classes": ["NOUN"]}
+{"head": "إِذ", "pos": "conjunction", "gloss": "when; since", "classes": ["SCONJ"]}
+{"head": "مُحِيط", "pos": "adjective", "gloss": "surrounding, encircling", "classes": ["ADJ"]}
+{"head": "خِطَّة", "pos": "noun", "gloss": "plot, quarter allotted for settlement", "classes": ["NOUN"]}
+{"head": "زَالَ", "pos": "verb", "gloss": "to cease (with a negative: to continue)", "classes": ["VERB"]}
+{"head": "حِصْن", "pos": "noun", "gloss": "fortress", "classes": ["NOUN"]}
+{"head": "عَرْض", "pos": "noun", "gloss": "breadth; latitude", "classes": ["NOUN"]}
+{"head": "شَيْخ", "pos": "noun", "gloss": "shaykh, elder, master", "classes": ["NOUN"]}
+{"head": "خَراج", "pos": "noun", "gloss": "land tax", "classes": ["NOUN"]}
+{"head": "رُومِيّ", "pos": "adjective", "gloss": "Byzantine, Roman", "classes": ["ADJ"]}
+{"head": "عَبْد", "pos": "noun", "gloss": "slave, servant", "classes": ["NOUN"]}
+{"head": "اِتَّخَذ", "pos": "verb", "gloss": "to take, adopt, make for oneself", "classes": ["VERB"]}
+{"head": "مَلَك", "pos": "verb", "gloss": "to own; to rule over", "classes": ["VERB"]}
+{"head": "فَتْح", "pos": "noun", "gloss": "conquest; opening", "classes": ["NOUN"]}
+{"head": "أَصْل", "pos": "noun", "gloss": "origin, root", "classes": ["NOUN"]}
+{"head": "مُتَّصِل", "pos": "adjective", "gloss": "connected, adjoining; continuous", "classes": ["ADJ"]}
+{"head": "تَعالَى", "pos": "verb", "gloss": "to be exalted (said of God)", "classes": ["VERB"]}
+{"head": "أَخْرَج", "pos": "verb", "gloss": "to bring out, drive out", "classes": ["VERB"]}
+{"head": "أَقْبَل", "pos": "verb", "gloss": "to come forward, approach", "classes": ["VERB"]}
+{"head": "تَوَفَّى", "pos": "verb", "gloss": "to take in death (passive: to die)", "classes": ["VERB"]}
+{"head": "رَأْي", "pos": "noun", "gloss": "opinion, view", "classes": ["NOUN"]}
+{"head": "عَرَض", "pos": "verb", "gloss": "to appear, happen; to present", "classes": ["VERB"]}
+{"head": "غايَة", "pos": "noun", "gloss": "utmost, extent; aim", "classes": ["NOUN"]}
+{"head": "حَصَل", "pos": "verb", "gloss": "to result, come about; to be obtained", "classes": ["VERB"]}
+{"head": "جَرَى", "pos": "verb", "gloss": "to run; to happen, proceed", "classes": ["VERB"]}
+{"head": "أَقام", "pos": "verb", "gloss": "to stay; to set up, establish", "classes": ["VERB"]}
+{"head": "قَطَع", "pos": "verb", "gloss": "to cut; to cross", "classes": ["VERB"]}
+{"head": "إِيّا", "pos": "particle", "gloss": "(carries an object pronoun)", "classes": ["PART"]}
+{"head": "جُمْلَة", "pos": "noun", "gloss": "whole, total; group", "classes": ["NOUN"]}
+{"head": "لِ", "pos": "particle", "gloss": "let (before a command)", "classes": ["PART"]}

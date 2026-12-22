@@ -4,6 +4,15 @@ export const WIKTIONARY_CREDIT =
   "Wiktionary's Persian entries, extracted by kaikki.org (Tatu Ylonen's wiktextract); text under CC BY-SA 4.0 and the GFDL.";
 
 export const DICTIONARIES: readonly Dictionary[] = [
+  { id: "names", title: "Name", fullTitle: "Names in the texts", style: "names" },
+  {
+    id: "glossary",
+    title: "In these texts",
+    fullTitle: "Glosses of words as these texts use them",
+    style: "names",
+    anyPos: true,
+    corpusOnly: true,
+  },
   {
     id: "wikt",
     title: "Wiktionary",

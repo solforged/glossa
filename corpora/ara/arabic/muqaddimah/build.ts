@@ -229,6 +229,8 @@ for (const [lemma, occurrences] of byLemma) {
     for (const [id, articles] of Object.entries(lookup.entries) as [string, Article[] | undefined][]) {
       if (!articles) continue;
       if (id === "lane" && lookup.laneMatch === "root" && ownLane.has(key)) continue;
+      // Lane leaves proper names out: what he has under the letters of a word that is only ever a name is another word.
+      if (id === "lane" && occurrences.every((occurrence) => occurrence.upos === "PROPN")) continue;
       const have = new Set((hit.entries[id] ?? []).map((article) => article.head));
       hit.entries[id] = [...hit.entries[id] ?? [], ...articles.filter((article) => !have.has(article.head))];
     }

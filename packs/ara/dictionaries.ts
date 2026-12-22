@@ -124,6 +124,15 @@ const AUTHORITIES: Readonly<Record<string, string>> = {
 };
 
 export const DICTIONARIES: readonly Dictionary[] = [
+  { id: "names", title: "Name", fullTitle: "Names in the texts", style: "names" },
+  {
+    id: "glossary",
+    title: "In these texts",
+    fullTitle: "Glosses of words as these texts use them",
+    style: "names",
+    anyPos: true,
+    corpusOnly: true,
+  },
   {
     id: "wikt",
     title: "Wiktionary",

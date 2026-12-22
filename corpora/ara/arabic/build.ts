@@ -1,7 +1,10 @@
 // Builds the Arabic reader (Muqaddimah, Ifāda, Futūḥ Miṣr, and House of Wisdom) into generated/arabic/.
 // Run `READER=arabic bun run fetch` first.
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
+import { parseMorph } from "../../../src/lib/morph";
+import { addGlossary } from "../../wisdom/glossary";
 import { build as buildMuqaddimah, dictionary, loadAnnotator } from "./muqaddimah/build";
+import { NAMES } from "./names";
 import { site } from "./site";
 import { build as buildArabicWisdom } from "./wisdom/build";
 
@@ -12,6 +15,14 @@ const lexicon = dictionary(annotator);
 const works = [...muq.works, ...wisdom.works];
 if (site.works.map((w) => w.slug).join() !== works.map((w) => w.slug).join()) {
   throw new Error("The site lists other works than those built");
+}
+
+const checked = addGlossary(join(import.meta.dir, "data", "glossary.jsonl"), lexicon.records, fold, works.flatMap((work) => work.analyses));
+
+for (const [key, articles] of nameArticles(NAMES, works, "ar", fold)) {
+  const hit = lexicon.records.get(key) ?? { entries: {} };
+  hit.entries.names = articles;
+  lexicon.records.set(key, hit);
 }
 
 const outputs = new Outputs(site.id);

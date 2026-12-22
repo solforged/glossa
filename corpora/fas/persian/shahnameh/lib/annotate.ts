@@ -4,6 +4,7 @@
 import { join } from "node:path";
 import { pack } from "../../../../../packs/fas";
 import { Steingass } from "../../../../../packs/fas/build/steingass";
+import { extractSteingassReading, vocalizedPersianToLatin } from "../../../../../packs/fas/script";
 import { fold } from "../../../../../packs/fas/spelling";
 import type { AnalysisTable } from "../../../../../scripts/core/analyses";
 import { readPinned } from "../../../../../scripts/core/pins";
@@ -28,7 +29,8 @@ export class Annotator {
   multiword = 0;
   readonly labelled = new Set<string>();
   /** Lemma → its word classes and its words. */
-  private readonly lemmas = new Map<string, { classes: Set<string>; tokens: number }>();
+  /** Each lemma's word classes, its occurrences, and how often each vocalized spelling of it is read. */
+  private readonly lemmas = new Map<string, { classes: Set<string>; tokens: number; forms: Map<string, number> }>();
   /** A lemma without its zero-width non-joiners → the lemma. */
   private readonly spellings = new Map<string, string>();
 
@@ -54,9 +56,11 @@ export class Annotator {
           pack.describeMorph(morph); // Throws on any word class, feature or value without an English label.
           this.labelled.add(morph);
         }
-        const entry = this.lemmas.get(word.lemma) ?? { classes: new Set<string>(), tokens: 0 };
+        const entry = this.lemmas.get(word.lemma) ?? { classes: new Set<string>(), tokens: 0, forms: new Map<string, number>() };
         entry.classes.add(word.upos);
         entry.tokens++;
+        const form = surface.words.length > 1 ? word.vocalized ?? word.form : shown;
+        entry.forms.set(form, (entry.forms.get(form) ?? 0) + 1);
         this.lemmas.set(word.lemma, entry);
         // One word, one spelling: a lemma written once with a joiner and once without would split its lexicon entry.
         const plain = word.lemma.replace(/\u200c/gu, "");
@@ -86,11 +90,48 @@ export class Annotator {
     const usedAliases = new Set<string>();
     const plainText = (html: string) => html.replace(/<[^>]+>/gu, "").replace(/&amp;/gu, "&").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">");
 
-    /** A lemma's Steingass articles. An aliased entry is shown under the lemma: the scrape's headword may be a typing error. */
+    /** A romanized reading's letters as both romanizations write them: no marks, Steingass's w, o and e as v, u and i. */
+    const plainReading = (latin: string): string => latin.normalize("NFD").replace(/[^a-z]/giu, "").toLowerCase()
+      .replace(/w/gu, "v").replace(/o/gu, "u").replace(/e/gu, "i").replace(/ai/gu, "ay").replace(/au/gu, "av");
+    /** Do two readings differ in short vowels alone, as two words written alike do (kunj, kanj)? */
+    const otherVowels = (a: string, b: string): boolean => a.length === b.length && a !== b &&
+      [...a].every((letter, i) => letter === b[i] || ("aiu".includes(letter) && "aiu".includes(b[i]!)));
+    const articleReading = (article: Article | undefined): string | undefined =>
+      article?.sections.map((section) => section.grammar && extractSteingassReading(section.grammar)).find(Boolean) || undefined;
+
+    /** How the text reads a lemma where it vowels the bare word: by plain reading, the romanization and its count. */
+    function textReadings(lemma: string): Map<string, { latin: string; n: number }> {
+      const read = new Map<string, { latin: string; n: number }>();
+      for (const [written, n] of lemmas.get(lemma)?.forms ?? []) {
+        const form = written.replace(/\u0650$/u, ""); // An ezafe is not the word's own.
+        if (!/[\u064E-\u0650]/u.test(form) || fold(form) !== fold(lemma)) continue;
+        const latin = vocalizedPersianToLatin(form);
+        if (!latin) continue;
+        const reading = read.get(plainReading(latin)) ?? { latin, n: 0 };
+        reading.n += n;
+        read.set(plainReading(latin), reading);
+      }
+      return read;
+    }
+
+    /**
+     * A lemma's Steingass articles, the one the text means first: the headword spelt as the lemma (اگر before آگر), then
+     * the one read as the text vowels the word (kunj before kanj). An aliased entry is shown under the lemma: the
+     * scrape's headword may be a typing error.
+     */
     function steingassArticles(lemma: string): Article[] {
-      if (!Object.hasOwn(STEINGASS_ALIASES, lemma)) return steingass.lookup(lemma).map((entry) => entry.article);
-      usedAliases.add(lemma);
-      return STEINGASS_ALIASES[lemma]!.map((id) => ({ ...steingass.entry(id).article, head: lemma }));
+      if (Object.hasOwn(STEINGASS_ALIASES, lemma)) {
+        usedAliases.add(lemma);
+        return STEINGASS_ALIASES[lemma]!.map((id) => ({ ...steingass.entry(id).article, head: lemma }));
+      }
+      const articles = steingass.lookup(lemma).map((entry) => entry.article);
+      if (articles.length < 2) return articles;
+      const read = textReadings(lemma);
+      const rank = (article: Article): number => {
+        const reading = articleReading(article);
+        return (article.head === lemma ? 0 : 1_000_000) - (reading ? read.get(plainReading(reading))?.n ?? 0 : 0);
+      };
+      return articles.sort((a, b) => rank(a) - rank(b));
     }
 
     /** Does Steingass have the word, by spelling or alias? */
@@ -131,6 +172,8 @@ export class Annotator {
       return wikt ?? plainText(steingassArticles(lemma)[0]?.sections[0]?.text ?? "").split(/[;—]/u)[0]!.trim();
     }
 
+    const keyed = new Map<string, number>();
+    for (const lemma of lemmas.keys()) keyed.set(fold(lemma), (keyed.get(fold(lemma)) ?? 0) + 1);
     // One record per key (the fold of a lemma), with the entries of every lemma that has it.
     const records = new Map<string, DictHit>();
     const coverage = { steingass: 0, wikt: 0, parts: 0, none: 0, names: 0 };
@@ -145,6 +188,14 @@ export class Annotator {
         const have = new Set((hit.entries[id] ?? []).map((article) => JSON.stringify(article)));
         const fresh = articles.filter((article) => !have.has(JSON.stringify(article)));
         if (fresh.length) hit.entries[id] = [...hit.entries[id] ?? [], ...fresh];
+      }
+      // The panel heads a word with its first Steingass article's reading. Where the text vowels the word otherwise
+      // (کُنج kunj; the article is read kanj), the text's reading heads it, unless another lemma shares the record.
+      const [spoken] = [...textReadings(lemma).values()].sort((a, b) => b.n - a.n);
+      const printed = articleReading(stArticles[0])?.split(",").map(plainReading);
+      const said = spoken && plainReading(spoken.latin);
+      if (said && keyed.get(key) === 1 && printed && !printed.includes(said) && printed.some((p) => otherVowels(p, said))) {
+        hit.reading = spoken.latin;
       }
       if (Object.keys(hit.entries).length) records.set(key, hit);
       if (!common) {

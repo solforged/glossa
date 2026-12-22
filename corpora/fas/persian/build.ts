@@ -1,8 +1,11 @@
 // Builds the Persian reader (Shahnameh and House of Wisdom) into generated/persian/.
 // Run `READER=persian bun run fetch` first.
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
+import { parseMorph } from "../../../src/lib/morph";
+import { addGlossary } from "../../wisdom/glossary";
 import { build as buildShahnameh } from "./shahnameh/build";
 import { Annotator } from "./shahnameh/lib/annotate";
+import { NAMES } from "./names";
 import { site } from "./site";
 import { build as buildPersianWisdom } from "./wisdom/build";
 
@@ -13,6 +16,14 @@ const lexicon = await annotator.dictionary();
 const works = [...shah.works, ...wisdom.works];
 if (site.works.map((w) => w.slug).join() !== works.map((w) => w.slug).join()) {
   throw new Error("The site lists other works than those built");
+}
+
+const checked = addGlossary(join(import.meta.dir, "data", "glossary.jsonl"), lexicon.records, fold, works.flatMap((work) => work.analyses));
+
+for (const [key, articles] of nameArticles(NAMES, works, "fa", fold)) {
+  const hit = lexicon.records.get(key) ?? { entries: {} };
+  hit.entries.names = articles;
+  lexicon.records.set(key, hit);
 }
 
 const outputs = new Outputs(site.id);

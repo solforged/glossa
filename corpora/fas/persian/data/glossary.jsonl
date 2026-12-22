@@ -1,0 +1,53 @@
+{"head": "و", "pos": "conjunction", "gloss": "and", "classes": ["CCONJ"]}
+{"head": "به", "pos": "preposition", "gloss": "to, in, with, by", "classes": ["ADP"]}
+{"head": "او", "pos": "pronoun", "gloss": "he, she; him, her, his", "classes": ["PRON"]}
+{"head": "را", "pos": "preposition", "gloss": "(marks a definite object)", "classes": ["ADP"]}
+{"head": "کردن", "pos": "verb", "gloss": "to do, make", "classes": ["VERB"]}
+{"head": "من", "pos": "pronoun", "gloss": "I; me, my", "classes": ["PRON"]}
+{"head": "تو", "pos": "pronoun", "gloss": "you; your", "classes": ["PRON"]}
+{"head": "شدن", "pos": "verb", "gloss": "to become; to go", "classes": ["VERB"]}
+{"head": "چون", "pos": "conjunction", "gloss": "when; since, because", "classes": ["SCONJ"]}
+{"head": "همی", "pos": "particle", "gloss": "(marks a continuing or repeated action)", "classes": ["PART"]}
+{"head": "اندر", "pos": "preposition", "gloss": "in, into", "classes": ["ADP", "ADV"]}
+{"head": "گشتن", "pos": "verb", "gloss": "to turn; to become", "classes": ["VERB"]}
+{"head": "گرد", "pos": "noun", "gloss": "hero, warrior; dust", "classes": ["NOUN"]}
+{"head": "پس", "pos": "adverb", "gloss": "then; behind", "classes": ["ADV"]}
+{"head": "روی", "pos": "noun", "gloss": "face; side, direction", "classes": ["NOUN"]}
+{"head": "دار", "pos": "noun", "gloss": "gallows; tree", "classes": ["NOUN"]}
+{"head": "امیر", "pos": "noun", "gloss": "amir, ruler; commander", "classes": ["NOUN"]}
+{"head": "خواجه", "pos": "noun", "gloss": "master (title of a vizier or dignitary)", "classes": ["NOUN"]}
+{"head": "جای", "pos": "noun", "gloss": "place", "classes": ["NOUN"]}
+{"head": "سو", "pos": "preposition", "gloss": "toward", "classes": ["ADP"]}
+{"head": "بر", "pos": "noun", "gloss": "breast, chest; side", "classes": ["NOUN"]}
+{"head": "جستن", "pos": "verb", "gloss": "to seek; to leap", "classes": ["VERB"]}
+{"head": "ای", "pos": "particle", "gloss": "O (in address)", "classes": ["PART"]}
+{"head": "باره", "pos": "noun", "gloss": "horse, steed", "classes": ["NOUN"]}
+{"head": "پای", "pos": "noun", "gloss": "foot, leg", "classes": ["NOUN"]}
+{"head": "اسپ", "pos": "noun", "gloss": "horse", "classes": ["NOUN"]}
+{"head": "هیچ", "pos": "determiner", "gloss": "no, not any", "classes": ["DET"]}
+{"head": "پس", "pos": "preposition", "gloss": "after", "classes": ["ADP"]}
+{"head": "چنگ", "pos": "noun", "gloss": "hand, grip; claw", "classes": ["NOUN"]}
+{"head": "گو", "pos": "noun", "gloss": "hero, champion", "classes": ["NOUN"]}
+{"head": "کنون", "pos": "adverb", "gloss": "now", "classes": ["ADV"]}
+{"head": "بسی", "pos": "determiner", "gloss": "many, much", "classes": ["DET"]}
+{"head": "عن", "pos": "Arabic word", "gloss": "from, about (Arabic)", "classes": ["X"]}
+{"head": "من", "pos": "Arabic word", "gloss": "from, of (Arabic)", "classes": ["X"]}
+{"head": "جسم", "pos": "noun", "gloss": "body; solid", "classes": ["NOUN"]}
+{"head": "روان", "pos": "noun", "gloss": "soul, spirit", "classes": ["NOUN"]}
+{"head": "غمی", "pos": "adjective", "gloss": "sad, sorrowful", "classes": ["ADJ"]}
+{"head": "برکشیدن", "pos": "verb", "gloss": "to draw out; to raise up, promote", "classes": ["VERB"]}
+{"head": "فی", "pos": "Arabic word", "gloss": "in (Arabic)", "classes": ["X"]}
+{"head": "گیتی", "pos": "noun", "gloss": "the world", "classes": ["NOUN"]}
+{"head": "افگندن", "pos": "verb", "gloss": "to throw, cast down", "classes": ["VERB"]}
+{"head": "مهر", "pos": "noun", "gloss": "love, affection; seal", "classes": ["NOUN"]}
+{"head": "کی", "pos": "pronoun", "gloss": "who?; when?", "classes": ["PRON"]}
+{"head": "که", "pos": "pronoun", "gloss": "who, which", "classes": ["PRON"]}
+{"head": "سو", "pos": "noun", "gloss": "side, direction", "classes": ["NOUN"]}
+{"head": "رای", "pos": "noun", "gloss": "judgment, counsel", "classes": ["NOUN"]}
+{"head": "تندی", "pos": "noun", "gloss": "anger, haste, harshness", "classes": ["NOUN"]}
+{"head": "برآوردن", "pos": "verb", "gloss": "to bring out; to raise, build", "classes": ["VERB"]}
+{"head": "پی", "pos": "noun", "gloss": "track; heel; after", "classes": ["NOUN"]}
+{"head": "دم", "pos": "noun", "gloss": "breath; moment", "classes": ["NOUN"]}
+{"head": "کجا", "pos": "conjunction", "gloss": "where; which (in verse)", "classes": ["SCONJ"]}
+{"head": "رضی", "pos": "Arabic word", "gloss": "may (God) be pleased (Arabic)", "classes": ["X"]}
+{"head": "رو", "pos": "noun", "gloss": "face", "classes": ["NOUN"]}
