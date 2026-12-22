@@ -65,6 +65,7 @@ export const PACK_CODES = {
   lzh: "lzh-Hant",
   non: "non",
   osp: "osp",
+  pli: "pi",
   rus: "ru",
   san: "sa-Latn",
 } as const;
@@ -90,6 +91,7 @@ export const READERS = {
   nibelungen: { pack: "gmh", shelf: "germanic" },
   german: { pack: "deu", shelf: "germanic" },
   sanskrit: { pack: "san", shelf: "indian" },
+  pali: { pack: "pli", shelf: "indian" },
   chinese: { pack: "lzh", shelf: "chinese" },
   persian: { pack: "fas", shelf: "persian-arabic" },
   arabic: { pack: "ara", shelf: "persian-arabic" },

@@ -24,6 +24,7 @@ const LANGUAGE_INCIPITS: Readonly<Record<PackId, Incipit>> = {
   lzh: { word: "子", source: "Analects 1.1" },
   non: { word: "Hljóðs", source: "Völuspá 1" },
   osp: { word: "De", source: "Cantar de mio Cid 1" },
+  pli: { word: "Manopubbaṅgamā", source: "Dhammapada 1" },
   rus: { word: "Научная", source: "Klyuchevsky, Lecture 1" },
   san: { word: "agnim", source: "Ṛgveda 1.1.1" },
 };

@@ -401,6 +401,7 @@ const LEGEND_SAMPLES: Readonly<Record<string, string>> = {
   ar: "كِتاب",
   fa: "کتاب",
   "sa-Latn": "śabda",
+  pi: "dhamma",
   "lzh-Hant": "字",
 };
 

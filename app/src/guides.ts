@@ -143,6 +143,7 @@ export const startingPoints: Readonly<Record<string, readonly { reader: string; 
   lzh: [{ reader: "chinese", slug: "analects-1", why: "Short sayings, each complete in itself." }],
   non: [{ reader: "edda", slug: "gylfaginning", why: "The tales of the gods, told in prose." }],
   osp: [{ reader: "spanish", slug: "cantar-1", why: "The beginning of the poem." }],
+  pli: [{ reader: "pali", slug: "dhammapada", why: "Short verses that repeat their words." }],
   rus: [{ reader: "klyuchevsky", slug: "lecture-1", why: "A lecture, written to be followed by ear." }],
   san: [
     { reader: "sanskrit", slug: "hitopadesa-0", why: "The opening of a book of fables long used to teach Sanskrit." },

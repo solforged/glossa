@@ -1,0 +1,924 @@
+{"word":"Buddha","pos":"name","head_templates":[{"expansion":"Buddha m"}],"senses":[{"glosses":["Buddha (the enlightened one)"],"tags":["masculine"]}]}
+{"word":"Citta","pos":"noun","head_templates":[{"expansion":"Citta m"}],"senses":[{"glosses":["the month of Chaitra, corresponding to March–April"],"tags":["masculine"]}]}
+{"word":"abbha","pos":"noun","head_templates":[{"expansion":"abbha n"}],"senses":[{"glosses":["cloud"],"tags":["neuter"]},{"glosses":["sky"],"tags":["neuter"]}]}
+{"word":"abhaya","pos":"adj","head_templates":[{"expansion":"abhaya"}],"senses":[{"glosses":["safe, fearless"]}]}
+{"word":"abhijānāti","pos":"verb","head_templates":[{"expansion":"abhijānāti (root ñā, fifth conjugation)"}],"senses":[{"glosses":["to know, to learn, to ascertain"],"tags":["conjugation-5"]},{"glosses":["to perceive"],"tags":["conjugation-5"]},{"glosses":["to admit, to acknowledge"],"tags":["conjugation-5"]}]}
+{"word":"abhittharati","pos":"verb","head_templates":[{"expansion":"abhittharati"}],"senses":[{"glosses":["To make haste, be quick."]}]}
+{"word":"accanta","pos":"adj","head_templates":[{"expansion":"accanta"}],"senses":[{"glosses":["continuous"]},{"glosses":["thorough"]}]}
+{"word":"accuta","pos":"adj","head_templates":[{"expansion":"accuta"}],"senses":[{"glosses":["everlasting, eternal (also as an epithet for nirvana)"]}]}
+{"word":"adhigacchati","pos":"verb","head_templates":[{"expansion":"adhigacchati (first conjugation)"}],"senses":[{"glosses":["to get to"],"tags":["conjugation-1"]},{"glosses":["to acquire"],"tags":["conjugation-1"]},{"glosses":["to attain"],"tags":["conjugation-1"]},{"glosses":["to understand"],"tags":["conjugation-1"]}]}
+{"word":"adho","pos":"particle","head_templates":[{"expansion":"adho"}],"senses":[{"glosses":["below"]}]}
+{"word":"adinna","pos":"adj","head_templates":[{"expansion":"adinna"}],"senses":[{"glosses":["not given or offered"]}]}
+{"word":"agga","pos":"adj","head_templates":[{"expansion":"agga"}],"senses":[{"glosses":["highest"]},{"glosses":["top-most"]}]}
+{"word":"aggi","pos":"noun","head_templates":[{"expansion":"aggi m"}],"senses":[{"glosses":["fire","flame, conflagration"],"tags":["masculine"]},{"glosses":["fire","sparks"],"tags":["masculine"]}]}
+{"word":"agāra","pos":"noun","head_templates":[{"expansion":"agāra n"}],"senses":[{"glosses":["home, house, dwelling"],"tags":["neuter"]}]}
+{"word":"ahaṃ","pos":"pron","head_templates":[{"expansion":"ahaṃ c"}],"senses":[{"glosses":["I (1st person singular personal pronoun)"],"tags":["common-gender"]},{"glosses":["we (1st person plural personal pronoun)"],"tags":["common-gender"]}]}
+{"word":"ahiṃsā","pos":"noun","head_templates":[{"expansion":"ahiṃsā f"}],"senses":[{"glosses":["nonviolence"],"tags":["feminine"]}]}
+{"word":"ajina","pos":"noun","head_templates":[{"expansion":"ajina n"}],"senses":[{"glosses":["the hide of the black antelope, worn as a garment by ascetics"],"tags":["neuter"]}]}
+{"word":"ajja","pos":"adv","head_templates":[{"expansion":"ajja"}],"senses":[{"glosses":["today, now"]}]}
+{"word":"ajjatana","pos":"adj","head_templates":[{"expansion":"ajjatana"}],"senses":[{"glosses":["of today; recent, present, modern"]}]}
+{"word":"akaraṇa","pos":"noun","head_templates":[{"expansion":"akaraṇa n"}],"senses":[{"glosses":["inaction, not doing"],"tags":["neuter"]}]}
+{"word":"akiñcana","pos":"adj","head_templates":[{"expansion":"akiñcana"}],"senses":[{"glosses":["having nothing"]}]}
+{"word":"akkhara","pos":"noun","head_templates":[{"expansion":"akkhara m"}],"senses":[{"glosses":["letter"],"tags":["masculine"]}]}
+{"word":"akkhāta","pos":"adj","head_templates":[{"expansion":"akkhāta"}],"senses":[{"glosses":["announced, proclaimed, told, said"]}]}
+{"word":"akkhāta","pos":"verb","head_templates":[{"expansion":"akkhāta"}],"senses":[{"glosses":["past participle of akkhāti"],"tags":["form-of","participle","past"]}]}
+{"word":"akkosati","pos":"verb","head_templates":[{"expansion":"akkosati (root kus, first conjugation)"}],"senses":[{"glosses":["to scold, to abuse"],"tags":["conjugation-1"]}]}
+{"word":"akkosati","pos":"adj","head_templates":[{"expansion":"akkosati"}],"senses":[{"glosses":["masculine/neuter locative singular of akkosant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"akusala","pos":"adj","head_templates":[{"expansion":"akusala"}],"senses":[{"glosses":["unskilful"]},{"glosses":["bad"]}]}
+{"word":"akusala","pos":"noun","head_templates":[{"expansion":"akusala n"}],"senses":[{"glosses":["demerit, sin, bad action"],"tags":["neuter"]}]}
+{"word":"amata","pos":"adj","head_templates":[{"expansion":"amata"}],"senses":[{"glosses":["everlasting"]}]}
+{"word":"amata","pos":"noun","head_templates":[{"expansion":"amata n"}],"senses":[{"glosses":["nirvana, freedom from rebirth and death"],"tags":["neuter"]},{"glosses":["ambrosia"],"tags":["neuter"]},{"glosses":["water"],"tags":["neuter"]}]}
+{"word":"ananta","pos":"adj","head_templates":[{"expansion":"ananta"}],"senses":[{"glosses":["infinite, endless"]}]}
+{"word":"anaṅgaṇa","pos":"adj","head_templates":[{"expansion":"anaṅgaṇa"}],"senses":[{"glosses":["passionless, blameless"]}]}
+{"word":"andha","pos":"adj","head_templates":[{"expansion":"andha"}],"senses":[{"glosses":["blind"]},{"glosses":["mentally blinded, foolish"]}]}
+{"word":"andhakāra","pos":"noun","head_templates":[{"expansion":"andhakāra m"}],"senses":[{"glosses":["darkness; blindness"],"tags":["masculine"]}]}
+{"word":"aneja","pos":"adj","head_templates":[{"expansion":"aneja"}],"senses":[{"glosses":["free from lust"]}]}
+{"word":"aneka","pos":"adj","head_templates":[{"expansion":"aneka"}],"senses":[{"glosses":["not one"]},{"glosses":["many, various"]},{"glosses":["countless"]}]}
+{"word":"anicca","pos":"adj","head_templates":[{"expansion":"anicca"}],"senses":[{"glosses":["impermanent"]}]}
+{"word":"anicca","pos":"noun","head_templates":[{"expansion":"anicca n"}],"senses":[{"glosses":["impermanence"],"tags":["neuter"]}]}
+{"word":"anta","pos":"noun","head_templates":[{"expansion":"anta m or n"}],"senses":[{"glosses":["end"],"tags":["masculine","neuter"]},{"glosses":["goal"],"tags":["masculine","neuter"]},{"glosses":["top"],"tags":["masculine","neuter"]}]}
+{"word":"anta","pos":"noun","head_templates":[{"expansion":"anta n"}],"senses":[{"glosses":["intestine, tharm"],"tags":["neuter"]}]}
+{"word":"anta","pos":"adj","head_templates":[{"expansion":"anta"}],"senses":[{"glosses":["lowest, inferior"]},{"glosses":["worst"]},{"glosses":["last, final"]},{"glosses":["extreme"]},{"glosses":["interior"]}]}
+{"word":"antarā","pos":"prep","head_templates":[{"expansion":"antarā"}],"senses":[{"glosses":["between"]}]}
+{"word":"antarāya","pos":"noun","head_templates":[{"expansion":"antarāya m"}],"senses":[{"glosses":["danger; obstacle"],"tags":["masculine"]}]}
+{"word":"anupatati","pos":"verb","head_templates":[{"expansion":"anupatati (root pat, first conjugation)"}],"senses":[{"glosses":["to fall upon"],"tags":["conjugation-1"]},{"glosses":["to befall"],"tags":["conjugation-1"]}]}
+{"word":"anussāveti","pos":"verb","head_templates":[{"expansion":"anussāveti (root su, seventh conjugation)"}],"senses":[{"glosses":["to announce"],"tags":["conjugation-7"]},{"glosses":["to proclaim"],"tags":["conjugation-7"]}]}
+{"word":"anussāveti","pos":"adj","head_templates":[{"expansion":"anussāveti"}],"senses":[{"glosses":["masculine/neuter locative singular of anussāvent, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"anuttara","pos":"adj","head_templates":[{"expansion":"anuttara"}],"senses":[{"glosses":["unbettered, without superior"]}]}
+{"word":"anāsava","pos":"adj","head_templates":[{"expansion":"anāsava"}],"senses":[{"glosses":["free from intoxicants"]},{"glosses":["passionless"]}]}
+{"word":"api","pos":"particle","head_templates":[{"expansion":"api"}],"senses":[{"glosses":["an emphatic particle"]}]}
+{"word":"api","pos":"conj","head_templates":[{"expansion":"api"}],"senses":[{"glosses":["also, even so"]},{"glosses":["even"]}]}
+{"word":"appa","pos":"adj","head_templates":[{"expansion":"appa"}],"senses":[{"glosses":["few, a small amount"]}]}
+{"word":"appamāda","pos":"noun","head_templates":[{"expansion":"appamāda m"}],"senses":[{"glosses":["carefulness; vigilance"],"tags":["masculine"]}]}
+{"word":"appiya","pos":"adj","head_templates":[{"expansion":"appiya"}],"senses":[{"glosses":["unpleasant; disliked"]}]}
+{"word":"apāra","pos":"noun","head_templates":[{"expansion":"apāra n"}],"senses":[{"glosses":["the near shore"],"tags":["neuter"]}]}
+{"word":"araha","pos":"adj","head_templates":[{"expansion":"araha"}],"senses":[{"glosses":["worthy"]}]}
+{"word":"araha","pos":"verb","head_templates":[{"expansion":"araha"}],"senses":[{"glosses":["second-person singular imperative active of arahati (“to be worthy”)"],"tags":["active","form-of","imperative","second-person","singular"]}]}
+{"word":"arahant","pos":"noun","head_templates":[{"expansion":"arahant m"}],"senses":[{"glosses":["honorific for an ascetic"],"tags":["masculine"]},{"glosses":["His Majesty"],"tags":["masculine"]}]}
+{"word":"arahant","pos":"adj","head_templates":[{"expansion":"arahant"}],"senses":[{"glosses":["majestic, honorable"]},{"glosses":["present active participle of arahati (“to be worthy”)"],"tags":["active","form-of","participle","present"]}]}
+{"word":"arahati","pos":"verb","head_templates":[{"expansion":"arahati (root arah, first conjugation)"}],"senses":[{"glosses":["to be worthy, to deserve"],"tags":["conjugation-1"]}]}
+{"word":"arahati","pos":"adj","head_templates":[{"expansion":"arahati"}],"senses":[{"glosses":["masculine and neuter locative singular of arahant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"arañña","pos":"noun","head_templates":[{"expansion":"arañña n"}],"senses":[{"glosses":["forest"],"tags":["neuter"]},{"glosses":["any place except a village"],"tags":["broadly","neuter"]}]}
+{"word":"ariya","pos":"noun","head_templates":[{"expansion":"ariya m"}],"senses":[{"glosses":["a noble man; one who has attained higher knowledge."],"tags":["masculine"]}]}
+{"word":"ariya","pos":"adj","head_templates":[{"expansion":"ariya"}],"senses":[{"glosses":["noble, distinguished"]},{"glosses":["Aryan"]}]}
+{"word":"asamāhita","pos":"adj","head_templates":[{"expansion":"asamāhita"}],"senses":[{"glosses":["not composed"]}]}
+{"word":"asaṃsaṭṭha","pos":"adj","head_templates":[{"expansion":"asaṃsaṭṭha"}],"senses":[{"glosses":["unmixed"]}]}
+{"word":"asaṃvuta","pos":"adj","head_templates":[{"expansion":"asaṃvuta"}],"senses":[{"glosses":["unrestrained"]}]}
+{"word":"asoka","pos":"adj","head_templates":[{"expansion":"asoka"}],"senses":[{"glosses":["free from sorrow"]}]}
+{"word":"asoka","pos":"noun","head_templates":[{"expansion":"asoka m"}],"senses":[{"glosses":["Ashoka tree"],"tags":["masculine"]}]}
+{"word":"asoka","pos":"name","head_templates":[{"expansion":"asoka m"}],"senses":[{"glosses":["Indian male name (commonly rendered Ashoka)"],"tags":["masculine"]}]}
+{"word":"assa","pos":"noun","head_templates":[{"expansion":"assa m"}],"senses":[{"glosses":["a horse"],"tags":["masculine"]}]}
+{"word":"assa","pos":"adj","head_templates":[{"expansion":"assa"}],"senses":[{"glosses":["masculine/neuter genitive/dative singular of ima (“this”)"],"tags":["dative","form-of","genitive","masculine","neuter","singular"]}]}
+{"word":"assa","pos":"pron","head_templates":[{"expansion":"assa"}],"senses":[{"glosses":["masculine/neuter genitive/dative singular of ima (“this”)"],"tags":["dative","form-of","genitive","masculine","neuter","singular"]}]}
+{"word":"assa","pos":"verb","head_templates":[{"expansion":"assa"}],"senses":[{"glosses":["second/third-person singular optative active of atthi (“to be”)"],"tags":["active","form-of","optative","second-person","singular","third-person"]}]}
+{"word":"assaddha","pos":"adj","head_templates":[{"expansion":"assaddha"}],"senses":[{"glosses":["faithless"]}]}
+{"word":"assu","pos":"verb","head_templates":[{"expansion":"assu"}],"senses":[{"glosses":["third-person plural optative active of atthi (“to be”)"],"tags":["active","form-of","optative","plural","third-person"]}]}
+{"word":"assu","pos":"noun","head_templates":[{"expansion":"assu n"}],"senses":[{"glosses":["tear (clear, salty fluid from the eye)"],"tags":["neuter"]}]}
+{"word":"asubha","pos":"noun","head_templates":[{"expansion":"asubha ?"}],"senses":[{"glosses":["corpse"]}]}
+{"word":"asubha","pos":"adj","head_templates":[{"expansion":"asubha"}],"senses":[{"glosses":["unpleasant"]},{"glosses":["ugly"]},{"glosses":["impure"]}]}
+{"word":"atha","pos":"particle","head_templates":[{"expansion":"atha"}],"senses":[{"glosses":["and, and then, and also, moreover"]}]}
+{"word":"atikkamati","pos":"verb","head_templates":[{"expansion":"atikkamati (root kam, first conjugation)"}],"senses":[{"glosses":["to go beyond"],"tags":["conjugation-1"]},{"glosses":["to overcome, to surpass"],"tags":["conjugation-1"]}]}
+{"word":"atikkamati","pos":"adj","head_templates":[{"expansion":"atikkamati"}],"senses":[{"glosses":["masculine and neuter locative singular of atikkamant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"atirocati","pos":"verb","head_templates":[{"expansion":"atirocati (root ruc, first conjugation)"}],"senses":[{"glosses":["to shine magnificently"],"tags":["conjugation-1"]},{"glosses":["to outshine"],"tags":["conjugation-1"]}]}
+{"word":"atirocati","pos":"adj","head_templates":[{"expansion":"atirocati"}],"senses":[{"glosses":["masculine and neuter locative singular of atirocant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"atta","pos":"noun","head_templates":[{"expansion":"atta"}],"senses":[{"glosses":["vocative singular of attan"],"tags":["form-of","singular","vocative"]}]}
+{"word":"attha","pos":"noun","head_templates":[{"expansion":"attha m"}],"senses":[{"glosses":["welfare, gain, wealth"],"tags":["masculine"]},{"glosses":["need, want, use"],"tags":["masculine"]},{"glosses":["meaning"],"tags":["masculine"]}]}
+{"word":"attha","pos":"verb","head_templates":[{"expansion":"attha"}],"senses":[{"glosses":["second-person plural present/imperative active of atthi (“to be”)"]}]}
+{"word":"atthi","pos":"verb","head_templates":[{"expansion":"atthi (root as)"}],"senses":[{"glosses":["to be"]},{"glosses":["to exist"]}]}
+{"word":"atīta","pos":"adj","head_templates":[{"expansion":"atīta"}],"senses":[{"glosses":["of the past"]}]}
+{"word":"atīta","pos":"noun","head_templates":[{"expansion":"atīta m"}],"senses":[{"glosses":["past (before now)"],"tags":["masculine"]}]}
+{"word":"avera","pos":"adj","head_templates":[{"expansion":"avera"}],"senses":[{"glosses":["peacable"]},{"glosses":["friendly"]}]}
+{"word":"avidūra","pos":"adj","head_templates":[{"expansion":"avidūra"}],"senses":[{"glosses":["near"]},{"glosses":["not far"]}]}
+{"word":"avijjā","pos":"noun","head_templates":[{"expansion":"avijjā f"}],"senses":[{"glosses":["ignorance (lack of knowledge)"],"tags":["feminine"]},{"glosses":["avidya, ignorance"],"tags":["feminine"]}]}
+{"word":"añña","pos":"adj","head_templates":[{"expansion":"añña"}],"senses":[{"glosses":["other, another, different"]}]}
+{"word":"aññamañña","pos":"pron","head_templates":[{"expansion":"aññamañña"}],"senses":[{"glosses":["one another"]}]}
+{"word":"aññatara","pos":"adj","head_templates":[{"expansion":"aññatara"}],"senses":[{"glosses":["a certain"]}]}
+{"word":"aṃsa","pos":"noun","head_templates":[{"expansion":"aṃsa m"}],"senses":[{"glosses":["shoulder"],"tags":["masculine"]}]}
+{"word":"aṃsa","pos":"noun","head_templates":[{"expansion":"aṃsa m"}],"senses":[{"glosses":["a part, a side"],"tags":["masculine"]}]}
+{"word":"aṅga","pos":"noun","head_templates":[{"expansion":"aṅga n"}],"senses":[{"glosses":["member, body part"],"tags":["neuter"]}]}
+{"word":"aṭṭhaṅgika","pos":"adj","head_templates":[{"expansion":"aṭṭhaṅgika"}],"senses":[{"glosses":["composed of eight parts, eightfold"]}]}
+{"word":"aṭṭhi","pos":"noun","head_templates":[{"expansion":"aṭṭhi n"}],"senses":[{"glosses":["bone"],"tags":["neuter"]}]}
+{"word":"baddha","pos":"adj","head_templates":[{"expansion":"baddha"}],"senses":[{"glosses":["past passive participle of bandhati (“to bind”)"],"tags":["form-of","participle","passive","past"]}]}
+{"word":"bahu","pos":"adj","head_templates":[{"expansion":"bahu"}],"senses":[{"glosses":["much, many"]}]}
+{"word":"bahussuta","pos":"adj","head_templates":[{"expansion":"bahussuta"}],"senses":[{"glosses":["very learned"]}]}
+{"word":"bala","pos":"noun","head_templates":[{"expansion":"bala n"}],"senses":[{"glosses":["strength"],"tags":["neuter"]},{"glosses":["power"],"tags":["neuter"]},{"glosses":["force"],"tags":["neuter"]},{"glosses":["army, military force"],"tags":["neuter"]}]}
+{"word":"balī","pos":"adj","head_templates":[{"expansion":"balī"}],"senses":[{"glosses":["inflection of balin (“strong”):","nominative singular masculine"],"tags":["form-of","masculine","nominative","singular"]},{"glosses":["inflection of balin (“strong”):","nominative/vocative/accusative plural masculine/neuter"],"tags":["accusative","form-of","masculine","neuter","nominative","plural","vocative"]}]}
+{"word":"bandha","pos":"noun","head_templates":[{"expansion":"bandha m"}],"senses":[{"glosses":["tie, bond, fetter"],"tags":["masculine"]},{"glosses":["tie, bond, fetter","halter"],"tags":["masculine"]},{"glosses":["a person who binds"],"tags":["masculine"]},{"glosses":["a think that binds"],"tags":["masculine"]}]}
+{"word":"bandha","pos":"verb","head_templates":[{"expansion":"bandha"}],"senses":[{"glosses":["second-person singular imperative active of bandhati (“to bind”)"],"tags":["active","form-of","imperative","second-person","singular"]}]}
+{"word":"bandhana","pos":"noun","head_templates":[{"expansion":"bandhana n"}],"senses":[{"glosses":["binding, bond, fetter"],"tags":["neuter"]}]}
+{"word":"bhagavant","pos":"noun","head_templates":[{"expansion":"bhagavant m (feminine bhagavantī or bhagavatī)"}],"senses":[{"glosses":["'the fortunate one', epithet for Buddha"],"tags":["masculine"]}]}
+{"word":"bhakkha","pos":"adj","head_templates":[{"expansion":"bhakkha"}],"senses":[{"glosses":["eating, feeding on"]},{"glosses":["edible"]}]}
+{"word":"bhamara","pos":"noun","head_templates":[{"expansion":"bhamara m"}],"senses":[{"glosses":["bee"],"tags":["masculine"]}]}
+{"word":"bhatta","pos":"noun","head_templates":[{"expansion":"bhatta n"}],"senses":[{"glosses":["boiled rice"],"tags":["neuter"]},{"glosses":["food, meal"],"tags":["neuter"]}]}
+{"word":"bhava","pos":"noun","head_templates":[{"expansion":"bhava m"}],"senses":[{"glosses":["state of existence"],"tags":["masculine"]}]}
+{"word":"bhava","pos":"verb","head_templates":[{"expansion":"bhava"}],"senses":[{"glosses":["inflection of bhavati (“to be”):","imperative active second-person singular"],"tags":["active","form-of","imperative","second-person","singular"]},{"glosses":["inflection of bhavati (“to be”):","imperfect active first/third-person singular"],"tags":["active","first-person","form-of","imperfect","singular","third-person"]}]}
+{"word":"bhavati","pos":"verb","head_templates":[{"expansion":"bhavati (root bhū, first conjugation)"}],"senses":[{"glosses":["to become, exist"],"tags":["conjugation-1"]}]}
+{"word":"bhavati","pos":"adj","head_templates":[{"expansion":"bhavati"}],"senses":[{"glosses":["masculine/neuter locative singular of bhavant which is the present participle of the verb above."],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"bhavati","pos":"noun","head_templates":[{"expansion":"bhavati"}],"senses":[{"glosses":["locative singular of bhavant (“sir”)"],"tags":["form-of","locative","singular"]}]}
+{"word":"bhaya","pos":"noun","head_templates":[{"expansion":"bhaya n"}],"senses":[{"glosses":["fear, fright"],"tags":["neuter"]}]}
+{"word":"bhaṇati","pos":"verb","head_templates":[{"expansion":"bhaṇati (root bhaṇ, first conjugation)"}],"senses":[{"glosses":["to speak"],"tags":["conjugation-1"]},{"glosses":["to tell"],"tags":["conjugation-1"]},{"glosses":["to preach"],"tags":["conjugation-1"]}]}
+{"word":"bhaṇati","pos":"adj","head_templates":[{"expansion":"bhaṇati"}],"senses":[{"glosses":["masculine/neuter locative singular of bhaṇant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"bheda","pos":"noun","head_templates":[{"expansion":"bheda m"}],"senses":[{"glosses":["breaking, disunion, dissension"],"tags":["masculine"]}]}
+{"word":"bhijjati","pos":"verb","head_templates":[{"expansion":"bhijjati (root bhid, third conjugation)"}],"senses":[{"glosses":["passive of bhindati"],"tags":["conjugation-3","form-of","passive"]}]}
+{"word":"bhijjati","pos":"adj","head_templates":[{"expansion":"bhijjati"}],"senses":[{"glosses":["masculine/neuter locative singular of bhijjant, present active participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"bhikkhu","pos":"noun","head_templates":[{"expansion":"bhikkhu m (feminine bhikkhunī)"}],"senses":[{"glosses":["a beggar (one who begs)"],"tags":["masculine"]},{"glosses":["a Buddhist monk"],"tags":["masculine"]}]}
+{"word":"bho","pos":"particle","head_templates":[{"expansion":"bho"}],"senses":[{"glosses":["friend"],"tags":["vocative"]},{"glosses":["vocative singular/plural of bhavant (“sir”)"],"tags":["form-of","plural","singular","vocative"]}]}
+{"word":"bhoga","pos":"noun","head_templates":[{"expansion":"bhoga m"}],"senses":[{"glosses":["possession"],"tags":["masculine"]},{"glosses":["wealth"],"tags":["masculine"]}]}
+{"word":"bhojana","pos":"noun","head_templates":[{"expansion":"bhojana n"}],"senses":[{"glosses":["meal, food"],"tags":["neuter"]}]}
+{"word":"bhumma","pos":"adj","head_templates":[{"expansion":"bhumma"}],"senses":[{"glosses":["terrestrial"]}]}
+{"word":"bhumma","pos":"noun","head_templates":[{"expansion":"bhumma n"}],"senses":[{"glosses":["ground"],"tags":["neuter"]},{"glosses":["floor"],"tags":["neuter"]},{"glosses":["soil"],"tags":["neuter"]}]}
+{"word":"bhumma","pos":"noun","head_templates":[{"expansion":"bhumma m"}],"senses":[{"glosses":["earth god"],"tags":["masculine"]}]}
+{"word":"bhuñjati","pos":"verb","head_templates":[{"expansion":"bhuñjati (root bhuj, second conjugation)"}],"senses":[{"glosses":["to eat"],"tags":["conjugation-2"]}]}
+{"word":"bhāga","pos":"noun","head_templates":[{"expansion":"bhāga m"}],"senses":[{"glosses":["a part, share, portion"],"tags":["masculine"]}]}
+{"word":"bhāsati","pos":"verb","head_templates":[{"expansion":"bhāsati (root bhās, first conjugation)"}],"senses":[{"glosses":["speak, say"],"tags":["conjugation-1"]}]}
+{"word":"bhāsati","pos":"verb","head_templates":[{"expansion":"bhāsati (root bhās, first conjugation)"}],"senses":[{"glosses":["to shine, glow, fill with light"],"tags":["conjugation-1"]}]}
+{"word":"bhāsita","pos":"verb","head_templates":[{"expansion":"bhāsita"}],"senses":[{"glosses":["past participle of bhāsati (“to speak”)"],"tags":["form-of","participle","past"]}]}
+{"word":"bhāvanā","pos":"noun","head_templates":[{"expansion":"bhāvanā f"}],"senses":[{"glosses":["meditation"],"tags":["feminine"]}]}
+{"word":"bhāveti","pos":"verb","head_templates":[{"expansion":"bhāveti"}],"senses":[{"glosses":["to cultivate, to develop (an idea etc.)"]}]}
+{"word":"bhāvita","pos":"verb","head_templates":[{"expansion":"bhāvita"}],"senses":[{"glosses":["past participle of bhāveti; developed, cultured"],"tags":["form-of","participle","past"]}]}
+{"word":"bhāyati","pos":"verb","head_templates":[{"expansion":"bhāyati"}],"senses":[{"glosses":["to be afraid"]}]}
+{"word":"bhīta","pos":"adj","head_templates":[{"expansion":"bhīta"}],"senses":[{"glosses":["frightened, afraid, terrified"]}]}
+{"word":"bhūmi","pos":"noun","head_templates":[{"expansion":"bhūmi f"}],"senses":[{"glosses":["ground, earth"],"tags":["feminine"]},{"glosses":["Earth"],"tags":["feminine"]},{"glosses":["region"],"tags":["feminine"]},{"glosses":["stage"],"tags":["feminine"]},{"glosses":["plane"],"tags":["feminine"]}]}
+{"word":"bhūta","pos":"adj","head_templates":[{"expansion":"bhūta"}],"senses":[{"glosses":["natural"]},{"glosses":["genuine"]},{"glosses":["true"]}]}
+{"word":"bhūta","pos":"noun","head_templates":[{"expansion":"bhūta m"}],"senses":[{"glosses":["beings"],"tags":["masculine"]},{"glosses":["living beings"],"tags":["masculine"]},{"glosses":["animate nature"],"tags":["masculine"]},{"glosses":["city spirit guardians"],"tags":["masculine"]}]}
+{"word":"bhūta","pos":"noun","head_templates":[{"expansion":"bhūta n"}],"senses":[{"glosses":["inanimate nature"],"tags":["neuter"]}]}
+{"word":"bhūta","pos":"noun","head_templates":[{"expansion":"bhūta m"}],"senses":[{"glosses":["supernatural being, ghost"],"tags":["masculine"]}]}
+{"word":"bhūta","pos":"noun","head_templates":[{"expansion":"bhūta n"}],"senses":[{"glosses":["nature, creation"],"tags":["neuter"]},{"glosses":["truth"],"tags":["neuter"]},{"glosses":["what has been or happened"],"tags":["neuter"]},{"glosses":["having become, acting as, being"],"tags":["neuter"]}]}
+{"word":"bimba","pos":"noun","head_templates":[{"expansion":"bimba n"}],"senses":[{"glosses":["image"],"tags":["neuter"]},{"glosses":["figure"],"tags":["neuter"]},{"glosses":["disk (of the sun or moon)"],"tags":["neuter"]}]}
+{"word":"bindu","pos":"noun","head_templates":[{"expansion":"bindu n"}],"senses":[{"glosses":["drop"],"tags":["neuter"]},{"glosses":["dot"],"tags":["neuter"]},{"glosses":["trifle"],"tags":["neuter"]}]}
+{"word":"brāhmaṇa","pos":"noun","head_templates":[{"expansion":"brāhmaṇa m (feminine brāhmaṇī)"}],"senses":[{"glosses":["brahmin (a man of the Brahman caste)"],"tags":["masculine"]}]}
+{"word":"brūti","pos":"verb","head_templates":[{"expansion":"brūti (root brū, first conjugation)"}],"senses":[{"glosses":["say"],"tags":["conjugation-1"]},{"glosses":["speak"],"tags":["conjugation-1"]}]}
+{"word":"buddha","pos":"name","head_templates":[{"expansion":"buddha m"}],"senses":[{"glosses":["Buddha, the enlightened one"],"tags":["masculine"]}]}
+{"word":"buddha","pos":"noun","head_templates":[{"expansion":"buddha m"}],"senses":[{"glosses":["buddha"],"tags":["masculine"]}]}
+{"word":"buddha","pos":"verb","head_templates":[{"expansion":"buddha"}],"senses":[{"glosses":["past participle of bujjhati"],"tags":["form-of","participle","past"]}]}
+{"word":"bujjhati","pos":"verb","head_templates":[{"expansion":"bujjhati (root budh, third conjugation)"}],"senses":[{"glosses":["to awaken"],"tags":["conjugation-3"]},{"glosses":["to be awake"],"tags":["conjugation-3"]},{"glosses":["to know"],"tags":["conjugation-3"]},{"glosses":["to understand"],"tags":["conjugation-3"]}]}
+{"word":"bujjhati","pos":"adj","head_templates":[{"expansion":"bujjhati"}],"senses":[{"glosses":["masculine/neuter locative singular of bujjhant, present active participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"bāla","pos":"noun","head_templates":[{"expansion":"bāla m"}],"senses":[{"glosses":["child"],"tags":["masculine"]},{"glosses":["fool"],"tags":["masculine"]}]}
+{"word":"bāla","pos":"adj","head_templates":[{"expansion":"bāla"}],"senses":[{"glosses":["young"]},{"glosses":["ignorant"]},{"glosses":["foolish"]},{"glosses":["newly-risen (of the sun)"]}]}
+{"word":"bāla","pos":"noun","head_templates":[{"expansion":"bāla m"}],"senses":[{"glosses":["alternative form of vāla (“hair”)"],"tags":["alt-of","alternative","masculine"]}]}
+{"word":"ca","pos":"particle","head_templates":[{"expansion":"ca"}],"senses":[{"glosses":["and (copulative particle)"]}]}
+{"word":"cajati","pos":"verb","head_templates":[{"expansion":"cajati (root caj, first conjugation)"}],"senses":[{"glosses":["to abandon, give up"],"tags":["conjugation-1"]},{"glosses":["to let loose"],"tags":["conjugation-1"]}]}
+{"word":"cajati","pos":"adj","head_templates":[{"expansion":"cajati"}],"senses":[{"glosses":["masculine/neuter locative singular of cajant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"cakka","pos":"noun","head_templates":[{"expansion":"cakka n"}],"senses":[{"glosses":["wheel"],"tags":["neuter"]},{"glosses":["circle"],"tags":["neuter"]},{"glosses":["disc"],"tags":["neuter"]},{"glosses":["cycle"],"tags":["neuter"]},{"glosses":["command"],"tags":["neuter"]}]}
+{"word":"cakkhu","pos":"noun","head_templates":[{"expansion":"cakkhu n"}],"senses":[{"glosses":["eye"],"tags":["neuter"]}]}
+{"word":"canda","pos":"noun","head_templates":[{"expansion":"canda m"}],"senses":[{"glosses":["moon"],"tags":["masculine"]}]}
+{"word":"caranta","pos":"adj","head_templates":[{"expansion":"caranta"}],"senses":[{"glosses":["vocative singular masculine/neuter of carant, which is the present active participle of carati (“to walk”)"],"tags":["form-of","masculine","neuter","singular","vocative"]}]}
+{"word":"carati","pos":"verb","head_templates":[{"expansion":"carati (root car, first conjugation)"}],"senses":[{"glosses":["to walk; move about"],"tags":["conjugation-1"]}]}
+{"word":"carati","pos":"adj","head_templates":[{"expansion":"carati"}],"senses":[{"glosses":["masculine and neuter locative singular of carant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"caraṇa","pos":"noun","head_templates":[{"expansion":"caraṇa n"}],"senses":[{"glosses":["walking about"],"tags":["neuter"]},{"glosses":["foot (part of body)"],"tags":["neuter"]},{"glosses":["conduct, behaviour (especially good behaviour)"],"tags":["neuter"]}]}
+{"word":"catu","pos":"num","head_templates":[{"expansion":"catu"}],"senses":[{"glosses":["alternative form of catur (“four”)"],"tags":["alt-of","alternative"]}]}
+{"word":"catuttha","pos":"num","head_templates":[{"expansion":"catuttha"}],"senses":[{"glosses":["fourth"]}]}
+{"word":"cetiya","pos":"noun","head_templates":[{"expansion":"cetiya n"}],"senses":[{"glosses":["memorial"],"tags":["neuter"]},{"glosses":["pagoda"],"tags":["neuter"]}]}
+{"word":"chanda","pos":"noun","head_templates":[{"expansion":"chanda m"}],"senses":[{"glosses":["impulse, will, wish"],"tags":["masculine"]}]}
+{"word":"cheda","pos":"noun","head_templates":[{"expansion":"cheda m"}],"senses":[{"glosses":["severance"],"tags":["masculine"]}]}
+{"word":"chindati","pos":"verb","head_templates":[{"expansion":"chindati (root chid, second conjugation)"}],"senses":[{"glosses":["to cut off"],"tags":["conjugation-2"]},{"glosses":["to sever"],"tags":["conjugation-2"]},{"glosses":["to destroy"],"tags":["conjugation-2"]}]}
+{"word":"chindati","pos":"adj","head_templates":[{"expansion":"chindati"}],"senses":[{"glosses":["masculine/neuter locative singular of chindant, present participle of the verb"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"chinna","pos":"adj","head_templates":[{"expansion":"chinna"}],"senses":[{"glosses":["cut off, destroyed"]}]}
+{"word":"chāyā","pos":"noun","head_templates":[{"expansion":"chāyā f"}],"senses":[{"glosses":["shade; shadow"],"tags":["feminine"]}]}
+{"word":"citta","pos":"noun","head_templates":[{"expansion":"citta n"}],"senses":[{"glosses":["mind, heart, feeling"],"tags":["figuratively","neuter"]}]}
+{"word":"cuti","pos":"noun","head_templates":[{"expansion":"cuti f"}],"senses":[{"glosses":["passing away"],"tags":["feminine"]}]}
+{"word":"cāga","pos":"noun","head_templates":[{"expansion":"cāga m"}],"senses":[{"glosses":["abandonment, forsaking"],"tags":["masculine"]},{"glosses":["generosity"],"tags":["masculine"]},{"glosses":["gift"],"tags":["masculine"]}]}
+{"word":"dadāti","pos":"verb","head_templates":[{"expansion":"dadāti (root dā, first conjugation)"}],"senses":[{"glosses":["to give"],"tags":["conjugation-1"]},{"glosses":["to offer"],"tags":["conjugation-1"]},{"glosses":["to allow"],"tags":["conjugation-1"]}]}
+{"word":"damayati","pos":"verb","head_templates":[{"expansion":"damayati (root dam, seventh conjugation)"}],"senses":[{"glosses":["alternative form of dameti (“to tame”)"],"tags":["alt-of","alternative","conjugation-7"]}]}
+{"word":"damayati","pos":"adj","head_templates":[{"expansion":"damayati"}],"senses":[{"glosses":["masculine and neuter locative singular of damayant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"dameti","pos":"verb","head_templates":[{"expansion":"dameti (root dam, seventh conjugation)"}],"senses":[{"glosses":["to tame, to punish, to master, to convert"],"tags":["conjugation-7"]}]}
+{"word":"dameti","pos":"adj","head_templates":[{"expansion":"dameti"}],"senses":[{"glosses":["masculine and neuter locative singular of dament, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"danta","pos":"noun","head_templates":[{"expansion":"danta m"}],"senses":[{"glosses":["tooth, fang"],"tags":["masculine"]},{"glosses":["tusk (especially of an elephant)"],"tags":["masculine"]}]}
+{"word":"danta","pos":"adj","head_templates":[{"expansion":"danta"}],"senses":[{"glosses":["made of ivory"]}]}
+{"word":"danta","pos":"adj","head_templates":[{"expansion":"danta"}],"senses":[{"glosses":["past participle of dameti (“to train”)"],"tags":["form-of","participle","past"]},{"glosses":["restrained"]}]}
+{"word":"dasa","pos":"num","head_templates":[{"expansion":"dasa"}],"senses":[{"glosses":["ten"]}]}
+{"word":"dassana","pos":"noun","head_templates":[{"expansion":"dassana n"}],"senses":[{"glosses":["seeing, looking, sight; intuition; insight"],"tags":["neuter"]}]}
+{"word":"daṇḍa","pos":"noun","head_templates":[{"expansion":"daṇḍa m"}],"senses":[{"glosses":["stick, handle, staff, rod"],"tags":["masculine"]},{"glosses":["stem of tree, wood; wood worked into something"],"tags":["masculine"]},{"glosses":["punishment, thrashing"],"tags":["masculine"]}]}
+{"word":"desita","pos":"verb","head_templates":[{"expansion":"desita"}],"senses":[{"glosses":["past participle of deseti (“to point out”)"],"tags":["form-of","participle","past"]}]}
+{"word":"deva","pos":"noun","head_templates":[{"expansion":"deva m (feminine devī)"}],"senses":[{"glosses":["god, deity, angel"],"tags":["masculine"]},{"glosses":["the sky, heaven"],"tags":["masculine"]},{"glosses":["a rain cloud"],"tags":["masculine"]},{"glosses":["a king"],"tags":["masculine"]}]}
+{"word":"dhamma","pos":"noun","head_templates":[{"expansion":"dhamma m"}],"senses":[{"glosses":["truth, righteousness"],"tags":["masculine"]},{"glosses":["doctrine, teachings"],"tags":["masculine"]},{"glosses":["doctrine, teachings","teachings of the Buddha"],"tags":["masculine"]},{"glosses":["morality, goodness"],"tags":["masculine"]},{"glosses":["causal antecedent"],"tags":["masculine"]}]}
+{"word":"dhana","pos":"noun","head_templates":[{"expansion":"dhana n"}],"senses":[{"glosses":["wealth, money, riches, treasure"],"tags":["neuter"]}]}
+{"word":"dheyya","pos":"noun","head_templates":[{"expansion":"dheyya n"}],"senses":[{"glosses":["realm"],"tags":["neuter"]}]}
+{"word":"dhuva","pos":"adj","head_templates":[{"expansion":"dhuva"}],"senses":[{"glosses":["stable, permanent, durable"]},{"glosses":["absolute"]},{"glosses":["unfailing, imperishable"]}]}
+{"word":"dhātu","pos":"noun","head_templates":[{"expansion":"dhātu f"}],"senses":[{"glosses":["element"],"tags":["feminine"]},{"glosses":["natural condition"],"tags":["feminine"]},{"glosses":["relic"],"tags":["feminine"]},{"glosses":["root of a word"],"tags":["feminine"]},{"glosses":["humour of the body"],"tags":["feminine"]},{"glosses":["a faculty of the senses"],"tags":["feminine"]}]}
+{"word":"dhātu","pos":"noun","head_templates":[{"expansion":"dhātu m"}],"senses":[{"glosses":["root of a word"],"tags":["masculine"]}]}
+{"word":"dhāvati","pos":"verb","head_templates":[{"expansion":"dhāvati"}],"senses":[{"glosses":["to run"]}]}
+{"word":"dhāvati","pos":"adj","head_templates":[{"expansion":"dhāvati"}],"senses":[{"glosses":["masculine/neuter locative singular of dhāvant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"dhīra","pos":"adj","head_templates":[{"expansion":"dhīra"}],"senses":[{"glosses":["wise"]},{"glosses":["firm, resolute, brave"]}]}
+{"word":"dibba","pos":"adj","head_templates":[{"expansion":"dibba"}],"senses":[{"glosses":["divine, heavenly"]},{"glosses":["celestial"]}]}
+{"word":"dinna","pos":"adj","head_templates":[{"expansion":"dinna"}],"senses":[{"glosses":["past participle of dadāti (“to give”)"],"tags":["form-of","participle","past"]}]}
+{"word":"disa","pos":"noun","head_templates":[{"expansion":"disa m"}],"senses":[{"glosses":["enemy"],"tags":["masculine"]}]}
+{"word":"disa","pos":"noun","head_templates":[{"expansion":"disa ?"}],"senses":[{"glosses":["The root dis (as in Pali deseti"]}]}
+{"word":"disa","pos":"noun","head_templates":[{"expansion":"disa ?"}],"senses":[{"glosses":["The root dis (as in Pali dissati and parts of passati)"]}]}
+{"word":"disā","pos":"noun","head_templates":[{"expansion":"disā f"}],"senses":[{"glosses":["quarter"],"tags":["feminine"]},{"glosses":["point of the compass"],"tags":["feminine"]}]}
+{"word":"disā","pos":"noun","head_templates":[{"expansion":"disā"}],"senses":[{"glosses":["inflection of disa (“enemy”):","ablative singular"],"tags":["ablative","form-of","singular"]},{"glosses":["inflection of disa (“enemy”):","nominative/vocative plural"],"tags":["form-of","nominative","plural","vocative"]}]}
+{"word":"diṭṭha","pos":"adj","head_templates":[{"expansion":"diṭṭha"}],"senses":[{"glosses":["seen"]},{"glosses":["found"]}]}
+{"word":"diṭṭhi","pos":"noun","head_templates":[{"expansion":"diṭṭhi f"}],"senses":[{"glosses":["view"],"tags":["feminine"]},{"glosses":["belief"],"tags":["feminine"]},{"glosses":["dogma"],"tags":["feminine"]},{"glosses":["theory"],"tags":["feminine"]}]}
+{"word":"domanassa","pos":"noun","head_templates":[{"expansion":"domanassa n"}],"senses":[{"glosses":["dejectedness"],"tags":["neuter"]}]}
+{"word":"dosa","pos":"noun","head_templates":[{"expansion":"dosa m"}],"senses":[{"glosses":["depravity"],"tags":["masculine"]},{"glosses":["fault, defect, flaw, sin"],"tags":["masculine"]}]}
+{"word":"dosa","pos":"noun","head_templates":[{"expansion":"dosa m"}],"senses":[{"glosses":["anger"],"tags":["masculine"]},{"glosses":["hatred"],"tags":["masculine"]}]}
+{"word":"dugga","pos":"noun","head_templates":[{"expansion":"dugga n"}],"senses":[{"glosses":["a difficult road"],"tags":["neuter"]}]}
+{"word":"dukkha","pos":"noun","head_templates":[{"expansion":"dukkha n"}],"senses":[{"glosses":["suffering, discontent, dissatisfaction"],"tags":["neuter"]}]}
+{"word":"dvi","pos":"num","head_templates":[{"expansion":"dvi"}],"senses":[{"glosses":["two"]}]}
+{"word":"dvādasa","pos":"num","head_templates":[{"expansion":"dvādasa"}],"senses":[{"glosses":["twelve"]}]}
+{"word":"dāna","pos":"noun","head_templates":[{"expansion":"dāna n"}],"senses":[{"glosses":["gift"],"tags":["neuter"]},{"glosses":["charity"],"tags":["neuter"]},{"glosses":["alms"],"tags":["neuter"]},{"glosses":["giving"],"tags":["neuter"]}]}
+{"word":"dāra","pos":"noun","head_templates":[{"expansion":"dāra m"}],"senses":[{"glosses":["young woman"],"tags":["masculine"]},{"glosses":["wife, married woman"],"tags":["masculine"]}]}
+{"word":"dāru","pos":"noun","head_templates":[{"expansion":"dāru n"}],"senses":[{"glosses":["wood (natural hard substance from tree)"],"tags":["neuter"]}]}
+{"word":"dāruṇa","pos":"adj","head_templates":[{"expansion":"dāruṇa"}],"senses":[{"glosses":["strong, firm, severe"]},{"glosses":["harsh, cruel"]}]}
+{"word":"dīgha","pos":"adj","head_templates":[{"expansion":"dīgha"}],"senses":[{"glosses":["long"]}]}
+{"word":"dīpa","pos":"noun","head_templates":[{"expansion":"dīpa m"}],"senses":[{"glosses":["island"],"tags":["masculine"]}]}
+{"word":"eka","pos":"num","head_templates":[{"expansion":"eka"}],"senses":[{"glosses":["one"]},{"glosses":["alone"]}]}
+{"word":"eta","pos":"adj","head_templates":[{"expansion":"eta"}],"senses":[{"glosses":["this"]}]}
+{"word":"eta","pos":"pron","head_templates":[{"expansion":"eta m"}],"senses":[{"glosses":["this one"],"tags":["masculine"]}]}
+{"word":"eta","pos":"pron","head_templates":[{"expansion":"eta n"}],"senses":[{"glosses":["this one"],"tags":["neuter"]}]}
+{"word":"etarahi","pos":"particle","head_templates":[{"expansion":"etarahi"}],"senses":[{"glosses":["now"]}]}
+{"word":"eti","pos":"verb","head_templates":[{"expansion":"eti"}],"senses":[{"glosses":["to come"]}]}
+{"word":"ettha","pos":"adv","head_templates":[{"expansion":"ettha"}],"senses":[{"glosses":["here"]}]}
+{"word":"eva","pos":"particle","head_templates":[{"expansion":"eva"}],"senses":[{"glosses":["so, even, just"],"tags":["emphatic"]}]}
+{"word":"evaṃ","pos":"particle","head_templates":[{"expansion":"evaṃ"}],"senses":[{"glosses":["thus, so"]}]}
+{"word":"gabbha","pos":"noun","head_templates":[{"expansion":"gabbha m"}],"senses":[{"glosses":["womb, the swelling of the womb (during pregnancy)"],"tags":["masculine"]},{"glosses":["embryo, fetus"],"tags":["masculine"]},{"glosses":["interior, cavity"],"tags":["masculine"]}]}
+{"word":"gacchati","pos":"verb","head_templates":[{"expansion":"gacchati (root gam, first conjugation)"}],"senses":[{"glosses":["to go"],"tags":["conjugation-1"]},{"glosses":["to go to"],"tags":["conjugation-1"]},{"glosses":["to proceed"],"tags":["conjugation-1"]},{"glosses":["to depart"],"tags":["conjugation-1"]}]}
+{"word":"gacchati","pos":"adj","head_templates":[{"expansion":"gacchati"}],"senses":[{"glosses":["masculine/neuter locative singular of gacchant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"gaha","pos":"noun","head_templates":[{"expansion":"gaha m"}],"senses":[{"glosses":["name of the Pali verb root gah"],"tags":["masculine"]}]}
+{"word":"gamana","pos":"noun","head_templates":[{"expansion":"gamana n"}],"senses":[{"glosses":["going (verbal noun)"],"tags":["neuter"]}]}
+{"word":"gambhīra","pos":"adj","head_templates":[{"expansion":"gambhīra"}],"senses":[{"glosses":["deep"]},{"glosses":["profound, difficult to comprehend"],"tags":["figuratively"]}]}
+{"word":"gandha","pos":"noun","head_templates":[{"expansion":"gandha m"}],"senses":[{"glosses":["odor, scent, perfume"],"tags":["masculine"]}]}
+{"word":"gandhabba","pos":"noun","head_templates":[{"expansion":"gandhabba m"}],"senses":[{"glosses":["a gandharva (one of a class of male heavenly beings, famed singers)"],"tags":["masculine"]},{"glosses":["a musician, a singer"],"tags":["masculine"]}]}
+{"word":"gantha","pos":"noun","head_templates":[{"expansion":"gantha m"}],"senses":[{"glosses":["bond, fetter"],"tags":["figuratively","masculine"]},{"glosses":["composition, text"],"tags":["masculine"]}]}
+{"word":"garahita","pos":"verb","head_templates":[{"expansion":"garahita"}],"senses":[{"glosses":["past participle of garahati"],"tags":["form-of","participle","past"]}]}
+{"word":"garuka","pos":"adj","head_templates":[{"expansion":"garuka"}],"senses":[{"glosses":["heavy"]},{"glosses":["severe, serious"]},{"glosses":["important"]}]}
+{"word":"gata","pos":"adj","head_templates":[{"expansion":"gata"}],"senses":[{"glosses":["past participle of gacchati (“to go”), with active sense."],"tags":["form-of","participle","past"]}]}
+{"word":"gati","pos":"noun","head_templates":[{"expansion":"gati f"}],"senses":[{"glosses":["course"],"tags":["feminine"]},{"glosses":["destiny"],"tags":["feminine"]},{"glosses":["career"],"tags":["feminine"]},{"glosses":["behavior"],"tags":["feminine"]}]}
+{"word":"geha","pos":"noun","head_templates":[{"expansion":"geha m"}],"senses":[{"glosses":["house"],"tags":["masculine"]}]}
+{"word":"ghara","pos":"noun","head_templates":[{"expansion":"ghara n"}],"senses":[{"glosses":["house"],"tags":["neuter"]}]}
+{"word":"girā","pos":"noun","head_templates":[{"expansion":"girā f"}],"senses":[{"glosses":["word； utterance."],"tags":["feminine"]}]}
+{"word":"go","pos":"noun","head_templates":[{"expansion":"go m or f"}],"senses":[{"glosses":["cow, ox, bull"],"tags":["feminine","masculine"]}]}
+{"word":"gopeti","pos":"verb","head_templates":[{"expansion":"gopeti (root gup, seventh conjugation)"}],"senses":[{"glosses":["to guard"],"tags":["conjugation-7"]},{"glosses":["to protect"],"tags":["conjugation-7"]},{"glosses":["to watch"],"tags":["conjugation-7"]}]}
+{"word":"gopeti","pos":"adj","head_templates":[{"expansion":"gopeti"}],"senses":[{"glosses":["masculine and neuter locative singular of gopent, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"gopāla","pos":"noun","head_templates":[{"expansion":"gopāla m"}],"senses":[{"glosses":["a cowherd"],"tags":["masculine"]}]}
+{"word":"guhā","pos":"noun","head_templates":[{"expansion":"guhā f"}],"senses":[{"glosses":["hiding place; cave"],"tags":["feminine"]},{"glosses":["the heart"],"tags":["feminine","figuratively"]}]}
+{"word":"gutta","pos":"adj","head_templates":[{"expansion":"gutta"}],"senses":[{"glosses":["past participle of gopeti (“to guard”)"],"tags":["form-of","participle","past"]}]}
+{"word":"gutti","pos":"noun","head_templates":[{"expansion":"gutti f"}],"senses":[{"glosses":["protection, defence, guard"],"tags":["feminine"]}]}
+{"word":"guṇa","pos":"noun","head_templates":[{"expansion":"guṇa m"}],"senses":[{"glosses":["string, cord","a thread of cloth"],"tags":["masculine"]},{"glosses":["string, cord","string of an instrument"],"tags":["masculine"]},{"glosses":["string, cord","bowstring"],"tags":["masculine"]},{"glosses":["string, cord","part, constituent"],"tags":["figuratively","masculine"]},{"glosses":["quality, attribute; especially a positive trait"],"tags":["masculine"]}]}
+{"word":"gāma","pos":"noun","head_templates":[{"expansion":"gāma m"}],"senses":[{"glosses":["village"],"tags":["masculine"]}]}
+{"word":"gāthā","pos":"noun","head_templates":[{"expansion":"gāthā f"}],"senses":[{"glosses":["verse, stanza"],"tags":["feminine"]}]}
+{"word":"hantar","pos":"noun","head_templates":[{"expansion":"hantar m"}],"senses":[{"glosses":["a striker, a killer"],"tags":["masculine"]}]}
+{"word":"harati","pos":"verb","head_templates":[{"expansion":"harati (root har, first conjugation)"}],"senses":[{"glosses":["to carry, to take away"],"tags":["conjugation-1"]}]}
+{"word":"harati","pos":"adj","head_templates":[{"expansion":"harati"}],"senses":[{"glosses":["masculine/neuter locative singular of harant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"hattha","pos":"noun","head_templates":[{"expansion":"hattha m"}],"senses":[{"glosses":["hand"],"tags":["masculine"]}]}
+{"word":"haṃsa","pos":"noun","head_templates":[{"expansion":"haṃsa m"}],"senses":[{"glosses":["swan, goose"],"tags":["masculine"]}]}
+{"word":"hemanta","pos":"noun","head_templates":[{"expansion":"hemanta m"}],"senses":[{"glosses":["winter"],"tags":["masculine"]}]}
+{"word":"hetu","pos":"noun","head_templates":[{"expansion":"hetu m"}],"senses":[{"glosses":["cause, reason"],"tags":["masculine"]},{"glosses":["condition"],"tags":["masculine"]},{"glosses":["motive"],"tags":["masculine"]}]}
+{"word":"hi","pos":"conj","head_templates":[{"expansion":"hi"}],"senses":[{"glosses":["for, because"]}]}
+{"word":"hi","pos":"adv","head_templates":[{"expansion":"hi"}],"senses":[{"glosses":["indeed, certainly"]}]}
+{"word":"himavant","pos":"adj","head_templates":[{"expansion":"himavant"}],"senses":[{"glosses":["snowy"]}]}
+{"word":"hita","pos":"adj","head_templates":[{"expansion":"hita"}],"senses":[{"glosses":["useful"]},{"glosses":["beneficial"]}]}
+{"word":"hita","pos":"noun","head_templates":[{"expansion":"hita n"}],"senses":[{"glosses":["welfare, blessing, good"],"tags":["neuter"]}]}
+{"word":"hita","pos":"noun","head_templates":[{"expansion":"hita m"}],"senses":[{"glosses":["friend"],"tags":["masculine"]}]}
+{"word":"hoti","pos":"verb","head_templates":[{"expansion":"hoti (root hū, first conjugation)"}],"senses":[{"glosses":["to be, to exist"],"tags":["conjugation-1"]}]}
+{"word":"hāsa","pos":"noun","head_templates":[{"expansion":"hāsa m"}],"senses":[{"glosses":["laughter"],"tags":["masculine"]}]}
+{"word":"icchati","pos":"verb","head_templates":[{"expansion":"icchati"}],"senses":[{"glosses":["to wish, desire, ask for"]}]}
+{"word":"icchā","pos":"noun","head_templates":[{"expansion":"icchā f"}],"senses":[{"glosses":["desire, wish"],"tags":["feminine"]},{"glosses":["longing"],"tags":["feminine"]}]}
+{"word":"iddhi","pos":"noun","head_templates":[{"expansion":"iddhi f"}],"senses":[{"glosses":["prosperity"],"tags":["feminine"]},{"glosses":["psychic power"],"tags":["feminine"]}]}
+{"word":"idha","pos":"adv","head_templates":[{"expansion":"idha"}],"senses":[{"glosses":["here"]}]}
+{"word":"ima","pos":"adj","head_templates":[{"expansion":"ima"}],"senses":[{"glosses":["this (very close by)"]}]}
+{"word":"ima","pos":"pron","head_templates":[{"expansion":"ima m"}],"senses":[{"glosses":["this"],"tags":["demonstrative","masculine"]}]}
+{"word":"ima","pos":"pron","head_templates":[{"expansion":"ima f"}],"senses":[{"glosses":["this"],"tags":["demonstrative","feminine"]}]}
+{"word":"ima","pos":"pron","head_templates":[{"expansion":"ima n"}],"senses":[{"glosses":["this"],"tags":["demonstrative","neuter"]}]}
+{"word":"indriya","pos":"noun","head_templates":[{"expansion":"indriya n"}],"senses":[{"glosses":["directive force"],"tags":["neuter"]},{"glosses":["faculty"],"tags":["neuter"]},{"glosses":["sense"],"tags":["neuter"]}]}
+{"word":"isi","pos":"noun","head_templates":[{"expansion":"isi m"}],"senses":[{"glosses":["sage, seer"],"tags":["masculine"]}]}
+{"word":"itarītara","pos":"adj","head_templates":[{"expansion":"itarītara"}],"senses":[{"glosses":["any"]}]}
+{"word":"iti","pos":"particle","head_templates":[{"expansion":"iti"}],"senses":[{"glosses":["thus"]}]}
+{"word":"itthī","pos":"noun","head_templates":[{"expansion":"itthī"}],"senses":[{"glosses":["inflection of itthi (“woman”):","nominative singular"],"tags":["form-of","nominative","singular"]},{"glosses":["inflection of itthi (“woman”):","nominative/vocative/accusative plural"],"tags":["accusative","form-of","nominative","plural","vocative"]}]}
+{"word":"iva","pos":"particle","head_templates":[{"expansion":"iva"}],"senses":[{"glosses":["like, as"]}]}
+{"word":"jahati","pos":"verb","head_templates":[{"expansion":"jahati (root hā, first conjugation)"}],"senses":[{"glosses":["to leave"],"tags":["conjugation-1"]},{"glosses":["to abandon"],"tags":["conjugation-1"]},{"glosses":["to give up"],"tags":["conjugation-1"]},{"glosses":["to forsake"],"tags":["conjugation-1"]}]}
+{"word":"jahati","pos":"adj","head_templates":[{"expansion":"jahati"}],"senses":[{"glosses":["masculine and neuter locative singular of jahant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"jalla","pos":"noun","head_templates":[{"expansion":"jalla n"}],"senses":[{"glosses":["wet dirt"],"tags":["neuter"]}]}
+{"word":"jana","pos":"noun","head_templates":[{"expansion":"jana m"}],"senses":[{"glosses":["person; man; people"],"tags":["masculine"]}]}
+{"word":"jantu","pos":"noun","head_templates":[{"expansion":"jantu m"}],"senses":[{"glosses":["creature; living being"],"tags":["masculine"]}]}
+{"word":"jarā","pos":"adj","head_templates":[{"expansion":"jarā"}],"senses":[{"glosses":["inflection of jara (“old”):","ablative singular masculine/neuter"],"tags":["ablative","form-of","masculine","neuter","singular"]},{"glosses":["inflection of jara (“old”):","nominative/vocative plural masculine/feminine"],"tags":["feminine","form-of","masculine","nominative","plural","vocative"]},{"glosses":["inflection of jara (“old”):","nominative singular feminine"],"tags":["feminine","form-of","nominative","singular"]},{"glosses":["inflection of jara (“old”):","accusative plural feminine"],"tags":["accusative","feminine","form-of","plural"]}]}
+{"word":"jarā","pos":"noun","head_templates":[{"expansion":"jarā f"}],"senses":[{"glosses":["old age; decrepitude; decay"],"tags":["feminine"]}]}
+{"word":"jaya","pos":"noun","head_templates":[{"expansion":"jaya m"}],"senses":[{"glosses":["victory"],"tags":["masculine"]},{"glosses":["triumph"],"tags":["masculine"]}]}
+{"word":"jayati","pos":"verb","head_templates":[{"expansion":"jayati (root ji, first conjugation)"}],"senses":[{"glosses":["alternative form of jeti"],"tags":["alt-of","alternative","conjugation-1"]}]}
+{"word":"jayati","pos":"adj","head_templates":[{"expansion":"jayati"}],"senses":[{"glosses":["masculine and neuter locative singular of jayant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"jaṭā","pos":"noun","head_templates":[{"expansion":"jaṭā f"}],"senses":[{"glosses":["tangle, braid, plaiting","the matted hair worn by ascetics"],"tags":["feminine"]},{"glosses":["tangle, braid, plaiting","the tangled branches of trees"],"tags":["feminine"]}]}
+{"word":"jhāna","pos":"noun","head_templates":[{"expansion":"jhāna n"}],"senses":[{"glosses":["dhyana, meditation, a state of collected, full-body awareness"],"tags":["neuter"]},{"glosses":["contemplation"],"tags":["neuter"]}]}
+{"word":"jhāyati","pos":"verb","head_templates":[{"expansion":"jhāyati"}],"senses":[{"glosses":["to burn, be on fire"],"tags":["intransitive"]},{"glosses":["to waste away; to dry up"],"tags":["figuratively","intransitive"]},{"glosses":["to be consumed"],"tags":["figuratively","intransitive"]}]}
+{"word":"jhāyati","pos":"verb","head_templates":[{"expansion":"jhāyati"}],"senses":[{"glosses":["to contemplate, think upon"]},{"glosses":["to search for, hunt after"]}]}
+{"word":"jināti","pos":"verb","head_templates":[{"expansion":"jināti (root ji, fifth conjugation)"}],"senses":[{"glosses":["alternative form of jeti"],"tags":["alt-of","alternative","conjugation-5"]}]}
+{"word":"jita","pos":"adj","head_templates":[{"expansion":"jita"}],"senses":[{"glosses":["past participle of jeti (“to conquer”)"],"tags":["form-of","participle","past"]}]}
+{"word":"jivhā","pos":"noun","head_templates":[{"expansion":"jivhā f"}],"senses":[{"glosses":["tongue"],"tags":["feminine"]}]}
+{"word":"jāla","pos":"noun","head_templates":[{"expansion":"jāla n"}],"senses":[{"glosses":["net"],"tags":["neuter"]},{"glosses":["entanglement"],"tags":["neuter"]},{"glosses":["snare; deception"],"tags":["neuter"]}]}
+{"word":"jānāti","pos":"verb","head_templates":[{"expansion":"jānāti (root ñā, fifth conjugation)"}],"senses":[{"glosses":["to know"],"tags":["conjugation-5"]},{"glosses":["to understand, comprehend"],"tags":["conjugation-5"]},{"glosses":["to notice"],"tags":["conjugation-5"]}]}
+{"word":"jāta","pos":"adj","head_templates":[{"expansion":"jāta"}],"senses":[{"glosses":["born, produced, arisen"]}]}
+{"word":"jāti","pos":"noun","head_templates":[{"expansion":"jāti f"}],"senses":[{"glosses":["birth"],"tags":["feminine"]},{"glosses":["rebirth"],"tags":["feminine"]},{"glosses":["lineage, family, caste"],"tags":["feminine"]},{"glosses":["variety"],"tags":["feminine"]}]}
+{"word":"jīvati","pos":"verb","head_templates":[{"expansion":"jīvati (root jīv)"}],"senses":[{"glosses":["to live, be alive"]},{"glosses":["to subsist on"]}]}
+{"word":"jīvita","pos":"noun","head_templates":[{"expansion":"jīvita n"}],"senses":[{"glosses":["life, lifetime"],"tags":["neuter"]},{"glosses":["livelihood"],"tags":["neuter"]}]}
+{"word":"ka","pos":"pron","head_templates":[{"expansion":"ka m"}],"senses":[{"glosses":["who"],"tags":["interrogative","masculine"]},{"glosses":["what"],"tags":["interrogative","masculine"]},{"glosses":["which"],"tags":["interrogative","masculine"]}]}
+{"word":"ka","pos":"pron","head_templates":[{"expansion":"ka n"}],"senses":[{"glosses":["what"],"tags":["interrogative","neuter"]},{"glosses":["which"],"tags":["interrogative","neuter"]}]}
+{"word":"ka","pos":"noun","head_templates":[{"expansion":"ka m"}],"senses":[{"glosses":["the Pali letter 'k'"],"tags":["masculine"]}]}
+{"word":"kalyāṇa","pos":"adj","head_templates":[{"expansion":"kalyāṇa"}],"senses":[{"glosses":["beautiful, charming"]},{"glosses":["auspicious"]},{"glosses":["helpful"]},{"glosses":["good"]}]}
+{"word":"kamma","pos":"noun","head_templates":[{"expansion":"kamma n"}],"senses":[{"glosses":["doing, deed, action"],"tags":["neuter"]},{"glosses":["work, occupation"],"tags":["neuter"]},{"glosses":["karma"],"tags":["Hinduism","neuter"]},{"glosses":["ceremony"],"tags":["neuter"]},{"glosses":["building; weaving (action of)"],"tags":["archaic","neuter"]}]}
+{"word":"kandati","pos":"verb","head_templates":[{"expansion":"kandati"}],"senses":[{"glosses":["to cry, lament"]}]}
+{"word":"kara","pos":"noun","head_templates":[{"expansion":"kara ?"}],"senses":[{"glosses":["the Pali root kar"]}]}
+{"word":"karaṇa","pos":"noun","head_templates":[{"expansion":"karaṇa n"}],"senses":[{"glosses":["doing, action, making"],"tags":["neuter"]},{"glosses":["production"],"tags":["neuter"]}]}
+{"word":"karaṇīya","pos":"adj","head_templates":[{"expansion":"karaṇīya"}],"senses":[{"glosses":["gerundive of karoti (“to do”)"]},{"glosses":["to be done, made"]}]}
+{"word":"karoti","pos":"verb","head_templates":[{"expansion":"karoti (root kar, sixth conjugation)"}],"senses":[{"glosses":["to build, create"],"tags":["conjugation-6"]},{"glosses":["to do, act"],"tags":["conjugation-6"]},{"glosses":["to produce"],"tags":["conjugation-6"]},{"glosses":["to compose (as a literary or musical work)"],"tags":["conjugation-6"]},{"glosses":["to impose"],"tags":["conjugation-6"]}]}
+{"word":"karoti","pos":"adj","head_templates":[{"expansion":"karoti"}],"senses":[{"glosses":["masculine/neuter locative singular of karont, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"kata","pos":"verb","head_templates":[{"expansion":"kata"}],"senses":[{"glosses":["past participle of karoti; done"],"tags":["form-of","participle","past"]}]}
+{"word":"kathā","pos":"noun","head_templates":[{"expansion":"kathā f"}],"senses":[{"glosses":["speech, story, talk"],"tags":["feminine"]}]}
+{"word":"kattabba","pos":"adj","head_templates":[{"expansion":"kattabba"}],"senses":[{"glosses":["gerundive of karoti (“to do”)"]},{"glosses":["to be done, made"]}]}
+{"word":"kaṃsa","pos":"noun","head_templates":[{"expansion":"kaṃsa m"}],"senses":[{"glosses":["bronze"],"tags":["masculine"]},{"glosses":["bronze dish"],"tags":["masculine"]}]}
+{"word":"kaṇha","pos":"adj","head_templates":[{"expansion":"kaṇha"}],"senses":[{"glosses":["black"]}]}
+{"word":"khandha","pos":"noun","head_templates":[{"expansion":"khandha m"}],"senses":[{"glosses":["the shoulders"],"tags":["masculine"]},{"glosses":["trunk of a tree"],"tags":["masculine"]},{"glosses":["a multitude"],"tags":["masculine"]},{"glosses":["one of the five elements of being"],"tags":["masculine"]}]}
+{"word":"khantī","pos":"noun","head_templates":[{"expansion":"khantī f"}],"senses":[{"glosses":["alternative form of khanti (“patience”)"],"tags":["alt-of","alternative","feminine"]},{"glosses":["inflection of khanti (“patience”):","nominative singular"],"tags":["feminine","form-of","nominative","singular"]},{"glosses":["inflection of khanti (“patience”):","nominative/vocative/accusative plural"],"tags":["accusative","feminine","form-of","nominative","plural","vocative"]}]}
+{"word":"khattiya","pos":"noun","head_templates":[{"expansion":"khattiya m (feminine khattiyānī or khattiyā)"}],"senses":[{"glosses":["a member of the warrior or ruling class"],"tags":["masculine"]}]}
+{"word":"khaya","pos":"noun","head_templates":[{"expansion":"khaya m"}],"senses":[{"glosses":["decline, decadence"],"tags":["masculine"]},{"glosses":["destruction"],"tags":["masculine"]},{"glosses":["consumption (disease)"],"tags":["masculine"]}]}
+{"word":"khaṇa","pos":"noun","head_templates":[{"expansion":"khaṇa m"}],"senses":[{"glosses":["moment"],"tags":["masculine"]}]}
+{"word":"khaṇa","pos":"verb","head_templates":[{"expansion":"khaṇa"}],"senses":[{"glosses":["imperative active second-person singular of khaṇati (“to dig”)"],"tags":["active","form-of","imperative","second-person","singular"]}]}
+{"word":"khaṇati","pos":"verb","head_templates":[{"expansion":"khaṇati (root khaṇ, first conjugation)"}],"senses":[{"glosses":["to dig"],"tags":["conjugation-1"]}]}
+{"word":"khaṇati","pos":"adj","head_templates":[{"expansion":"khaṇati"}],"senses":[{"glosses":["masculine/neuter locative singular of khaṇant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"khema","pos":"adj","head_templates":[{"expansion":"khema"}],"senses":[{"glosses":["safe"]}]}
+{"word":"khetta","pos":"noun","head_templates":[{"expansion":"khetta n"}],"senses":[{"glosses":["field"],"tags":["neuter"]},{"glosses":["place of production"],"tags":["neuter"]}]}
+{"word":"kho","pos":"particle","head_templates":[{"expansion":"kho"}],"senses":[{"glosses":["indeed"]}]}
+{"word":"khādati","pos":"verb","head_templates":[{"expansion":"khādati (root khād, first conjugation)"}],"senses":[{"glosses":["to eat, devour"],"tags":["conjugation-1"]}]}
+{"word":"khīra","pos":"noun","head_templates":[{"expansion":"khīra n"}],"senses":[{"glosses":["milk, milky liquid"],"tags":["neuter"]}]}
+{"word":"kicca","pos":"adj","head_templates":[{"expansion":"kicca"}],"senses":[{"glosses":["gerundive of karoti"]}]}
+{"word":"kicca","pos":"noun","head_templates":[{"expansion":"kicca n"}],"senses":[{"glosses":["that which ought to be done"],"tags":["neuter"]},{"glosses":["duty, obligation"],"tags":["neuter"]},{"glosses":["work"],"tags":["neuter"]}]}
+{"word":"kisa","pos":"adj","head_templates":[{"expansion":"kisa"}],"senses":[{"glosses":["gaunt, haggard"]},{"glosses":["slender"]}]}
+{"word":"kiñcana","pos":"pron","head_templates":[{"expansion":"kiñcana n"}],"senses":[{"glosses":["anything, something"],"tags":["neuter"]}]}
+{"word":"kiṃ","pos":"pron","head_templates":[{"expansion":"kiṃ"}],"senses":[{"glosses":["neuter nominative/accusative singular of ka"],"tags":["accusative","form-of","neuter","nominative","singular"]}]}
+{"word":"koci","pos":"pron","head_templates":[{"expansion":"koci"}],"senses":[{"glosses":["nominative singular masculine of kaci (“whoever”)"],"tags":["form-of","masculine","nominative","singular"]}]}
+{"word":"kodha","pos":"noun","head_templates":[{"expansion":"kodha m"}],"senses":[{"glosses":["anger"],"tags":["masculine"]}]}
+{"word":"kudācanaṃ","pos":"adv","head_templates":[{"expansion":"kudācanaṃ"}],"senses":[{"glosses":["at any time"]}]}
+{"word":"kujjhati","pos":"verb","head_templates":[{"expansion":"kujjhati"}],"senses":[{"glosses":["to become angry"]}]}
+{"word":"kula","pos":"noun","head_templates":[{"expansion":"kula n"}],"senses":[{"glosses":["clan, caste, family"],"tags":["neuter"]}]}
+{"word":"kumbha","pos":"noun","head_templates":[{"expansion":"kumbha m"}],"senses":[{"glosses":["water pot, pitcher"],"tags":["masculine"]}]}
+{"word":"kusala","pos":"adj","head_templates":[{"expansion":"kusala"}],"senses":[{"glosses":["clever"]},{"glosses":["correct"]}]}
+{"word":"kusala","pos":"noun","head_templates":[{"expansion":"kusala n"}],"senses":[{"glosses":["good action"],"tags":["neuter"]},{"glosses":["merit"],"tags":["neuter"]},{"glosses":["virtue"],"tags":["neuter"]}]}
+{"word":"kuto","pos":"adv","head_templates":[{"expansion":"kuto"}],"senses":[{"glosses":["whence"]}]}
+{"word":"kāka","pos":"noun","head_templates":[{"expansion":"kāka m"}],"senses":[{"glosses":["crow"],"tags":["masculine"]}]}
+{"word":"kāla","pos":"noun","head_templates":[{"expansion":"kāla m"}],"senses":[{"glosses":["time"],"tags":["masculine"]}]}
+{"word":"kāma","pos":"noun","head_templates":[{"expansion":"kāma m"}],"senses":[{"glosses":["pleasure, lust, love, passion, enjoyment"],"tags":["masculine"]}]}
+{"word":"kāya","pos":"noun","head_templates":[{"expansion":"kāya m"}],"senses":[{"glosses":["group, collection"],"tags":["masculine"]},{"glosses":["body"],"tags":["masculine"]}]}
+{"word":"kāya","pos":"pron","head_templates":[{"expansion":"kāya"}],"senses":[{"glosses":["instrumental/dative/ablative/genitive/locative singular of kā (“who (f.)”)"],"tags":["ablative","dative","form-of","genitive","instrumental","locative","singular"]}]}
+{"word":"kūṭa","pos":"noun","head_templates":[{"expansion":"kūṭa n"}],"senses":[{"glosses":["trap, snare"],"tags":["neuter"]},{"glosses":["deceit"],"tags":["neuter"]}]}
+{"word":"kūṭa","pos":"noun","head_templates":[{"expansion":"kūṭa m or n"}],"senses":[{"glosses":["prominence, top"],"tags":["masculine","neuter"]},{"glosses":["heap"],"tags":["masculine","neuter"]}]}
+{"word":"kūṭa","pos":"noun","head_templates":[{"expansion":"kūṭa n"}],"senses":[{"glosses":["hammer"],"tags":["neuter"]}]}
+{"word":"kūṭa","pos":"adj","head_templates":[{"expansion":"kūṭa"}],"senses":[{"glosses":["dehorned"]}]}
+{"word":"latā","pos":"noun","head_templates":[{"expansion":"latā f"}],"senses":[{"glosses":["creeper"],"tags":["feminine"]}]}
+{"word":"laya","pos":"noun","head_templates":[{"expansion":"laya m"}],"senses":[{"glosses":["brief measure of time"],"tags":["masculine"]}]}
+{"word":"lepana","pos":"noun","head_templates":[{"expansion":"lepana n"}],"senses":[{"glosses":["smearing"],"tags":["neuter"]},{"glosses":["plastering"],"tags":["neuter"]},{"glosses":["anointing"],"tags":["neuter"]}]}
+{"word":"lobha","pos":"noun","head_templates":[{"expansion":"lobha m"}],"senses":[{"glosses":["greed, covetousness"],"tags":["masculine"]}]}
+{"word":"loha","pos":"noun","head_templates":[{"expansion":"loha n"}],"senses":[{"glosses":["metal, especially copper, brass, or bronze"],"tags":["neuter"]}]}
+{"word":"lohita","pos":"adj","head_templates":[{"expansion":"lohita"}],"senses":[{"glosses":["red"]}]}
+{"word":"lohita","pos":"noun","head_templates":[{"expansion":"lohita n"}],"senses":[{"glosses":["blood"],"tags":["neuter"]}]}
+{"word":"loka","pos":"noun","head_templates":[{"expansion":"loka m"}],"senses":[{"glosses":["world"],"tags":["masculine"]}]}
+{"word":"macca","pos":"noun","head_templates":[{"expansion":"macca m"}],"senses":[{"glosses":["man"],"tags":["masculine"]}]}
+{"word":"maccha","pos":"noun","head_templates":[{"expansion":"maccha m"}],"senses":[{"glosses":["fish"],"tags":["masculine"]}]}
+{"word":"maccu","pos":"noun","head_templates":[{"expansion":"maccu m"}],"senses":[{"glosses":["death"],"tags":["masculine"]}]}
+{"word":"maddava","pos":"noun","head_templates":[{"expansion":"maddava n"}],"senses":[{"glosses":["softness, gentleness, mildness"],"tags":["neuter"]}]}
+{"word":"maddava","pos":"adj","head_templates":[{"expansion":"maddava"}],"senses":[{"glosses":["soft, gentle, mild"]}]}
+{"word":"madhu","pos":"noun","head_templates":[{"expansion":"madhu n"}],"senses":[{"glosses":["honey"],"tags":["neuter"]}]}
+{"word":"magga","pos":"noun","head_templates":[{"expansion":"magga m"}],"senses":[{"glosses":["road, way, path"],"tags":["masculine"]}]}
+{"word":"mahā","pos":"noun","head_templates":[{"expansion":"mahā"}],"senses":[{"glosses":["ablative singular of maha"],"tags":["ablative","form-of","singular"]},{"glosses":["nominative/vocative plural of maha"],"tags":["form-of","nominative","plural","vocative"]}]}
+{"word":"mahā","pos":"adj","head_templates":[{"expansion":"mahā"}],"senses":[{"glosses":["inflection of mahant:","masculine nominative singular"],"tags":["form-of","masculine","nominative","singular"]},{"glosses":["inflection of mahant:","masculine/neuter vocative singular"],"tags":["form-of","masculine","neuter","singular","vocative"]}]}
+{"word":"majjha","pos":"adj","head_templates":[{"expansion":"majjha"}],"senses":[{"glosses":["middle"]}]}
+{"word":"majjhima","pos":"adj","head_templates":[{"expansion":"majjhima"}],"senses":[{"glosses":["middle, medium, mediocre"]},{"glosses":["In combination with the word for 'person', the meaning is \"second\"."]}]}
+{"word":"mala","pos":"noun","head_templates":[{"expansion":"mala n"}],"senses":[{"glosses":["impurity"],"tags":["neuter"]},{"glosses":["stain"],"tags":["neuter"]},{"glosses":["rust"],"tags":["neuter"]},{"glosses":["dirt"],"tags":["neuter"]},{"glosses":["dung"],"tags":["neuter"]}]}
+{"word":"manas","pos":"noun","head_templates":[{"expansion":"manas n"}],"senses":[{"glosses":["mind"],"tags":["neuter"]}]}
+{"word":"manda","pos":"noun","head_templates":[{"expansion":"manda n"}],"senses":[{"glosses":["a little"],"tags":["neuter"]}]}
+{"word":"manda","pos":"adj","head_templates":[{"expansion":"manda"}],"senses":[{"glosses":["slow"]},{"glosses":["dull"]},{"glosses":["lazy"]},{"glosses":["foolish"]},{"glosses":["giving a little"]}]}
+{"word":"manta","pos":"noun","head_templates":[{"expansion":"manta n"}],"senses":[{"glosses":["charm, spell, incantation"],"tags":["neuter"]}]}
+{"word":"manussa","pos":"noun","head_templates":[{"expansion":"manussa m"}],"senses":[{"glosses":["man, human being"],"tags":["masculine"]}]}
+{"word":"manāpa","pos":"adj","head_templates":[{"expansion":"manāpa"}],"senses":[{"glosses":["pleasing, charming"]}]}
+{"word":"maraṇa","pos":"noun","head_templates":[{"expansion":"maraṇa n"}],"senses":[{"glosses":["death"],"tags":["neuter"]}]}
+{"word":"mata","pos":"adj","head_templates":[{"expansion":"mata"}],"senses":[{"glosses":["dead"]},{"glosses":["past participle of marati (“to die”)"],"tags":["form-of","participle","past"]}]}
+{"word":"mata","pos":"adj","head_templates":[{"expansion":"mata"}],"senses":[{"glosses":["past participle of maññati (“to think”)"],"tags":["form-of","participle","past"]}]}
+{"word":"mata","pos":"noun","head_templates":[{"expansion":"mata n"}],"senses":[{"glosses":["opinion, view"],"tags":["neuter"]}]}
+{"word":"matta","pos":"verb","head_templates":[{"expansion":"matta"}],"senses":[{"glosses":["past participle of majjati"],"tags":["form-of","participle","past"]}]}
+{"word":"matta","pos":"adj","head_templates":[{"expansion":"matta"}],"senses":[{"glosses":["intoxicated"]},{"glosses":["exultant"]}]}
+{"word":"maññati","pos":"verb","head_templates":[{"expansion":"maññati (root man, third conjugation)"}],"senses":[{"glosses":["to think"],"tags":["conjugation-3"]},{"glosses":["to have an opinion"],"tags":["conjugation-3"]},{"glosses":["to deem"],"tags":["conjugation-3"]}]}
+{"word":"maṃsa","pos":"noun","head_templates":[{"expansion":"maṃsa n"}],"senses":[{"glosses":["flesh, meat"],"tags":["neuter"]}]}
+{"word":"maṇi","pos":"noun","head_templates":[{"expansion":"maṇi m"}],"senses":[{"glosses":["jewel; gem"],"tags":["masculine"]}]}
+{"word":"meraya","pos":"noun","head_templates":[{"expansion":"meraya n"}],"senses":[{"glosses":["fermented liquor"],"tags":["neuter"]}]}
+{"word":"mettā","pos":"noun","head_templates":[{"expansion":"mettā f"}],"senses":[{"glosses":["goodwill, loving kindness"],"tags":["feminine"]}]}
+{"word":"micchā","pos":"adv","head_templates":[{"expansion":"micchā"}],"senses":[{"glosses":["wrong, wrongly"]}]}
+{"word":"mitta","pos":"noun","head_templates":[{"expansion":"mitta m or n"}],"senses":[{"glosses":["friend"],"tags":["masculine","neuter"]},{"glosses":["friendship"],"tags":["in-plural","masculine","neuter"]}]}
+{"word":"modati","pos":"verb","head_templates":[{"expansion":"modati (root mud, first conjugation)"}],"senses":[{"glosses":["to rejoiced"],"tags":["conjugation-1"]},{"glosses":["to be satisfied"],"tags":["conjugation-1"]}]}
+{"word":"moha","pos":"noun","head_templates":[{"expansion":"moha m"}],"senses":[{"glosses":["stupidity"],"tags":["masculine"]},{"glosses":["delusion"],"tags":["masculine"]}]}
+{"word":"mona","pos":"noun","head_templates":[{"expansion":"mona n"}],"senses":[{"glosses":["wisdom"],"tags":["neuter"]},{"glosses":["self-possession"],"tags":["neuter"]},{"glosses":["silence"],"tags":["neuter"]}]}
+{"word":"muddha","pos":"adj","head_templates":[{"expansion":"muddha"}],"senses":[{"glosses":["foolish"]},{"glosses":["bewildered"]}]}
+{"word":"muddha","pos":"noun","head_templates":[{"expansion":"muddha"}],"senses":[{"glosses":["vocative singular of muddhan"],"tags":["form-of","singular","vocative"]}]}
+{"word":"mudu","pos":"adj","head_templates":[{"expansion":"mudu"}],"senses":[{"glosses":["supple"]}]}
+{"word":"muhutta","pos":"noun","head_templates":[{"expansion":"muhutta m or n"}],"senses":[{"glosses":["a moment, an instant; a very brief or fleeting period of time"],"tags":["masculine","neuter"]}]}
+{"word":"mukha","pos":"noun","head_templates":[{"expansion":"mukha n"}],"senses":[{"glosses":["mouth"],"tags":["neuter"]},{"glosses":["face"],"tags":["neuter"]},{"glosses":["entrance"],"tags":["neuter"]},{"glosses":["opening"],"tags":["neuter"]},{"glosses":["front"],"tags":["neuter"]}]}
+{"word":"muni","pos":"noun","head_templates":[{"expansion":"muni m"}],"senses":[{"glosses":["monk, sage"],"tags":["masculine"]}]}
+{"word":"musāvāda","pos":"noun","head_templates":[{"expansion":"musāvāda m"}],"senses":[{"glosses":["telling lies"],"tags":["masculine"]}]}
+{"word":"mutta","pos":"adj","head_templates":[{"expansion":"mutta"}],"senses":[{"glosses":["past participle of muñcati (“to release”)"],"tags":["form-of","participle","past"]},{"glosses":["freed"]}]}
+{"word":"mutta","pos":"noun","head_templates":[{"expansion":"mutta n"}],"senses":[{"glosses":["urine"],"tags":["neuter"]}]}
+{"word":"mutti","pos":"noun","head_templates":[{"expansion":"mutti f"}],"senses":[{"glosses":["release"],"tags":["feminine"]},{"glosses":["freedom"],"tags":["feminine"]}]}
+{"word":"muñcati","pos":"verb","head_templates":[{"expansion":"muñcati (root muc, second conjugation)"}],"senses":[{"glosses":["to loose"],"tags":["conjugation-2"]},{"glosses":["to release"],"tags":["conjugation-2"]},{"glosses":["to dismiss, to give up, to abandon, to omit"],"tags":["conjugation-2"]},{"glosses":["to send forth"],"tags":["conjugation-2"]},{"glosses":["passive of muñcati"],"tags":["conjugation-2","form-of","passive"]}]}
+{"word":"mā","pos":"particle","head_templates":[{"expansion":"mā"}],"senses":[{"glosses":["do not"],"tags":["prohibitive"]}]}
+{"word":"mā","pos":"noun","head_templates":[{"expansion":"mā f"}],"senses":[{"glosses":["mother"],"tags":["feminine"]},{"glosses":["moon"],"tags":["feminine"]}]}
+{"word":"mālā","pos":"noun","head_templates":[{"expansion":"mālā f"}],"senses":[{"glosses":["garland, wreath"],"tags":["feminine"]},{"glosses":["a string of flowers"],"tags":["feminine"]}]}
+{"word":"māna","pos":"noun","head_templates":[{"expansion":"māna m"}],"senses":[{"glosses":["pride"],"tags":["masculine"]},{"glosses":["conceit"],"tags":["masculine"]}]}
+{"word":"mānusaka","pos":"adj","head_templates":[{"expansion":"mānusaka"}],"senses":[{"glosses":["human"]}]}
+{"word":"mānī","pos":"noun","head_templates":[{"expansion":"mānī m"}],"senses":[{"glosses":["one who is proud"],"tags":["masculine"]}]}
+{"word":"māra","pos":"noun","head_templates":[{"expansion":"māra m"}],"senses":[{"glosses":["killer"],"tags":["masculine"]},{"glosses":["one who frustrates other's benefaction"],"tags":["masculine"]}]}
+{"word":"māra","pos":"name","head_templates":[{"expansion":"māra m"}],"senses":[{"glosses":["Mara, the Evil One, the tempter, death personified"],"tags":["masculine"]}]}
+{"word":"māsa","pos":"noun","head_templates":[{"expansion":"māsa m"}],"senses":[{"glosses":["a month"],"tags":["masculine"]}]}
+{"word":"māsa","pos":"noun","head_templates":[{"expansion":"māsa m"}],"senses":[{"glosses":["black gram, mungo bean, black matpe bean (Vigna mungo)"],"tags":["masculine"]}]}
+{"word":"mātar","pos":"noun","head_templates":[{"expansion":"mātar f"}],"senses":[{"glosses":["mother"],"tags":["feminine"]}]}
+{"word":"mātaṅga","pos":"noun","head_templates":[{"expansion":"mātaṅga m"}],"senses":[{"glosses":["elephant"],"tags":["masculine"]},{"glosses":["low-caste man"],"tags":["masculine"]}]}
+{"word":"mūla","pos":"noun","head_templates":[{"expansion":"mūla n"}],"senses":[{"glosses":["root"],"tags":["neuter"]}]}
+{"word":"mūḷha","pos":"adj","head_templates":[{"expansion":"mūḷha"}],"senses":[{"glosses":["foolish"]},{"glosses":["bewildered, confused"]},{"glosses":["gone astray, erring"]},{"glosses":["infatuated, blinded"]}]}
+{"word":"na","pos":"particle","head_templates":[{"expansion":"na"}],"senses":[{"glosses":["no, not"]}]}
+{"word":"na","pos":"adj","head_templates":[{"expansion":"na"}],"senses":[{"glosses":["that"],"tags":["demonstrative"]}]}
+{"word":"na","pos":"pron","head_templates":[{"expansion":"na m or n"}],"senses":[{"glosses":["that"],"tags":["demonstrative","masculine","neuter"]},{"glosses":["him, it"],"tags":["masculine","neuter"]},{"glosses":["them"],"tags":["in-plural","masculine","neuter"]}]}
+{"word":"nadī","pos":"noun","head_templates":[{"expansion":"nadī f"}],"senses":[{"glosses":["river"],"tags":["feminine"]}]}
+{"word":"nakkhatta","pos":"noun","head_templates":[{"expansion":"nakkhatta n"}],"senses":[{"glosses":["constellation (esp. lunar mansion)"],"tags":["neuter"]},{"glosses":["celebration"],"tags":["neuter"]}]}
+{"word":"namassati","pos":"verb","head_templates":[{"expansion":"namassati (root namas, third conjugation)"}],"senses":[{"glosses":["to pay honour to"],"tags":["conjugation-3"]},{"glosses":["to venerate"],"tags":["conjugation-3"]}]}
+{"word":"namassati","pos":"adj","head_templates":[{"expansion":"namassati"}],"senses":[{"glosses":["masculine/neuter locative singular of namassant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"nara","pos":"noun","head_templates":[{"expansion":"nara m"}],"senses":[{"glosses":["man"],"tags":["masculine"]}]}
+{"word":"nayati","pos":"verb","head_templates":[{"expansion":"nayati (root nī, first conjugation)"}],"senses":[{"glosses":["alternative form of neti (“to lead”)"],"tags":["alt-of","alternative","conjugation-1"]}]}
+{"word":"nayati","pos":"adj","head_templates":[{"expansion":"nayati"}],"senses":[{"glosses":["masculine/neuter locative singular of nayant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"nekkhamma","pos":"noun","head_templates":[{"expansion":"nekkhamma m"}],"senses":[{"glosses":["Renunciation, one of the Ten Perfections."],"tags":["masculine"]}]}
+{"word":"neti","pos":"verb","head_templates":[{"expansion":"neti (root nī, first conjugation)"}],"senses":[{"glosses":["to lead, conduct, show the way"],"tags":["conjugation-1"]},{"glosses":["to deduce, understand"],"tags":["conjugation-1"]}]}
+{"word":"neti","pos":"adj","head_templates":[{"expansion":"neti"}],"senses":[{"glosses":["masculine/neuter locative singular of nent, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"nibbindati","pos":"verb","head_templates":[{"expansion":"nibbindati"}],"senses":[{"glosses":["to have enough of"]},{"glosses":["to be disgusted with"]},{"glosses":["to turn away from"]}]}
+{"word":"nibbāna","pos":"noun","head_templates":[{"expansion":"nibbāna n"}],"senses":[{"glosses":["nirvana"],"tags":["Jainism","neuter"]}]}
+{"word":"niccaṃ","pos":"adj","head_templates":[{"expansion":"niccaṃ"}],"senses":[{"glosses":["inflection of nicca (“permanent”):","nominative singular neuter"],"tags":["form-of","neuter","nominative","singular"]},{"glosses":["inflection of nicca (“permanent”):","accusative singular masculine/feminine/neuter"],"tags":["accusative","feminine","form-of","masculine","neuter","singular"]}]}
+{"word":"niccaṃ","pos":"noun","head_templates":[{"expansion":"niccaṃ"}],"senses":[{"glosses":["nominative/accusative singular of nicca (“permanence”)"],"tags":["accusative","form-of","nominative","singular"]}]}
+{"word":"niccaṃ","pos":"adv","head_templates":[{"expansion":"niccaṃ"}],"senses":[{"glosses":["perpetually"]},{"glosses":["constantly"]},{"glosses":["always"]}]}
+{"word":"niddā","pos":"noun","head_templates":[{"expansion":"niddā f"}],"senses":[{"glosses":["sleep, slumber"],"tags":["feminine"]}]}
+{"word":"nidhi","pos":"noun","head_templates":[{"expansion":"nidhi m"}],"senses":[{"glosses":["treasure"],"tags":["masculine"]},{"glosses":["receptacle"],"tags":["masculine"]}]}
+{"word":"niggaṇhāti","pos":"verb","head_templates":[{"expansion":"niggaṇhāti (root gah, fifth conjugation)"}],"senses":[{"glosses":["to restrain"],"tags":["conjugation-5"]},{"glosses":["to rebuke"],"tags":["conjugation-5"]}]}
+{"word":"nimmala","pos":"adj","head_templates":[{"expansion":"nimmala"}],"senses":[{"glosses":["clear, spotless, clean, pure"]}]}
+{"word":"nindā","pos":"noun","head_templates":[{"expansion":"nindā f"}],"senses":[{"glosses":["blame, censure, reproach"],"tags":["feminine"]}]}
+{"word":"nipaka","pos":"adj","head_templates":[{"expansion":"nipaka"}],"senses":[{"glosses":["clever"]}]}
+{"word":"niraya","pos":"noun","head_templates":[{"expansion":"niraya n"}],"senses":[{"glosses":["Purgatory; hell"],"tags":["neuter"]}]}
+{"word":"nirodha","pos":"noun","head_templates":[{"expansion":"nirodha m"}],"senses":[{"glosses":["cessation"],"tags":["masculine"]}]}
+{"word":"nisedha","pos":"noun","head_templates":[{"expansion":"nisedha m"}],"senses":[{"glosses":["restraining, holding back"],"tags":["masculine"]},{"glosses":["prohibition; protection"],"tags":["masculine"]}]}
+{"word":"nisinna","pos":"adj","head_templates":[{"expansion":"nisinna"}],"senses":[{"glosses":["past participle of nisīdati"],"tags":["form-of","participle","past"]},{"glosses":["sitting down, seated"]}]}
+{"word":"nissāya","pos":"verb","head_templates":[{"expansion":"nissāya"}],"senses":[{"glosses":["absolutive of nissayati","leaning upon"]},{"glosses":["absolutive of nissayati","depending upon"]},{"glosses":["close to, near, by"]},{"glosses":["on account of, by reason of, through, for"]}]}
+{"word":"no","pos":"pron","head_templates":[{"expansion":"no"}],"senses":[{"glosses":["accusative/instrumental/genitive/dative plural of ahaṃ (“us”)"],"tags":["accusative","dative","form-of","genitive","instrumental","plural"]}]}
+{"word":"no","pos":"particle","head_templates":[{"expansion":"no"}],"senses":[{"glosses":["surely not"]},{"glosses":["indeed not"]}]}
+{"word":"no","pos":"particle","head_templates":[{"expansion":"no"}],"senses":[{"glosses":["indeed, then, now"]}]}
+{"word":"nu","pos":"particle","head_templates":[{"expansion":"nu"}],"senses":[{"glosses":["then, now"]}]}
+{"word":"nudati","pos":"verb","head_templates":[{"expansion":"nudati"}],"senses":[{"glosses":["to push"]},{"glosses":["to expel, to push away, to reject"]}]}
+{"word":"nudati","pos":"adj","head_templates":[{"expansion":"nudati"}],"senses":[{"glosses":["masculine/neuter locative singular of nudant, present active participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"nāga","pos":"noun","head_templates":[{"expansion":"nāga m"}],"senses":[{"glosses":["serpent"],"tags":["masculine"]},{"glosses":["cobra"],"tags":["masculine"]},{"glosses":["naga, dragon"],"tags":["masculine"]},{"glosses":["elephant"],"tags":["masculine"]},{"glosses":["ironwood tree"],"tags":["masculine"]},{"glosses":["chief"],"tags":["masculine"]}]}
+{"word":"nāma","pos":"noun","head_templates":[{"expansion":"nāma n"}],"senses":[{"glosses":["name"],"tags":["neuter"]},{"glosses":["immaterial factors such as consciousness and perception"],"tags":["neuter"]},{"glosses":["substantive, i.e. noun or adjective"],"tags":["neuter"]}]}
+{"word":"nārī","pos":"noun","head_templates":[{"expansion":"nārī f"}],"senses":[{"glosses":["a woman, a female"],"tags":["feminine"]}]}
+{"word":"nātha","pos":"noun","head_templates":[{"expansion":"nātha m"}],"senses":[{"glosses":["protector"],"tags":["masculine"]}]}
+{"word":"nāvā","pos":"noun","head_templates":[{"expansion":"nāvā f"}],"senses":[{"glosses":["ship, boat"],"tags":["feminine"]}]}
+{"word":"nīḷa","pos":"noun","head_templates":[{"expansion":"nīḷa n"}],"senses":[{"glosses":["nest"],"tags":["neuter"]}]}
+{"word":"obhāsa","pos":"noun","head_templates":[{"expansion":"obhāsa m"}],"senses":[{"glosses":["light"],"tags":["masculine"]},{"glosses":["appearance"],"tags":["masculine"]}]}
+{"word":"obhāsa","pos":"verb","head_templates":[{"expansion":"obhāsa"}],"senses":[{"glosses":["second-person singular imperative active of obhāsati (“to shine”)"],"tags":["active","form-of","imperative","second-person","singular"]}]}
+{"word":"obhāsa","pos":"verb","head_templates":[{"expansion":"obhāsa"}],"senses":[{"glosses":["second-person singular imperative active of obhāsati (“to speak at”)"],"tags":["active","form-of","imperative","second-person","singular"]}]}
+{"word":"ogha","pos":"noun","head_templates":[{"expansion":"ogha m"}],"senses":[{"glosses":["flood"],"tags":["masculine"]},{"glosses":["that which sweeps a man away from emancipation"],"tags":["masculine"]},{"glosses":["torrent"],"tags":["masculine"]}]}
+{"word":"pabbata","pos":"noun","head_templates":[{"expansion":"pabbata m"}],"senses":[{"glosses":["mountain"],"tags":["masculine"]}]}
+{"word":"pabujjhati","pos":"verb","head_templates":[{"expansion":"pabujjhati"}],"senses":[{"glosses":["to awaken"]}]}
+{"word":"paccatta","pos":"adj","head_templates":[{"expansion":"paccatta"}],"senses":[{"glosses":["individual, separate"]}]}
+{"word":"paccaya","pos":"noun","head_templates":[{"expansion":"paccaya m"}],"senses":[{"glosses":["cause, motive"],"tags":["masculine"]},{"glosses":["requisite"],"tags":["masculine"]},{"glosses":["means"],"tags":["masculine"]},{"glosses":["support"],"tags":["masculine"]},{"glosses":["affix"],"tags":["masculine"]}]}
+{"word":"pacchā","pos":"adv","head_templates":[{"expansion":"pacchā"}],"senses":[{"glosses":["afterwards"]}]}
+{"word":"pada","pos":"noun","head_templates":[{"expansion":"pada n"}],"senses":[{"glosses":["foot"],"tags":["neuter"]},{"glosses":["footstep"],"tags":["neuter"]},{"glosses":["path, way"],"tags":["neuter"]},{"glosses":["constituent"],"tags":["neuter"]},{"glosses":["word, quarter verse, verse, stanza, sentence"],"tags":["neuter"]},{"glosses":["ending"],"tags":["neuter"]}]}
+{"word":"paduma","pos":"noun","head_templates":[{"expansion":"paduma n"}],"senses":[{"glosses":["lotus"],"tags":["neuter"]}]}
+{"word":"padīpa","pos":"noun","head_templates":[{"expansion":"padīpa m"}],"senses":[{"glosses":["light"],"tags":["masculine"]},{"glosses":["lamp"],"tags":["masculine"]}]}
+{"word":"paharati","pos":"verb","head_templates":[{"expansion":"paharati"}],"senses":[{"glosses":["to strike, hit, beat"]}]}
+{"word":"pahīna","pos":"adj","head_templates":[{"expansion":"pahīna"}],"senses":[{"glosses":["past participle of pajahati (“to renounce”)"],"tags":["form-of","participle","past"]},{"glosses":["abandoned"]},{"glosses":["eliminated"]}]}
+{"word":"pajahati","pos":"verb","head_templates":[{"expansion":"pajahati (root hā, first conjugation)"}],"senses":[{"glosses":["to give up"],"tags":["conjugation-1"]},{"glosses":["to renounce"],"tags":["conjugation-1"]},{"glosses":["to forsake"],"tags":["conjugation-1"]}]}
+{"word":"pajahati","pos":"adj","head_templates":[{"expansion":"pajahati"}],"senses":[{"glosses":["masculine/neuter locative singular of pajahant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"pajā","pos":"noun","head_templates":[{"expansion":"pajā f"}],"senses":[{"glosses":["progeny"],"tags":["feminine"]},{"glosses":["race"],"tags":["feminine"]},{"glosses":["mankind"],"tags":["feminine"]}]}
+{"word":"pajānāti","pos":"verb","head_templates":[{"expansion":"pajānāti"}],"senses":[{"glosses":["to know, understand"]},{"glosses":["to discern, distinguish"]},{"glosses":["to find out"]}]}
+{"word":"palita","pos":"adj","head_templates":[{"expansion":"palita"}],"senses":[{"glosses":["grey"]}]}
+{"word":"palāsa","pos":"noun","head_templates":[{"expansion":"palāsa m or n"}],"senses":[{"glosses":["leaf"],"tags":["masculine","neuter"]}]}
+{"word":"palāsa","pos":"noun","head_templates":[{"expansion":"palāsa n"}],"senses":[{"glosses":["foliage"],"tags":["neuter"]}]}
+{"word":"palāsa","pos":"noun","head_templates":[{"expansion":"palāsa m"}],"senses":[{"glosses":["bastard teak, i.e. Butea monosperma, formerly known as Butea frondosa"],"tags":["masculine"]}]}
+{"word":"palāsa","pos":"adj","head_templates":[{"expansion":"palāsa"}],"senses":[{"glosses":["green"]}]}
+{"word":"palāsa","pos":"noun","head_templates":[{"expansion":"palāsa m"}],"senses":[{"glosses":["alternative form of paḷāsa (“mercilessness”)"],"tags":["alt-of","alternative","masculine"]}]}
+{"word":"pamāda","pos":"noun","head_templates":[{"expansion":"pamāda m"}],"senses":[{"glosses":["carelessness"],"tags":["masculine"]},{"glosses":["indifference"],"tags":["masculine"]}]}
+{"word":"pana","pos":"particle","head_templates":[{"expansion":"pana"}],"senses":[{"glosses":["but, yet, on the other hand"]},{"glosses":["moreover"]}]}
+{"word":"papañca","pos":"noun","head_templates":[{"expansion":"papañca m"}],"senses":[{"glosses":["obstacle, impediment"],"tags":["masculine"]},{"glosses":["proliferation of thought or reactions, or the expansion of thoughts, reactions, and diffuseness, as an obstacle to spiritual progress"],"tags":["masculine"]}]}
+{"word":"pappoti","pos":"verb","head_templates":[{"expansion":"pappoti (root ap, sixth conjugation)"}],"senses":[{"glosses":["Fragmentary contraction of pāpuṇāti (“to obtain”), which see for forms and usage."],"tags":["conjugation-6"]}]}
+{"word":"para","pos":"adj","head_templates":[{"expansion":"para"}],"senses":[{"glosses":["other, another"]},{"glosses":["alien"]},{"glosses":["outsider"]},{"glosses":["further (on)"]}]}
+{"word":"parama","pos":"adj","head_templates":[{"expansion":"parama"}],"senses":[{"glosses":["superior, best, excellent"]}]}
+{"word":"paritassati","pos":"verb","head_templates":[{"expansion":"paritassati (root tas, third conjugation)"}],"senses":[{"glosses":["to tremble, to be afraid"],"tags":["conjugation-3"]},{"glosses":["to be excited"],"tags":["conjugation-3"]}]}
+{"word":"passati","pos":"verb","head_templates":[{"expansion":"passati (root pas, third conjugation)"}],"senses":[{"glosses":["to see"],"tags":["conjugation-3"]}]}
+{"word":"passati","pos":"adj","head_templates":[{"expansion":"passati"}],"senses":[{"glosses":["masculine and neuter locative singular of passant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"pasu","pos":"noun","head_templates":[{"expansion":"pasu m"}],"senses":[{"glosses":["cattle"],"tags":["masculine"]}]}
+{"word":"pasāda","pos":"noun","head_templates":[{"expansion":"pasāda m"}],"senses":[{"glosses":["brightness, clearness"],"tags":["masculine"]},{"glosses":["favour, grace"],"tags":["masculine"]},{"glosses":["refreshment, joy, serenity of mind"],"tags":["masculine"]},{"glosses":["faith"],"tags":["masculine"]}]}
+{"word":"patha","pos":"noun","head_templates":[{"expansion":"patha m"}],"senses":[{"glosses":["path, road, way"],"tags":["masculine"]}]}
+{"word":"pathavī","pos":"noun","head_templates":[{"expansion":"pathavī n"}],"senses":[{"glosses":["alternative form of paṭhavī"],"tags":["alt-of","alternative","neuter"]}]}
+{"word":"patissata","pos":"adj","head_templates":[{"expansion":"patissata"}],"senses":[{"glosses":["thoughtful"]}]}
+{"word":"patita","pos":"adj","head_templates":[{"expansion":"patita"}],"senses":[{"glosses":["past participle of patati (“to fall”)"],"tags":["form-of","participle","past"]}]}
+{"word":"patiṭṭhita","pos":"adj","head_templates":[{"expansion":"patiṭṭhita"}],"senses":[{"glosses":["past participle of patiṭṭhahati (“to establish”)"],"tags":["form-of","participle","past"]},{"glosses":["standing firmly"]}]}
+{"word":"patta","pos":"noun","head_templates":[{"expansion":"patta n"}],"senses":[{"glosses":["leaf"],"tags":["neuter"]},{"glosses":["wing"],"tags":["neuter"]},{"glosses":["feather"],"tags":["neuter"]}]}
+{"word":"patta","pos":"noun","head_templates":[{"expansion":"patta m or n"}],"senses":[{"glosses":["bowl"],"tags":["masculine","neuter"]},{"glosses":["alms bowl"],"tags":["masculine","neuter"]}]}
+{"word":"patta","pos":"adj","head_templates":[{"expansion":"patta"}],"senses":[{"glosses":["past participle of pāpuṇāti (“to reach”)"],"tags":["form-of","participle","past"]}]}
+{"word":"pavara","pos":"adj","head_templates":[{"expansion":"pavara"}],"senses":[{"glosses":["excellent, noble"]}]}
+{"word":"pavisati","pos":"verb","head_templates":[{"expansion":"pavisati"}],"senses":[{"glosses":["to enter, to go in."]}]}
+{"word":"payirupāsati","pos":"verb","head_templates":[{"expansion":"payirupāsati (root ās, first conjugation)"}],"senses":[{"glosses":["to sit beside, to attend on, to associate with, to serve, to honour"],"tags":["conjugation-1"]},{"glosses":["to visit (for the above purposes)"],"tags":["conjugation-1"]}]}
+{"word":"payirupāsati","pos":"adj","head_templates":[{"expansion":"payirupāsati"}],"senses":[{"glosses":["masculine/neuter locative singular of payirupāsant, present active participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"pañca","pos":"num","head_templates":[{"expansion":"pañca"}],"senses":[{"glosses":["five"]}]}
+{"word":"pañcama","pos":"num","head_templates":[{"expansion":"pañcama"}],"senses":[{"glosses":["fifth"]}]}
+{"word":"paññā","pos":"noun","head_templates":[{"expansion":"paññā f"}],"senses":[{"glosses":["wisdom"],"tags":["feminine"]},{"glosses":["insight, understanding"],"tags":["feminine"]},{"glosses":["transcendental wisdom (MWB.)"],"tags":["feminine"]}]}
+{"word":"paṇḍita","pos":"noun","head_templates":[{"expansion":"paṇḍita m"}],"senses":[{"glosses":["wise man"],"tags":["masculine"]}]}
+{"word":"paṇḍu","pos":"adj","head_templates":[{"expansion":"paṇḍu"}],"senses":[{"glosses":["pale-yellow, yellowish"]}]}
+{"word":"paṭipajjati","pos":"verb","head_templates":[{"expansion":"paṭipajjati (root pad, third conjugation)"}],"senses":[{"glosses":["to start along a path"],"tags":["conjugation-3"]},{"glosses":["to follow a method"],"tags":["conjugation-3"]}]}
+{"word":"paṭipanna","pos":"adj","head_templates":[{"expansion":"paṭipanna"}],"senses":[{"glosses":["past participle of paṭipajjati"],"tags":["form-of","participle","past"]},{"glosses":["having entered upon a path or course"]},{"glosses":["going along"]},{"glosses":["following a method"]}]}
+{"word":"pema","pos":"noun","head_templates":[{"expansion":"pema m or n"}],"senses":[{"glosses":["love, affection"],"tags":["masculine","neuter"]}]}
+{"word":"peyyāla","pos":"particle","head_templates":[{"expansion":"peyyāla"}],"senses":[{"glosses":["words omitted, et cetera"]}]}
+{"word":"peyyāla","pos":"noun","head_templates":[{"expansion":"peyyāla n"}],"senses":[{"glosses":["repetition"],"tags":["neuter"]},{"glosses":["discourse, formula"],"tags":["neuter"]},{"glosses":["abbreviation mark"],"tags":["neuter"]}]}
+{"word":"phala","pos":"noun","head_templates":[{"expansion":"phala n"}],"senses":[{"glosses":["fruit (of a tree)"],"tags":["neuter"]},{"glosses":["result, benefit"],"tags":["neuter"]}]}
+{"word":"phala","pos":"noun","head_templates":[{"expansion":"phala ?"}],"senses":[{"glosses":["Name of the Pali root phal"]}]}
+{"word":"pharusa","pos":"adj","head_templates":[{"expansion":"pharusa"}],"senses":[{"glosses":["harsh"]},{"glosses":["rough"]}]}
+{"word":"pheṇa","pos":"noun","head_templates":[{"expansion":"pheṇa ?"}],"senses":[{"glosses":["scum, foam, froth"]}]}
+{"word":"pi","pos":"particle","head_templates":[{"expansion":"pi"}],"senses":[{"glosses":["an emphatic particle"]}]}
+{"word":"pi","pos":"conj","head_templates":[{"expansion":"pi"}],"senses":[{"glosses":["also, even so"]},{"glosses":["even"]}]}
+{"word":"pitar","pos":"noun","head_templates":[{"expansion":"pitar m"}],"senses":[{"glosses":["father"],"tags":["masculine"]}]}
+{"word":"pivati","pos":"verb","head_templates":[{"expansion":"pivati"}],"senses":[{"glosses":["to drink"]}]}
+{"word":"piya","pos":"adj","head_templates":[{"expansion":"piya"}],"senses":[{"glosses":["dear, beloved"]},{"glosses":["pleasant, agreeable"]}]}
+{"word":"piya","pos":"noun","head_templates":[{"expansion":"piya m"}],"senses":[{"glosses":["husband"],"tags":["masculine"]}]}
+{"word":"piṇḍa","pos":"noun","head_templates":[{"expansion":"piṇḍa m"}],"senses":[{"glosses":["lump"],"tags":["masculine"]},{"glosses":["lump of food"],"tags":["masculine"]}]}
+{"word":"plavati","pos":"verb","head_templates":[{"expansion":"plavati"}],"senses":[{"glosses":["to float"]}]}
+{"word":"porisa","pos":"adj","head_templates":[{"expansion":"porisa"}],"senses":[{"glosses":["human"]},{"glosses":["fit for a person"]}]}
+{"word":"porisa","pos":"noun","head_templates":[{"expansion":"porisa m"}],"senses":[{"glosses":["alternative form of purisa"],"tags":["alt-of","alternative","masculine"]}]}
+{"word":"posa","pos":"noun","head_templates":[{"expansion":"posa m"}],"senses":[{"glosses":["man"],"tags":["masculine","poetic"]}]}
+{"word":"pubba","pos":"noun","head_templates":[{"expansion":"pubba m"}],"senses":[{"glosses":["pus"],"tags":["masculine"]}]}
+{"word":"pubba","pos":"adj","head_templates":[{"expansion":"pubba"}],"senses":[{"glosses":["former"]},{"glosses":["earlier"]},{"glosses":["eastern"]}]}
+{"word":"puggala","pos":"noun","head_templates":[{"expansion":"puggala m"}],"senses":[{"glosses":["individual"],"tags":["masculine"]},{"glosses":["person"],"tags":["masculine"]}]}
+{"word":"puna","pos":"particle","head_templates":[{"expansion":"puna"}],"senses":[{"glosses":["again"]}]}
+{"word":"punappunaṃ","pos":"adv","head_templates":[{"expansion":"punappunaṃ"}],"senses":[{"glosses":["again and again"]}]}
+{"word":"puppha","pos":"noun","head_templates":[{"expansion":"puppha n"}],"senses":[{"glosses":["flower"],"tags":["neuter"]},{"glosses":["menstrual flux"],"tags":["neuter"]}]}
+{"word":"purisa","pos":"noun","head_templates":[{"expansion":"purisa m"}],"senses":[{"glosses":["a man"],"tags":["masculine"]},{"glosses":["person"],"tags":["masculine"]}]}
+{"word":"purāṇa","pos":"adj","head_templates":[{"expansion":"purāṇa"}],"senses":[{"glosses":["old, worn out"]}]}
+{"word":"putta","pos":"noun","head_templates":[{"expansion":"putta m"}],"senses":[{"glosses":["son"],"tags":["masculine"]}]}
+{"word":"puñña","pos":"noun","head_templates":[{"expansion":"puñña n"}],"senses":[{"glosses":["merit"],"tags":["neuter"]}]}
+{"word":"puṭṭha","pos":"adj","head_templates":[{"expansion":"puṭṭha"}],"senses":[{"glosses":["fed, nourished"]}]}
+{"word":"puṭṭha","pos":"adj","head_templates":[{"expansion":"puṭṭha"}],"senses":[{"glosses":["asked"]}]}
+{"word":"pāda","pos":"noun","head_templates":[{"expansion":"pāda m or n"}],"senses":[{"glosses":["foot"],"tags":["masculine","neuter"]},{"glosses":["foot of a mountain"],"tags":["masculine","neuter"]},{"glosses":["foot of a verse; a verse typically contains four feet"],"tags":["masculine","neuter"]},{"glosses":["a coin worth a quarter of a larger valued one"],"tags":["masculine","neuter"]}]}
+{"word":"pāpa","pos":"adj","head_templates":[{"expansion":"pāpa"}],"senses":[{"glosses":["evil, sinful"]}]}
+{"word":"pāpa","pos":"noun","head_templates":[{"expansion":"pāpa n"}],"senses":[{"glosses":["a sin, bad deed"],"tags":["neuter"]}]}
+{"word":"pāpaka","pos":"adj","head_templates":[{"expansion":"pāpaka"}],"senses":[{"glosses":["evil"]}]}
+{"word":"pāpuṇāti","pos":"verb","head_templates":[{"expansion":"pāpuṇāti (root ap, fourth conjugation)"}],"senses":[{"glosses":["to reach"],"tags":["conjugation-4"]},{"glosses":["to attain"],"tags":["conjugation-4"]}]}
+{"word":"pāra","pos":"adv","head_templates":[{"expansion":"pāra"}],"senses":[{"glosses":["beyond, across"]}]}
+{"word":"pāra","pos":"prep","head_templates":[{"expansion":"pāra"}],"senses":[{"glosses":["beyond, across"]}]}
+{"word":"pāra","pos":"noun","head_templates":[{"expansion":"pāra n"}],"senses":[{"glosses":["the other side"],"tags":["neuter"]},{"glosses":["the other bank"],"tags":["neuter"]}]}
+{"word":"pāragū","pos":"adj","head_templates":[{"expansion":"pāragū"}],"senses":[{"glosses":["gone beyond, passed, crossed"]},{"glosses":["accomplished, versed"]}]}
+{"word":"pāsāda","pos":"noun","head_templates":[{"expansion":"pāsāda m"}],"senses":[{"glosses":["a lofty platform, a terrace, a palace"],"tags":["masculine"]}]}
+{"word":"pāṇa","pos":"noun","head_templates":[{"expansion":"pāṇa m"}],"senses":[{"glosses":["breath"],"tags":["masculine"]},{"glosses":["life"],"tags":["masculine"]},{"glosses":["living being"],"tags":["masculine"]}]}
+{"word":"pīti","pos":"noun","head_templates":[{"expansion":"pīti f"}],"senses":[{"glosses":["joy, delight, pleasure"],"tags":["feminine"]}]}
+{"word":"pūjeti","pos":"verb","head_templates":[{"expansion":"pūjeti (root pūj, seventh conjugation)"}],"senses":[{"glosses":["to honour"],"tags":["conjugation-7"]},{"glosses":["to respect"],"tags":["conjugation-7"]},{"glosses":["to make an offering with respect"],"tags":["conjugation-7"]}]}
+{"word":"pūjā","pos":"noun","head_templates":[{"expansion":"pūjā f"}],"senses":[{"glosses":["veneration"],"tags":["feminine"]},{"glosses":["homage"],"tags":["feminine"]},{"glosses":["devotional offering"],"tags":["feminine"]}]}
+{"word":"rahada","pos":"noun","head_templates":[{"expansion":"rahada m"}],"senses":[{"glosses":["lake"],"tags":["masculine"]}]}
+{"word":"raja","pos":"noun","head_templates":[{"expansion":"raja"}],"senses":[{"glosses":["vocative singular of rajas (“dust”)"],"tags":["form-of","singular","vocative"]}]}
+{"word":"rajja","pos":"noun","head_templates":[{"expansion":"rajja n"}],"senses":[{"glosses":["kingship, rule, reign"],"tags":["neuter"]},{"glosses":["kingdom"],"tags":["neuter"]}]}
+{"word":"rakkhati","pos":"verb","head_templates":[{"expansion":"rakkhati (root rakkh, first conjugation)"}],"senses":[{"glosses":["to protect"],"tags":["conjugation-1"]}]}
+{"word":"ramati","pos":"verb","head_templates":[{"expansion":"ramati"}],"senses":[{"glosses":["to play, recreate, to amuse oneself"]},{"glosses":["to frolic, delight"]}]}
+{"word":"rasa","pos":"noun","head_templates":[{"expansion":"rasa m"}],"senses":[{"glosses":["taste, flavor"],"tags":["masculine"]},{"glosses":["juice"],"tags":["masculine"]},{"glosses":["mercury"],"tags":["masculine"]}]}
+{"word":"rassa","pos":"adj","head_templates":[{"expansion":"rassa"}],"senses":[{"glosses":["short"]}]}
+{"word":"rassa","pos":"noun","head_templates":[{"expansion":"rassa"}],"senses":[{"glosses":["genitive/dative singular of ra (“Pali letter 'r'”)"],"tags":["dative","form-of","genitive","singular"]}]}
+{"word":"ratha","pos":"noun","head_templates":[{"expansion":"ratha m"}],"senses":[{"glosses":["a chariot, a car"],"tags":["masculine"]}]}
+{"word":"ratha","pos":"noun","head_templates":[{"expansion":"ratha m"}],"senses":[{"glosses":["delight, pleasure"],"tags":["masculine"]}]}
+{"word":"rati","pos":"noun","head_templates":[{"expansion":"rati f"}],"senses":[{"glosses":["love, attachment, pleasure, liking for, fondness of"],"tags":["feminine"]}]}
+{"word":"ratti","pos":"noun","head_templates":[{"expansion":"ratti f"}],"senses":[{"glosses":["night"],"tags":["feminine"]}]}
+{"word":"raṭṭha","pos":"noun","head_templates":[{"expansion":"raṭṭha n"}],"senses":[{"glosses":["country, reign, kingdom"],"tags":["neuter"]}]}
+{"word":"raṭṭha","pos":"noun","head_templates":[{"expansion":"raṭṭha m"}],"senses":[{"glosses":["people in the country, population, inhabitant"],"tags":["masculine"]}]}
+{"word":"roga","pos":"noun","head_templates":[{"expansion":"roga m"}],"senses":[{"glosses":["illness, disease"],"tags":["masculine"]}]}
+{"word":"rukkha","pos":"noun","head_templates":[{"expansion":"rukkha m"}],"senses":[{"glosses":["tree"],"tags":["masculine"]}]}
+{"word":"rāga","pos":"noun","head_templates":[{"expansion":"rāga m"}],"senses":[{"glosses":["colour; hue; dye"],"tags":["masculine"]},{"glosses":["lust; attachment"],"tags":["masculine"]}]}
+{"word":"rāja","pos":"noun","head_templates":[{"expansion":"rāja"}],"senses":[{"glosses":["vocative singular of rājan (“king”)"],"tags":["form-of","singular","vocative"]},{"glosses":["combining form of rājan (“king”)"],"tags":["form-of","in-compounds"]}]}
+{"word":"rūpa","pos":"noun","head_templates":[{"expansion":"rūpa n"}],"senses":[{"glosses":["form, figure, material form"],"tags":["neuter"]}]}
+{"word":"sa","pos":"pron","head_templates":[{"expansion":"sa"}],"senses":[{"glosses":["he, it"]}]}
+{"word":"sa","pos":"adj","head_templates":[{"expansion":"sa"}],"senses":[{"glosses":["masculine nominative singular of ta (“that”)"],"tags":["form-of","masculine","nominative","singular"]}]}
+{"word":"sa","pos":"noun","head_templates":[{"expansion":"sa"}],"senses":[{"glosses":["vocative singular of san (“dog”)"],"tags":["form-of","singular","vocative"]}]}
+{"word":"sabba","pos":"adj","head_templates":[{"expansion":"sabba"}],"senses":[{"glosses":["whole"]},{"glosses":["all"]}]}
+{"word":"sabbadhi","pos":"adv","head_templates":[{"expansion":"sabbadhi"}],"senses":[{"glosses":["everywhere"]}]}
+{"word":"sabbadā","pos":"particle","head_templates":[{"expansion":"sabbadā"}],"senses":[{"glosses":["always"]}]}
+{"word":"sabbaso","pos":"adv","head_templates":[{"expansion":"sabbaso"}],"senses":[{"glosses":["in every respect"]}]}
+{"word":"sacca","pos":"noun","head_templates":[{"expansion":"sacca n"}],"senses":[{"glosses":["truth"],"tags":["neuter"]}]}
+{"word":"sacca","pos":"adj","head_templates":[{"expansion":"sacca"}],"senses":[{"glosses":["true"]},{"glosses":["real"]}]}
+{"word":"sace","pos":"conj","head_templates":[{"expansion":"sace"}],"senses":[{"glosses":["if"]}]}
+{"word":"sadda","pos":"noun","head_templates":[{"expansion":"sadda m"}],"senses":[{"glosses":["sound, word"],"tags":["masculine"]}]}
+{"word":"saddha","pos":"adj","head_templates":[{"expansion":"saddha"}],"senses":[{"glosses":["believing"]}]}
+{"word":"saddhiṃ","pos":"particle","head_templates":[{"expansion":"saddhiṃ"}],"senses":[{"glosses":["together"]}]}
+{"word":"saddhiṃ","pos":"postp","head_templates":[{"expansion":"saddhiṃ"}],"senses":[{"glosses":["with, in the company of"]}]}
+{"word":"saddhā","pos":"noun","head_templates":[{"expansion":"saddhā f"}],"senses":[{"glosses":["faith, confidence"],"tags":["feminine"]}]}
+{"word":"sadevaka","pos":"adj","head_templates":[{"expansion":"sadevaka"}],"senses":[{"glosses":["with gods"]}]}
+{"word":"sadā","pos":"particle","head_templates":[{"expansion":"sadā"}],"senses":[{"glosses":["always"]}]}
+{"word":"sagga","pos":"noun","head_templates":[{"expansion":"sagga m"}],"senses":[{"glosses":["a place of happiness; heaven"],"tags":["masculine"]}]}
+{"word":"saha","pos":"conj","head_templates":[{"expansion":"saha"}],"senses":[{"glosses":["together with"]}]}
+{"word":"sahassa","pos":"num","head_templates":[{"expansion":"sahassa n"}],"senses":[{"glosses":["thousand"],"tags":["neuter"]}]}
+{"word":"sahāya","pos":"noun","head_templates":[{"expansion":"sahāya m"}],"senses":[{"glosses":["companion"],"tags":["masculine"]}]}
+{"word":"sakka","pos":"name","head_templates":[{"expansion":"sakka m"}],"senses":[{"glosses":["Indra"],"tags":["masculine"]}]}
+{"word":"sakka","pos":"adj","head_templates":[{"expansion":"sakka"}],"senses":[{"glosses":["gerundive of sakkoti, sakkati, sakkuṇāti, and sakkuṇoti (“to be able”)"]},{"glosses":["able"]},{"glosses":["possible"]}]}
+{"word":"sakkā","pos":"name","head_templates":[{"expansion":"sakkā"}],"senses":[{"glosses":["ablative singular of sakka (“Indra”)"],"tags":["ablative","form-of","singular"]}]}
+{"word":"sakkā","pos":"adj","head_templates":[{"expansion":"sakkā"}],"senses":[{"glosses":["ablative singular masculine/neuter of sakka, which is gerundive of sakkoti, sakkati, sakkuṇāti, and sakkuṇoti (“to be able”)"],"tags":["ablative","form-of","masculine","neuter","singular"]},{"glosses":["nominative plural masculine of sakka, which is gerundive of sakkoti, sakkati, sakkuṇāti, and sakkuṇoti (“to be able”)"],"tags":["form-of","masculine","nominative","plural"]},{"glosses":["nominative singular feminine & nominative accusative plural feminine of sakka, which is gerundive of sakkoti, sakkati, sakkuṇāti, and sakkuṇoti (“to be able”)"]},{"glosses":["inflection of sakka (“able”):","ablative singular masculine/neuter"],"tags":["ablative","form-of","masculine","neuter","singular"]},{"glosses":["inflection of sakka (“able”):","nominative plural masculine"],"tags":["form-of","masculine","nominative","plural"]},{"glosses":["inflection of sakka (“able”):","nominative feminine singular & nominative/accusative plural feminine"],"tags":["form-of"]}]}
+{"word":"sakkā","pos":"adj","head_templates":[{"expansion":"sakkā"}],"senses":[{"glosses":["possible"]}]}
+{"word":"sakkāra","pos":"noun","head_templates":[{"expansion":"sakkāra m"}],"senses":[{"glosses":["honor"],"tags":["masculine"]},{"glosses":["hospitality"],"tags":["masculine"]}]}
+{"word":"sakuṇa","pos":"noun","head_templates":[{"expansion":"sakuṇa m"}],"senses":[{"glosses":["bird"],"tags":["masculine"]}]}
+{"word":"salla","pos":"noun","head_templates":[{"expansion":"salla n or m"}],"senses":[{"glosses":["dart, javelin"],"tags":["masculine","neuter"]},{"glosses":["arrow"],"tags":["masculine","neuter"]},{"glosses":["stake, splinter,"],"tags":["masculine","neuter"]},{"glosses":["porcupine quill"],"tags":["masculine","neuter"]}]}
+{"word":"salla","pos":"noun","head_templates":[{"expansion":"salla m"}],"senses":[{"glosses":["porcupine"],"tags":["masculine"]}]}
+{"word":"sama","pos":"adj","head_templates":[{"expansion":"sama"}],"senses":[{"glosses":["even, level"]},{"glosses":["like, equal, the same"]},{"glosses":["impartial"]}]}
+{"word":"samagga","pos":"adj","head_templates":[{"expansion":"samagga"}],"senses":[{"glosses":["united, being in harmony"]}]}
+{"word":"samaya","pos":"noun","head_templates":[{"expansion":"samaya m"}],"senses":[{"glosses":["time, occasion"],"tags":["masculine"]}]}
+{"word":"samaṇa","pos":"noun","head_templates":[{"expansion":"samaṇa m (feminine samaṇī)"}],"senses":[{"glosses":["samana, sramana, a person who has abandoned society and property for religious reasons but does not follow the Vedas"],"tags":["masculine"]},{"glosses":["ascetic, mendicant, an adherent of similarly austere religious practices in other contexts"],"tags":["masculine"]},{"glosses":["recluse, any person who similarly abandons society"],"tags":["masculine"]}]}
+{"word":"samaṇa","pos":"noun","head_templates":[{"expansion":"samaṇa n"}],"senses":[{"glosses":["peace; tranquillity"],"tags":["neuter"]},{"glosses":["extinguishment"],"tags":["neuter"]}]}
+{"word":"sambodhi","pos":"noun","head_templates":[{"expansion":"sambodhi f"}],"senses":[{"glosses":["enlightenment"],"tags":["feminine"]}]}
+{"word":"sambuddha","pos":"adj","head_templates":[{"expansion":"sambuddha"}],"senses":[{"glosses":["understood clearly, known perfectly"]},{"glosses":["understanding thoroughly, enlightened"]}]}
+{"word":"sambuddha","pos":"noun","head_templates":[{"expansion":"sambuddha m"}],"senses":[{"glosses":["the Omniscient One"],"tags":["masculine"]}]}
+{"word":"samiddhi","pos":"noun","head_templates":[{"expansion":"samiddhi f"}],"senses":[{"glosses":["success"],"tags":["feminine"]},{"glosses":["prosperity"],"tags":["feminine"]}]}
+{"word":"sammati","pos":"verb","head_templates":[{"expansion":"sammati (root sam, third conjugation)"}],"senses":[{"glosses":["to be appeased, to be calmed"],"tags":["conjugation-3"]},{"glosses":["to cease"],"tags":["conjugation-3"]},{"glosses":["to rest"],"tags":["conjugation-3"]},{"glosses":["to dwell"],"tags":["conjugation-3"]}]}
+{"word":"sammati","pos":"verb","head_templates":[{"expansion":"sammati (root sam, third conjugation)"}],"senses":[{"glosses":["to be tired"],"tags":["conjugation-3"]}]}
+{"word":"sammati","pos":"verb","head_templates":[{"expansion":"sammati (root sam, third conjugation)"}],"senses":[{"glosses":["to work"],"tags":["conjugation-3"]},{"glosses":["to be satisfactory"],"tags":["conjugation-3"]}]}
+{"word":"sammati","pos":"adj","head_templates":[{"expansion":"sammati"}],"senses":[{"glosses":["masculine and neuter locative singular of sammant, present participle of the verbs above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"sammā","pos":"particle","head_templates":[{"expansion":"sammā"}],"senses":[{"glosses":["properly, rightly, thoroughly"]}]}
+{"word":"sampanna","pos":"adj","head_templates":[{"expansion":"sampanna"}],"senses":[{"glosses":["past participle of sampajjati (“to succeed”)"],"tags":["form-of","participle","past"]},{"glosses":["successful, complete"]},{"glosses":["endowed with, rich"]},{"glosses":["sweet, delicious"]}]}
+{"word":"samudda","pos":"noun","head_templates":[{"expansion":"samudda m"}],"senses":[{"glosses":["the ocean, sea, a large body of water"],"tags":["masculine"]},{"glosses":["a large quantity of something"],"tags":["figuratively","masculine"]}]}
+{"word":"samā","pos":"noun","head_templates":[{"expansion":"samā f"}],"senses":[{"glosses":["year"],"tags":["feminine"]}]}
+{"word":"samā","pos":"adj","head_templates":[{"expansion":"samā"}],"senses":[{"glosses":["masculine/neuter ablative singular of sama"],"tags":["ablative","form-of","masculine","neuter","singular"]},{"glosses":["masculine nominative/vocative plural of sama"],"tags":["form-of","masculine","nominative","plural","vocative"]},{"glosses":["feminine nominative singular/plural of sama"],"tags":["feminine","form-of","nominative","plural","singular"]},{"glosses":["feminine vocative/accusative plural of sama"]}]}
+{"word":"samādiyati","pos":"verb","head_templates":[{"expansion":"samādiyati (root ādā, third conjugation)"}],"senses":[{"glosses":["to take with oneself"],"tags":["conjugation-3"]},{"glosses":["to take upon oneself"],"tags":["conjugation-3"]}]}
+{"word":"samādiyati","pos":"adj","head_templates":[{"expansion":"samādiyati"}],"senses":[{"glosses":["masculine/neuter locative singular of samādiyant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"sanantana","pos":"adj","head_templates":[{"expansion":"sanantana"}],"senses":[{"glosses":["perpetual"]},{"glosses":["primeval"]}]}
+{"word":"sandhi","pos":"noun","head_templates":[{"expansion":"sandhi f"}],"senses":[{"glosses":["union"],"tags":["feminine"]},{"glosses":["junction"],"tags":["feminine"]},{"glosses":["joint"],"tags":["feminine"]},{"glosses":["connection"],"tags":["feminine"]},{"glosses":["agreement"],"tags":["feminine"]},{"glosses":["sandhi"],"tags":["feminine"]}]}
+{"word":"sanna","pos":"adj","head_templates":[{"expansion":"sanna"}],"senses":[{"glosses":["past participle of sandati (“to flow”)"],"tags":["form-of","participle","past"]}]}
+{"word":"sanna","pos":"adj","head_templates":[{"expansion":"sanna"}],"senses":[{"glosses":["past participle of sīdati (“to sink”)"],"tags":["form-of","participle","past"]}]}
+{"word":"santa","pos":"adj","head_templates":[{"expansion":"santa"}],"senses":[{"glosses":["present active participle of atthi (“to be”)"],"tags":["active","form-of","participle","present"]},{"glosses":["true"]},{"glosses":["good"]}]}
+{"word":"santa","pos":"adj","head_templates":[{"expansion":"santa"}],"senses":[{"glosses":["past participle of sammati (“to be calmed; to dwell”)"],"tags":["form-of","participle","past"]},{"glosses":["calmed"]},{"glosses":["tranquil"]}]}
+{"word":"santa","pos":"adj","head_templates":[{"expansion":"santa"}],"senses":[{"glosses":["past participle of sammati (“to be tired”)"],"tags":["form-of","participle","past"]},{"glosses":["tired, exhausted"]}]}
+{"word":"santhava","pos":"noun","head_templates":[{"expansion":"santhava m"}],"senses":[{"glosses":["acquaintance, intimacy, friendship"],"tags":["masculine"]}]}
+{"word":"santi","pos":"noun","head_templates":[{"expansion":"santi f"}],"senses":[{"glosses":["peace"],"tags":["feminine"]},{"glosses":["tranquillity"],"tags":["feminine"]}]}
+{"word":"santi","pos":"verb","head_templates":[{"expansion":"santi"}],"senses":[{"glosses":["present third-person plural of atthi"],"tags":["form-of","plural","present","third-person"]}]}
+{"word":"santi","pos":"adj","head_templates":[{"expansion":"santi"}],"senses":[{"glosses":["vocative singular feminine of santa, which is present active participle of atthi (“to be”)"],"tags":["feminine","form-of","singular","vocative"]}]}
+{"word":"sara","pos":"noun","head_templates":[{"expansion":"sara m"}],"senses":[{"glosses":["a kind of reed used for arrows"],"tags":["masculine"]},{"glosses":["arrow (originally made of aforementioned reed)"],"tags":["masculine"]}]}
+{"word":"sara","pos":"noun","head_templates":[{"expansion":"sara m"}],"senses":[{"glosses":["sound"],"tags":["masculine"]},{"glosses":["vowel"],"tags":["masculine"]}]}
+{"word":"sara","pos":"noun","head_templates":[{"expansion":"sara m"}],"senses":[{"glosses":["alternative citation form of saras (“lake”)"],"tags":["masculine"]}]}
+{"word":"saraṇa","pos":"noun","head_templates":[{"expansion":"saraṇa n"}],"senses":[{"glosses":["protection, refuge"],"tags":["neuter"]},{"glosses":["a shelter"],"tags":["neuter"]}]}
+{"word":"sarīra","pos":"noun","head_templates":[{"expansion":"sarīra n"}],"senses":[{"glosses":["body (of human)"],"tags":["neuter"]}]}
+{"word":"sasa","pos":"noun","head_templates":[{"expansion":"sasa m"}],"senses":[{"glosses":["hare"],"tags":["masculine"]}]}
+{"word":"sassamaṇabrāhmaṇa","pos":"adj","head_templates":[{"expansion":"sassamaṇabrāhmaṇa"}],"senses":[{"glosses":["including religious teachers and brahmans"]}]}
+{"word":"sassata","pos":"adj","head_templates":[{"expansion":"sassata"}],"senses":[{"glosses":["eternal"]}]}
+{"word":"sata","pos":"num","head_templates":[{"expansion":"sata n"}],"senses":[{"glosses":["hundred"],"tags":["neuter"]}]}
+{"word":"sati","pos":"noun","head_templates":[{"expansion":"sati f"}],"senses":[{"glosses":["memory, recognition, consciousness"],"tags":["feminine"]},{"glosses":["intentness of mind, wakefulness of mind, lucidity of mind"],"tags":["feminine"]},{"glosses":["mindfulness, alertness"],"tags":["feminine"]},{"glosses":["self-possession, self-consciousness"],"tags":["feminine"]}]}
+{"word":"sati","pos":"adj","head_templates":[{"expansion":"sati"}],"senses":[{"glosses":["locative singular masculine/neuter of santa, which is present active participle of atthi (“to be”)"],"tags":["form-of","locative","masculine","neuter","singular"]},{"glosses":["locative/vocative singular feminine of santa, which is present active participle of atthi (“to be”)"],"tags":["feminine","form-of","locative","singular","vocative"]}]}
+{"word":"satta","pos":"num","head_templates":[{"expansion":"satta"}],"senses":[{"glosses":["seven"]}]}
+{"word":"satta","pos":"noun","head_templates":[{"expansion":"satta m"}],"senses":[{"glosses":["creature, living being"],"tags":["masculine"]}]}
+{"word":"satta","pos":"adj","head_templates":[{"expansion":"satta"}],"senses":[{"glosses":["able, strong"]}]}
+{"word":"sattha","pos":"num","head_templates":[{"expansion":"sattha"}],"senses":[{"glosses":["seventh"]}]}
+{"word":"sattha","pos":"noun","head_templates":[{"expansion":"sattha n"}],"senses":[{"glosses":["sword"],"tags":["neuter"]}]}
+{"word":"sattha","pos":"noun","head_templates":[{"expansion":"sattha"}],"senses":[{"glosses":["vocative singular of satthar"],"tags":["form-of","singular","vocative"]}]}
+{"word":"savana","pos":"noun","head_templates":[{"expansion":"savana n"}],"senses":[{"glosses":["hearing, listening"],"tags":["neuter"]},{"glosses":["ear"],"tags":["neuter"]}]}
+{"word":"savana","pos":"noun","head_templates":[{"expansion":"savana n"}],"senses":[{"glosses":["flowing"],"tags":["neuter"]}]}
+{"word":"savati","pos":"verb","head_templates":[{"expansion":"savati (root su, first conjugation)"}],"senses":[{"glosses":["to flow, run"],"tags":["conjugation-1"]}]}
+{"word":"sayana","pos":"noun","head_templates":[{"expansion":"sayana n"}],"senses":[{"glosses":["sleeping"],"tags":["neuter"]},{"glosses":["bed"],"tags":["neuter"]}]}
+{"word":"saññā","pos":"noun","head_templates":[{"expansion":"saññā f"}],"senses":[{"glosses":["awareness"],"tags":["feminine"]},{"glosses":["intellect"],"tags":["feminine"]},{"glosses":["sign, gesture"],"tags":["feminine"]},{"glosses":["name"],"tags":["feminine"]}]}
+{"word":"saṃsagga","pos":"noun","head_templates":[{"expansion":"saṃsagga m"}],"senses":[{"glosses":["contact"],"tags":["masculine"]}]}
+{"word":"saṃsāra","pos":"noun","head_templates":[{"expansion":"saṃsāra m"}],"senses":[{"glosses":["transmigration"],"tags":["masculine"]}]}
+{"word":"saṃvacchara","pos":"noun","head_templates":[{"expansion":"saṃvacchara m"}],"senses":[{"glosses":["a year"],"tags":["masculine"]}]}
+{"word":"saṃvara","pos":"noun","head_templates":[{"expansion":"saṃvara m"}],"senses":[{"glosses":["restraint"],"tags":["masculine"]}]}
+{"word":"saṃvuta","pos":"adj","head_templates":[{"expansion":"saṃvuta"}],"senses":[{"glosses":["past participle of saṃvarati (“to restrain”)"],"tags":["form-of","participle","past"]},{"glosses":["restrained"]}]}
+{"word":"saṃyama","pos":"noun","head_templates":[{"expansion":"saṃyama m"}],"senses":[{"glosses":["restraint, self-control, abstinence"],"tags":["masculine"]},{"glosses":["niggardliness"],"tags":["masculine"]}]}
+{"word":"saṃyojana","pos":"noun","head_templates":[{"expansion":"saṃyojana n"}],"senses":[{"glosses":["bond, fetter"],"tags":["neuter"]},{"glosses":["metaphorical bond that ties man to the wheel of transmigration"],"tags":["neuter"]}]}
+{"word":"saṅga","pos":"noun","head_templates":[{"expansion":"saṅga m"}],"senses":[{"glosses":["attachment"],"tags":["masculine"]},{"glosses":["clinging"],"tags":["masculine"]}]}
+{"word":"saṅgha","pos":"noun","head_templates":[{"expansion":"saṅgha m"}],"senses":[{"glosses":["multitude, assemblage of people"],"tags":["masculine"]},{"glosses":["sangha"],"tags":["masculine"]}]}
+{"word":"seti","pos":"verb","head_templates":[{"expansion":"seti (root si, first conjugation)"}],"senses":[{"glosses":["to sleep"],"tags":["conjugation-1"]},{"glosses":["to lie down"],"tags":["conjugation-1"]}]}
+{"word":"seti","pos":"adj","head_templates":[{"expansion":"seti"}],"senses":[{"glosses":["masculine and neuter locative singular of sent, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"sevati","pos":"verb","head_templates":[{"expansion":"sevati"}],"senses":[{"glosses":["indulge in, pursue"]}]}
+{"word":"seṭṭha","pos":"adj","head_templates":[{"expansion":"seṭṭha"}],"senses":[{"glosses":["best, excellent"]}]}
+{"word":"siras","pos":"noun","head_templates":[{"expansion":"siras m or n"}],"senses":[{"glosses":["head"],"tags":["masculine","neuter"]}]}
+{"word":"sita","pos":"noun","head_templates":[{"expansion":"sita n"}],"senses":[{"glosses":["smile"],"tags":["neuter"]}]}
+{"word":"sita","pos":"adj","head_templates":[{"expansion":"sita"}],"senses":[{"glosses":["white"]}]}
+{"word":"sita","pos":"adj","head_templates":[{"expansion":"sita"}],"senses":[{"glosses":["past participle of sinoti (“to bind”)"],"tags":["form-of","participle","past"]}]}
+{"word":"sita","pos":"adj","head_templates":[{"expansion":"sita"}],"senses":[{"glosses":["clinging to, devoted to"]},{"glosses":["resting upon"]}]}
+{"word":"sita","pos":"adj","head_templates":[{"expansion":"sita"}],"senses":[{"glosses":["sharp"]}]}
+{"word":"sithila","pos":"adj","head_templates":[{"expansion":"sithila"}],"senses":[{"glosses":["loose"]},{"glosses":["lax"]},{"glosses":["yielding"]}]}
+{"word":"sitta","pos":"adj","head_templates":[{"expansion":"sitta"}],"senses":[{"glosses":["sprinkled"]}]}
+{"word":"siñcati","pos":"verb","head_templates":[{"expansion":"siñcati"}],"senses":[{"glosses":["to sprinkle"],"tags":["transitive"]}]}
+{"word":"socati","pos":"verb","head_templates":[{"expansion":"socati (root suc, first conjugation)"}],"senses":[{"glosses":["to grieve"],"tags":["conjugation-1"]},{"glosses":["to mourn"],"tags":["conjugation-1"]}]}
+{"word":"soka","pos":"noun","head_templates":[{"expansion":"soka m"}],"senses":[{"glosses":["grief, sorrow, mourning"],"tags":["masculine"]}]}
+{"word":"somanassa","pos":"noun","head_templates":[{"expansion":"somanassa n"}],"senses":[{"glosses":["gladness"],"tags":["neuter"]},{"glosses":["delight"],"tags":["neuter"]},{"glosses":["happiness"],"tags":["neuter"]}]}
+{"word":"sota","pos":"noun","head_templates":[{"expansion":"sota n"}],"senses":[{"glosses":["ear"],"tags":["neuter"]}]}
+{"word":"sota","pos":"noun","head_templates":[{"expansion":"sota n"}],"senses":[{"glosses":["stream"],"tags":["neuter"]},{"glosses":["current"],"tags":["neuter"]},{"glosses":["flood"],"tags":["neuter"]}]}
+{"word":"sotthi","pos":"noun","head_templates":[{"expansion":"sotthi f"}],"senses":[{"glosses":["well-being, safety, happiness"],"tags":["feminine"]}]}
+{"word":"su","pos":"root","head_templates":[{"expansion":"su"}],"senses":[{"glosses":["to hear"],"tags":["morpheme"]}]}
+{"word":"su","pos":"root","head_templates":[{"expansion":"su"}],"senses":[{"glosses":["to flow"],"tags":["morpheme"]}]}
+{"word":"suci","pos":"adj","head_templates":[{"expansion":"suci"}],"senses":[{"glosses":["pure, clean, white"]}]}
+{"word":"sudanta","pos":"adj","head_templates":[{"expansion":"sudanta"}],"senses":[{"glosses":["restrained, exercising self-restraint"]}]}
+{"word":"suddha","pos":"adj","head_templates":[{"expansion":"suddha"}],"senses":[{"glosses":["past participle of suddha (“to make pure”)"],"tags":["form-of","participle","past"]},{"glosses":["pure of heart"]},{"glosses":["mere, nothing but"]}]}
+{"word":"sugata","pos":"adj","head_templates":[{"expansion":"sugata"}],"senses":[{"glosses":["faring well"]},{"glosses":["happy"]}]}
+{"word":"sukha","pos":"adj","head_templates":[{"expansion":"sukha"}],"senses":[{"glosses":["easy"]},{"glosses":["agreeable, pleasant"]},{"glosses":["happy"]}]}
+{"word":"sukha","pos":"noun","head_templates":[{"expansion":"sukha n"}],"senses":[{"glosses":["happiness, comfort"],"tags":["neuter"]}]}
+{"word":"sukhaṃ","pos":"adj","head_templates":[{"expansion":"sukhaṃ"}],"senses":[{"glosses":["inflection of sukha (“agreeable”):","accusative singular masculine"],"tags":["accusative","form-of","masculine","singular"]},{"glosses":["inflection of sukha (“agreeable”):","nominative/accusative singular neuter"],"tags":["accusative","form-of","neuter","nominative","singular"]}]}
+{"word":"sukhaṃ","pos":"noun","head_templates":[{"expansion":"sukhaṃ"}],"senses":[{"glosses":["nominative/accusative singular of sukha (“happiness”)"],"tags":["accusative","form-of","nominative","singular"]}]}
+{"word":"sukhita","pos":"adj","head_templates":[{"expansion":"sukhita"}],"senses":[{"glosses":["past participle of sukheti (“to make happy”)"],"tags":["form-of","participle","past"]},{"glosses":["happy"]}]}
+{"word":"sukhī","pos":"adj","head_templates":[{"expansion":"sukhī"}],"senses":[{"glosses":["inflection of sukhin (“happy”):","nominative singular masculine"],"tags":["form-of","masculine","nominative","singular"]},{"glosses":["inflection of sukhin (“happy”):","nominative/vocative/accusative plural masculine/neuter"],"tags":["accusative","form-of","masculine","neuter","nominative","plural","vocative"]}]}
+{"word":"sukka","pos":"adj","head_templates":[{"expansion":"sukka"}],"senses":[{"glosses":["white"]},{"glosses":["bright"]},{"glosses":["pure"]}]}
+{"word":"sukka","pos":"noun","head_templates":[{"expansion":"sukka m"}],"senses":[{"glosses":["the planet Venus"],"tags":["masculine"]}]}
+{"word":"sukka","pos":"noun","head_templates":[{"expansion":"sukka n"}],"senses":[{"glosses":["semen"],"tags":["neuter"]}]}
+{"word":"sumedha","pos":"adj","head_templates":[{"expansion":"sumedha"}],"senses":[{"glosses":["intelligent"]}]}
+{"word":"surā","pos":"noun","head_templates":[{"expansion":"surā f"}],"senses":[{"glosses":["distilled liquor"],"tags":["feminine"]}]}
+{"word":"sutavant","pos":"adj","head_templates":[{"expansion":"sutavant"}],"senses":[{"glosses":["past active participle of suṇāti"],"tags":["active","form-of","participle","past"]},{"glosses":["learned (in religious lore)"]}]}
+{"word":"sutta","pos":"noun","head_templates":[{"expansion":"sutta n"}],"senses":[{"glosses":["thread, string"],"tags":["neuter"]},{"glosses":["sutra"],"tags":["neuter"]}]}
+{"word":"sutta","pos":"adj","head_templates":[{"expansion":"sutta"}],"senses":[{"glosses":["asleep"]}]}
+{"word":"suñña","pos":"adj","head_templates":[{"expansion":"suñña"}],"senses":[{"glosses":["empty"]},{"glosses":["void"]}]}
+{"word":"suṇāti","pos":"verb","head_templates":[{"expansion":"suṇāti (root su, fifth conjugation)"}],"senses":[{"glosses":["to hear"],"tags":["conjugation-5"]}]}
+{"word":"sādhu","pos":"adj","head_templates":[{"expansion":"sādhu"}],"senses":[{"glosses":["well"]}]}
+{"word":"sārathi","pos":"noun","head_templates":[{"expansion":"sārathi m"}],"senses":[{"glosses":["charioteer"],"tags":["masculine"]}]}
+{"word":"sāratta","pos":"adj","head_templates":[{"expansion":"sāratta"}],"senses":[{"glosses":["impassioned"]}]}
+{"word":"sāsana","pos":"noun","head_templates":[{"expansion":"sāsana n"}],"senses":[{"glosses":["teaching"],"tags":["neuter"]},{"glosses":["order"],"tags":["neuter"]},{"glosses":["message"],"tags":["neuter"]},{"glosses":["doctrine"],"tags":["neuter"]}]}
+{"word":"sāvaka","pos":"noun","head_templates":[{"expansion":"sāvaka m (feminine sāvikā)"}],"senses":[{"glosses":["holy disciple"],"tags":["masculine"]}]}
+{"word":"sīla","pos":"noun","head_templates":[{"expansion":"sīla n"}],"senses":[{"glosses":["nature; habit"],"tags":["neuter"]},{"glosses":["moral practice; code of morality"],"tags":["neuter"]}]}
+{"word":"sūra","pos":"adj","head_templates":[{"expansion":"sūra"}],"senses":[{"glosses":["valiant; courageous"]}]}
+{"word":"sūra","pos":"noun","head_templates":[{"expansion":"sūra"}],"senses":[{"glosses":["sun"]}]}
+{"word":"ta","pos":"adj","head_templates":[{"expansion":"ta"}],"senses":[{"glosses":["that"],"tags":["demonstrative"]},{"glosses":["that one"]}]}
+{"word":"ta","pos":"pron","head_templates":[{"expansion":"ta m"}],"senses":[{"glosses":["he, it, that one"],"tags":["masculine"]}]}
+{"word":"ta","pos":"pron","head_templates":[{"expansion":"ta n"}],"senses":[{"glosses":["it"],"tags":["neuter"]}]}
+{"word":"tasa","pos":"adj","head_templates":[{"expansion":"tasa"}],"senses":[{"glosses":["movable"]},{"glosses":["trembling"]}]}
+{"word":"tasa","pos":"verb","head_templates":[{"expansion":"tasa"}],"senses":[{"glosses":["imperative active second-person singular of tasati (“to tremble”)"],"tags":["active","form-of","imperative","second-person","singular"]}]}
+{"word":"tasati","pos":"verb","head_templates":[{"expansion":"tasati (root tas, first conjugation)"}],"senses":[{"glosses":["to tremble, to be afraid"],"tags":["conjugation-1"]}]}
+{"word":"tasati","pos":"adj","head_templates":[{"expansion":"tasati"}],"senses":[{"glosses":["masculine/neuter locative singular of tasant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"tasmā","pos":"conj","head_templates":[{"expansion":"tasmā"}],"senses":[{"glosses":["therefore"]}]}
+{"word":"tasmā","pos":"pron","head_templates":[{"expansion":"tasmā"}],"senses":[{"glosses":["ablative singular of ta (“him, that one”)"],"tags":["ablative","form-of","singular"]}]}
+{"word":"tasmā","pos":"adj","head_templates":[{"expansion":"tasmā"}],"senses":[{"glosses":["ablative singular masculine/neuter of ta (“that”)"],"tags":["ablative","form-of","masculine","neuter","singular"]}]}
+{"word":"tathā","pos":"adv","head_templates":[{"expansion":"tathā"}],"senses":[{"glosses":["so, thus"]},{"glosses":["in this way"]},{"glosses":["likewise"]}]}
+{"word":"tathāgata","pos":"noun","head_templates":[{"expansion":"tathāgata m"}],"senses":[{"glosses":["tathagata"],"tags":["masculine"]}]}
+{"word":"tathārūpa","pos":"adj","head_templates":[{"expansion":"tathārūpa"}],"senses":[{"glosses":["such"]}]}
+{"word":"tato","pos":"adj","head_templates":[{"expansion":"tato"}],"senses":[{"glosses":["masculine/neuter ablative singular of ta (“that”)"],"tags":["ablative","form-of","masculine","neuter","singular"]}]}
+{"word":"tato","pos":"pron","head_templates":[{"expansion":"tato"}],"senses":[{"glosses":["masculine/neuter ablative singular of ta (“he, it, that”)"],"tags":["ablative","form-of","masculine","neuter","singular"]}]}
+{"word":"tatra","pos":"adv","head_templates":[{"expansion":"tatra"}],"senses":[{"glosses":["there"]},{"glosses":["This word serves as a locative singular of ta"]},{"glosses":["then, for the time being"]}]}
+{"word":"tatta","pos":"adj","head_templates":[{"expansion":"tatta"}],"senses":[{"glosses":["hot, heated, glowing"]}]}
+{"word":"tatta","pos":"noun","head_templates":[{"expansion":"tatta n"}],"senses":[{"glosses":["truth"],"tags":["neuter"]}]}
+{"word":"tattha","pos":"adv","head_templates":[{"expansion":"tattha"}],"senses":[{"glosses":["there"]},{"glosses":["This word serves as a locative singular of ta"]},{"glosses":["then, for the time being"]}]}
+{"word":"taṇhā","pos":"noun","head_templates":[{"expansion":"taṇhā f"}],"senses":[{"glosses":["thirst, desire, craving, identified as the principal cause of dukkha"],"tags":["feminine"]}]}
+{"word":"tejas","pos":"noun","head_templates":[{"expansion":"tejas n"}],"senses":[{"glosses":["flame, heat, fire"],"tags":["neuter"]},{"glosses":["light, brilliance, splendour"],"tags":["neuter"]},{"glosses":["majesty, prestige, fame"],"tags":["neuter"]},{"glosses":["influence, efficacy, power"],"tags":["neuter"]}]}
+{"word":"tena","pos":"adv","head_templates":[{"expansion":"tena"}],"senses":[{"glosses":["there"]}]}
+{"word":"tena","pos":"adj","head_templates":[{"expansion":"tena"}],"senses":[{"glosses":["masculine/neuter instrumental singular of ta (“that”)"],"tags":["demonstrative","form-of","instrumental","masculine","neuter","singular"]}]}
+{"word":"tena","pos":"pron","head_templates":[{"expansion":"tena"}],"senses":[{"glosses":["instrumental singular of ta (“him, it, that”)"],"tags":["form-of","instrumental","singular"]}]}
+{"word":"thala","pos":"noun","head_templates":[{"expansion":"thala n"}],"senses":[{"glosses":["land"],"tags":["neuter"]},{"glosses":["dry ground"],"tags":["neuter"]}]}
+{"word":"thera","pos":"adj","head_templates":[{"expansion":"thera"}],"senses":[{"glosses":["old, elder"]}]}
+{"word":"thera","pos":"noun","head_templates":[{"expansion":"thera m (feminine therī)"}],"senses":[{"glosses":["elder, senior"],"tags":["masculine"]},{"glosses":["a monk who has spent ten (10) years from his upasampadā"],"tags":["masculine"]}]}
+{"word":"thāvara","pos":"adj","head_templates":[{"expansion":"thāvara"}],"senses":[{"glosses":["immovable"]},{"glosses":["long-lasting"]}]}
+{"word":"thūla","pos":"adj","head_templates":[{"expansion":"thūla"}],"senses":[{"glosses":["big, bulky, strong, stout"]}]}
+{"word":"ti","pos":"num","head_templates":[{"expansion":"ti"}],"senses":[{"glosses":["three"]}]}
+{"word":"ti","pos":"particle","head_templates":[{"expansion":"ti"}],"senses":[{"glosses":["elided form of iti"]}]}
+{"word":"titikkhā","pos":"noun","head_templates":[{"expansion":"titikkhā f"}],"senses":[{"glosses":["endurance"],"tags":["feminine"]}]}
+{"word":"titti","pos":"noun","head_templates":[{"expansion":"titti f"}],"senses":[{"glosses":["satisfaction, contentment"],"tags":["feminine"]}]}
+{"word":"tiṇa","pos":"noun","head_templates":[{"expansion":"tiṇa n"}],"senses":[{"glosses":["grass"],"tags":["neuter"]}]}
+{"word":"tiṭṭhati","pos":"verb","head_templates":[{"expansion":"tiṭṭhati (root ṭhā, first conjugation)"}],"senses":[{"glosses":["to stand"],"tags":["conjugation-1"]}]}
+{"word":"tiṭṭhati","pos":"adj","head_templates":[{"expansion":"tiṭṭhati"}],"senses":[{"glosses":["masculine/neuter locative singular of tiṭṭhant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"tulā","pos":"noun","head_templates":[{"expansion":"tulā f"}],"senses":[{"glosses":["beam or pole for balancing and carrying or supporting a load"],"tags":["feminine"]},{"glosses":["rafter"],"tags":["feminine"]},{"glosses":["scales, balance"],"tags":["feminine"]}]}
+{"word":"tuṇhī","pos":"adv","head_templates":[{"expansion":"tuṇhī"}],"senses":[{"glosses":["silently"]}]}
+{"word":"tuṭṭhi","pos":"noun","head_templates":[{"expansion":"tuṭṭhi f"}],"senses":[{"glosses":["enjoyment, pleasure"],"tags":["feminine"]}]}
+{"word":"tvaṃ","pos":"pron","head_templates":[{"expansion":"tvaṃ c"}],"senses":[{"glosses":["thou, you"],"tags":["common-gender"]}]}
+{"word":"tāva","pos":"adv","head_templates":[{"expansion":"tāva"}],"senses":[{"glosses":["so much"]},{"glosses":["so long"]}]}
+{"word":"tāṇa","pos":"noun","head_templates":[{"expansion":"tāṇa n"}],"senses":[{"glosses":["protection"],"tags":["neuter"]}]}
+{"word":"tīra","pos":"noun","head_templates":[{"expansion":"tīra n"}],"senses":[{"glosses":["shore, riverbank"],"tags":["neuter"]}]}
+{"word":"ubha","pos":"pron","head_templates":[{"expansion":"ubha"}],"senses":[{"glosses":["both"]}]}
+{"word":"ubho","pos":"num","head_templates":[{"expansion":"ubho"}],"senses":[{"glosses":["nominative/accusative masculine/feminine/neuter of ubha (“both”)"],"tags":["accusative","feminine","form-of","masculine","neuter","nominative"]}]}
+{"word":"udaka","pos":"noun","head_templates":[{"expansion":"udaka n"}],"senses":[{"glosses":["water"],"tags":["neuter"]}]}
+{"word":"uju","pos":"adj","head_templates":[{"expansion":"uju"}],"senses":[{"glosses":["straight, right"]}]}
+{"word":"ukkhitta","pos":"adj","head_templates":[{"expansion":"ukkhitta"}],"senses":[{"glosses":["past participle of ukkhipati (“to hold up”)"],"tags":["form-of","participle","past"]}]}
+{"word":"upagacchati","pos":"verb","head_templates":[{"expansion":"upagacchati (first conjugation)"}],"senses":[{"glosses":["to approach"],"tags":["conjugation-1"]},{"glosses":["to undergo"],"tags":["conjugation-1"]},{"glosses":["to undertake"],"tags":["conjugation-1"]}]}
+{"word":"upagacchati","pos":"adj","head_templates":[{"expansion":"upagacchati"}],"senses":[{"glosses":["masculine and neuter locative singular of upagacchant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"upamā","pos":"noun","head_templates":[{"expansion":"upamā f"}],"senses":[{"glosses":["simile; parable; comparison"],"tags":["feminine"]}]}
+{"word":"upanayhati","pos":"verb","head_templates":[{"expansion":"upanayhati (root nah, third conjugation)"}],"senses":[{"glosses":["to tie up, to wrap up"],"tags":["conjugation-3"]},{"glosses":["to bear enmity or a grudge against someone, to scorn"],"tags":["conjugation-3"]}]}
+{"word":"upanayhati","pos":"adj","head_templates":[{"expansion":"upanayhati"}],"senses":[{"glosses":["masculine/neuter locative singular of upanayhant, present active participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"upapajjati","pos":"verb","head_templates":[{"expansion":"upapajjati"}],"senses":[{"glosses":["to be reborn in"]}]}
+{"word":"upasammati","pos":"verb","head_templates":[{"expansion":"upasammati (root sam, third conjugation)"}],"senses":[{"glosses":["to grow calm"],"tags":["conjugation-3"]},{"glosses":["to cease"],"tags":["conjugation-3"]},{"glosses":["to be settled"],"tags":["conjugation-3"]}]}
+{"word":"uppajjati","pos":"verb","head_templates":[{"expansion":"uppajjati (root pad, third conjugation)"}],"senses":[{"glosses":["to arise"],"tags":["conjugation-3"]}]}
+{"word":"uppala","pos":"noun","head_templates":[{"expansion":"uppala n"}],"senses":[{"glosses":["water lily"],"tags":["neuter"]}]}
+{"word":"usabha","pos":"noun","head_templates":[{"expansion":"usabha m"}],"senses":[{"glosses":["bull"],"tags":["masculine"]}]}
+{"word":"uttama","pos":"adj","head_templates":[{"expansion":"uttama"}],"senses":[{"glosses":["utmost"]},{"glosses":["highest"]},{"glosses":["best"]},{"glosses":["noble"]},{"glosses":["excellent"]}]}
+{"word":"uṭṭhāna","pos":"noun","head_templates":[{"expansion":"uṭṭhāna n"}],"senses":[{"glosses":["rising"],"tags":["neuter"]},{"glosses":["origin"],"tags":["neuter"]},{"glosses":["opportunity to arise"],"tags":["neuter"]}]}
+{"word":"vacati","pos":"verb","head_templates":[{"expansion":"vacati"}],"senses":[{"glosses":["to say"]}]}
+{"word":"vacati","pos":"noun","head_templates":[{"expansion":"vacati ?"}],"senses":[{"glosses":["The parts of the verb vadati formed from the root vac (root)."]}]}
+{"word":"vaccha","pos":"noun","head_templates":[{"expansion":"vaccha m"}],"senses":[{"glosses":["calf"],"tags":["masculine"]}]}
+{"word":"vadati","pos":"verb","head_templates":[{"expansion":"vadati (root vad, first conjugation)"}],"senses":[{"glosses":["to say"],"tags":["conjugation-1"]}]}
+{"word":"vadati","pos":"adj","head_templates":[{"expansion":"vadati"}],"senses":[{"glosses":["masculine and neuter locative singular of vadant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"vadhati","pos":"verb","head_templates":[{"expansion":"vadhati (root vadh, first conjugation)"}],"senses":[{"glosses":["to strike, to punish"],"tags":["conjugation-1"]},{"glosses":["to kill"],"tags":["conjugation-1"]}]}
+{"word":"vadhati","pos":"adj","head_templates":[{"expansion":"vadhati"}],"senses":[{"glosses":["masculine/neuter locative singular of vadhant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"vagga","pos":"noun","head_templates":[{"expansion":"vagga m"}],"senses":[{"glosses":["company"],"tags":["masculine"]},{"glosses":["section (e.g. of a book)"],"tags":["masculine"]},{"glosses":["group"],"tags":["masculine"]},{"glosses":["group of consonants with a property in common, such as place of articulation"],"tags":["masculine"]}]}
+{"word":"vagga","pos":"adj","head_templates":[{"expansion":"vagga"}],"senses":[{"glosses":["separated"]},{"glosses":["incomplete"]},{"glosses":["dissentious"]}]}
+{"word":"vajira","pos":"noun","head_templates":[{"expansion":"vajira n"}],"senses":[{"glosses":["thunderbolt"],"tags":["neuter"]},{"glosses":["diamond"],"tags":["neuter"]}]}
+{"word":"vana","pos":"noun","head_templates":[{"expansion":"vana n"}],"senses":[{"glosses":["forest"],"tags":["neuter"]}]}
+{"word":"vana","pos":"noun","head_templates":[{"expansion":"vana n"}],"senses":[{"glosses":["desire"],"tags":["neuter"]}]}
+{"word":"vana","pos":"verb","head_templates":[{"expansion":"vana"}],"senses":[{"glosses":["imperative active second-person singular of vanati (“to desire”)"],"tags":["active","form-of","imperative","second-person","singular"]}]}
+{"word":"vara","pos":"adj","head_templates":[{"expansion":"vara"}],"senses":[{"glosses":["excellent"]},{"glosses":["noble"]}]}
+{"word":"vara","pos":"noun","head_templates":[{"expansion":"vara m or n"}],"senses":[{"glosses":["wish, boon, favour"],"tags":["masculine","neuter"]}]}
+{"word":"vara","pos":"verb","head_templates":[{"expansion":"vara"}],"senses":[{"glosses":["second-person singular imperative active of varati (“to desire”)"],"tags":["active","form-of","imperative","second-person","singular"]}]}
+{"word":"vara","pos":"noun","head_templates":[{"expansion":"vara m"}],"senses":[{"glosses":["The Pali root var"],"tags":["masculine"]}]}
+{"word":"varaṃ","pos":"adj","head_templates":[{"expansion":"varaṃ"}],"senses":[{"glosses":["inflection of vara (“excellent”):","nominative singular neuter"],"tags":["form-of","neuter","nominative","singular"]},{"glosses":["inflection of vara (“excellent”):","accusative singular masculine/feminine/neuter"],"tags":["accusative","feminine","form-of","masculine","neuter","singular"]},{"glosses":["nominative/vocative singular masculine/neuter & accusative singular neuter of varant, which is present active participle of varati (“to desire”)"]}]}
+{"word":"varaṃ","pos":"noun","head_templates":[{"expansion":"varaṃ"}],"senses":[{"glosses":["nominative/accusative singular of vara (“wish”)"],"tags":["accusative","form-of","nominative","singular"]}]}
+{"word":"varāha","pos":"noun","head_templates":[{"expansion":"varāha m"}],"senses":[{"glosses":["a boar, wild hog"],"tags":["masculine"]}]}
+{"word":"vasa","pos":"verb","head_templates":[{"expansion":"vasa"}],"senses":[{"glosses":["imperative active second-person singular of vasati (“to dwell”)"],"tags":["active","form-of","imperative","second-person","singular"]},{"glosses":["imperative active second-person singular of vasati (“to clothe”)"],"tags":["active","form-of","imperative","second-person","singular"]}]}
+{"word":"vasa","pos":"noun","head_templates":[{"expansion":"vasa ?"}],"senses":[{"glosses":["the Pali root vas (to dwell)"]},{"glosses":["the Pali root vas (to clothe)"]}]}
+{"word":"vasati","pos":"verb","head_templates":[{"expansion":"vasati (root vas, first conjugation)"}],"senses":[{"glosses":["to dwell"],"tags":["conjugation-1"]},{"glosses":["to stay"],"tags":["conjugation-1"]}]}
+{"word":"vasati","pos":"adj","head_templates":[{"expansion":"vasati"}],"senses":[{"glosses":["masculine and neuter locative singular of vasant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"vasati","pos":"verb","head_templates":[{"expansion":"vasati (root vas, first conjugation)"}],"senses":[{"glosses":["to clothe"],"tags":["conjugation-1"]}]}
+{"word":"vasati","pos":"adj","head_templates":[{"expansion":"vasati"}],"senses":[{"glosses":["masculine and neuter locative singular of vasant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"vassa","pos":"noun","head_templates":[{"expansion":"vassa m or n"}],"senses":[{"glosses":["rain"],"tags":["masculine","neuter"]},{"glosses":["year"],"tags":["masculine","neuter"]}]}
+{"word":"vassa","pos":"noun","head_templates":[{"expansion":"vassa"}],"senses":[{"glosses":["genitive/dative singular of va (“letter 'v'”)"],"tags":["dative","form-of","genitive","singular"]}]}
+{"word":"vata","pos":"particle","head_templates":[{"expansion":"vata"}],"senses":[{"glosses":["surely, certainly, indeed, alas!"]}]}
+{"word":"vata","pos":"noun","head_templates":[{"expansion":"vata m or n"}],"senses":[{"glosses":["religious duty"],"tags":["masculine","neuter"]}]}
+{"word":"vattha","pos":"noun","head_templates":[{"expansion":"vattha n"}],"senses":[{"glosses":["cloth, garment"],"tags":["neuter"]}]}
+{"word":"vatti","pos":"verb","head_templates":[{"expansion":"vatti"}],"senses":[{"glosses":["to say"]}]}
+{"word":"vatti","pos":"noun","head_templates":[{"expansion":"vatti ?"}],"senses":[{"glosses":["The parts of the verb vadati formed from the root vac (root)."]}]}
+{"word":"vaḍḍhana","pos":"noun","head_templates":[{"expansion":"vaḍḍhana n"}],"senses":[{"glosses":["augmentation, enlargement, extension, prolongation"],"tags":["neuter"]},{"glosses":["growth, increase, development"],"tags":["neuter"]},{"glosses":["upbringing, fostering"],"tags":["neuter"]}]}
+{"word":"vaṇa","pos":"noun","head_templates":[{"expansion":"vaṇa m or n"}],"senses":[{"glosses":["wound"],"tags":["masculine","neuter"]},{"glosses":["sore"],"tags":["masculine","neuter"]}]}
+{"word":"vaṇṇa","pos":"noun","head_templates":[{"expansion":"vaṇṇa m"}],"senses":[{"glosses":["colour"],"tags":["masculine"]},{"glosses":["appearance"],"tags":["masculine"]},{"glosses":["class"],"tags":["masculine"]},{"glosses":["quality"],"tags":["masculine"]},{"glosses":["beauty"],"tags":["masculine"]},{"glosses":["praise"],"tags":["masculine"]},{"glosses":["letter, vowel, syllable"],"tags":["masculine"]}]}
+{"word":"ve","pos":"noun","head_templates":[{"expansion":"ve"}],"senses":[{"glosses":["locative singular of va (“letter 'v'”)"],"tags":["form-of","locative","singular"]}]}
+{"word":"vedanā","pos":"noun","head_templates":[{"expansion":"vedanā f"}],"senses":[{"glosses":["perception, feeling, sensation"],"tags":["feminine"]},{"glosses":["pain, suffering"],"tags":["feminine"]}]}
+{"word":"vera","pos":"noun","head_templates":[{"expansion":"vera n"}],"senses":[{"glosses":["hatred"],"tags":["neuter"]}]}
+{"word":"veyyākaraṇa","pos":"noun","head_templates":[{"expansion":"veyyākaraṇa n"}],"senses":[{"glosses":["answer, explanation, exposition"],"tags":["neuter"]}]}
+{"word":"vidati","pos":"verb","head_templates":[{"expansion":"vidati (root vid, first conjugation)"}],"senses":[{"glosses":["to know"],"tags":["conjugation-1"]}]}
+{"word":"vidū","pos":"adj","head_templates":[{"expansion":"vidū"}],"senses":[{"glosses":["knowing, wise, skilled in"]}]}
+{"word":"vigata","pos":"adj","head_templates":[{"expansion":"vigata"}],"senses":[{"glosses":["past participle of vigacchati"],"tags":["form-of","participle","past"]},{"glosses":["gone away"]},{"glosses":["disappeared"]},{"glosses":["ceased"]},{"glosses":["having lost"]},{"glosses":["without"]}]}
+{"word":"viharati","pos":"verb","head_templates":[{"expansion":"viharati (root har, first conjugation)"}],"senses":[{"glosses":["to live, to abide, to stay"],"tags":["conjugation-1"]}]}
+{"word":"viharati","pos":"adj","head_templates":[{"expansion":"viharati"}],"senses":[{"glosses":["masculine and neuter locative singular of viharant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"vihāra","pos":"noun","head_templates":[{"expansion":"vihāra m"}],"senses":[{"glosses":["a dwelling place"],"tags":["masculine"]},{"glosses":["a monastery"],"tags":["masculine"]}]}
+{"word":"vijjā","pos":"noun","head_templates":[{"expansion":"vijjā f"}],"senses":[{"glosses":["higher knowledge, science"],"tags":["feminine"]}]}
+{"word":"vimutti","pos":"noun","head_templates":[{"expansion":"vimutti f"}],"senses":[{"glosses":["release, deliverance, emancipation"],"tags":["feminine"]}]}
+{"word":"vineti","pos":"verb","head_templates":[{"expansion":"vineti (root nī, first conjugation)"}],"senses":[{"glosses":["to remove, to put away"],"tags":["conjugation-1"]},{"glosses":["to subdue, to conquer, to restrain"],"tags":["conjugation-1"]},{"glosses":["to instruct, to educate, to train"],"tags":["conjugation-1"]}]}
+{"word":"vineti","pos":"adj","head_templates":[{"expansion":"vineti"}],"senses":[{"glosses":["masculine/neuter locative singular of vinent, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"vippajahati","pos":"verb","head_templates":[{"expansion":"vippajahati (root hā, first conjugation)"}],"senses":[{"glosses":["to abandon"],"tags":["conjugation-1"]},{"glosses":["to give up"],"tags":["conjugation-1"]}]}
+{"word":"vippajahati","pos":"adj","head_templates":[{"expansion":"vippajahati"}],"senses":[{"glosses":["masculine and neuter locative singular of vippajahant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"vippasanna","pos":"adj","head_templates":[{"expansion":"vippasanna"}],"senses":[{"glosses":["very clear, pure, bright"]}]}
+{"word":"virāga","pos":"noun","head_templates":[{"expansion":"virāga m"}],"senses":[{"glosses":["dispassionateness"],"tags":["masculine"]}]}
+{"word":"visa","pos":"noun","head_templates":[{"expansion":"visa n"}],"senses":[{"glosses":["poison"],"tags":["neuter"]},{"glosses":["venom"],"tags":["neuter"]}]}
+{"word":"visodheti","pos":"verb","head_templates":[{"expansion":"visodheti (root sudh, seventh conjugation)"}],"senses":[{"glosses":["to purify, to clean"],"tags":["conjugation-7"]}]}
+{"word":"visodheti","pos":"adj","head_templates":[{"expansion":"visodheti"}],"senses":[{"glosses":["masculine/neuter locative singular of visodhent, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"visujjhati","pos":"verb","head_templates":[{"expansion":"visujjhati (root sudh, third conjugation)"}],"senses":[{"glosses":["to be cleaned"],"tags":["conjugation-3"]},{"glosses":["to be cleansed"],"tags":["conjugation-3"]},{"glosses":["to be pure"],"tags":["conjugation-3"]}]}
+{"word":"visujjhati","pos":"adj","head_templates":[{"expansion":"visujjhati"}],"senses":[{"glosses":["masculine/neuter locative singular of visujjhant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"viveka","pos":"noun","head_templates":[{"expansion":"viveka m"}],"senses":[{"glosses":["detachment, loneliness, separation, seclusion"],"tags":["masculine"]},{"glosses":["discrimination (of thought)"],"tags":["masculine"]}]}
+{"word":"viññāṇa","pos":"noun","head_templates":[{"expansion":"viññāṇa n"}],"senses":[{"glosses":["consciousness"],"tags":["neuter"]}]}
+{"word":"viññū","pos":"adj","head_templates":[{"expansion":"viññū"}],"senses":[{"glosses":["wise, learned"]}]}
+{"word":"vutta","pos":"adj","head_templates":[{"expansion":"vutta"}],"senses":[{"glosses":["past participle of vadati"],"tags":["form-of","participle","past"]},{"glosses":["Also used in active sense"]}]}
+{"word":"vutta","pos":"adj","head_templates":[{"expansion":"vutta"}],"senses":[{"glosses":["past participle of vapati ; sown"],"tags":["form-of","participle","past"]}]}
+{"word":"vutta","pos":"adj","head_templates":[{"expansion":"vutta"}],"senses":[{"glosses":["shaven"]}]}
+{"word":"vutti","pos":"noun","head_templates":[{"expansion":"vutti f"}],"senses":[{"glosses":["conduct, habit, practice, usage, livelihood"],"tags":["feminine"]}]}
+{"word":"vuḍḍha","pos":"adj","head_templates":[{"expansion":"vuḍḍha"}],"senses":[{"glosses":["old, aged"]},{"glosses":["venerable"]}]}
+{"word":"vuṭṭhi","pos":"noun","head_templates":[{"expansion":"vuṭṭhi f"}],"senses":[{"glosses":["rain"],"tags":["feminine"]}]}
+{"word":"vā","pos":"conj","head_templates":[{"expansion":"vā"}],"senses":[{"glosses":["or (always enclitic)"]}]}
+{"word":"vā","pos":"noun","head_templates":[{"expansion":"vā"}],"senses":[{"glosses":["ablative singular of va (“letter 'v'”)"],"tags":["ablative","form-of","singular"]}]}
+{"word":"vānara","pos":"noun","head_templates":[{"expansion":"vānara m"}],"senses":[{"glosses":["monkey"],"tags":["masculine"]}]}
+{"word":"vāreti","pos":"verb","head_templates":[{"expansion":"vāreti (root var, seventh conjugation)"}],"senses":[{"glosses":["to prevent, to obstruct, to hinder"],"tags":["conjugation-7"]}]}
+{"word":"vāri","pos":"noun","head_templates":[{"expansion":"vāri n"}],"senses":[{"glosses":["water"],"tags":["neuter"]}]}
+{"word":"vāsa","pos":"noun","head_templates":[{"expansion":"vāsa m"}],"senses":[{"glosses":["life"],"tags":["masculine"]},{"glosses":["dwelling (both place and action)"],"tags":["masculine"]},{"glosses":["sojourn"],"tags":["masculine"]}]}
+{"word":"vāta","pos":"noun","head_templates":[{"expansion":"vāta m"}],"senses":[{"glosses":["wind"],"tags":["masculine"]}]}
+{"word":"vāyamati","pos":"verb","head_templates":[{"expansion":"vāyamati (root yam, first conjugation)"}],"senses":[{"glosses":["to struggle, to strive"],"tags":["conjugation-1"]}]}
+{"word":"vāṇija","pos":"noun","head_templates":[{"expansion":"vāṇija m"}],"senses":[{"glosses":["merchant; trader"],"tags":["masculine"]}]}
+{"word":"vīra","pos":"adj","head_templates":[{"expansion":"vīra"}],"senses":[{"glosses":["brave; heroic"]}]}
+{"word":"vīra","pos":"noun","head_templates":[{"expansion":"vīra m"}],"senses":[{"glosses":["hero"],"tags":["masculine"]}]}
+{"word":"ya","pos":"pron","head_templates":[{"expansion":"ya m"}],"senses":[{"glosses":["who, which, that"],"tags":["masculine","relative"]}]}
+{"word":"ya","pos":"pron","head_templates":[{"expansion":"ya n"}],"senses":[{"glosses":["which, that"],"tags":["neuter","relative"]},{"glosses":["(duplicated) whatever"],"tags":["neuter","relative"]}]}
+{"word":"ya","pos":"noun","head_templates":[{"expansion":"ya m"}],"senses":[{"glosses":["the Pali letter 'y'"],"tags":["masculine"]}]}
+{"word":"yadi","pos":"conj","head_templates":[{"expansion":"yadi"}],"senses":[{"glosses":["if"]}]}
+{"word":"yadā","pos":"adv","head_templates":[{"expansion":"yadā"}],"senses":[{"glosses":["when"],"tags":["relative"]}]}
+{"word":"yamaka","pos":"adj","head_templates":[{"expansion":"yamaka"}],"senses":[{"glosses":["double, twin"]}]}
+{"word":"yamaka","pos":"noun","head_templates":[{"expansion":"yamaka m"}],"senses":[{"glosses":["twin"],"tags":["masculine"]}]}
+{"word":"yamaka","pos":"noun","head_templates":[{"expansion":"yamaka n"}],"senses":[{"glosses":["pair, couple"],"tags":["neuter"]}]}
+{"word":"yasa","pos":"noun","head_templates":[{"expansion":"yasa"}],"senses":[{"glosses":["vocative singular of yasas (“success”)"],"tags":["form-of","singular","vocative"]},{"glosses":["alternative stem of yasas (“success”)"],"tags":["alt-of","alternative","stem"]}]}
+{"word":"yathā","pos":"adv","head_templates":[{"expansion":"yathā"}],"senses":[{"glosses":["as, like"]}]}
+{"word":"yena","pos":"adv","head_templates":[{"expansion":"yena"}],"senses":[{"glosses":["where"]}]}
+{"word":"yena","pos":"pron","head_templates":[{"expansion":"yena"}],"senses":[{"glosses":["masculine/neuter instrumental singular of ya (“who (relative)”)"],"tags":["form-of","instrumental","masculine","neuter","singular"]}]}
+{"word":"yobbana","pos":"noun","head_templates":[{"expansion":"yobbana n"}],"senses":[{"glosses":["youth"],"tags":["neuter"]}]}
+{"word":"yojana","pos":"noun","head_templates":[{"expansion":"yojana n"}],"senses":[{"glosses":["yojana"],"tags":["neuter"]}]}
+{"word":"yoni","pos":"noun","head_templates":[{"expansion":"yoni f"}],"senses":[{"glosses":["womb"],"tags":["feminine"]},{"glosses":["origin"],"tags":["feminine"]}]}
+{"word":"yujjhati","pos":"verb","head_templates":[{"expansion":"yujjhati (root yudh, third conjugation)"}],"senses":[{"glosses":["to fight, make war"],"tags":["conjugation-3"]}]}
+{"word":"yujjhati","pos":"adj","head_templates":[{"expansion":"yujjhati"}],"senses":[{"glosses":["masculine and neuter locative singular of yujjhant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"yuñjati","pos":"verb","head_templates":[{"expansion":"yuñjati (root yuj, second conjugation)"}],"senses":[{"glosses":["to join with"],"tags":["conjugation-2"]},{"glosses":["to engage in"],"tags":["conjugation-2"]},{"glosses":["to endeavour"],"tags":["conjugation-2"]}]}
+{"word":"yāma","pos":"noun","head_templates":[{"expansion":"yāma m"}],"senses":[{"glosses":["nightwatch of three hours"],"tags":["masculine"]}]}
+{"word":"yāna","pos":"noun","head_templates":[{"expansion":"yāna n"}],"senses":[{"glosses":["going, journey, motion"],"tags":["neuter"]},{"glosses":["means of conveyance (including animals)"],"tags":["neuter"]},{"glosses":["vehicle"],"tags":["neuter"]}]}
+{"word":"yāti","pos":"verb","head_templates":[{"expansion":"yāti (root yā)"}],"senses":[{"glosses":["to go, travel"]}]}
+{"word":"yāva","pos":"prep","head_templates":[{"expansion":"yāva"}],"senses":[{"glosses":["as far as"]},{"glosses":["until"]}]}
+{"word":"ñāti","pos":"noun","head_templates":[{"expansion":"ñāti m"}],"senses":[{"glosses":["relative; kinsman"],"tags":["masculine"]}]}
+{"word":"ñāṇa","pos":"noun","head_templates":[{"expansion":"ñāṇa m or n"}],"senses":[{"glosses":["A wisdom, insight"],"tags":["masculine","neuter"]}]}
+{"word":"ābādha","pos":"noun","head_templates":[{"expansion":"ābādha m"}],"senses":[{"glosses":["illness, sickness, affliction, disease"],"tags":["masculine"]}]}
+{"word":"ācarati","pos":"verb","head_templates":[{"expansion":"ācarati (root car, first conjugation)"}],"senses":[{"glosses":["to practice, perform, indulge in, behave, practice, do"],"tags":["conjugation-1"]},{"glosses":["to step upon, pass through"],"tags":["conjugation-1"]}]}
+{"word":"ādi","pos":"noun","head_templates":[{"expansion":"ādi m"}],"senses":[{"glosses":["beginnings, origin"],"tags":["masculine"]},{"glosses":["and so on; from"],"tags":["masculine"]}]}
+{"word":"ādi","pos":"adj","head_templates":[{"expansion":"ādi"}],"senses":[{"glosses":["initial, beginning"]}]}
+{"word":"ādi","pos":"adv","head_templates":[{"expansion":"ādi"}],"senses":[{"glosses":["initially"]}]}
+{"word":"ādicca","pos":"noun","head_templates":[{"expansion":"ādicca m"}],"senses":[{"glosses":["sun"],"tags":["masculine"]}]}
+{"word":"ādiyati","pos":"verb","head_templates":[{"expansion":"ādiyati (root dā, third conjugation)"}],"senses":[{"glosses":["to take"],"tags":["conjugation-3"]}]}
+{"word":"ādiyati","pos":"adj","head_templates":[{"expansion":"ādiyati"}],"senses":[{"glosses":["masculine/neuter locative singular of ādiyant, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"ādāna","pos":"noun","head_templates":[{"expansion":"ādāna n"}],"senses":[{"glosses":["taking"],"tags":["neuter"]}]}
+{"word":"āgata","pos":"adj","head_templates":[{"expansion":"āgata"}],"senses":[{"glosses":["come, arrived"]}]}
+{"word":"āhāra","pos":"noun","head_templates":[{"expansion":"āhāra m"}],"senses":[{"glosses":["feeding, support, food, nutriment"],"tags":["masculine"]}]}
+{"word":"ājīva","pos":"noun","head_templates":[{"expansion":"ājīva m"}],"senses":[{"glosses":["livelihood, mode of living, living, subsistence"],"tags":["masculine"]}]}
+{"word":"ākāra","pos":"noun","head_templates":[{"expansion":"ākāra m"}],"senses":[{"glosses":["the letter 'ā'"],"tags":["masculine"]}]}
+{"word":"ākāra","pos":"noun","head_templates":[{"expansion":"ākāra m"}],"senses":[{"glosses":["state, condition"],"tags":["masculine"]},{"glosses":["quality, attribute"],"tags":["masculine"]},{"glosses":["appearance"],"tags":["masculine"]},{"glosses":["manner"],"tags":["masculine"]}]}
+{"word":"ākāsa","pos":"noun","head_templates":[{"expansion":"ākāsa m"}],"senses":[{"glosses":["space, sky, atmosphere"],"tags":["masculine"]}]}
+{"word":"āmanteti","pos":"verb","head_templates":[{"expansion":"āmanteti"}],"senses":[{"glosses":["to speak to"]}]}
+{"word":"ānanda","pos":"noun","head_templates":[{"expansion":"ānanda m"}],"senses":[{"glosses":["joy, bliss, happiness"],"tags":["masculine"]}]}
+{"word":"ānanda","pos":"name","head_templates":[{"expansion":"ānanda m"}],"senses":[{"glosses":["Ananda (a disciple of the Buddha)"],"tags":["masculine"]}]}
+{"word":"āpajjati","pos":"verb","head_templates":[{"expansion":"āpajjati (root pad, third conjugation)"}],"senses":[{"glosses":["to enter, to meet with"],"tags":["conjugation-3"]},{"glosses":["to undergo"],"tags":["conjugation-3"]},{"glosses":["to make, to exhibit"],"tags":["conjugation-3"]}]}
+{"word":"āruhati","pos":"verb","head_templates":[{"expansion":"āruhati (root ruh, first conjugation)"}],"senses":[{"glosses":["to ascend, climb, to go up, to go on"],"tags":["conjugation-1"]}]}
+{"word":"āruhati","pos":"adj","head_templates":[{"expansion":"āruhati"}],"senses":[{"glosses":["masculine/neuter locative singular of āruhant, present active participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"ārāma","pos":"noun","head_templates":[{"expansion":"ārāma m"}],"senses":[{"glosses":["pleasure"],"tags":["masculine"]},{"glosses":["park"],"tags":["masculine"]},{"glosses":["monastery"],"tags":["masculine"]}]}
+{"word":"āsana","pos":"noun","head_templates":[{"expansion":"āsana n"}],"senses":[{"glosses":["sitting, sitting down"],"tags":["neuter"]},{"glosses":["seat, throne"],"tags":["neuter"]}]}
+{"word":"āsava","pos":"noun","head_templates":[{"expansion":"āsava m"}],"senses":[{"glosses":["spirit (as in liquor)"],"tags":["masculine"]},{"glosses":["discharge from a sore"],"tags":["masculine"]},{"glosses":["ideas which intoxicate the mind"],"tags":["masculine"]}]}
+{"word":"āvudha","pos":"noun","head_templates":[{"expansion":"āvudha n"}],"senses":[{"glosses":["weapon"],"tags":["neuter"]}]}
+{"word":"āyasmant","pos":"adj","head_templates":[{"expansion":"āyasmant"}],"senses":[{"glosses":["old, venerable"]}]}
+{"word":"āyu","pos":"noun","head_templates":[{"expansion":"āyu"}],"senses":[{"glosses":["nominative/vocative/accusative singular of āyus (“age”)"],"tags":["accusative","form-of","nominative","singular","vocative"]},{"glosses":["alternative citation form of āyus (“age”)"]}]}
+{"word":"ṭhapeti","pos":"verb","head_templates":[{"expansion":"ṭhapeti (root ṭhā, seventh conjugation)"}],"senses":[{"glosses":["causative of tiṭṭhati (“to stand”)"],"tags":["causative","conjugation-7","form-of"]},{"glosses":["to place aside, to save, to leave out"],"tags":["conjugation-7"]}]}
+{"word":"ṭhapeti","pos":"adj","head_templates":[{"expansion":"ṭhapeti"}],"senses":[{"glosses":["masculine and neuter locative singular of ṭhapent, present participle of the verb above"],"tags":["form-of","locative","masculine","neuter","singular"]}]}
+{"word":"ṭhita","pos":"adj","head_templates":[{"expansion":"ṭhita"}],"senses":[{"glosses":["standing up"]},{"glosses":["in some fixed location"]},{"glosses":["of some particular behaviour"]}]}
+{"word":"ṭhiti","pos":"noun","head_templates":[{"expansion":"ṭhiti f"}],"senses":[{"glosses":["stability"],"tags":["feminine"]},{"glosses":["duration, continuance"],"tags":["feminine"]}]}
+{"word":"ṭhāna","pos":"noun","head_templates":[{"expansion":"ṭhāna n"}],"senses":[{"glosses":["place"],"tags":["neuter"]},{"glosses":["state, -hood"],"tags":["neuter"]},{"glosses":["reason"],"tags":["neuter"]}]}

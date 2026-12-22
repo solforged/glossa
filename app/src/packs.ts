@@ -26,6 +26,7 @@ const PACK_LOADERS: Readonly<Record<PackId, PackLoader>> = {
   fra: () => import("../../packs/fra/index"),
   fro: () => import("../../packs/fro/index"),
   osp: () => import("../../packs/osp/index"),
+  pli: () => import("../../packs/pli/index"),
 };
 
 const loaded = new Map<PackId, Promise<LanguagePack>>();

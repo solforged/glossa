@@ -25,7 +25,7 @@ const HTML_ENTITIES: Readonly<Record<string, string>> = {
 /** Packs whose bare headwords (names, compound parts) need `lang` for a script font (Monomakh for OCS) or Traditional Chinese glyphs. */
 const LANG_TAGGED_CODES = new Set(["cu", "lzh-Hant"]);
 /** Packs whose underlying script has no letter case even when headwords are stored in Latin transliteration. */
-const CASELESS_PACK_CODES = new Set(["got", "sa-Latn"]);
+const CASELESS_PACK_CODES = new Set(["got", "pi", "sa-Latn"]);
 /** Persian alef-with-madda vs. plain alef skeleton (`packs/fas/spelling.ts` folds آ into ا for lookup). */
 const persianAlefs = (s: string): string => s.normalize("NFC").replace(/[^آا]/gu, "");
 
