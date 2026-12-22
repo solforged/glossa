@@ -10,6 +10,7 @@ import {
   formatSpanCite,
   nextHighlightReviewState,
   normalizeTags,
+  notesMarkdown,
   parseTagsJson,
   tokenInSpan,
   type SpanTokenInput,
@@ -270,6 +271,7 @@ describe("span breakdown and enclosing-highlight renderers", () => {
         createdAt: 100,
         quote: null,
         placed: true,
+        side: null,
       },
       knownTags: ["ablative", "idiom", "word order"],
     });
@@ -381,5 +383,19 @@ describe("span breakdown and enclosing-highlight renderers", () => {
     const byTag = summarizeReviewScope(rows, now, { kind: "highlight", tag: "ablative" });
     expect(byTag.totalSaved).toBe(1);
     expect(byTag.dueCount).toBe(1);
+  });
+});
+
+describe("notes as Markdown", () => {
+  test("quotes every line of a passage over its linked citation, with one heading per work", () => {
+    const note = { heading: "Iliad · Greek", quote: null as string | null, note: null as string | null, tags: [] as string[] };
+    expect(notesMarkdown([
+      { ...note, quote: "μῆνιν ἄειδε θεὰ\nΠηληϊάδεω", cite: "Il. 1.1", url: "u1", note: "the first word", tags: ["epic", "anger"] },
+      { ...note, cite: "Il. 1.5 (bookmark)", url: "u2" },
+    ])).toBe(
+      "# Notes\n\n## Iliad · Greek\n"
+      + "\n> μῆνιν ἄειδε θεὰ\n> Πηληϊάδεω\n>\n> — [Il. 1.1](u1)\n\nthe first word\n\nTags: epic, anger\n"
+      + "\n> — [Il. 1.5 (bookmark)](u2)\n",
+    );
   });
 });

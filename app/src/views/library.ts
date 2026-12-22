@@ -518,6 +518,7 @@ async function savedBookmark(
 const bookmarkRow = (b: SavedBookmark, index: number): string => `<li class="desk-item">
     <a class="desk-link" href="${esc(workHash(b.record.corpusId, b.record.workSlug, b.record.cite))}">
       ${b.titleHtml}<span class="desk-cite">${esc(b.cite)} →</span>
+      ${b.record.label ? `<span class="desk-meta" dir="auto">${esc(b.record.label)}</span>` : ""}
     </a>
     <button type="button" class="text-action muted-action" data-unbookmark="${index}" aria-label="${esc(`Remove bookmark: ${b.title}, ${b.cite}`)}">Remove</button>
   </li>`;
@@ -549,8 +550,8 @@ function wireBookmarks(root: HTMLElement, bookmarks: readonly SavedBookmark[]): 
 }
 
 /**
- * The desk atop the library: the books being read, each where it was left, those finished, bookmarks, then what is due
- * today; the catalogue follows. A first visit, with nothing read or kept, gets a sample of the Iliad instead.
+ * The desk atop the library: the books being read, each where it was left, those finished, bookmarks, the way to all
+ * notes, then what is due today; the catalogue follows. A first visit, with nothing read or kept, gets a sample of the Iliad instead.
  */
 function readingDesk(
   books: readonly Reading[],
@@ -601,7 +602,8 @@ function readingDesk(
   // Beside the books in hand: what is due, what is finished and what was kept.
   const kept = `${dueHtml}
     ${finished.length ? section("Finished", foldedList(finished.map(readingRow), 3, "done", params)) : ""}
-    ${bookmarks.length ? section("Bookmarks", foldedList(bookmarks.map(bookmarkRow), 3, "marks", params)) : ""}`;
+    ${bookmarks.length ? section("Bookmarks", foldedList(bookmarks.map(bookmarkRow), 3, "marks", params)) : ""}
+    <p><a class="text-action" href="#/notes">Notes, phrases and bookmarks →</a></p>`;
   return `<section class="reading-strip" aria-label="Your desk">
     ${current ? `<div>${reading}</div>${kept.trim() ? `<div class="reading-side">${kept}</div>` : ""}` : `<div>${kept}</div>`}
   </section>`;

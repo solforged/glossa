@@ -231,7 +231,10 @@ CREATE TABLE IF NOT EXISTS highlights (
   -- As on cards; origin is [start_cite, start_tok, end_cite, end_tok].
   quote TEXT,
   origin TEXT,
-  placed INTEGER
+  placed INTEGER,
+  -- The translation the phrase was saved on, by side id; NULL for the original. There start_tok and end_tok number that
+  -- side's words (app/src/anchors.ts).
+  side TEXT
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS idx_highlights_work ON highlights(corpus_id, work_slug);
 CREATE INDEX IF NOT EXISTS idx_highlights_lang_due ON highlights(lang, review_state, due_at);
@@ -369,6 +372,11 @@ export function ensureUserDbSchema(
     // Left NULL: the daily allowance derives an older card's introduction from its due, review and creation times.
     if (!cardCols.has("introduced_at")) adapter.exec("ALTER TABLE cards ADD COLUMN introduced_at INTEGER");
     if (!highlightCols.has("introduced_at")) adapter.exec("ALTER TABLE highlights ADD COLUMN introduced_at INTEGER");
+    if (!highlightCols.has("side")) {
+      adapter.exec("ALTER TABLE highlights ADD COLUMN side TEXT");
+      // An older build kept a pulled phrase without its side. Pulling everything again restores it.
+      adapter.exec("DELETE FROM meta WHERE k = 'sync_cursor'");
+    }
     // Left NULL: the worker fills them in from the installed texts (placeSavedItems in db.worker.ts).
     for (const [table, columns] of [
       ["cards", ["quote TEXT", "origin TEXT", "placed INTEGER"]],

@@ -70,6 +70,35 @@ export function parseTagsJson(json: string | null | undefined): string[] {
   }
 }
 
+/** A passage as Copy puts it on the clipboard: its words with their citation on the next line, then any note and link. */
+export function citedCopy(quote: string | null, cite: string, note?: string | null, url?: string): string {
+  return [quote ? `${quote}\n${cite}` : cite, note?.trim(), url].filter(Boolean).join("\n\n");
+}
+
+export interface ExportedNote {
+  /** The work it is in; notes of one work come together. */
+  heading: string;
+  quote: string | null;
+  cite: string;
+  note: string | null;
+  tags: readonly string[];
+  url: string;
+}
+
+/** Notes as plain Markdown: a heading per work, each passage quoted with its linked citation over its note and tags. */
+export function notesMarkdown(notes: readonly ExportedNote[]): string {
+  let out = "# Notes\n";
+  let heading = "";
+  for (const n of notes) {
+    if (n.heading !== heading) out += `\n## ${heading = n.heading}\n`;
+    const quoted = [...(n.quote ? [...n.quote.split("\n"), ""] : []), `— [${n.cite}](${n.url})`];
+    out += `\n${quoted.map((line) => `> ${line}`.trimEnd()).join("\n")}\n`;
+    if (n.note) out += `\n${n.note}\n`;
+    if (n.tags.length) out += `\nTags: ${n.tags.join(", ")}\n`;
+  }
+  return out;
+}
+
 /**
  * Formats a span citation range cleanly (e.g., `Inf. 24.1–4`, `Gen. 1.1–2`, or `1.1` when equal),
  * avoiding repeating the work abbreviation or a shared dotted prefix.

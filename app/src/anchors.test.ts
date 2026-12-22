@@ -9,13 +9,14 @@ import {
   quoteAnchor,
   quoteHolds,
   rowOpening,
+  translationText,
   type Anchor,
   type AnchorRow,
 } from "./anchors";
 
 function row(cite: string, srcText: string, words = /[\p{L}\p{M}]+/gu): AnchorRow {
   const tokens = [...srcText.matchAll(words)].map((m) => ({ start: m.index, length: m[0].length, analyses: [1], flags: 0 }));
-  return { cite, srcText, tokBlob: encodeTokenStream(tokens) };
+  return { cite, text: srcText, tokBlob: encodeTokenStream(tokens) };
 }
 const word = (cite: string, tok: number): Anchor => ({ startCite: cite, startTok: tok, endCite: cite, endTok: tok });
 
@@ -26,10 +27,10 @@ const OLD = [
 ];
 /** The same text under other numbers, with the second row cut in two. */
 const NEW = [
-  row("1.1", OLD[0]!.srcText),
+  row("1.1", OLD[0]!.text),
   row("1.2", "Mencius answered, Why must the king speak of profit?"),
   row("1.3", "The king said nothing to this."),
-  row("2.1", OLD[2]!.srcText),
+  row("2.1", OLD[2]!.text),
 ];
 
 describe("anchors", () => {
@@ -48,7 +49,7 @@ describe("anchors", () => {
     // "king" is the sixth word of rows 1 and 2, so index and spelling alone would accept the wrong row.
     const quote = quoteAnchor(OLD, word("2", 5))!;
     expect(quote.exact).toBe("king");
-    const renumbered = [row("2", OLD[0]!.srcText), row("3", OLD[1]!.srcText)];
+    const renumbered = [row("2", OLD[0]!.text), row("3", OLD[1]!.text)];
     expect(quoteAnchor(renumbered, word("2", 5))!.exact).toBe("king");
     expect(quoteHolds(renumbered, word("2", 5), quote)).toBe(false);
     expect(findQuote(letterText(renumbered), quote)).toEqual(word("3", 5));
@@ -70,6 +71,17 @@ describe("anchors", () => {
     expect(findQuote(letterText([row("0", "atha prathamaṃ maṇḍalam"), ...fixed]), quote)).toEqual(word("1.1", 1));
   });
 
+  test("a phrase on a translation counts words without note calls and follows them into other rows", () => {
+    const side = (cite: string, stored: string): AnchorRow => ({ cite, text: translationText(stored) });
+    const old = [side("1", "Sing the wrath¹ of Achilles, [2] goddess, | the ruinous wrath.")];
+    const at: Anchor = { startCite: "1", startTok: 2, endCite: "1", endTok: 5 };
+    const quote = quoteAnchor(old, at)!;
+    expect(quote.exact).toBe("wrath of Achilles, goddess");
+    const moved = [side("1.1", "An invocation."), side("1.2", "Sing the wrath of Achilles, goddess, the ruinous wrath.")];
+    expect(quoteHolds(moved, at, quote)).toBe(false);
+    expect(findQuote(letterText(moved), quote)).toEqual({ startCite: "1.2", startTok: 2, endCite: "1.2", endTok: 5 });
+  });
+
   test("letters outside the basic plane keep their token", () => {
     const old = [row("6:9", "𐌰𐍄𐍄𐌰 𐌿𐌽𐍃𐌰𐍂 𐌸𐌿 𐌹𐌽 𐌷𐌹𐌼𐌹𐌽𐌰𐌼")];
     const quote = quoteAnchor(old, word("6:9", 1))!;
@@ -78,7 +90,7 @@ describe("anchors", () => {
   });
 
   test("a bookmark follows the opening of its row, unless that opening is no longer unique", () => {
-    expect(findOpening(letterText(NEW), rowOpening(OLD[2]!.srcText))?.cite).toBe("2.1");
-    expect(findOpening(letterText([...NEW, row("9", OLD[2]!.srcText)]), rowOpening(OLD[2]!.srcText))).toBeNull();
+    expect(findOpening(letterText(NEW), rowOpening(OLD[2]!.text))?.cite).toBe("2.1");
+    expect(findOpening(letterText([...NEW, row("9", OLD[2]!.text)]), rowOpening(OLD[2]!.text))).toBeNull();
   });
 });

@@ -280,4 +280,45 @@ describe("sync store", () => {
     migrateMovedCorpora(phone.sql, { latin: { reader: "roman" } });
     expect(phone.raw.query("SELECT corpus_id FROM highlights WHERE id = 'hl-1'").get()).toEqual({ corpus_id: "roman" });
   });
+
+  test("a phrase on a translation keeps its side between devices, is never reviewed, and survives an older app's edit", () => {
+    const desktop = device();
+    const phone = device();
+    desktop.raw.query(
+      "INSERT INTO highlights (id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, review_state, created_at, changed_at, quote, side) "
+      + `VALUES ('hl-en', 'grc', 'greek', 'iliad-1', '1.1', 1, '1.1', 3, NULL, 'paused', 300, 400, '["","wrath sing",""]', 'en')`,
+    ).run();
+    const pushed = collectChanges(desktop.sql, 0);
+    expect(applyItems(phone.sql, pushed, { cursor: 1 })).toBe(1);
+    const row = () => phone.raw.query("SELECT side, note, review_state, start_tok FROM highlights").get();
+    expect(row()).toEqual({ side: "en", note: null, review_state: "paused", start_tok: 1 });
+
+    // An older app sends the same words back without a side, with a note added and review turned on.
+    const { side: _, ...old } = JSON.parse(pushed[0]!.value!);
+    const edited = { ...old, note: "from the old app", reviewState: "active" };
+    expect(applyItems(phone.sql, [{ ...pushed[0]!, value: JSON.stringify(edited), at: 500 }], { cursor: 2 })).toBe(1);
+    expect(row()).toEqual({ side: "en", note: "from the old app", review_state: "paused", start_tok: 1 });
+
+    // A phrase an older app saved names no side: it is on the original.
+    expect(applyItems(phone.sql, [{ ...pushed[0]!, key: "hl-old", value: JSON.stringify(old), at: 600 }], { cursor: 3 })).toBe(1);
+    expect(phone.raw.query("SELECT side FROM highlights WHERE id = 'hl-old'").get()).toEqual({ side: null });
+  });
+
+  test("a user database from before translation phrases keeps them on the original and pulls everything once more", () => {
+    const raw = new Database(":memory:");
+    const adapter = {
+      exec: (s: string, bind?: unknown[]) => (bind ? raw.query(s).run(...(bind as SQLQueryBindings[])) : raw.exec(s)),
+      tableColumns: (table: string) => raw.query<{ name: string }, []>(`PRAGMA table_info(${table})`).all().map((r) => r.name),
+    };
+    ensureUserDbSchema(adapter);
+    raw.exec(`
+      ALTER TABLE highlights DROP COLUMN side;
+      INSERT INTO highlights (id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, created_at, changed_at)
+        VALUES ('hl-1', 'grc', 'greek', 'iliad-1', '1.1', 0, '1.1', 2, 1, 1);
+      INSERT INTO meta (k, v) VALUES ('sync_cursor', '42');
+    `);
+    ensureUserDbSchema(adapter);
+    expect(raw.query("SELECT side, start_tok, end_tok FROM highlights").get()).toEqual({ side: null, start_tok: 0, end_tok: 2 });
+    expect(raw.query("SELECT v FROM meta WHERE k = 'sync_cursor'").all()).toEqual([]);
+  });
 });

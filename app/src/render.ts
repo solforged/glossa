@@ -29,14 +29,19 @@ import {
   type VocabStatus,
 } from "./study";
 
-/** Triggers a UTF-8 CSV download (with BOM so Excel/spreadsheets read Greek, Arabic, Devanagari cleanly). */
-export function downloadCsv(name: string, rows: readonly (readonly string[])[]): void {
-  const url = URL.createObjectURL(new Blob([`\ufeff${toCsv(rows)}`], { type: "text/csv;charset=utf-8" }));
+/** Saves `text` as a UTF-8 file. */
+export function downloadText(name: string, text: string, type: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+/** Triggers a UTF-8 CSV download (with BOM so Excel/spreadsheets read Greek, Arabic, Devanagari cleanly). */
+export function downloadCsv(name: string, rows: readonly (readonly string[])[]): void {
+  downloadText(name, `\ufeff${toCsv(rows)}`, "text/csv");
 }
 
 export const esc = (s: string): string =>
@@ -1043,7 +1048,7 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Row-level translation (shared by the phrase panel, the Phrases notebook, Review and the Parsing peek)
+// Row-level translation (shared by the phrase panel, Notes, Review and the Parsing peek)
 
 /** A row translation this short, on at most this many lines, is read in place; anything longer waits behind a disclosure. */
 const ROW_TR_INLINE_CHARS = 140;
@@ -1200,6 +1205,37 @@ const SPAN_NUDGES = {
   "end-next": { sign: "+", title: "Include next word", label: "End: include next word" },
 } as const;
 
+/** A saved phrase's review state, note and tags; a phrase on a translation is never reviewed and has no state. */
+function renderHighlightControls(highlight: HighlightRecord, knownTags: readonly string[]): string {
+  const rev = formatHighlightReviewMeta(highlight);
+  const suggestionTags = knownTags.filter((t) => !highlight.tags.includes(t));
+  const listId = `hl-tags-${highlight.id.replace(/[^a-z0-9_-]/gi, "")}`;
+  const review = highlight.side === null
+    ? `<span class="sp-hl-state is-${highlight.reviewState}">${esc(rev.label)}</span>
+        <button type="button" class="text-action" data-hl-state="${rev.nextState}">${esc(rev.actionLabel)}</button>`
+    : `<span class="sp-hl-state">Note on the translation</span>`;
+  return `<div class="sp-hl-controls" data-hl-id="${esc(highlight.id)}">
+      <div class="sp-hl-status-bar">
+        ${review}
+        <button type="button" class="text-action" data-hl-copy>Copy</button>
+        <button type="button" class="text-action muted-action" data-hl-delete="${esc(highlight.id)}">Remove</button>
+      </div>
+      <div class="sp-hl-note-wrap">
+        <textarea class="mw-note" rows="2" dir="auto" data-hl-note aria-label="Phrase note" placeholder="Note on phrasing, syntax, or translation…">${esc(highlight.note ?? "")}</textarea>
+      </div>
+      <div class="sp-hl-tags">
+        <div class="hl-tag-list">${renderTagChipsHtml(highlight.tags)}</div>
+        <input class="hl-tag-input" type="text" data-hl-tag-input list="${listId}" autocomplete="off" spellcheck="false" placeholder="Add tag (Enter or comma)…" />
+        <datalist id="${listId}">${suggestionTags.map((t) => `<option value="${esc(t)}"></option>`).join("")}</datalist>
+      </div>
+    </div>`;
+}
+
+/** The panel for a phrase saved on a translation: its note and tags, over the words. */
+export function renderTranslationPhrase(highlight: HighlightRecord, knownTags: readonly string[]): string {
+  return `<div class="sp-panel">${renderHighlightControls(highlight, knownTags)}<p class="sp-tr" dir="auto">${esc(highlight.quote?.exact ?? "")}</p></div>`;
+}
+
 export function renderSpanBreakdownBody(input: SpanBreakdownRenderInput): string {
   const {
     readerId,
@@ -1297,25 +1333,7 @@ export function renderSpanBreakdownBody(input: SpanBreakdownRenderInput): string
       <p class="sp-save-hint muted">Unchecked: saved in the text and notebook, but not scheduled for review.</p>
     </div>`;
   } else {
-    const rev = formatHighlightReviewMeta(highlight);
-    const suggestionTags = knownTags.filter((t) => !highlight.tags.includes(t));
-    const listId = `hl-tags-${highlight.id.replace(/[^a-z0-9_-]/gi, "")}`;
-    actionsHtml = `<div class="sp-hl-controls" data-hl-id="${esc(highlight.id)}">
-      <div class="sp-hl-status-bar">
-        <span class="sp-hl-state is-${highlight.reviewState}">${esc(rev.label)}</span>
-        <button type="button" class="text-action" data-hl-state="${rev.nextState}">${esc(rev.actionLabel)}</button>
-        <button type="button" class="text-action" data-hl-copy>Copy</button>
-        <button type="button" class="text-action muted-action" data-hl-delete="${esc(highlight.id)}">Remove</button>
-      </div>
-      <div class="sp-hl-note-wrap">
-        <textarea class="mw-note" rows="2" dir="auto" data-hl-note aria-label="Phrase note" placeholder="Note on phrasing, syntax, or translation…">${esc(highlight.note ?? "")}</textarea>
-      </div>
-      <div class="sp-hl-tags">
-        <div class="hl-tag-list">${renderTagChipsHtml(highlight.tags)}</div>
-        <input class="hl-tag-input" type="text" data-hl-tag-input list="${listId}" autocomplete="off" spellcheck="false" placeholder="Add tag (Enter or comma)…" />
-        <datalist id="${listId}">${suggestionTags.map((t) => `<option value="${esc(t)}"></option>`).join("")}</datalist>
-      </div>
-    </div>`;
+    actionsHtml = renderHighlightControls(highlight, knownTags);
   }
 
   return `<div class="sp-panel">${adjustHtml}${actionsHtml}${stripHtml}${cuesHtml}${rowsHtml}${trHtml}</div>`;

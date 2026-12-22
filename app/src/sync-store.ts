@@ -60,6 +60,7 @@ export type HighlightState = {
   reviewed_at: number | null;
   created_at: number;
   quote: string | null;
+  side: string | null;
 };
 
 export type StoredHighlight = HighlightState & Placement & { id: string };
@@ -75,7 +76,7 @@ const PUSHED_THROUGH = "sync_pushed_through";
 const CARD_WHERE = "lang = ? AND lemma = ? AND homograph = ? AND corpus_id = ? AND work_slug = ? AND kind = ? "
   + "AND (origin = ? OR (origin IS NULL AND cite = ? AND tok_idx = ?))";
 const CARD_STATE_COLUMNS = "morph_ud, user_note, due_at, stability, difficulty, reviewed_at, created_at, quote";
-const HIGHLIGHT_STATE_COLUMNS = "lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, stability, difficulty, reviewed_at, created_at, quote";
+const HIGHLIGHT_STATE_COLUMNS = "lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, stability, difficulty, reviewed_at, created_at, quote, side";
 
 /** The card with the anchor it was saved with, by which every device knows it. */
 function savedCard<T extends CardIdentity & { origin: string | null }>(c: T): T {
@@ -100,7 +101,7 @@ const whereBind = (c: CardIdentity) => [
 ];
 const highlightBind = (s: HighlightState) => [
   s.lang, s.corpus_id, s.work_slug, s.start_cite, s.start_tok, s.end_cite, s.end_tok,
-  s.note, s.tags_json, s.review_state, s.due_at, s.stability, s.difficulty, s.reviewed_at, s.created_at, s.quote,
+  s.note, s.tags_json, s.review_state, s.due_at, s.stability, s.difficulty, s.reviewed_at, s.created_at, s.quote, s.side,
 ];
 
 /**
@@ -120,8 +121,10 @@ function cardValue(s: CardState): string {
   });
 }
 
+/** The side comes first, as the quote does on a card: at equal times a state that names it wins over one without. */
 function highlightValue(s: HighlightState): string {
   return JSON.stringify({
+    ...(s.side !== null ? { side: s.side } : {}),
     ...(s.quote !== null ? { quote: s.quote } : {}),
     lang: s.lang,
     corpusId: s.corpus_id,
@@ -286,7 +289,7 @@ function parseHighlightState(value: string): HighlightState | null {
   if (typeof parsed !== "object" || parsed === null) return null;
   const {
     lang, corpusId, workSlug, startCite, startTok, endCite, endTok,
-    note, tags, reviewState, dueAt, stability, difficulty, reviewedAt, createdAt, quote,
+    note, tags, reviewState, dueAt, stability, difficulty, reviewedAt, createdAt, quote, side,
   } = parsed as Record<string, unknown>;
   if (
     typeof lang !== "string" || !lang
@@ -301,6 +304,7 @@ function parseHighlightState(value: string): HighlightState | null {
     || !isHighlightReviewState(reviewState)
     || !isNumberOrNull(dueAt) || !isNumberOrNull(stability)
     || !isNumberOrNull(difficulty) || !isNumberOrNull(reviewedAt) || typeof createdAt !== "number"
+    || (side !== undefined && (typeof side !== "string" || !side))
   ) {
     return null;
   }
@@ -314,13 +318,15 @@ function parseHighlightState(value: string): HighlightState | null {
     end_tok: endTok as number,
     note,
     tags_json: JSON.stringify(normalizeTags(tags)),
-    review_state: reviewState,
+    // A phrase on a translation is a note, never reviewed.
+    review_state: side ? "paused" : reviewState,
     due_at: dueAt,
     stability,
     difficulty,
     reviewed_at: reviewedAt,
     created_at: createdAt,
     quote: parseQuote(quote) && (quote as string),
+    side: side ?? null,
   };
 }
 
@@ -424,7 +430,7 @@ function writeHighlight(sql: SyncSql, id: string, state: HighlightState, at: num
   sql.exec("DELETE FROM highlight_tombstones WHERE id = ?", [id]);
   sql.exec(
     `INSERT INTO highlights (id, ${HIGHLIGHT_STATE_COLUMNS}, changed_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
        lang = excluded.lang, corpus_id = excluded.corpus_id, work_slug = excluded.work_slug,
        start_cite = excluded.start_cite, start_tok = excluded.start_tok,
@@ -432,7 +438,7 @@ function writeHighlight(sql: SyncSql, id: string, state: HighlightState, at: num
        note = excluded.note, tags_json = excluded.tags_json, review_state = excluded.review_state,
        due_at = excluded.due_at, stability = excluded.stability, difficulty = excluded.difficulty,
        reviewed_at = excluded.reviewed_at, created_at = excluded.created_at, changed_at = excluded.changed_at,
-       quote = excluded.quote, origin = NULL, placed = NULL`,
+       quote = excluded.quote, side = excluded.side, origin = NULL, placed = NULL`,
     [id, ...highlightBind(state), at],
   );
 }
@@ -458,10 +464,15 @@ function applyHighlight(sql: SyncSql, change: Extract<Change, { kind: "highlight
     );
     return local !== undefined;
   }
-  // An older client sends no quote; ours still names the words unless it moved the highlight to others.
+  // An older client sends no quote or side; ours still hold unless it moved the highlight to other words.
   const sameWords = saved && saved.start_cite === change.state.start_cite && saved.start_tok === change.state.start_tok
     && saved.end_cite === change.state.end_cite && saved.end_tok === change.state.end_tok;
-  writeHighlight(sql, change.id, sameWords ? { ...change.state, quote: change.state.quote ?? saved.quote } : change.state, change.at);
+  let state = change.state;
+  if (sameWords) {
+    const side = state.side ?? saved.side;
+    state = { ...state, side, review_state: side === null ? state.review_state : "paused", quote: state.quote ?? saved.quote };
+  }
+  writeHighlight(sql, change.id, state, change.at);
   return true;
 }
 

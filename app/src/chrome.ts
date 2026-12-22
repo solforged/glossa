@@ -73,7 +73,7 @@ export interface TopbarOptions {
   lang?: string;
   /** The collection being read or browsed, used for the initial glossary and search scope. */
   collectionId?: string;
-  activeNav?: "glossary" | "search" | "forms" | "study" | "words" | "highlights" | "review";
+  activeNav?: "glossary" | "search" | "forms" | "study" | "words" | "notes" | "review";
   /** Whether to offer Forms; defaults to checking `pack` and the reading lens when present. */
   hasForms?: boolean;
   pack?: LanguagePack;
@@ -366,11 +366,11 @@ export function editionMatterHtml(readerId: string, active?: string, hasForms = 
   return matterLineHtml(editionLinks(readerId, active, hasForms, referenceQuery(collectionId)));
 }
 
-/** A language's own pages, under the title of each: words, phrases, drills, and the review queue. */
-export function languageLineHtml(packId: string, active?: "words" | "highlights" | "study" | "review"): string {
+/** A language's own pages, under the title of each: words, notes, drills, and the review queue. */
+export function languageLineHtml(packId: string, active?: "words" | "notes" | "study" | "review"): string {
   return matterLineHtml([
     { href: `#/words/${packId}`, label: "Words", on: active === "words" },
-    { href: `#/words/${packId}/phrases`, label: "Phrases", on: active === "highlights" },
+    { href: `#/notes?lang=${packId}`, label: "Notes", on: active === "notes" },
     { href: `#/words/${packId}/study`, label: "Study", on: active === "study" },
     { href: `#/review/${packId}`, label: "Review", on: active === "review" },
   ]);
@@ -541,7 +541,7 @@ export function renderTopbar(options: TopbarOptions): string {
     <span class="bar-pop-label">Aa</span>${reading ? '<span class="tb-dot" aria-hidden="true"></span>' : ""}<span class="tb-caret" aria-hidden="true">▾</span></button>`;
 
   // Library · Words · Review sit on the running line. Words opens the page's own language.
-  const words = { href: langPack ? `#/words/${langPack}` : "#/words", label: "Words", on: activeNav === "words" || activeNav === "highlights", title: "What you are learning, by language" };
+  const words = { href: langPack ? `#/words/${langPack}` : "#/words", label: "Words", on: activeNav === "words" || activeNav === "notes", title: "What you are learning, by language" };
   const links: NavLink[] = [
     { href: "#/", label: "Library", on: false },
     words,
@@ -1237,10 +1237,10 @@ export function openCommandPalette(): void {
       ...(reader
         ? [
           { title: "Words", hint: `What you are learning in ${appState.catalog?.languages[reader.pack]?.name ?? reader.language}`, run: () => go(`#/words/${reader.pack}`) },
-          { title: "Phrases", hint: `Saved phrases and passage notes in ${appState.catalog?.languages[reader.pack]?.name ?? reader.language}`, run: () => go(`#/words/${reader.pack}/phrases`) },
           { title: "Study", hint: "Passages · Parsing · Paradigms", run: () => go(`#/words/${reader.pack}/study?ed=${readerHash}`) },
         ]
         : [{ title: "Words", hint: "What you are learning, by language", run: () => go("#/words") }]),
+      { title: "Notes", hint: "Saved phrases, card notes and bookmarks", run: () => go("#/notes") },
       { title: "Review", hint: "Cards due, by language", run: () => go("#/review") },
       { title: "Library", hint: "All texts", run: () => go("#/") },
       // A one-work reader's entry is the work itself, which the Works group already lists.

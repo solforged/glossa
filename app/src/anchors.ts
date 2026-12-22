@@ -1,5 +1,6 @@
 // Keeps saved phrases, cards, bookmarks and reading places on their words when a text is rebuilt with other rows or
 // tokens. Each stores the words it was saved on with a little of the text around them, and is found again by those.
+// A phrase saved on a translation is kept the same way, by word numbers in that side's text.
 // Zero DOM or Web Worker dependencies.
 import { decodeTokenStream, UNIT_SEP } from "../../src/lib/pack-codec";
 import { MAX_HIGHLIGHT_ROWS } from "./highlights";
@@ -19,11 +20,12 @@ export interface Anchor {
   endTok: number;
 }
 
-/** One row of a work as stored in a corpus pack. */
+/** One row of a work as a quote sees it: the original as stored in a corpus pack, or one side of its translation. */
 export interface AnchorRow {
   cite: string;
-  srcText: string;
-  tokBlob: Uint8Array;
+  text: string;
+  /** The original's tokens. A translation has none of its own: its words are its runs of letters. */
+  tokBlob?: Uint8Array;
 }
 
 /** Characters of context kept on each side of a quote. */
@@ -54,6 +56,21 @@ export function parseQuote(json: unknown): TextQuote | null {
 const LETTERS = /[\p{L}\p{M}\p{N}]+/gu;
 const lettersOf = (s: string): string => (s.match(LETTERS) ?? []).join("");
 
+/** The words of a translation, as its phrases are numbered. */
+export function wordSpans(text: string): { start: number; length: number }[] {
+  return Array.from(text.matchAll(LETTERS), (m) => ({ start: m.index, length: m[0].length }));
+}
+
+const tokensOf = (row: AnchorRow) => row.tokBlob ? decodeTokenStream(row.tokBlob) : wordSpans(row.text);
+
+/** Calls of footnotes as a translation prints them, which the page shows as buttons rather than words. */
+export const TR_CALLS = /[⁰¹²³⁴⁵⁶⁷⁸⁹]+|\[\d+\]/g;
+
+/** One side of a row's translation as the page reads it: without note calls and the bar that marks a caesura. */
+export function translationText(stored: string): string {
+  return stored.replace(TR_CALLS, " ").replaceAll(" | ", " ").replace(/ {2,}/g, " ");
+}
+
 /** Consecutive rows as one string of letters, so spacing, punctuation and row breaks do not matter to a search. */
 export interface LetterText {
   rows: readonly AnchorRow[];
@@ -68,7 +85,7 @@ export function letterText(rows: readonly AnchorRow[]): LetterText {
   const rowOf: number[] = [];
   const offsetOf: number[] = [];
   rows.forEach((row, r) => {
-    for (const m of row.srcText.matchAll(LETTERS)) {
+    for (const m of row.text.matchAll(LETTERS)) {
       parts.push(m[0]);
       for (let k = 0; k < m[0].length; k++) {
         rowOf.push(r);
@@ -84,8 +101,8 @@ export function quoteAnchor(rows: readonly AnchorRow[], anchor: Anchor): TextQuo
   const first = rows.findIndex((r) => r.cite === anchor.startCite);
   const last = rows.findIndex((r) => r.cite === anchor.endCite);
   if (first < 0 || last < first) return null;
-  const start = decodeTokenStream(rows[first]!.tokBlob)[anchor.startTok];
-  const end = decodeTokenStream(rows[last]!.tokBlob)[anchor.endTok];
+  const start = tokensOf(rows[first]!)[anchor.startTok];
+  const end = tokensOf(rows[last]!)[anchor.endTok];
   if (!start || !end) return null;
   let text = "";
   let from = 0;
@@ -93,7 +110,7 @@ export function quoteAnchor(rows: readonly AnchorRow[], anchor: Anchor): TextQuo
   rows.forEach((row, r) => {
     if (r === first) from = text.length + start.start;
     if (r === last) to = text.length + end.start + end.length;
-    text += `${row.srcText}\n`;
+    text += `${row.text}\n`;
   });
   if (to <= from) return null;
   const clean = (s: string) => s.replaceAll(UNIT_SEP, "\n");
@@ -121,8 +138,8 @@ function anchorAt(text: LetterText, from: number, to: number): Anchor | null {
   const startRow = text.rowOf[from]!;
   const endRow = text.rowOf[to - 1]!;
   if (endRow - startRow >= MAX_HIGHLIGHT_ROWS) return null;
-  const startTok = decodeTokenStream(text.rows[startRow]!.tokBlob).findIndex((t) => t.start + t.length > text.offsetOf[from]!);
-  const endTok = decodeTokenStream(text.rows[endRow]!.tokBlob).findLastIndex((t) => t.start <= text.offsetOf[to - 1]!);
+  const startTok = tokensOf(text.rows[startRow]!).findIndex((t) => t.start + t.length > text.offsetOf[from]!);
+  const endTok = tokensOf(text.rows[endRow]!).findLastIndex((t) => t.start <= text.offsetOf[to - 1]!);
   if (startTok < 0 || endTok < 0 || (startRow === endRow && endTok < startTok)) return null;
   return { startCite: text.rows[startRow]!.cite, startTok, endCite: text.rows[endRow]!.cite, endTok };
 }

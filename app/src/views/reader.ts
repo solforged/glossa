@@ -17,6 +17,7 @@ import {
 import type { ViewHost } from "../view-host";
 import { activeDisplayScript, applyDisplayScript, loadLanguagePack, readOriginalText } from "../packs";
 import {
+  citedCopy,
   formatSpanCite,
   MAX_HIGHLIGHT_ROWS,
   MAX_HIGHLIGHT_TOKENS,
@@ -24,6 +25,7 @@ import {
   tokenInSpan,
   type HighlightReviewState,
 } from "../highlights";
+import { selectedTranslation, translationRanges } from "./reader-translation";
 import type {
   AnalysisSummary,
   CardKind,
@@ -51,6 +53,7 @@ import {
   renderSectionVocabBody,
   renderSpanBreakdownBody,
   renderTagChipsHtml,
+  renderTranslationPhrase,
   renderWordPanelBody,
   renderWordPanelNoteRow,
   resolveTokenAid,
@@ -129,6 +132,11 @@ function lineCiteOf(row: HTMLElement, line: HTMLElement | null): string {
   const cite = row.dataset.cite!;
   if (!line || line === row.querySelector(".l[data-n]")) return cite;
   return cite.replace(/[^.]*$/, line.dataset.n!);
+}
+
+/** The citation of a row's last numbered line, to which its translation runs. */
+function lastLineCite(row: HTMLElement): string {
+  return lineCiteOf(row, [...row.querySelectorAll<HTMLElement>(".col.source .l[data-n]")].at(-1) ?? null);
 }
 
 /** The last numbered line of `row` that starts at or above `y`. */
@@ -757,7 +765,7 @@ export async function renderWorkView(
     const span = activeSpanHighlight;
     if (!span) return;
     const isDraft = !workHighlights.some((h) =>
-      h.startOrd === span.startOrd && h.startTok === span.startTok && h.endOrd === span.endOrd && h.endTok === span.endTok,
+      !h.side && h.startOrd === span.startOrd && h.startTok === span.startTok && h.endOrd === span.endOrd && h.endTok === span.endTok,
     );
     const draftRanges: Range[] = [];
     for (const rowEl of textEl.querySelectorAll<HTMLElement>(".row[data-ord]")) {
@@ -792,6 +800,26 @@ export async function renderWorkView(
   };
 
   /** Paints saved highlights (disjoint per-block CSS Custom Highlight washes + token fallback + end markers). */
+  /** The tabs after a phrase's last word that open it, numbered when several phrases end there. */
+  const phraseEndMarker = (hs: readonly WorkHighlightRecord[]): HTMLElement => {
+    const end = document.createElement("span");
+    end.className = "hl-end no-print";
+    end.append("\u2060");
+    const tabs = document.createElement("span");
+    tabs.className = "hl-tabs";
+    hs.forEach((h, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hl-btn";
+      btn.dataset.hlOpen = h.id;
+      if (hs.length > 1) btn.textContent = String(i + 1);
+      labelPhraseMarker(btn, h.note);
+      tabs.append(btn);
+    });
+    end.append(tabs);
+    return end;
+  };
+
   const paintHighlights = () => {
     textEl.querySelectorAll(".hl-end").forEach((b) => {
       const parent = b.parentNode;
@@ -814,7 +842,7 @@ export async function renderWorkView(
 
     for (const rowEl of loadedRows) {
       const rowOrd = Number(rowEl.dataset.ord);
-      const rowHls = workHighlights.filter((h) => h.startOrd <= rowOrd && h.endOrd >= rowOrd);
+      const rowHls = workHighlights.filter((h) => !h.side && h.startOrd <= rowOrd && h.endOrd >= rowOrd);
       if (!rowHls.length) continue;
 
       const words = [...rowEl.querySelectorAll<HTMLElement>(".col.source .w[data-t]")];
@@ -841,24 +869,19 @@ export async function renderWorkView(
 
     // The end markers go in first so live CSS Highlight ranges split around them. Each follows its last word and that
     // word's closing punctuation (see `.hl-end`), after a word joiner that keeps it on the word's line.
-    for (const [endEl, hs] of endMap) {
-      const end = document.createElement("span");
-      end.className = "hl-end no-print";
-      end.append("\u2060");
-      const tabs = document.createElement("span");
-      tabs.className = "hl-tabs";
-      hs.forEach((h, i) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "hl-btn";
-        btn.dataset.hlOpen = h.id;
-        if (hs.length > 1) btn.textContent = String(i + 1);
-        labelPhraseMarker(btn, h.note);
-        tabs.append(btn);
-      });
-      end.append(tabs);
-      insertAfterClosingPunctuation(endEl, end);
+    for (const [endEl, hs] of endMap) insertAfterClosingPunctuation(endEl, phraseEndMarker(hs));
+
+    // Phrases on a translation are found by word number in their side's column.
+    for (const h of workHighlights.filter((x) => x.side)) {
+      const last = translationRanges(textEl, h).find((r) => r.end)?.range;
+      if (!last) continue;
+      const node = last.endContainer as Text;
+      const at = last.endOffset + (CLOSING_PUNCTUATION.exec(node.data.slice(last.endOffset))?.[0].length ?? 0);
+      if (at < node.length) node.splitText(at);
+      node.after(phraseEndMarker([h]));
     }
+    // Read again now that the markers have split the text.
+    for (const h of workHighlights.filter((x) => x.side)) baseRanges.push(...translationRanges(textEl, h).map((r) => r.range));
 
     const cssHl = getCssHighlights();
     if (!cssHl) return;
@@ -1300,7 +1323,7 @@ export async function renderWorkView(
     const rowOrd = Number(entry.el?.closest<HTMLElement>(".row")?.dataset.ord ?? Number.NaN);
     const enclosing = Number.isFinite(rowOrd)
       ? workHighlights
-        .filter((h) => tokenInSpan(rowOrd, entry.tokIdx, h))
+        .filter((h) => !h.side && tokenInSpan(rowOrd, entry.tokIdx, h))
         .map((h) => ({ id: h.id, preview: previewHighlight(h) }))
       : [];
 
@@ -1342,7 +1365,7 @@ export async function renderWorkView(
     const matched = spec.highlightId
       ? workHighlights.find((h) => h.id === spec.highlightId) ?? null
       : workHighlights.find((h) =>
-        h.startCite === spec.startCite && h.startTok === spec.startTok
+        !h.side && h.startCite === spec.startCite && h.startTok === spec.startTok
         && h.endCite === spec.endCite && h.endTok === spec.endTok,
       ) ?? null;
     const fullEntry: SpanEntry = {
@@ -1369,6 +1392,13 @@ export async function renderWorkView(
     scholiaBody.innerHTML = `<p class="wp-empty">Analyzing phrase…</p>`;
     setScholiaOpen(true);
     scholiaMode = "span";
+    if (matched?.side) {
+      currentSpanBreakdown = null;
+      activeSpanHighlight = null;
+      paintActiveSpan();
+      scholiaBody.innerHTML = renderTranslationPhrase(matched, knownTags);
+      return;
+    }
 
     const anchorEl = findTokenEl(fullEntry.startCite, fullEntry.startTok);
     if (anchorEl) keepAboveApparatus(anchorEl);
@@ -1703,7 +1733,7 @@ export async function renderWorkView(
   };
 
   const saveCurrentSpan = async (
-    span: { startCite: string; startTok: number; endCite: string; endTok: number },
+    span: { startCite: string; startTok: number; endCite: string; endTok: number; side?: string },
     reviewState: HighlightReviewState,
     openInScholia: boolean,
   ) => {
@@ -1718,6 +1748,7 @@ export async function renderWorkView(
         startTok: span.startTok,
         endCite: span.endCite,
         endTok: span.endTok,
+        side: span.side,
         reviewState,
       });
       setDueReviewCount(res.dueReviewCount);
@@ -1732,8 +1763,8 @@ export async function renderWorkView(
       if (res.created) {
         const createdId = res.highlight.id;
         let undone = false;
-        const msg = reviewState === "active"
-          ? `Phrase saved & added to review${res.highlight.dueAt ? reviewFrom(res.highlight.dueAt) : ""}`
+        const msg = span.side ? "Phrase saved"
+          : reviewState === "active" ? `Phrase saved & added to review${res.highlight.dueAt ? reviewFrom(res.highlight.dueAt) : ""}`
           : "Phrase saved (not in review)";
         toast(msg, {
           actionLabel: "Undo",
@@ -1748,7 +1779,8 @@ export async function renderWorkView(
                 workHighlights = workHighlights.filter((h) => h.id !== createdId);
                 paintHighlights();
                 if (scholiaOpen && scholiaMode === "span" && currentEntry?.kind === "span" && currentEntry.highlightId === createdId) {
-                  void inspectSpan({ ...span, highlightId: null }, false);
+                  if (span.side) closeScholia();
+                  else void inspectSpan({ ...span, highlightId: null }, false);
                 }
                 toast("Undid phrase save");
               } catch (err) {
@@ -2002,17 +2034,25 @@ export async function renderWorkView(
     if (hlCopyBtn) {
       const controls = hlCopyBtn.closest<HTMLElement>("[data-hl-id]")!;
       const hl = workHighlights.find((h) => h.id === controls.dataset.hlId)!;
-      const from = findTokenEl(hl.startCite, hl.startTok)!;
-      const range = document.createRange();
-      range.setStartBefore(from);
-      range.setEndAfter(findTokenEl(hl.endCite, hl.endTok)!);
-      const side = from.closest<HTMLElement>(".col")!.dataset.side!;
-      const { text } = quoteRange(range, textEl.querySelectorAll(`.col[data-side="${CSS.escape(side)}"]`));
-      const { excerpt } = currentSpanBreakdown!;
-      const note = controls.querySelector<HTMLTextAreaElement>("[data-hl-note]")!.value.trim();
+      let text: string;
+      let cite: string;
+      if (hl.side) {
+        const end = textEl.querySelector<HTMLElement>(`.row[data-cite="${CSS.escape(hl.endCite)}"]`)!;
+        text = hl.quote!.exact;
+        cite = formatSpanCite(meta.work, hl.startCite, lastLineCite(end));
+      } else {
+        const from = findTokenEl(hl.startCite, hl.startTok)!;
+        const range = document.createRange();
+        range.setStartBefore(from);
+        range.setEndAfter(findTokenEl(hl.endCite, hl.endTok)!);
+        const side = from.closest<HTMLElement>(".col")!.dataset.side!;
+        text = quoteRange(range, textEl.querySelectorAll(`.col[data-side="${CSS.escape(side)}"]`)).text;
+        const { excerpt } = currentSpanBreakdown!;
+        cite = formatSpanCite(meta.work, excerpt.cite, excerpt.endCite);
+      }
+      const note = controls.querySelector<HTMLTextAreaElement>("[data-hl-note]")!.value;
       const url = `${location.origin}${location.pathname}${workPath}?cite=${encodeURIComponent(hl.startCite)}&hl=${encodeURIComponent(hl.id)}`;
-      const quote = `${text}\n${formatSpanCite(meta.work, excerpt.cite, excerpt.endCite)}`;
-      navigator.clipboard?.writeText([quote, note, url].filter(Boolean).join("\n\n")).catch(() => {});
+      navigator.clipboard?.writeText(citedCopy(text, cite, note, url)).catch(() => {});
       toast("Copied phrase");
       return;
     }
@@ -2525,7 +2565,7 @@ export async function renderWorkView(
 
   // Drag-selection floating bar for inspecting/highlighting phrases and marking spans of words.
   let selectedLemmaIds: number[] = [];
-  let selectedSpan: { startCite: string; startTok: number; startOrd: number; endCite: string; endTok: number; endOrd: number; tokCount: number } | null = null;
+  let selectedSpan: { startCite: string; startTok: number; startOrd: number; endCite: string; endTok: number; endOrd: number; tokCount: number; side?: string } | null = null;
   const hideSelBar = () => {
     selBarEl.hidden = true;
     selectedLemmaIds = [];
@@ -2552,6 +2592,45 @@ export async function renderWorkView(
     return true;
   };
 
+  const PHRASE_LIMIT = `a phrase holds up to ${MAX_HIGHLIGHT_TOKENS} words in ${MAX_HIGHLIGHT_ROWS} blocks`;
+
+  /** Fills the selection bar and sets it by the selection, which `box` bounds. */
+  const showSelBar = (label: string, buttons: string, box: { left: number; right: number; top: number; bottom: number }) => {
+    selBarEl.innerHTML = `<span class="sel-count">${label}</span>`
+      + (buttons ? `<span class="sel-sep" aria-hidden="true"></span>${buttons}` : "");
+    selBarEl.hidden = false;
+
+    const dockBottom = window.innerWidth <= 760 || window.matchMedia("(pointer: coarse)").matches;
+    selBarEl.classList.toggle("is-docked", dockBottom);
+    if (dockBottom) {
+      selBarEl.style.left = "";
+      selBarEl.style.top = "";
+      selBarEl.classList.remove("is-below");
+    } else {
+      // Below the selection by default: the line above is usually the passage being compared with, and a drop cap sits
+      // there. Above it only when the window has no room below; a selection taller than the window leaves no free
+      // side, and the bar then sits at the foot of the window.
+      const gap = 8;
+      const barW = selBarEl.offsetWidth || 260;
+      const barH = selBarEl.offsetHeight || 32;
+      const topLimit = (document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0) + gap;
+      // An open word panel covers the foot of the window; the bar stays above it.
+      const floor = (scholiaOpen ? scholiaEl.getBoundingClientRect().top : window.innerHeight) - gap;
+      const fitsBelow = box.bottom + gap + barH <= floor;
+      const fitsAbove = box.top - gap - barH >= topLimit;
+      // Centered on the selection and kept inside the text column, so it never starts left of the gutter text.
+      const col = textEl.getBoundingClientRect();
+      const lo = Math.max(gap, col.left);
+      const hi = Math.min(window.innerWidth - gap, col.right);
+      const cx = hi - lo < barW ? (lo + hi) / 2 : Math.min(hi - barW / 2, Math.max(lo + barW / 2, (box.left + box.right) / 2));
+      selBarEl.style.left = `${cx}px`;
+      selBarEl.style.top = fitsBelow ? `${box.bottom + gap}px`
+        : fitsAbove ? `${box.top - gap}px`
+        : `${floor - barH}px`;
+      selBarEl.classList.toggle("is-below", fitsBelow || !fitsAbove);
+    }
+  };
+
   const updateSelBar = () => {
     const sel = window.getSelection();
     if (dragging || !sel || sel.isCollapsed || sel.rangeCount === 0) {
@@ -2559,9 +2638,26 @@ export async function renderWorkView(
       return;
     }
     const range = sel.getRangeAt(0);
-    // A selection of the translation has no words to mark, whatever else of the original it spans.
-    if (!range.intersectsNode(textEl) || selectionColumn(sel)?.classList.contains("translation")) {
+    if (!range.intersectsNode(textEl)) {
       hideSelBar();
+      return;
+    }
+    // A selection of the translation is a phrase of that side, with no words to mark, whatever else it spans.
+    const column = selectionColumn(sel);
+    if (column?.classList.contains("translation")) {
+      const words = selectedTranslation(textEl, range, column.dataset.side!);
+      if (!words) {
+        hideSelBar();
+        return;
+      }
+      selectedLemmaIds = [];
+      selectedSpan = words.fits ? words : null;
+      const count = `${words.tokCount} ${words.tokCount === 1 ? "word" : "words"}`;
+      showSelBar(
+        words.fits ? count : `${count} · ${PHRASE_LIMIT}`,
+        words.fits ? `<button type="button" class="sel-btn is-primary" data-sel-act="highlight">Save phrase</button>` : "",
+        range.getBoundingClientRect(),
+      );
       return;
     }
     const idSet = new Set<number>();
@@ -2636,41 +2732,9 @@ export async function renderWorkView(
       return;
     }
 
-    const countLabel = selectedSpan ? `${tokCount} ${tokCount === 1 ? "word" : "words"}` : `${total} ${total === 1 ? "word" : "words"}`;
-    selBarEl.innerHTML = `<span class="sel-count">${countLabel}</span>
-      <span class="sel-sep" aria-hidden="true"></span>
-      ${spanBtns}${vocabBtns}`;
-    selBarEl.hidden = false;
-
-    const dockBottom = window.innerWidth <= 760 || window.matchMedia("(pointer: coarse)").matches;
-    selBarEl.classList.toggle("is-docked", dockBottom);
-    if (dockBottom) {
-      selBarEl.style.left = "";
-      selBarEl.style.top = "";
-      selBarEl.classList.remove("is-below");
-    } else {
-      // Below the selection by default: the line above is usually the passage being compared with, and a drop cap sits
-      // there. Above it only when the window has no room below; a selection taller than the window leaves no free
-      // side, and the bar then sits at the foot of the window.
-      const gap = 8;
-      const barW = selBarEl.offsetWidth || 260;
-      const barH = selBarEl.offsetHeight || 32;
-      const topLimit = (document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0) + gap;
-      // An open word panel covers the foot of the window; the bar stays above it.
-      const floor = (scholiaOpen ? scholiaEl.getBoundingClientRect().top : window.innerHeight) - gap;
-      const fitsBelow = maxB + gap + barH <= floor;
-      const fitsAbove = minT - gap - barH >= topLimit;
-      // Centered on the selection and kept inside the text column, so it never starts left of the gutter text.
-      const col = textEl.getBoundingClientRect();
-      const lo = Math.max(gap, col.left);
-      const hi = Math.min(window.innerWidth - gap, col.right);
-      const cx = hi - lo < barW ? (lo + hi) / 2 : Math.min(hi - barW / 2, Math.max(lo + barW / 2, (minL + maxR) / 2));
-      selBarEl.style.left = `${cx}px`;
-      selBarEl.style.top = fitsBelow ? `${maxB + gap}px`
-        : fitsAbove ? `${minT - gap}px`
-        : `${floor - barH}px`;
-      selBarEl.classList.toggle("is-below", fitsBelow || !fitsAbove);
-    }
+    const countLabel = !selectedSpan ? `${tokCount} words · ${PHRASE_LIMIT}`
+      : `${tokCount} ${tokCount === 1 ? "word" : "words"}`;
+    showSelBar(countLabel, `${spanBtns}${vocabBtns}`, { left: minL, right: maxR, top: minT, bottom: maxB });
   };
 
   let selRaf = 0;
@@ -2708,12 +2772,12 @@ export async function renderWorkView(
     // A passage's translation covers its whole passage, to the last line of the original.
     if (origin.classList.contains("translation")) {
       const row = last.parentElement!.closest<HTMLElement>(".row")!;
-      end = lineCiteOf(row, [...row.querySelectorAll<HTMLElement>(".col.source .l[data-n]")].at(-1) ?? null);
+      end = lastLineCite(row);
     }
     let start = citeOf(first);
     if (start === "t") start = end;
     const cite = start === end ? passageLabel(start) : formatSpanCite(meta.work, start, end);
-    e.clipboardData.setData("text/plain", `${text}\n${cite}`);
+    e.clipboardData.setData("text/plain", citedCopy(text, cite));
     e.preventDefault();
   };
   document.addEventListener("selectionchange", scheduleSelUpdate);
@@ -2737,7 +2801,7 @@ export async function renderWorkView(
       return;
     }
     if (act === "highlight" && span) {
-      await saveCurrentSpan(span, "active", true);
+      await saveCurrentSpan(span, span.side ? "paused" : "active", true);
       return;
     }
     if (!ids.length) return;

@@ -250,6 +250,8 @@ export interface HighlightRecord {
   quote: TextQuote | null;
   /** As on SavedCardRecord, for the start and end anchors. */
   placed: boolean;
+  /** The translation side the phrase is on, or null for the original. There `startTok` and `endTok` number its words. */
+  side: string | null;
 }
 
 /** A highlight enriched with resolved row ordinals inside its work for O(1) reader rendering. */
@@ -270,25 +272,40 @@ export interface SpanBreakdownData {
   endOrd: number;
 }
 
-export interface MyHighlightRow {
-  highlight: HighlightRecord;
-  inReview: boolean;
+/** Something the learner saved at a passage, with where it is: a phrase, the note on a word card, or a bookmark. */
+export type NoteEntry = {
+  readerId: string;
+  lang: string;
+  workSlug: string;
+  /** The slug, with no `workLevels`, when the edition is not on this device. */
   workTitle: string;
   workAbbr: string;
   workLevels: PackedWorkMeta["levels"];
-  excerpt: SpanExcerpt | null;
-  translation: string | null;
-  translationRef?: string;
-}
-
-export interface MyHighlightsData {
-  langCode: string;
-  langName: string;
-  langDir?: "rtl";
-  editions: { readerId: string; name: string; works: { slug: string; title: string }[] }[];
-  highlights: MyHighlightRow[];
-  tags: { tag: string; count: number }[];
-}
+  cite: string;
+  endCite: string;
+  /** The words it was saved on; for a bookmark the opening of its passage. */
+  quote: string | null;
+  /** A phrase's or card's note, or a bookmark's label. */
+  note: string | null;
+  tags: string[];
+  /** "source", or the translation side a phrase was saved on. */
+  side: string;
+  /** False when the text on this device no longer has the quoted words. */
+  placed: boolean;
+  createdAt: number;
+} & (
+  | {
+    kind: "highlight";
+    highlightId: string;
+    highlight: HighlightRecord;
+    /** The words of the original in their line; null for a phrase on a translation. */
+    excerpt: SpanExcerpt | null;
+    translation: string | null;
+    translationRef?: string;
+  }
+  | { kind: "card"; highlightId?: undefined; cardId: number; lemma: string }
+  | { kind: "bookmark"; highlightId?: undefined }
+);
 
 /** Where in a text a word was met: a review card for it shows this line. */
 export interface WordPlace {
@@ -797,6 +814,7 @@ export interface WorkerMethods {
   /** Every bookmark in an installed work, the latest first. */
   getBookmarks: () => BookmarkRecord[];
   toggleBookmark: (args: { corpusId: string; workSlug: string; cite: string; label?: string }) => boolean;
+  setBookmarkLabel: (args: { corpusId: string; workSlug: string; cite: string; label: string }) => void;
   /** Explicit saves can add more passages for the same word; an exact token and kind are saved only once. */
   saveCard: (args: WordPlace & {
     lang: string;
@@ -820,6 +838,8 @@ export interface WorkerMethods {
     note?: string | null;
     tags?: string[];
     reviewState?: HighlightReviewState;
+    /** A translation side; its phrases are notes and never reviewed. */
+    side?: string;
   }) => { highlight: WorkHighlightRecord; created: boolean; dueReviewCount: number };
   updateHighlight: (args: {
     id: string;
@@ -841,7 +861,8 @@ export interface WorkerMethods {
     endCite: string;
     endTok: number;
   }) => SpanBreakdownData;
-  getMyHighlights: (args: { lang: string; readerIds: string[] }) => MyHighlightsData;
+  /** Saved phrases, noted cards and bookmarks by language, edition and reading order; a query keeps those holding it. */
+  getNotes: (args: { query?: string; readerIds?: string[] }) => NoteEntry[];
   /** `readerIds`: the language's editions on the device, the first one's glossary preferred for links. */
   getMyWords: (args: { lang: string; readerIds: string[] }) => MyWordsData;
   getLanguageSummary: () => LanguageSummary[];

@@ -105,6 +105,12 @@ async function renderRoute(): Promise<void> {
       finish(await renderLanguage(hostFor(), packId, params));
       return;
     }
+    if (segs[0] === "notes" && segs.length === 1) {
+      const { renderNotes } = await import("./views/notes");
+      if (seq !== routeSeq) return;
+      finish(await renderNotes(hostFor(), params));
+      return;
+    }
     // Words and review belong to a language, #/words/<pack>, #/words/<pack>/study and #/review/<pack>; without one,
     // an index of languages.
     if (segs[0] === "words" || segs[0] === "review") {
@@ -114,15 +120,11 @@ async function renderRoute(): Promise<void> {
         const { renderReview } = await import("./views/study");
         if (seq !== routeSeq) return;
         finish(await renderReview(hostFor(), packId, params.get("kind") ?? undefined, params.get("tag") ?? undefined));
-      } else if (packId && segs[2] === "highlights") {
-        // The notebook of highlights became Phrases; old links follow it.
-        history.replaceState(null, "", `#/words/${packId}/phrases${params.size ? `?${params}` : ""}`);
+      } else if (packId && (segs[2] === "phrases" || segs[2] === "highlights")) {
+        // The pages of saved phrases became part of Notes; old links follow them.
+        history.replaceState(null, "", `#/notes?${new URLSearchParams([["lang", packId], ...params])}`);
         await renderRoute();
         return;
-      } else if (packId && segs[2] === "phrases") {
-        const { renderHighlights } = await import("./views/highlights");
-        if (seq !== routeSeq) return;
-        finish(await renderHighlights(hostFor(), packId, params.get("tag") ?? undefined));
       } else if (packId && segs[2] === "study") {
         const { renderStudyRoom } = await import("./views/study");
         if (seq !== routeSeq) return;

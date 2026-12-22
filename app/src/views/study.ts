@@ -2110,7 +2110,7 @@ async function renderReviewPane(
   const onwardLinksHtml = () => {
     const pack = options.packId;
     return `<div class="wb-meta rv-onward">${
-      pack ? `<a href="#/words/${esc(pack)}">Words</a><a href="#/words/${esc(pack)}/study">Study</a><a href="#/words/${esc(pack)}/phrases">Phrases</a>` : ""
+      pack ? `<a href="#/words/${esc(pack)}">Words</a><a href="#/words/${esc(pack)}/study">Study</a><a href="#/notes?lang=${esc(pack)}">Notes</a>` : ""
     }<a href="#/">Library</a></div>`;
   };
 
