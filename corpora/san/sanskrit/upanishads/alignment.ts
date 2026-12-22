@@ -4,6 +4,7 @@
 // - Crosswalks documented numbering discrepancies between Sanskrit Wikisource, DCS, and Max Müller's SBE.
 import { alignSanskritSection, type AlignedSurfaceToken, type SectionAlignmentStats } from "../../../../packs/san/build/align";
 import { parseConllu } from "../../../../packs/san/build/conllu";
+import { written } from "../readings";
 import type { SanskritVerse } from "./lib/sanskrit";
 import type { SbeVerse } from "./lib/sbe";
 
@@ -96,8 +97,8 @@ export function normalizeKathaSbe(verses: readonly SbeVerse[]): SbeVerse[] {
 
 /**
  * Parses one DCS Kaṭhopaniṣad Vallī file (1..6 -> canonical divisions 1.1..1.3, 2.1..2.3).
- * Uses DCS's native sandhied surface tokens & multiword spans directly; in Vallī 2, merges DCS's
- * 3-word counter 16 ("om ity etat") onto canonical 1.2.15 and shifts DCS 17..26 to canonical 16..25.
+ * Its sentences' text lines are the lines, with DCS's analysis of each written word (readings.ts); in Vallī 2, merges
+ * DCS's 3-word counter 16 ("om ity etat") onto canonical 1.2.15 and shifts DCS 17..26 to canonical 16..25.
  */
 export function parseKathaDcsValli(valliSeq: number, dcsRaw: string): AlignedUpanishadVerse[] {
   const adhyaya = valliSeq <= 3 ? 1 : 2;
@@ -113,12 +114,8 @@ export function parseKathaDcsValli(valliSeq: number, dcsRaw: string): AlignedUpa
       if (verse === 16) verse = 15;
       else if (verse >= 17) verse -= 1;
     }
-    const lineTokens: AlignedSurfaceToken[] = sent.tokens.map((t) => ({
-      form: t.form,
-      words: t.words,
-    }));
     const list = byVerse.get(verse) ?? [];
-    list.push(lineTokens);
+    list.push(written(`katha ${division}.${verse}.${sent.part}`, sent));
     byVerse.set(verse, list);
   }
 

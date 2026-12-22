@@ -54,7 +54,7 @@ describe("Upaniṣads SBE English, Sanskrit Wikisource, and DCS alignment", () =
 
   test("parseKathaDcsValli merges DCS 1.2.16 (om ity etat) into 1.2.15 and shifts 17..26 -> 16..25", () => {
     const sample = `## text: Kaṭhopaniṣad
-# text = tat te padaṃ saṃgraheṇa bravīmi
+# text = tat
 # sent_id = 1
 # sent_counter = 15
 # sent_subcounter = 2
@@ -68,7 +68,7 @@ describe("Upaniṣads SBE English, Sanskrit Wikisource, and DCS alignment", () =
 2	ity	iti	PART	_	_	_	_	_	LemmaId=63331|Unsandhied=iti
 3	etat	etad	PRON	_	Case=Nom|Gender=Neut|Number=Sing	_	_	_	LemmaId=163744|Unsandhied=etad
 
-# text = etad akṣaraṃ brahma
+# text = etad
 # sent_id = 3
 # sent_counter = 17
 # sent_subcounter = 1

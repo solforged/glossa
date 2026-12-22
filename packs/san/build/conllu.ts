@@ -92,7 +92,13 @@ export function parseConllu(source: string, repairForm: (text: string) => string
         const parsedMisc = fields(misc);
         // "_" is DCS's empty value: the word is then read by its written form.
         if (parsedMisc.Unsandhied === "_") delete parsedMisc.Unsandhied;
-        if (parsedMisc.Unsandhied) parsedMisc.Unsandhied = repairForm(parsedMisc.Unsandhied);
+        if (parsedMisc.Unsandhied) {
+          parsedMisc.Unsandhied = repairForm(parsedMisc.Unsandhied);
+          // DCS often rebuilds a vocative singular with the instrumental plural's ending (kṛṣṇaiḥ for kṛṣṇa).
+          if (/Case=Voc\b/u.test(features) && /Number=Sing\b/u.test(features)) {
+            parsedMisc.Unsandhied = parsedMisc.Unsandhied.replace(/aiḥ$/u, "a");
+          }
+        }
         words.push({ id: Number(id), form: repairForm(form), lemma: repairSpelling(lemma), upos, features, misc: parsedMisc });
       }
     }

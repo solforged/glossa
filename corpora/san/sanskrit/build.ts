@@ -10,7 +10,7 @@
 // own English (<collection>/<work>.en.md) to the next heading's; a verse is a stanza of its half-verses, closed by | and ||.
 import { join } from "node:path";
 import { pack as sanskrit } from "../../../packs/san";
-import { parseConllu, type DcsSourceSentence, type DcsToken, type DcsWord } from "../../../packs/san/build/conllu";
+import { parseConllu, type DcsToken } from "../../../packs/san/build/conllu";
 import { dcsMorph } from "../../../packs/san/build/morph";
 import { AnalysisTable } from "../../../scripts/core/analyses";
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
@@ -21,6 +21,7 @@ import { briefGlossFor } from "../../../src/lib/entry-html";
 import { addGlossary } from "../../wisdom/glossary";
 import { type CollectionBuild, countRows, type LemmaRows, lookUp, readDictionaries } from "./common";
 import { NAMES } from "./names";
+import { checkReadingsUsed, written } from "./readings";
 import { build as buildGita } from "./gita/build";
 import { build as buildRigveda } from "./rigveda/build";
 import { build as buildUpanishads } from "./upanishads/build";
@@ -120,82 +121,6 @@ const CITATION_REPAIRS: Readonly<Record<string, readonly [verse: number, part: n
 /** A verse number DCS passes over, by work slug: the text is all there, under the neighboring numbers. */
 const SKIPPED_VERSES: Readonly<Record<string, number>> = { "mahabharata-3-70": 15 };
 
-/**
- * Misprints in a sentence's text line, by sentence id: each gives way to the reading the sense and the meter require,
- * and readings.tsv analyses the words in it. Every entry must be used.
- */
-const TEXT_REPAIRS: Readonly<Record<string, readonly [misprint: string, reading: string]>> = {
-  "112262": ["nirāyamo", "nirāmayo"], // Rām. 1.1.71
-  "112266": ["cāgrijaṃ", "cāgnijaṃ"], // Rām. 1.1.73
-  "103054": ["yenāvaṃ", "yenaivaṃ"], // Amar. 100
-  "125440": ["kaṣyeva", "kakṣyeva"], // Rām. 3.50.28
-  "187827": ["asmikṛtaṃ", "asmin kṛtaṃ"], // MBh. 2.61.10
-  "210815": ["āsīd asi", "āsīdasi"], // MBh. 3.296.25
-  "125368": ["kharādhipaḥ", "khagādhipaḥ"], // Rām. 3.49.33
-  "125423": ["vacanaṃ", "vadanaṃ"], // Rām. 3.50.20
-  "351294": ["kanyāvajanitā", "kanyaiva janitā"], // Hit. 0.14
-  "367488": ["cūtaṅkura", "cūtāṅkura"], // GītaG. 1.43
-  "367489": ["dhyānavadhāna", "dhyānāvadhāna"],
-  "387142": ["saṃvāhamānāṃ", "saṃvāhanānāṃ"], // Megh. 2.36
-  "485781": ["ivābhyāṣye", "ivābhyāśe"], // Kum. 6.2
-  "485856": ["vyajante", "vyajyante"], // Kum. 6.40
-  "486192": ["āmbikā", "ambikā"], // Kum. 8.18
-  "486226": ["gāḍhapaṅktam", "gāḍhapaṅkam"], // Kum. 8.35
-  "568408": ["vigaladāśru", "vigaladaśru"], // Caur. 28
-  "568415": ["divāṭṝhṛdayaṃ", "divā hṛdayaṃ"], // Caur. 32
-  "568424": ["bhaja maṃ", "bhaja māṃ"], // Caur. 36
-  "568430": ["didṛkṣayāṭṝvā", "didṛkṣayā vā"], // Caur. 39
-  "568434": ["vyadhate", "vyathate"], // Caur. 41
-  "568446": ["agāṃga", "aṅgāṃga"], // Caur. 47
-  "568449": ["vidhināṭṝkṣaṇam", "vidhinā kṣaṇam"], // Caur. 49
-  "573457": ["kṣārāmudher", "kṣārāmbudher"], // Nīti. 6
-  "573592": ["camdrp volāsayati", "candro vikāsayati"], // Nīti. 74
-  "573640": ["parīkṣam", "parokṣam"], // Nīti. 98
-  "573645": ["topa", "tapo"], // Nīti. 100
-  "573656": ["kipakṛśānu", "kopakṛśānu"], // Nīti. 106
-};
-const repairedLines = new Set<string>();
-
-/** readings.tsv by "work verse.half place": the printed word, the words in it, and DCS's tokens they stand for. */
-const readings = new Map((await Bun.file(join(import.meta.dir, "readings.tsv")).text())
-  .split("\n").filter((line) => line && !line.startsWith("#")).map((line) => {
-    const [slug, cite, place, form, parts, dcs] = line.split("\t") as [string, string, string, string, string, string?];
-    const words = parts.split(" + ").map((part, i): DcsWord => {
-      const [lemma, upos, features, unsandhied] = part.split(" ") as [string, string, string, string];
-      return { id: i + 1, form: unsandhied, lemma, upos, features, misc: {} };
-    });
-    return [`${slug} ${cite} ${place}`, { form, words, dcs: dcs?.split(" ") ?? [] }];
-  }));
-
-/**
- * A sentence's written tokens, one for each word of its text line, so that the verse is whole: the words DCS's analysis
- * leaves out (dattavaraḥ, Rām. 5.1.129) or gets wrong take their places with readings.tsv's. `at` is "work verse.half".
- */
-function written(at: string, sentence: DcsSourceSentence): DcsToken[] {
-  const repair = TEXT_REPAIRS[sentence.id];
-  if (repair && sentence.text.includes(repair[0])) repairedLines.add(sentence.id);
-  const text = repair ? sentence.text.replace(...repair) : sentence.text;
-  let next = 0;
-  const out = text.trim().split(/\s+/u).map((form, place): DcsToken => {
-    const reading = readings.get(`${at} ${place}`);
-    if (reading) {
-      if (reading.form !== form || reading.dcs.some((dcs, i) => sentence.tokens[next + i]?.form !== dcs)) {
-        throw new Error(`${at}: readings.tsv's ${reading.form} does not fit ${form} (place ${place})`);
-      }
-      readings.delete(`${at} ${place}`);
-      next += reading.dcs.length;
-      return { form, words: reading.words };
-    }
-    const token = sentence.tokens[next++];
-    if (token?.form !== form) {
-      throw new Error(`${at}: DCS's words leave out ${form} (place ${place}), which readings.tsv does not analyse`);
-    }
-    return token;
-  });
-  if (next !== sentence.tokens.length) throw new Error(`DCS sentence ${sentence.id}: its tokens do not follow its text`);
-  return out;
-}
-
 /** A DCS file with FORM_REPAIRS made. */
 function repairForms(source: string): string {
   return source.split(/\n(?=# sent_id = |# text = )/u).map((block) => {
@@ -272,9 +197,6 @@ for (const info of CLASSICAL_WORKS) {
 
 const unrepaired = Object.keys(FORM_REPAIRS).filter((key) => !repaired.has(key));
 if (unrepaired.length) throw new Error(`FORM_REPAIRS not used: ${unrepaired.join(", ")}`);
-const unprinted = Object.keys(TEXT_REPAIRS).filter((key) => !repairedLines.has(key));
-if (unprinted.length) throw new Error(`TEXT_REPAIRS not used: ${unprinted.join(", ")}`);
-if (readings.size) throw new Error(`readings.tsv entries not used: ${[...readings.keys()].join(", ")}`);
 
 const classical: CollectionBuild = {
   works,
@@ -286,6 +208,7 @@ const classical: CollectionBuild = {
 };
 // The order a lemma's dictionary rows are taken in: the Vedic texts, the Bhagavadgītā, then the classical works.
 const builds = [await buildRigveda(dictionaries), await buildUpanishads(dictionaries), await buildGita(dictionaries), classical];
+checkReadingsUsed();
 // The works go to the outputs and the concordance in the site's order, which decides the grammar the lexicon lists first.
 const order = new Map(site.works.map((work, i) => [work.slug, i]));
 const all = builds.flatMap((build) => build.works).sort((a, b) => (order.get(a.slug) ?? Infinity) - (order.get(b.slug) ?? Infinity));
