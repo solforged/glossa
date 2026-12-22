@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { agdtMorph } from "./agdt";
 import { readGlaux } from "./glaux";
 
 const xml = (...forms: string[]): string =>
@@ -37,5 +38,18 @@ describe("readGlaux markers", () => {
       readGlaux(xml("[τοῦτο]", "<μέ>γας", "λόγου"), options).map((w) => w.supplied ?? false);
     expect(supplied()).toEqual([false, true, false]);
     expect(supplied({ restored: true })).toEqual([true, true, false]);
+  });
+});
+
+describe("GLAUx's voice", () => {
+  const morph = (postag: string) => agdtMorph({ lemma: "λέγω", postag, relation: "PRED", at: "1.1" });
+
+  test("m is the middle or passive where the two are one form, and the middle where they differ", () => {
+    expect(morph("v3spie---")).toBe("VERB Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Mid,Pass");
+    expect(morph("v3spim---")).toBe("VERB Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Mid,Pass");
+    expect(morph("v3srim---")).toBe("VERB Aspect=Perf|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Mid,Pass");
+    expect(morph("v3saim---")).toBe("VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Mid");
+    expect(morph("v3sfim---")).toBe("VERB Mood=Ind|Number=Sing|Person=3|Tense=Fut|VerbForm=Fin|Voice=Mid");
+    expect(morph("v3spip---")).toBe("VERB Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Pass");
   });
 });

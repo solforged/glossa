@@ -66,7 +66,8 @@ export function readAgdt(xml: string, book: number): AgdtWord[] {
 // AGDT tags → Universal Dependencies. UD-Perseus converted the same tags (every distinct feature set of its Iliad is a
 // function of the tag), so its conventions are kept: the aorist is Tense=Past with no aspect, the imperfect
 // Aspect=Imp, the perfect Aspect=Perf with Tense=Past. AGDT's "e" is the form of the middle and passive alike (the
-// reading is Voice=Mid,Pass); UD-Perseus flattens it to the middle. Names (nouns whose lemma is capitalized) are PROPN.
+// reading is Voice=Mid,Pass); UD-Perseus flattens it to the middle, and so does GLAUx (MEDIOPASSIVE_TENSES). Names
+// (nouns whose lemma is capitalized) are PROPN.
 
 const PERSON: Readonly<Record<string, string>> = { "1": "1", "2": "2", "3": "3" };
 const NUMBER: Readonly<Record<string, string>> = { s: "Sing", p: "Plur", d: "Dual" };
@@ -75,6 +76,14 @@ const GENDER: Readonly<Record<string, string>> = { m: "Masc", f: "Fem", n: "Neut
 const CASE: Readonly<Record<string, string>> = { n: "Nom", g: "Gen", d: "Dat", a: "Acc", v: "Voc", l: "Loc" };
 const DEGREE: Readonly<Record<string, string>> = { c: "Cmp", s: "Sup" };
 const VOICE: Readonly<Record<string, string[]>> = { a: ["Act"], m: ["Mid"], p: ["Pass"], e: ["Mid", "Pass"] };
+/**
+ * Tenses whose middle and passive are one form: the present, imperfect, perfect, pluperfect and future perfect. GLAUx
+ * has no "e": converting the treebanks it writes "m" for it (glaux-nlp, treebanks/Tagsets.py: "mediopassive is
+ * eliminated"), and its tagger may give these tenses only "a" or "m" (Keersmaekers and Mercelis 2024, the tag list
+ * greek/possible_tags.txt of their transformer-tagging data). So "m" there names the form, not the sense: λέγεται
+ * "is said" has it. A "p" in these tenses is a treebank annotator's reading and stays.
+ */
+const MEDIOPASSIVE_TENSES: ReadonlySet<string> = new Set(["p", "i", "r", "l", "t"]);
 const MOOD: Readonly<Record<string, string>> = { i: "Ind", s: "Sub", o: "Opt", m: "Imp" };
 const VERB_FORM: Readonly<Record<string, string>> = { n: "Inf", p: "Part", d: "Ger", g: "Gdv" };
 /** Tense letter → [Tense, Aspect] ("" for none). */
@@ -152,7 +161,7 @@ export function agdtMorph(word: Pick<AgdtWord, "lemma" | "postag" | "relation" |
     const [t, aspect] = pick(TENSE, tense, "tense") ?? ["", ""];
     set("Tense", t);
     set("Aspect", aspect);
-    set("Voice", pick(VOICE, voice, "voice"));
+    set("Voice", voice === "m" && MEDIOPASSIVE_TENSES.has(tense) ? VOICE.e : pick(VOICE, voice, "voice"));
   } else if (pos === "c" || pos === "b") { // GLAUx tags τε "b" in its hand-annotated sentences
     upos = lemma in SUBORDINATORS || word.relation.startsWith("AuxC") ? "SCONJ" : "CCONJ";
   } else if (pos === "n") {

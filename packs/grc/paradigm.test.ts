@@ -47,6 +47,13 @@ describe("sameForm", () => {
     expect(sameForm("δέ", "δʼ")).toBe(true);
     expect(sameForm("ναῦν", "νῆα")).toBe(false);
   });
+
+  test("takes a nu for movable only after ε or ι", () => {
+    expect(sameForm("ἔλυσε", "ἔλυσεν")).toBe(true);
+    expect(sameForm("πᾶσιν", "πᾶσι")).toBe(true);
+    expect(sameForm("ὅν", "ὅ")).toBe(false);
+    expect(sameForm("ἐγώ", "ἐγών")).toBe(false);
+  });
 });
 
 describe("wiktionary extract", () => {

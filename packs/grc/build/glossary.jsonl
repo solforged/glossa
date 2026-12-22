@@ -125,3 +125,24 @@
 {"head": "ἀλλόφυλος", "pos": "noun", "gloss": "foreign; in the Septuagint, a Philistine", "classes": ["NOUN", "ADJ"]}
 {"head": "μιμνήσκω", "pos": "verb", "gloss": "to remember, remind", "classes": ["VERB"]}
 {"head": "μιμνῄσκω", "pos": "verb", "gloss": "to remember, remind", "classes": ["VERB"]}
+{"head": "δέ", "pos": "conjunction", "gloss": "but, and", "classes": ["CCONJ", "PART", "ADV", "SCONJ"]}
+{"head": "λέγω", "pos": "verb", "gloss": "to say, speak; in Homer, also to gather, count", "classes": ["VERB", "ADJ"]}
+{"head": "δοκέω", "pos": "verb", "gloss": "to seem; to think, suppose", "classes": ["VERB"]}
+{"head": "ὅσος", "pos": "pronoun", "gloss": "as much as, as many as; how much", "classes": ["PRON", "ADJ", "ADV", "CCONJ"]}
+{"head": "μηδείς", "pos": "pronoun", "gloss": "no one, nothing", "classes": ["PRON", "ADJ", "NOUN", "VERB"]}
+{"head": "μήν", "pos": "particle", "gloss": "indeed, truly; yet, however", "classes": ["PART", "ADV"]}
+{"head": "πολέμιος", "pos": "adjective", "gloss": "hostile; an enemy", "classes": ["ADJ", "NOUN", "ADV"]}
+{"head": "ἡγέομαι", "pos": "verb", "gloss": "to lead; to think, consider", "classes": ["VERB", "ADJ"]}
+{"head": "πρότερος", "pos": "adjective", "gloss": "earlier, former; as an adverb, before", "classes": ["ADV", "ADJ", "NOUN", "NUM"]}
+{"head": "καλός", "pos": "adjective", "gloss": "beautiful, fine; good, noble", "classes": ["ADJ"]}
+{"head": "καλός", "pos": "adverb", "gloss": "well, finely, rightly", "classes": ["ADV"]}
+{"head": "ὀρθός", "pos": "adjective", "gloss": "straight, upright; right, correct", "classes": ["ADJ"]}
+{"head": "ὀρθός", "pos": "adverb", "gloss": "rightly, correctly", "classes": ["ADV"]}
+{"head": "ἄλλος", "pos": "pronoun", "gloss": "other, another", "classes": ["PRON", "ADJ", "NOUN", "PART"]}
+{"head": "ἄλλος", "pos": "adverb", "gloss": "otherwise, in another way", "classes": ["ADV"]}
+{"head": "πολιτεία", "pos": "noun", "gloss": "constitution, government; citizenship", "classes": ["NOUN"]}
+{"head": "που", "pos": "adverb", "gloss": "somewhere; perhaps, I suppose", "classes": ["ADV", "PART"]}
+{"head": "αὖθις", "pos": "adverb", "gloss": "again; back; later", "classes": ["ADV", "ADJ"]}
+{"head": "ἦ", "pos": "particle", "gloss": "truly, indeed; also opens a question", "classes": ["PART", "ADV", "CCONJ", "SCONJ"]}
+{"head": "τοι", "pos": "particle", "gloss": "surely, you know", "classes": ["PART", "ADV"]}
+{"head": "ἀνά", "pos": "preposition", "gloss": "up, along, throughout; with numbers, each", "classes": ["ADP", "ADV"]}

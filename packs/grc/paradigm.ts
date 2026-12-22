@@ -45,16 +45,20 @@ const VOICES: Record<string, string[]> = { Act: ["act"], Mid: ["mid", "mp"], Pas
 const ELISION = /[\u02bc\u2019\u1fbd\u1fbf']/u;
 const loose = (form: string): string => unaccent(fold(form)).replace(new RegExp(ELISION, "gu"), "");
 
+/** A form with its movable nu, which only a final ε or ι takes (ἔλυσε and ἔλυσεν, πᾶσι and πᾶσιν). */
+const withNu = (form: string, other: string): boolean => /[ει]$/u.test(form) && other === `${form}ν`;
+
 /**
  * Whether a table's form is the text's: accents aside (a word's accent shifts before an enclitic, ἐστί and ἐστιν),
- * with or without a movable nu, and the elided form of a word ending in a vowel (δʼ for δέ).
+ * with or without a movable nu, and the elided form of a word ending in a vowel (δʼ for δέ). A nu after any other
+ * vowel is an ending: the relative pronoun's ὅ is not ὅν, the neuter of the possessive ὅς.
  */
 export function sameForm(table: string, text: string): boolean {
   const a = loose(table);
   const b = loose(text);
   if (a === b) return true;
   if (ELISION.test(text)) return a.length === b.length + 1 && a.startsWith(b);
-  return a === `${b}ν` || b === `${a}ν`;
+  return withNu(a, b) || withNu(b, a);
 }
 
 /** Table kind for an analysis, or undefined for uninflected classes. */
