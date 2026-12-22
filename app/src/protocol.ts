@@ -12,6 +12,7 @@ import type {
 } from "../../src/lib/pack-codec";
 import type { Paradigm } from "../../src/lib/paradigm";
 import type { SyncItem } from "../../src/lib/sync-wire";
+import type { TextQuote } from "./anchors";
 import type { HighlightReviewState, SpanTokenInput } from "./highlights";
 import type { BulkVocabChange, ParadigmClozeCell, ReviewItemKind, ReviewRating, ReviewUpdate, UpcomingReviews, VocabStatus } from "./study";
 
@@ -211,6 +212,9 @@ export interface SavedCardRecord {
   difficulty: number | null;
   reviewedAt: number | null;
   createdAt: number;
+  quote: TextQuote | null;
+  /** False when the text on this device no longer has the quoted words, so `cite` and `tokIdx` point at nothing. */
+  placed: boolean;
 }
 
 export interface HighlightRecord {
@@ -230,6 +234,9 @@ export interface HighlightRecord {
   difficulty: number | null;
   reviewedAt: number | null;
   createdAt: number;
+  quote: TextQuote | null;
+  /** As on SavedCardRecord, for the start and end anchors. */
+  placed: boolean;
 }
 
 /** A highlight enriched with resolved row ordinals inside its work for O(1) reader rendering. */

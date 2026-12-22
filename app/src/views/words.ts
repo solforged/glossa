@@ -8,7 +8,7 @@ import { languageLineHtml, readerHasForms, renderTopbar, wireTopbar } from "../c
 import { db } from "../db.client";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
 import type { MyCardRow, MyWordRow, MyWordsData } from "../protocol";
-import { downloadCsv, esc, formatDueDate, formSearchExamples, grammarChipTitle, grammarInventoryGroups } from "../render";
+import { downloadCsv, esc, formatDueDate, formSearchExamples, grammarChipTitle, grammarInventoryGroups, renderSavedPassage } from "../render";
 import { appState, languageCrumbs, languageEditions, libraryCrumbs, toast, wordsJoinReviewCopy } from "../state";
 import {
   createGrammarMatcher,
@@ -343,7 +343,7 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
       const lemma = c.lemmaId !== null
         ? `<a href="#/${edition}/lemma/${c.lemmaId}?scope=language" lang="${esc(pack.code)}">${esc(c.card.lemma)}</a>`
         : `<span lang="${esc(pack.code)}">${esc(c.card.lemma)}</span>`;
-      const due = !c.excerpt ? "not downloaded" : !c.inReview ? "Known · practice only"
+      const due = !c.excerpt ? (c.card.placed ? "not downloaded" : "not found in the text") : !c.inReview ? "Known · practice only"
         : isDue(c, now) ? "due now" : `due ${formatDueDate(c.card.dueAt!, now)}`;
       return `<li class="passage-item">
         <div class="passage-top">
@@ -351,9 +351,7 @@ async function renderLanguageWords(host: ViewHost, packId: string): Promise<() =
             · ${lemma}${c.gloss ? ` <span class="faint">(${esc(c.gloss)})</span>` : ""}${c.card.kind === "form" ? ` · ${esc(parseOf(c.card.morphUd))}` : ""}</span>
           <span class="passage-stats passage-due">${due}</span>
         </div>
-        ${c.excerpt
-          ? `<p class="passage-src" lang="${esc(pack.code)}"${dirAttr}>${esc(c.excerpt.before)}<mark>${esc(c.excerpt.match)}</mark>${esc(c.excerpt.after)}</p>`
-          : `<p class="muted">Passage not installed.</p>`}
+        ${renderSavedPassage(c.excerpt, c.card.quote, c.card.placed, `lang="${esc(pack.code)}"${dirAttr}`)}
         <div class="mw-card-foot">
           <textarea class="mw-note" rows="1" dir="auto" data-note-card="${c.card.id}" placeholder="Note, shown when you review this card">${esc(c.card.userNote ?? "")}</textarea>
           <button class="text-action muted-action" type="button" data-remove-card="${c.card.id}">Remove</button>

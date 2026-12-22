@@ -3,6 +3,7 @@
 // Items merge as on the server (server/sync.ts): the later change wins, at equal times the greater value, and a
 // deletion counts least.
 import { MAX_KEY_CHARS, MAX_VALUE_CHARS, type SyncItem } from "../../src/lib/sync-wire";
+import { parseQuote } from "./anchors";
 import { isHighlightReviewState, normalizeTags, parseTagsJson, type HighlightReviewState } from "./highlights";
 import { nextSyncTimestamp, VOCAB_LABELS, type VocabStatus } from "./study";
 
@@ -33,9 +34,13 @@ type CardState = {
   difficulty: number | null;
   reviewed_at: number | null;
   created_at: number;
+  quote: string | null;
 };
 
-export type StoredCard = CardIdentity & CardState & { id: number };
+/** Where this device's text has an item whose words moved since it was saved (see USER_DB_SCHEMA); never synced. */
+type Placement = { origin: string | null; placed: number | null };
+
+export type StoredCard = CardIdentity & CardState & Placement & { id: number };
 
 /** What a highlight holds beyond its stable id: the part that syncs as its value. */
 export type HighlightState = {
@@ -54,9 +59,10 @@ export type HighlightState = {
   difficulty: number | null;
   reviewed_at: number | null;
   created_at: number;
+  quote: string | null;
 };
 
-export type StoredHighlight = HighlightState & { id: string };
+export type StoredHighlight = HighlightState & Placement & { id: string };
 
 type Change =
   | { kind: "vocab"; lang: string; lemma: string; homograph: string; status: VocabStatus; at: number }
@@ -66,24 +72,44 @@ type Change =
 
 const CURSOR = "sync_cursor";
 const PUSHED_THROUGH = "sync_pushed_through";
-const CARD_WHERE = "lang = ? AND lemma = ? AND homograph = ? AND corpus_id = ? AND work_slug = ? AND cite = ? AND tok_idx = ? AND kind = ?";
-const CARD_STATE_COLUMNS = "morph_ud, user_note, due_at, stability, difficulty, reviewed_at, created_at";
-const HIGHLIGHT_STATE_COLUMNS = "lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, stability, difficulty, reviewed_at, created_at";
+const CARD_WHERE = "lang = ? AND lemma = ? AND homograph = ? AND corpus_id = ? AND work_slug = ? AND kind = ? "
+  + "AND (origin = ? OR (origin IS NULL AND cite = ? AND tok_idx = ?))";
+const CARD_STATE_COLUMNS = "morph_ud, user_note, due_at, stability, difficulty, reviewed_at, created_at, quote";
+const HIGHLIGHT_STATE_COLUMNS = "lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, stability, difficulty, reviewed_at, created_at, quote";
+
+/** The card with the anchor it was saved with, by which every device knows it. */
+function savedCard<T extends CardIdentity & { origin: string | null }>(c: T): T {
+  if (c.origin === null) return c;
+  const [cite, tok_idx] = JSON.parse(c.origin) as [string, number];
+  return { ...c, cite, tok_idx };
+}
+
+/** The highlight with the anchor it was saved with, by which every device knows it. */
+function savedHighlight<T extends HighlightState & { origin: string | null }>(h: T): T {
+  if (h.origin === null) return h;
+  const [start_cite, start_tok, end_cite, end_tok] = JSON.parse(h.origin) as [string, number, string, number];
+  return { ...h, start_cite, start_tok, end_cite, end_tok };
+}
 
 export function cardKey(c: CardIdentity): string {
   return JSON.stringify([c.lang, c.lemma, c.homograph, c.corpus_id, c.work_slug, c.cite, c.tok_idx, c.kind]);
 }
 
-const identityBind = (c: CardIdentity) => [c.lang, c.lemma, c.homograph, c.corpus_id, c.work_slug, c.cite, c.tok_idx, c.kind];
-const stateBind = (s: CardState) => [s.morph_ud, s.user_note, s.due_at, s.stability, s.difficulty, s.reviewed_at, s.created_at];
+const whereBind = (c: CardIdentity) => [
+  c.lang, c.lemma, c.homograph, c.corpus_id, c.work_slug, c.kind, JSON.stringify([c.cite, c.tok_idx]), c.cite, c.tok_idx,
+];
 const highlightBind = (s: HighlightState) => [
   s.lang, s.corpus_id, s.work_slug, s.start_cite, s.start_tok, s.end_cite, s.end_tok,
-  s.note, s.tags_json, s.review_state, s.due_at, s.stability, s.difficulty, s.reviewed_at, s.created_at,
+  s.note, s.tags_json, s.review_state, s.due_at, s.stability, s.difficulty, s.reviewed_at, s.created_at, s.quote,
 ];
 
-/** Field order is fixed, so every device writes a card's state as the same text and ties compare alike. */
+/**
+ * Field order is fixed, so every device writes a card's state as the same text and ties compare alike. The quote comes
+ * first because that text is then the greater one: at equal times a state with a quote wins over the same without.
+ */
 function cardValue(s: CardState): string {
   return JSON.stringify({
+    ...(s.quote !== null ? { quote: s.quote } : {}),
     morphUd: s.morph_ud,
     note: s.user_note,
     dueAt: s.due_at,
@@ -96,6 +122,7 @@ function cardValue(s: CardState): string {
 
 function highlightValue(s: HighlightState): string {
   return JSON.stringify({
+    ...(s.quote !== null ? { quote: s.quote } : {}),
     lang: s.lang,
     corpusId: s.corpus_id,
     workSlug: s.work_slug,
@@ -122,7 +149,7 @@ export function deleteCard(sql: SyncSql, cardId: number, now: number): { card: S
     const deletedAt = nextSyncTimestamp(now, card.changed_at, readMetaNumber(sql, PUSHED_THROUGH));
     sql.exec(
       "INSERT INTO card_tombstones (key, at) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET at = excluded.at",
-      [cardKey(card), deletedAt],
+      [cardKey(savedCard(card)), deletedAt],
     );
     return { card, deletedAt };
   });
@@ -131,14 +158,15 @@ export function deleteCard(sql: SyncSql, cardId: number, now: number): { card: S
 /** Revives a deleted card with a newer sync timestamp, even if SQLite has already reassigned its numeric id. */
 export function restoreCard(sql: SyncSql, card: StoredCard, deletedAt: number, now: number): number {
   return transaction(sql, () => {
-    const key = cardKey(card);
+    const saved = savedCard(card);
+    const key = cardKey(saved);
     const existing = sql.rows<{ id: number; changed_at: number | null }>(
-      `SELECT id, changed_at FROM cards WHERE ${CARD_WHERE} LIMIT 1`, identityBind(card),
+      `SELECT id, changed_at FROM cards WHERE ${CARD_WHERE} LIMIT 1`, whereBind(saved),
     )[0];
     const tombstone = sql.rows<{ at: number }>("SELECT at FROM card_tombstones WHERE key = ?", [key])[0];
     const at = nextSyncTimestamp(now, deletedAt, existing?.changed_at, tombstone?.at, readMetaNumber(sql, PUSHED_THROUGH));
     const free = !existing && !sql.rows("SELECT 1 FROM cards WHERE id = ?", [card.id]).length;
-    return writeCard(sql, key, card, card, at, existing?.id, free ? card.id : undefined);
+    return writeCard(sql, key, saved, saved, at, existing?.id, free ? card.id : undefined);
   });
 }
 
@@ -165,7 +193,7 @@ export function restoreHighlight(sql: SyncSql, highlight: StoredHighlight, delet
     const existing = sql.rows<{ changed_at: number | null }>("SELECT changed_at FROM highlights WHERE id = ?", [highlight.id])[0];
     const tombstone = sql.rows<{ at: number }>("SELECT at FROM highlight_tombstones WHERE id = ?", [highlight.id])[0];
     const at = nextSyncTimestamp(now, deletedAt, existing?.changed_at, tombstone?.at, readMetaNumber(sql, PUSHED_THROUGH));
-    writeHighlight(sql, highlight.id, highlight, at);
+    writeHighlight(sql, highlight.id, savedHighlight(highlight), at);
     return highlight.id;
   });
 }
@@ -185,21 +213,21 @@ export function collectChanges(sql: SyncSql, after: number): SyncItem[] {
   )) {
     items.push({ kind: "grammar", key: JSON.stringify([r.lang, r.feat]), value: String(r.status), at: r.updated_at });
   }
-  for (const r of sql.rows<CardIdentity & CardState & { changed_at: number }>(
-    `SELECT lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, ${CARD_STATE_COLUMNS}, changed_at
+  for (const r of sql.rows<CardIdentity & CardState & { origin: string | null; changed_at: number }>(
+    `SELECT lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, ${CARD_STATE_COLUMNS}, origin, changed_at
      FROM cards WHERE changed_at > ?`,
     [after],
   )) {
-    items.push({ kind: "card", key: cardKey(r), value: cardValue(r), at: r.changed_at });
+    items.push({ kind: "card", key: cardKey(savedCard(r)), value: cardValue(r), at: r.changed_at });
   }
   for (const r of sql.rows<{ key: string; at: number }>("SELECT key, at FROM card_tombstones WHERE at > ?", [after])) {
     items.push({ kind: "card", key: r.key, value: null, at: r.at });
   }
-  for (const r of sql.rows<StoredHighlight & { changed_at: number }>(
-    `SELECT id, ${HIGHLIGHT_STATE_COLUMNS}, changed_at FROM highlights WHERE changed_at > ?`,
+  for (const r of sql.rows<HighlightState & { id: string; origin: string | null; changed_at: number }>(
+    `SELECT id, ${HIGHLIGHT_STATE_COLUMNS}, origin, changed_at FROM highlights WHERE changed_at > ?`,
     [after],
   )) {
-    items.push({ kind: "highlight", key: r.id, value: highlightValue(r), at: r.changed_at });
+    items.push({ kind: "highlight", key: r.id, value: highlightValue(savedHighlight(r)), at: r.changed_at });
   }
   for (const r of sql.rows<{ id: string; at: number }>("SELECT id, at FROM highlight_tombstones WHERE at > ?", [after])) {
     items.push({ kind: "highlight", key: r.id, value: null, at: r.at });
@@ -229,7 +257,7 @@ function parseCardState(value: string): CardState | null {
     return null;
   }
   if (typeof parsed !== "object" || parsed === null) return null;
-  const { morphUd, note, dueAt, stability, difficulty, reviewedAt, createdAt } = parsed as Record<string, unknown>;
+  const { morphUd, note, dueAt, stability, difficulty, reviewedAt, createdAt, quote } = parsed as Record<string, unknown>;
   if (
     !isStringOrNull(morphUd) || !isStringOrNull(note) || !isNumberOrNull(dueAt) || !isNumberOrNull(stability)
     || !isNumberOrNull(difficulty) || !isNumberOrNull(reviewedAt) || typeof createdAt !== "number"
@@ -244,6 +272,7 @@ function parseCardState(value: string): CardState | null {
     difficulty,
     reviewed_at: reviewedAt,
     created_at: createdAt,
+    quote: parseQuote(quote) && (quote as string),
   };
 }
 
@@ -257,7 +286,7 @@ function parseHighlightState(value: string): HighlightState | null {
   if (typeof parsed !== "object" || parsed === null) return null;
   const {
     lang, corpusId, workSlug, startCite, startTok, endCite, endTok,
-    note, tags, reviewState, dueAt, stability, difficulty, reviewedAt, createdAt,
+    note, tags, reviewState, dueAt, stability, difficulty, reviewedAt, createdAt, quote,
   } = parsed as Record<string, unknown>;
   if (
     typeof lang !== "string" || !lang
@@ -291,6 +320,7 @@ function parseHighlightState(value: string): HighlightState | null {
     difficulty,
     reviewed_at: reviewedAt,
     created_at: createdAt,
+    quote: parseQuote(quote) && (quote as string),
   };
 }
 
@@ -337,27 +367,35 @@ function supersedes(sql: SyncSql, next: { value: string | null; at: number }, cu
   return sql.rows<{ gt: number }>("SELECT ? > ? AS gt", [next.value ?? "", current.value ?? ""])[0]!.gt === 1;
 }
 
+/** Leaves `placed` NULL, for the worker to find the word in this device's text. A state without a quote keeps ours. */
 function writeCard(
   sql: SyncSql, key: string, card: CardIdentity, state: CardState, at: number, existingId?: number, preferredId?: number,
 ): number {
   sql.exec("DELETE FROM card_tombstones WHERE key = ?", [key]);
+  const values = [
+    state.morph_ud, state.user_note, state.due_at, state.stability, state.difficulty, state.reviewed_at, state.created_at,
+    state.quote, at,
+  ];
   if (existingId !== undefined) {
     sql.exec(
       `UPDATE cards SET morph_ud = ?, user_note = ?, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, created_at = ?,
-       changed_at = ? WHERE id = ?`,
-      [...stateBind(state), at, existingId],
+       quote = COALESCE(?, quote), changed_at = ?, placed = NULL WHERE id = ?`,
+      [...values, existingId],
     );
     return existingId;
   }
   return sql.rows<{ id: number }>(
     `INSERT INTO cards (id, lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, ${CARD_STATE_COLUMNS}, changed_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
-    [preferredId ?? null, ...identityBind(card), ...stateBind(state), at],
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+    [
+      preferredId ?? null, card.lang, card.lemma, card.homograph, card.corpus_id, card.work_slug, card.cite, card.tok_idx, card.kind,
+      ...values,
+    ],
   )[0]!.id;
 }
 
 function applyCard(sql: SyncSql, change: Extract<Change, { kind: "card" }>): boolean {
-  const identity = identityBind(change.card);
+  const identity = whereBind(change.card);
   const local = sql.rows<CardState & { id: number; changed_at: number | null }>(
     `SELECT id, ${CARD_STATE_COLUMNS}, changed_at FROM cards WHERE ${CARD_WHERE} LIMIT 1`,
     identity,
@@ -381,30 +419,33 @@ function applyCard(sql: SyncSql, change: Extract<Change, { kind: "card" }>): boo
   return true;
 }
 
+/** As writeCard: back at the anchor it was saved with, until the worker finds its words in this device's text. */
 function writeHighlight(sql: SyncSql, id: string, state: HighlightState, at: number): void {
   sql.exec("DELETE FROM highlight_tombstones WHERE id = ?", [id]);
   sql.exec(
     `INSERT INTO highlights (id, ${HIGHLIGHT_STATE_COLUMNS}, changed_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
        lang = excluded.lang, corpus_id = excluded.corpus_id, work_slug = excluded.work_slug,
        start_cite = excluded.start_cite, start_tok = excluded.start_tok,
        end_cite = excluded.end_cite, end_tok = excluded.end_tok,
        note = excluded.note, tags_json = excluded.tags_json, review_state = excluded.review_state,
        due_at = excluded.due_at, stability = excluded.stability, difficulty = excluded.difficulty,
-       reviewed_at = excluded.reviewed_at, created_at = excluded.created_at, changed_at = excluded.changed_at`,
+       reviewed_at = excluded.reviewed_at, created_at = excluded.created_at, changed_at = excluded.changed_at,
+       quote = excluded.quote, origin = NULL, placed = NULL`,
     [id, ...highlightBind(state), at],
   );
 }
 
 function applyHighlight(sql: SyncSql, change: Extract<Change, { kind: "highlight" }>): boolean {
-  const local = sql.rows<HighlightState & { changed_at: number | null }>(
-    `SELECT ${HIGHLIGHT_STATE_COLUMNS}, changed_at FROM highlights WHERE id = ?`,
+  const local = sql.rows<HighlightState & { origin: string | null; changed_at: number | null }>(
+    `SELECT ${HIGHLIGHT_STATE_COLUMNS}, origin, changed_at FROM highlights WHERE id = ?`,
     [change.id],
   )[0];
   const tombstone = local ? undefined : sql.rows<{ at: number }>("SELECT at FROM highlight_tombstones WHERE id = ?", [change.id])[0];
-  const current = local
-    ? { value: highlightValue(local), at: local.changed_at ?? 0 }
+  const saved = local && savedHighlight(local);
+  const current = saved
+    ? { value: highlightValue(saved), at: saved.changed_at ?? 0 }
     : tombstone && { value: null, at: tombstone.at };
   const next = { value: change.state && highlightValue(change.state), at: change.at };
   if (current && !supersedes(sql, next, current)) return false;
@@ -417,7 +458,10 @@ function applyHighlight(sql: SyncSql, change: Extract<Change, { kind: "highlight
     );
     return local !== undefined;
   }
-  writeHighlight(sql, change.id, change.state, change.at);
+  // An older client sends no quote; ours still names the words unless it moved the highlight to others.
+  const sameWords = saved && saved.start_cite === change.state.start_cite && saved.start_tok === change.state.start_tok
+    && saved.end_cite === change.state.end_cite && saved.end_tok === change.state.end_tok;
+  writeHighlight(sql, change.id, sameWords ? { ...change.state, quote: change.state.quote ?? saved.quote } : change.state, change.at);
   return true;
 }
 
@@ -463,6 +507,11 @@ function writeMetaNumber(sql: SyncSql, k: string, v: number): void {
 /** The server cursor this user.db has pulled to, and the time (ms) up to which its changes have been pushed. */
 export function readSyncMeta(sql: SyncSql): { cursor: number; pushedThrough: number } {
   return { cursor: readMetaNumber(sql, CURSOR), pushedThrough: readMetaNumber(sql, PUSHED_THROUGH) };
+}
+
+/** The next sync pushes every item again at the time it changed, so quotes just filled in reach the server. */
+export function repushAll(sql: SyncSql): void {
+  writeMetaNumber(sql, PUSHED_THROUGH, 0);
 }
 
 /** Starts over: the next sync pushes every change and pulls every item, as for an account new to this user.db. */

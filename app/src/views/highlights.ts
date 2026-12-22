@@ -6,7 +6,7 @@ import { db } from "../db.client";
 import { formatSpanCite, normalizeTags, type HighlightReviewState } from "../highlights";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
 import type { MyHighlightRow, MyHighlightsData } from "../protocol";
-import { downloadCsv, esc, formatDueDate, renderRowTranslation, renderTagChipsHtml, translationLines } from "../render";
+import { downloadCsv, esc, formatDueDate, renderRowTranslation, renderSavedPassage, renderTagChipsHtml, translationLines } from "../render";
 import { appState, languageCrumbs, languageEditions, toast } from "../state";
 import { matchesTextQuery } from "../study";
 import type { ViewHost } from "../view-host";
@@ -139,9 +139,9 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
         || (stateFilter === "due" && isDue(r, now))
         || r.highlight.reviewState === stateFilter)
       && matchesTextQuery(query, (t) => pack.searchKey(t), [
-        r.excerpt?.match,
-        r.excerpt?.before,
-        r.excerpt?.after,
+        r.excerpt?.match ?? r.highlight.quote?.exact,
+        r.excerpt?.before ?? r.highlight.quote?.before,
+        r.excerpt?.after ?? r.highlight.quote?.after,
         r.highlight.note,
         r.highlight.tags.join(" "),
         r.translation,
@@ -229,7 +229,7 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
       const edition = encodeURIComponent(h.corpusId);
       const href = `#/${edition}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.startCite)}&hl=${encodeURIComponent(h.id)}`;
       const statusLabel = !r.excerpt
-        ? "not downloaded"
+        ? h.placed ? "not downloaded" : "not found in the text"
         : h.reviewState === "paused"
           ? "Paused · practice only"
           : h.reviewState === "mastered"
@@ -244,9 +244,7 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
           <span><a class="passage-cite" href="${href}">${esc(citeOf(r))}</a></span>
           <span class="passage-stats passage-due">${esc(statusLabel)}</span>
         </div>
-        ${r.excerpt
-          ? `<p class="passage-src hl-excerpt" lang="${esc(pack.code)}"${dirAttr}>${esc(r.excerpt.before)}<mark>${esc(r.excerpt.match)}</mark>${esc(r.excerpt.after)}</p>`
-          : `<p class="muted">Passage not installed.</p>`}
+        ${renderSavedPassage(r.excerpt, h.quote, h.placed, `lang="${esc(pack.code)}"${dirAttr}`, "hl-excerpt")}
         ${r.translation ? renderRowTranslation(r.translation, { cls: "passage-tr", ref: r.translationRef, id: `hl-tr-${h.id}`, open: openTranslations.has(h.id) }) : ""}
         <div class="sp-hl-tags">
           <div class="hl-tag-list">${renderTagChipsHtml(h.tags)}</div>
@@ -473,9 +471,10 @@ export async function renderHighlights(host: ViewHost, packId: string, initialTa
     downloadCsv(`${fileBase}-phrases.csv`, [
       ["Front", "Back", "Tags", "Citation"],
       ...rows.map((r) => {
+        const { quote } = r.highlight;
         const rawPassage = r.excerpt
           ? `${esc(r.excerpt.before)}<b>${esc(r.excerpt.match).replace(/\n/g, "<br>")}</b>${esc(r.excerpt.after)}`
-          : esc(citeOf(r));
+          : quote ? `<b>${esc(quote.exact).replace(/\n/g, "<br>")}</b>` : esc(citeOf(r));
         const front = isRtl ? `<div dir="rtl">${rawPassage}</div>` : rawPassage;
         const backParts: string[] = [];
         if (r.highlight.note) backParts.push(esc(r.highlight.note).replace(/\n/g, "<br>"));

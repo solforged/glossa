@@ -58,6 +58,20 @@ import {
 import { isParadigmSpellingCompatible, type Paradigm } from "../../src/lib/paradigm";
 import { MOVED, resolvePackId, type PackId } from "../../src/sites/registry";
 import {
+  encodeQuote,
+  findOpening,
+  findQuote,
+  letterText,
+  parseQuote,
+  quoteAnchor,
+  quoteHolds,
+  rowOpening,
+  rowOpensWith,
+  type Anchor,
+  type AnchorRow,
+  type LetterText,
+} from "./anchors";
+import {
   formatSpanCite,
   isHighlightReviewState,
   MAX_HIGHLIGHT_ROWS,
@@ -78,6 +92,7 @@ import {
   deleteCard as deleteCardRow,
   deleteHighlight as deleteHighlightRow,
   readSyncMeta,
+  repushAll,
   resetSyncMeta,
   restoreCard as restoreCardRow,
   restoreHighlight as restoreHighlightRow,
@@ -705,12 +720,12 @@ function getDueReviewCount(): number {
   const now = Date.now();
   const cardRows = queryRows<{ corpus_id: string; work_slug: string }>(
     userDb,
-    `SELECT c.corpus_id, c.work_slug FROM cards c WHERE (c.due_at IS NULL OR c.due_at <= ?) AND ${IN_REVIEW}`,
+    `SELECT c.corpus_id, c.work_slug FROM cards c WHERE (c.due_at IS NULL OR c.due_at <= ?) AND c.placed IS NOT 0 AND ${IN_REVIEW}`,
     [now],
   );
   const hlRows = queryRows<{ corpus_id: string; work_slug: string }>(
     userDb,
-    "SELECT corpus_id, work_slug FROM highlights WHERE review_state = 'active' AND (due_at IS NULL OR due_at <= ?)",
+    "SELECT corpus_id, work_slug FROM highlights WHERE review_state = 'active' AND placed IS NOT 0 AND (due_at IS NULL OR due_at <= ?)",
     [now],
   );
   return cardRows.filter((r) => isCardWorkInstalled(r.corpus_id, r.work_slug)).length
@@ -737,14 +752,14 @@ function newItemIntros(now: number): NewItemIntro[] {
   const cards = queryRows<{ intro: number; reviewed: number }>(
     userDb,
     `SELECT ${INTRODUCED_AT} AS intro, reviewed_at IS NOT NULL AS reviewed FROM cards c `
-    + `WHERE (reviewed_at IS NULL AND ${INTRODUCED_AT} IS NOT NULL AND ${IN_REVIEW}) `
+    + `WHERE (reviewed_at IS NULL AND placed IS NOT 0 AND ${INTRODUCED_AT} IS NOT NULL AND ${IN_REVIEW}) `
     + `OR (reviewed_at IS NOT NULL AND ${INTRODUCED_AT} >= ?)`,
     [dayStart],
   );
   const highlights = queryRows<{ intro: number; reviewed: number }>(
     userDb,
     `SELECT ${INTRODUCED_AT} AS intro, reviewed_at IS NOT NULL AS reviewed FROM highlights `
-    + `WHERE (reviewed_at IS NULL AND review_state = 'active' AND ${INTRODUCED_AT} IS NOT NULL) `
+    + `WHERE (reviewed_at IS NULL AND placed IS NOT 0 AND review_state = 'active' AND ${INTRODUCED_AT} IS NOT NULL) `
     + `OR (reviewed_at IS NOT NULL AND ${INTRODUCED_AT} >= ?)`,
     [dayStart],
   );
@@ -758,14 +773,187 @@ function createCard(input: Parameters<WorkerMethods["saveCard"]>[0], now: number
   const key = cardKey({ lang, lemma, homograph, corpus_id: corpusId, work_slug: workSlug, cite, tok_idx: tokIdx, kind });
   const tombstone = queryOne<{ at: number }>(userDb, "SELECT at FROM card_tombstones WHERE key = ?", [key]);
   const changedAt = nextSyncTimestamp(now, tombstone?.at);
+  const quote = quoteInWork(corpusId, workSlug, { startCite: cite, startTok: tokIdx, endCite: cite, endTok: tokIdx });
   const row = queryOne<CardRow>(
     userDb,
-    "INSERT INTO cards (lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, due_at, introduced_at, created_at, changed_at) "
-    + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${CARD_COLUMNS}`,
-    [lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote?.trim() || null, dueAt, dueAt, now, changedAt],
+    "INSERT INTO cards (lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, due_at, introduced_at, created_at, changed_at, quote, placed) "
+    + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) RETURNING ${CARD_COLUMNS}`,
+    [lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote?.trim() || null, dueAt, dueAt, now, changedAt, quote],
   )!;
   if (tombstone) execSql(userDb, "DELETE FROM card_tombstones WHERE key = ?", [key]);
   return cardRecord(row);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Keeping saved items on their words when a text is rebuilt (anchors.ts)
+
+type StoredAnchorRow = { ord: number; cite: string; src_text: string; tok_blob: Uint8Array };
+
+function anchorRows(corpusDb: Database, workId: number, fromOrd = 0, toOrd = Number.MAX_SAFE_INTEGER): AnchorRow[] {
+  return queryRows<StoredAnchorRow>(
+    corpusDb,
+    "SELECT ord, cite, src_text, tok_blob FROM rows WHERE work_id = ? AND ord BETWEEN ? AND ? ORDER BY ord",
+    [workId, fromOrd, toOrd],
+  ).map((r) => ({ cite: r.cite, srcText: r.src_text, tokBlob: asBytes(r.tok_blob) }));
+}
+
+function rowOrd(corpusDb: Database, workId: number, cite: string): number | undefined {
+  return queryOne<{ ord: number }>(corpusDb, "SELECT ord FROM rows WHERE work_id = ? AND cite = ?", [workId, cite])?.ord;
+}
+
+/** The rows an anchor spans with one more on each side for context, or none when it names no rows of the work. */
+function rowsAround(corpusDb: Database, workId: number, anchor: Anchor): AnchorRow[] {
+  const start = rowOrd(corpusDb, workId, anchor.startCite);
+  const end = rowOrd(corpusDb, workId, anchor.endCite);
+  if (start === undefined || end === undefined || end < start || end - start >= MAX_HIGHLIGHT_ROWS) return [];
+  return anchorRows(corpusDb, workId, start - 1, end + 1);
+}
+
+/** The stored quote for words being saved now. */
+function quoteInWork(corpusId: string, workSlug: string, anchor: Anchor): string | null {
+  const corpusFile = `corpus-${corpusId}.db`;
+  const work = getCorpusCache(corpusFile).worksBySlug.get(workSlug);
+  const quote = work && quoteAnchor(rowsAround(getPackDb(corpusFile), work.id, anchor), anchor);
+  return quote ? encodeQuote(quote) : null;
+}
+
+/** The stored opening words of a row being bookmarked or read now. */
+function openingInWork(corpusId: string, workSlug: string, cite: string): string | null {
+  const corpusFile = `corpus-${corpusId}.db`;
+  const work = getCorpusCache(corpusFile).worksBySlug.get(workSlug);
+  const row = work && queryOne<{ src_text: string }>(
+    getPackDb(corpusFile), "SELECT src_text FROM rows WHERE work_id = ? AND cite = ?", [work.id, cite],
+  );
+  return (row && rowOpening(row.src_text)) || null;
+}
+
+/**
+ * Finds the words of every saved item not yet checked against the texts on this device, moving the ones a rebuild
+ * moved and marking the ones it no longer has. Items saved before quotes were kept get theirs from the text they
+ * point into, so this must run on the installed texts before any of them is replaced.
+ */
+function placeSavedItems(): void {
+  type Item = { corpus_id: string; work_slug: string; quote: string | null };
+  type CardItem = Item & { id: number; cite: string; tok_idx: number; origin: string | null };
+  type HighlightItem = Item & {
+    id: string; start_cite: string; start_tok: number; end_cite: string; end_tok: number; origin: string | null;
+  };
+  type PlaceItem = Item & { cite: string };
+  const cards = queryRows<CardItem>(userDb, "SELECT id, corpus_id, work_slug, cite, tok_idx, quote, origin FROM cards WHERE placed IS NULL");
+  const highlights = queryRows<HighlightItem>(
+    userDb,
+    "SELECT id, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, quote, origin FROM highlights WHERE placed IS NULL",
+  );
+  const bookmarks = queryRows<PlaceItem>(userDb, "SELECT corpus_id, work_slug, cite, quote FROM bookmarks WHERE quote IS NULL");
+  const progress = queryRows<PlaceItem>(userDb, "SELECT corpus_id, work_slug, last_cite AS cite, quote FROM progress WHERE quote IS NULL");
+  if (!cards.length && !highlights.length && !bookmarks.length && !progress.length) return;
+
+  const texts = new Map<string, LetterText>();
+  const place = (item: Item, at: Anchor): { quote: string | null; at: Anchor | null } | null => {
+    if (!isCardWorkInstalled(item.corpus_id, item.work_slug)) return null;
+    const corpusFile = `corpus-${item.corpus_id}.db`;
+    const corpusDb = getPackDb(corpusFile);
+    const workId = getCorpusCache(corpusFile).worksBySlug.get(item.work_slug)!.id;
+    const around = rowsAround(corpusDb, workId, at);
+    const quote = parseQuote(item.quote);
+    if (!quote) {
+      const found = quoteAnchor(around, at);
+      return { quote: found && encodeQuote(found), at: found && at };
+    }
+    if (quoteHolds(around, at, quote)) return { quote: item.quote, at };
+    const key = `${item.corpus_id}\0${workId}`;
+    let text = texts.get(key);
+    if (!text) texts.set(key, text = letterText(anchorRows(corpusDb, workId)));
+    return { quote: item.quote, at: findQuote(text, quote) };
+  };
+
+  let quoted = false;
+  userDb.exec("BEGIN");
+  try {
+    for (const c of cards) {
+      const res = place(c, { startCite: c.cite, startTok: c.tok_idx, endCite: c.cite, endTok: c.tok_idx });
+      if (!res) continue;
+      quoted ||= c.quote === null && res.quote !== null;
+      const origin = c.origin ?? JSON.stringify([c.cite, c.tok_idx]);
+      const cite = res.at?.startCite ?? c.cite;
+      const tokIdx = res.at?.startTok ?? c.tok_idx;
+      execSql(
+        userDb,
+        "UPDATE cards SET cite = ?, tok_idx = ?, quote = ?, origin = ?, placed = ? WHERE id = ?",
+        [cite, tokIdx, res.quote, origin === JSON.stringify([cite, tokIdx]) ? null : origin, res.at ? 1 : 0, c.id],
+      );
+    }
+    for (const h of highlights) {
+      const was: Anchor = { startCite: h.start_cite, startTok: h.start_tok, endCite: h.end_cite, endTok: h.end_tok };
+      const res = place(h, was);
+      if (!res) continue;
+      quoted ||= h.quote === null && res.quote !== null;
+      const origin = h.origin ?? JSON.stringify([was.startCite, was.startTok, was.endCite, was.endTok]);
+      const at = res.at ?? was;
+      const here = [at.startCite, at.startTok, at.endCite, at.endTok];
+      execSql(
+        userDb,
+        "UPDATE highlights SET start_cite = ?, start_tok = ?, end_cite = ?, end_tok = ?, quote = ?, origin = ?, placed = ? WHERE id = ?",
+        [...here, res.quote, origin === JSON.stringify(here) ? null : origin, res.at ? 1 : 0, h.id],
+      );
+    }
+    for (const b of bookmarks) {
+      if (!isCardWorkInstalled(b.corpus_id, b.work_slug)) continue;
+      execSql(
+        userDb,
+        "UPDATE bookmarks SET quote = ? WHERE corpus_id = ? AND work_slug = ? AND cite = ?",
+        [openingInWork(b.corpus_id, b.work_slug, b.cite), b.corpus_id, b.work_slug, b.cite],
+      );
+    }
+    for (const p of progress) {
+      if (!isCardWorkInstalled(p.corpus_id, p.work_slug)) continue;
+      execSql(
+        userDb,
+        "UPDATE progress SET quote = ? WHERE corpus_id = ? AND work_slug = ?",
+        [openingInWork(p.corpus_id, p.work_slug, p.cite), p.corpus_id, p.work_slug],
+      );
+    }
+    userDb.exec("COMMIT");
+  } catch (err) {
+    userDb.exec("ROLLBACK");
+    throw err;
+  }
+  if (quoted) repushAll(syncSqlOf(userDb));
+}
+
+/** Checks a reader's saved items against the text just installed for it. */
+function replaceSavedItems(corpusId: string): void {
+  execSql(userDb, "UPDATE cards SET placed = NULL WHERE corpus_id = ?", [corpusId]);
+  execSql(userDb, "UPDATE highlights SET placed = NULL WHERE corpus_id = ?", [corpusId]);
+  placeSavedItems();
+
+  const corpusFile = `corpus-${corpusId}.db`;
+  const corpusDb = getPackDb(corpusFile);
+  const texts = new Map<number, LetterText>();
+  // The row a bookmark or reading place now belongs to, when it is another than the one it names.
+  const movedTo = (workSlug: string, cite: string, quote: string): { cite: string; ord: number } | null => {
+    const work = getCorpusCache(corpusFile).worksBySlug.get(workSlug);
+    if (!work) return null;
+    const here = queryOne<{ src_text: string }>(corpusDb, "SELECT src_text FROM rows WHERE work_id = ? AND cite = ?", [work.id, cite]);
+    if (here && rowOpensWith(here.src_text, quote)) return null;
+    let text = texts.get(work.id);
+    if (!text) texts.set(work.id, text = letterText(anchorRows(corpusDb, work.id)));
+    const row = findOpening(text, quote);
+    return row && row.cite !== cite ? { cite: row.cite, ord: rowOrd(corpusDb, work.id, row.cite)! } : null;
+  };
+  for (const b of queryRows<{ work_slug: string; cite: string; quote: string }>(
+    userDb, "SELECT work_slug, cite, quote FROM bookmarks WHERE corpus_id = ? AND quote IS NOT NULL", [corpusId],
+  )) {
+    const to = movedTo(b.work_slug, b.cite, b.quote);
+    if (to) execSql(userDb, "UPDATE OR REPLACE bookmarks SET cite = ? WHERE corpus_id = ? AND work_slug = ? AND cite = ?", [to.cite, corpusId, b.work_slug, b.cite]);
+  }
+  for (const p of queryRows<{ work_slug: string; last_cite: string; quote: string }>(
+    userDb, "SELECT work_slug, last_cite, quote FROM progress WHERE corpus_id = ? AND quote IS NOT NULL", [corpusId],
+  )) {
+    const to = movedTo(p.work_slug, p.last_cite, p.quote);
+    // Row numbers changed with the rows, so how far the reader got is known only as far as this place.
+    if (to) execSql(userDb, "UPDATE progress SET last_cite = ?, furthest_ord = ? WHERE corpus_id = ? AND work_slug = ?", [to.cite, to.ord, corpusId, p.work_slug]);
+  }
 }
 
 function getRecentProgress(limit = 5): ProgressRecord[] {
@@ -1022,10 +1210,10 @@ function getVocabState(lang: string, lemma: string, homograph: string): VocabSta
 }
 
 const CARD_COLUMNS = "id, lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, "
-  + "due_at, stability, difficulty, reviewed_at, created_at";
+  + "due_at, stability, difficulty, reviewed_at, created_at, quote, origin, placed";
 
 const HIGHLIGHT_COLUMNS = "id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, "
-  + "review_state, due_at, stability, difficulty, reviewed_at, created_at";
+  + "review_state, due_at, stability, difficulty, reviewed_at, created_at, quote, origin, placed";
 
 function highlightRecord(h: HighlightRow): HighlightRecord {
   return {
@@ -1045,6 +1233,8 @@ function highlightRecord(h: HighlightRow): HighlightRecord {
     difficulty: h.difficulty,
     reviewedAt: h.reviewed_at,
     createdAt: h.created_at,
+    quote: parseQuote(h.quote),
+    placed: h.placed !== 0,
   };
 }
 
@@ -1139,7 +1329,7 @@ function resolveWorkHighlights(
 ): WorkHighlightRecord[] {
   const raw = queryRows<HighlightRow>(
     userDb,
-    `SELECT ${HIGHLIGHT_COLUMNS} FROM highlights WHERE corpus_id = ? AND work_slug = ? ORDER BY created_at`,
+    `SELECT ${HIGHLIGHT_COLUMNS} FROM highlights WHERE corpus_id = ? AND work_slug = ? AND placed IS NOT 0 ORDER BY created_at`,
     [corpusId, workSlug],
   );
   if (!raw.length) return [];
@@ -1223,6 +1413,8 @@ function cardRecord(c: CardRow): SavedCardRecord {
     difficulty: c.difficulty,
     reviewedAt: c.reviewed_at,
     createdAt: c.created_at,
+    quote: parseQuote(c.quote),
+    placed: c.placed !== 0,
   };
 }
 
@@ -1417,6 +1609,7 @@ function packStep(
           + "ON CONFLICT(file) DO UPDATE SET sha256 = excluded.sha256, bytes = excluded.bytes, installed_at = excluded.installed_at",
           [info.file, kind, packId, info.sha256, dbBytes, Date.now()],
         );
+        if (kind === "corpus") replaceSavedItems(packId);
         return dbBytes;
       });
       report("done", installedBytes, installedBytes);
@@ -1473,6 +1666,7 @@ function collectionStep(
             + "ON CONFLICT(file) DO UPDATE SET sha256 = excluded.sha256, bytes = excluded.bytes, installed_at = excluded.installed_at",
             [corpusFile, readerId, aggSha, dbBytes, Date.now()],
           );
+          replaceSavedItems(readerId);
           return dbBytes;
         } catch (err) {
           // If initial creation failed before metadata was committed, remove the empty OPFS file cleanly.
@@ -1653,6 +1847,12 @@ async function openOpfsStorage(waitForLock: boolean, abortOnPause = false): Prom
   userDb = new poolUtil.OpfsSAHPoolDb("/user.db");
   initUserDbSchema(userDb);
   if (freshPool) pruneLookupLog(userDb);
+  try {
+    placeSavedItems();
+  } catch (err) {
+    // A damaged text must not lock the learner out of user.db; its items stay unchecked and are tried again next time.
+    console.warn("[glossa] could not check saved items against their texts:", err);
+  }
   storageMode = "opfs";
   storageReason = undefined;
   return true;
@@ -2618,10 +2818,10 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
   saveProgress({ corpusId, workSlug, cite, ord }): void {
     execSql(
       userDb,
-      "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at) VALUES (?, ?, ?, ?, ?) "
-      + "ON CONFLICT(corpus_id, work_slug) DO UPDATE SET last_cite = excluded.last_cite, "
+      "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at, quote) VALUES (?, ?, ?, ?, ?, ?) "
+      + "ON CONFLICT(corpus_id, work_slug) DO UPDATE SET last_cite = excluded.last_cite, quote = excluded.quote, "
       + "furthest_ord = MAX(progress.furthest_ord, excluded.furthest_ord), updated_at = excluded.updated_at",
-      [corpusId, workSlug, cite, ord, Date.now()],
+      [corpusId, workSlug, cite, ord, Date.now(), openingInWork(corpusId, workSlug, cite)],
     );
   },
 
@@ -2637,8 +2837,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     }
     execSql(
       userDb,
-      "INSERT INTO bookmarks (corpus_id, work_slug, cite, label, created_at) VALUES (?, ?, ?, ?, ?)",
-      [corpusId, workSlug, cite, label ?? null, Date.now()],
+      "INSERT INTO bookmarks (corpus_id, work_slug, cite, label, created_at, quote) VALUES (?, ?, ?, ?, ?, ?)",
+      [corpusId, workSlug, cite, label ?? null, Date.now(), openingInWork(corpusId, workSlug, cite)],
     );
     return true;
   },
@@ -2660,7 +2860,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const existing = queryOne<CardRow>(
       userDb,
       `SELECT ${CARD_COLUMNS} FROM cards WHERE lang = ? AND lemma = ? AND homograph = ? AND corpus_id = ? `
-      + "AND work_slug = ? AND cite = ? AND tok_idx = ? AND kind = ? LIMIT 1",
+      + "AND work_slug = ? AND cite = ? AND tok_idx = ? AND kind = ? AND placed IS NOT 0 LIMIT 1",
       [lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind],
     );
     return { card: existing ? cardRecord(existing) : createCard(input, now), dueReviewCount: getDueReviewCount() };
@@ -2689,8 +2889,13 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       difficulty: card.difficulty,
       reviewed_at: card.reviewedAt,
       created_at: card.createdAt,
+      quote: card.quote && encodeQuote(card.quote),
+      origin: null,
+      placed: null,
     }, deletedAt, Date.now());
-    return { card: { ...card, id }, dueReviewCount: getDueReviewCount() };
+    placeSavedItems();
+    const row = queryOne<CardRow>(userDb, `SELECT ${CARD_COLUMNS} FROM cards WHERE id = ?`, [id])!;
+    return { card: cardRecord(row), dueReviewCount: getDueReviewCount() };
   },
 
   setCardNote({ cardId, note }): void {
@@ -2708,7 +2913,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const existing = queryOne<HighlightRow>(
       userDb,
       `SELECT ${HIGHLIGHT_COLUMNS} FROM highlights `
-      + "WHERE corpus_id = ? AND work_slug = ? AND start_cite = ? AND start_tok = ? AND end_cite = ? AND end_tok = ? LIMIT 1",
+      + "WHERE corpus_id = ? AND work_slug = ? AND start_cite = ? AND start_tok = ? AND end_cite = ? AND end_tok = ? AND placed IS NOT 0 LIMIT 1",
       [corpusId, workSlug, startCite, startTok, endCite, endTok],
     );
     if (existing) {
@@ -2730,9 +2935,12 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const changedAt = nextSyncTimestamp(now, readSyncMeta(syncSqlOf(userDb)).pushedThrough);
     const row = queryOne<HighlightRow>(
       userDb,
-      "INSERT INTO highlights (id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, introduced_at, created_at, changed_at) "
-      + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${HIGHLIGHT_COLUMNS}`,
-      [id, lang, corpusId, workSlug, startCite, startTok, endCite, endTok, note, tagsJson, reviewState, dueAt, dueAt, now, changedAt],
+      "INSERT INTO highlights (id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, introduced_at, created_at, changed_at, quote, placed) "
+      + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) RETURNING ${HIGHLIGHT_COLUMNS}`,
+      [
+        id, lang, corpusId, workSlug, startCite, startTok, endCite, endTok, note, tagsJson, reviewState, dueAt, dueAt, now, changedAt,
+        quoteInWork(corpusId, workSlug, { startCite, startTok, endCite, endTok }),
+      ],
     )!;
     return {
       highlight: { ...highlightRecord(row), startOrd: span.startOrd, endOrd: span.endOrd },
@@ -2766,7 +2974,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       validateSpanBounds(span, startTok, endTok);
       const dup = queryOne<{ id: string }>(
         userDb,
-        "SELECT id FROM highlights WHERE id <> ? AND corpus_id = ? AND work_slug = ? AND start_cite = ? AND start_tok = ? AND end_cite = ? AND end_tok = ? LIMIT 1",
+        "SELECT id FROM highlights WHERE id <> ? AND corpus_id = ? AND work_slug = ? AND start_cite = ? AND start_tok = ? AND end_cite = ? AND end_tok = ? AND placed IS NOT 0 LIMIT 1",
         [input.id, prev.corpus_id, prev.work_slug, startCite, startTok, endCite, endTok],
       );
       if (dup) throw new Error("Another highlight already covers this exact span");
@@ -2791,11 +2999,16 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     }
 
     const changedAt = nextSyncTimestamp(now, prev.changed_at, readSyncMeta(syncSqlOf(userDb)).pushedThrough);
+    // Other words are saved afresh, with their own quote and anchor.
+    const { quote, origin, placed } = spanChanged
+      ? { quote: quoteInWork(prev.corpus_id, prev.work_slug, { startCite, startTok, endCite, endTok }), origin: null, placed: 1 }
+      : prev;
     const row = queryOne<HighlightRow>(
       userDb,
       "UPDATE highlights SET start_cite = ?, start_tok = ?, end_cite = ?, end_tok = ?, note = ?, tags_json = ?, "
-      + `review_state = ?, due_at = ?, introduced_at = COALESCE(introduced_at, ?), changed_at = ? WHERE id = ? RETURNING ${HIGHLIGHT_COLUMNS}`,
-      [startCite, startTok, endCite, endTok, note, tagsJson, reviewState, dueAt, introducedAt, changedAt, input.id],
+      + "review_state = ?, due_at = ?, introduced_at = COALESCE(introduced_at, ?), changed_at = ?, quote = ?, origin = ?, placed = ? "
+      + `WHERE id = ? RETURNING ${HIGHLIGHT_COLUMNS}`,
+      [startCite, startTok, endCite, endTok, note, tagsJson, reviewState, dueAt, introducedAt, changedAt, quote, origin, placed, input.id],
     )!;
     const rec = highlightRecord(row);
     return {
@@ -2831,7 +3044,11 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       difficulty: highlight.difficulty,
       reviewed_at: highlight.reviewedAt,
       created_at: highlight.createdAt,
+      quote: highlight.quote && encodeQuote(highlight.quote),
+      origin: null,
+      placed: null,
     }, deletedAt, Date.now());
+    placeSavedItems();
     const row = queryOne<HighlightRow>(userDb, `SELECT ${HIGHLIGHT_COLUMNS} FROM highlights WHERE id = ?`, [id])!;
     return { highlight: attachHighlightOrds(highlightRecord(row)), dueReviewCount: getDueReviewCount() };
   },
@@ -2986,7 +3203,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       let excerpt: MyHighlightRow["excerpt"] = null;
       let translation: string | null = null;
       let translationRef: { translationRef?: string } = {};
-      if (ed && work) {
+      if (ed && work && rec.placed) {
         const span = loadSpanRows(ed.db, work.id, rec.startCite, rec.endCite);
         if (span) {
           excerpt = extractSpanExcerpt(span.rows, rec.startTok, rec.endTok, 70);
@@ -3242,7 +3459,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         [c.lemma, c.homograph],
       );
       let excerpt: MyCardRow["excerpt"] = null;
-      if (ed && work) {
+      if (ed && work && c.placed !== 0) {
         const key = `${c.corpus_id}\0${work.id}\0${c.cite}`;
         if (!rowCache.has(key)) {
           rowCache.set(key, queryOne<ExcerptRow>(
@@ -3308,7 +3525,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       lang: string; corpus_id: string; work_slug: string; due_at: number | null; reviewed_at: number | null; in_review: number;
     }>(
       userDb,
-      `SELECT c.lang, c.corpus_id, c.work_slug, c.due_at, c.reviewed_at, ${IN_REVIEW} AS in_review FROM cards c`,
+      `SELECT c.lang, c.corpus_id, c.work_slug, c.due_at, c.reviewed_at, c.placed IS NOT 0 AND ${IN_REVIEW} AS in_review FROM cards c`,
     )) {
       const e = entry(c.lang);
       e.cards++;
@@ -3317,14 +3534,14 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       else trackUpcoming(e, c.due_at, c.reviewed_at !== null, now);
     }
     for (const h of queryRows<{
-      lang: string; corpus_id: string; work_slug: string; review_state: string; due_at: number | null; reviewed_at: number | null;
+      lang: string; corpus_id: string; work_slug: string; in_review: number; due_at: number | null; reviewed_at: number | null;
     }>(
       userDb,
-      "SELECT lang, corpus_id, work_slug, review_state, due_at, reviewed_at FROM highlights",
+      "SELECT lang, corpus_id, work_slug, review_state = 'active' AND placed IS NOT 0 AS in_review, due_at, reviewed_at FROM highlights",
     )) {
       const e = entry(h.lang);
       e.highlights++;
-      if (h.review_state !== "active" || !isCardWorkInstalled(h.corpus_id, h.work_slug)) continue;
+      if (!h.in_review || !isCardWorkInstalled(h.corpus_id, h.work_slug)) continue;
       if (h.due_at === null || h.due_at <= now) {
         e.due++;
         e.duePhrases++;
@@ -3351,7 +3568,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     }>(
       userDb,
       `SELECT c.id, c.lang, c.corpus_id, c.work_slug, c.kind, c.due_at, c.created_at, c.reviewed_at, ${IN_REVIEW} AS in_review FROM cards c`
-      + (lang ? " WHERE c.lang = ?" : ""),
+      + ` WHERE c.placed IS NOT 0${lang ? " AND c.lang = ?" : ""}`,
       lang ? [lang] : undefined,
     )) {
       const matches = !normalizedTag && (!corpusId || r.corpus_id === corpusId) && (!kind || r.kind === kind);
@@ -3379,7 +3596,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     }>(
       userDb,
       "SELECT id, lang, corpus_id, work_slug, tags_json, review_state, due_at, created_at, reviewed_at FROM highlights"
-      + (lang ? " WHERE lang = ?" : ""),
+      + ` WHERE placed IS NOT 0${lang ? " AND lang = ?" : ""}`,
       lang ? [lang] : undefined,
     )) {
       const inReview = h.review_state === "active";
@@ -3979,8 +4196,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const cardLocs = queryRows<{ work_slug: string; cite: string; tok_idx: number }>(
       userDb,
       workSlug
-        ? "SELECT work_slug, cite, tok_idx FROM cards WHERE corpus_id = ? AND work_slug = ?"
-        : "SELECT work_slug, cite, tok_idx FROM cards WHERE corpus_id = ?",
+        ? "SELECT work_slug, cite, tok_idx FROM cards WHERE placed IS NOT 0 AND corpus_id = ? AND work_slug = ?"
+        : "SELECT work_slug, cite, tok_idx FROM cards WHERE placed IS NOT 0 AND corpus_id = ?",
       workSlug ? [readerId, workSlug] : [readerId],
     );
     const lookupLocs = queryRows<{ work_slug: string; cite: string; tok_idx: number }>(
@@ -4193,7 +4410,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     // Collect saved cards and recent lookups in this corpus so paradigms and cells that tripped the reader surface first.
     const savedCards = queryRows<{ lemma: string; homograph: string; work_slug: string; cite: string; tok_idx: number }>(
       userDb,
-      "SELECT lemma, homograph, work_slug, cite, tok_idx FROM cards WHERE corpus_id = ?",
+      "SELECT lemma, homograph, work_slug, cite, tok_idx FROM cards WHERE placed IS NOT 0 AND corpus_id = ?",
       [readerId],
     );
     const recentLookups = queryRows<{ lemma: string; work_slug: string; cite: string; tok_idx: number }>(
@@ -4403,8 +4620,12 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
 
   applySyncItems({ items, cursor, pushedThrough }) {
     const changed = applyItems(syncSqlOf(userDb), items, { cursor, pushedThrough });
-    // Pulled word statuses change which forms a status-filtered form search returns.
-    if (changed > 0) invalidateFormSearchCache();
+    if (changed > 0) {
+      // Pulled word statuses change which forms a status-filtered form search returns.
+      invalidateFormSearchCache();
+      // A pulled card or phrase was saved in the other device's text, which may be cut differently from this one's.
+      placeSavedItems();
+    }
     return { changed, dueReviewCount: getDueReviewCount() };
   },
 
@@ -4449,6 +4670,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       // Apply migrations on the staged copy, then reconcile installed_packs with this device's local packs
       // so importing a backup from another device never orphans OPFS files or drops installed packs.
       initUserDbSchema(probe);
+      probe.exec("UPDATE cards SET placed = NULL; UPDATE highlights SET placed = NULL");
       // Another device's backup carries its sync position; this device starts over and merges it with the account.
       resetSyncMeta(syncSqlOf(probe));
       const localInstalled = listInstalledPacks();
@@ -4504,6 +4726,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       closeUserDb();
       userDb = next;
     }
+    placeSavedItems();
     invalidateFormSearchCache();
     return buildBootInfo();
   },

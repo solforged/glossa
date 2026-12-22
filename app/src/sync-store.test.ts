@@ -8,6 +8,7 @@ import {
   deleteCard,
   deleteHighlight,
   readSyncMeta,
+  repushAll,
   restoreCard,
   restoreHighlight,
   type SyncSql,
@@ -189,6 +190,49 @@ describe("sync store", () => {
     // A second undo (or recreation by another device) still leaves precisely one copy of the same token.
     expect(restoreCard(desk.sql, card!, deletedAt, 121)).toBe(restored);
     expect(collectChanges(desk.sql, 120)).toHaveLength(1);
+  });
+
+  test("a card whose word moved in this device's text is still the same card to the others", () => {
+    const desktop = device();
+    const id = saveCard(desktop.raw, 300);
+    const phone = device();
+    applyItems(phone.sql, collectChanges(desktop.sql, 0), { cursor: 1 });
+
+    // The desktop's rebuilt text has the word elsewhere; the phone reviews the card where it was.
+    desktop.raw.query(`UPDATE cards SET cite = '1.7', tok_idx = 0, origin = '["1.1",3]', placed = 1`).run();
+    phone.raw.query("UPDATE cards SET due_at = 9000, changed_at = 400").run();
+    expect(applyItems(desktop.sql, collectChanges(phone.sql, 300), { cursor: 2 })).toBe(1);
+    expect(desktop.raw.query("SELECT cite, tok_idx, due_at, placed FROM cards").all())
+      .toEqual([{ cite: "1.7", tok_idx: 0, due_at: 9000, placed: null }]);
+
+    deleteCard(desktop.sql, id, 500);
+    expect(applyItems(phone.sql, collectChanges(desktop.sql, 400), { cursor: 3 })).toBe(1);
+    expect(cards(phone.raw)).toEqual([]);
+  });
+
+  test("a quote filled in later reaches the others without passing for a newer change", () => {
+    const desktop = device();
+    saveCard(desktop.raw, 300);
+    const phone = device();
+    applyItems(phone.sql, collectChanges(desktop.sql, 0), { cursor: 1 });
+    phone.raw.query("UPDATE cards SET due_at = 9000, changed_at = 400").run();
+
+    const quote = '["μῆνιν ἄειδε ","λόγος"," θεά"]';
+    desktop.raw.query("UPDATE cards SET quote = ?").run(quote);
+    applyItems(desktop.sql, [], { cursor: 1, pushedThrough: 300 });
+    repushAll(desktop.sql);
+    const items = collectChanges(desktop.sql, readSyncMeta(desktop.sql).pushedThrough);
+    expect(items).toHaveLength(1);
+    // The phone reviewed since, so its schedule stands; a device still at the old state takes the quote.
+    expect(applyItems(phone.sql, items, { cursor: 2 })).toBe(0);
+    const tablet = device();
+    saveCard(tablet.raw, 300);
+    expect(applyItems(tablet.sql, items, { cursor: 2 })).toBe(1);
+    expect(tablet.raw.query("SELECT quote FROM cards").all()).toEqual([{ quote }]);
+    // An older client's review carries no quote and leaves ours alone.
+    const reviewed = collectChanges(phone.sql, 300);
+    expect(applyItems(tablet.sql, reviewed, { cursor: 3 })).toBe(1);
+    expect(tablet.raw.query("SELECT quote, due_at FROM cards").all()).toEqual([{ quote, due_at: 9000 }]);
   });
 
   test("highlights sync across devices, keep identity across boundary edits, and respect tombstones and undo", () => {

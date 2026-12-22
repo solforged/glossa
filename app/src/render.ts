@@ -5,11 +5,12 @@ import type { LanguagePack, ReadingAid, ReadingAidMode } from "../../src/lang/ty
 import type { DictHit } from "../../src/lib/dict";
 import { briefGlossFor, dictionaryHtmlFor, isRtlLang } from "../../src/lib/entry-html";
 import { readingForms } from "../../src/lib/morph";
-import type { PackedSiteMeta } from "../../src/lib/pack-codec";
+import type { PackedSiteMeta, TokenExcerpt } from "../../src/lib/pack-codec";
 import { selectParadigm, type Paradigm } from "../../src/lib/paradigm";
 import type { WorkInfo } from "../../src/sites/types";
 import { resolvePackId } from "../../src/sites/registry";
 import { isBareCite } from "../../src/lib/cite";
+import type { TextQuote } from "./anchors";
 import { analyzeSpanStructure, type SpanTokenBreakdown } from "./highlights";
 import type { AnalysisSummary, CardKind, DecodedRow, HighlightRecord, SavedCardRecord, SectionVocab, SpanBreakdownData, VocabStateRecord } from "./protocol";
 import {
@@ -1038,6 +1039,16 @@ export function renderRowTranslation(text: string, opts: RowTranslationOptions):
   const label = `Passage translation${opts.ref ? ` (<bdi>${esc(opts.ref)}</bdi>)` : ""}`;
   return `<details class="row-tr ${opts.cls}-box"${opts.id ? ` id="${esc(opts.id)}"` : ""}${opts.open ? " open" : ""}>`
     + `<summary>${label}</summary><p class="${opts.cls} row-tr-text"${attrs}>${body}</p></details>`;
+}
+
+/** A saved phrase or card in its line; when its text cannot show it, the words kept with it and why. */
+export function renderSavedPassage(
+  excerpt: Pick<TokenExcerpt, "before" | "match" | "after"> | null, quote: TextQuote | null, placed: boolean, attrs: string, cls = "",
+): string {
+  const open = `<p class="passage-src${cls ? ` ${cls}` : ""}" ${attrs}>`;
+  if (excerpt) return `${open}${esc(excerpt.before)}<mark>${esc(excerpt.match)}</mark>${esc(excerpt.after)}</p>`;
+  return (quote ? `${open}${esc(quote.exact)}</p>` : "")
+    + `<p class="muted">${placed ? "This text is not on this device." : "The current version of this text no longer has these words."}</p>`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------

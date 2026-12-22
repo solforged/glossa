@@ -1,0 +1,84 @@
+import { describe, expect, test } from "bun:test";
+import { encodeTokenStream } from "../../src/lib/pack-codec";
+import {
+  encodeQuote,
+  findOpening,
+  findQuote,
+  letterText,
+  parseQuote,
+  quoteAnchor,
+  quoteHolds,
+  rowOpening,
+  type Anchor,
+  type AnchorRow,
+} from "./anchors";
+
+function row(cite: string, srcText: string, words = /[\p{L}\p{M}]+/gu): AnchorRow {
+  const tokens = [...srcText.matchAll(words)].map((m) => ({ start: m.index, length: m[0].length, analyses: [1], flags: 0 }));
+  return { cite, srcText, tokBlob: encodeTokenStream(tokens) };
+}
+const word = (cite: string, tok: number): Anchor => ({ startCite: cite, startTok: tok, endCite: cite, endTok: tok });
+
+const OLD = [
+  row("1", "Once Mencius came before the king of Liang. The king said, Sir, you have come far."),
+  row("2", "Mencius answered, Why must the king speak of profit? The king said nothing to this."),
+  row("3", "On another day the king stood by a pond and looked at the geese and the deer."),
+];
+/** The same text under other numbers, with the second row cut in two. */
+const NEW = [
+  row("1.1", OLD[0]!.srcText),
+  row("1.2", "Mencius answered, Why must the king speak of profit?"),
+  row("1.3", "The king said nothing to this."),
+  row("2.1", OLD[2]!.srcText),
+];
+
+describe("anchors", () => {
+  test("a phrase is found again in a text cut into other rows, and holds only where it is", () => {
+    const old: Anchor = { startCite: "2", startTok: 9, endCite: "2", endTok: 12 };
+    const quote = quoteAnchor(OLD, old)!;
+    expect(quote.exact).toBe("The king said nothing");
+    expect(quoteHolds(OLD, old, quote)).toBe(true);
+    expect(parseQuote(encodeQuote(quote))).toEqual(quote);
+    const found = findQuote(letterText(NEW), quote);
+    expect(found).toEqual({ startCite: "1.3", startTok: 0, endCite: "1.3", endTok: 3 });
+    expect(quoteAnchor(NEW, found!)!.exact).toBe("The king said nothing");
+  });
+
+  test("a common word goes back to its own place, not to another where the same word stands", () => {
+    // "king" is the sixth word of rows 1 and 2, so index and spelling alone would accept the wrong row.
+    const quote = quoteAnchor(OLD, word("2", 5))!;
+    expect(quote.exact).toBe("king");
+    const renumbered = [row("2", OLD[0]!.srcText), row("3", OLD[1]!.srcText)];
+    expect(quoteAnchor(renumbered, word("2", 5))!.exact).toBe("king");
+    expect(quoteHolds(renumbered, word("2", 5), quote)).toBe(false);
+    expect(findQuote(letterText(renumbered), quote)).toEqual(word("3", 5));
+    expect(quoteHolds(renumbered, word("3", 5), quote)).toBe(true);
+  });
+
+  test("equal candidates and vanished words are left unplaced", () => {
+    const refrain = [row("1", "sing goddess the wrath"), row("2", "sing goddess the wrath")];
+    const quote = { before: "", exact: "goddess", after: "" };
+    expect(findQuote(letterText(refrain), quote)).toBeNull();
+    const gone = quoteAnchor(OLD, word("3", 6))!;
+    expect(findQuote(letterText(OLD.slice(0, 2)), gone)).toBeNull();
+  });
+
+  test("a word whose spelling was corrected is found between what surrounds it", () => {
+    const damaged = [row("1.1", "agnim īīḷe purohitaṃ yajñasya devam ṛtvijam")];
+    const fixed = [row("1.1", "agnim īḷe purohitaṃ yajñasya devam ṛtvijam")];
+    const quote = quoteAnchor([row("0", "atha prathamaṃ maṇḍalam"), ...damaged], word("1.1", 1))!;
+    expect(findQuote(letterText([row("0", "atha prathamaṃ maṇḍalam"), ...fixed]), quote)).toEqual(word("1.1", 1));
+  });
+
+  test("letters outside the basic plane keep their token", () => {
+    const old = [row("6:9", "𐌰𐍄𐍄𐌰 𐌿𐌽𐍃𐌰𐍂 𐌸𐌿 𐌹𐌽 𐌷𐌹𐌼𐌹𐌽𐌰𐌼")];
+    const quote = quoteAnchor(old, word("6:9", 1))!;
+    expect(findQuote(letterText([row("6:8", "𐌽𐌹 𐌲𐌰𐌻𐌴𐌹𐌺𐍉𐌸"), row("6:9a", "𐌰𐍄𐍄𐌰 𐌿𐌽𐍃𐌰𐍂 𐌸𐌿"), row("6:9b", "𐌹𐌽 𐌷𐌹𐌼𐌹𐌽𐌰𐌼")]), quote))
+      .toEqual(word("6:9a", 1));
+  });
+
+  test("a bookmark follows the opening of its row, unless that opening is no longer unique", () => {
+    expect(findOpening(letterText(NEW), rowOpening(OLD[2]!.srcText))?.cite).toBe("2.1");
+    expect(findOpening(letterText([...NEW, row("9", OLD[2]!.srcText)]), rowOpening(OLD[2]!.srcText))).toBeNull();
+  });
+});

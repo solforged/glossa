@@ -190,7 +190,14 @@ CREATE TABLE IF NOT EXISTS cards (
   -- cards and ones from another device, which derive it from due_at, reviewed_at and created_at.
   introduced_at INTEGER,
   -- When the card was last saved, reviewed or annotated. Sync merges cards by it.
-  changed_at INTEGER
+  changed_at INTEGER,
+  -- The word and the text around it (app/src/anchors.ts), by which it is found again in a rebuilt text.
+  quote TEXT,
+  -- cite and tok_idx say where the word is in the text on this device. When a rebuild moved it, origin keeps the
+  -- [cite, tok_idx] it was saved with, which is still its identity in sync. Stays on this device.
+  origin TEXT,
+  -- Whether quote was found at cite and tok_idx: NULL not checked yet, 0 not found. Stays on this device.
+  placed INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_cards_lemma ON cards(lang, lemma, homograph);
 
@@ -219,7 +226,11 @@ CREATE TABLE IF NOT EXISTS highlights (
   created_at INTEGER NOT NULL,
   -- As cards.introduced_at; NULL too while the highlight has never been active.
   introduced_at INTEGER,
-  changed_at INTEGER NOT NULL
+  changed_at INTEGER NOT NULL,
+  -- As on cards; origin is [start_cite, start_tok, end_cite, end_tok].
+  quote TEXT,
+  origin TEXT,
+  placed INTEGER
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS idx_highlights_work ON highlights(corpus_id, work_slug);
 CREATE INDEX IF NOT EXISTS idx_highlights_lang_due ON highlights(lang, review_state, due_at);
@@ -244,6 +255,8 @@ CREATE TABLE IF NOT EXISTS progress (
   last_cite TEXT NOT NULL,
   furthest_ord INTEGER NOT NULL DEFAULT 0,
   updated_at INTEGER NOT NULL,
+  -- The opening words of the row last_cite names, by which it is found again in a rebuilt text.
+  quote TEXT,
   PRIMARY KEY (corpus_id, work_slug)
 ) WITHOUT ROWID;
 
@@ -253,6 +266,8 @@ CREATE TABLE IF NOT EXISTS bookmarks (
   cite TEXT NOT NULL,
   label TEXT,
   created_at INTEGER NOT NULL,
+  -- As progress.quote, for cite.
+  quote TEXT,
   PRIMARY KEY (corpus_id, work_slug, cite)
 ) WITHOUT ROWID;
 
@@ -293,18 +308,19 @@ export function migrateMovedCorpora(
       adapter.exec("UPDATE highlights SET corpus_id = ? WHERE corpus_id = ?", [newId, oldId]);
       adapter.exec("UPDATE lookup_log SET corpus_id = ? WHERE corpus_id = ?", [newId, oldId]);
       adapter.exec(
-        "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at) "
-        + "SELECT ?, work_slug, last_cite, furthest_ord, updated_at FROM progress WHERE corpus_id = ? "
+        "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at, quote) "
+        + "SELECT ?, work_slug, last_cite, furthest_ord, updated_at, quote FROM progress WHERE corpus_id = ? "
         + "ON CONFLICT(corpus_id, work_slug) DO UPDATE SET "
         + "furthest_ord = MAX(progress.furthest_ord, excluded.furthest_ord), "
         + "last_cite = CASE WHEN excluded.updated_at > progress.updated_at THEN excluded.last_cite ELSE progress.last_cite END, "
+        + "quote = CASE WHEN excluded.updated_at > progress.updated_at THEN excluded.quote ELSE progress.quote END, "
         + "updated_at = MAX(progress.updated_at, excluded.updated_at)",
         [newId, oldId],
       );
       adapter.exec("DELETE FROM progress WHERE corpus_id = ?", [oldId]);
       adapter.exec(
-        "INSERT OR IGNORE INTO bookmarks (corpus_id, work_slug, cite, label, created_at) "
-        + "SELECT ?, work_slug, cite, label, created_at FROM bookmarks WHERE corpus_id = ?",
+        "INSERT OR IGNORE INTO bookmarks (corpus_id, work_slug, cite, label, created_at, quote) "
+        + "SELECT ?, work_slug, cite, label, created_at, quote FROM bookmarks WHERE corpus_id = ?",
         [newId, oldId],
       );
       adapter.exec("DELETE FROM bookmarks WHERE corpus_id = ?", [oldId]);
@@ -319,9 +335,9 @@ export function migrateMovedCorpora(
 /**
  * Applies `USER_DB_SCHEMA`, idempotently migrates legacy `user.db` databases whose `cards` table
  * predates per-card FSRS columns (`due_at`, `stability`, `difficulty`, `reviewed_at`) or card kinds
- * (`kind`, word or form), adds any missing `vocab` schedule columns, `vocab.status_at`, `cards.changed_at` and
- * `introduced_at` on cards and highlights, folds the retired Familiar word status (2) into Known (3), and optionally
- * migrates `corpus_id` references for moved readers.
+ * (`kind`, word or form), adds any missing `vocab` schedule columns, `vocab.status_at`, `cards.changed_at`,
+ * `introduced_at` on cards and highlights and the quotes saved items are found again by, folds the retired Familiar
+ * word status (2) into Known (3), and optionally migrates `corpus_id` references for moved readers.
  */
 export function ensureUserDbSchema(
   adapter: UserDbSqlAdapter,
@@ -349,6 +365,18 @@ export function ensureUserDbSchema(
     // Left NULL: the daily allowance derives an older card's introduction from its due, review and creation times.
     if (!cardCols.has("introduced_at")) adapter.exec("ALTER TABLE cards ADD COLUMN introduced_at INTEGER");
     if (!highlightCols.has("introduced_at")) adapter.exec("ALTER TABLE highlights ADD COLUMN introduced_at INTEGER");
+    // Left NULL: the worker fills them in from the installed texts (placeSavedItems in db.worker.ts).
+    for (const [table, columns] of [
+      ["cards", ["quote TEXT", "origin TEXT", "placed INTEGER"]],
+      ["highlights", ["quote TEXT", "origin TEXT", "placed INTEGER"]],
+      ["progress", ["quote TEXT"]],
+      ["bookmarks", ["quote TEXT"]],
+    ] as const) {
+      const present = new Set(adapter.tableColumns(table));
+      for (const column of columns) {
+        if (!present.has(column.split(" ")[0]!)) adapter.exec(`ALTER TABLE ${table} ADD COLUMN ${column}`);
+      }
+    }
     if (addedDueAt) {
       adapter.exec(
         "UPDATE cards SET "

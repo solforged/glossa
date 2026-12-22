@@ -993,10 +993,10 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
     ensureUserDbSchema(adapter);
     db.run("INSERT INTO cards (lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, created_at) VALUES ('grc', 'μῆνις', '', 'homer', 'iliad-1', '1.1', 0, 100)");
     db.run("INSERT INTO lookup_log VALUES (100, 'grc', 'μῆνις', 'homer', 'iliad-1', '1.1', 0)");
-    db.run("INSERT INTO bookmarks VALUES ('homer', 'iliad-1', '1.1', 'opening', 100)");
-    db.run("INSERT INTO bookmarks VALUES ('greek', 'iliad-1', '1.1', 'dup', 200)");
-    db.run("INSERT INTO progress VALUES ('homer', 'iliad-1', '1.50', 12, 500)");
-    db.run("INSERT INTO progress VALUES ('greek', 'iliad-1', '1.10', 4, 300)");
+    db.run("INSERT INTO bookmarks (corpus_id, work_slug, cite, label, created_at) VALUES ('homer', 'iliad-1', '1.1', 'opening', 100)");
+    db.run("INSERT INTO bookmarks (corpus_id, work_slug, cite, label, created_at) VALUES ('greek', 'iliad-1', '1.1', 'dup', 200)");
+    db.run("INSERT INTO progress VALUES ('homer', 'iliad-1', '1.50', 12, 500, 'at 1.50')");
+    db.run("INSERT INTO progress VALUES ('greek', 'iliad-1', '1.10', 4, 300, 'at 1.10')");
 
     const moved = { homer: { reader: "greek" }, pindar: { reader: "greek" } };
     migrateMovedCorpora(adapter, moved);
@@ -1006,9 +1006,9 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
     expect(db.query<{ corpus_id: string }, []>("SELECT corpus_id FROM lookup_log").all()).toEqual([{ corpus_id: "greek" }]);
     expect(db.query<{ corpus_id: string; cite: string }, []>("SELECT corpus_id, cite FROM bookmarks").all())
       .toEqual([{ corpus_id: "greek", cite: "1.1" }]);
-    expect(db.query<{ corpus_id: string; last_cite: string; furthest_ord: number; updated_at: number }, []>(
-      "SELECT corpus_id, last_cite, furthest_ord, updated_at FROM progress",
-    ).all()).toEqual([{ corpus_id: "greek", last_cite: "1.50", furthest_ord: 12, updated_at: 500 }]);
+    expect(db.query<{ corpus_id: string; last_cite: string; furthest_ord: number; updated_at: number; quote: string }, []>(
+      "SELECT corpus_id, last_cite, furthest_ord, updated_at, quote FROM progress",
+    ).all()).toEqual([{ corpus_id: "greek", last_cite: "1.50", furthest_ord: 12, updated_at: 500, quote: "at 1.50" }]);
     db.close();
   });
 
