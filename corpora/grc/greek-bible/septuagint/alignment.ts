@@ -115,6 +115,14 @@ export const DIFFERENCES: Readonly<Record<string, Readonly<Record<string, readon
 };
 
 /**
+ * Verses of Brenton that joining by words leaves standing alone, by file: his verse → the verse of Rahlfs it
+ * translates.
+ */
+export const PLACED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  "1-esdras": { "8:93": "8.90" },
+};
+
+/**
  * The chapters where Brenton's verses are not numbered as Rahlfs's, by file, joined by their words (lib/brenton.ts);
  * elsewhere a verse of Brenton goes with the verse of Rahlfs of its number, and the build stops on one that has none.
  * Brenton follows the Sixtine edition, which orders and divides these passages otherwise, or numbers them after the

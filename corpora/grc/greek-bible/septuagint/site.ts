@@ -12,7 +12,7 @@ const works: WorkInfo[] = BOOKS.map((book) => ({
     grc: "Rahlfs, Septuaginta (1935), as transcribed by Greek Wikisource; morphology from lxx-morph (CC BY 4.0)",
     en: book.brenton
       ? "Brenton, The Septuagint Version of the Old Testament (1844), verse by verse"
-      : "None: Brenton does not translate this book",
+      : "The reader’s own English",
   },
 }));
 
@@ -33,5 +33,6 @@ export const septuagint: Collection = {
     'Kushniryk’s <a href="https://github.com/OpenScriptorium/lxx-morph">lxx-morph</a> ' +
     '(<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). English: Sir Lancelot C. L. Brenton, ' +
     "<i>The Septuagint Version of the Old Testament</i> (1844), public domain, via " +
-    '<a href="https://ebible.org/details.php?id=eng-Brenton">eBible.org</a>.',
+    '<a href="https://ebible.org/details.php?id=eng-Brenton">eBible.org</a>. Where Brenton has no English, it is ' +
+    "the reader’s own.",
 };

@@ -19,7 +19,7 @@ import { esc } from "../../../../scripts/core/html";
 import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../../scripts/core/types";
 import { type BibleState, cached, type CollectionBuild, type Names } from "../common";
 import { NAMES } from "../names";
-import { CHAPTERS, DIFFERENCES, ENGLISH_ORDER, ENGLISH_ZONES, MOVES, ODES_ORDER, REPAIRS, UNPRINTED } from "./alignment";
+import { CHAPTERS, DIFFERENCES, ENGLISH_ORDER, ENGLISH_ZONES, MOVES, ODES_ORDER, PLACED, REPAIRS, UNPRINTED } from "./alignment";
 import { FIXES, fixWord, LEMMAS, NO_ENTRY } from "./annotation";
 import { BOOKS, type Book } from "./books";
 import { alignBook, type Item } from "./lib/align";
@@ -60,6 +60,30 @@ function reorder(file: string, verses: readonly BrentonVerse[]): readonly Brento
   const out = blocks.flatMap(([from, to]) => verses.slice(at(from), to ? at(to) + 1 : verses.length));
   if (out.length !== verses.length || new Set(out).size !== out.length) throw new Error(`${file}: ENGLISH_ORDER does not take each verse once`);
   return out;
+}
+
+/** The reader's own English for a row: a line "id⇥text" of english/<slug>.tsv, its heading a line "id⇥# heading". */
+interface OwnEnglish {
+  head?: string;
+  text?: string;
+}
+
+/** A book's rows of the reader's own English, by row id; a book may have none. */
+async function ownEnglish(slug: string): Promise<Map<string, OwnEnglish>> {
+  const file = Bun.file(join(import.meta.dir, "english", `${slug}.tsv`));
+  const rows = new Map<string, OwnEnglish>();
+  if (!(await file.exists())) return rows;
+  for (const line of (await file.text()).split("\n")) {
+    if (!line) continue;
+    const [id, value] = line.split("\t") as [string, string | undefined];
+    if (!value) throw new Error(`english/${slug}.tsv: no text on "${line}"`);
+    const row = rows.get(id) ?? {};
+    const part = value.startsWith("# ") ? "head" : "text";
+    if (row[part] !== undefined) throw new Error(`english/${slug}.tsv: two lines for ${id}`);
+    row[part] = part === "head" ? value.slice(2) : value;
+    rows.set(id, row);
+  }
+  return rows;
 }
 
 /** The words of the book's page, in Rahlfs's order. */
@@ -187,9 +211,9 @@ export async function build(state: BibleState, names: Names): Promise<Collection
   let redivided = 0;
 
   // Each book's verses joined, by number and by words; then what every joined row teaches goes into dividing them again.
-  const joinedRows = texts.map(({ ids, lemmas, english, split }) => {
+  const joinedRows = texts.map(({ book, ids, lemmas, english, split }) => {
     if (!split) return ids.map((id, greek) => ({ greek, id, english: [] }));
-    return placeEnglish(split, ids, english, (stretch) => {
+    const placed = placeEnglish(split, ids, english, (stretch) => {
       stretched += stretch.english.length;
       return joinVerses(
         stretch.greek.map((g) => ({ ref: ids[g]!.replace(".", ":"), lemmas: lemmas[g]! })),
@@ -197,6 +221,14 @@ export async function build(state: BibleState, names: Names): Promise<Collection
         associations,
       );
     });
+    for (const [ref, id] of Object.entries(PLACED[book.file] ?? {})) {
+      const alone = placed.findIndex((row) => row.greek === undefined && row.english.some((e) => english[e]!.ref === ref));
+      const to = placed.find((row) => row.greek !== undefined && row.id === id);
+      if (alone < 0 || !to) throw new Error(`${book.file}: Brenton's ${ref} does not stand alone to be placed at ${id}`);
+      to.english = [...placed[alone]!.english, ...to.english].toSorted((a, b) => a - b);
+      placed.splice(alone, 1);
+    }
+    return placed;
   });
   const learnt = new Associations();
   texts.forEach(({ lemmas, english }, b) => {
@@ -261,12 +293,15 @@ export async function build(state: BibleState, names: Names): Promise<Collection
       english.map((verse) => verse.text),
       learnt,
     );
+    const mine = await ownEnglish(book.slug);
     /** How many rows each verse of Brenton has been set in so far: the second and later portions take a number. */
     const set = new Map<number, number>();
     const rows: Row[] = joinedRows[b]!.map(({ greek: g, id, english: verses }, r) => {
       const own = portions[r]!;
+      const written = mine.get(id);
+      mine.delete(id);
       if (g === undefined) englishAlone++;
-      else if (book.brenton && !own.length) greekAlone++;
+      else if (book.brenton && !own.length && !written) greekAlone++;
       if (own.map(({ english: e }) => e).join() !== verses.join() || own.some(({ english: e, text }) => text !== english[e]!.text)) {
         redivided++;
       }
@@ -279,22 +314,28 @@ export async function build(state: BibleState, names: Names): Promise<Collection
       const gone = !own.length && verses.length
         ? joinedRows[b]!.find((_, other) => portions[other]!.some(({ english: e }) => e === verses[0]))!.id
         : undefined;
-      return {
-        id,
-        sides: {
-          grc: g === undefined ? [] : greekUnits(items[g]!, id),
-          en: gone ? [{ key: `en-${id}-at`, kind: "head" as const, lines: [`Brenton’s words for this verse stand in ${gone}.`] }] : own.map(({ english: e, text }): TextUnit => {
-            const before = set.get(e) ?? 0;
-            set.set(e, before + 1);
-            return { key: `en-${english[e]!.ref}${before ? `-${before}` : ""}`, kind: "prose", lines: [text] };
-          }),
-        },
-      };
+      let en: TextUnit[];
+      if (written) {
+        if (!written.text) throw new Error(`english/${book.slug}.tsv: ${id} has a heading alone`);
+        en = [{ key: `en-${id}`, kind: "prose", lines: [written.text] }];
+        if (written.head) en.unshift({ key: `en-${id}-head`, kind: "head", lines: [written.head] });
+      } else if (gone) {
+        en = [{ key: `en-${id}-at`, kind: "head", lines: [`Brenton’s words for this verse stand in ${gone}.`] }];
+      } else {
+        en = own.map(({ english: e, text }): TextUnit => {
+          const before = set.get(e) ?? 0;
+          set.set(e, before + 1);
+          return { key: `en-${english[e]!.ref}${before ? `-${before}` : ""}`, kind: "prose", lines: [text] };
+        });
+      }
+      const grc = g === undefined ? [] : greekUnits(items[g]!, id);
+      if (grc.length && !en.length) throw new Error(`${book.file} ${id} has no English`);
+      return { id, sides: { grc, en } };
     });
+    if (mine.size) throw new Error(`english/${book.slug}.tsv: no row ${[...mine.keys()].join(", ")}`);
 
     const zones = ENGLISH_ZONES[book.file];
     const notes = [
-      ...book.brenton ? [] : [`Brenton does not translate ${book.title}, so the Greek stands alone.`],
       ...zones === "whole"
         ? ["Brenton orders or numbers the verses of this book otherwise than Rahlfs, so his verses are matched to Rahlfs’s " +
           "by their words."]
@@ -305,7 +346,10 @@ export async function build(state: BibleState, names: Names): Promise<Collection
     ];
     works.push({
       slug: book.slug, rows, analyses: analyses.list, notes: {},
-      intro: notes.length ? [INTRO[0]!, `${INTRO[1]} ${notes.join(" ")}`] : INTRO,
+      intro: !book.brenton
+        ? [INTRO[0]!, `Brenton does not translate ${book.title}; the English is the reader’s own. Words in square ` +
+          "brackets are words supplied. Rows are Rahlfs’s verses."]
+        : notes.length ? [INTRO[0]!, `${INTRO[1]} ${notes.join(" ")}`] : INTRO,
     });
   }
 

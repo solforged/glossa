@@ -8,6 +8,7 @@
 // - JOINED: King James verses whose Greek stands in the row before: Tischendorf's 2 Corinthians 13:12 holds the King
 //   James 13:12 and 13:13.
 // - OMITTED: King James verses that Tischendorf's text leaves out, where the English stands alone.
+// - CARRIED: King James verses whose last words translate the Greek of the next verse.
 export const RENUMBER: Readonly<Record<string, string>> = {
   ...Object.fromEntries(Array.from({ length: 14 }, (_, i) => [`JOHN 1.${39 + i}`, `1.${38 + i}`])),
   "2COR 13.13": "13.14",
@@ -16,6 +17,13 @@ export const RENUMBER: Readonly<Record<string, string>> = {
 };
 
 export const JOINED: readonly string[] = ["2COR 13.13"];
+
+/** The row → the words from which its English stands with the next row. */
+export const CARRIED: Readonly<Record<string, string>> = {
+  "LUKE 4.18": "to preach deliverance to the captives",
+  "ACTS 24.2": "Seeing that by thee",
+  "PHIL 3.13": "but this one thing I do",
+};
 
 export const OMITTED: Readonly<Record<string, readonly string[]>> = {
   MATT: ["17.21", "18.11", "21.44", "23.14"],

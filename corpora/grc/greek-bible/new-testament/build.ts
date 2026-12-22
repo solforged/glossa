@@ -16,7 +16,7 @@ import { AnalysisTable } from "../../../../scripts/core/analyses";
 import { parseKjvNt } from "../../../../scripts/core/kjv";
 import type { Row, TextUnit, Work } from "../../../../scripts/core/types";
 import { type BibleState, cached, type CollectionBuild, type Names } from "../common";
-import { JOINED, OMITTED, RENUMBER, RENUMBERED } from "./alignment";
+import { CARRIED, JOINED, OMITTED, RENUMBER, RENUMBERED } from "./alignment";
 import { NO_ENTRY } from "./annotation";
 import { BOOKS } from "./books";
 import { readBook, versePieces, type TischWord } from "./lib/tischendorf";
@@ -43,6 +43,7 @@ export async function build(state: BibleState): Promise<CollectionBuild & { name
   const lemmaTokens = new Map<string, number>();
   const strongs = new Map<string, Map<number, number>>();
   const usedRenumber = new Set<string>();
+  const usedCarried = new Set<string>();
   const works: Work[] = [];
 
   for (const book of BOOKS) {
@@ -78,9 +79,21 @@ export async function build(state: BibleState): Promise<CollectionBuild & { name
     const kjv = parseKjvNt(kjvSource, book.code);
     const rows: Row[] = [];
     const omitted: string[] = [];
+    let carried = "";
     for (const verse of kjv) {
       const id = `${verse.chapter}.${verse.verse}`;
-      const english: TextUnit = { key: `kjv-${verse.chapter}-${verse.verse}`, kind: "prose", lines: [verse.text] };
+      // The verse's own first letter continues the sentence the carried words began, but for the pronoun.
+      let text = carried && !/^I\b/.test(verse.text) ? carried + verse.text[0]!.toLowerCase() + verse.text.slice(1) : carried + verse.text;
+      carried = "";
+      const from = CARRIED[`${book.code} ${id}`];
+      if (from) {
+        usedCarried.add(`${book.code} ${id}`);
+        const at = text.indexOf(from);
+        if (at < 0) throw new Error(`${book.code} ${id} has no words "${from}" to carry over`);
+        carried = `${text.slice(at)} `;
+        text = text.slice(0, at).trimEnd();
+      }
+      const english: TextUnit = { key: `kjv-${verse.chapter}-${verse.verse}`, kind: "prose", lines: [text] };
       const tokens = greekRows.get(id);
       greekRows.delete(id);
       if (JOINED.includes(`${book.code} ${id}`)) {
@@ -120,6 +133,8 @@ export async function build(state: BibleState): Promise<CollectionBuild & { name
   }
   const unusedRenumber = Object.keys(RENUMBER).filter((at) => !usedRenumber.has(at));
   if (unusedRenumber.length) throw new Error(`Renumbered verses that no verse used: ${unusedRenumber.join(", ")}`);
+  const unusedCarried = Object.keys(CARRIED).filter((at) => !usedCarried.has(at));
+  if (unusedCarried.length) throw new Error(`Carried English that no verse used: ${unusedCarried.join(", ")}`);
 
   // Dodson's entries for the Strong's numbers each lemma's words carry, the most frequent first.
   const own = new Map<string, { entries: Record<string, Article[]>; gloss: string }>();
