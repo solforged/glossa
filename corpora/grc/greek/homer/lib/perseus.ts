@@ -1,7 +1,7 @@
 // Parses Perseus canonical-greekLit EpiDoc TEI for a book of the Iliad or Odyssey: the Greek text (perseus-grc2) and
 // A. T. Murray's English prose (perseus-eng3). Both mark the Loeb pages as "cards" named by the Greek line that opens
 // them. Murray's prose is not line for line: Perseus also records, every fifth line, the point in his English where that
-// line is reached; those marks fall mid-sentence and are not used.
+// line is reached. Those marks fall mid-sentence; rows.ts reads them to place a sentence of his at a Greek line.
 import { DOMParser, type Element, type Node } from "@xmldom/xmldom";
 
 export interface GreekLine {
@@ -18,10 +18,12 @@ export interface GreekBook {
   cards: number[];
 }
 
-/** One English page: the Greek line it opens at, and its paragraphs. */
+/** One English page: the Greek line it opens at, its paragraphs, and Perseus's line marks. */
 export interface EnglishCard {
   start: number;
   paragraphs: string[];
+  /** A Greek line and the point where the English reaches it, counted in the page's characters without spaces. */
+  marks: [line: number, at: number][];
 }
 
 const children = (node: Node): Node[] => Array.from(node.childNodes as unknown as ArrayLike<Node>);
@@ -108,6 +110,7 @@ export function parseEnglish(xml: string, book: number, newlines: "paragraphs" |
   for (const div of children(bookDiv(xml, book)).filter(isElement)) {
     if (div.localName !== "div" || div.getAttribute("subtype") !== "card") throw new Error(`Unexpected English element ${div.localName}`);
     let text = "";
+    const marks: EnglishCard["marks"] = [];
     const walk = (node: Node): void => {
       if (node.nodeType === 3) {
         const value = node.nodeValue ?? "";
@@ -122,6 +125,7 @@ export function parseEnglish(xml: string, book: number, newlines: "paragraphs" |
         case "milestone":
           if (node.getAttribute("unit") !== "line") throw new Error(`Unexpected English milestone ${node.toString()}`);
           if (!/[-‐]$/u.test(text)) text += " ";
+          marks.push([Number(node.getAttribute("n")), text.replace(/\s/gu, "").length]);
           return;
         case "quote":
           text += "\n";
@@ -143,7 +147,7 @@ export function parseEnglish(xml: string, book: number, newlines: "paragraphs" |
       walk(p);
     }
     const paragraphs = text.split("\n").map(collapse).filter(Boolean);
-    cards.push({ start: Number(div.getAttribute("n")), paragraphs });
+    cards.push({ start: Number(div.getAttribute("n")), paragraphs, marks });
   }
   for (const [i, card] of cards.entries()) {
     if (!Number.isInteger(card.start) || (i && card.start <= cards[i - 1]!.start) || !card.paragraphs.length) {

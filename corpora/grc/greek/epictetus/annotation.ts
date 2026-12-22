@@ -108,7 +108,7 @@ export const ANNOTATION: ProseAnnotation = {
     "λυμαντικός": "destructive, from λυμαίνομαι",
     "περισκέπτομαι": "to look around carefully",
     "περιτραχήλιον": "a necklace, what goes round the neck",
-    "προυφίστημι": "to come into being beforehand, προϋφίστημι",
+    "προϋφίστημι": "to come into being beforehand",
     "συνέρπω": "to creep along with",
     "χηνίδιον": "a gosling, diminutive of χήν",
     "ἀναποχωρέω": "to withdraw back again",

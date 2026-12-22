@@ -1,8 +1,8 @@
 // Builds Homer's works for the Ancient Greek reader (corpora/grc/greek/build.ts): the books of the Iliad and the Odyssey
 // that site.ts lists. Perseus's Greek is the text; each printed word takes GLAUx's annotation of the same word
-// (lib/glaux.ts align), repaired where annotation.ts says. Rows are the Loeb pages of Murray's English (Perseus's
-// "cards"), which name the Greek line they open at and begin at sentence starts; within a row the Greek runs in Allen's
-// (or Murray's) paragraphs.
+// (lib/glaux.ts align), repaired where annotation.ts says. Murray's English is paged as the Loeb is (Perseus's "cards",
+// which name the Greek line they open at and begin at sentence starts), and rows.ts cuts each page into rows of a
+// paragraph or so; within a row the Greek runs in Allen's (or Murray's) paragraphs.
 import { readGlaux, type GlauxWord } from "../../../../packs/grc/build/glaux";
 import { searchKey } from "../../../../packs/grc/spelling";
 import { AnalysisTable } from "../../../../scripts/core/analyses";
@@ -11,6 +11,7 @@ import { analysis, cached, countLemma, type CollectionBuild } from "../common";
 import { align, segments, type AlignedWord } from "../lib/glaux";
 import { CLASS_FIXES, FORM_FIXES, LEMMA_FIXES, MISSING, NO_ENTRY, TAG_PATCHES, TOKEN_FIXES, untagged } from "./annotation";
 import { parseEnglish, parseGreek } from "./lib/perseus";
+import { cutPage, type PageRow } from "./rows";
 import { homer } from "./site";
 
 export interface Poem {
@@ -233,29 +234,32 @@ export async function build(): Promise<CollectionBuild> {
 
     // A page runs from the printed line its card names to the next page's; a Greek paragraph opens where the editor
     // marks one, and where the numbering breaks (a line printed out of its place).
-    const starts = new Set(cards);
+    const opens = english.map((page) => lines.findIndex((line) => line.n === page.start));
+    if (opens.some((at, p) => at < 0 || (p > 0 && at <= opens[p - 1]!))) throw new Error(`${slug}: the pages do not open in order`);
     const rows: Row[] = [];
-    let grc: SourceUnit[] = [];
-    let unit: SourceUnit | undefined;
-    for (const [i, line] of lines.entries()) {
-      if (starts.has(line.n)) {
-        const page = english[rows.length]!;
-        if (page.start !== line.n) throw new Error(`${slug}: page ${page.start} is not the next to open, at ${line.n}`);
-        const translation: TextUnit[] = page.paragraphs.map((text, p) => ({ key: `mu-${line.n}-${p}`, kind: "prose", lines: [text] }));
-        grc = [];
-        rows.push({ id: `${book}.${line.n}`, sides: { grc, en: translation } });
-        unit = undefined;
+    for (const [p, page] of english.entries()) {
+      const pageLines = lines.slice(opens[p], opens[p + 1]);
+      const end = english[p + 1]?.start ?? pageLines.at(-1)!.n + 1;
+      const cut: PageRow[] = cutPage(pageLines, page, end);
+      for (const [r, { from, paragraphs }] of cut.entries()) {
+        const first = pageLines[from]!.n;
+        const grc: SourceUnit[] = [];
+        let unit: SourceUnit | undefined;
+        for (let i = opens[p]! + from, to = opens[p]! + (cut[r + 1]?.from ?? pageLines.length); i < to; i++) {
+          const line = lines[i]!;
+          if (!unit || line.paragraph || unit.firstLine! + unit.lines.length !== line.n) {
+            unit = { key: `hg-${line.n}`, kind: "stanza", firstLine: line.n, lines: [] };
+            grc.push(unit);
+          }
+          unit.lines.push(pieces[i]!);
+        }
+        const en: TextUnit[] = paragraphs.map((text, k) => ({ key: `mu-${first}-${k}`, kind: "prose", lines: [text] }));
+        rows.push({ id: `${book}.${first}`, sides: { grc, en } });
       }
-      if (!unit || line.paragraph || unit.firstLine! + unit.lines.length !== line.n) {
-        unit = { key: `hg-${line.n}`, kind: "stanza", firstLine: line.n, lines: [] };
-        grc.push(unit);
-      }
-      unit.lines.push(pieces[i]!);
     }
-    if (rows.length !== english.length) throw new Error(`${slug}: ${rows.length} pages of Greek, ${english.length} of English`);
     works.push({ slug, rows, analyses: table.list, notes: {} });
-    summary.push(`  ${slug}: ${lines.length} lines in ${rows.length} pages and ${rows.reduce((n, row) => n + row.sides.grc!.length, 0)} ` +
-      `Greek paragraphs; Murray ${english.reduce((n, c) => n + c.paragraphs.length, 0)} paragraphs`);
+    summary.push(`  ${slug}: ${lines.length} lines in ${english.length} pages cut into ${rows.length} rows, ` +
+      `${rows.reduce((n, row) => n + row.sides.grc!.length, 0)} Greek paragraphs`);
   }
   const unused = (table: object, used: Set<string>) => Object.keys(table).filter((key) => !used.has(key));
   if (unused(TAG_PATCHES, used.patches).length) throw new Error(`TAG_PATCHES not found in the text: ${unused(TAG_PATCHES, used.patches).join(", ")}`);

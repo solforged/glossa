@@ -1,5 +1,5 @@
 // Homer: the Iliad and the Odyssey, in Greek (the text Perseus gives, with GLAUx's
-// annotation of the same words) and A. T. Murray's English prose, one Loeb page (a "card") of the Greek per row. A
+// annotation of the same words) and A. T. Murray's English prose, a paragraph or so of the Greek per row (rows.ts). A
 // collection of the Ancient Greek reader (corpora/grc/greek/site.ts).
 import type { Collection, WorkInfo } from "../../../../src/sites/types";
 
