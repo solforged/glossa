@@ -32,6 +32,11 @@ export interface UdpipeLanguage {
   wiktionary: () => Promise<string>;
   /** What a reader's fetch.ts calls to check the extract or, with `rewrite`, to rewrite it. */
   keepExtract: (rewrite: boolean, force: boolean) => Promise<void>;
+  /**
+   * Repairs what the model does to any text of the language, before a reader's own repair and in the keys of the
+   * extract; returns the word itself when there is nothing to repair.
+   */
+  repair?: (word: Token) => Token;
 }
 
 /** A word as the reader shows it: UDPipe's lemma and morphology, repaired. */
@@ -93,7 +98,9 @@ export async function conlluKeys(
   for (const [unit, path, sha] of units) {
     for (const par of await readConllu(language, unit, path, sha)) {
       for (const sent of par.sentences) {
-        for (const surf of sent.surfaces) for (const word of surf.words) for (const key of keysOf(word)) keys.add(key);
+        for (const surf of sent.surfaces) {
+          for (const word of surf.words) for (const key of keysOf(language.repair?.(word) ?? word)) keys.add(key);
+        }
       }
     }
   }
@@ -118,7 +125,7 @@ const isForeign = (lemma: string, upos: string, feats: ReturnType<typeof parseMo
 
 /** Builds a `Words` converter that populates `lemmas` and leaves foreign-script tokens as plain unannotated text. */
 export function udpipeWords(
-  language: Pick<UdpipeLanguage, "pack" | "letters">,
+  language: Pick<UdpipeLanguage, "pack" | "letters" | "repair">,
   repair?: UdpipeReader["repair"],
   lemmas: Map<string, LemmaRecord> = new Map(),
   labelled: Set<string> = new Set(),
@@ -127,7 +134,10 @@ export function udpipeWords(
   const wordsRepairedBy = (activeRepair: UdpipeReader["repair"]): Words => {
     const surface = (surf: Surface, table: AnalysisTable): Piece => {
       if (!surf.words.length) return surf.form;
-      const repaired = surf.words.map((w) => ({ w, ...(activeRepair?.(w) ?? w) }));
+      const repaired = surf.words.map((w) => {
+        const token = language.repair?.(w) ?? w;
+        return { w, ...(activeRepair?.(token) ?? token) };
+      });
       // UDPipe splits and mis-tags embedded non-target-script words (e.g. Greek in German/French): emit plain text
       // so mergeStrings rejoins adjacent fragments without clickable analyses or bogus lemmas.
       if (repaired.every(({ lemma }) => isForeignScript(lemma, letters))) return surf.form;

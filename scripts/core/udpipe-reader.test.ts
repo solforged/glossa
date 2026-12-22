@@ -9,6 +9,32 @@ import { isForeignScript, udpipeWords, type LemmaRecord } from "./udpipe-reader"
 const row = (id: number, form: string, lemma: string, upos: string, feats = "_", misc = "_") =>
   [id, form, lemma, upos, "_", feats, "_", "_", "_", misc].join("\t");
 
+describe("udpipeWords language repairs", () => {
+  /** The lemmas shown for words given as [form, UDPipe lemma, class], after the language's repair and `repair`. */
+  const lemmasOf = (language: typeof GERMAN, words: readonly (readonly [string, string, string])[], repair?: Parameters<typeof udpipeWords>[1]) => {
+    const conllu = [
+      "# unit = u",
+      "# par = 1",
+      "# sent_id = u-p1-s1",
+      `# text = ${words.map(([form]) => form).join(" ")}`,
+      ...words.map(([form, lemma, upos], i) => row(i + 1, form, lemma, upos)),
+      "",
+    ].join("\n");
+    const table = new AnalysisTable();
+    const pieces = udpipeWords(language, repair).pieces(parseConlluUnit(conllu, "u", language.model)[0]!.sentences, table);
+    return pieces.flatMap((piece) => (typeof piece === "string" ? [] : piece[1].map((id) => table.list[id]![0])));
+  };
+
+  test("files German alle under all, before a reader's own repair sees the word", () => {
+    const seen: string[] = [];
+    expect(lemmasOf(GERMAN, [["allen", "alle", "DET"], ["Alle", "Alle", "PROPN"]], (word) => {
+      seen.push(word.lemma);
+      return word;
+    })).toEqual(["all", "Alle"]);
+    expect(seen).toEqual(["all", "Alle"]);
+  });
+});
+
 describe("udpipeWords foreign-script handling", () => {
   test("rejoins split embedded Greek tokens in German as plain text without emitting analyses or lemmas", () => {
     const conllu = [

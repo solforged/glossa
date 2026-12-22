@@ -17,7 +17,7 @@ export const cached = (collection: string, rel: string): Promise<string> => Bun.
 export interface Lookups {
   /** Dictionary records keyed like the shards: the fold of the lemma. */
   records: Map<string, DictHit>;
-  /** The lexicon's gloss of each lemma, by `<lemma> <whether it is a name>`. */
+  /** The lexicon's gloss of each lemma in each word class it has in the texts, by `<lemma> <UPOS>`. */
   glosses: Map<string, string>;
 }
 

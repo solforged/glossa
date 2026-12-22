@@ -112,7 +112,7 @@ export interface WiktLookup {
   articles: Article[];
   /** The headword whose entries were taken, when it is not spelt like the lemma (accents, or another spelling). */
   via?: string;
-  /** Short gloss for the lexicon list. */
+  /** Short gloss for the lexicon list, of the word class looked up where an entry has one. */
   gloss: string;
 }
 
@@ -160,8 +160,10 @@ export class Wiktionary {
     const articles = [...byHead].filter(([, sections]) => sections.length).map(([head, sections]) => ({ head, sections }));
     if (!articles.length) return undefined;
     const first = found[0]!.word;
-    const real = found.find((entry) => entry.senses.some((sense) => !alternative(sense) && !inflection(sense) && glossOf(sense)));
-    const gloss = real ? glossOf(real.senses.find((sense) => !alternative(sense) && !inflection(sense) && glossOf(sense))!) : "";
+    // By class first: e, a and o are letters in Wiktionary before they are the conjunction and the preposition.
+    const meaning = (entry: WiktEntry) => entry.senses.find((sense) => !alternative(sense) && !inflection(sense) && glossOf(sense));
+    const real = found.find((entry) => POS[entry.pos]!.classes.includes(upos) && meaning(entry)) ?? found.find(meaning);
+    const gloss = real ? glossOf(meaning(real)!) : "";
     return { articles, ...(fold(first) !== fold(lemma) ? { via: first } : {}), gloss };
   }
 

@@ -47,6 +47,35 @@ describe("Wiktionary", () => {
     expect(sections.map((s) => s.classes)).toEqual([["NOUN"], ["CCONJ", "SCONJ"]]);
   });
 
+  test("as lemmas, keeps a causative or pronoun definition beside an entry's senses but not form names alone", () => {
+    const wikt = new Wiktionary(jsonl([
+      {
+        word: "stellen", pos: "verb", senses: [
+          { glosses: ["causative of stehen: to put"], tags: ["causative", "form-of"] },
+          { glosses: ["to feign"] },
+          { glosses: ["past participle of stellen"], tags: ["form-of", "participle"] },
+        ],
+      },
+      {
+        word: "sich", pos: "pron", senses: [
+          { glosses: ["reflexive pronoun: himself"], tags: ["form-of", "pronoun"] },
+          { glosses: ["each other"] },
+        ],
+      },
+      {
+        word: "mich", pos: "pron", senses: [
+          { glosses: ["accusative of ich: me"], tags: ["form-of"] },
+          { glosses: ["reflexive pronoun of ich: myself"], tags: ["form-of", "pronoun"] },
+        ],
+      },
+    ]), { fold, lemmasOnly: true });
+
+    expect(wikt.entries("stellen")[0]?.glosses).toEqual(["causative of stehen: to put", "to feign"]);
+    expect(wikt.entries("sich")[0]?.glosses).toEqual(["reflexive pronoun: himself", "each other"]);
+    // Every sense names a form: no lemma entry, so the caller falls back to the whole one.
+    expect(wikt.has("mich")).toBe(false);
+  });
+
   test("skips pure bracketed grammar headers, keeps parent meanings, and ignores bare numeric entries", () => {
     const wikt = new Wiktionary(jsonl([
       {

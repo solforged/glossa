@@ -29,7 +29,11 @@ export interface WiktionaryOptions {
   fold: (text: string) => string;
   /** The headword and grammar line as the reader prints them (Old English without Wiktionary's dotted ċ and ġ). */
   display?: (text: string) => string;
-  /** Leave out senses that only name another word's form ("genitive singular of …"): for lemmas, which they never fit. */
+  /**
+   * Leave out senses that only name another word's form ("genitive singular of …"): for lemmas, which they never fit.
+   * A sense also tagged causative or pronoun is a definition that mentions another word ("causative of stehen: to put",
+   * sich "reflexive pronoun …: himself"), so it stays beside an entry's other senses.
+   */
   lemmasOnly?: boolean;
 }
 
@@ -58,6 +62,8 @@ const isUpper = (text: string): boolean => /^\p{Lu}/u.test(text);
 const isAllCaps = (text: string): boolean => text.length >= 2 && text === text.toUpperCase() && text !== text.toLowerCase();
 const esc = (text: string): string => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
 
+const namesForm = (sense: RawSense): boolean => Boolean(sense.tags?.some((tag) => tag === "form-of" || tag === "alt-of"));
+
 /** Last substantive gloss of a sense: skips bare case-governance headers like "[with prepositional]". */
 function senseGloss(sense: RawSense): string | undefined {
   const list = sense.glosses ?? [];
@@ -79,7 +85,12 @@ export class Wiktionary {
       const raw = JSON.parse(line) as RawEntry;
       // Bare Arabic numerals ("1", "200", "300") in Wiktionary are slang or abbreviations, never lexical words.
       if (/^\d+$/u.test(raw.word)) continue;
-      const senses = (raw.senses ?? []).filter((sense) => !lemmasOnly || !sense.tags?.some((tag) => tag === "form-of" || tag === "alt-of"));
+      const all = raw.senses ?? [];
+      // As lemmas, an entry whose every sense names another word's form (mich, dir) gives nothing, not only its pronoun
+      // sense, so that the caller takes it whole.
+      const senses = !lemmasOnly ? all
+        : all.every(namesForm) ? []
+        : all.filter((sense) => !namesForm(sense) || sense.tags?.some((tag) => tag === "causative" || tag === "pronoun"));
       const glosses: string[] = [];
       for (const sense of senses) {
         const gloss = senseGloss(sense);

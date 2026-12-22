@@ -174,7 +174,7 @@ export async function build(): Promise<CollectionBuild> {
         const have = new Set((hit.entries.wikt ?? []).map((a) => a.head));
         hit.entries.wikt = [...hit.entries.wikt ?? [], ...found.articles.filter((a) => !have.has(a.head))];
         if (found.via && !hit.via) hit.via = found.via;
-        if (found.gloss && !glosses.has(`${lemma} ${upos === "PROPN"}`)) glosses.set(`${lemma} ${upos === "PROPN"}`, found.gloss);
+        if (found.gloss) glosses.set(`${lemma} ${upos}`, found.gloss);
       }
       if (upos === "PROPN") {
         nameCoverage.types++;
@@ -184,7 +184,7 @@ export async function build(): Promise<CollectionBuild> {
           for (const entry of entries) toynbeeUsed.add(entry);
           const have = new Set((hit.entries.toynbee ?? []).map((a) => a.head));
           hit.entries.toynbee = [...hit.entries.toynbee ?? [], ...entries.map(toynbeeArticle).filter((a) => !have.has(a.head))];
-          glosses.set(`${lemma} true`, toynbeeGloss(entries[0]!));
+          glosses.set(`${lemma} PROPN`, toynbeeGloss(entries[0]!));
         } else if (!(lemma in NO_TOYNBEE)) throw new Error(`No Toynbee entry for the name ${lemma}; add it to names.ts`);
       }
     }

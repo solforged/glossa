@@ -49,8 +49,7 @@ export async function build(): Promise<CollectionBuild> {
         hit.via = found.via;
         redirects.set(lemma, found.via);
       }
-      const glossKey = `${lemma} ${upos === "PROPN"}`;
-      if (found.gloss && !glosses.has(glossKey)) glosses.set(glossKey, found.gloss);
+      if (found.gloss) glosses.set(`${lemma} ${upos}`, found.gloss);
     }
     if (Object.keys(hit.entries).length) records.set(fold(lemma), hit);
   }

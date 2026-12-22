@@ -30,13 +30,12 @@ for (const [key, articles] of nameArticles(NAMES, parts[1]!.works, "it", fold)) 
   records.set(key, record);
 }
 
-// A lemma's lexicon gloss follows the kind of its first reading, name or common word (the Commedia's, when it has the
-// lemma). The Commedia's gloss (Toynbee's for a name he lists) comes before Machiavelli's, which fills what it lacks;
-// a name with a line in names.ts is identified by it.
+// A lemma's lexicon gloss follows the word class it mostly has. The Commedia's gloss (Toynbee's for a name he lists)
+// comes before Machiavelli's, which fills what it lacks; a name with a line in names.ts is identified by it.
 const glossFor = (lemma: string, morph: string): string => {
-  const name = parseMorph(morph).upos === "PROPN";
-  if (name && Object.hasOwn(NAMES, lemma)) return identification(NAMES[lemma]!);
-  return glosses.get(`${lemma} ${name}`) ?? glosses.get(`${lemma} ${!name}`) ?? "";
+  const { upos } = parseMorph(morph);
+  if (upos === "PROPN" && Object.hasOwn(NAMES, lemma)) return identification(NAMES[lemma]!);
+  return glosses.get(`${lemma} ${upos}`) ?? "";
 };
 
 // Inflection tables: Wiktionary's entries of both collections' extracts, with the forms the annotation attests in the texts.

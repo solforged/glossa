@@ -1,5 +1,6 @@
 import type { LanguagePack } from "../../src/lang/types";
 import { DICTIONARIES } from "./dictionaries";
+import { GLOSSES } from "./glosses";
 import { describeMorph } from "./morph";
 import { morphCells, paradigmKind, sameForm } from "./paradigm";
 import { fold, searchKey } from "./spelling";
@@ -13,6 +14,7 @@ export const pack: LanguagePack = {
   searchKey,
   describeMorph,
   dictionaries: DICTIONARIES,
+  glosses: GLOSSES,
   tables: {
     kind: paradigmKind,
     cells: morphCells,
