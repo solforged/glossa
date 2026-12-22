@@ -25,6 +25,27 @@ async function readOdes(): Promise<string[]> {
   return odes;
 }
 
+/** Slips in Perseus's transcription of Conington: [as it has them, as printed]. Each is found once. */
+const CONINGTON_SLIPS: readonly (readonly [string, string])[] = [
+  ["agony te see", "agony to see"],
+  ["snowwhite shoulders", "snow-white shoulders"],
+  ["a friendiy tree", "a friendly tree"],
+  ["are flnish'd", "are finish'd"],
+  ["nor dreamd of", "nor dream'd of"],
+  ["up ihe galley", "up the galley"],
+  ["where tbe land-lock'd", "where the land-lock'd"],
+  ["thou caust rivers", "thou canst rivers"],
+  ["FiIl'd with", "Fill'd with"],
+  ["of returuing spring", "of returning spring"],
+];
+
+async function readConington(): Promise<string> {
+  return CONINGTON_SLIPS.reduce((text, [typed, meant]) => {
+    if (!text.includes(typed)) throw new Error(`Conington no longer has "${typed}"; remove the repair`);
+    return text.replace(typed, meant);
+  }, await read("conington.xml"));
+}
+
 /** LASLA cites the Ars Poetica by line alone ("Versus_333"), read as book 1 of a book of lines. */
 const arsSource = async (): Promise<string> =>
   repairLasla((await read(ARS_LASLA)).replace(/CitationHierarchy=Versus_/gu, "CitationHierarchy=Liber_1,Versus_")).source;
@@ -91,7 +112,7 @@ export async function build(annotator: LatinAnnotator): Promise<CollectionBuild>
   }
 
   const latinOdes = parseOdes(await read("shorey-laing.xml"));
-  const english = new Map(parseOdes(await read("conington.xml")).map((poem) => [`${poem.book}.${poem.n}`, poem]));
+  const english = new Map(parseOdes(await readConington()).map((poem) => [`${poem.book}.${poem.n}`, poem]));
   const translated = latinOdes.filter((poem) => english.has(`${poem.book}.${poem.n}`)).map((poem) => `${poem.book}.${poem.n}`);
   if (english.size !== translated.length || latinOdes.length - translated.length !== UNTRANSLATED.size ||
     translated.some((key) => UNTRANSLATED.has(key))) {

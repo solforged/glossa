@@ -14,8 +14,12 @@ import { markSenses } from "./senses";
 /** Misprints of the Wikisource pages, by work. */
 const MISPRINTS: Readonly<Record<string, readonly (readonly [wrong: string, right: string])[]>> = {
   "mencius-1a": [["not lifted ,", "not lifted,"]],
-  "mencius-1b": [["in in motion", "in motion"]],
+  "mencius-1b": [["in in motion", "in motion"], ["a areat State", "a great State"]],
+  "mencius-2a": [["man should awell", "man should dwell"]],
+  "mencius-3a": [["three vears", "three years"]],
+  "mencius-4a": [["as flial piety", "as filial piety"]],
   "mencius-4b": [["禽於獸", "禽獸"]],
+  "mencius-6b": [["things offeredred", "things offered"]],
   "mencius-6a": [["qi-willow ,", "qi-willow,"]],
 };
 

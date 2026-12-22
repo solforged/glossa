@@ -22,6 +22,8 @@ export interface JpsFixes {
   unmarked?: readonly (readonly [from: string, to: string])[];
   /** Marks eBible lacks, by verse: the Hebrew verse ("70.2") and the words it begins with ("" at the verse's start). */
   marks?: Readonly<Record<string, readonly (readonly [verse: string, words: string])[]>>;
+  /** eBible's misprints, by verse: what it prints and what the printed book has. */
+  misprints?: Readonly<Record<string, readonly [printed: string, meant: string]>>;
 }
 
 /** Marker lines that carry no verse text. */
@@ -104,6 +106,7 @@ export function parseJps(usfm: string, opening: readonly [string, string], fixes
   };
   const usedMarks = new Set<string>();
   const usedRanges = new Set<number>();
+  const usedMisprints = new Set<string>();
   const add = (chapter: number, verse: number, text: string) => {
     const last = verses.at(-1);
     if (last?.chapter === chapter && last.verse === verse) last.text += ` ${text}`;
@@ -112,6 +115,12 @@ export function parseJps(usfm: string, opening: readonly [string, string], fixes
   for (const kjv of kjvVerses(usfm)) {
     let text = kjv.text;
     const id = `${kjv.chapter}.${kjv.verse}`;
+    const misprint = fixes.misprints?.[id];
+    if (misprint) {
+      if (!text.includes(misprint[0])) throw new Error(`JPS ${id}: no “${misprint[0]}”`);
+      text = text.replace(misprint[0], misprint[1]);
+      usedMisprints.add(id);
+    }
     const range = (fixes.unmarked ?? []).findIndex((r) => within(kjv.chapter, kjv.verse, r));
     if (range >= 0) {
       if (MARKED.test(text)) usedRanges.add(range);
@@ -144,7 +153,10 @@ export function parseJps(usfm: string, opening: readonly [string, string], fixes
   const unusedMarks = Object.entries(fixes.marks ?? {}).flatMap(([id, list]) => list.map(([verse]) => `${id} ${verse}`))
     .filter((key) => !usedMarks.has(key));
   const unusedRanges = (fixes.unmarked ?? []).filter((_, i) => !usedRanges.has(i));
-  if (unusedMarks.length || unusedRanges.length) throw new Error(`JPS: unused fixes ${[...unusedMarks, ...unusedRanges].join(", ")}`);
+  const unusedMisprints = Object.keys(fixes.misprints ?? {}).filter((id) => !usedMisprints.has(id));
+  if (unusedMarks.length || unusedRanges.length || unusedMisprints.length) {
+    throw new Error(`JPS: unused fixes ${[...unusedMarks, ...unusedRanges, ...unusedMisprints].join(", ")}`);
+  }
   for (const verse of verses) {
     if (!verse.text) throw new Error(`JPS ${verse.chapter}:${verse.verse} is empty`);
     if (CAPITALS.test(verse.text) && !(verse.chapter === 1 && verse.verse === 1)) {

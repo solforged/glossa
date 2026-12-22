@@ -155,13 +155,42 @@ export function parseLatin(xml: string, book: number): LatinCard[] {
 
 /** Slips in Perseus's transcription of Williams: [as it has them, as printed]. Each is found once. */
 const WILLIAMS_SLIPS: readonly (readonly [string, string])[] = [
-  ["Iord of all yon", "lord of all yon"],
+  ["cuch spoil", "such spoil"],
+  ["and chicfly", "and chiefly"],
+  ["antores, friend", "Antores, friend"],
+  ["petilia, towers", "Petilia, towers"],
+  ["in the eamp", "in the camp"],
+  ["mighty fieid", "mighty field"],
+  ["and fied away", "and fled away"],
+  ["have clelivered", "have delivered"],
+  ["vainly stove", "vainly strove"],
+  ["To fing its", "To fling its"],
+  ["struck companians", "struck companions"],
+  ["his warriars", "his warriors"],
+  ["tunics fiow", "tunics flow"],
+  ["fierce fiame", "fierce flame"],
+  ["burls to the yoke", "bulls to the yoke"],
+  ["brief slumher", "brief slumber"],
+  ["and traveiled", "and travelled"],
+  ["o'crwhelming", "o'erwhelming"],
+  ["odspring of", "offspring of"],
+  ["love's induence", "love's influence"],
+  ["palalce-wall", "palace-wall"],
+  ["hereditary kindgom", "hereditary kingdom"],
+  ["multudinous", "multitudinous"],
+  ["them flutterlig", "them fluttering"],
+  ["and frembling dies", "and trembling dies"],
+  ["ciity-wall", "city-wall"],
+  ["what condict was", "what conflict was"],
   ["the.dead", "the dead"],
   ["he cried, .", "he cried,"],
   ["King and Sire, .", "King and Sire,"],
   ["heart oterflowed", "heart o'erflowed"],
   ["to the `ground", "to the ground"],
 ];
+
+/** The transcription's capital I for the l that begins a word ("Ioud", "Iord"), which Aeneid 7–12 is strewn with. */
+const CAPITAL_L = /\bI(?=(?:oud(?:ly|est)?|ook(?:ed|ing)?|oom(?:ed|ing)|oos(?:e|ely|ened)|oad(?:ed|ing)|oathed|ong(?:er)?|ost|ov(?:e|ed|ers|ing)|ofty|oins|ord(?:s)?|ow|ot|et|ying|yre)\b)/gu;
 
 /**
  * Williams's cards, with any paragraph he marks by a milestone inside a card split off as its own card (Aeneid 1.132
@@ -174,7 +203,7 @@ export function parseEnglish(xml: string, book: number): EnglishCard[] {
   const source = WILLIAMS_SLIPS.reduce((text, [typed, meant]) => {
     if (!text.includes(typed)) throw new Error(`Williams no longer has "${typed}"; remove the repair`);
     return text.replace(typed, meant);
-  }, xml);
+  }, xml).replace(CAPITAL_L, "l");
   // Perseus leaves small the first letter of some sentences that open a line.
   let ended = false;
   const add = (paragraph: string[], line: string) => {

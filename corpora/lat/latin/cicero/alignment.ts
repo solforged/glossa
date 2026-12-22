@@ -2,8 +2,9 @@
 
 /** Slips in Perseus's English, by work: [as it has them, as printed]. */
 const MISPRINTS: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
+  "de-amicitia": [['human experience <pb xml:id="p.189"/> ence', 'human experience <pb xml:id="p.189"/>']],
   "de-senectute": [["119 ff.. where", "119 ff. where"]],
-  "in-catilinam-1": [["tolerate it..", "tolerate it."]],
+  "in-catilinam-1": [["tolerate it..", "tolerate it."], ["bated by my", "hated by my"], ["a baud of", "a band of"], ["tyranically", "tyrannically"]],
 };
 
 /**

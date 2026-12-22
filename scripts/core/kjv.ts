@@ -18,7 +18,8 @@ export function parseKjvBook(source: string, title: string, next: string, chapte
   const start = starts[1];
   const end = lines.findIndex((line, i) => i > (start ?? Infinity) && line === next);
   if (starts.length !== 2 || start === undefined || end < 0) throw new Error(`KJV: ${title} not found`);
-  const body = lines.slice(start + 1, end).join(" ").replace(/\s+/gu, " ").trim();
+  // eBible misprints "nevertheless" in Galatians 2:20.
+  const body = lines.slice(start + 1, end).join(" ").replace(/\s+/gu, " ").replace("neverthless I live", "nevertheless I live").trim();
 
   const markers = [...body.matchAll(/(?<![\d:])(\d+):(\d+) /gu)];
   const verses: KjvVerse[] = [];

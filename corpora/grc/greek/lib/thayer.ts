@@ -30,6 +30,13 @@ const skipped = (el: Element): boolean =>
 /** Soft hyphens (Thayer's hint for a word broken across the Loeb's pages) and word joiners (before a note's reference). */
 const INVISIBLE = /[\u00ad\u2060]/gu;
 
+/** An edition's number, set above the line ("Nauck²"): in Unicode's raised figures, as the page sets it. */
+const raised = (html: string): string => html.replace(/<SPAN CLASS="superscript">(\d+)<\/SPAN>/gu,
+  (_, n: string) => n.replace(/\d/gu, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]!));
+
+/** Thayer sets a page reference closed up ("pp87"): "pp. 87". */
+const paged = (text: string): string => text.replace(/\b(pp?)(?=\d)/gu, "$1. ");
+
 /** Where the translator's notes, a note after a note under a rule, stand in a page; Thayer's own follow them. */
 function notesSpan(html: string): { from: number; to: number } {
   const footer = html.indexOf('<TABLE CLASS="footer"');
@@ -53,7 +60,7 @@ function notesOf(html: string, what: string): Map<string, string> {
     const body = chunk.slice(chunk.indexOf("</A>") + 4).split('<P CLASS="ivy">')[0]!;
     const note = inline(cheerio.load(body, null, false).root().contents().toArray(), { italics: true, skip: skipped })
       .replace(INVISIBLE, "").replace(/\s+/gu, " ").trim();
-    if (note) notes.set(n, note);
+    if (note) notes.set(n, paged(note));
     else if (!/^\s*$/u.test(body)) throw new Error(`${what}: note ${n} is empty`); // else the next link back opens it
   }
   return notes;
@@ -88,14 +95,14 @@ function parsePage(html: string, what: string): Section<string>[] {
   let last = " "; // the last character of the English so far, for the quotation marks
 
   const flushProse = (): void => {
-    const text = tidyEnglish(prose.join(""));
+    const text = paged(tidyEnglish(prose.join("")));
     if (text) section!.blocks.push({ kind: "prose", text });
     prose = [];
   };
   const open = (chapter: string, n: string): void => {
     if (section && section.chapter === chapter && section.section === n) return; // the chapter's anchor, then its first section's
     if (section) flushProse();
-    const before = lead && tidyEnglish(lead.join(""));
+    const before = lead && paged(tidyEnglish(lead.join("")));
     section = {
       chapter, section: n, paragraph, blocks: before ? [{ kind: "prose", text: before }] : [], notes: leadNotes,
       ...(headings.length ? { heading: headings.join(" · ") } : {}),
@@ -202,7 +209,7 @@ export function parseThayer(pages: readonly string[], what: string, fixes: reado
   }
   const seen = new Set<string>();
   // A page that carries on a chapter opens with the chapter's anchor again, before its next section's.
-  return mended.flatMap((html, p) => parsePage(html, `${what}, page ${p + 1}`)).filter((section) => {
+  return mended.flatMap((html, p) => parsePage(raised(html), `${what}, page ${p + 1}`)).filter((section) => {
     const at = `${section.chapter}.${section.section}`;
     if (!section.blocks.length && seen.has(at)) return false;
     seen.add(at);

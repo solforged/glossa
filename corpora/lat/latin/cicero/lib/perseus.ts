@@ -161,8 +161,10 @@ export function parseSections(xml: string, { division, notes: keepNotes, what }:
     if (name === "gap") return write(" … ");
     if (name === "note") {
       if (keepNotes && !inIntro) current().notes.push(squash(el.textContent ?? ""));
-      // A note can stand in the space after a punctuation mark ("toga virilis,<note>…</note>had").
-      if (paragraph && /[,;:.!?]$/u.test(paragraph.lines.at(-1)!)) write(" ");
+      // A note can stand in the space after a punctuation mark ("toga virilis,<note>…</note>had") or between two words
+      // ("associates<note>…</note>no one").
+      const before = paragraph?.lines.at(-1) ?? "";
+      if (/[,;:.!?]$/u.test(before) || /\p{L}$/u.test(before) && /^\p{L}/u.test(el.nextSibling?.nodeValue ?? "")) write(" ");
       return;
     }
     // Words the editor supplies print in angle brackets, words he deletes in square ones.

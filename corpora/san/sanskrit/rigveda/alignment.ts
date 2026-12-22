@@ -124,7 +124,8 @@ export function parseAddressees(json: string): Map<string, string> {
   const raw = JSON.parse(json) as Record<string, readonly (readonly [string, string])[]>;
   const out = new Map<string, string>();
   for (const [key, pairs] of Object.entries(raw)) {
-    const en = pairs[0]?.[1]?.trim().replace(/\.+$/u, "").replace(/\s+/g, " ");
+    // VedaWeb's misprints in the heads of RV 1.98 and 10.162.
+    const en = pairs[0]?.[1]?.trim().replace(/\.+$/u, "").replace(/\s+/g, " ").replace("Viasvanara", "Vaisvanara").replace("damaing", "damaging");
     if (!en) continue;
     out.set(key, en[0]!.toUpperCase() + en.slice(1));
   }

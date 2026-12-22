@@ -82,7 +82,9 @@ export const JPS_FIXES: Readonly<Record<string, JpsFixes>> = {
       "70.1": [["70.2", "O God, to deliver"]], "70.2": [["70.3", ""]], "70.3": [["70.4", ""]], "70.4": [["70.5", ""]],
       "70.5": [["70.6", ""]],
     },
+    misprints: { "78.31": ["the lustieth among", "the lustiest among"] },
   },
+  "2Kgs": { misprints: { "2.11": ["both assunder", "both asunder"] } },
   Neh: {
     marks: {
       "7.68": [["7.68", ""]], "7.69": [["7.68", ""]], "7.70": [["7.69", ""]], "7.71": [["7.70", ""]],

@@ -159,7 +159,8 @@ function sections(xml: string): { books: Section[][]; pages: Map<number, Referen
 
 /** Pusey's paragraphs by book. */
 function pusey(text: string): string[][] {
-  const body = text.replace(/\r/gu, "");
+  if (!text.includes("out of the hogshed")) throw new Error("Pusey's \"hogshed\" is gone; remove the repair");
+  const body = text.replace(/\r/gu, "").replace("out of the hogshed", "out of the hogshead");
   const parts = body.slice(body.indexOf("*** START"), body.indexOf("*** END")).split(/\nBOOK [IVX]+\n/u).slice(1);
   if (parts.length !== BOOKS) throw new Error(`Pusey has ${parts.length} books`);
   return parts.map((part) => part.split(/\n\s*\n/u)

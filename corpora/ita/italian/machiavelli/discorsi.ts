@@ -3,6 +3,7 @@
 // Thomson's checked beads name the stable Italian sentence ids, not review units or token indices, so annotation
 // review can change lemmas, features and segmentation without changing either the text or its alignment.
 import { AnalysisTable } from "../../../../scripts/core/analyses";
+import { mendEnglish } from "./alignment";
 import type { Row, SourceUnit, TextUnit, Work } from "../../../../scripts/core/types";
 import { DISCORSI_UNITS } from "./discorsi-sources";
 import { cover, englishBlocks, parseBeads, parseSegments, placeEnglish, type SentRow } from "./lib/align";
@@ -135,7 +136,7 @@ export async function buildDiscorsi(an: Annotator): Promise<Work[]> {
         }
         source.push({ key: `it-${address}`, kind: "prose", lines: [an.pieces(sentences, table)] });
         englishBlocks(placed.body.get(par) ?? []).forEach((block, index) => {
-          const target: TextUnit = { key: `en-${address}-${index}`, kind: "prose", lines: [block.text] };
+          const target: TextUnit = { key: `en-${address}-${index}`, kind: "prose", lines: [mendEnglish(block.text)] };
           translation.push(target);
           for (const segment of block.rows) shown.set(segment.id, target);
         });

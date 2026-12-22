@@ -32,12 +32,16 @@ const MISPRINTS: Readonly<Record<string, number>> = {
 /** Laisses the transcription gives no number of their own, by the laisse they are run into. */
 export const RUN_IN: Readonly<Record<number, number[]>> = { 26: [27], 71: [72], 114: [115] };
 
-/** Punctuation the transcription garbles, by the whole line. */
+/** Lines the transcription garbles, by the whole line. */
 const LINE_FIXES: Readonly<Record<string, string>> = {
   "And very many people welcomed him on every side..": "And very many people welcomed him on every side.",
   "And Minaya Alvar Fanez came there in noble guise..": "And Minaya Alvar Fanez came there in noble guise.",
   "Now of his lord Alfonso the lord Cid took his leave..": "Now of his lord Alfonso the lord Cid took his leave.",
   "\"Now what is this my henchmen ~ What is it that ye would?\"": "\"Now what is this my henchmen? What is it that ye would?\"",
+  "In the city of Medina lie his wife and danghters twain.": "In the city of Medina lie his wife and daughters twain.",
+  "They hastened from Medina, o'er the Jalon they pased.": "They hastened from Medina, o'er the Jalon they passed.",
+  "He was gladdened of the booty they had taken inthe attack.": "He was gladdened of the booty they had taken in the attack.",
+  "As many as heheld it thought it a marvel vast.": "As many as beheld it thought it a marvel vast.",
 };
 
 const ROMAN: Readonly<Record<string, number>> = { I: 1, V: 5, X: 10, L: 50, C: 100 };

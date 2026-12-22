@@ -113,6 +113,10 @@ const SBE_FIXES: readonly (readonly [string, string])[] = [
   ["{Mu''nd''. Up.", "(Mu''nd''. Up."],
   ["See ''Kh''., Up.", "See ''Kh''. Up."],
   ["desires,is", "desires, is"],
+  ["the ud\u00EEttha (Om=Brahman)", "the udg\u00EEtha (Om=Brahman)"],
+  ["instead of hrzdy-ayam", "instead of hridy-ayam"],
+  ["uttama pfirusha", "uttama purusha"],
+  ["He told the knowlede", "He told the knowledge"],
   // Double quotation marks where the single quotation closes or opens with a single one.
   ['"Water.\'', "'Water.'"],
   ['"We meditate', "'We meditate"],

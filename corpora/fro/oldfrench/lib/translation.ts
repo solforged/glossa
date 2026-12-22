@@ -47,8 +47,8 @@ export function parseTranslation(source: string): EnglishLaisse[] {
       laisse.lines[laisse.lines.length - 1] += " AOI.";
       continue;
     }
-    // A stray scanned letter stands before one verse ("l    Stands a fald-stool").
-    laisse.lines.push(typeset(line.replace(/^l {2,}/u, "")));
+    // A stray scanned letter stands before one verse ("l    Stands a fald-stool"); one "burns" is read as "bums".
+    laisse.lines.push(typeset(line.replace(/^l {2,}/u, "").replace("Light bums again", "Light burns again")));
   }
   return laisses;
 }

@@ -17,7 +17,7 @@
 import { join } from "node:path";
 import { AnalysisTable } from "../../../../scripts/core/analyses";
 import type { Row, SourceUnit, TextUnit, Work } from "../../../../scripts/core/types";
-import { ARTE_OMISSIONS, ARTE_TEXT_FIXES } from "./alignment";
+import { ARTE_OMISSIONS, ARTE_TEXT_FIXES, mendEnglish } from "./alignment";
 import { cached } from "../common";
 import { ARTE_DATA, cover, englishBlocks, parseBeads, parseSegments, placeEnglish, type SentRow } from "./lib/align";
 import type { Annotator } from "./lib/annotate";
@@ -217,8 +217,7 @@ export async function buildArte(an: Annotator): Promise<Work> {
           key: `en-${bookNo}.${par}-${index}`,
           kind: "prose",
           ...(index === 0 && names ? { speaker: names.en } : {}),
-          // The transcription of Farneworth doubles an "is" in book I.
-          lines: [block.text.replace("whether is is possible", "whether is possible")],
+          lines: [mendEnglish(block.text)],
         };
         translation.push(unitOfBlock);
         for (const row of block.rows) unitOfSegment.set(row.id, unitOfBlock);

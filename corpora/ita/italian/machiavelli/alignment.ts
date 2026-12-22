@@ -84,6 +84,42 @@ export const ARTE_TEXT_FIXES: Readonly<Record<string, TextFix>> = {
   "240:5270": { line: 240, col: 5270, from: "aloggiamento", to: "alloggiamento", before: "raccia ne occuperebbe lo ", after: " del capitano) e chiamass" },
 };
 
+// ---- The English of the Arte and the Discorsi -------------------------------------------------------------------
+
+/** Misprints of the English transcriptions, as their readers have them: [printed there, meant]. */
+const ENGLISH_SLIPS: readonly (readonly [string, string])[] = [
+  ["whether is is possible", "whether is possible"],
+  ["prevent thofe evils", "prevent those evils"],
+  ["shut yoursels close", "shut yourselves close"],
+  ["the disgracesul defeats", "the disgraceful defeats"],
+  ["course raisa a great", "course raise a great"],
+  ["the thirth the fourth", "the third the fourth"],
+  ["used to folfow their", "used to follow their"],
+  ["you would imform me", "you would inform me"],
+  ["been uterly impossible", "been utterly impossible"],
+  ["front, exept your", "front, except your"],
+  ["a General shoud take", "a General should take"],
+  ["every guard shoud do", "every guard should do"],
+  ["drum or a tumpet", "drum or a trumpet"],
+  ["to say someting of", "to say something of"],
+  ["still another ojection", "still another objection"],
+  ["to have recouse to", "to have recourse to"],
+  ["when it appened that", "when it happened that"],
+  ["If you suspest any", "If you suspect any"],
+  ["such discorderly people", "such disorderly people"],
+  ["of the sprightless of his Genius", "of the sprightliness of his Genius"],
+  ["begin the engagment", "begin the engagement"],
+  ["to an engagment with", "to an engagement with"],
+  ["punishing deliquents", "punishing delinquents"],
+  ["favourable and propicious", "favourable and propitious"],
+  ["I have hithereto described", "I have hitherto described"],
+  ["who presendly got", "who presently got"],
+  ["being desirious to", "being desirous to"],
+  ["the charge alligned us", "the charge assigned us"],
+];
+
+export const mendEnglish = (text: string): string => ENGLISH_SLIPS.reduce((out, [printed, meant]) => out.replace(printed, meant), text);
+
 /**
  * The Italian sentences Farneworth's translation has no English for (the 1-0 beads of the alignment): sentence id →
  * why, from the alignment's notes. The reader shows each in its paragraph with a note on the English side. A 1-0 bead

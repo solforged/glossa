@@ -11,6 +11,14 @@ export interface SladeLine {
 const CAESURA = { ang: " ... ", en: " | " };
 const LACUNA = "[…]";
 const SHORT_LINES = new Set([240, 389, 390, 403, 1803, 2792]);
+/** Misspellings in Slade's English. */
+const SPELLINGS: readonly (readonly [RegExp, string])[] = [
+  [/\baccorance\b/u, "accordance"], [/\bprotetion\b/u, "protection"], [/\bharrassed\b/u, "harassed"],
+  [/\bprivelege\b/u, "privilege"], [/\bwonderous\b/u, "wondrous"], [/\bpossesions\b/u, "possessions"],
+  [/\bstouted-hearted\b/u, "stout-hearted"], [/\bgreated\b/u, "greatly"], [/\bchilden\b/u, "children"],
+  [/\bslept throught\b/u, "slept throughout"], [/\bbredth\b/u, "breadth"], [/\bseaons\b/u, "seasons"],
+  [/\bsinows\b/u, "sinews"], [/\bto heaw\b/u, "to hew"],
+];
 
 function malformed(id: number, detail: string): never {
   throw new Error(`Slade Beowulf, line ${id}: ${detail}`);
@@ -27,6 +35,8 @@ function verse(raw: string, id: number, side: keyof typeof CAESURA): string {
   // The page's ellipses at 2275 are Windows-1252 bytes read as control characters; 1515, 1974 and 2367 double a word.
   raw = raw.replace(/\u0085/gu, "…").replace("to the the hall", "to the hall")
     .replace("going to to the", "going to the").replace("son of of", "son of");
+  // And its misspellings.
+  if (side === "en") for (const [typed, meant] of SPELLINGS) raw = raw.replace(typed, meant);
   // Slade usually uses four nonbreaking spaces, but also uses shorter runs,
   // including two separated by an ordinary space at 2606. Trim edge padding
   // before splitting on runs, except where the empty half-line marks a lacuna.

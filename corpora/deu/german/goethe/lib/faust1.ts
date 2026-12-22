@@ -460,7 +460,9 @@ function parseTaylorSpeakerLine(line: string): { speaker: string; stage?: string
 /** Parses Bayard Taylor's Faust I (PG #14591 14591-0.txt) into 28 structured scenes. */
 export function parseFaust1Taylor(txt: string): EnScene[] {
   const norm = txt.replace(/\r\n/gu, "\n");
+  if (!norm.includes("wherefore tums my gaze")) throw new Error("Taylor PG #14591: the misreading \"tums\" is gone; remove the repair");
   const stripped = norm
+    .replace("wherefore tums my gaze", "wherefore turns my gaze")
     .replace(/\[Illustration:[\s\S]*?\]/giu, "")
     .replace(/\[Illustration\]/giu, "");
   const endIdx = stripped.indexOf("*** END OF THE PROJECT GUTENBERG EBOOK");

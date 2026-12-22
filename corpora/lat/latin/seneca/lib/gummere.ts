@@ -181,6 +181,9 @@ const MISPRINTS: Readonly<Record<number, readonly (readonly [string, string])[]>
   15: [["should l crave", "should I crave"]],
   16: [["and and whatever", "and whatever"]],
   41: [["hune, inquit", "hunc, inquit"], ["speciem quantem", "speciem quantam"], ["Quintillian", "Quintilian"]],
+  82: [["no ’must’", "no ‘must’"]],
+  87: [["phrase ’that which", "phrase ‘that which"]],
+  88: [["the ’morrow never", "the ‘morrow never"], ["the ’liberal studies", "the ‘liberal studies"], ["the whole ’spiritual", "the whole ‘spiritual"]],
   92: [["deserve that. virtue", "deserve that virtue"]],
 };
 
@@ -259,7 +262,7 @@ function paragraphs(text: string, notes: readonly string[], what: string): Parag
     const clean = lines.map((line) => line.replace(noteMark, (_, k: string) => {
       own.push(notes[Number(k)]!);
       return "";
-    }).replace(/\s+/gu, " ").replace(/\s+([,.;:!?’”])/gu, "$1").trim()).filter(Boolean);
+    }).replace(/\s+/gu, " ").replace(/\s+([,.;:!?”]|’(?!\p{L}))/gu, "$1").trim()).filter(Boolean);
     if (clean.length) out.push({ kind, lines: clean, notes: own });
     else if (own.length) {
       const last = out.at(-1);

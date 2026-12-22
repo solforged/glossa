@@ -19,7 +19,8 @@ const print = (text: string): string => text.replace(/--/gu, "—");
 
 /** The first `count` books. */
 export function parseWeston(text: string, count: number): WestonBook[] {
-  const lines = text.replace(/\r/gu, "").split("\n");
+  // The transcription prints "slair" for "slain" in book VI.
+  const lines = text.replace("payment slair,", "payment slain,").replace(/\r/gu, "").split("\n");
   return ROMAN.slice(0, count).map((numeral, i) => {
     const opening = lines.indexOf(`BOOK ${numeral}`, lines.findIndex((line) => line.trim() === "ARGUMENT") - 8);
     const heading = lines.findIndex((line, at) => at > opening && /^ {20,}BOOK /u.test(line) && line.trim() === `BOOK ${numeral}`);

@@ -187,6 +187,11 @@ export function parseBesant(chapterWiki: string, pageWiki: readonly string[], ch
     : `${ordinal.toUpperCase()} DISCOURSE.`;
   if (!text.startsWith(heading)) throw new Error(`Missing Besant Discourse ${chapterNumber} heading`);
   text = text.slice(heading.length).trim();
+  if (chapterNumber === 9) {
+    // The transcription misreads verse 16's "oblation".
+    if (!text.includes("I the ablation;")) throw new Error("Changed Besant chapter 9 verse 16 correction");
+    text = text.replace("I the ablation;", "I the oblation;");
+  }
   if (chapterNumber === 18) {
     // Page 274, oldid 11728390: the book's closing blessing and printer imprint
     // follow the discourse colophon. They are not an additional verse or title.
