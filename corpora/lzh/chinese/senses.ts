@@ -132,6 +132,9 @@ const SENSES: readonly (readonly [Sense, Readonly<Record<string, string>>])[] = 
   [{ gloss: "withdraw (to)" }, { "wangyang-bulao": "請[辟]於趙" }],
   [{ gloss: "avoid" }, { zhongyong: "知[辟]也" }],
 
+  // 賈
+  [{ reading: "jià", gloss: "price" }, { "mencius-3a": "市[賈] 則[賈]相若 同[賈]" }],
+
   // 惡
   [{ reading: "wū", tag: HOW }, {
     qiwulun: "[惡]乎 [惡]識",

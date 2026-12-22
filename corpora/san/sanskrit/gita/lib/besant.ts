@@ -168,10 +168,12 @@ export function parseBesant(chapterWiki: string, pageWiki: readonly string[], ch
   if (transclusions.length !== 1 || !expected.test(transclusions[0]![0]) || pageWiki.length !== chapter.pages.length) {
     throw new Error(`Besant Discourse ${chapterNumber} has unexpected page transclusions`);
   }
-  let text = pageWiki.map((page, index) => english(page
+  const pages = pageWiki.map((page, index) => english(page
     .replace(/<noinclude>[^]*?<\/noinclude>/gu, "")
     .replace(/<ref\b[^>]*\/\s*>/gu, "")
-    .replace(/<ref\b[^>]*>[^]*?<\/ref>/gu, ""), chapter.pages[index]![0])).join("\n")
+    .replace(/<ref\b[^>]*>[^]*?<\/ref>/gu, ""), chapter.pages[index]![0]).trim());
+  // A word hyphenated over a page turn is joined, as Wikisource renders it.
+  let text = pages.map((page) => /\p{L}-$/u.test(page) ? page.slice(0, -1) : `${page}\n`).join("")
     .replace(/\[\[[^\[\]|]+\|([^\[\]|]+)\]\]/gu, "$1")
     .replace(/'{2,3}/gu, "")
     .replace(/<br\s*\/?>/gu, " ")
