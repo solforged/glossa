@@ -105,7 +105,7 @@ const rawText = (node: Node): string => (node.type === "text" ? node.data : chil
 const attr = (node: Node, name: string): string => (isTag(node) ? (node.attribs[name] ?? "") : "");
 
 /** Text as shown: length marks as macrons, whitespace collapsed, the stray literal <b> and <i> of some entries dropped. */
-const clean = (text: string): string => macronize(text).replace(/<\/?[a-z]+>/giu, "").replace(/\s+/gu, " ");
+const clean = (text: string): string => macronize(text).replace(/<\/?[a-z]+>/giu, "").replace(/&#39;/gu, "’").replace(/\s+/gu, " ");
 const plain = (node: Node): string => clean(rawText(node)).trim();
 
 /**
@@ -260,6 +260,10 @@ function sensesOf(nodes: readonly Node[], out: Sense[], see: string[], seeSenses
         const bare = inline(kids.filter((child) => child.type === "text" || (isTag(child) && !Object.hasOwn(SENSE_PARTS, child.name) && !Object.hasOwn(DROP, child.name))), MAX_GLOSS);
         if (bare) {
           if (own[0] && !own[0].gloss) own[0] = { ...own[0], gloss: bare };
+          // "to <def>HOLD, keep</def>", "a <def>woman</def>": the particle or article opens the definition.
+          else if (own[0] && /(?:^|\s)(?:to|a|an)$/u.test(bare.replace(/<[^>]+>/gu, ""))) {
+            own[0] = { ...own[0], gloss: `${bare} ${own[0].gloss}` };
+          }
           else own.unshift({ gloss: bare });
         }
         const [first, ...rest] = own;
@@ -311,6 +315,9 @@ function grammarNote(grammar: Node | undefined): string {
   return inline(childrenOf(grammar), 200);
 }
 
+/** An entry whose grammar note says it is a form of another verb ("p. of gínan", "pp. of a-beran"). */
+const INFLECTED_FORM = /<grammar>(?:<i-s\/>)?(?:p|pp|pres)\.(?: pl\.)?(?:<i-e\/>)? (?:<i-s\/>)?of(?:<i-e\/>)? /u;
+
 export interface BtArticle {
   articles: Article[];
   /** The headword the entries are printed under, when it is not the lemma looked up (a cross-reference's target). */
@@ -324,18 +331,35 @@ export interface BtArticle {
 // Gospels".
 const GRAMMAR_REMARK = /^(?:(?:and|or|also)\s|particle\.?$|indecl\.?$|used as\b|always of\b|in (?:Northern|Southern|Kentish|West Saxon)\b)|\bof (?:strong|weak) declension\b/iu;
 
-/** A Bosworth–Toller sense's meaning: its leading grammar remarks and gender ("or indecl. ; f. Acceptance of …") dropped. */
-export function btMeaning(gloss: string): string {
-  const parts = gloss.split(/\s*;\s*/u);
-  while (parts.length && GRAMMAR_REMARK.test(parts[0]!)) parts.shift();
-  return parts.join("; ").replace(/^(?:[mfn]\.\s+)+/u, "");
+// What a sense may say before its meaning, or instead of one: the case a word takes ("cum acc.", "with dat. or inst.")
+// or how it is used ("absolute,", "used adjectivally", "local and temporal dat.", "in a physical sense, unclean").
+const USAGE_NOTE =
+  /^(?:(?:cum|with)(?: the)? (?:dat|gen|acc|inst|dative|accusative)\b\.?(?:,? (?:(?:and|or) )?(?:dat|gen|acc|inst)\b\.?)*|in a (?:physical|good|bad|collective) sense\b|(?:absolute|attributive|local(?: and temporal(?: dat)?)?|used (?:adjectivally|attributively)|as (?:an )?adv|with demonstrative force|with a noun or adjective|in the following glosses)(?=[\s.,(]*$))[\s.,:(]*/iu;
+
+/**
+ * The meaning a Bosworth–Toller sense states, as plain text: its Latin equivalents, leading grammar remarks, usage notes
+ * and gender ("or indecl. ; f. Acceptance of …") dropped, and the small capitals it prints an English cognate in set as
+ * words ("MAN, a human being").
+ */
+export function btMeaning(html: string): string {
+  const text = html.replace(/<em>[^]*?<\/em>/gu, "").replace(/<[^>]+>/gu, "")
+    .replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&").replace(/\s+/gu, " ");
+  const parts = text.split(/\s*;\s*/u);
+  while (parts.length) {
+    const meaning = GRAMMAR_REMARK.test(parts[0]!) ? "" : parts[0]!.replace(USAGE_NOTE, "");
+    if (/\p{L}/u.test(meaning)) {
+      parts[0] = meaning;
+      break;
+    }
+    parts.shift();
+  }
+  return parts.join("; ").replace(/^(?:[mfn]\.\s+)+|^[\s,:.)—–-]+|[\s,;:(—–-]+$/gu, "")
+    .replace(/(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu, (word) => (/^[IVXLC]+$/u.test(word) ? word : word.toLowerCase()));
 }
 
 /** A short plain-text gloss from a sense: "a king, ruler, emperor" (up to the first semicolon, which starts the Latin). */
 function shortGloss(sense: Sense): string {
-  const text = btMeaning(sense.gloss.replace(/<[^>]+>/gu, "").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&")
-    .replace(/\s+/gu, " ").trim());
-  const first = (text.split(";")[0] ?? "").replace(/[\s.,:]+$/u, "");
+  const first = (btMeaning(sense.gloss).split(";")[0] ?? "").replace(/[\s.,:]+$/u, "");
   return first.length > 90 ? `${first.slice(0, 90).replace(/\s+\S*$/u, "")}…` : first;
 }
 
@@ -372,9 +396,14 @@ export class BtDictionary {
     return this.byKey.has(key);
   }
 
-  /** The entries under a key, Bosworth's before Toller's. */
+  /**
+   * The entries under a key, Bosworth's before Toller's, those that only record another verb's inflected form ("gán,
+   * yawned: p. of gínan") left out where the key has a word of its own.
+   */
   private entries(key: string): BtEntry[] {
-    return [...(this.byKey.get(key) ?? [])].sort((a, b) => Number(a.supplement) - Number(b.supplement));
+    const all = this.byKey.get(key) ?? [];
+    const words = all.filter((entry) => !INFLECTED_FORM.test(this.bodies.get(entry.id)!));
+    return [...(words.length ? words : all)].sort((a, b) => Number(a.supplement) - Number(b.supplement));
   }
 
   /** The headword the main entry that fits a word class best prints (else the first entry's); undefined for no entry. */

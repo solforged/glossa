@@ -29,9 +29,14 @@ const WIKT_CLASSES: Readonly<Record<string, readonly string[]>> = {
 const CAPITALIZED = /^\p{Lu}/u;
 const REFERENCE = /^(?:\[\?\]\s*)?(?:see\s|v\.\s)/iu;
 // Only Wiktionary's explicit spelling references are followed, never an inferred headword or an inflection.
-const SPELLING_REFERENCE = /^(?:alternative (?:form|spelling)|Northumbrian form) of /iu;
+const SPELLING_REFERENCE = /^(?:alternative (?:form|spelling)|(?:Northumbrian|Mercian|Anglian|West Saxon) form) of /iu;
 const SPELLING_HEAD = /^([\p{L}][\p{L}\p{M}'’ \-]*?)(?: \(.+\)|[,:;] .*)?\.?$/u;
-const INFLECTION = /^(?:(?:strong|weak) )?(?:nominative|accusative|genitive|dative|instrumental|(?:first|second|third)[- /]person|(?:present|past) participle\b|(?:comparative|superlative|inflection|inflected form) of\b|(?:nom|acc|gen|dat|inst|sg|pl|pret|pres|pp)\.\s+of\b)/iu;
+// "plural preterite indicative of …", "strong/weak genitive …": a run of grammatical terms that ends the gloss or
+// names another word with "of". One term alone ("second", "strong", "present") is a meaning.
+const GRAMMAR = "(?:strong|weak|nominative|accusative|genitive|dative|instrumental|masculine|feminine|neuter|singular|plural|(?:first|second|third)(?:[- ]person)?|past|present|preterite|indicative|subjunctive|imperative|participle|infinitive|inflected|inflection|comparative|superlative|degree|form)";
+const INFLECTION = new RegExp(`^(?:${GRAMMAR}(?:[ /]${GRAMMAR})* of\\b|${GRAMMAR}(?:[ /]${GRAMMAR})+(?:$|[.,:;])|(?:nom|acc|gen|dat|inst|sg|pl|pret|pres|pp)\\.\\s+of\\b)`, "iu");
+// "synonym of folgian (“to follow”)" says what the word means in its parenthesis.
+const SYNONYM = /^synonym of [^(]+\(“([^”]+)”\)$/iu;
 const plain = (html: string): string => html.replace(/<[^>]+>/gu, "").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">")
   .replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
 const escape = (text: string): string => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
@@ -47,7 +52,7 @@ function btGloss(article: Article, upos?: string): string | undefined {
   for (const section of article.sections) {
     if (upos && section.classes?.length && !section.classes.includes(upos)) continue;
     for (const sense of section.senses ?? []) {
-      const gloss = btMeaning(plain(sense.gloss));
+      const gloss = btMeaning(sense.gloss);
       if (substantive(gloss)) return gloss;
     }
   }
@@ -70,7 +75,8 @@ interface WiktSense {
 function wiktSense(articles: readonly Article[], key: string, upos: string, capitalized: boolean, work: string): WiktSense | undefined {
   for (const [article, section] of wiktSections(articles, key, upos, capitalized, work)) {
     for (const sense of section.senses ?? []) {
-      const gloss = plain(sense.gloss);
+      // "[with accusative] to take", "to be scared (+genitive)": the government is not part of the meaning.
+      const gloss = plain(sense.gloss).replace(/\[[^\]]*\]\s*|\s*\(\+[^()]*\)/gu, "").replace(SYNONYM, "$1");
       if (substantive(gloss)) return { article, gloss };
     }
   }
@@ -185,6 +191,15 @@ export function addWorkDictionary(
     return resolved;
   }
 
+  /** The meaning Wiktionary gives a reading under these articles, its own or that of the spelling they refer to. */
+  function wiktReading(articles: readonly Article[], key: string, upos: string, capitalized: boolean, work: string):
+    (WiktSense & { direct: boolean }) | undefined {
+    const direct = wiktSense(articles, key, upos, capitalized, work);
+    if (direct) return { ...direct, direct: true };
+    const variant = resolveVariant(articles, key, upos, capitalized, work, new Set());
+    return variant && { ...variant, direct: false };
+  }
+
   const missing: string[] = [];
   for (const [lemma, classes] of attested) {
     const key = fold(lemma);
@@ -204,25 +219,24 @@ export function addWorkDictionary(
         }
         // Foreign quotations require their own row. Nor can a lowercase proper name borrow a common homograph.
         if (!gloss && !(prose && (upos === "X" || (proper && !capitalized)))) {
+          let fromBt: string | undefined;
           for (const article of entries?.bt ?? []) {
             if ((article.works && !article.works.includes(work)) || !fitsHead(article, key, capitalized)) continue;
-            gloss = btGloss(article, upos);
-            if (gloss) {
-              if (prose) gloss = gloss.split(";", 1)[0]!.replace(/[\s.,:]+$/u, "") || gloss;
+            fromBt = btGloss(article, upos);
+            if (fromBt) {
+              if (prose) fromBt = fromBt.split(";", 1)[0]!.replace(/[\s.,:]+$/u, "") || fromBt;
               break;
             }
           }
-          if (!gloss) {
+          // Wiktionary states a word's usual meaning first, where Bosworth–Toller opens with grammar, a rare sense or a
+          // homograph: its entry spelled exactly as the lemma, length marks and all, glosses the word.
+          const sourced = entries?.wikt;
+          const sense = wiktReading(lookupWikt(key).filter((article) => article.head === lemma), key, upos, capitalized, work)
             // The primary prose lookup records only BT when it has a headword, even if no sense fits.
-            const sourced = entries?.wikt;
-            const articles = sourced ?? (prose ? lookupWikt(key) : []);
-            const direct = wiktSense(articles, key, upos, capitalized, work);
-            const sense = direct ?? resolveVariant(articles, key, upos, capitalized, work, new Set());
-            if (sense) {
-              gloss = sense.gloss;
-              if (!sourced || !direct) add(key, "wikt", [sense.article]);
-            }
-          }
+            ?? (fromBt ? undefined : wiktReading(sourced ?? (prose ? lookupWikt(key) : []), key, upos, capitalized, work));
+          gloss = sense?.gloss ?? fromBt;
+          // The panel shows Wiktionary where Bosworth–Toller does not define the word.
+          if (sense && !fromBt && (!sourced || !sense.direct)) add(key, "wikt", [sense.article]);
         }
         if (gloss) setGloss(lemmaReading, work, gloss);
         else missing.push(`${prose ? `${work}: ` : ""}${lemma} [${upos}]`);

@@ -7,7 +7,7 @@
 // ends with its comma or semicolon.
 //
 // Mark: ISWOC cites every word by chapter and verse, the King James Version numbers its verses likewise, so a verse
-// pairs with its namesake. Seven verses are not in the Old English text (MISSING_VERSES).
+// pairs with its namesake. Seven verses run on in the verse before and are cited with it (JOINED_VERSES).
 import type { Thorpe, ThorpeNote } from "./lib/thorpe";
 
 /**
@@ -39,8 +39,11 @@ export const CHAPTER_STARTS: readonly string[] = [
   "and Arcestrates the king continued holding",
 ];
 
-/** Verses that ISWOC's Old English lacks (the verse is not in the edition), as row ids. */
-export const MISSING_VERSES: readonly string[] = ["1.33", "2.16", "2.26", "4.36", "5.26", "6.9", "7.22"];
+/**
+ * Verses whose Old English ISWOC cites as part of the verse before. Their English stands in that verse's row, under its
+ * own key, so that citing the verse opens the row.
+ */
+export const JOINED_VERSES: readonly string[] = ["1.33", "2.16", "2.26", "4.36", "5.26", "6.9", "7.22"];
 
 export interface Paragraph {
   text: string;

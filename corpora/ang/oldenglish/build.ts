@@ -19,7 +19,7 @@ import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
 import { mergeDictRecords } from "../../../scripts/core/pack";
 import { parseProiel, proielPieces, type ProielDivision, type ProielToken } from "../../../scripts/core/proiel";
 import type { Analysis, Piece, Row, SourceUnit, TextUnit, Work } from "../../../scripts/core/types";
-import { MISSING_VERSES, splitThorpe, type Paragraph } from "./alignment";
+import { JOINED_VERSES, splitThorpe, type Paragraph } from "./alignment";
 import { CACHE } from "./fetch";
 import { buildBeowulf } from "./lib/beowulf";
 import { readGlossary } from "./lib/beowulf-glossary";
@@ -149,20 +149,27 @@ function buildMark(): Work {
   }
   const ids = kjv.map((verse) => `${verse.chapter}.${verse.verse}`);
   const missing = ids.filter((id) => !verses.has(id));
-  if (missing.join() !== MISSING_VERSES.join()) throw new Error(`ISWOC lacks verses ${missing.join(", ")}; expected ${MISSING_VERSES.join(", ")}`);
+  if (missing.join() !== JOINED_VERSES.join()) throw new Error(`ISWOC lacks verses ${missing.join(", ")}; expected ${JOINED_VERSES.join(", ")}`);
   const strays = [...verses.keys()].filter((id) => !ids.includes(id));
   if (strays.length) throw new Error(`ISWOC verses without a King James verse: ${strays.join(", ")}`);
 
-  const rows = kjv.map(({ chapter, verse, text }): Row => {
-    const tokens = verses.get(`${chapter}.${verse}`);
-    return {
-      id: `${chapter}.${verse}`,
+  const rows: Row[] = [];
+  for (const { chapter, verse, text } of kjv) {
+    const id = `${chapter}.${verse}`;
+    const english: TextUnit = { key: `kjv-${chapter}-${verse}`, kind: "prose", lines: [text] };
+    const tokens = verses.get(id);
+    if (!tokens) {
+      (rows.at(-1)!.sides.en as TextUnit[]).push(english);
+      continue;
+    }
+    rows.push({
+      id,
       sides: {
-        ang: tokens ? [{ key: `wscp-${chapter}-${verse}`, kind: "prose", lines: tokens.map((line) => pieces(line, analyses)) }] : [],
-        en: [{ key: `kjv-${chapter}-${verse}`, kind: "prose", lines: [text] }],
+        ang: [{ key: `wscp-${chapter}-${verse}`, kind: "prose", lines: tokens.map((line) => pieces(line, analyses)) }],
+        en: [english],
       },
-    };
-  });
+    });
+  }
   return { slug, rows, analyses: analyses.list, notes: {}, intro: MARK_INTRO };
 }
 
@@ -187,8 +194,8 @@ const MARK_INTRO = [
     "Old English here is Walter W. Skeat’s edition of Corpus Christi College 140 as annotated in the ISWOC treebank.",
   "The English is the King James Version, which translates the Greek, not this Old English: the two differ in wording " +
     "and sometimes in what a verse contains. Rows are verses, cited as ISWOC cites them; they have the same chapters and " +
-    `verse counts as the King James Version. The Old English has no verse ${MISSING_VERSES.slice(0, -1).join(", ")} or ` +
-    `${MISSING_VERSES.at(-1)}, so only the English shows for those.`,
+    `verse counts as the King James Version. Verses ${JOINED_VERSES.slice(0, -1).join(", ")} and ` +
+    `${JOINED_VERSES.at(-1)} run on in the verse before, whose row holds the English of both.`,
 ];
 
 const prose = [buildApollonius(), buildMark()];

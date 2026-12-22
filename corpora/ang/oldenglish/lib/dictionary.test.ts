@@ -227,7 +227,19 @@ test("a capitalized prose article must have the right head and class and a subst
   expect(addWorkDictionary("prose", works, [], records, noBt, wikt).gloss("Cāsere", "NOUN")).toBe("An emperor.");
   expect(records.get("casere")?.entries.wikt?.[0]?.head).toBe("Cāsere");
   entries.bt[2]!.sections[0]!.senses[0]!.gloss = "An emperor; imperator.";
-  expect(addWorkDictionary("prose", works, [], records, noBt, wikt).gloss("Cāsere", "NOUN")).toBe("An emperor");
+  expect(addWorkDictionary("prose", works, [], records, noBt, noWikt).gloss("Cāsere", "NOUN")).toBe("An emperor");
+});
+
+test("Wiktionary's entry spelled as the lemma glosses it before Bosworth–Toller's first sense", () => {
+  // Bosworth–Toller lists the patch before the ship; a differently marked Wiktionary head is another word.
+  const records = new Map<string, DictHit>([["scip", { entries: {
+    bt: [{ head: "scip", sections: [{ classes: ["NOUN"], senses: [{ gloss: "A patch, clout" }] }] }],
+  } }]]);
+  const lookup = (head: string) => addWorkDictionary("beowulf", poemWork([["scip", "NOUN", "e"]]), [], records, noBt,
+    new Wiktionary(JSON.stringify({ word: head, pos: "noun", senses: [{ glosses: ["ship"] }] }))).gloss("scip", "NOUN");
+  expect(lookup("scip")).toBe("ship");
+  expect(lookup("scīp")).toBe("A patch, clout");
+  expect(records.get("scip")?.entries.wikt).toBeUndefined();
 });
 
 test("the concordance keeps a poem-only homograph and prefers prose for a shared exact reading", async () => {
