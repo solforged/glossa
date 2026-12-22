@@ -114,4 +114,41 @@ describe("explainGreekForm", () => {
     const infAthematic = explainGreekForm("VERB Tense=Pres|VerbForm=Inf|Voice=Act", "δείκνυμι");
     expect(infAthematic?.construction).toContain("-ναι");
   });
+
+  test("classifies the aorist by the clicked form before the paradigm's first person", () => {
+    const aorist = (lemma: string, form: string, first: string[]) =>
+      explainGreekForm("VERB Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act", lemma, {
+        paradigm: verbParadigm(lemma, { "act|aor_ind_1sg": first }),
+        form,
+      });
+
+    const eipen = aorist("λέγω", "εἶπεν", ["ἔλεξα"]);
+    expect(eipen?.construction).toContain("2nd (thematic) aorist");
+    expect(eipen?.construction).not.toContain("sigmatic");
+    expect(aorist("λέγω", "ἔλεξεν", ["ἔλεξα"])?.construction).toContain("1st (sigmatic) aorist");
+    expect(aorist("ἀναβαίνω", "ἀνέβη", ["ἀνέβην", "ἀνέβησα"])?.construction).toContain("Root (athematic) aorist");
+    expect(aorist("μένω", "ἔμεινεν", ["ἔμεινα"])?.construction).toContain("Liquid/nasal 1st aorist");
+    // Without that first person the form could as well be a 2nd aorist.
+    expect(aorist("μένω", "ἔμεινεν", [])?.construction).toContain("1st aorist; -ον/-ες/-ε for 2nd aorist");
+    expect(aorist("ἀποδίδωμι", "ἀπέδωκεν", ["ἀπέδωκα"])?.construction).toStartWith("κ-aorist");
+  });
+
+  test("gives athematic imperfects their own endings", () => {
+    const impf = explainGreekForm("VERB Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Mid", "καθίστημι", {
+      form: "καθίστατο",
+    });
+    expect(impf?.construction).toContain("no thematic vowel");
+    expect(impf?.construction).not.toContain("-ετο");
+  });
+
+  test("mentions the augment only when the written form has one", () => {
+    const impf = (lemma: string, form: string, dialect: string) =>
+      explainGreekForm("VERB Aspect=Imp|Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin|Voice=Act", lemma, { form, dialect })
+        ?.construction;
+
+    expect(impf("λύω", "ἔλυεν", "epic")).toStartWith("Augment");
+    expect(impf("ῥέω", "ῥέεν", "epic")).toEndWith("No augment, as often in epic.");
+    expect(impf("ῥέω", "ῥέεν", "epic")).not.toContain("Augment");
+    expect(impf("ῥέω", "ῥέεν", "attic")).not.toMatch(/augment/i);
+  });
 });

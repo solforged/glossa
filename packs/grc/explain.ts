@@ -11,7 +11,7 @@ type Tense = "pres" | "impf" | "fut" | "aor" | "perf" | "plup" | "futp";
 type Voice = "act" | "mid" | "pass" | "mp";
 type Mood = "ind" | "sub" | "opt" | "imp";
 type PresentClass = "thematic" | "contract-a" | "contract-e" | "contract-o" | "athematic" | "deponent" | "defective-perf";
-type AoristClass = "first" | "liquid" | "second" | "root" | "kappa" | "unknown";
+type AoristClass = "first" | "liquid" | "second" | "root" | "kappa" | "passive" | "unknown";
 
 interface IrregularNote {
   wordType: string;
@@ -237,7 +237,8 @@ function extractPrincipalParts(paradigm: Paradigm | undefined, dialect?: string)
 function classifyPresent(lemma: string, paradigm: Paradigm | undefined, dialect?: string): PresentClass {
   const clean = searchKey(lemma);
   if (clean.endsWith("μι")) return "athematic";
-  if (clean.endsWith("αμαι") && !clean.endsWith("αομαι")) return "athematic";
+  // -μαι without a thematic or contract vowel: κεῖμαι, κάθημαι, δύναμαι.
+  if (/(?<!ο|ω|ου)μαι$/u.test(clean)) return "athematic";
   if (clean.endsWith("α") && !clean.endsWith("ομαι") && !formsFor(paradigm, "act|pres_ind_1sg", dialect).length && !formsFor(paradigm, "mp|pres_ind_1sg", dialect).length) {
     return "defective-perf";
   }
@@ -261,7 +262,10 @@ function classifyPresent(lemma: string, paradigm: Paradigm | undefined, dialect?
 
 function presentClassLabel(cls: PresentClass, lemma: string): string {
   const clean = searchKey(lemma);
-  if (cls === "athematic") return clean.endsWith("νυμι") ? "athematic -νυμι verb" : "athematic -μι verb";
+  if (cls === "athematic") {
+    if (clean.endsWith("μαι")) return "athematic deponent verb";
+    return clean.endsWith("νυμι") ? "athematic -νυμι verb" : "athematic -μι verb";
+  }
   if (cls === "contract-a") return "contract verb (-άω)";
   if (cls === "contract-e") return "contract verb (-έω)";
   if (cls === "contract-o") return "contract verb (-όω)";
@@ -270,34 +274,268 @@ function presentClassLabel(cls: PresentClass, lemma: string): string {
   return "thematic -ω verb";
 }
 
-/** Classifies a verb's aorist (active/middle) from the clicked surface form first, then its 1sg aorist indicative. */
+/** The classes a first person aorist indicative shows by its ending; the first that fits names it. */
+const FIRST_PERSON: readonly (readonly [Exclude<AoristClass, "unknown">, RegExp])[] = [
+  // The athematic middles of the same verbs: ἐθέμην, ἀπεδόμην, εἵμην (not εἰδόμην, πεφραδόμην).
+  ["kappa", /(?:θηκ|δωκ|ηκ)α$|(?:[ει]θε|[εο]δο|ει)μην$/u],
+  ["first", /(?<=[σψξ])(?:α|αμην)$/u],
+  ["second", /(?:(?<!σκ)ον|ομην)$/u], // στάσκον is an iterative, not a 2nd aorist
+  ["passive", /(?<!φ)θην$/u], // ἔφθην is a root aorist
+  ["root", /(?<!μ)ην$|(?:ων|υν|αν)$/u],
+  ["liquid", /(?<=[λμνρ])(?:α|αμην)$/u],
+];
+
+/** Which class to name when neither the form nor its stem chooses among a paradigm's aorists. */
+const AORIST_PREFERENCE = ["kappa", "first", "second", "root", "liquid", "passive"] as const;
+
+/** An aorist the paradigm's first person shows, with the end of the stem it is built on. */
+interface ListedAorist {
+  cls: Exclude<AoristClass, "unknown">;
+  form: string;
+  tail: string;
+}
+
+function listedAorists(paradigm: Paradigm | undefined, voice: Voice | undefined): ListedAorist[] {
+  if (!paradigm) return [];
+  const keys = voice === "mid" || voice === "mp" ? ["mid|aor_ind_1sg", "act|aor_ind_1sg"] : ["act|aor_ind_1sg", "mid|aor_ind_1sg"];
+  return keys.flatMap((key) => {
+    const forms = [...(paradigm.cells[key] ?? []), ...(paradigm.cells[EPIC + key] ?? [])];
+    return (forms.length ? forms : Object.keys(paradigm.attested[key] ?? {})).flatMap((listed): ListedAorist[] => {
+      const form = searchKey(listed);
+      for (const [cls, ending] of FIRST_PERSON) {
+        const at = ending.exec(form)?.index;
+        if (at === undefined) continue;
+        const stem = form.slice(0, at);
+        // A root aorist keeps only its consonant (ἔβην, βάς); a κ-aorist's plural drops the κ (ἔθεσαν).
+        const length = cls === "kappa" ? 0 : cls === "root" || stem.length < 3 ? 1 : 2;
+        return [{ cls, form, tail: stem.slice(stem.length - length) }];
+      }
+      return [];
+    });
+  });
+}
+
+const preferredAorist = (listed: readonly ListedAorist[]): AoristClass =>
+  AORIST_PREFERENCE.find((cls) => listed.some((l) => l.cls === cls)) ?? "unknown";
+
+interface AoristEndings {
+  /** 1st aorist endings in -α-: sigmatic after σ, ψ, ξ and liquid after λ, μ, ν, ρ. */
+  alpha?: RegExp;
+  /** Endings with the thematic vowel, as in a 2nd aorist. */
+  thematic?: RegExp;
+  /** Endings the 1st and 2nd aorist share. */
+  shared?: RegExp;
+  /** Endings of the athematic root aorists. */
+  root?: RegExp;
+}
+
+/** Aorist endings (searchKey spelling) by mood or verb form; the subjunctive's are the same for every class. */
+const AORIST_ENDINGS: Readonly<Record<Mood | "Inf" | "Part", AoristEndings>> = {
+  ind: {
+    alpha: /(?:ασκ(?:ον|εν|εσ|ε|ετο|οντο)|αμεθα|αμεσθα|ασθε|αντο|αμην|αμαν|αμεν|ατον|ατην|ατε|ατο|ασ|(?<!ομ)αν|αο|α)$/u,
+    root: /(?:ημεν|ητε|(?<![αε]τ)ην|ησ|η|ωμεν|ωτε|ων|ωσ|ω|(?<!ο)(?:υμεν|υτε|υν|υσ|υ))$/u,
+    thematic: /(?:ομεθα|ομεσθα|εσθε|οντο|ομην|ομαν|ομεν|ετον|ετην|ετε|ετο|ον|ου)$/u,
+    shared: /(?:εν|εσ|ε)$/u,
+  },
+  sub: {},
+  opt: {
+    alpha: /(?:αιμεθα|αισθε|αιντο|αιμην|αιμεν|αιμι|αιτε|αιτο|αιεν|αιο|αισ|αι|ειασ|ειαν|ειεν|ειε)$/u,
+    root: /(?:αιη|ειη|οιη|ωη)(?:ν|σ|μεν|τε|σαν)?$/u,
+    thematic: /(?:οιμεθα|οισθε|οιντο|οιμην|οιμεν|οιμι|οιτε|οιτο|οιεν|οιο|οισ|οι)$/u,
+  },
+  imp: {
+    alpha: /(?:ασθωσαν|ασθων|ασθω|ασθε|ατωσαν|αντων|ατω|ατε|ον|αι)$/u,
+    root: /(?:θι|[ηωυ]τω|[ηωυ]τε|[ηωυ]τωσαν)$/u,
+    thematic: /(?:εσθωσαν|εσθων|εσθω|εσθε|ετωσαν|οντων|ετω|ετε|ου|ε)$/u,
+  },
+  // -ναι ends liquid (μεῖναι) and athematic (στῆναι) infinitives alike.
+  Inf: { alpha: /(?:ασθαι|(?<!ν)αι)$/u, root: /(?:ω|ου)ναι$/u, thematic: /(?:εσθαι|εμεναι|εμεν|εειν|ειν)$/u },
+  Part: {
+    alpha: /(?<!μεν)(?:ασ(?:α[α-ω]{0,3}|η[α-ω]{0,2}|ιν?)?|αν(?:τ[α-ω]{0,4})?|αμεν[α-ω]{1,4})$/u,
+    thematic: /(?:(?<![αε]ντ|μεν)ων|(?<!μεν)ον(?:τ[α-ω]{0,4})?|ουσ[α-ω]{0,4}|ομεν[α-ω]{1,4})$/u,
+  },
+};
+
+const SUBJUNCTIVE_ENDING = /(?:ωμεθα|ομεθα|ωνται|ονται|ησθε|εσθε|ωμαι|ομαι|ηται|εται|ωμεν|ομεν|ητε|ετε|ωσιν|ωσι|ησιν|ησι|εαι|ηαι|εισ|ει|ησ|η|ω)$/u;
+
+/** Endings of a passive aorist (-θη-, -η-), where a deponent's is tagged middle. */
+const PASSIVE_ENDINGS: Readonly<Partial<Record<Mood | "Inf" | "Part", RegExp>>> = {
+  ind: /(?:(?<!μ)ην|ησ|η|ημεν|ητε|ησαν)$/u,
+  sub: /θ(?:ω|ησ|η|ωμεν|ητε|ωσιν?)$/u,
+  imp: /(?:ηθι|ητι|ητω|ητε|ητωσαν)$/u,
+  Inf: /ηναι$/u,
+  Part: /θ(?:εισ|εντ[α-ω]{0,3}|εισα[α-ω]{0,3})$/u,
+};
+
+/**
+ * Classifies a verb's aorist from the clicked form, and where its ending leaves the class open from the first persons
+ * of the paradigm: εἶπεν is not sigmatic although λέγω also has ἔλεξα.
+ */
 function classifyAorist(
   paradigm: Paradigm | undefined,
   voice: Voice | undefined,
-  mood: Mood | undefined,
+  shape: Mood | "Inf" | "Part" | undefined,
+  dual: boolean,
   form: string | undefined,
-  dialect?: string,
 ): AoristClass {
   const surface = form ? searchKey(form) : "";
-  // When a verb has both a 1st and 2nd/root aorist (e.g. ἵστημι), check the clicked form itself first for optative.
-  if (mood === "opt" && surface) {
-    if (/(?:σ|ψ|ξ)(?:αι|ειε|εια)/u.test(surface)) return "first";
-    if (/(?:αιη|ειη|οιη)(?:ν|σ|μεν|τε|σαν)?$/u.test(surface)) return "root";
+  // A passive aorist is possible only where its θ follows the stem: δέγμενος is not ἐδέχθην.
+  const listed = listedAorists(paradigm, voice).filter((l) => l.cls !== "passive" || surface.includes(`${l.tail}θ`));
+  if (!surface || !shape) return preferredAorist(listed);
+  // An elided form has lost its ending: the paradigm decides.
+  if (/[\u02bc\u2019\u1fbd\u1fbf']$/u.test(form!)) {
+    const possible = /[σψξ][αεηιοω]*[θμντ]{0,3}$/u.test(surface) ? listed : listed.filter((l) => l.cls !== "first");
+    return preferredAorist(possible.filter((l) => surface.includes(l.tail)));
   }
-  const indKeys = voice === "mid" || voice === "mp" ? ["mid|aor_ind_1sg", "act|aor_ind_1sg"] : ["act|aor_ind_1sg", "mid|aor_ind_1sg"];
-  const indForms = indKeys.flatMap((k) => formsFor(paradigm, k, dialect)).map(searchKey);
-  if (indForms.some((f) => /(?:κα|καμην)$/u.test(f) && /(?:θηκα|δωκα|ηκα)$/u.test(f))) return "kappa";
-  if (indForms.some((f) => /(?:σα|ψα|ξα|σαμην|ψαμην|ξαμην)$/u.test(f))) return "first";
-  if (indForms.some((f) => /(?:ον|ομην)$/u.test(f))) return "second";
-  if (indForms.some((f) => /(?:ην|ων|αν)$/u.test(f))) return "root";
-  if (indForms.some((f) => /[λμνρ]α(?:μην)?$/u.test(f))) return "liquid";
-  // Without a paradigm, inspect the clicked surface form directly if it's indicative.
-  if (mood === "ind" && surface) {
-    if (/(?:σ|ψ|ξ)(?:α|ασ|ε|εν|αμεν|ατε|αν|αμην|ω|ατο|αμεθα|ασθε|αντο)$/u.test(surface)) return "first";
-    if (/(?:ον|εσ|ε|εν|ομεν|ετε|ομην|ου|ετο|ομεθα|εσθε|οντο)$/u.test(surface)) return "second";
+  const endings = AORIST_ENDINGS[shape];
+  const stemBefore = (ending: RegExp | undefined): string | undefined => {
+    const at = ending?.exec(surface)?.index;
+    return at === undefined ? undefined : surface.slice(0, at);
+  };
+
+  // The subjunctive with its endings off, the long vowel or (in Epic) the short one.
+  const subStem = shape === "sub" ? surface.replace(SUBJUNCTIVE_ENDING, "") : undefined;
+  // θ may be the verb's own (ἔλθῃ, πύθηται, προσθῇ), and dual -σθην is a true middle (ἐγενέσθην).
+  if (voice && voice !== "act" && !listed.some((l) => (l.cls === "second" || l.cls === "kappa") && subStem?.endsWith(l.tail))) {
+    const stem = dual && surface.endsWith("σθην") ? undefined : stemBefore(PASSIVE_ENDINGS[shape]);
+    // ἀπέστη is a root aorist in the same endings.
+    if (stem !== undefined) return listed.some((l) => l.cls === "root" && stem.endsWith(l.tail)) ? "root" : "passive";
   }
-  return "unknown";
+
+  let alpha = stemBefore(endings.alpha) ?? (shape === "ind" && voice !== "act" ? stemBefore(/ω$/u) : undefined);
+  if (shape === "Part" && alpha !== undefined) {
+    // -ας or -άσας: σπάσ-ας and διαπεράσ-ας are sigmatic, μείν-ασας is liquid.
+    const sigma = stemBefore(new RegExp(`(?<=[σψξ])${endings.alpha!.source}`, "u"));
+    const liquid = stemBefore(new RegExp(`(?<=[λμνρ])${endings.alpha!.source}`, "u"));
+    const isListed = liquid !== undefined && listed.some((l) => l.cls === "liquid" && liquid.endsWith(l.tail));
+    alpha = isListed ? liquid : sigma ?? liquid ?? alpha;
+  }
+  if (alpha !== undefined && /[σψξ]$/u.test(alpha)) {
+    // Not every σα is sigmatic: -σαν ends the third plural of athematic (ἔβησαν, ἔθεσαν) and late thematic aorists
+    // (ἤλθοσαν), and -οῦσα a feminine participle (λαβοῦσαν, ἁλοῦσαν).
+    const match = listed.find((l) => {
+      const ousa = shape === "Part" && surface.includes(`${l.tail}ουσ`);
+      if (l.cls === "first") return alpha.endsWith(l.tail);
+      if (l.cls === "second") return alpha.endsWith(l.tail) || surface.endsWith(`${l.tail}οσαν`) || ousa;
+      // βᾶσα, στᾶσα.
+      if (l.cls === "root") return surface.endsWith(`${l.form.slice(-3, -1)}σαν`) || ousa || (shape === "Part" && alpha.endsWith(`${l.tail}ασ`));
+      return l.cls === "kappa";
+    });
+    if (match) return match.cls;
+    return shape === "Part" && /ουσα[νσ]?$/u.test(surface) ? "unknown" : "first";
+  }
+  // A liquid aorist has a vowel before its liquid: ἔδραμεν is ἔδραμ-εν, not ἔδρ-αμεν.
+  if (alpha !== undefined && /[αεηιουω][λμνρ]$/u.test(alpha)) {
+    return listed.find((l) => (l.cls === "second" && (alpha.endsWith(l.tail) || surface.endsWith(`${l.tail}εν`)))
+      || (l.cls === "root" && alpha.endsWith(l.tail)))?.cls ?? "liquid";
+  }
+
+  if ((shape !== "ind" || voice === "act") && stemBefore(endings.root) !== undefined) {
+    return listed.some((l) => l.cls === "kappa") ? "kappa" : "root";
+  }
+
+  const thematic = stemBefore(endings.thematic);
+  if (thematic !== undefined) {
+    const agreeing = listed.filter((l) => thematic.endsWith(l.tail));
+    // σ before a thematic ending is the stem's (ἔπεσον); otherwise it is a mixed aorist (ἐβήσετο).
+    if (/[σψξ]$/u.test(thematic)) return !listed.length || agreeing.some((l) => l.cls === "second") ? "second" : "unknown";
+    return agreeing.find((l) => l.cls === "kappa" || l.cls === "root")?.cls ?? "second";
+  }
+
+  const shared = stemBefore(endings.shared);
+  if (shared !== undefined) {
+    const agreeing = listed.filter((l) => shared.endsWith(l.tail));
+    // The σ of ἔπεσε is its 2nd aorist stem's; a verb that also has a 1st aorist on that stem is sigmatic.
+    if (/[σψξ]$/u.test(shared)) {
+      return agreeing.some((l) => l.cls === "second") && !agreeing.some((l) => l.cls === "first") ? "second" : "first";
+    }
+    const match = preferredAorist(agreeing.filter((l) => l.cls !== "first"));
+    if (match !== "unknown") return match;
+    // A stop or aspirate before -ε is thematic (εἶπε), as is ι (ἔπιε); after a liquid, κ or a vowel it may not be.
+    return /[λμνρκαεηουω]$/u.test(shared) ? "unknown" : "second";
+  }
+
+  // The ending leaves it open: the paradigm decides, but a form without σ, ψ or ξ before its ending is not sigmatic.
+  // A final ς is an ending's.
+  const stem = alpha
+    ?? subStem
+    ?? (shape === "Inf" ? surface.replace(/αι$/u, "") : form!.endsWith("ς") ? surface.slice(0, -1) : surface);
+  let possible = /[σψξ]$/u.test(stem) ? listed : listed.filter((l) => l.cls !== "first");
+  // A 2nd aorist's infinitive is -εῖν or -έσθαι, and only its own stem takes -α- endings (ἦλθαν, not ἔνεικαν),
+  // never -ατο (ἔπτατο is athematic).
+  if (shape === "Inf" || alpha !== undefined) {
+    possible = possible.filter((l) =>
+      l.cls !== "second" || (shape !== "Inf" && stem.endsWith(l.tail) && !/(?:αμην|ατο)$/u.test(surface)));
+  }
+  // στ-ῆναι: a root infinitive's vowel and -ναι follow the consonant the paradigm's root aorist keeps.
+  return preferredAorist(possible.filter((l) =>
+    (l.cls === "root" && surface.endsWith("ναι") ? surface.slice(0, -4) : stem).endsWith(l.tail)));
 }
+
+/**
+ * The preverbs that open a compound, each in the shapes it takes before what may follow it. The augment stands after
+ * them, so they are set aside before a form is compared with its lemma.
+ */
+const PREVERBS: readonly RegExp[] = [
+  "αμφι|αμφ(?=V)",
+  "ανα|αν(?=V)|αγ(?=[γκχ])|αμ(?=[βμπφψ])|αλ(?=λ)",
+  "αντι|αντ(?=V)|ανθ(?=V)",
+  "απο|απ(?=V)|αφ(?=V)",
+  "δια|δι(?=V)",
+  "εισ|εσ",
+  "εκ|εξ",
+  "εν|εγ(?=[γκξχ])|εμ(?=[βμπφψ])|ελ(?=λ)|ερ(?=ρ)",
+  "επι|επ(?=V)|εφ(?=V)",
+  "κατα|κατ(?=V)|καθ(?=V)|καβ(?=β)|καγ(?=γ)|καδ(?=δ)|κακ(?=κ)|καλ(?=λ)|καμ(?=μ)|καπ(?=[πφ])|καρ(?=ρ)",
+  "μετα|μετ(?=V)|μεθ(?=V)",
+  "παρα|παρ",
+  "περι",
+  "ποτι|προτι",
+  "προσ",
+  "προ",
+  "(?:σ|ξ)(?:υν|υ(?=[σζ])|υμ(?=[βμπφψ])|υγ(?=[γκξχ])|υλ(?=λ)|υρ(?=ρ))",
+  "υπερ|υπειρ",
+  "υπο|υπ(?=V)|υφ(?=V)",
+].map((shapes) => new RegExp(`^(?:${shapes.replaceAll("V", "[αεηιουω]")})`, "u"));
+
+/** The ways to set the same preverbs aside from a lemma and a form: what is left of each. */
+function splitPreverbs(lemma: string, form: string): [string, string][] {
+  return PREVERBS.flatMap((preverb): [string, string][] => {
+    const inLemma = preverb.exec(lemma)?.[0];
+    const inForm = preverb.exec(form)?.[0];
+    if (!inLemma || !inForm) return [];
+    const rest: [string, string] = [lemma.slice(inLemma.length), form.slice(inForm.length)];
+    const deeper = splitPreverbs(...rest);
+    return deeper.length ? deeper : [rest];
+  });
+}
+
+/**
+ * Whether the written form plainly lacks an augment. False when it has one and when spelling cannot tell: η, ω, ι, υ,
+ * ει, ευ and ου at the start of a stem look the same either way.
+ */
+function isUnaugmented(form: string, lemma: string): boolean {
+  // An apostrophe may stand for the augment itself (’δωκε), and crasis can hide it in another word (κἄλεγε).
+  if (/^[\u02bc\u2019\u1fbd\u1fbf']/u.test(form) || /^[^αεηιουωρ].*\u0313/u.test(form.normalize("NFD").toLowerCase())) return false;
+  const written = searchKey(form);
+  const verb = searchKey(lemma);
+  let splits = splitPreverbs(verb, written);
+  if (!splits.length) {
+    // A compound whose preverb took a shape not listed here: its first consonant is not the stem's.
+    if (written[0] === verb[0] && /^[^αεηιουω]/u.test(verb) && PREVERBS.some((preverb) => preverb.test(verb))) return false;
+    splits = [[verb, written]];
+  }
+  // Every reading of the preverbs must agree: προσ-ετίθει is not προ- before an unaugmented σ.
+  return splits.every(([stem, rest]) => {
+    if (/^[^αεηιουω]/u.test(rest)) return true;
+    const opening = /^(?:αι|αυ|οι|[αεο](?![ιυ]))./u.exec(stem)?.[0];
+    return opening !== undefined && rest.startsWith(opening);
+  });
+}
+
+/** A past-tense formula without its augment, for a form that has none. */
+const withoutAugment = (formula: string): string =>
+  formula.replace(/augment(?: \([^)]*\))? \+ (.)/iu, (match, next: string) => (match.startsWith("A") ? next.toUpperCase() : next));
 
 /** Collects candidate forms (the clicked form plus matching paradigm cells) to self-verify formation markers. */
 function targetFormsForCheck(
@@ -349,12 +587,9 @@ function describeOptative(
         ? "2nd aorist stem (no augment) + thematic optative -οι- + secondary middle endings (-οίμην, -οιο, -οιτο, -οίμεθα, -οισθε, -οιντο)."
         : "2nd aorist stem (no augment) + thematic optative -οι- + secondary active endings (-οιμι, -οις, -οι, -οιμεν, -οιτε, -οιεν) — same endings as present optative, on the aorist stem.";
     }
-    if (aorClass === "root" || aorClass === "kappa") {
-      return isMp
-        ? "Athematic aorist stem (no augment) + optative -ι- + secondary middle endings (-ίμην, -ῖο, -ῖτο)."
-        : "Athematic aorist stem (no augment) + optative -ιη- (sg.) / -ι- (pl.) + secondary active endings (-είην/-αίην/-οίην; pl. -εῖμεν/-αῖμεν/-οῖμεν).";
-    }
-    return "Aorist stem (no augment) + optative vowel (-αι-/-ει- for 1st aorist, -οι- for 2nd aorist, -ιη-/-ι- for root/passive) + secondary endings.";
+    return isMp
+      ? "Athematic aorist stem (no augment) + optative -ι- + secondary middle endings (-ίμην, -ῖο, -ῖτο)."
+      : "Athematic aorist stem (no augment) + optative -ιη- (sg.) / -ι- (pl.) + secondary active endings (-είην/-αίην/-οίην; pl. -εῖμεν/-αῖμεν/-οῖμεν).";
   }
   if (tense === "pres") {
     if (presClass === "athematic") {
@@ -416,9 +651,14 @@ function describeImperative(tense: Tense, voice: Voice | undefined, aorClass: Ao
         ? "1st aorist stem (no augment) + middle imperative endings -αι (2sg), -άσθω (3sg), -ασθε (2pl), -άσθων (3pl)."
         : "1st aorist stem (no augment) + active imperative endings -ον (2sg), -άτω (3sg), -ατε (2pl), -άντων (3pl).";
     }
+    if (aorClass === "second") {
+      return isMp
+        ? "2nd aorist stem (no augment) + middle imperative endings -οῦ (2sg), -έσθω (3sg), -εσθε (2pl), -έσθων (3pl)."
+        : "2nd aorist stem (no augment) + active imperative endings -ε (2sg), -έτω (3sg), -ετε (2pl), -όντων (3pl).";
+    }
     return isMp
-      ? "2nd aorist stem (no augment) + middle imperative endings -οῦ (2sg), -έσθω (3sg), -εσθε (2pl), -έσθων (3pl)."
-      : "2nd aorist stem (no augment) + active imperative endings -ε (2sg), -έτω (3sg), -ετε (2pl), -όντων (3pl).";
+      ? "Athematic aorist stem (no augment) + middle imperative endings -σο/-ου (2sg), -σθω (3sg), -σθε (2pl), -σθων (3pl)."
+      : "Athematic aorist stem (no augment) + active imperative endings -θι or -ς (2sg), -τω (3sg), -τε (2pl), -ντων (3pl).";
   }
   return isMp
     ? `${TENSE_LABELS[tense][0]!.toUpperCase()}${TENSE_LABELS[tense].slice(1)} stem + middle–passive imperative endings -ου (2sg), -έσθω (3sg), -εσθε (2pl), -έσθων (3pl).`
@@ -448,6 +688,12 @@ function describeIndicative(
       : "Present stem + thematic vowel (-ο-/-ε-) + primary active endings (-ω, -εις, -ει, -ομεν, -ετε, -ουσι(ν)).";
   }
   if (tense === "impf") {
+    // -νυμι verbs also inflect thematically (ἐδείκνυον), and then take the thematic endings.
+    if (presClass === "athematic" && !/νυ(?:ον|ε|εσ|εν|ομεν|ετε|ομην|ου|ετο|ομεθα|εσθε|οντο)$/u.test(searchKey(targets[0] ?? ""))) {
+      return isMp
+        ? "Augment + present stem + secondary middle–passive endings directly on the stem, with no thematic vowel (-μην, -σο, -το, -μεθα, -σθε, -ντο)."
+        : "Augment + present stem + athematic secondary active endings (-ν, -ς, no ending in the 3sg, -μεν, -τε, -σαν); some verbs form the singular like a contract verb (ἐδίδου, ἐτίθει).";
+    }
     return isMp
       ? "Augment (ἐ- / lengthened initial vowel) + present stem + secondary middle–passive endings (-όμην, -ου, -ετο, -όμεθα, -εσθε, -οντο)."
       : "Augment (ἐ- / lengthened initial vowel) + present stem + secondary active endings (-ον, -ες, -ε(ν), -ομεν, -ετε, -ον).";
@@ -481,6 +727,11 @@ function describeIndicative(
     if (aorClass === "root") {
       return "Root (athematic) aorist: augment + bare root stem + active secondary endings directly on the stem (-ην/-ων, -ης/-ως, -η/-ω, -μεν, -τε, -σαν).";
     }
+    if (aorClass === "kappa") {
+      return isMp
+        ? "Athematic aorist: augment + stem + secondary middle endings directly on the stem (-μην, -σο/-ου, -το, -μεθα, -σθε, -ντο)."
+        : "κ-aorist: augment + stem + -κα, -κας, -κε(ν) in the singular; the plural mostly adds -μεν, -τε, -σαν directly to the stem.";
+    }
     return "Augment + aorist stem + secondary endings (-σα/-σας/-σε for 1st aorist; -ον/-ες/-ε for 2nd aorist).";
   }
   if (tense === "perf") {
@@ -506,12 +757,17 @@ function describeNonFinite(tense: Tense, voice: Voice | undefined, verbForm: str
     if (tense === "aor" && voice === "pass") return "Aorist passive infinitive: aorist passive stem (no augment) + -(θ)ῆναι (always accented on the penult).";
     if (tense === "aor") {
       if (aorClass === "first" || aorClass === "liquid") {
-        return isMp ? "1st aorist middle infinitive: aorist stem (no augment) + -σασθαι." : "1st aorist active infinitive: aorist stem (no augment) + -σαι (accented on the penult).";
+        const sigma = aorClass === "first" ? "σ" : "";
+        return isMp
+          ? `1st aorist middle infinitive: aorist stem (no augment) + -${sigma}ασθαι.`
+          : `1st aorist active infinitive: aorist stem (no augment) + -${sigma}αι (accented on the penult).`;
       }
       if (aorClass === "second") {
         return isMp ? "2nd aorist middle infinitive: aorist stem (no augment) + -έσθαι (accented on -έ-)." : "2nd aorist active infinitive: aorist stem (no augment) + -εῖν (circumflex on the ultima).";
       }
-      if (aorClass === "root" || aorClass === "kappa") return "Athematic aorist active infinitive: stem (no augment) + -ναι (accented on the penult).";
+      return isMp
+        ? "Athematic aorist middle infinitive: stem (no augment) + -σθαι."
+        : "Athematic aorist active infinitive: stem (no augment) + -ναι (accented on the penult).";
     }
     if (tense === "perf") {
       return isMp ? "Perfect middle–passive infinitive: reduplicated stem + -σθαι (accented on the penult)." : "Perfect active infinitive: reduplicated stem + -(κ)έναι (accented on -έ-).";
@@ -535,11 +791,15 @@ function describeNonFinite(tense: Tense, voice: Voice | undefined, verbForm: str
     if (isMp) {
       return `${TENSE_LABELS[tense][0]!.toUpperCase()}${TENSE_LABELS[tense].slice(1)} middle–passive participle: stem + -όμενος / -άμενος, -η, -ον (regular 2-1-2 adjective endings).`;
     }
-    if (tense === "aor" && (aorClass === "first" || aorClass === "liquid")) {
-      return "1st aorist active participle: stem (no augment) + -σας, -σασα, -σαν (3-1-3 declension, gen. -σαντος).";
-    }
-    if (tense === "aor" && aorClass === "second") {
-      return "2nd aorist active participle: stem (no augment) + -ών, -οῦσα, -όν (3-1-3 declension, accented on the suffix).";
+    if (tense === "aor") {
+      if (aorClass === "first" || aorClass === "liquid") {
+        const sigma = aorClass === "first" ? "σ" : "";
+        return `1st aorist active participle: stem (no augment) + -${sigma}ας, -${sigma}ασα, -${sigma}αν (3-1-3 declension, gen. -${sigma}αντος).`;
+      }
+      if (aorClass === "second") {
+        return "2nd aorist active participle: stem (no augment) + -ών, -οῦσα, -όν (3-1-3 declension, accented on the suffix).";
+      }
+      return "Athematic aorist active participle: stem (no augment) + -ς, -σα, -ν (e.g. στάς, γνούς, δούς; 3-1-3 declension).";
     }
     if (tense === "pres" && presClass === "athematic") {
       return "Athematic present active participle: weak stem + -ς, -σα, -ν (e.g. διδούς, τιθείς, ἱστάς; 3-1-3 declension).";
@@ -566,12 +826,15 @@ export function explainGreekForm(
   const { paradigm, form, dialect } = options;
   const irregular = IRREGULARS[fold(lemma)];
   const presClass = classifyPresent(lemma, paradigm, dialect);
-  const aorClass = tense === "aor" ? classifyAorist(paradigm, voice, mood, form, dialect) : "unknown";
+  const shape = verbForm === "Inf" || verbForm === "Part" ? verbForm : mood;
+  const aorClass = tense === "aor" ? classifyAorist(paradigm, voice, shape, feats.Number?.[0] === "Dual", form) : "unknown";
+  // A passive aorist is built as one whatever voice it is tagged.
+  const builtVoice = aorClass === "passive" ? "pass" : voice;
   const targets = targetFormsForCheck(morph, lemma, paradigm, form, dialect);
   const principalParts = extractPrincipalParts(paradigm, dialect);
 
   let wordType = irregular?.wordType ?? presentClassLabel(presClass, lemma);
-  if (!irregular && tense === "aor" && voice !== "pass") {
+  if (!irregular && tense === "aor" && builtVoice !== "pass") {
     if (aorClass === "first") wordType += " · 1st aorist";
     else if (aorClass === "liquid") wordType += " · liquid aorist";
     else if (aorClass === "second") wordType += " · 2nd aorist";
@@ -580,16 +843,24 @@ export function explainGreekForm(
 
   let construction = irregular?.note?.({ tense, mood, voice, verbForm, form });
   if (!construction) {
-    if (verbForm === "Inf" || verbForm === "Part" || verbForm === "Gdv" || verbForm === "Ger") {
-      construction = describeNonFinite(tense ?? "pres", voice, verbForm, presClass, aorClass);
+    // Beside the indicative's, only the subjunctive and passive formulas hold for every aorist.
+    if (tense === "aor" && aorClass === "unknown" && builtVoice !== "pass" && shape && shape !== "sub" && shape !== "ind") {
+      construction = "Aorist stem (no augment); the ending does not settle whether the aorist is 1st, 2nd or athematic.";
+    } else if (verbForm === "Inf" || verbForm === "Part" || verbForm === "Gdv" || verbForm === "Ger") {
+      construction = describeNonFinite(tense ?? "pres", builtVoice, verbForm, presClass, aorClass);
     } else if (mood === "opt" && tense) {
-      construction = describeOptative(tense, voice, presClass, aorClass, targets);
+      construction = describeOptative(tense, builtVoice, presClass, aorClass, targets);
     } else if (mood === "sub" && tense) {
-      construction = describeSubjunctive(tense, voice, presClass);
+      construction = describeSubjunctive(tense, builtVoice, presClass);
     } else if (mood === "imp" && tense) {
-      construction = describeImperative(tense, voice, aorClass);
+      construction = describeImperative(tense, builtVoice, aorClass);
     } else if (tense) {
-      construction = describeIndicative(tense, voice, presClass, aorClass, targets);
+      construction = describeIndicative(tense, builtVoice, presClass, aorClass, targets);
+      // Epic and lyric poets often leave the augment off a past tense.
+      if ((tense === "impf" || tense === "aor" || tense === "plup") && form && isUnaugmented(form, lemma)) {
+        construction = withoutAugment(construction);
+        if (dialect === "epic") construction += " No augment, as often in epic.";
+      }
     } else {
       return null;
     }
