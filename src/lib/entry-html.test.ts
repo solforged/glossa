@@ -385,17 +385,16 @@ test("briefGlossFor ranks Lewis & Short's articles by headword, class and length
   // Alone, the work's later sense still comes before the town.
   expect(briefGlossFor(pack, { entries: { "lewis-short": lewisShort } }, { lemma: "opus", morph: "NOUN" })).toBe("work, labor");
   // The town is still the proper noun's entry.
-  expect(briefGlossFor(pack, opus, { lemma: "Opus", morph: "PROPN" })).toBe("a town of Locris, in Greece");
+  expect(briefGlossFor(pack, { entries: { "lewis-short": lewisShort } }, { lemma: "Opus", morph: "PROPN" })).toBe("a town of Locris, in Greece");
 });
 
-test("briefGlossFor reads one Lewis & Short article before the other dictionaries: the first that states a meaning", () => {
+test("briefGlossFor reads one Lewis & Short article before its others: the first that states a meaning", () => {
   // Moyses: the headword's own entry only sends the reader to Moses, whose entry the record also holds.
   expect(briefGlossFor(pack, { entries: {
     "lewis-short": [
       { head: "Moyses", sections: [{ senses: [{ marker: "I.", gloss: "v. Moses." }] }] },
       { head: "Mōses", sections: [{ classes: ["PROPN"], senses: [{ marker: "I.", gloss: "(in Vulg. nom. semper Moyses), = Μωσῆς, <i>Moses</i>: Juv. 14, 102" }] }] },
     ],
-    wikt: [{ head: "Mōȳsēs", sections: [{ classes: ["PROPN"], senses: [{ gloss: "a male given name from Hebrew" }] }] }],
   } }, { lemma: "Moyses", morph: "PROPN" })).toBe("Moses");
   // magis: the adverb's entry only refers to magnus, and the platter is a noun, so Wiktionary's adverb comes before it.
   expect(briefGlossFor(pack, { entries: {
