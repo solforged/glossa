@@ -9,7 +9,8 @@
 // treebank lacks takes the supplement's, when the reader has one (the Vulgate edition's Clementine verses), and a book
 // the treebank lacks altogether (the Vulgate's Old Testament) is the supplement's alone. Otherwise a
 // gap in the manuscript inside that range of up to SHORT_GAP verses shows the English alone, and a longer one (a lost
-// leaf) is left out; the build stops unless the gaps are the ones `lacunae` lists. A treebank verse is the row of the
+// leaf) is left out; the build stops unless the gaps are the ones `lacunae` lists. Between a book's first row and its
+// last, a line over the translation of the next row says which verses have none. A treebank verse is the row of the
 // English verse it translates: `renumber` moves one the treebank numbers otherwise (Jagić's John 1:39 is the King James
 // 1:38), an English verse in `joined` stands in the row of the verse before it, whose treebank verse translates both,
 // and a treebank verse in `partial`, which holds only part of its row's verse, gives way to the supplement's.
@@ -124,6 +125,35 @@ const SHORT_GAP = 3;
 
 const verseId = (verse: EnglishVerse) => `${verse.chapter}.${verse.verse}`;
 const order = (id: string) => id.split(".").map(Number) as [number, number];
+
+/**
+ * Says at their place which verses the manuscripts have lost: each run of English verses with no row, between the first
+ * row and the last, is named in a heading over the translation of the row that follows. A run too short to be a lost
+ * leaf (at a chapter's start or end) is only said to be lacking. A joined verse stands in another's row, and a text
+ * that begins or ends part way needs no line there.
+ */
+export function markLosses(rows: readonly Row[], english: readonly EnglishVerse[], joined: (id: string) => boolean): void {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  let lost: EnglishVerse[] = [];
+  let begun = false;
+  for (const verse of english) {
+    const id = verseId(verse);
+    const row = byId.get(id);
+    if (row) {
+      const first = lost[0];
+      const last = lost.at(-1);
+      if (begun && first && last) {
+        const from = `${first.chapter}:${first.verse}`;
+        const to = first.chapter === last.chapter ? `${last.verse}` : `${last.chapter}:${last.verse}`;
+        const line = lost.length > SHORT_GAP ? `Verses ${from}–${to} are lost.`
+          : `The manuscript lacks ${first === last ? `verse ${from}` : `verses ${from}–${to}`}.`;
+        (row.sides.en as TextUnit[]).unshift({ key: `lost-${verseId(first)}`, kind: "head", lines: [line] });
+      }
+      begun = true;
+      lost = [];
+    } else if (!joined(id)) lost.push(verse);
+  }
+}
 
 /** A book's treebank tokens: by the row they stand in, in runs of a treebank sentence, and its incipit and explicit. */
 export interface TreebankBook {
@@ -324,6 +354,7 @@ export async function buildBibleReader(config: BibleReader): Promise<void> {
     }
     rows.splice(0, rows.length, ...rows.filter((row) => !gaps.has(row.id)));
     left += gaps.size;
+    markLosses(rows, english, (id) => config.joined.includes(`${book.code} ${id}`));
 
     const expected = config.lacunae[book.code] ?? [];
     if (runs(missing).join() !== expected.join()) {

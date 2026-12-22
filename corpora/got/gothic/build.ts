@@ -42,7 +42,8 @@ const EPISTLE = [
 ];
 const ENGLISH = "The English is the King James Version, which translates a Greek text close to the one Wulfila followed; " +
   "the two still differ in wording. Rows are the King James verses of each chapter, from the first verse the Gothic " +
-  "has to the last; where the manuscripts have lost a verse, only the English shows.";
+  "has to the last. Where the manuscripts have lost up to three verses, only the English shows; a longer loss is left " +
+  "out, and a line says which verses are lost.";
 
 const books: BibleBook[] = [
   ["matthew", "MATT"], ["mark", "MARK"], ["luke", "LUKE"], ["john", "JOHN"], ["romans", "ROM"], ["1-corinthians", "1COR"],

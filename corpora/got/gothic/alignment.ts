@@ -4,8 +4,9 @@
 // - RENUMBER: Streitberg's 2 Corinthians 13:13 is the King James 13:14, and the Gothic Colossians ends with a verse the
 //   Greek lacks (4:19, "remember my bonds"), which the King James Version has in 4:18.
 // - JOINED: 2 Corinthians 13:13 of the King James Version ("All the saints salute you") is in Streitberg's 13:12.
-// - LACUNAE: King James verses inside a chapter that the Gothic lacks. Most are leaves lost from the manuscripts; Luke
-//   17:36 is not in the Greek the Gothic translates, and John 6:39 was skipped by the scribe.
+// - LACUNAE: King James verses inside a chapter that the Gothic lacks, from the chapter's first extant verse to its
+//   last. Most are leaves lost from the manuscripts; Luke 17:36 is not in the Greek the Gothic translates, and John
+//   6:39 was skipped by the scribe.
 export const RENUMBER: Readonly<Record<string, string>> = { "2COR 13.13": "13.14", "COL 4.19": "4.18" };
 
 export const JOINED: readonly string[] = ["2COR 13.13"];

@@ -46,8 +46,8 @@ export const site: ReaderSite = {
   works: [
     book("matthew", "Mt", "Matthew", "Matthew", "Chapters 5–11 and 25–27: the Sermon on the Mount, the healings and the " +
       "sending of the twelve, and the end of the Passion.", true),
-    book("mark", "Mk", "Mark", "Mark", "The whole Gospel but for two lost leaves (6:31–52 and 14:17–40); its last " +
-      "verses are on the leaf found at Speyer in 1970.", true),
+    book("mark", "Mk", "Mark", "Mark", "The whole Gospel but for four lost passages (6:31–52, 12:39–13:15, " +
+      "13:30–14:3 and 14:17–40); its last verses are on the leaf found at Speyer in 1970.", true),
     book("luke", "Lk", "Luke", "Luke", "Chapters 1–10 and 14–20: the births of John and Jesus, the ministry in Galilee, " +
       "and the parables of the lost sheep and the prodigal son.", true),
     book("john", "Jn", "John", "John", "Chapters 5–19: the signs, the long discourses at the Last Supper and the trial " +
