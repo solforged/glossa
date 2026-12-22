@@ -12,15 +12,15 @@ const offlineResponse = () => new Response("Offline", { status: 503, statusText:
 
 // Refuse Cloudflare Pages SPA fallback HTML for non-HTML requests so missing assets never poison CacheStorage
 // or overwrite a cached catalog.json / manifest.webmanifest.
-function isCacheableResponse(req, url, res) {
+function isCacheableResponse(url, res) {
   if (!res.ok) return false;
-  const expectsHtml = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith(".html");
+  const expectsHtml = url.pathname.endsWith("/") || url.pathname.endsWith(".html");
   const contentType = (res.headers.get("content-type") || "").toLowerCase();
   return expectsHtml || !contentType.includes("text/html");
 }
 
 function putCache(event, cacheName, req, url, res) {
-  if (!isCacheableResponse(req, url, res)) return;
+  if (!isCacheableResponse(url, res)) return;
   const copy = res.clone();
   event.waitUntil(
     caches.open(cacheName)
@@ -67,17 +67,23 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
 
   // Network-first for catalog.json, manifest.webmanifest, and navigation HTML so updates land cleanly while staying offline-capable.
+  // Navigation HTML is never written back: after an interrupted deploy it would name chunks that are not cached, and
+  // the app could not start offline. The precached copy always matches the precached chunks.
   if (url.pathname.endsWith("catalog.json") || url.pathname.endsWith("manifest.webmanifest") || req.mode === "navigate") {
+    const fromShell = async () => {
+      const shell = await caches.open(CACHE_NAME);
+      const hit = await shell.match(req) ?? (req.mode === "navigate" ? await shell.match("./") : undefined);
+      // Pages redirects *.html URLs, so their precached copies are marked redirected, which a navigation refuses.
+      return hit?.redirected ? new Response(hit.body, hit) : hit;
+    };
     event.respondWith(
       fetch(req)
-        .then((res) => {
-          putCache(event, CACHE_NAME, req, url, res);
+        .then(async (res) => {
+          if (req.mode !== "navigate") putCache(event, CACHE_NAME, req, url, res);
+          else if (res.status >= 500) return await fromShell() ?? res;
           return res;
         })
-        .catch(async () => {
-          const shell = await caches.open(CACHE_NAME);
-          return await shell.match(req) ?? (req.mode === "navigate" ? await shell.match("./") : null) ?? offlineResponse();
-        }),
+        .catch(async () => await fromShell() ?? offlineResponse()),
     );
     return;
   }
