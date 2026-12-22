@@ -1,5 +1,6 @@
-// A rebuilt pack can respell an entry (rex now rēx, Δαυιδ now Δαυίδ). A saved word that no installed text of its
-// language reads any more moves to its new entry. The move is this device's alone, as a moved word's place is: a card
+// A rebuilt pack can respell an entry (rex now rēx, Δαυιδ now Δαυίδ) or part one into two (dicō now dīcō "say" and dicō
+// "dedicate"). A saved word that no installed text of its language reads any more moves to its new entry, and one still
+// read elsewhere to the entry its own place now gives. The move is this device's alone, as a moved word's place is: a card
 // keeps the name it was saved with as its identity in sync (cards.saved_lemma), and a word's row merges into the new
 // name's by the times sync merges by. A device whose texts still spell it the old way moves it back the same way.
 import { parseMorph } from "../../src/lib/morph";
@@ -144,9 +145,9 @@ function bySpelling(word: Word, entries: readonly Word[], spelling: Spelling): W
 }
 
 /**
- * The entry the text reads at a saved place: the reading spelled like the word, else (`anyWord`, for a place found by
- * its quote) the only reading there is. The word class a card was saved with chooses between several (بالشام is a
- * preposition and a name).
+ * The entry the text reads at a saved place: the word itself where it is among the readings, then the reading spelled
+ * like it, else (`anyWord`, for a place found by its quote) the only reading there is. The word class a card was saved
+ * with chooses between several (بالشام is a preposition and a name).
  */
 function atPlace(
   edition: Edition, place: { work_slug: string; cite: string; tok_idx: number }, word: Word, morph: string | null,
@@ -163,6 +164,7 @@ function atPlace(
     + `WHERE a.id IN (${ids.map(() => "?").join(",")})`,
     ids,
   );
+  if (readings.some((r) => wordKey(r) === wordKey(word))) return word;
   const only = (list: typeof readings) => new Set(list.map(wordKey)).size === 1 ? list[0]! : null;
   const upos = morph && parseMorph(morph).upos;
   const sameClass = (list: typeof readings) => {
@@ -295,8 +297,9 @@ function mergeDoubles(user: SyncSql): number {
 }
 
 /**
- * Moves every saved word the installed texts no longer read, or only those in `pulled` (`lang\0lemma\0homograph`, just
- * arrived from sync). Cards must be placed in the texts first. A language with no text installed waits for one.
+ * Moves every saved word the installed texts no longer read, or read otherwise where it was saved; or only those in
+ * `pulled` (`lang\0lemma\0homograph`, just arrived from sync). Cards must be placed in the texts first. A language with
+ * no text installed waits for one.
  */
 export function renameSavedWords(
   user: SyncSql, editions: readonly Edition[], spellingFor: (lang: string) => Spelling, pulled?: ReadonlySet<string>,
@@ -320,6 +323,10 @@ export function renameSavedWords(
       // Looked-up lemmas without a word of their own here are resolved like words, under no homograph.
       const words = [...missing];
       for (const lemma of goneLemmas) if (!words.some((w) => w.lemma === lemma)) words.push({ lemma, homograph: "" });
+      // The texts still read these, so only a like spelling at a word's own places moves it.
+      const gone = new Set(missing);
+      const kept = new Set([...saved.words.values()].filter((w) => !gone.has(w)));
+      words.push(...kept);
 
       for (const word of words) {
         const cards = user.rows<Card>(
@@ -327,7 +334,7 @@ export function renameSavedWords(
           + "FROM cards WHERE lang = ? AND lemma = ? AND homograph = ?",
           [lang, word.lemma, word.homograph],
         );
-        const lookups = goneLemmas.has(word.lemma)
+        const lookups = goneLemmas.has(word.lemma) || kept.has(word)
           ? user.rows<Lookup>("SELECT rowid, corpus_id, work_slug, cite, tok_idx FROM lookup_log WHERE lang = ? AND lemma = ?", [lang, word.lemma])
           : [];
         // A card or lookup in a text that is not installed waits for it; a card is placed by its quote, so the only
@@ -342,20 +349,24 @@ export function renameSavedWords(
             return [{ place, here }];
           });
         const readCards = read(cards.filter((c) => c.placed !== null), (edition, c) =>
-          c.placed === 1 ? atPlace(edition, c, word, c.morph_ud, true, spelling) : null);
-        const readLookups = read(lookups, (edition, l) => atPlace(edition, l, word, null, false, spelling));
-        const agreed = found.size === 1 ? [...found.values()][0]! : bySpelling(word, entries, spelling);
+          c.placed === 1 ? atPlace(edition, c, word, c.morph_ud, !kept.has(word), spelling) : null);
+        const readLookups = read(lookups, (edition, l) => {
+          const here = atPlace(edition, l, word, null, false, spelling);
+          // The log keeps no homograph, so another of the same lemma may be the one that was looked up.
+          return here?.lemma === word.lemma && here.homograph !== word.homograph ? null : here;
+        });
+        const agreed = found.size === 1 ? [...found.values()][0]! : kept.has(word) ? word : bySpelling(word, entries, spelling);
 
         for (const { place, here } of readCards) {
           const to = here ?? agreed;
-          if (to) renameCard(user, place, to);
+          if (to && wordKey(to) !== wordKey(word)) renameCard(user, place, to);
         }
         for (const { place, here } of readLookups) {
           const to = here ?? agreed;
-          if (to) user.exec("UPDATE lookup_log SET lemma = ? WHERE rowid = ?", [to.lemma, place.rowid]);
+          if (to && to.lemma !== word.lemma) user.exec("UPDATE lookup_log SET lemma = ? WHERE rowid = ?", [to.lemma, place.rowid]);
         }
 
-        if (!saved.words.has(wordKey(word))) continue;
+        if (!saved.words.has(wordKey(word)) || (agreed && wordKey(agreed) === wordKey(word))) continue;
         if (!agreed) {
           result.unresolved++;
           continue;

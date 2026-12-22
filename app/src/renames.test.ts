@@ -154,6 +154,38 @@ describe("words a rebuild respelled", () => {
     expect(words(both).map((w) => w.lemma)).toEqual(["rex"]);
   });
 
+  test("a word still read elsewhere follows its own place when that reads a like one", () => {
+    // Every form of dīcere and dicāre once stood under dicō.
+    const latin = () => edition("latin", { 1: [["dīcō"], ["dicō"]], 2: [["dīcō", "dicō"]], 3: [["edō"]] });
+    const d = device();
+    vocab(d, "dicō", 1, 100, 2);
+    card(d, "dicō", 100);
+    looked(d, "dicō");
+    expect(rename(d, latin())).toEqual({ moved: 1, merged: 0, unresolved: 0 });
+    expect(words(d)).toEqual([{ lemma: "dīcō", status: 1, lookups: 2 }]);
+    expect(cards(d)).toEqual([{ lemma: "dīcō", saved_lemma: "dicō", cite: "1", stability: null, user_note: null }]);
+    expect(lookups(d)).toEqual(["dīcō"]);
+
+    // One place reads it still, one leaves it open, and one reads another word altogether: only the first card moves.
+    const mixed = device();
+    vocab(mixed, "dicō", 1, 100);
+    card(mixed, "dicō", 100);
+    card(mixed, "dicō", 101, { tok: 1 });
+    card(mixed, "dicō", 102, { cite: "2" });
+    card(mixed, "dicō", 103, { cite: "3" });
+    expect(rename(mixed, latin())).toEqual({ moved: 0, merged: 0, unresolved: 0 });
+    expect(words(mixed).map((w) => w.lemma)).toEqual(["dicō"]);
+    expect(cards(mixed)).toMatchObject([{ lemma: "dicō" }, { lemma: "dīcō" }, { lemma: "dicō" }, { lemma: "dicō" }]);
+  });
+
+  test("a lookup of one homograph moves no status of another", () => {
+    const d = device();
+    vocab(d, "ut", 3, 100);
+    looked(d, "ut");
+    expect(rename(d, edition("latin", { 1: [[{ lemma: "ut", homograph: "2" }]], 2: [["ut"]] }))).toEqual({ moved: 0, merged: 0, unresolved: 0 });
+    expect(d.raw.query("SELECT homograph FROM vocab").all()).toEqual([{ homograph: "" }]);
+  });
+
   test("a language with nothing installed waits, and a card waits for its own text", () => {
     const d = device();
     vocab(d, "rex", 3, 100);
