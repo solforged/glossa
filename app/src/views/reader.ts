@@ -1,6 +1,7 @@
 // Critical-edition Reading Desk: facing text (Parallel / Veil / Source) above the Scholia apparatus.
 // The work's contents open as a drawer from the running line.
 import { formatCite, formatSectionCite, isBareCite } from "../../../src/lib/cite";
+import { CITED_BY, type CitedBy } from "../../../src/lib/citelinks";
 import { readerHasForms, renderTopbar, setRunningCite, syncReadingBar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
 import {
@@ -10,11 +11,13 @@ import {
   installChoice,
   isComparable,
   ownBook,
+  progressText,
   refsInEdition,
   type Edition,
   type EditionChoice,
   type EditionRef,
 } from "../editions";
+import { linkCitations, markCited } from "../citations";
 import { mountGuideStrip } from "../guides";
 import {
   decorateManuscriptText,
@@ -44,7 +47,6 @@ import type {
   CardKind,
   EditionPassage,
   HighlightRecord,
-  InstallProgress,
   SavedCardRecord,
   SectionVocab,
   SpanBreakdownData,
@@ -404,10 +406,13 @@ export async function renderWorkView(
   const savedCite = meta.progress?.lastCite;
 
   // Keep the requested citation distinct from the row that contains it.
-  const [initialTarget, savedAt] = await Promise.all([
+  const [initialTarget, savedAt, citedNote] = await Promise.all([
     effectiveTargetCite ? db.call("findRowOrd", { readerId, slug, cite: effectiveTargetCite }) : null,
     savedCite ? db.call("findRowOrd", { readerId, slug, cite: savedCite }) : null,
+    db.call("getNote", { readerId, workSlug: slug, key: CITED_BY }),
   ]);
+  /** What other texts' notes cite in this work, by row. */
+  const citedBy: Record<string, CitedBy[]> = citedNote ? JSON.parse(citedNote) : {};
   const openAt = effectiveTargetCite ? initialTarget : savedAt;
   const startOrd = openAt ? Math.max(0, openAt.ord - 6) : 0;
   const initialChunk = await db.call("getWorkRows", { readerId, slug, startOrd, limit: CHUNK_SIZE });
@@ -788,6 +793,7 @@ export async function renderWorkView(
         }
       }
     });
+    markCited(scope, citedBy, meta.work);
     syncRowVeilAndNotes(scope);
   };
 
@@ -898,8 +904,6 @@ export async function renderWorkView(
     choiceEl.value = beside?.label ?? "";
   };
   fillChoices();
-  const progressText = (p: InstallProgress) =>
-    p.phase === "download" ? `Downloading ${formatBytes(p.loaded)} of ${formatBytes(p.total)}` : "Saving…";
   /** Changes the column beside the original; a choice not on this device is downloaded first. */
   const chooseBeside = async (label: string, remember = true) => {
     const choice = editions.find((c) => c.label === label) ?? null;
@@ -1565,6 +1569,7 @@ export async function renderWorkView(
       canExpandPhrase: workHasLemmas,
     });
     applyDisplayScript(scholiaEl, readerId, pack);
+    linkCitations(scholiaBody, readerId, pack.code);
   };
 
   /** Panel heading for a phrase; an unsaved draft carries a marker so it is never mistaken for a saved phrase. */
@@ -3255,6 +3260,7 @@ export async function renderWorkView(
       applyDisplayScript(scholiaEl, readerId, pack);
       setScholiaOpen(true);
       setUpNotePanel(scholiaBody, Boolean(noteBtn.closest(".col.source")));
+      linkCitations(scholiaBody, readerId, pack.code, slug);
       return;
     }
 

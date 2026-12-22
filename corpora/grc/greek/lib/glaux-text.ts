@@ -235,7 +235,8 @@ export async function buildGlauxText(collection: GlauxTextCollection): Promise<C
         const turn = speaker !== undefined && speaker !== speaking;
         if (speaker !== undefined) speaking = speaker;
         const unit = grc.at(-1);
-        const number = Number(n);
+        // GLAUx numbers a collection's lines "poem.line"; the margin counts the line.
+        const number = Number(n.slice(n.indexOf(".") + 1));
         // A verse unit is a run of consecutively numbered lines of one turn, so that the margin numbers them.
         if (work.verse && unit && !turn && unit.firstLine !== undefined && number === unit.firstLine + unit.lines.length) {
           unit.lines.push(line(items));

@@ -1630,11 +1630,14 @@ body:not(.marks-on) .tb-legend .lg-opt { opacity: 0.6; }
 }
 
 /* ------------------------------------------------------------------ Reading Desk */
-.desk {
+/* The cited passage's peek hangs outside the desk and is set to the same measure. */
+.desk, .peek {
   /* Two 429px measures at the default size: the longest lines of Iliad 1, Inferno 1 and nearly all of Aeneid 1 fit. */
   --parallel-w: 61rem;
   --row-gap: 2rem;
   --desk-pad: clamp(1.2rem, 3.6vw, 3.2rem);
+}
+.desk {
   min-height: calc(100vh - var(--topbar-h));
   overflow-x: clip;
 }
@@ -3065,8 +3068,26 @@ body.mode-veil .col.translation[aria-expanded="true"] > * {
 }
 .dict-article { margin: 0.35rem 0 0.65rem; overflow-wrap: anywhere; }
 .name-entry p { margin: 0.35rem 0; line-height: 1.5; }
-.dict .cite-ref { color: var(--accent); text-decoration: none; white-space: nowrap; }
-.dict .cite-ref:hover { text-decoration: underline; }
+:is(.dict, .wp-note) .cite-ref { color: var(--accent); text-decoration: none; white-space: nowrap; }
+:is(.dict, .wp-note) .cite-ref:hover { text-decoration: underline; }
+/* A cited passage, over the panel it was opened from (peek.ts). */
+.peek { z-index: 41; }
+.peek .scholia-body { font-size: 1rem; }
+.peek-open { font: 0.78rem var(--ui); min-height: 40px; display: inline-flex; align-items: center; }
+.peek-open[hidden] { display: none; }
+/* A line that other texts' notes cite: a faint mark, drawn here so that a copy of the text leaves it out. */
+.cited-mark { color: var(--faint); font: 0.8rem/1 var(--ui); padding: 0 0.3rem; vertical-align: baseline; }
+.cited-mark::before { content: "❞"; }
+.cited-mark:hover, .cited-mark:focus-visible { color: var(--accent); }
+.row-gutter > .cited-mark { min-width: 40px; min-height: 28px; text-align: end; }
+.peek-rows .row { content-visibility: visible; margin-inline-end: 0; padding-inline: 0; }
+.peek-rows .row.is-context { opacity: 0.6; }
+.peek-list { list-style: none; margin: 0; padding: 0; }
+.peek-item { display: flex; align-items: center; min-height: 40px; color: var(--accent); text-decoration: none; }
+@media (max-width: 760px) {
+  .peek-rows .row { grid-template-columns: 2.6rem minmax(0, 1fr); }
+  .peek-rows .row > .col.translation { grid-column: 2; margin-top: var(--line-quarter); }
+}
 .entry-headword { font-size: 1rem; }
 .entry-section { margin-top: 0.35rem; }
 .entry-grammar { color: var(--muted); font-size: 0.86em; line-height: 1.45; }

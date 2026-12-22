@@ -670,7 +670,7 @@ export function rowChanges(before: RowHashes, after: RowHashes): string[] {
  * What a work holds, for citations: its span, the verses that stand in another verse's row (a translation unit keyed by
  * a verse no row is numbered), and its levels, marked when its rows do not begin with the abbreviation's number.
  */
-function citeHoldings(work: Work, info: WorkInfo, sourceSideId: string, translationSideIds: readonly string[]): {
+export function citeHoldings(work: Work, info: WorkInfo, sourceSideId: string, translationSideIds: readonly string[]): {
   levels: readonly CiteLevel[];
   span?: CiteSpan;
   joined?: Record<string, string>;

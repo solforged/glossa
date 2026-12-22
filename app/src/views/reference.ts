@@ -3,6 +3,7 @@ import type { LanguagePack } from "../../../src/lang/types";
 import { formatCite, lookupCite } from "../../../src/lib/cite";
 import { dictionaryHtmlFor } from "../../../src/lib/entry-html";
 import { readerHasForms, renderTopbar, wireTopbar } from "../chrome";
+import { linkCitations } from "../citations";
 import { db } from "../db.client";
 import { activeDisplayScript, applyDisplayScript, loadLanguagePack } from "../packs";
 import type {
@@ -495,6 +496,7 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
   document.title = `${data.lemma.lemma} · ${header.title}`;
   appState.paletteContext = { readerId };
   wireScope(root, params);
+  linkCitations(root, readerId, pack.code);
 
   const concWrap = document.getElementById("conc-wrap")!;
   const concHeading = document.getElementById("conc-heading")!;

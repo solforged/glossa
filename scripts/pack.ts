@@ -22,6 +22,7 @@ import { hydrateCatalogWorks, type PackCatalog } from "../src/lib/pack-codec";
 import type { Paradigm } from "../src/lib/paradigm";
 import { READERS, SECTIONS, type ReaderId, type ShelfId } from "../src/sites/registry";
 import type { ReaderSite } from "../src/sites/types";
+import { addCitedBy, citedByNotes } from "./core/cited-by";
 import { corpusDir, ROOT } from "./core/outputs";
 import {
   buildCorpusPack,
@@ -228,6 +229,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
     return { packId, pack, corpusRecords, allPara, corpusPara };
   };
 
+  const citedBy = await citedByNotes();
   for (const id of targets) {
     const genDir = join(ROOT, "generated", id);
     const { site } = (await import(join(corpusDir(id), "site.ts"))) as { site: ReaderSite };
@@ -235,6 +237,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
 
     const lexicon = (await Bun.file(join(genDir, "data", "lexicon.json")).json()) as LemmaStat[];
     const { works, activeSite } = await loadBuiltWorks(id, site, genDir, allowPartial);
+    addCitedBy(id, works, citedBy);
     const loadedWorkInfos = activeSite.works;
 
     const workColBySlug = new Map(activeSite.works.map((w) => [w.slug, w.collection]));

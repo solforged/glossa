@@ -254,6 +254,12 @@ export function isBareCite(input: string): boolean {
 /** The abbreviation's trailing number ("1" in "Aen. 1", "1.2" in "Muq. 1.2"), when it names divisions. */
 export const abbrNumber = (abbr: string): string | undefined => abbr.match(/\s(\d+(?:\.\d+)*)$/)?.[1];
 
+/** The divisions an abbreviation ends with, lettered ones ("Men. 1A") included. */
+const SECTION = /\s(\d+[AB]?(?:\.\d+)*)$/;
+
+/** The abbreviation without its number: "Il." for "Il. 1". */
+export const abbrStem = (abbr: string): string => abbr.replace(SECTION, "");
+
 /** Whether a work's rows begin with its abbreviation's number, as Aeneid 1's "1.157" does and Ṛgveda 1's rows do not. */
 export function rowsRepeat(number: string, [from, to]: CiteSpan): boolean {
   return from.startsWith(`${number}.`) && to.startsWith(`${number}.`);
@@ -365,8 +371,8 @@ const namesCache = new WeakMap<CiteWork, Names>();
 function namesOf(work: CiteWork): Names {
   const cached = namesCache.get(work);
   if (cached) return cached;
-  const section = /\s(\d+[AB]?(?:\.\d+)*)$/.exec(work.abbr)?.[1];
-  const stem = section === undefined ? work.abbr : work.abbr.slice(0, -section.length - 1);
+  const section = SECTION.exec(work.abbr)?.[1];
+  const stem = abbrStem(work.abbr);
   const number = section === undefined ? [] : section.toLowerCase().split(".");
   const edition = stem.match(EDITION_PREFIX)?.[1];
   const bare = edition ? stem.replace(EDITION_PREFIX, "") : stem;

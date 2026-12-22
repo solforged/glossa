@@ -11,6 +11,7 @@ import {
   isWorkInstalled,
 } from "./state";
 import type { InstallProgress } from "./protocol";
+import { formatBytes } from "./render";
 
 export interface Edition {
   readerId: string;
@@ -140,6 +141,9 @@ function missingDownloads(choice: EditionChoice): { reader: CatalogReader; colle
   }
   return missing;
 }
+
+export const progressText = (p: InstallProgress): string =>
+  p.phase === "download" ? `Downloading ${formatBytes(p.loaded)} of ${formatBytes(p.total)}` : "Saving…";
 
 /** Bytes to download before `choice` can be read; 0 when it is all here. */
 export function choiceBytes(choice: EditionChoice): number {
