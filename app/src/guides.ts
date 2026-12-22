@@ -104,6 +104,7 @@ export const guides: readonly Guide[] = [
 
 /** One or two works per language that a newcomer to it can start with, and why. */
 export const startingPoints: Readonly<Record<string, readonly { reader: string; slug: string; why: string }[]>> = {
+  akk: [{ reader: "akkadian", slug: "cyrus-cylinder", why: "A short text, told in order, of an event the Bible also knows." }],
   ang: [
     { reader: "oldenglish", slug: "apollonius-of-tyre", why: "A romance told in plain prose." },
     { reader: "oldenglish", slug: "mark", why: "A story you may already know, in simple sentences." },

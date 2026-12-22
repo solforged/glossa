@@ -24,7 +24,7 @@ function walkRelativeFiles(root: string, rel = ""): string[] {
  *  The vendored Alegreya Latin/Cyrillic faces and the 14 KB Porson Greek stay precached. */
 const SKIP_PRECACHE_RE = new RegExp([
   "(?:^|/)sqlite3-(?:worker1|opfs-async-proxy)-",
-  "(?:^|/)(?:tiro-devanagari-sanskrit|amiri|Junicode|Monomakh|NotoSansCoptic|NotoSansGothic|NotoSansEgyptianHieroglyphs|Egyptological|EzraSIL|Libertinus)-",
+  "(?:^|/)(?:tiro-devanagari-sanskrit|amiri|Junicode|Monomakh|NotoSansCoptic|NotoSansGothic|NotoSansEgyptianHieroglyphs|CuneiformNA|Egyptological|EzraSIL|Libertinus)-",
 ].join("|"), "i");
 
 /** Stamps a build-unique CACHE_NAME and precache asset list into dist/app/sw.js so offline relaunch

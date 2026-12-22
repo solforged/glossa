@@ -140,7 +140,7 @@ export interface DisplayScript {
 }
 
 /** Sync-independent inline reading-aid mode rendered over native script (app/src/render.ts). */
-export type ReadingAidMode = "off" | "vowels" | "translit";
+export type ReadingAidMode = "off" | "vowels" | "translit" | "signs";
 
 export interface ReadingAidOption {
   id: ReadingAidMode;

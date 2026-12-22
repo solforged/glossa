@@ -6,6 +6,7 @@ import { readStorage, writeStorage } from "./state";
 type PackLoader = () => Promise<{ pack: LanguagePack }>;
 
 const PACK_LOADERS: Readonly<Record<PackId, PackLoader>> = {
+  akk: () => import("../../packs/akk/index"),
   non: () => import("../../packs/non/index"),
   san: () => import("../../packs/san/index"),
   lat: () => import("../../packs/lat/index"),

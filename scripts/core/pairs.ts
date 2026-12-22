@@ -22,7 +22,28 @@ const HORTULANUS: Readonly<Record<string, number>> = { "2.1": 2, "2.3": 2, "2.4"
 
 const quoting = (a: Place, b: Place): Pair => ({ a, b, aSays: "Quotes", bSays: "Quoted by" });
 
+/** The Bible's editions of 2 Kings and of Ezra, by reader: the Hebrew, the Greek and the Latin. */
+const BIBLES = [
+  { reader: "tanakh", kings: "2-kings", ezra: "ezra" },
+  { reader: "greek-bible", kings: "4-kingdoms", ezra: "2-esdras" },
+  { reader: "vulgate", kings: "2-kings", ezra: "ezra" },
+] as const;
+
+/**
+ * Akkadian inscriptions beside the Bible's account of the same events: Sennacherib against Hezekiah and the tribute,
+ * the flight of the sons who fought Esarhaddon, and Cyrus sending exiles home.
+ */
+const INSCRIPTIONS: readonly (readonly [slug: string, cite: string, book: "kings" | "ezra", verse: string])[] = [
+  ["sennacherib-prism", "3.18", "kings", "18.13"],
+  ["sennacherib-prism", "3.37", "kings", "18.14"],
+  ["esarhaddon-accession", "1.82", "kings", "19.37"],
+  ["cyrus-cylinder", "32", "ezra", "1.1"],
+];
+
 export const PAIRS: readonly Pair[] = [
+  ...INSCRIPTIONS.flatMap(([slug, cite, book, verse]) => BIBLES.map((bible): Pair => ({
+    a: ["akkadian", slug, cite], b: [bible.reader, bible[book], verse], aSays: "Compare", bSays: "Compare",
+  }))),
   ...Object.entries(GYLFAGINNING_VOLUSPA).flatMap(([chapter, stanzas]) =>
     stanzas.map((stanza) => quoting(["edda", "gylfaginning", chapter], ["edda", "voluspa", String(stanza)]))),
   // Gylfaginning 2 opens Gylfi's questions with Hávamál's first stanza, unnamed.

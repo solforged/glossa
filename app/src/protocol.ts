@@ -156,6 +156,8 @@ export interface AnalysisSummary {
   count: number;
   /** Optional citation reading (e.g. Classical Chinese pinyin prefix from `lemmas.gloss`). */
   reading?: string;
+  /** The word in its own script, where the line prints it in another (an Akkadian word's cuneiform). */
+  signs?: string;
 }
 
 export interface DecodedRow {

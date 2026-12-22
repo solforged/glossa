@@ -142,6 +142,26 @@
   unicode-range: U+13000-1342F;
 }
 
+/* Cuneiform (packs/akk), shown above Akkadian words: CuneiformNA's Neo-Assyrian sign shapes (Steve Tinney, OFL:
+   src/fonts/CuneiformNA-OFL.txt), with the four signs it lacks from Noto Sans Cuneiform, declared after it so that they
+   are taken from there. */
+@font-face {
+  font-family: "Glossa Fallback";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../../src/fonts/CuneiformNA-Regular.woff2") format("woff2");
+  unicode-range: U+12000-1254F;
+}
+@font-face {
+  font-family: "Glossa Fallback";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../../src/fonts/NotoSansCuneiform-Fallback.woff2") format("woff2");
+  unicode-range: U+121FF, U+12327, U+12402, U+1240C;
+}
+
 /* Devanagari for Sanskrit (packs/san). Tiro Devanagari Sanskrit (designed for the Murty Classical Library of India)
    covers classical conjuncts, Devanagari Extended, and Vedic accents; unicode-range keeps it lazy-loaded on demand. */
 @font-face {

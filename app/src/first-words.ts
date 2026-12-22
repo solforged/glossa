@@ -6,6 +6,7 @@ interface Incipit { readonly word: string; readonly source: string }
 
 /** As the edition sets it, in the pack's stored script; applyDisplayScript shows it in the reader's chosen one. */
 const LANGUAGE_INCIPITS: Readonly<Record<PackId, Incipit>> = {
+  akk: { word: "Sîn-aḫḫē-erība", source: "Sennacherib 1" },
   ang: { word: "Hwæt", source: "Beowulf 1" },
   ara: { word: "بسم", source: "Muqaddimah, preface" },
   chu: { word: "Зачѧло", source: "Mark 1.1" },
@@ -70,6 +71,7 @@ const INCIPITS: Readonly<Record<string, Incipit>> = {
   nibelungen: { word: "Uns", source: "Nibelungenlied 1" },
   german: { word: "Ihr", source: "Faust, Zueignung" },
   egyptian: { word: "ḏd.jn", source: "Shipwrecked Sailor 1" },
+  akkadian: { word: "Sîn-aḫḫē-erība", source: "Sennacherib 1" },
   oldfrench: { word: "Carles", source: "Chanson de Roland 1" },
   spanish: { word: "De", source: "Cantar de mio Cid 1" },
   "italian/dante": { word: "Nel", source: "Inferno 1.1" },

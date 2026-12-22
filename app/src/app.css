@@ -2483,6 +2483,43 @@ body.mode-source .source-notes { display: flex; }
   border: 1px solid var(--border);
   border-radius: 2px;
 }
+/* Akkadian: the cuneiform of a word, or its spelling sign by sign, above its normalized form. Determinatives are set
+   raised, as editions print them, and a word wider than the column wraps its signs. */
+.col.source:lang(akk) .w > ruby {
+  display: inline-flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  max-width: 100%;
+  baseline-source: last;
+}
+.col.source:lang(akk) .w > ruby > rt {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.3;
+  padding-inline: 0.15em;
+}
+.col.source:lang(akk) .w > ruby > rt .rt-code {
+  font-family: inherit;
+  font-size: 0.7em;
+  vertical-align: super;
+  padding: 0;
+  border: 0;
+}
+.text[data-reading-aid="signs"] .col.source:lang(akk) .w > ruby > rt {
+  font-family: "Glossa Fallback";
+  font-size: 1.15em;
+  color: var(--fg);
+  /* The font draws each wedge in outline; the stroke makes them as dark as the text. */
+  -webkit-text-stroke: 0.02em currentColor;
+}
+.text[data-reading-aid="signs"] .col.source:lang(akk) {
+  line-height: calc(var(--reader-leading) * 2.1 / 1.66);
+}
+.text[data-reading-aid="translit"] .col.source:lang(akk) {
+  line-height: calc(var(--reader-leading) * 1.95 / 1.66);
+}
 .text[data-reading-aid="translit"] .col.source:lang(egy-Latn) {
   line-height: calc(var(--reader-leading) * 1.8 / 1.66);
 }
@@ -2502,7 +2539,7 @@ body.mode-source .source-notes { display: flex; }
   padding-inline: 0.05em;
 }
 /* Extra top clearance keeps line-1 <rt> annotations clear of .row paint containment and the sticky passage-jump bar. */
-.text[data-reading-aid="translit"] .col.source {
+.text:is([data-reading-aid="translit"], [data-reading-aid="signs"]) .col.source {
   padding-top: 0.65rem;
 }
 

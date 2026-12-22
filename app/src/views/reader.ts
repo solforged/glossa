@@ -813,8 +813,8 @@ export async function renderWorkView(
     const rubies = applyReadingAid(scope, pack, readingAid, analysesCache);
     if (readingAid === "off") {
       delete textEl.dataset.readingAid;
-    } else if (readingAid === "translit") {
-      if (rubies > 0) textEl.dataset.readingAid = "translit";
+    } else if (readingAid === "translit" || readingAid === "signs") {
+      if (rubies > 0) textEl.dataset.readingAid = readingAid;
       else if (!merge) delete textEl.dataset.readingAid;
     } else {
       textEl.dataset.readingAid = readingAid;

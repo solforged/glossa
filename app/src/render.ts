@@ -720,6 +720,10 @@ export function resolveTokenAid(
   const segs = analyses.map((a) => a.seg).filter((s): s is string => Boolean(s));
   const vocalized = segs.length && aid.vocalize ? aid.vocalize(surface, segs) : surface;
   if (mode === "vowels") return { base: vocalized };
+  if (mode === "signs") {
+    const signs = analyses.find((a) => a.signs)?.signs;
+    return signs ? { base: surface, ruby: signs } : { base: surface };
+  }
   if (aid.transliterate) {
     const ruby = transliterateText(aid, vocalized);
     return ruby ? { base: vocalized, ruby } : { base: surface };
@@ -804,7 +808,8 @@ export function applyReadingAid(
 ): number {
   const aid = pack.readingAid;
   if (!aid) return 0;
-  if (mode !== "translit") {
+  const interlinear = mode === "translit" || mode === "signs";
+  if (!interlinear) {
     for (const wbr of scope.querySelectorAll("wbr.ruby-wbr")) wbr.remove();
   }
   const rows = [...scope.querySelectorAll<Element>(".row")];
@@ -824,8 +829,8 @@ export function applyReadingAid(
       return { el, original, base: resolved.base, ruby: resolved.ruby };
     });
 
-    const allowRuby = mode === "translit" && hasEnoughVowels(aid, prepared.map((p) => p.base));
-    if (mode === "translit" && !allowRuby) {
+    const allowRuby = interlinear && hasEnoughVowels(aid, prepared.map((p) => p.base));
+    if (interlinear && !allowRuby) {
       for (const wbr of group.querySelectorAll("wbr.ruby-wbr")) wbr.remove();
     }
 
@@ -854,7 +859,7 @@ export function applyReadingAid(
         }
         if (isWordEl(prev)) ensureRubyBreakBefore(el);
       } else {
-        const shown = mode === "off" || (mode === "translit" && !allowRuby) ? tokenOriginals.get(el)! : base;
+        const shown = mode === "off" || (interlinear && !allowRuby) ? tokenOriginals.get(el)! : base;
         if (el.firstElementChild || el.textContent !== shown) el.textContent = shown;
         if (allowRuby && isWordEl(prev) && prev.firstElementChild?.tagName === "RUBY") {
           ensureRubyBreakBefore(el);

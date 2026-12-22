@@ -1,0 +1,900 @@
+{"cf":"abnu","pos":"N","gw":"stone","senses":["stone"]}
+{"cf":"abu","pos":"N","gw":"father","senses":["ancestor","father"]}
+{"cf":"abullu","pos":"N","gw":"gate","senses":["city gate"]}
+{"cf":"abātu","pos":"V","gw":"destroy","senses":["run away","destroy"]}
+{"cf":"abšānu","pos":"N","gw":"yoke","senses":["yoke"]}
+{"cf":"adi","pos":"PRP","gw":"until","senses":["with","to","times","until","while"]}
+{"cf":"adû","pos":"N","gw":"(treaty-)oath","senses":["treaty"]}
+{"cf":"adāru","pos":"V","gw":"be(come) afraid","senses":["be(come) afraid","fear"]}
+{"cf":"agammu","pos":"N","gw":"marsh(es)","senses":["marsh(es)"]}
+{"cf":"agurru","pos":"N","gw":"baked brick","senses":["baked brick"]}
+{"cf":"agāgu","pos":"V","gw":"be(come) furious","senses":["be(come) furious"]}
+{"cf":"agālu","pos":"N","gw":"donkey","senses":["donkey"]}
+{"cf":"ahannâ","pos":"AV","gw":"on this bank","senses":["on this bank"]}
+{"cf":"ahu","pos":"N","gw":"arm","senses":["brother","shore","arm","side"]}
+{"cf":"ahāmiš","pos":"RP","gw":"one another","senses":["one another"]}
+{"cf":"akû","pos":"N","gw":"weak one","senses":["weak one"]}
+{"cf":"akṣu","pos":"AJ","gw":"brazen","senses":["dangerous"]}
+{"cf":"aladlammû","pos":"N","gw":"human-headed bull-colossus","senses":["human-headed bull-colossus"]}
+{"cf":"alpu","pos":"N","gw":"ox","senses":["ox"]}
+{"cf":"alû","pos":"N","gw":"(an evil demon)","senses":["(an evil demon)"]}
+{"cf":"alāku","pos":"V","gw":"go","senses":["go","march","make something become","marching","course","advance","walk about","make something (become)","walk","going","blowing","passage","making something (become)"]}
+{"cf":"alālu","pos":"V","gw":"hang up","senses":["hang up"]}
+{"cf":"amāru","pos":"V","gw":"see","senses":["read","see","be seen","be found","experience","learn","reading"]}
+{"cf":"ana","pos":"PRP","gw":"to","senses":["to","for","in","into","as","on account of","among","against","at","on","through","in light of"]}
+{"cf":"anhūtu","pos":"N","gw":"tiredness","senses":["dilapidated section(s)","dilapidation","tiredness"]}
+{"cf":"annu","pos":"N","gw":"(word of) consent","senses":["yes"]}
+{"cf":"annû","pos":"DP","gw":"this","senses":["this"]}
+{"cf":"anzillu","pos":"N","gw":"taboo","senses":["abomination"]}
+{"cf":"anāhu","pos":"V","gw":"be(come) tired","senses":["be(come) dilapidated","strain","make someone make an effort"]}
+{"cf":"anāku","pos":"IP","gw":"I","senses":["I"]}
+{"cf":"appu","pos":"N","gw":"nose","senses":["nose"]}
+{"cf":"appāru","pos":"N","gw":"reed-bed","senses":["marsh"]}
+{"cf":"apālu","pos":"V","gw":"pay","senses":["answer","discuss"]}
+{"cf":"apāru","pos":"V","gw":"cover the head","senses":["cover the head"]}
+{"cf":"arammu","pos":"N","gw":"causeway","senses":["ramp"]}
+{"cf":"arbaʾu","pos":"NU","gw":"four","senses":["four"]}
+{"cf":"arhiš","pos":"AV","gw":"quickly","senses":["quickly"]}
+{"cf":"armu","pos":"N","gw":"mountain goat","senses":["mountain goat"]}
+{"cf":"arnu","pos":"N","gw":"guilt","senses":["guilt","punishment"]}
+{"cf":"arāku","pos":"V","gw":"be(come) long","senses":["lengthening","lengthen","be(come) long","being long"]}
+{"cf":"askuppu","pos":"N","gw":"(threshold) slab","senses":["(threshold) slab"]}
+{"cf":"asliš","pos":"AV","gw":"like sheep","senses":["like sheep"]}
+{"cf":"atappiš","pos":"AV","gw":"like a canal","senses":["like a canal"]}
+{"cf":"attartu","pos":"N","gw":"(military) cart","senses":["(military) cart"]}
+{"cf":"attā","pos":"IP","gw":"you","senses":["you"]}
+{"cf":"awû","pos":"V","gw":"speak","senses":["speak","deliberate"]}
+{"cf":"awātu","pos":"N","gw":"word","senses":["word"]}
+{"cf":"awīlūtu","pos":"N","gw":"humanity","senses":["person","humanity"]}
+{"cf":"azaru","pos":"N","gw":"lynx","senses":["lynx"]}
+{"cf":"ašarēdu","pos":"N","gw":"first and foremost one","senses":["first and foremost one"]}
+{"cf":"ašru","pos":"N","gw":"place","senses":["place","country","emplacement"]}
+{"cf":"ašāru","pos":"V","gw":"muster","senses":["review"]}
+{"cf":"aššatu","pos":"N","gw":"wife","senses":["wife"]}
+{"cf":"aššu","pos":"PRP","gw":"because (of)","senses":["in order to","because","so that","as for"]}
+{"cf":"bahūlātu","pos":"N","gw":"men","senses":["men"]}
+{"cf":"balu","pos":"PRP","gw":"without","senses":["without"]}
+{"cf":"balāṭu","pos":"N","gw":"life","senses":["life"]}
+{"cf":"balāṭu","pos":"V","gw":"live","senses":["living","preservation","keep alive","sparing"]}
+{"cf":"balṭūtu","pos":"N","gw":"state of being alive","senses":["state of being alive"]}
+{"cf":"barû","pos":"AJ","gw":"seen","senses":["checked","collated"]}
+{"cf":"barû","pos":"V","gw":"see","senses":["inspect","looking for","search","perform divination"]}
+{"cf":"batāqu","pos":"V","gw":"cut off","senses":["cut off","hew","be opened"]}
+{"cf":"bašû","pos":"V","gw":"be","senses":["exist","bring into existence","existing"]}
+{"cf":"baṭlu","pos":"AJ","gw":"ceased","senses":["ceased","disused"]}
+{"cf":"baṭālu","pos":"V","gw":"cease","senses":["discontinue","ceasing"]}
+{"cf":"biblu","pos":"N","gw":"(action of) bringing","senses":["produce","desire","(action of) bringing"]}
+{"cf":"biltu","pos":"N","gw":"load","senses":["tribute","talent","load"]}
+{"cf":"birku","pos":"N","gw":"knee","senses":["knee"]}
+{"cf":"birtu","pos":"N","gw":"fort","senses":["fortifications","riffraff"]}
+{"cf":"birtūtu","pos":"N","gw":"function as fort","senses":["function as fort"]}
+{"cf":"birītu","pos":"N","gw":"fetter","senses":["fetter","alley","space between"]}
+{"cf":"bābilu","pos":"N","gw":"one who carries","senses":["one who carries"]}
+{"cf":"bābu","pos":"N","gw":"gate","senses":["gate"]}
+{"cf":"bābānû","pos":"AJ","gw":"outer","senses":["outer"]}
+{"cf":"bānû","pos":"N","gw":"creator","senses":["builder","engenderer","creator"]}
+{"cf":"bārtu","pos":"N","gw":"revolt","senses":["revolt"]}
+{"cf":"bāštu","pos":"N","gw":"dignity","senses":["dignity"]}
+{"cf":"bāšû","pos":"AJ","gw":"existing","senses":["existing"]}
+{"cf":"bēltu","pos":"N","gw":"lady","senses":["lady"]}
+{"cf":"bēlu","pos":"N","gw":"lord","senses":["lord","owner"]}
+{"cf":"bēlūtu","pos":"N","gw":"rule","senses":["lordship"]}
+{"cf":"bēru","pos":"N","gw":"double hour","senses":["double hour"]}
+{"cf":"bīnu","pos":"N","gw":"son","senses":["sprout"]}
+{"cf":"bīru","pos":"N","gw":"divination","senses":["divination"]}
+{"cf":"bītu","pos":"N","gw":"house","senses":["house"]}
+{"cf":"būšu","pos":"N","gw":"goods","senses":["goods"]}
+{"cf":"dabdû","pos":"N","gw":"defeat","senses":["defeat"]}
+{"cf":"dabābu","pos":"V","gw":"speak","senses":["speak","speak repeatedly"]}
+{"cf":"dadmū","pos":"N","gw":"villages","senses":["settlements"]}
+{"cf":"dagālu","pos":"V","gw":"see","senses":["entrust","wait","seeing","obey","show"]}
+{"cf":"dakāku","pos":"V","gw":"gambol","senses":["gambol"]}
+{"cf":"daltu","pos":"N","gw":"door","senses":["door"]}
+{"cf":"damqiš","pos":"AV","gw":"well","senses":["well"]}
+{"cf":"damqu","pos":"AJ","gw":"good","senses":["good","capable"]}
+{"cf":"damqu","pos":"N","gw":"good one","senses":["good thing(s)","good fortune"]}
+{"cf":"dannatu","pos":"N","gw":"fortified (place)","senses":["fortress","foundation pit","cold weather","fortified (place)"]}
+{"cf":"dannu","pos":"AJ","gw":"strong","senses":["strong","severe"]}
+{"cf":"danāniš","pos":"AV","gw":"by force","senses":["by force"]}
+{"cf":"danānu","pos":"V","gw":"be(come) strong","senses":["strengthen","strengthening","prevail"]}
+{"cf":"dekû","pos":"V","gw":"raise","senses":["muster","raise","remove","collect"]}
+{"cf":"dikûtu","pos":"N","gw":"levy","senses":["levy"]}
+{"cf":"dimtu","pos":"N","gw":"tower","senses":["tower"]}
+{"cf":"ditalliš","pos":"AV","gw":"into ashes","senses":["into ashes"]}
+{"cf":"diāšu","pos":"V","gw":"tread down","senses":["trample","tread down"]}
+{"cf":"dumqu","pos":"N","gw":"goodness","senses":["goodness","the best of","good (thing)"]}
+{"cf":"dunnamû","pos":"N","gw":"person of lowly status","senses":["person of lowly status"]}
+{"cf":"dunnu","pos":"N","gw":"power","senses":["power"]}
+{"cf":"duppussû","pos":"N","gw":"younger brother","senses":["younger brother"]}
+{"cf":"dâku","pos":"V","gw":"kill","senses":["kill","defeat","killing"]}
+{"cf":"dāgilu","pos":"N","gw":"one who sees","senses":["one who obeys","one who sees"]}
+{"cf":"dāmu","pos":"N","gw":"blood","senses":["blood"]}
+{"cf":"dārišam","pos":"AV","gw":"for ever","senses":["for ever"]}
+{"cf":"dārû","pos":"AJ","gw":"lasting","senses":["lasting","eternal","for ever"]}
+{"cf":"dārītu","pos":"N","gw":"perpetuity","senses":["eternity"]}
+{"cf":"dīku","pos":"AJ","gw":"killed","senses":["killed"]}
+{"cf":"dūru","pos":"N","gw":"(city) wall","senses":["(city) wall","permanence"]}
+{"cf":"ebbu","pos":"AJ","gw":"bright","senses":["pure","bright"]}
+{"cf":"ebertu","pos":"N","gw":"bank","senses":["opposite bank"]}
+{"cf":"ebēru","pos":"V","gw":"cross over","senses":["cross over","make cross over","crossing over"]}
+{"cf":"edû","pos":"AJ","gw":"known","senses":["known"]}
+{"cf":"edēlu","pos":"V","gw":"shut","senses":["shut"]}
+{"cf":"edēšu","pos":"V","gw":"be(come) new","senses":["renovate","renovating"]}
+{"cf":"ekdu","pos":"AJ","gw":"wild","senses":["wild"]}
+{"cf":"ekēmu","pos":"V","gw":"take away","senses":["take away"]}
+{"cf":"ekēpu","pos":"V","gw":"come close","senses":["be in good time"]}
+{"cf":"eleppu","pos":"N","gw":"ship","senses":["ship"]}
+{"cf":"eli","pos":"PRP","gw":"on","senses":["over","to","against","on","in","concerning","above"]}
+{"cf":"ellu","pos":"AJ","gw":"pure","senses":["pure"]}
+{"cf":"ellāmu-","pos":"PRP","gw":"before","senses":["before"]}
+{"cf":"elû","pos":"AJ","gw":"upper","senses":["upper"]}
+{"cf":"elû","pos":"V","gw":"go up","senses":["elevate","ascend","go up","raise","bring up","raise up","install","embark","haul up","ascending"]}
+{"cf":"elēnu","pos":"AV","gw":"above","senses":["upstream of","upwards","above","concerning"]}
+{"cf":"elēnû","pos":"AJ","gw":"upper","senses":["upper"]}
+{"cf":"emqu","pos":"AJ","gw":"wise","senses":["wise"]}
+{"cf":"emēdu","pos":"V","gw":"lean on","senses":["impose","install","resort to","converge","set up","dock (a ship)"]}
+{"cf":"emūqu","pos":"N","gw":"strength","senses":["strength","military force"]}
+{"cf":"enēšu","pos":"V","gw":"be(come) weak","senses":["weakening","be(come) weak"]}
+{"cf":"enūtu","pos":"N","gw":"lordship","senses":["lordship"]}
+{"cf":"eperu","pos":"N","gw":"earth","senses":["earth","dust","ore"]}
+{"cf":"epištu","pos":"N","gw":"deed","senses":["deed","work","workmanship"]}
+{"cf":"epēšu","pos":"V","gw":"do","senses":["build","make","performing","do","use","building","exercise","having made","perform","be performed","be done","be made","do repeatedly"]}
+{"cf":"eqlu","pos":"N","gw":"field","senses":["field","terrain"]}
+{"cf":"erbe","pos":"NU","gw":"four","senses":["four"]}
+{"cf":"erbêšu","pos":"AV","gw":"four times","senses":["four times"]}
+{"cf":"erbû","pos":"N","gw":"locust","senses":["locust"]}
+{"cf":"ereqqu","pos":"N","gw":"cart","senses":["cart"]}
+{"cf":"eriyātu","pos":"N","gw":"cold weather","senses":["cold weather"]}
+{"cf":"erû","pos":"N","gw":"eagle","senses":["eagle","grindstone"]}
+{"cf":"erēbu","pos":"V","gw":"enter","senses":["enter","bring in","make enter","entering","making enter"]}
+{"cf":"erēnu","pos":"N","gw":"cedar","senses":["cedar"]}
+{"cf":"eršu","pos":"N","gw":"bed","senses":["bed"]}
+{"cf":"erṣetu","pos":"N","gw":"earth","senses":["territory","earth","netherworld","ground"]}
+{"cf":"esēru","pos":"V","gw":"enclose","senses":["enclose","dam up"]}
+{"cf":"etēqu","pos":"V","gw":"go past","senses":["go past","cross (over)","making pass by","transgress","parade","make cross over"]}
+{"cf":"ewû","pos":"AJ","gw":"changed","senses":["changed"]}
+{"cf":"ewû","pos":"V","gw":"become","senses":["make become","become"]}
+{"cf":"ezziš","pos":"AV","gw":"furiously","senses":["furiously"]}
+{"cf":"ezzu","pos":"AJ","gw":"furious","senses":["furious"]}
+{"cf":"ezēbu","pos":"V","gw":"leave","senses":["abandon","leave","save","saving"]}
+{"cf":"ezēzu","pos":"V","gw":"be(come) angry","senses":["be(come) angry"]}
+{"cf":"ešēru","pos":"V","gw":"go well","senses":["direct","putting in order","put in order","be successful","straighten","success","straightening","cause to move along","make prosper","get ready","go straight ahead","make towards"]}
+{"cf":"ešītu","pos":"N","gw":"confusion","senses":["confusion"]}
+{"cf":"eššiš","pos":"AV","gw":"anew","senses":["anew"]}
+{"cf":"eššēšu","pos":"N","gw":"(a feast day)","senses":["(a feast day)"]}
+{"cf":"eššūtu","pos":"N","gw":"newness","senses":["newness"]}
+{"cf":"eṭlu","pos":"N","gw":"manly one","senses":["young man"]}
+{"cf":"eṭēru","pos":"V","gw":"take away","senses":["save"]}
+{"cf":"gallû","pos":"N","gw":"(a demon)","senses":["(a demon)"]}
+{"cf":"gammalu","pos":"N","gw":"camel","senses":["camel"]}
+{"cf":"gamālu","pos":"V","gw":"do a favour","senses":["spare"]}
+{"cf":"gamāru","pos":"V","gw":"bring to conclusion","senses":["bring to conclusion","brought to conclusion","destroy"]}
+{"cf":"gapšu","pos":"AJ","gw":"arisen","senses":["arisen"]}
+{"cf":"gašīšu","pos":"N","gw":"stake","senses":["stake"]}
+{"cf":"gerru","pos":"N","gw":"way","senses":["campaign","road","(religious) procession"]}
+{"cf":"gillatu","pos":"N","gw":"sin","senses":["sin"]}
+{"cf":"gimirtu","pos":"N","gw":"totality","senses":["totality"]}
+{"cf":"gimru","pos":"N","gw":"totality","senses":["totality","all"]}
+{"cf":"gipšūtu","pos":"N","gw":"fullness","senses":["multitude"]}
+{"cf":"gitmālu","pos":"AJ","gw":"perfect","senses":["perfect"]}
+{"cf":"guhlu","pos":"N","gw":"kohl","senses":["antimony"]}
+{"cf":"gullultu","pos":"N","gw":"sin","senses":["sin"]}
+{"cf":"gušūru","pos":"N","gw":"tree-trunk","senses":["beam"]}
+{"cf":"gāmilu","pos":"AJ","gw":"merciful","senses":["merciful"]}
+{"cf":"gērû","pos":"N","gw":"opponent","senses":["enemy"]}
+{"cf":"gīru","pos":"N","gw":"fire(-god)","senses":["fire"]}
+{"cf":"hadîš","pos":"AV","gw":"happily","senses":["happily"]}
+{"cf":"hadû","pos":"V","gw":"be(come) joyful","senses":["be(come) joyful"]}
+{"cf":"halqu","pos":"N","gw":"lost one","senses":["runaway"]}
+{"cf":"halāqu","pos":"V","gw":"be(come) lost","senses":["destroy","destruction","escape"]}
+{"cf":"hammāʾu","pos":"N","gw":"rebel","senses":["usurper"]}
+{"cf":"hamšu","pos":"AJ","gw":"fifth","senses":["fifth"]}
+{"cf":"hamṭiš","pos":"AV","gw":"quickly","senses":["quickly"]}
+{"cf":"harrānu","pos":"N","gw":"way","senses":["way","path"]}
+{"cf":"harīṣu","pos":"N","gw":"(city) ditch","senses":["moat","(city) ditch"]}
+{"cf":"hasāsu","pos":"V","gw":"be(come) conscious","senses":["think about","being conscious","be conscious"]}
+{"cf":"hašāhu","pos":"V","gw":"need","senses":["desire","need"]}
+{"cf":"haṭṭu","pos":"N","gw":"stick","senses":["sceptre"]}
+{"cf":"hiāšu","pos":"V","gw":"hurry","senses":["hurry"]}
+{"cf":"hiāṭu","pos":"V","gw":"supervise","senses":["check","seek out"]}
+{"cf":"hiṭītu","pos":"N","gw":"shortfall","senses":["crime"]}
+{"cf":"huliam","pos":"N","gw":"helmet","senses":["helmet"]}
+{"cf":"hurbāšu","pos":"N","gw":"frost","senses":["terror"]}
+{"cf":"hurru","pos":"N","gw":"hole","senses":["ravine"]}
+{"cf":"hurāṣu","pos":"N","gw":"gold","senses":["gold"]}
+{"cf":"huršānu","pos":"N","gw":"mountain(s)","senses":["mountain(s)"]}
+{"cf":"huṣannu","pos":"N","gw":"sash","senses":["belt"]}
+{"cf":"hābilu","pos":"N","gw":"criminal","senses":["criminal"]}
+{"cf":"hātu","pos":"N","gw":"terror","senses":["terror"]}
+{"cf":"hāʾiṭu","pos":"N","gw":"watcher","senses":["one who inspects"]}
+{"cf":"hīṭu","pos":"N","gw":"error","senses":["crime","penalty"]}
+{"cf":"ibru","pos":"N","gw":"friend","senses":["friend"]}
+{"cf":"idu","pos":"N","gw":"arm","senses":["side","arm"]}
+{"cf":"igisû","pos":"N","gw":"contribution","senses":["gift"]}
+{"cf":"ikkibu","pos":"N","gw":"taboo","senses":["taboo","sacred thing"]}
+{"cf":"ikribu","pos":"N","gw":"prayer","senses":["prayer","blessing"]}
+{"cf":"illatu","pos":"N","gw":"band","senses":["group (of soldiers)","band"]}
+{"cf":"ilu","pos":"N","gw":"god","senses":["god"]}
+{"cf":"imbaru","pos":"N","gw":"fog","senses":["fog"]}
+{"cf":"immeru","pos":"N","gw":"sheep","senses":["sheep"]}
+{"cf":"imna","pos":"AV","gw":"on the right","senses":["on the right"]}
+{"cf":"imēru","pos":"N","gw":"donkey","senses":["donkey","a unit of capacity"]}
+{"cf":"ina","pos":"PRP","gw":"in","senses":["in","with","during","through","on","at","by","among","from","to","when","after","according to","within"]}
+{"cf":"inu","pos":"SBJ","gw":"when","senses":["when"]}
+{"cf":"inūma","pos":"SBJ","gw":"when","senses":["when"]}
+{"cf":"irtu","pos":"N","gw":"breast","senses":["breast","pectoral"]}
+{"cf":"itpēšu","pos":"AJ","gw":"expert","senses":["expert"]}
+{"cf":"itti","pos":"PRP","gw":"with","senses":["with","at"]}
+{"cf":"ittu","pos":"N","gw":"sign","senses":["sign"]}
+{"cf":"izuzzu","pos":"V","gw":"stand","senses":["erect","station","stand","make stand","erecting"]}
+{"cf":"išaru","pos":"AJ","gw":"straight","senses":["righteous"]}
+{"cf":"išdu","pos":"N","gw":"foundation","senses":["foundation","legs"]}
+{"cf":"išpatu","pos":"N","gw":"quiver","senses":["quiver"]}
+{"cf":"ištaru","pos":"N","gw":"goddess","senses":["goddess"]}
+{"cf":"ištu","pos":"PRP","gw":"from","senses":["from","after"]}
+{"cf":"ištēn","pos":"NU","gw":"one","senses":["one"]}
+{"cf":"ištēniš","pos":"AV","gw":"together","senses":["together"]}
+{"cf":"išû","pos":"V","gw":"have","senses":["have"]}
+{"cf":"iṣṣūriš","pos":"AV","gw":"like a bird","senses":["like a bird"]}
+{"cf":"iṣṣūru","pos":"N","gw":"bird","senses":["bird"]}
+{"cf":"kabattu","pos":"N","gw":"liver","senses":["mind"]}
+{"cf":"kabtu","pos":"AJ","gw":"heavy","senses":["heavy","important","valuable"]}
+{"cf":"kabāsu","pos":"V","gw":"tread","senses":["tread","causing to be tread down","make tread down"]}
+{"cf":"kadrû","pos":"N","gw":"present","senses":["present","bribe"]}
+{"cf":"kakku","pos":"N","gw":"stick","senses":["weapon"]}
+{"cf":"kalbānātu","pos":"N","gw":"(a siege instrument)","senses":["(a siege instrument)"]}
+{"cf":"kalîš","pos":"AV","gw":"totally","senses":["totally"]}
+{"cf":"kalû","pos":"N","gw":"lamentation-priest","senses":["all","lamentation-priest"]}
+{"cf":"kalû","pos":"V","gw":"hold (back)","senses":["hold (back)","deprive"]}
+{"cf":"kalūmiš","pos":"AV","gw":"like lambs","senses":["like lambs"]}
+{"cf":"kamāsu","pos":"V","gw":"kneel","senses":["kneel","make kneel"]}
+{"cf":"kanāšu","pos":"V","gw":"bow down","senses":["bow down","make someone bow down","make someone submit","making submissive","making submit"]}
+{"cf":"kanšu","pos":"AJ","gw":"submissive","senses":["submissive"]}
+{"cf":"kapādu","pos":"V","gw":"plan","senses":["plan","make plan"]}
+{"cf":"karmiš","pos":"AV","gw":"into a ruin","senses":["into a ruin"]}
+{"cf":"karmu","pos":"N","gw":"heap","senses":["heap"]}
+{"cf":"karābu","pos":"V","gw":"pray","senses":["bless","constantly bless","pray"]}
+{"cf":"karānu","pos":"N","gw":"vine","senses":["wine","vine"]}
+{"cf":"karāšu","pos":"N","gw":"military camp","senses":["military camp"]}
+{"cf":"karšu","pos":"N","gw":"stomach","senses":["mind"]}
+{"cf":"karṣu","pos":"N","gw":"slander","senses":["slander"]}
+{"cf":"kaspu","pos":"N","gw":"silver","senses":["silver"]}
+{"cf":"katmu","pos":"AJ","gw":"covered","senses":["hidden","covered"]}
+{"cf":"katāmu","pos":"V","gw":"cover","senses":["make cover","cover"]}
+{"cf":"katāru","pos":"V","gw":"get (as) help","senses":["get (as) help","to get (as) help"]}
+{"cf":"kayyānu","pos":"AJ","gw":"constant","senses":["constantly","regular"]}
+{"cf":"kašādu","pos":"V","gw":"reach","senses":["conquer","capture","reach","conquering","make achieve","achieve","make reach","arrive","reaching","catch up with","arriving","make conquer"]}
+{"cf":"kaṣû","pos":"N","gw":"cold","senses":["cold"]}
+{"cf":"kibru","pos":"N","gw":"bank","senses":["quarter","bank","region"]}
+{"cf":"kisallu","pos":"N","gw":"forecourt","senses":["forecourt"]}
+{"cf":"kisurrû","pos":"N","gw":"border","senses":["territory"]}
+{"cf":"kitnušu","pos":"AJ","gw":"submissive","senses":["submissive"]}
+{"cf":"kitru","pos":"N","gw":"help","senses":["auxiliaries","auxiliary force","ally"]}
+{"cf":"kittu","pos":"N","gw":"steadiness","senses":["truth"]}
+{"cf":"kišittu","pos":"N","gw":"achievement","senses":["conquest","booty","achievement"]}
+{"cf":"kišubbû","pos":"N","gw":"waste ground","senses":["waste ground"]}
+{"cf":"kišādu","pos":"N","gw":"neck","senses":["neck","shore","bank"]}
+{"cf":"kiššatu","pos":"N","gw":"totality","senses":["world","totality"]}
+{"cf":"kullatu","pos":"N","gw":"totality","senses":["all of"]}
+{"cf":"kullatān","pos":"AV","gw":"universally","senses":["universally"]}
+{"cf":"kupru","pos":"N","gw":"bitumen","senses":["bitumen"]}
+{"cf":"kurkû","pos":"N","gw":"goose","senses":["goose"]}
+{"cf":"kussû","pos":"N","gw":"chair","senses":["throne"]}
+{"cf":"kutallu","pos":"N","gw":"back","senses":["behind","back"]}
+{"cf":"kuštāru","pos":"N","gw":"tent","senses":["tent"]}
+{"cf":"kuššudu","pos":"AJ","gw":"chased (off)","senses":["chased (off)"]}
+{"cf":"kânu","pos":"V","gw":"be(come) permanent","senses":["establish firmly","securing","confirm","be(come) permanent","be firmly in place","permanently deposit","fix"]}
+{"cf":"kāru","pos":"N","gw":"quay","senses":["quay"]}
+{"cf":"kī","pos":"PRP","gw":"like","senses":["in accordance with","like","because","as","when"]}
+{"cf":"kīdānu","pos":"AV","gw":"outside","senses":["outside"]}
+{"cf":"kīma","pos":"PRP","gw":"like","senses":["like","as","according to"]}
+{"cf":"kīniš","pos":"AV","gw":"reliably","senses":["truly"]}
+{"cf":"kīnu","pos":"AJ","gw":"permanent","senses":["reliable","true","permanent","stable"]}
+{"cf":"kūnu","pos":"V","gw":"be(come) permanent","senses":["securing"]}
+{"cf":"kūṣu","pos":"N","gw":"coldness","senses":["coldness","winter"]}
+{"cf":"labānu","pos":"V","gw":"spread","senses":["have bricks made","stroking"]}
+{"cf":"labāriš","pos":"AV","gw":"to become old","senses":["to become old"]}
+{"cf":"labāru","pos":"V","gw":"be(come) old","senses":["be(come) old","allow to last long","becoming old","making long lasting"]}
+{"cf":"labāšu","pos":"V","gw":"clothe oneself","senses":["overlay","put on (a garment)","provide with clothing","clothe oneself"]}
+{"cf":"lalāʾiš","pos":"AV","gw":"like kids","senses":["like kids"]}
+{"cf":"lapāni","pos":"PRP","gw":"in front of","senses":["from","on account of","before"]}
+{"cf":"lapātu","pos":"V","gw":"touch","senses":["destroy","cause to be affected"]}
+{"cf":"lasmu","pos":"AJ","gw":"speedy","senses":["speedy"]}
+{"cf":"lawû","pos":"V","gw":"surround","senses":["surround","make surround"]}
+{"cf":"lemniš","pos":"AV","gw":"badly","senses":["wrongly"]}
+{"cf":"lemnu","pos":"AJ","gw":"bad","senses":["evil"]}
+{"cf":"lemuttu","pos":"N","gw":"evil","senses":["evil"]}
+{"cf":"libbu","pos":"N","gw":"interior","senses":["heart","interior","inner body"]}
+{"cf":"lillūtu","pos":"N","gw":"idiocy","senses":["idiocy"]}
+{"cf":"littūtu","pos":"N","gw":"(extreme) old age","senses":["(extreme) old age"]}
+{"cf":"liwītu","pos":"N","gw":"packaging","senses":["environs","circumference","entourage"]}
+{"cf":"lišānu","pos":"N","gw":"tongue","senses":["language","(commercial) relation","report","speech","tongue"]}
+{"cf":"lulû","pos":"N","gw":"plenty","senses":["splendour"]}
+{"cf":"lā","pos":"MOD","gw":"not","senses":["not"]}
+{"cf":"lābiš","pos":"AV","gw":"like a lion","senses":["like a lion"]}
+{"cf":"lāʾiṭu","pos":"N","gw":"one who wraps itself around","senses":["one who wraps itself around"]}
+{"cf":"līm","pos":"NU","gw":"thousand","senses":["thousand"]}
+{"cf":"līmu","pos":"N","gw":"eponym (of year)","senses":["eponym (of year)"]}
+{"cf":"līpu","pos":"N","gw":"descendant","senses":["descendant"]}
+{"cf":"lītu","pos":"N","gw":"victory","senses":["victory","cow"]}
+{"cf":"lū","pos":"MOD","gw":"may","senses":["may"]}
+{"cf":"maddattu","pos":"N","gw":"payment","senses":["payment"]}
+{"cf":"magal","pos":"AV","gw":"very (much)","senses":["very (much)"]}
+{"cf":"magarru","pos":"N","gw":"wheel","senses":["wheel"]}
+{"cf":"magrītu","pos":"N","gw":"challenge","senses":["abuse"]}
+{"cf":"magāru","pos":"V","gw":"consent","senses":["acceptance","consent","consenting"]}
+{"cf":"mahhû","pos":"N","gw":"ecstatic","senses":["ecstatic"]}
+{"cf":"mahhūtiš","pos":"AV","gw":"like a female ecstatic","senses":["like a female ecstatic"]}
+{"cf":"mahru","pos":"N","gw":"front","senses":["front","before","past"]}
+{"cf":"mahrû","pos":"AJ","gw":"first","senses":["former","first"]}
+{"cf":"mahû","pos":"V","gw":"rave","senses":["become frenzied"]}
+{"cf":"mahāru","pos":"V","gw":"face","senses":["receive constantly","present","appeal to","receive","accept","be faced","be received","become equal to each other","rivaling","be present","presenting"]}
+{"cf":"mahāṣu","pos":"V","gw":"beat","senses":["fight","fighting","weave","beat","hit"]}
+{"cf":"makkūru","pos":"N","gw":"property","senses":["property"]}
+{"cf":"mala","pos":"PRP","gw":"as much as","senses":["as much as","such as something is"]}
+{"cf":"malikūtu","pos":"N","gw":"rulership","senses":["rulership"]}
+{"cf":"malku","pos":"N","gw":"prince","senses":["ruler"]}
+{"cf":"malû","pos":"V","gw":"be(come) full","senses":["fill (up)","entrust","be(come) full","deliver","cover"]}
+{"cf":"mamman","pos":"XP","gw":"somebody","senses":["anybody","somebody"]}
+{"cf":"manû","pos":"V","gw":"count","senses":["count","deliver","be counted","be delivered"]}
+{"cf":"maqātu","pos":"V","gw":"fall","senses":["fall","cut down","cutting down"]}
+{"cf":"marû","pos":"AJ","gw":"fattened","senses":["fattened"]}
+{"cf":"marṣiš","pos":"AV","gw":"bitterly","senses":["laboriously"]}
+{"cf":"marṣu","pos":"AJ","gw":"sick","senses":["difficult","harsh"]}
+{"cf":"mazzāzu","pos":"N","gw":"position","senses":["one who is stationed","position","socle"]}
+{"cf":"mašdu","pos":"N","gw":"edge","senses":["edge"]}
+{"cf":"maškanu","pos":"N","gw":"place of putting","senses":["site"]}
+{"cf":"mašku","pos":"N","gw":"skin","senses":["skin"]}
+{"cf":"mašqû","pos":"N","gw":"watering place","senses":["watering place"]}
+{"cf":"mašqītu","pos":"N","gw":"watering place","senses":["watering place"]}
+{"cf":"maštaku","pos":"N","gw":"chamber","senses":["chamber"]}
+{"cf":"maṣṣartu","pos":"N","gw":"observation","senses":["guard"]}
+{"cf":"maṭû","pos":"N","gw":"small one","senses":["small one"]}
+{"cf":"mehû","pos":"N","gw":"storm","senses":["storm"]}
+{"cf":"melemmu","pos":"N","gw":"fearsome radiance","senses":["fearsome radiance"]}
+{"cf":"mesû","pos":"AJ","gw":"washed","senses":["pure"]}
+{"cf":"meʾatu","pos":"NU","gw":"(one) hundred","senses":["(one) hundred"]}
+{"cf":"migru","pos":"N","gw":"consent","senses":["favourite","initiative"]}
+{"cf":"milku","pos":"N","gw":"advice","senses":["counsel","advice"]}
+{"cf":"mimma","pos":"XP","gw":"anything","senses":["any","anything","all"]}
+{"cf":"misarru","pos":"N","gw":"belt","senses":["(metal) band"]}
+{"cf":"mitgāru","pos":"AJ","gw":"favourable","senses":["favourable"]}
+{"cf":"mithāriš","pos":"AV","gw":"in the same manner","senses":["altogether","in the same manner"]}
+{"cf":"miṣru","pos":"N","gw":"border","senses":["border"]}
+{"cf":"mugallitu","pos":"N","gw":"troublemaker","senses":["intimidator"]}
+{"cf":"muhhu","pos":"N","gw":"skull","senses":["skull","over"]}
+{"cf":"mulmullu","pos":"N","gw":"arrow","senses":["arrow"]}
+{"cf":"mumaʾʾeru","pos":"N","gw":"commander","senses":["leader"]}
+{"cf":"munakkiru","pos":"N","gw":"one who alters something","senses":["one who alters something"]}
+{"cf":"munnabtu","pos":"N","gw":"fugitive","senses":["fugitive"]}
+{"cf":"munnarbu","pos":"N","gw":"fugitive","senses":["fugitive"]}
+{"cf":"mupparšu","pos":"AJ","gw":"flying","senses":["flying"]}
+{"cf":"musukkannu","pos":"N","gw":"Magan-tree","senses":["Dalbergia sissoo"]}
+{"cf":"muttabbilu","pos":"N","gw":"servant","senses":["servant"]}
+{"cf":"mušabriqu","pos":"N","gw":"one who strikes","senses":["one who strikes"]}
+{"cf":"mušarû","pos":"N","gw":"(royal) inscription","senses":["(royal) inscription"]}
+{"cf":"muštahṭu","pos":"N","gw":"escapee","senses":["survivor"]}
+{"cf":"mâtu","pos":"V","gw":"die","senses":["die"]}
+{"cf":"mû","pos":"N","gw":"water","senses":["water"]}
+{"cf":"mādiš","pos":"AV","gw":"greatly","senses":["greatly","very"]}
+{"cf":"mādu","pos":"AJ","gw":"many","senses":["much","many"]}
+{"cf":"māgiru","pos":"N","gw":"submissive one","senses":["submissive one"]}
+{"cf":"māhāzu","pos":"N","gw":"shrine","senses":["cult centre"]}
+{"cf":"māmītu","pos":"N","gw":"oath","senses":["oath"]}
+{"cf":"mānahtu","pos":"N","gw":"weariness","senses":["fatigue"]}
+{"cf":"mānitu","pos":"N","gw":"(gentle) wind","senses":["(gentle) wind"]}
+{"cf":"māraku","pos":"N","gw":"length","senses":["full extent","length"]}
+{"cf":"mārtu","pos":"N","gw":"daughter","senses":["daughter"]}
+{"cf":"māru","pos":"N","gw":"son","senses":["son","descendant","citizen","member of a group"]}
+{"cf":"mātu","pos":"N","gw":"land","senses":["land"]}
+{"cf":"mēlû","pos":"N","gw":"height","senses":["high place"]}
+{"cf":"mētequ","pos":"N","gw":"route","senses":["course","passage","route"]}
+{"cf":"mīlu","pos":"N","gw":"high water","senses":["high water"]}
+{"cf":"mīnu","pos":"N","gw":"number","senses":["number"]}
+{"cf":"mīnu","pos":"QP","gw":"what?","senses":["what?"]}
+{"cf":"mītūtān","pos":"N","gw":"the dead","senses":["the dead"]}
+{"cf":"mīšaru","pos":"N","gw":"justice","senses":["justice"]}
+{"cf":"mūrnisqu","pos":"N","gw":"select young animal","senses":["war horse"]}
+{"cf":"mūšabu","pos":"N","gw":"dwelling","senses":["residence","site"]}
+{"cf":"mūšu","pos":"N","gw":"night","senses":["night"]}
+{"cf":"naburru","pos":"N","gw":"battlement(s)","senses":["battlement(s)"]}
+{"cf":"nabû","pos":"V","gw":"name","senses":["call","name","be named"]}
+{"cf":"nadû","pos":"AJ","gw":"placed","senses":["situated","abandoned","placed"]}
+{"cf":"nadû","pos":"V","gw":"throw (down)","senses":["lay","put someone (in fetters)","throw (down)","place","laying","throw into","causing to fall into ruin","throwing down","placing","be abandoned"]}
+{"cf":"nadānu","pos":"V","gw":"give","senses":["give","giving"]}
+{"cf":"nadāru","pos":"V","gw":"be(come) wild","senses":["be(come) wild"]}
+{"cf":"nagû","pos":"N","gw":"region","senses":["region"]}
+{"cf":"nagāšu","pos":"V","gw":"go to(wards)","senses":["wander about"]}
+{"cf":"nahallu","pos":"N","gw":"stream","senses":["stream","gorge"]}
+{"cf":"naklu","pos":"AJ","gw":"skilful","senses":["skilful"]}
+{"cf":"nakriš","pos":"AV","gw":"like an enemy","senses":["like an enemy"]}
+{"cf":"nakru","pos":"N","gw":"enemy","senses":["enemy"]}
+{"cf":"nakāpu","pos":"V","gw":"push","senses":["advance repeatedly in battle","butt each other"]}
+{"cf":"nakāru","pos":"V","gw":"be(come) different","senses":["change","changing","be changed","keep changing"]}
+{"cf":"nakāsu","pos":"V","gw":"cut","senses":["cut off","cut","breach repeatedly","cut down","kill"]}
+{"cf":"namrāṣu","pos":"N","gw":"hardship","senses":["hardship"]}
+{"cf":"namurratu","pos":"N","gw":"awe-inspiring radiance","senses":["awe-inspiring radiance"]}
+{"cf":"namṣāru","pos":"N","gw":"sword","senses":["sword"]}
+{"cf":"naparšudu","pos":"V","gw":"flee","senses":["escape","flee","fall into desuetude","escaping"]}
+{"cf":"napharu","pos":"N","gw":"total","senses":["entirety","total"]}
+{"cf":"napištu","pos":"N","gw":"throat","senses":["life"]}
+{"cf":"naprušu","pos":"V","gw":"fly","senses":["fly"]}
+{"cf":"napālu","pos":"V","gw":"dig out","senses":["demolish","have dug out"]}
+{"cf":"naqmītu","pos":"N","gw":"burning","senses":["burning"]}
+{"cf":"naqû","pos":"V","gw":"pour (a libation)","senses":["make (an offering)"]}
+{"cf":"naqāru","pos":"V","gw":"demolish","senses":["demolish","demolishing"]}
+{"cf":"narkabtu","pos":"N","gw":"chariot","senses":["chariot"]}
+{"cf":"narû","pos":"N","gw":"stele","senses":["stele","foundation document"]}
+{"cf":"nasqu","pos":"AJ","gw":"chosen","senses":["chosen","precious"]}
+{"cf":"nasāhu","pos":"V","gw":"tear out","senses":["remove","tear out","be torn out"]}
+{"cf":"nasīku","pos":"N","gw":"sheikh","senses":["tribal leader"]}
+{"cf":"natbāku","pos":"N","gw":"pouring","senses":["(mountain) gully"]}
+{"cf":"nawru","pos":"AJ","gw":"bright","senses":["bright"]}
+{"cf":"nawû","pos":"V","gw":"turn into desert","senses":["lay waste"]}
+{"cf":"nawāru","pos":"V","gw":"be(come) bright","senses":["make bright","brightening","be(come) bright"]}
+{"cf":"našpartu","pos":"N","gw":"message","senses":["message"]}
+{"cf":"našû","pos":"V","gw":"lift","senses":["carry","make carry","lift","raise someone up","rising","rise oneself up","carrying","raise"]}
+{"cf":"našāqu","pos":"V","gw":"kiss","senses":["kiss"]}
+{"cf":"naʾādu","pos":"V","gw":"be(come) attentive","senses":["be attentive"]}
+{"cf":"naṣmadu","pos":"N","gw":"harness","senses":["yoked team"]}
+{"cf":"naṣāru","pos":"V","gw":"guard","senses":["protecting","guard","observe","appoint a guard over","keep"]}
+{"cf":"naṭālu","pos":"V","gw":"look","senses":["look","be seen","see"]}
+{"cf":"nebrītu","pos":"N","gw":"hunger(-ration)","senses":["hunger"]}
+{"cf":"nesû","pos":"AJ","gw":"far","senses":["distant"]}
+{"cf":"nibītu","pos":"N","gw":"naming","senses":["name","invocation","naming","(one) nominated by"]}
+{"cf":"nigiṣṣu","pos":"N","gw":"crack","senses":["crevice"]}
+{"cf":"nikiltu","pos":"N","gw":"skill","senses":["artful design","cleverness"]}
+{"cf":"niksu","pos":"N","gw":"cutting (off)","senses":["breach"]}
+{"cf":"nisiqtu","pos":"N","gw":"selection","senses":["selection"]}
+{"cf":"nišu","pos":"N","gw":"people","senses":["people"]}
+{"cf":"niṣirtu","pos":"N","gw":"treasure","senses":["treasure","secret","hypsoma"]}
+{"cf":"nukkulu","pos":"AJ","gw":"skilfully made","senses":["skilfully made"]}
+{"cf":"nukuššû","pos":"N","gw":"(a door fitting)","senses":["(a door fitting)"]}
+{"cf":"nulliātu","pos":"N","gw":"maliciousness","senses":["maliciousness"]}
+{"cf":"nêru","pos":"V","gw":"strike","senses":["kill"]}
+{"cf":"nêʾu","pos":"V","gw":"turn back","senses":["turn back"]}
+{"cf":"nādu","pos":"N","gw":"(water-)skin","senses":["(water-)skin"]}
+{"cf":"nāgiru","pos":"N","gw":"(town) crier","senses":["herald"]}
+{"cf":"nāriš","pos":"AV","gw":"like a river","senses":["like a river"]}
+{"cf":"nārtu","pos":"N","gw":"female musician","senses":["female musician"]}
+{"cf":"nāru","pos":"N","gw":"musician","senses":["watercourse","musician","river"]}
+{"cf":"nāṣiru","pos":"N","gw":"guard","senses":["guard"]}
+{"cf":"nēhu","pos":"AJ","gw":"calm","senses":["peaceful"]}
+{"cf":"nēmedu","pos":"N","gw":"that on which one leans","senses":["(back)rest","socle"]}
+{"cf":"nēpeštu","pos":"N","gw":"work(manship)","senses":["work(manship)"]}
+{"cf":"nērebu","pos":"N","gw":"entrance","senses":["entrance","(mountain) pass","entering"]}
+{"cf":"nību","pos":"N","gw":"naming","senses":["number"]}
+{"cf":"nīqu","pos":"N","gw":"offering","senses":["offering"]}
+{"cf":"nīru","pos":"N","gw":"yoke","senses":["yoke"]}
+{"cf":"nītu","pos":"N","gw":"encirclement","senses":["encirclement"]}
+{"cf":"nīšu","pos":"N","gw":"(oath on the) life","senses":["lifting","(oath on the) life"]}
+{"cf":"pagru","pos":"N","gw":"body","senses":["corpse","body"]}
+{"cf":"pahāru","pos":"V","gw":"gather","senses":["gather"]}
+{"cf":"palû","pos":"N","gw":"reign (of a king)","senses":["reign (of a king)","regnal year","dynasty"]}
+{"cf":"palāhu","pos":"V","gw":"be(come) afraid","senses":["be(come) afraid","reverence","inspiring awe","revere"]}
+{"cf":"palāqu","pos":"V","gw":"slaughter","senses":["slaughter"]}
+{"cf":"palāsu","pos":"V","gw":"look at","senses":["look at","glance","discover"]}
+{"cf":"palāšu","pos":"V","gw":"pierce","senses":["pierce"]}
+{"cf":"paqādu","pos":"V","gw":"entrust","senses":["reviewing","entrust","review","appoint","be careful"]}
+{"cf":"parakku","pos":"N","gw":"dais","senses":["dais"]}
+{"cf":"parzillu","pos":"N","gw":"iron","senses":["iron"]}
+{"cf":"parû","pos":"N","gw":"mule","senses":["mule"]}
+{"cf":"parāru","pos":"V","gw":"break up","senses":["scatter"]}
+{"cf":"parāsu","pos":"V","gw":"stop","senses":["divert","stop","block","decide","ban","cut off"]}
+{"cf":"parāʾu","pos":"V","gw":"cut through","senses":["cut through"]}
+{"cf":"paršu","pos":"N","gw":"excrement","senses":["excrement"]}
+{"cf":"parṣu","pos":"N","gw":"rite","senses":["rite","divine office"]}
+{"cf":"paspasu","pos":"N","gw":"duck","senses":["duck"]}
+{"cf":"patru","pos":"N","gw":"knife","senses":["knife"]}
+{"cf":"pašqiš","pos":"AV","gw":"with great effort","senses":["with great effort"]}
+{"cf":"pašqu","pos":"AJ","gw":"narrow","senses":["difficult"]}
+{"cf":"pašru","pos":"AJ","gw":"apportioned","senses":["appeased"]}
+{"cf":"pašāhu","pos":"V","gw":"be(come) at rest","senses":["pacifying","pacify","repair","be(come) at rest","become pacified","allow to rest"]}
+{"cf":"pašāšu","pos":"V","gw":"anoint","senses":["anoint"]}
+{"cf":"paṭāru","pos":"V","gw":"untie","senses":["have incised","dismantle","loosen","loosening","ease"]}
+{"cf":"pelludû","pos":"N","gw":"ritual","senses":["ritual"]}
+{"cf":"petû","pos":"AJ","gw":"open","senses":["open"]}
+{"cf":"petû","pos":"V","gw":"open","senses":["open","make open up","have an opening made","opening","be opened","impart (information)"]}
+{"cf":"peṣû","pos":"AJ","gw":"white","senses":["white"]}
+{"cf":"pilšu","pos":"N","gw":"breach","senses":["breach"]}
+{"cf":"piqittu","pos":"N","gw":"provisioning","senses":["provisions"]}
+{"cf":"pitqu","pos":"N","gw":"brickwork","senses":["refining process","cast","cast metalwork","brickwork"]}
+{"cf":"pitqudu","pos":"AJ","gw":"prudent","senses":["circumspect","trustworthy"]}
+{"cf":"puhru","pos":"N","gw":"assembly","senses":["assembly"]}
+{"cf":"pulhu","pos":"N","gw":"terror","senses":["terror"]}
+{"cf":"puluhtu","pos":"N","gw":"awesomeness","senses":["fear"]}
+{"cf":"pušqu","pos":"N","gw":"distress","senses":["hardship"]}
+{"cf":"pû","pos":"N","gw":"mouth","senses":["mouth","proportion","command","wording"]}
+{"cf":"pālihu","pos":"N","gw":"one who reveres","senses":["one who reveres","one who fears"]}
+{"cf":"pāna","pos":"AV","gw":"formerly","senses":["formerly"]}
+{"cf":"pānu","pos":"N","gw":"front","senses":["front","past","face","surface","forward","before"]}
+{"cf":"pāriʾu","pos":"N","gw":"one who cuts through","senses":["one who cuts through"]}
+{"cf":"pāṭu","pos":"N","gw":"edge","senses":["border"]}
+{"cf":"pīhātu","pos":"N","gw":"post","senses":["governor","province"]}
+{"cf":"pīlu","pos":"N","gw":"limestone","senses":["limestone"]}
+{"cf":"pīqu","pos":"AJ","gw":"narrow","senses":["narrow"]}
+{"cf":"pīru","pos":"N","gw":"elephant","senses":["elephant"]}
+{"cf":"pūtu","pos":"N","gw":"forehead","senses":["side","frontpiece"]}
+{"cf":"qablu","pos":"N","gw":"battle","senses":["centre","battle","hips"]}
+{"cf":"qabû","pos":"V","gw":"say","senses":["command","say","speaking","be said"]}
+{"cf":"qamû","pos":"V","gw":"burn (up)","senses":["burn (up)"]}
+{"cf":"qaqqadu","pos":"N","gw":"head","senses":["head"]}
+{"cf":"qaqqaru","pos":"N","gw":"ground","senses":["distance","(plot of) ground","ground","site","earth","territory","stretch of land"]}
+{"cf":"qardu","pos":"AJ","gw":"valiant","senses":["valiant"]}
+{"cf":"qarāru","pos":"V","gw":"writhe","senses":["grovel"]}
+{"cf":"qaštu","pos":"N","gw":"bow","senses":["bow","archer"]}
+{"cf":"qerbu","pos":"N","gw":"centre","senses":["interior","inside"]}
+{"cf":"qerēbu","pos":"V","gw":"be(come) close","senses":["approach","are close to each other","present"]}
+{"cf":"qibītu","pos":"N","gw":"speech","senses":["command","speech"]}
+{"cf":"qinnu","pos":"N","gw":"nest","senses":["nest","clan","den"]}
+{"cf":"qinû","pos":"N","gw":"envy","senses":["envy"]}
+{"cf":"qiššû","pos":"N","gw":"cucumber","senses":["cucumber"]}
+{"cf":"quppu","pos":"N","gw":"box","senses":["cage"]}
+{"cf":"qurbūtu","pos":"N","gw":"closeness","senses":["bodyguard"]}
+{"cf":"qurādu","pos":"N","gw":"hero","senses":["warrior"]}
+{"cf":"qutru","pos":"N","gw":"smoke","senses":["smoke"]}
+{"cf":"qâpu","pos":"V","gw":"fall down","senses":["fall down"]}
+{"cf":"qûʾiš","pos":"AV","gw":"like threads","senses":["like threads"]}
+{"cf":"qātu","pos":"N","gw":"hand","senses":["hand"]}
+{"cf":"qīpu","pos":"N","gw":"believable one","senses":["representative"]}
+{"cf":"rabû","pos":"AJ","gw":"great","senses":["great","large","tall","senior","elder","old"]}
+{"cf":"rabû","pos":"N","gw":"great one","senses":["old one","noble","chief","adulthood"]}
+{"cf":"rabû","pos":"V","gw":"be(come) big","senses":["enlarge","make surpassing","grow up"]}
+{"cf":"radādu","pos":"V","gw":"pursue","senses":["pursue"]}
+{"cf":"raggu","pos":"N","gw":"wicked person","senses":["wicked person"]}
+{"cf":"rahāṣu","pos":"V","gw":"trust","senses":["encourage","trust","be devastated","flood"]}
+{"cf":"rakbû","pos":"N","gw":"messenger","senses":["messenger"]}
+{"cf":"raksu","pos":"AJ","gw":"tied","senses":["tied","tight"]}
+{"cf":"rakābu","pos":"V","gw":"ride","senses":["ride","load onto a boat","embrace something","load"]}
+{"cf":"rakāsu","pos":"V","gw":"tie","senses":["bind","construct","fasten","arrange in order","get ready","tie on"]}
+{"cf":"ramû","pos":"V","gw":"be(come) soft","senses":["establish (a residence)","occupy","be(come) loose","set in place","take up a residence"]}
+{"cf":"ramānu","pos":"N","gw":"self","senses":["self","one's own"]}
+{"cf":"rappu","pos":"N","gw":"(neck) stock","senses":["(neck) stock"]}
+{"cf":"rapāsu","pos":"V","gw":"beat","senses":["beat"]}
+{"cf":"rapāšu","pos":"V","gw":"be(come) broad","senses":["expand","increase","expanding"]}
+{"cf":"rapšu","pos":"AJ","gw":"wide","senses":["wide","extensive"]}
+{"cf":"rasābu","pos":"V","gw":"smite","senses":["smite","smiting"]}
+{"cf":"rašubbatu","pos":"N","gw":"awesomeness","senses":["awesomeness"]}
+{"cf":"rašû","pos":"AJ","gw":"acquired","senses":["acquired"]}
+{"cf":"rašû","pos":"V","gw":"acquire","senses":["come to have","acquire","possessing","allow someone to acquire","coming to have"]}
+{"cf":"raṣāpu","pos":"V","gw":"erect","senses":["build"]}
+{"cf":"rebû","pos":"AJ","gw":"fourth","senses":["fourth"]}
+{"cf":"redû","pos":"V","gw":"accompany","senses":["add","make (a fluid) flow","lead","travel","pursue","cause to flow out"]}
+{"cf":"retû","pos":"V","gw":"drive in","senses":["install","fix in place","set in place"]}
+{"cf":"ridûtu","pos":"N","gw":"appropriation","senses":["succession","successor","domain"]}
+{"cf":"rigmu","pos":"N","gw":"voice","senses":["sound"]}
+{"cf":"rikistu","pos":"N","gw":"decree","senses":["conspiracy"]}
+{"cf":"rimītu","pos":"N","gw":"residence","senses":["residence"]}
+{"cf":"ritmuku","pos":"AJ","gw":"bathed","senses":["bathed"]}
+{"cf":"ritpāšu","pos":"AJ","gw":"extended","senses":["vast","extended"]}
+{"cf":"rittu","pos":"N","gw":"hand","senses":["hand"]}
+{"cf":"rubû","pos":"N","gw":"ruler","senses":["ruler","noble","prince"]}
+{"cf":"rubûtu","pos":"N","gw":"rulership","senses":["rulership"]}
+{"cf":"rukkusu","pos":"AJ","gw":"joined","senses":["harnessed"]}
+{"cf":"rukūbu","pos":"N","gw":"vehicle","senses":["vehicle","mount"]}
+{"cf":"ruššû","pos":"AJ","gw":"red","senses":["red"]}
+{"cf":"râmu","pos":"V","gw":"love","senses":["love"]}
+{"cf":"rîtu","pos":"N","gw":"pasture","senses":["pasture"]}
+{"cf":"rākibu","pos":"N","gw":"rider","senses":["rider"]}
+{"cf":"rāʾimu","pos":"N","gw":"one who loves","senses":["one who loves"]}
+{"cf":"rēmu","pos":"N","gw":"womb","senses":["compassion"]}
+{"cf":"rēmēnû","pos":"AJ","gw":"merciful","senses":["merciful"]}
+{"cf":"rēštu","pos":"N","gw":"beginning","senses":["first fruits","first rank"]}
+{"cf":"rēštû","pos":"AJ","gw":"first","senses":["firstborn","first","foremost"]}
+{"cf":"rēšu","pos":"N","gw":"head","senses":["head","summit","beginning","slave","front end"]}
+{"cf":"rēʾû","pos":"N","gw":"shepherd","senses":["shepherd"]}
+{"cf":"rēʾûtu","pos":"N","gw":"shepherdship","senses":["shepherdship"]}
+{"cf":"rēṣu","pos":"N","gw":"helper","senses":["helper"]}
+{"cf":"rēṣūtu","pos":"N","gw":"help","senses":["assistance"]}
+{"cf":"rīdu","pos":"N","gw":"common sense","senses":["persecution"]}
+{"cf":"rīmu","pos":"N","gw":"wild bull","senses":["wild bull"]}
+{"cf":"rīmāniš","pos":"AV","gw":"like a wild bull","senses":["like a wild bull"]}
+{"cf":"rīštu","pos":"N","gw":"exultation","senses":["exultation"]}
+{"cf":"rūqu","pos":"AJ","gw":"distant","senses":["distant","unfathomable"]}
+{"cf":"rūqu","pos":"N","gw":"distant one","senses":["faraway place"]}
+{"cf":"sadāru","pos":"V","gw":"place in order","senses":["(do something) regularly","arrange something properly","being regular","place in order","placing in order"]}
+{"cf":"sahāpu","pos":"V","gw":"envelop","senses":["overwhelm","envelop","make envelop"]}
+{"cf":"sahāru","pos":"V","gw":"go around","senses":["surround","seek to help","turn back","keep turning around","turn towards"]}
+{"cf":"sakāpu","pos":"V","gw":"push down","senses":["overthrow","overthrowing"]}
+{"cf":"salīmiš","pos":"AV","gw":"in peace","senses":["in peace"]}
+{"cf":"salīmu","pos":"N","gw":"peace","senses":["peace","divine pardon"]}
+{"cf":"samānû","pos":"AJ","gw":"eighth","senses":["eighth"]}
+{"cf":"sanāqu","pos":"V","gw":"check","senses":["checking","check"]}
+{"cf":"sapsapu","pos":"N","gw":"moustache","senses":["lip"]}
+{"cf":"sapāhu","pos":"V","gw":"scatter","senses":["scatter","scattering"]}
+{"cf":"sariyam","pos":"N","gw":"(coat of) armour","senses":["(coat of) armour"]}
+{"cf":"sarmāʾu","pos":"N","gw":"(fore)arm","senses":["yoke"]}
+{"cf":"sattukku","pos":"N","gw":"regular delivery","senses":["regular delivery"]}
+{"cf":"sebû","pos":"AJ","gw":"seventh","senses":["seventh"]}
+{"cf":"sehû","pos":"V","gw":"rise up","senses":["rise up","wreak"]}
+{"cf":"sekretu","pos":"N","gw":"enclosed (woman)","senses":["enclosed (woman)"]}
+{"cf":"serrēmu","pos":"N","gw":"onager","senses":["onager"]}
+{"cf":"sidirtu","pos":"N","gw":"row","senses":["line of battle"]}
+{"cf":"sidru","pos":"N","gw":"row","senses":["line of battle","row"]}
+{"cf":"sihirtu","pos":"N","gw":"circumference","senses":["entirety"]}
+{"cf":"simtu","pos":"N","gw":"appropriate symbol","senses":["appropriate symbol","appropriate procedure","representation","specification(s)","something appropriate"]}
+{"cf":"simānu","pos":"N","gw":"(right) occasion","senses":["season"]}
+{"cf":"sinništu","pos":"N","gw":"woman","senses":["female","woman"]}
+{"cf":"siparru","pos":"N","gw":"bronze","senses":["bronze"]}
+{"cf":"sipittu","pos":"N","gw":"mourning (rites)","senses":["mourning (rites)"]}
+{"cf":"sisû","pos":"N","gw":"horse","senses":["horse"]}
+{"cf":"sittūtu","pos":"N","gw":"those remaining","senses":["those remaining"]}
+{"cf":"siāqu","pos":"V","gw":"be(come) narrow","senses":["reduce"]}
+{"cf":"suhhurtu","pos":"N","gw":"retreat","senses":["retreat"]}
+{"cf":"sukannīnu","pos":"N","gw":"dove","senses":["dove"]}
+{"cf":"suluppu","pos":"N","gw":"date","senses":["date"]}
+{"cf":"summatu","pos":"N","gw":"(female) dove","senses":["(female) dove"]}
+{"cf":"supû","pos":"N","gw":"prayer","senses":["prayer"]}
+{"cf":"surrātu","pos":"N","gw":"lies","senses":["lies"]}
+{"cf":"sāhiru","pos":"N","gw":"turning","senses":["searcher","surrounding"]}
+{"cf":"sāpinu","pos":"N","gw":"flattener","senses":["flattener"]}
+{"cf":"sīhu","pos":"N","gw":"rebellion","senses":["rebellion"]}
+{"cf":"tabrītu","pos":"N","gw":"(nocturnal) vision","senses":["admiration"]}
+{"cf":"tabāku","pos":"V","gw":"heap up","senses":["pour (out)","be poured (out)","be poured","drain"]}
+{"cf":"tahluptu","pos":"N","gw":"armor","senses":["covering"]}
+{"cf":"tahtû","pos":"N","gw":"defeat","senses":["defeat"]}
+{"cf":"takkassu","pos":"N","gw":"unworked block","senses":["unworked block"]}
+{"cf":"taklu","pos":"AJ","gw":"reliable","senses":["trusted"]}
+{"cf":"taklīmu","pos":"N","gw":"(a food-offering)","senses":["(a food-offering)"]}
+{"cf":"takālu","pos":"V","gw":"trust","senses":["trust","entrust"]}
+{"cf":"tamhāru","pos":"N","gw":"battle","senses":["battle"]}
+{"cf":"tamlīu","pos":"N","gw":"fill","senses":["terrace"]}
+{"cf":"tamû","pos":"V","gw":"take an oath","senses":["take an oath"]}
+{"cf":"tamāhu","pos":"V","gw":"grasp","senses":["grasp","make grasp"]}
+{"cf":"tamšīlu","pos":"N","gw":"likeness","senses":["replica"]}
+{"cf":"tappû","pos":"N","gw":"partner","senses":["partner"]}
+{"cf":"tappûtu","pos":"N","gw":"common cause","senses":["assistance"]}
+{"cf":"tapšuhtu","pos":"N","gw":"rest","senses":["rest"]}
+{"cf":"tarbuʾtu","pos":"N","gw":"dust","senses":["dust"]}
+{"cf":"tarbītu","pos":"N","gw":"child rearing","senses":["product of"]}
+{"cf":"tarāku","pos":"V","gw":"switch a whip","senses":["throb","have someone wield (a tool)"]}
+{"cf":"tarāṣu","pos":"V","gw":"stretch a (measuring) cord","senses":["roof","stretch out","arrange"]}
+{"cf":"tarṣu","pos":"N","gw":"before","senses":["at the time of"]}
+{"cf":"taskarinnu","pos":"N","gw":"box tree","senses":["boxwood"]}
+{"cf":"tawwertu","pos":"N","gw":"(a type of agricultural land)","senses":["surrounding territory"]}
+{"cf":"tayyartu","pos":"N","gw":"return","senses":["return"]}
+{"cf":"tayyāru","pos":"N","gw":"pity","senses":["mercy"]}
+{"cf":"tazzimtu","pos":"N","gw":"complaint","senses":["complaint"]}
+{"cf":"tašgertu","pos":"N","gw":"deceit","senses":["deceit"]}
+{"cf":"temmēnu","pos":"N","gw":"foundation","senses":["foundation"]}
+{"cf":"tibku","pos":"N","gw":"course of bricks","senses":["course of bricks"]}
+{"cf":"tibûtu","pos":"N","gw":"levy","senses":["swarming"]}
+{"cf":"tikiltu","pos":"N","gw":"encouragement","senses":["encouragement"]}
+{"cf":"tikku","pos":"N","gw":"nape of the neck","senses":["nape of the neck"]}
+{"cf":"tiklu","pos":"N","gw":"help","senses":["help"]}
+{"cf":"tillatu","pos":"N","gw":"auxiliaries","senses":["auxiliaries"]}
+{"cf":"tillu","pos":"N","gw":"(military) equipment","senses":["(military) equipment"]}
+{"cf":"tilpānu","pos":"N","gw":"bow","senses":["bow"]}
+{"cf":"tizqāru","pos":"N","gw":"supreme one","senses":["supreme one"]}
+{"cf":"tiālu","pos":"N","gw":"white cedar","senses":["white cedar"]}
+{"cf":"tiāmtu","pos":"N","gw":"sea","senses":["sea"]}
+{"cf":"tukultu","pos":"N","gw":"trust","senses":["help","trust"]}
+{"cf":"tuqumtu","pos":"N","gw":"battle","senses":["battle"]}
+{"cf":"târu","pos":"V","gw":"turn","senses":["return","turn","turn into","do again","take possession of something","returning","repel","closing","turn back","turning"]}
+{"cf":"tāhāzu","pos":"N","gw":"battle","senses":["battle"]}
+{"cf":"tāmartu","pos":"N","gw":"spectacle","senses":["audience-gift","appearance","spectacle"]}
+{"cf":"tārû","pos":"N","gw":"male nursemaid","senses":["male nursemaid"]}
+{"cf":"tēbû","pos":"AJ","gw":"pulsating","senses":["set in motion"]}
+{"cf":"tēnû","pos":"N","gw":"change (of clothing)","senses":["replacement"]}
+{"cf":"tību","pos":"N","gw":"attack","senses":["attack"]}
+{"cf":"tīlu","pos":"N","gw":"(ruin) mound","senses":["(ruin) mound"]}
+{"cf":"tīru","pos":"N","gw":"courtier","senses":["courtier"]}
+{"cf":"u","pos":"CNJ","gw":"and","senses":["and"]}
+{"cf":"ubānu","pos":"N","gw":"finger","senses":["finger"]}
+{"cf":"uggatu","pos":"N","gw":"anger","senses":["anger"]}
+{"cf":"ul","pos":"MOD","gw":"not","senses":["not"]}
+{"cf":"ulla","pos":"AV","gw":"distant time","senses":["earliest times"]}
+{"cf":"ullânu","pos":"AV","gw":"there","senses":["before"]}
+{"cf":"ulṣu","pos":"N","gw":"pleasure","senses":["pleasure"]}
+{"cf":"umma","pos":"PRP","gw":"saying","senses":["saying"]}
+{"cf":"ummiānu","pos":"N","gw":"investor","senses":["craftsman"]}
+{"cf":"ummānu","pos":"N","gw":"military force","senses":["army","troops"]}
+{"cf":"umunnû","pos":"N","gw":"blood","senses":["blood"]}
+{"cf":"unūtu","pos":"N","gw":"merchandise","senses":["utensils","equipment"]}
+{"cf":"urbu","pos":"N","gw":"(a work gang)","senses":["auxiliary force"]}
+{"cf":"urhu","pos":"N","gw":"road","senses":["road"]}
+{"cf":"urinnu","pos":"N","gw":"eagle","senses":["eagle","standard"]}
+{"cf":"urqītu","pos":"N","gw":"greenery","senses":["vegetation"]}
+{"cf":"urruhiš","pos":"AV","gw":"speedily","senses":["speedily"]}
+{"cf":"utnēnu","pos":"N","gw":"prayer","senses":["prayer"]}
+{"cf":"uznu","pos":"N","gw":"ear","senses":["wisdom","ear"]}
+{"cf":"ušallu","pos":"N","gw":"lowland","senses":["river-flats"]}
+{"cf":"ušû","pos":"N","gw":"diorite","senses":["ebony"]}
+{"cf":"uššu","pos":"N","gw":"foundation","senses":["foundation"]}
+{"cf":"wabālu","pos":"V","gw":"carry","senses":["consider thoroughly","send","carry off","carry","direct","displace","spend","bring"]}
+{"cf":"wadû","pos":"V","gw":"know","senses":["be identified","make known"]}
+{"cf":"waqru","pos":"AJ","gw":"rare","senses":["valuable","precious"]}
+{"cf":"waqû","pos":"V","gw":"wait (for)","senses":["wait (for)"]}
+{"cf":"wardu","pos":"N","gw":"slave","senses":["servant"]}
+{"cf":"wardūtu","pos":"N","gw":"slavery","senses":["vassalage"]}
+{"cf":"warhu","pos":"N","gw":"month","senses":["month"]}
+{"cf":"warki","pos":"PRP","gw":"after","senses":["behind","after"]}
+{"cf":"warkû","pos":"AJ","gw":"rear","senses":["later"]}
+{"cf":"warkû","pos":"N","gw":"rear one","senses":["rear guard","back","the latter"]}
+{"cf":"warkānu","pos":"AV","gw":"later","senses":["later"]}
+{"cf":"warkītu","pos":"N","gw":"posterity","senses":["future"]}
+{"cf":"warû","pos":"V","gw":"lead","senses":["lead","bring","looking after","begin action against","look after"]}
+{"cf":"warādu","pos":"V","gw":"go down","senses":["bring down","go down"]}
+{"cf":"watartu","pos":"N","gw":"excess","senses":["addition"]}
+{"cf":"watmanu","pos":"N","gw":"cella","senses":["cella"]}
+{"cf":"watmu","pos":"N","gw":"hatchling","senses":["hatchling"]}
+{"cf":"wašābu","pos":"V","gw":"sit (down)","senses":["make sit","settle","sit","making occupy","occupation","make reside","dwelling"]}
+{"cf":"wašāru","pos":"V","gw":"sink down","senses":["abandon","release","leave","spare"]}
+{"cf":"waṣpu","pos":"N","gw":"sling","senses":["sling"]}
+{"cf":"waṣû","pos":"V","gw":"go out","senses":["bring out","exiting","go out","go forth","escape","come out","releasing","make attain"]}
+{"cf":"werû","pos":"N","gw":"copper","senses":["copper"]}
+{"cf":"wuššuru","pos":"AJ","gw":"exempt","senses":["freed","abandoned"]}
+{"cf":"wâru","pos":"V","gw":"go (up to)","senses":["send","govern","going","go (up to)"]}
+{"cf":"wāšibu","pos":"N","gw":"inhabitant","senses":["inhabitant","one who sits"]}
+{"cf":"wēdu","pos":"N","gw":"single one","senses":["single one"]}
+{"cf":"yašibu","pos":"N","gw":"battering-ram","senses":["battering-ram"]}
+{"cf":"yâti","pos":"IP","gw":"me","senses":["me"]}
+{"cf":"zakāru","pos":"V","gw":"speak","senses":["name","swear","discuss","make swear","speak","invoke"]}
+{"cf":"zanānu","pos":"V","gw":"rain","senses":["make rain","rain"]}
+{"cf":"zaqru","pos":"AJ","gw":"high","senses":["high"]}
+{"cf":"zaqtu","pos":"AJ","gw":"pointed","senses":["pointed"]}
+{"cf":"zenû","pos":"V","gw":"be(come) angry","senses":["be angry","make angry"]}
+{"cf":"zikaru","pos":"N","gw":"male","senses":["male"]}
+{"cf":"zikru","pos":"N","gw":"utterance","senses":["name","utterance"]}
+{"cf":"ziāqu","pos":"V","gw":"blow","senses":["blow","blowing"]}
+{"cf":"zumru","pos":"N","gw":"body","senses":["body"]}
+{"cf":"zunnu","pos":"N","gw":"rain","senses":["rain"]}
+{"cf":"zuqtu","pos":"N","gw":"mountain peak","senses":["mountain peak"]}
+{"cf":"zû","pos":"N","gw":"excrement","senses":["excrement"]}
+{"cf":"zāninu","pos":"N","gw":"provisioner","senses":["provisioner"]}
+{"cf":"zāratu","pos":"N","gw":"tent","senses":["tent"]}
+{"cf":"zāwiānu","pos":"N","gw":"enemy","senses":["enemy"]}
+{"cf":"zāʾeru","pos":"N","gw":"enemy","senses":["enemy"]}
+{"cf":"zēru","pos":"N","gw":"seed(s)","senses":["seed","offspring","hostile one"]}
+{"cf":"zūku","pos":"N","gw":"infantry","senses":["infantry"]}
+{"cf":"āliku","pos":"N","gw":"goer","senses":["goer"]}
+{"cf":"ālu","pos":"N","gw":"city","senses":["city"]}
+{"cf":"āmeru","pos":"N","gw":"one who sees","senses":["one who sees"]}
+{"cf":"ēdiš","pos":"AV","gw":"alone","senses":["alone"]}
+{"cf":"ēkallu","pos":"N","gw":"palace","senses":["palace","palatial hall"]}
+{"cf":"ēm","pos":"PRP","gw":"wherever","senses":["wherever"]}
+{"cf":"ēpišu","pos":"N","gw":"doer","senses":["doer","one who fashions","builder","one who performs"]}
+{"cf":"īnu","pos":"N","gw":"eye","senses":["eye","spring"]}
+{"cf":"ša","pos":"DET","gw":"of","senses":["of","concerning","to","with"]}
+{"cf":"ša","pos":"REL","gw":"that","senses":["that","who","whose","when"]}
+{"cf":"šaddûʾa","pos":"N","gw":"mountain-dweller","senses":["mountain-dweller"]}
+{"cf":"šadlu","pos":"AJ","gw":"broad","senses":["broad","extensive"]}
+{"cf":"šadû","pos":"N","gw":"mountain","senses":["mountain","east"]}
+{"cf":"šadāhu","pos":"V","gw":"walk forward","senses":["pass along","march","maneuvering"]}
+{"cf":"šagāmu","pos":"V","gw":"roar","senses":["roar"]}
+{"cf":"šahāṭu","pos":"V","gw":"jump (on)","senses":["jump about","make jump","tear off"]}
+{"cf":"šakkanakku","pos":"N","gw":"(military) governor","senses":["(military) governor"]}
+{"cf":"šakānu","pos":"V","gw":"put","senses":["establish","place","be established","deposit","have set up","provide","have placed","be placed","establishing","put","set in place","establishing permanently","hold (a celebration)","constantly establish"]}
+{"cf":"šalamtiš","pos":"AV","gw":"like a corpse","senses":["like a corpse"]}
+{"cf":"šalgu","pos":"N","gw":"snow","senses":["snow"]}
+{"cf":"šalimtu","pos":"N","gw":"well-being","senses":["well-being"]}
+{"cf":"šallatiš","pos":"AV","gw":"as booty","senses":["as booty"]}
+{"cf":"šallatu","pos":"N","gw":"plundered thing(s)","senses":["booty","despoliation","captive"]}
+{"cf":"šalmu","pos":"AJ","gw":"intact","senses":["favourable"]}
+{"cf":"šalû","pos":"V","gw":"submerge oneself in","senses":["cast away","submerge"]}
+{"cf":"šalālu","pos":"V","gw":"carry off","senses":["carry off","plunder","plundering","carrying off"]}
+{"cf":"šalāmu","pos":"V","gw":"be(come) healthy","senses":["well-being","carrying out in full","carry out in full"]}
+{"cf":"šalšu","pos":"AJ","gw":"third","senses":["third"]}
+{"cf":"šamnu","pos":"N","gw":"oil","senses":["oil"]}
+{"cf":"šamru","pos":"AJ","gw":"furious","senses":["furious"]}
+{"cf":"šamû","pos":"N","gw":"heaven","senses":["heaven"]}
+{"cf":"šamāmū","pos":"N","gw":"heavens","senses":["heavens"]}
+{"cf":"šamāru","pos":"V","gw":"rage","senses":["showing mettle","putting (horses) to gallop","constantly praise"]}
+{"cf":"šamšu","pos":"N","gw":"sun","senses":["sun"]}
+{"cf":"šamūtu","pos":"N","gw":"rain","senses":["rain"]}
+{"cf":"šangûtu","pos":"N","gw":"priesthood","senses":["priestly office","priestly duties"]}
+{"cf":"šanû","pos":"AJ","gw":"(an)other","senses":["second","(an)other","deputy","another"]}
+{"cf":"šanānu","pos":"V","gw":"equal","senses":["equal","be equaled"]}
+{"cf":"šaplu","pos":"N","gw":"underside","senses":["beneath","bottom","downstream of"]}
+{"cf":"šaplû","pos":"AJ","gw":"lower","senses":["lower"]}
+{"cf":"šaplānu","pos":"AV","gw":"underneath","senses":["deep down","below","underneath"]}
+{"cf":"šapāku","pos":"V","gw":"heap up","senses":["pour","heap up","store"]}
+{"cf":"šapāru","pos":"V","gw":"send","senses":["send","govern"]}
+{"cf":"šapšāqu","pos":"N","gw":"constraint","senses":["hardship"]}
+{"cf":"šapṣu","pos":"AJ","gw":"recalcitrant","senses":["recalcitrant"]}
+{"cf":"šaqû","pos":"AJ","gw":"high","senses":["high","lofty"]}
+{"cf":"šaqû","pos":"V","gw":"be(come) high","senses":["elevate","soak","elevating","go up high","irrigate","give (drink) to"]}
+{"cf":"šaqāru","pos":"V","gw":"pierce","senses":["pierce"]}
+{"cf":"šarru","pos":"N","gw":"king","senses":["king"]}
+{"cf":"šarrūtu","pos":"N","gw":"kingship","senses":["kingship"]}
+{"cf":"šarāku","pos":"V","gw":"present","senses":["present","presenting"]}
+{"cf":"šarāṭu","pos":"V","gw":"tear","senses":["tear"]}
+{"cf":"šasû","pos":"V","gw":"shout","senses":["call (by name)","shout","call","read aloud","summon"]}
+{"cf":"šattišamma","pos":"AV","gw":"year by year","senses":["yearly"]}
+{"cf":"šattu","pos":"N","gw":"year","senses":["year"]}
+{"cf":"šatû","pos":"V","gw":"drink","senses":["drink","be watered"]}
+{"cf":"šawiru","pos":"N","gw":"ring","senses":["ring"]}
+{"cf":"šaṭru","pos":"AJ","gw":"written","senses":["written"]}
+{"cf":"šaṭāru","pos":"V","gw":"write","senses":["have inscribed","write","inscribe","have written"]}
+{"cf":"šebû","pos":"V","gw":"be(come) full","senses":["be satisfied","satisfaction"]}
+{"cf":"šebēru","pos":"V","gw":"break","senses":["break"]}
+{"cf":"šemû","pos":"AJ","gw":"hearing","senses":["obedient","propitious"]}
+{"cf":"šemû","pos":"V","gw":"hear","senses":["hear","hearing","listen","listening"]}
+{"cf":"šeriktu","pos":"N","gw":"present","senses":["present"]}
+{"cf":"šeššu","pos":"AJ","gw":"sixth","senses":["sixth","one-sixth"]}
+{"cf":"šeʾû","pos":"V","gw":"seek (out)","senses":["seek (out)","constantly seek out"]}
+{"cf":"šibbu","pos":"N","gw":"belt","senses":["belt"]}
+{"cf":"šiddu","pos":"N","gw":"side","senses":["length","side"]}
+{"cf":"šigaru","pos":"N","gw":"(wooden) clamp","senses":["door lock","(neck-)stock"]}
+{"cf":"šiknu","pos":"N","gw":"act of putting","senses":["appearance","things endowed with","appointing","act of putting","arrangement","sediment"]}
+{"cf":"šiltāhu","pos":"N","gw":"arrow","senses":["arrow"]}
+{"cf":"šina","pos":"IP","gw":"they","senses":["they"]}
+{"cf":"šinnu","pos":"N","gw":"tooth","senses":["tooth","ivory"]}
+{"cf":"šipru","pos":"N","gw":"sending","senses":["work","craft","sending","action"]}
+{"cf":"šitimgallu","pos":"N","gw":"master builder","senses":["master builder"]}
+{"cf":"šitkunu","pos":"AJ","gw":"situated","senses":["situated","firmly fixed","established","supplied with"]}
+{"cf":"šittu","pos":"N","gw":"remnant","senses":["remnant"]}
+{"cf":"šiṭru","pos":"N","gw":"(piece of) writing","senses":["(piece of) writing","inscription"]}
+{"cf":"šubtu","pos":"N","gw":"seat","senses":["site","seat","dwelling","place","sheath"]}
+{"cf":"šuglutu","pos":"AJ","gw":"very frightening","senses":["awe-inspiring"]}
+{"cf":"šuklulu","pos":"V","gw":"complete","senses":["complete","completing","make perfect"]}
+{"cf":"šulmāniš","pos":"AV","gw":"in peace","senses":["in peace"]}
+{"cf":"šummannu","pos":"N","gw":"halter","senses":["halter"]}
+{"cf":"šumu","pos":"N","gw":"name","senses":["name","line (of text)"]}
+{"cf":"šumēla","pos":"AV","gw":"on the left","senses":["on the left"]}
+{"cf":"šunu","pos":"IP","gw":"they","senses":["they"]}
+{"cf":"šupšuqu","pos":"AJ","gw":"very laborious","senses":["very laborious"]}
+{"cf":"šurruhu","pos":"AJ","gw":"very proud","senses":["very proud"]}
+{"cf":"šutlumu","pos":"V","gw":"grant generously","senses":["grant generously"]}
+{"cf":"šuttinnu","pos":"N","gw":"bat","senses":["bat"]}
+{"cf":"šuzuzzu","pos":"AJ","gw":"caused to stand up","senses":["forced to endure"]}
+{"cf":"šuāti","pos":"IP","gw":"him","senses":["that"]}
+{"cf":"šâlu","pos":"V","gw":"ask","senses":["ask"]}
+{"cf":"šâtu","pos":"IP","gw":"him","senses":["that"]}
+{"cf":"šâtunu","pos":"IP","gw":"those","senses":["those"]}
+{"cf":"šâšu","pos":"IP","gw":"him","senses":["him","that"]}
+{"cf":"šâṭu","pos":"V","gw":"pull","senses":["pull","ignore"]}
+{"cf":"šêlu","pos":"V","gw":"sharpen","senses":["sharpen"]}
+{"cf":"šāru","pos":"N","gw":"wind","senses":["wind","direction"]}
+{"cf":"šēpu","pos":"N","gw":"foot","senses":["foot"]}
+{"cf":"šīmtu","pos":"N","gw":"what is fixed","senses":["fate"]}
+{"cf":"šīmātiš","pos":"AV","gw":"as fate","senses":["as fate"]}
+{"cf":"šīnātu","pos":"N","gw":"urine","senses":["urine"]}
+{"cf":"šīru","pos":"N","gw":"flesh","senses":["flesh","omen","skin"]}
+{"cf":"šū","pos":"IP","gw":"he","senses":["he","that"]}
+{"cf":"šūlūtu","pos":"N","gw":"(meaning unknown)","senses":["garrison?"]}
+{"cf":"šūnuhiš","pos":"AV","gw":"with much trouble","senses":["with much trouble"]}
+{"cf":"šūru","pos":"N","gw":"bull","senses":["bull"]}
+{"cf":"šūt","pos":"DET","gw":"who(m)","senses":["who(m)","of","those of"]}
+{"cf":"šūtu","pos":"N","gw":"south","senses":["south wind"]}
+{"cf":"šūturu","pos":"AJ","gw":"very great","senses":["surpassing"]}
+{"cf":"ūdu","pos":"N","gw":"distress","senses":["distress"]}
+{"cf":"ūmiš","pos":"AV","gw":"like a storm","senses":["like a storm"]}
+{"cf":"ūmišam","pos":"AV","gw":"daily","senses":["daily"]}
+{"cf":"ūmu","pos":"N","gw":"day","senses":["day"]}
+{"cf":"ūsu","pos":"N","gw":"straight path","senses":["good practice"]}
+{"cf":"ūʾa","pos":"J","gw":"woe!","senses":["woe!"]}
+{"cf":"ūṣu","pos":"N","gw":"arrow","senses":["arrow"]}
+{"cf":"ṣabtu","pos":"AJ","gw":"captured","senses":["drawn up","taken","kept at","seized up"]}
+{"cf":"ṣabātu","pos":"V","gw":"seize","senses":["take","incorporate","make someone hold","seize","set","make someone take","starting","taking","make occupy","seizing"]}
+{"cf":"ṣalmu","pos":"N","gw":"black one","senses":["image","black one"]}
+{"cf":"ṣamdu","pos":"AJ","gw":"bound up","senses":["harnessed","equipped","bound up"]}
+{"cf":"ṣarpiš","pos":"AV","gw":"loud and bitterly","senses":["loud and bitterly"]}
+{"cf":"ṣarāhu","pos":"V","gw":"cry out","senses":["heat up","cry out","heating up"]}
+{"cf":"ṣarāpu","pos":"V","gw":"burn","senses":["dye (red)"]}
+{"cf":"ṣehru","pos":"AJ","gw":"small","senses":["small","young"]}
+{"cf":"ṣehru","pos":"N","gw":"small one","senses":["young one","childhood","lowly person"]}
+{"cf":"ṣehēru","pos":"V","gw":"be(come) small","senses":["reduce","reducing"]}
+{"cf":"ṣidītu","pos":"N","gw":"(travel) provisions","senses":["(travel) provisions"]}
+{"cf":"ṣimdu","pos":"N","gw":"binding","senses":["fixed plan","binding","(yoke-)team"]}
+{"cf":"ṣimittu","pos":"N","gw":"binding","senses":["binding"]}
+{"cf":"ṣubātu","pos":"N","gw":"textile","senses":["garment"]}
+{"cf":"ṣuhhuru","pos":"AJ","gw":"very small","senses":["very small"]}
+{"cf":"ṣullû","pos":"V","gw":"beseech","senses":["beseech"]}
+{"cf":"ṣulūlu","pos":"N","gw":"roof","senses":["protection","roof"]}
+{"cf":"ṣumbu","pos":"N","gw":"wheel","senses":["waggon"]}
+{"cf":"ṣābu","pos":"N","gw":"people","senses":["troops","people"]}
+{"cf":"ṣāltu","pos":"N","gw":"combat","senses":["combat"]}
+{"cf":"ṣēnu","pos":"N","gw":"evil one","senses":["sheep and goats","evil"]}
+{"cf":"ṣēru","pos":"N","gw":"back","senses":["on","open country","to","in addition to","back","against"]}
+{"cf":"ṣīru","pos":"AJ","gw":"exalted","senses":["lofty","exalted","magnificent","high-ranking"]}
+{"cf":"ṣītu","pos":"N","gw":"exit","senses":["issue","place of origin","exit","offspring"]}
+{"cf":"ṣūmu","pos":"N","gw":"thirst","senses":["thirst"]}
+{"cf":"ṭahādu","pos":"V","gw":"thrive","senses":["provide lavishly"]}
+{"cf":"ṭuppu","pos":"N","gw":"tablet","senses":["tablet"]}
+{"cf":"ṭābiš","pos":"AV","gw":"well","senses":["well"]}
+{"cf":"ṭābu","pos":"AJ","gw":"good","senses":["good","sweet","aromatic"]}
+{"cf":"ṭātu","pos":"N","gw":"gift","senses":["bribe"]}
+{"cf":"ṭēmu","pos":"N","gw":"report","senses":["decision","thought","mind","news","understanding"]}
+{"cf":"ṭūbu","pos":"N","gw":"goodness","senses":["goodness"]}
+{"cf":"ṭūdu","pos":"N","gw":"path","senses":["path"]}

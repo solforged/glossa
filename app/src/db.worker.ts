@@ -3,6 +3,7 @@
 // falls back gracefully to in-memory SQLite when OPFS is unavailable (e.g. private browsing).
 import sqlite3InitModule, { type Database, type SAHPoolUtil, type Sqlite3Static } from "@sqlite.org/sqlite-wasm";
 import { decompress as zstdDecompress } from "fzstd";
+import { fold as foldAkk, searchKey as searchKeyAkk } from "../../packs/akk/spelling";
 import { fold as foldAng, searchKey as searchKeyAng } from "../../packs/ang/spelling";
 import { fold as foldAra, searchKey as searchKeyAra } from "../../packs/ara/spelling";
 import { fold as foldChu, searchKey as searchKeyChu } from "../../packs/chu/spelling";
@@ -257,6 +258,7 @@ const corpusHandleCache = new Map<string, CorpusHandleCache>();
 let glossaryCache: { key: string; index: GlossaryIndex } | null = null;
 
 const SPELLING_BY_PACK: Readonly<Record<PackId, HydrationSpelling>> = {
+  akk: { fold: foldAkk, searchKey: searchKeyAkk },
   ang: { fold: foldAng, searchKey: searchKeyAng },
   ara: { fold: foldAra, searchKey: searchKeyAra },
   chu: { fold: foldChu, searchKey: searchKeyChu },
@@ -2390,9 +2392,10 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
           count: a.count,
         };
         // A reading the occurrence's morphology gives (說 yuè; an Egyptian word's hieroglyphs) wins over the lemma's.
-        const { Pinyin, Writing } = parseMorph(a.morph).feats;
+        const { Pinyin, Writing, Signs } = parseMorph(a.morph).feats;
         const reading = Pinyin?.[0] ?? Writing?.[0] ?? glossReadingFor(meta.lang_code, a.gloss);
         if (reading) summary.reading = reading;
+        if (Signs) summary.signs = Signs[0]!;
         analyses[a.id] = summary;
       }
     }

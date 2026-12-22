@@ -12,7 +12,7 @@ export const SECTIONS = [
       { id: "indian", title: "Indian" },
       { id: "chinese", title: "Chinese" },
       { id: "persian-arabic", title: "Persian & Arabic" },
-      { id: "egyptian", title: "Egyptian" },
+      { id: "egyptian", title: "Egypt & Mesopotamia" },
       { id: "romance", title: "French, Italian & Spanish" },
     ],
   },
@@ -47,6 +47,7 @@ export type ShelfId = (typeof SECTIONS)[number]["shelves"][number]["id"];
 
 /** Every language pack id mapped to its stored BCP-47 language code (matches `packs/<id>/index.ts`). */
 export const PACK_CODES = {
+  akk: "akk",
   ang: "ang",
   ara: "ar",
   chu: "cu",
@@ -96,6 +97,7 @@ export const READERS = {
   persian: { pack: "fas", shelf: "persian-arabic" },
   arabic: { pack: "ara", shelf: "persian-arabic" },
   egyptian: { pack: "egy", shelf: "egyptian" },
+  akkadian: { pack: "akk", shelf: "egyptian" },
   italian: { pack: "ita", shelf: "romance" },
   oldfrench: { pack: "fro", shelf: "romance" },
   spanish: { pack: "osp", shelf: "romance" },
