@@ -15,8 +15,9 @@ import { cached as classical } from "../latin/common";
 import { CLEMENTINE_ROWS, clementineRows, DOUAY_PASSAGES, douayRows, JOINED, PARTIAL, RENUMBER } from "./alignment";
 import { BOOKS, collectionOf, type NEW_TESTAMENT, type VulgateBook } from "./books";
 import { CACHE, clementineVerses, HEBREW, parallelAlignment, SEPTUAGINT, WIKTIONARY } from "./fetch";
-import { lemmaOf, MISTAGGED, numbered, RULES } from "./latin";
+import { lemmaOf, numbered, RULES } from "./latin";
 import { parseVpl } from "./lib/vpl";
+import { MISTAGGED } from "./mistagged";
 import { NAMES } from "./names";
 import { site } from "./site";
 import { CLEMENTINE, DOUAY, HEBREW_SHA, SEPTUAGINT_SHA } from "./sources";
@@ -60,7 +61,7 @@ const ORIGIN: Readonly<Record<string, string>> = {
     "and counts a psalm’s title as its first verse.",
   "wisdom": `Jerome did not translate Wisdom, which was written in Greek: ${OLD_LATIN}.`,
   "sirach": `Jerome did not translate Ecclesiasticus: ${OLD_LATIN}. Its first verse begins with the prologue of the ` +
-    "Greek translator, the author’s grandson, which eBible’s Douay-Rheims leaves out.",
+    "Greek translator, the author’s grandson.",
   "lamentations": `${FROM_HEBREW} Its first verse begins with the sentence the Greek sets before the laments (Et factum ` +
     "est, postquam in captivitatem redactus est Israel), which eBible’s Douay-Rheims leaves out; the Hebrew letters " +
     "that head the verses of the first four laments are the alphabet their verses follow.",
@@ -125,8 +126,8 @@ for (const verse of verses) {
     ...token,
     words: token.words.map((word) => {
       const aligned = words[k++]!;
-      const lemma = MISTAGGED[`${word.lemma} ${word.form}`] ?? numbered(word.lemma, word.form, key);
-      return Object.keys(aligned).length ? { ...word, lemma, parallels: aligned } : { ...word, lemma };
+      const [lemma, morph = word.morph] = MISTAGGED[`${word.lemma} ${word.form}`] ?? [numbered(word.lemma, word.form, key)];
+      return Object.keys(aligned).length ? { ...word, lemma, morph, parallels: aligned } : { ...word, lemma, morph };
     }),
   }));
   const verses = supplement.get(verse.book) ?? new Map<string, readonly SupplementToken[]>();
@@ -136,8 +137,9 @@ for (const verse of verses) {
 if (unpaired.size) throw new Error(`Alignments pair verses the Clementine lacks: ${[...unpaired].join(", ")}`);
 
 const wiktionary = new Wiktionary(await Bun.file(WIKTIONARY).text(), { fold, lemmasOnly: true });
-// PROIEL lists the reflexive as se, the classical reader as sui.
-const treebankLemma = (lemma: string) => (lemma === "se" ? "sui" : lemmaOf(lemma, (key) => wiktionary.has(key)));
+// PROIEL lists the reflexive as se, the classical reader as sui; and it misspells two lemmas.
+const PROIEL_LEMMAS: Readonly<Record<string, string>> = { se: "sui", testimentum: "testamentum", reminisco: "reminiscor" };
+const treebankLemma = (lemma: string) => PROIEL_LEMMAS[lemma] ?? lemmaOf(lemma, (key) => wiktionary.has(key));
 const lemmas = new LatinLemmas([
   ...parseProiel(await read("proiel/latin-nt.xml")).divisions
     .flatMap((d) => d.sentences.flatMap((s) => s.tokens.flatMap((token) => (token.lemma ? [treebankLemma(token.lemma)] : [])))),

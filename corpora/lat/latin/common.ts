@@ -9,6 +9,13 @@ export const CACHE = join(ROOT, ".cache", "sources", "latin");
 export const cached = (collection?: string) => (rel: string): Promise<string> =>
   Bun.file(collection ? join(CACHE, collection, rel) : join(CACHE, rel)).text();
 
+/**
+ * A transcription's text without its spaces before a mark of punctuation or a closing bracket (an ellipsis keeps them),
+ * and with one after a comma or semicolon the next word is glued to.
+ */
+export const tidy = (text: string): string =>
+  text.replace(/ (?=\))|(?<![.…]) (?=[,;]|\.(?![ .]*\.))/gu, "").replace(/(?<=[,;])(?=\p{L})/gu, " ");
+
 export interface CollectionBuild {
   works: Work[];
   summary: string[];

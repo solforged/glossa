@@ -153,6 +153,7 @@ function template(name: string, args: readonly string[], named: Readonly<Record<
 /** Wikitext's markup made plain text (html false) or HTML. */
 function markup(text: string, html: boolean, what: string): string {
   let out = text
+    .replace(/&#(\d+);/gu, (_, code: string) => String.fromCodePoint(Number(code)))
     .replace(/&\w+;/gu, (entity) => {
       const plain = ENTITIES[entity];
       if (plain === undefined) throw new Error(`${what}: unexpected entity ${entity}`);
@@ -176,7 +177,11 @@ interface ApiAnswer {
 
 /** Wikisource's misreadings of Gummere's print, by letter: what the transcription has and what it should. */
 const MISPRINTS: Readonly<Record<number, readonly (readonly [string, string])[]>> = {
+  12: [["light and and darkness", "light and darkness"]],
+  15: [["should l crave", "should I crave"]],
+  16: [["and and whatever", "and whatever"]],
   41: [["hune, inquit", "hunc, inquit"], ["speciem quantem", "speciem quantam"], ["Quintillian", "Quintilian"]],
+  92: [["deserve that. virtue", "deserve that virtue"]],
 };
 
 /** The sections of letter `letter` from the API's answer for its pages; throws on what it does not expect. */
@@ -205,7 +210,11 @@ export function parseGummere(json: string, letter: number): EnglishSection[] {
       body = body.slice(0, end.index);
     }
     return body.replace(/<section (?:begin|end)="?\w+"?\s*\/>/gu, "").trim();
-  }).reduce((joined, page) => (/\{\{(?:upe|peh\|[^}]*)\}\}$/u.test(joined) ? joined + page : `${joined} ${page}`));
+  }).reduce((joined, page) => {
+    if (/\{\{(?:upe|peh\|[^}]*)\}\}$/u.test(joined)) return joined + page;
+    // A word the transcription leaves broken at the foot of a page ("bless-", "ing").
+    return /\p{L}-$/u.test(joined) && /^\p{Ll}/u.test(page) ? joined.slice(0, -1) + page : `${joined} ${page}`;
+  });
   for (const [printed, meant] of MISPRINTS[letter] ?? []) {
     if (!text.includes(printed)) throw new Error(`${what}: misprint fix not used: ${printed}`);
     text = text.replace(printed, meant);

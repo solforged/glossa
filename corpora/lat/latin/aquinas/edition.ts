@@ -2,6 +2,7 @@
 // rather than trying to align sentences in editions that divide their paragraphs differently.
 import { load } from "cheerio";
 import { inline } from "../../../../scripts/core/html";
+import { mend } from "./mend";
 import { PROLOGUE } from "./prologue";
 import { GENTILES_BOOKS, SHORT_WORKS, THEOLOGY_PARTS } from "./site";
 
@@ -83,6 +84,33 @@ function tablePairs($: ReturnType<typeof load>, table: ReturnType<ReturnType<typ
   return pairs;
 }
 
+/**
+ * The third objection to ST I-II q. 96 a. 4, which the mirror lacks: opposite its English it prints the "Sed contra" a
+ * second time. The Leonine text, as the Corpus Thomisticum gives it.
+ */
+const FS96_4_3 = "Praeterea, leges humanae frequenter ingerunt calumniam et iniuriam hominibus; secundum illud Isaiae X, " +
+  "vae qui condunt leges iniquas, et scribentes iniustitias scripserunt, ut opprimerent in iudicio pauperes, et vim " +
+  "facerent causae humilium populi mei. Sed licitum est unicuique oppressionem et violentiam evitare. Ergo leges " +
+  "humanae non imponunt necessitatem homini quantum ad conscientiam. ";
+
+/** Sets right what a question's table pairs wrongly, or leaves in English. */
+function mendPairs(pairs: [string, string][], code: string, question: number, article: number): void {
+  if (code === "FS" && question === 90 && article === 0) {
+    // The English lists the question's four points apart, opposite empty cells; the Latin runs them on.
+    const at = pairs.findIndex(([la]) => la.startsWith("Circa primum quaeruntur quatuor."));
+    const parts = pairs[at]?.[0].trim().split(/\s+(?=(?:Primo|Secundo|Tertio|Quarto),)/u);
+    if (parts?.length !== 5 || parts.some((_, i) => i > 0 && pairs[at + i]?.[0] !== "")) throw new Error("ST I-II q. 90: unexpected list of points");
+    parts.forEach((part, i) => pairs[at + i]![0] = part);
+  }
+  if (code === "FS" && question === 96 && article === 4) {
+    const third = pairs.find(([, en]) => en.startsWith("Objection 3:"));
+    if (!third?.[0].startsWith("Sed contra")) throw new Error("ST I-II q. 96 a. 4: expected the repeated Sed contra");
+    third[0] = FS96_4_3;
+  }
+  // The reply to the tenth objection of I-II q. 102 a. 6, which Nicolai supplied: the mirror's Latin is a remark in English.
+  for (const pair of pairs) if (pair[0].trim() === "—not in Leonine—") pair[0] = "[…]";
+}
+
 export function theologyQuestion(html: string, code: string, question: number): Passage[] {
   const $ = load(html);
   const pages = $("table[cellpadding]").toArray();
@@ -102,6 +130,7 @@ export function theologyQuestion(html: string, code: string, question: number): 
     if (!broken && table.prevAll("a[name]").first().attr("name") !== anchor) throw new Error(`Expected ${expected}`);
     const pairs = tablePairs($, table);
     if (article && !pairs.some(([la, en]) => la && en)) throw new Error(`${expected}: no parallel text`);
+    mendPairs(pairs, code, question, article);
     const heading = table.prevUntil(broken ? "table" : `a[name=${anchor}]`, "h3").first().get(0);
     const fallback = index === 0 ? `Quaestio ${question}` : `Articulus ${article}`;
     const inTable = table.find("tr").first().find("h3").length;
@@ -202,12 +231,14 @@ export function shortWork(html: string, slug: string): Passage[] {
   let chapter = 0;
   let paragraph = 0;
   for (const [la, en] of pairs) {
-    const heading = /^Caput (\d+)/u.exec(la);
-    if (heading) {
-      if (+heading[1]! !== ++chapter) throw new Error(`${slug}: unexpected chapter ${heading[1]}`);
+    // The mirror heads a part's first paragraph in that paragraph's own cell.
+    const [heading, title, number] = /^(Prooemium|Caput (\d+)) /u.exec(la) ?? [];
+    if (number) {
+      if (+number !== ++chapter) throw new Error(`${slug}: unexpected chapter ${number}`);
       paragraph = 0;
-      out.push(head(`${chapter}.0`, la, en));
-    } else out.push(prose(`${chapter}.${++paragraph}`, la, en));
+    }
+    if (title) out.push(head(`${chapter}.0`, title, number ? `Chapter ${number}` : "Prologue"));
+    out.push(prose(`${chapter}.${++paragraph}`, la.slice(heading?.length), en));
   }
   if (chapter !== 6) throw new Error(`${slug}: expected six chapters, got ${chapter}`);
   return out;
@@ -240,5 +271,6 @@ export function readEdition(read: (name: string) => string): Map<string, Passage
     edition.set(`summa-contra-gentiles-${book}`, rows);
   }
   for (const { file, slug } of SHORT_WORKS) edition.set(slug, shortWork(read(file), slug));
+  mend(edition);
   return edition;
 }

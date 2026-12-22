@@ -5,6 +5,8 @@
 // quotation; a dialogue's paragraph may open a speaker's turn (<label>FANNIUS.</label>, or "CATO." at the start of
 // Falconer's English paragraph).
 import { DOMParser, type Element, type Node } from "@xmldom/xmldom";
+import { betaToUnicode } from "../../../../../packs/grc/build/beta";
+import { tidy } from "../../common";
 
 export interface Paragraph {
   kind: "prose" | "verse";
@@ -40,7 +42,7 @@ export interface ParseOptions {
 
 const children = (node: Node): Node[] => Array.from(node.childNodes as unknown as ArrayLike<Node>);
 const elements = (node: Node): Element[] => children(node).filter((child): child is Element => child.nodeType === 1);
-const squash = (text: string): string => text.replace(/\s+/gu, " ").trim();
+const squash = (text: string): string => tidy(text.replace(/\s+/gu, " ")).trim();
 
 /** Elements whose text runs on as it stands. */
 const INLINE = new Set(["reg", "q", "emph", "hi", "foreign", "name", "persName", "placeName", "surname", "title", "gloss",
@@ -59,7 +61,9 @@ const speakerName = (label: string): string => {
 
 /** The sections of a text, in order; throws on markup it does not expect. */
 export function parseSections(xml: string, { division, notes: keepNotes, what }: ParseOptions): CiceroText {
-  const doc = new DOMParser().parseFromString(xml, "text/xml");
+  // Perseus writes the Greek of the translators' notes in Beta Code.
+  const unicode = xml.replace(/(?<=<foreign xml:lang="greek">)[^<]+/gu, betaToUnicode);
+  const doc = new DOMParser().parseFromString(unicode, "text/xml");
   const editions = Array.from(doc.getElementsByTagName("div") as unknown as ArrayLike<Element>)
     .filter((div) => div.getAttribute("type") === "edition" || div.getAttribute("type") === "translation");
   if (editions.length !== 1) throw new Error(`${what}: expected one Perseus edition or translation, found ${editions.length}`);

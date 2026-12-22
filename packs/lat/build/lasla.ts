@@ -31,6 +31,38 @@ export interface LaslaLine {
   tokens: LaslaToken[];
 }
 
+/**
+ * Faults of the treebanks' lemmas (LASLA's and the Index Thomisticus's), by lemma: the lemma the word belongs under.
+ * Roman numerals are spelled with u, as words are; printed words take another word's entry (sublato under tollo).
+ */
+const LEMMAS: Readonly<Record<string, string>> = {
+  "iu": "iv", "uii": "vii", "uiii": "viii", "xu": "xv", "xciu": "xciv",
+  "4-o--------": "licet", "t": "licet",
+  "magne": "maxime", "parue": "parum", "ultere": "ulterius", "posterius": "postremo", "multoque": "multo",
+  "acina": "acinus", "ademo": "adimo", "adico": "adicio", "aeuus": "aeuum", "apodiacula": "appodiaculum",
+  "cludo": "claudo", "collaeuo": "colleuo", "deico": "deicio", "elementa": "elementum", "experiscor": "experior",
+  "impollitus": "impolitus", "inferro": "infero", "inficisco": "inficio", "inimo": "inemptus", "inlumino": "illumino",
+  "inspero": "insperatus", "iuror": "iuro", "ligellum": "libellus", "lle": "ille", "oporteo": "oportet", "rabo": "rabio",
+  "redditus": "reditus", "rescio": "rescisco", "sanguinus": "sanguis", "sequeror": "sequor", "subfero": "tollo",
+  "subpono": "suppono", "ternusi": "terni",
+};
+
+/** Words the treebanks give the wrong word class, by lemma and form: an adverb that is a pronoun or an adjective. */
+const WORDS: Readonly<Record<string, Pick<LaslaWord, "lemma" | "upos" | "feats">>> = {
+  "ea ea": { lemma: "is", upos: "DET", feats: "Case=Nom|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Dem" },
+  "illa illa": { lemma: "ille", upos: "DET", feats: "Case=Nom|Gender=Fem|InflClass=LatPron|Number=Sing|PronType=Dem" },
+  "publica publica": { lemma: "publicus", upos: "ADJ", feats: "Case=Abl|Degree=Pos|Gender=Fem|InflClass=IndEurA|Number=Sing" },
+  "pote potius": { lemma: "potius", upos: "ADV", feats: "Degree=Cmp" },
+};
+
+/** A treebank's word with its lemma, and where needed its word class, put right. */
+export function corrected(word: LaslaWord): LaslaWord {
+  const fault = WORDS[`${word.lemma} ${word.form.toLowerCase()}`];
+  if (fault) return { ...word, ...fault, variant: "" };
+  const lemma = Object.hasOwn(LEMMAS, word.lemma) ? LEMMAS[word.lemma] : undefined;
+  return lemma ? { ...word, lemma, variant: "" } : word;
+}
+
 function misc(text: string): Record<string, string> {
   const out: Record<string, string> = {};
   if (text === "_") return out;
@@ -88,7 +120,7 @@ export function laslaWords(source: string): LaslaWord[] {
     if (!row || row.startsWith("#")) continue;
     const [id, form, lemma, upos, , feats, , , , extra] = row.split("\t");
     if (!id || id.includes("-") || !form || !lemma || !upos || feats === undefined || unanalysed(lemma, upos)) continue;
-    words.push({ form, lemma, upos, feats, variant: misc(extra ?? "_").LASLAVariant ?? "" });
+    words.push(corrected({ form, lemma, upos, feats, variant: misc(extra ?? "_").LASLAVariant ?? "" }));
   }
   return words;
 }
@@ -145,7 +177,7 @@ export function readLasla(source: string): LaslaLine[] {
         lines.push(line);
       }
       if (line !== lines.at(-1)) throw new Error(`LASLA line ${label} resumes after another line (${sentence})`);
-      const word: LaslaWord = { form, lemma, upos, feats, variant: fields.LASLAVariant ?? "" };
+      const word = corrected({ form, lemma, upos, feats, variant: fields.LASLAVariant ?? "" });
       if (!range) {
         line.tokens.push({ form, words: [word] });
         continue;

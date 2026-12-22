@@ -23,6 +23,7 @@
 //   part from the Latin's (Tobias 7:3–7), its words are cut into the rows where the Clementine's verses begin.
 //
 // No verse is missing: every Douay-Rheims verse the treebank lacks takes the Clementine's.
+import { type Passage, recut } from "../../../scripts/core/proiel-bible";
 import { clementineText, type VplVerse } from "./lib/vpl";
 
 export const RENUMBER: Readonly<Record<string, string>> = {
@@ -75,11 +76,10 @@ export const CLEMENTINE_ROWS: Readonly<Record<string, string>> = {
   ...Object.fromEntries(Array.from({ length: 18 }, (_, i) => [`SIR 29.${18 + i}`, `29.${17 + i}`])),
 };
 
-/**
- * Passages of the Douay-Rheims to divide anew: from the row of verse `from`, each further row's English begins with the
- * words listed for it, which must follow one another in the passage.
- */
-export const DOUAY_PASSAGES: readonly { code: string; chapter: number; from: number; openings: readonly string[] }[] = [
+/** Passages of the Douay-Rheims to divide anew. */
+export const DOUAY_PASSAGES: readonly Passage[] = [
+  // The treebank counts the second half of the Clementine's Matthew 16:3 ("faciem ergo caeli…") in 16:4.
+  { code: "MATT", chapter: 16, from: 3, openings: ["You know then how to discern"] },
   // The Clementine's Tobias 7:3 has the Douay-Rheims's 7:3–4, and its 7:6–7 are the Douay-Rheims's 7:7.
   {
     code: "TOB", chapter: 7, from: 3,
@@ -87,25 +87,82 @@ export const DOUAY_PASSAGES: readonly { code: string; chapter: number; from: num
   },
 ];
 
-/** A book's Douay-Rheims verses, those of DOUAY_PASSAGES cut into rows. Throws on words the passage does not have. */
-export function douayRows(code: string, verses: readonly VplVerse[]): VplVerse[] {
-  const out = [...verses];
-  for (const { chapter, from, openings } of DOUAY_PASSAGES.filter((passage) => passage.code === code)) {
-    const first = out.findIndex((verse) => verse.chapter === chapter && verse.verse === from);
-    const passage = out.slice(first, first + openings.length + 1);
-    if (first < 0 || passage.at(-1)?.chapter !== chapter) throw new Error(`DOUAY_PASSAGES: ${code} has no ${chapter}:${from} on`);
-    const text = passage.map((verse) => verse.text).join(" ");
-    const cuts = [0];
-    for (const opening of openings) {
-      const at = text.indexOf(opening, cuts.at(-1)! + 1);
-      if (at < 0) throw new Error(`DOUAY_PASSAGES: ${code} ${chapter}:${from} on has no "${opening}" in its place`);
-      cuts.push(at);
-    }
-    passage.forEach((verse, i) => {
-      out[first + i] = { ...verse, text: text.slice(cuts[i], cuts[i + 1]).trim() };
-    });
+const inVerses = (mark: string, verses: string): [string, string][] => verses.split(", ").map((id) => [id, mark]);
+/**
+ * Verses of eBible's Douay-Rheims with a full stop before a lower-case word, by what the edition has there: a comma, or
+ * nothing.
+ */
+const STOPS: Readonly<Record<string, string>> = Object.fromEntries([
+  ...inVerses(",",
+    "LEV 13:48, LEV 21:10, LEV 27:6, NUM 7:35, NUM 14:38, NUM 24:1, DEU 11:2, DEU 12:14, DEU 17:3, DEU 18:2, " +
+    "DEU 19:6, DEU 19:14, DEU 31:25, JOS 9:24, JOS 15:13, JOS 15:14, 1SA 8:18, 1SA 26:13, 2SA 21:20, 2SA 23:14, " +
+    "1KI 7:36, 1KI 22:51, 2KI 11:12, 2KI 11:19, 2KI 20:7, 1CH 14:7, 2CH 13:13, 2CH 29:7, 2CH 31:1, 2CH 33:20, " +
+    "2CH 34:27, EZR 1:4, EZR 6:11, NEH 12:34, EST 10:13, EST 13:2, EST 13:6, JOB 3:8, JOB 28:21, PRO 8:24, " +
+    "PRO 12:21, PRO 17:9, PRO 17:27, ISA 20:4, ISA 58:4, JER 3:23, JER 13:13, JER 48:45, JER 51:57, EZE 16:6, " +
+    "EZE 40:40, EZE 47:5, DAN 7:19, SIR 16:16, SIR 17:11, SIR 24:20, SIR 24:41, SIR 50:20, 2MA 2:13, 2MA 2:20, " +
+    "2MA 10:11"),
+  ...inVerses("",
+    "LEV 14:12, LEV 14:15, NUM 28:6, 1KI 14:27, 1CH 25:1, 1CH 27:29, EST 15:17, JOB 12:14, JOB 14:13, PRO 14:8, " +
+    "ISA 43:5, ISA 60:5, JER 36:25, EZE 26:14, EZE 45:25, DAN 3:42, ZEC 2:13, SIR 19:11, SIR 23:37, SIR 25:11"),
+]);
+/** Words eBible's transcription doubles, drops or misreads: [as it has them, as the edition prints them]. */
+const DOUAY_MISPRINTS: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
+  "2CH 32:4": [["and And abundance", "and find abundance"]],
+  "JER 6:10": [["and and they", "and they"]],
+  "JER 26:2": [["to to speak", "to speak"]],
+  "JER 32:8": [["son cam to me", "son came to me"], ["word of the to the entry", "word of the Lord to the entry"],
+    ["said me", "said to me"], ["my held, which is in in the land", "my field, which is in the land"], ["is thins", "is thine"]],
+  "HOS 11:1": [["king of Israel Israel was", "king of Israel passed away. Because Israel was"]],
+  "1COR 8:3": [["any any", "any"]],
+};
+
+/** A verse's text with the transcription's misprints put right. Throws on one the verse no longer has. */
+function corrected(code: string, { chapter, verse, text }: VplVerse): string {
+  const id = `${code} ${chapter}:${verse}`;
+  const stop = STOPS[id];
+  let out = text;
+  if (stop !== undefined) {
+    out = out.replace(/\.(?= \p{Ll})/gu, stop);
+    if (out === text) throw new Error(`Douay-Rheims ${id}: no stray full stop`);
+  }
+  for (const [printed, meant] of DOUAY_MISPRINTS[id] ?? []) {
+    if (!out.includes(printed)) throw new Error(`Douay-Rheims ${id}: no "${printed}"`);
+    out = out.replace(printed, meant);
   }
   return out;
+}
+
+/**
+ * The Greek translator's prologue to Ecclesiasticus, which the Clementine counts into 1:1 and eBible's Douay-Rheims
+ * leaves out: as the same Douay-Rheims prints it (Project Gutenberg #1581).
+ */
+const PROLOGUE =
+  "The knowledge of many and great things hath been shewn us by the law, and the prophets, and others that have " +
+  "followed them: for which things Israel is to be commended for doctrine and wisdom, because not only they " +
+  "that speak must needs be skilful, but strangers also, both speaking and writing, may by their means become " +
+  "most learned. My grandfather Jesus, after he had much given himself to a diligent reading of the law, and " +
+  "the prophets, and other books, that were delivered to us from our fathers, had a mind also to write " +
+  "something himself, pertaining to doctrine and wisdom; that such as are desirous to learn, and are made " +
+  "knowing in these things, may be more and more attentive in mind, and be strengthened to live according to " +
+  "the law. I entreat you therefore to come with benevolence, and to read with attention, and to pardon us for " +
+  "those things wherein we may seem, while we follow the image of wisdom, to come short in the composition of " +
+  "words; for the Hebrew words have not the same force in them when translated into another tongue. And not " +
+  "only these, but the law also itself, and the prophets, and the rest of the books, have no small difference, " +
+  "when they are spoken in their own language. For in the eight and thirtieth year coming into Egypt, when " +
+  "Ptolemy Evergetes was king, and continuing there a long time, I found there books left, of no small nor " +
+  "contemptible learning. Therefore I thought it good, and necessary for me to bestow some diligence and labour " +
+  "to interpret this book; and with much watching and study in some space of time, I brought the book to an " +
+  "end, and set it forth for the service of them that are willing to apply their mind, and to learn how they " +
+  "ought to conduct themselves, who purpose to lead their life according to the law of the Lord.";
+
+/**
+ * A book's Douay-Rheims verses, their misprints corrected and those of DOUAY_PASSAGES cut into rows. Throws on words the
+ * passage does not have.
+ */
+export function douayRows(code: string, verses: readonly VplVerse[]): VplVerse[] {
+  const out = verses.map((verse) => ({ ...verse, text: corrected(code, verse) }));
+  if (code === "SIR") out[0] = { ...out[0]!, text: `${PROLOGUE} ${out[0]!.text}` };
+  return recut(code, out, DOUAY_PASSAGES);
 }
 
 /** A book's Clementine verses as the reader prints them (lib/vpl.ts), by the Douay-Rheims row they stand in. */

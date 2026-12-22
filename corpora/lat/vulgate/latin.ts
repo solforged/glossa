@@ -76,6 +76,3 @@ const BONES: Readonly<Record<string, true>> = Object.fromEntries([
  */
 export const numbered = (lemma: string, form: string, verse: string): string =>
   lemma !== "os" ? lemma : /^oss/iu.test(form) || Object.hasOwn(BONES, verse) ? "os#2" : "os#1";
-
-/** Names the tagger gave a common word's lemma, by that lemma and the form: the city Ai, and Korah. */
-export const MISTAGGED: Readonly<Record<string, string>> = { "hic Hai": "Hai", "cor Core": "Core" };

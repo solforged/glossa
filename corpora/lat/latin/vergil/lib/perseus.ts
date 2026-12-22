@@ -2,6 +2,7 @@
 // Theodore C. Williams's English (perseus-eng2). Both mark Greenough's paragraphs as "cards" named by the Latin line
 // that opens them: milestones before Latin lines, divs around English lines.
 import { DOMParser, type Element, type Node } from "@xmldom/xmldom";
+import { tidy } from "../../common";
 
 export interface LatinLine {
   /** The line's number; both parts of a line divided between two paragraphs (2.13, 10.62) have it. */
@@ -27,7 +28,7 @@ export interface EnglishCard {
 
 const children = (node: Node): Node[] => Array.from(node.childNodes as unknown as ArrayLike<Node>);
 const isElement = (node: Node): node is Element => node.nodeType === 1;
-const squeeze = (text: string): string => text.replace(/\s+/gu, " ").trim();
+const squeeze = (text: string): string => tidy(text.replace(/\s+/gu, " ")).trim();
 
 /** Elements left out of the Latin: Perseus's notes, and misprints beside their correction (<corr>). */
 const LATIN_OMITTED: ReadonlySet<string> = new Set(["note", "sic"]);
@@ -145,11 +146,22 @@ export function parseLatin(xml: string, book: number): LatinCard[] {
       }
       text += printed(part, LATIN_OMITTED);
     }
-    add(n, text);
+    // Perseus leaves debris after 11.87's full stop ("terrae.~.~.").
+    add(n, text.replace(/(?:~\.)+/gu, ""));
   }
   if (pending !== undefined) throw new Error(`Latin book ${book} ends with a card`);
   return cards;
 }
+
+/** Slips in Perseus's transcription of Williams: [as it has them, as printed]. Each is found once. */
+const WILLIAMS_SLIPS: readonly (readonly [string, string])[] = [
+  ["Iord of all yon", "lord of all yon"],
+  ["the.dead", "the dead"],
+  ["he cried, .", "he cried,"],
+  ["King and Sire, .", "King and Sire,"],
+  ["heart oterflowed", "heart o'erflowed"],
+  ["to the `ground", "to the ground"],
+];
 
 /**
  * Williams's cards, with any paragraph he marks by a milestone inside a card split off as its own card (Aeneid 1.132
@@ -159,7 +171,20 @@ export function parseLatin(xml: string, book: number): LatinCard[] {
 export function parseEnglish(xml: string, book: number): EnglishCard[] {
   const cards: EnglishCard[] = [];
   let expected = 1;
-  for (const div of children(bookDiv(xml, book)).filter(isElement)) {
+  const source = WILLIAMS_SLIPS.reduce((text, [typed, meant]) => {
+    if (!text.includes(typed)) throw new Error(`Williams no longer has "${typed}"; remove the repair`);
+    return text.replace(typed, meant);
+  }, xml);
+  // Perseus leaves small the first letter of some sentences that open a line.
+  let ended = false;
+  const add = (paragraph: string[], line: string) => {
+    let text = squeeze(line);
+    if (!text) return;
+    if (ended) text = text.charAt(0).toUpperCase() + text.slice(1);
+    ended = /\p{Ll}{3}\.$/u.test(text);
+    paragraph.push(text);
+  };
+  for (const div of children(bookDiv(source, book)).filter(isElement)) {
     if (div.localName !== "div" || div.getAttribute("subtype") !== "card") throw new Error(`Unexpected English element ${div.localName}`);
     let paragraph: string[] = [];
     let card: EnglishCard = { start: Number(div.getAttribute("n")), paragraphs: [paragraph] };
@@ -170,7 +195,7 @@ export function parseEnglish(xml: string, book: number): EnglishCard[] {
       let line = "";
       for (const part of children(l)) {
         if (isElement(part) && part.localName === "milestone") {
-          if (squeeze(line)) paragraph.push(squeeze(line));
+          add(paragraph, line);
           line = "";
           if (paragraph.length) {
             paragraph = [];
@@ -182,7 +207,7 @@ export function parseEnglish(xml: string, book: number): EnglishCard[] {
         }
         line += printed(part, ENGLISH_OMITTED);
       }
-      if (squeeze(line)) paragraph.push(squeeze(line));
+      add(paragraph, line);
     }
   }
   for (const [i, card] of cards.entries()) {

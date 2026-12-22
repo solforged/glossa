@@ -1,7 +1,7 @@
 // Reviewed Latin CoNLL-U. Punctuation is a token so the parser can reconstruct and check every printed passage.
 // "# newpar" starts a paragraph; a range row joins a written token’s words (querimoniamque = querimoniam + que).
 // MISC holds SpaceAfter=No and, where known, LASLA’s homograph number (LASLAVariant).
-import type { LaslaWord } from "../../../../packs/lat/build/lasla";
+import { corrected, type LaslaWord } from "../../../../packs/lat/build/lasla";
 
 export interface Token {
   form: string;
@@ -41,7 +41,7 @@ export function readConllu(source: string): Sentence[][] {
         sentence.tokens.push(range.token);
         continue;
       }
-      const word: LaslaWord = { form, lemma, upos, feats, variant: fields.get("LASLAVariant") ?? "" };
+      const word = corrected({ form, lemma, upos, feats, variant: fields.get("LASLAVariant") ?? "" });
       if (range) {
         range.token.words.push(word);
         if (Number(id) === range.end) range = undefined;

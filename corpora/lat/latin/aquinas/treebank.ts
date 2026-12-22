@@ -1,4 +1,4 @@
-import type { LaslaToken, LaslaWord } from "../../../../packs/lat/build/lasla";
+import { corrected, type LaslaToken, type LaslaWord } from "../../../../packs/lat/build/lasla";
 import { fold } from "../../../../packs/lat/spelling";
 
 /** Match spellings across editions without also equating different inflections. */
@@ -50,7 +50,7 @@ export function readTreebank(splits: readonly string[]): Treebank {
           continue;
         }
         if (formKey(form) && lemma !== "_" && upos !== "PUNCT" && upos !== "X") {
-          const word = { form, lemma: fold(lemma), upos, feats: features(feats, xpos), variant: "" };
+          const word = corrected({ form, lemma: fold(lemma), upos, feats: features(feats, xpos), variant: "" });
           words.push(word);
           if (range) range.token.words.push(word);
           else tokens.push({ form, words: [word] });

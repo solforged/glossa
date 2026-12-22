@@ -17,6 +17,8 @@ const read = cached("tibullus");
 /** Perseus's misprints of Postgate's text, by "book.poem.line": [as printed, as Postgate has it]. */
 const TEXT_FIXES: Readonly<Record<string, readonly [string, string]>> = {
   "2.1.85": ["rurba", "turba"],
+  // Perseus's tildes are Postgate's daggers about words he holds corrupt.
+  "1.6.42": ["~stet procul~", "†stet procul†"],
   "2.4.35": ["fomlam", "formam"],
   "3.4.18": ["cacruleo", "caeruleo"],
   "3.4.58": ["mauultl", "mauult"],

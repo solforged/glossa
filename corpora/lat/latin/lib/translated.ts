@@ -67,6 +67,17 @@ export function perseusDivisions(xml: string, subtype: string, unit: "line" | "s
         }
         if (noting) continue;
         for (const char of part.replace(/&(?:amp|quot|lt|gt|apos);/gu, (entity) => ENTITY[entity]!).replace(/\s+/gu, " ")) {
+          // Tags leave a space on each side of them; a comma or semicolon may be glued to the next word, or cut off
+          // from the word before by a note that was dropped.
+          if (char === " " && text.endsWith(" ")) continue;
+          if (/[,;]/u.test(char) && text.endsWith(" ")) {
+            text = text.slice(0, -1);
+            supplied.pop();
+          }
+          if (/\p{L}/u.test(char) && /[,;]$/u.test(text)) {
+            text += " ";
+            supplied.push(adding);
+          }
           text += char;
           supplied.push(adding);
         }

@@ -11,7 +11,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   "Turnus": "Turnus, prince of the Rutulians and Aeneas’ great enemy in Italy. He leads the war against the Trojans and dies at Aeneas’ hand (Aen. 9.1; Aen. 12.1).",
   "Plato": "Plato, the Athenian philosopher, pupil of Socrates and teacher of Aristotle. Aquinas reports and weighs his doctrines (ST I 6.4.4; SCG 1.13.10).",
   "Venus": "Venus, goddess of love and beauty, mother of Aeneas. She protects the Trojans, and the love poets call on her (Aen. 1.325; Catull. 3.1; Tib. 1.1.69).",
-  "Socrates": "Socrates, the Athenian philosopher who died in 399 BC. In the schoolmen he is the stock example of an individual man (De ente 1.19; SCG 1.13.18).",
+  "Socrates": "Socrates, the Athenian philosopher who died in 399 BC. In the schoolmen he is the stock example of an individual man (De ente 1.20; SCG 1.13.18).",
   "Teucrī": "The Trojans, called after Teucer, an early king of Troy. The Aeneid’s usual poetic name for Aeneas’ people (Aen. 9.25; Aen. 10.1).",
   "Catilīna": "Catiline (died 62 BC), a ruined Roman noble who plotted to seize the state. Cicero denounces him and Sallust tells his story (Cat. 1.1; Sall. Cat. 5.1).",
   "Gregorius": "Gregory, chiefly Pope Gregory the Great (died 604). Aquinas quotes his homilies and moral commentary on Job (ST I 1.8.1; SCG 3.59.5).",
@@ -403,6 +403,6 @@ export const NAMES: Readonly<Record<string, string>> = {
   "Orgetorix": "Orgetorix, the Helvetian noble who planned the migration (Caes. BGall. 1.2.1; Caes. BGall. 1.4.1).",
   "Sextius": "Quintus Sextius, a Roman philosopher of the age of Augustus, whom Seneca praises (Sen. Ep. 59.7; Sen. Ep. 64.2).",
   "Amos": "Amos, the Hebrew prophet. Aquinas quotes his book (ST I-II 98.4.6; SCG 4.16.2).",
-  "Auicebron": "Avicebron (Ibn Gabirol, about 1021–1058), Jewish philosopher, author of the Fountain of Life. Aquinas rejects his theory of matter (ST I 50.2.6; De ente 3.1).",
+  "Auicebron": "Avicebron (Ibn Gabirol, about 1021–1058), Jewish philosopher, author of the Fountain of Life. Aquinas rejects his theory of matter (ST I 50.2.6; De ente 3.2).",
   "Porphyrius": "Porphyry (about 234–305), Neoplatonist philosopher, pupil of Plotinus (ST I 63.4.1; SCG 4.52.6).",
 };

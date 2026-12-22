@@ -13,7 +13,6 @@ export const DICTIONARIES: readonly Dictionary[] = [
     corpusOnly: true,
   },
   {
-  collections: ["vergil"],
     // The Vulgate edition's Wiktionary entries stay shared so classical Latin inherits definitions and paradigms.
     id: "wikt",
     title: "Wiktionary",
@@ -39,6 +38,7 @@ export const DICTIONARIES: readonly Dictionary[] = [
     fullTitle: "Frieze’s Aeneid vocabulary (Frieze and Dennison 1902, Dickinson College Commentaries)",
     style: "article",
     corpusOnly: true,
+    collections: ["vergil"],
   },
   {
     // Vulgate cross-lingual alignments stay corpus-local, ordered with Old Testament sources before the Greek New Testament.

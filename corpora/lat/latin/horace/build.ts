@@ -1,13 +1,14 @@
 // Shorey and Laing's Latin (Perseus) is the text; each printed word takes LASLA's annotation of the same word
 // (alignment.ts, packs/lat/build/annotate.ts). Rows are the Latin stanzas, beside the same lines of Conington's
 // English, which keeps the Latin's line count in all but two of the odes he translated; those two, like a stichic ode,
-// are one row. The Ars Poetica is built from Perseus's Latin and LASLA beside the reader's own English
-// (lib/translated.ts), a paragraph per row.
+// are one row. The odes he left out are beside the reader's own English (odes.en.md), line for line. The Ars Poetica is
+// built from Perseus's Latin and LASLA beside the reader's own English (lib/translated.ts), a paragraph per row.
 import { join } from "node:path";
 import { alignWords, type PrintedWord } from "../../../../packs/lat/build/align";
 import type { LatinAnnotator } from "../../../../packs/lat/build/annotate";
 import { laslaWords, readLasla, repairLasla, type LaslaToken, type LaslaWord } from "../../../../packs/lat/build/lasla";
 import { AnalysisTable } from "../../../../scripts/core/analyses";
+import { parseTranslation } from "../../../../scripts/core/translation";
 import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../../scripts/core/types";
 import { cached, type CollectionBuild } from "../common";
 import { buildTranslated, fixMisprints, perseusDivisions } from "../lib/translated";
@@ -97,6 +98,18 @@ export async function build(annotator: LatinAnnotator): Promise<CollectionBuild>
     throw new Error(`Conington's odes differ from the Latin's, less ${[...UNTRANSLATED].join(", ")}`);
   }
 
+  // The reader's own English of the odes Conington left out: a row's verse lines, by row id.
+  const own = new Map(parseTranslation(await Bun.file(join(import.meta.dir, "odes.en.md")).text(), "Odes (English)")
+    .rows.map((row) => [row.id, row.paragraphs.map((line) => line.text)]));
+  const ownUnit = (id: string, latin: SourceUnit): TextUnit => {
+    const lines = own.get(id);
+    if (lines?.length !== latin.lines.length) {
+      throw new Error(`Odes ${id}: the reader's English has ${lines?.length ?? "no"} lines, the Latin ${latin.lines.length}`);
+    }
+    own.delete(id);
+    return { key: `tr-${latin.firstLine}`, kind: "stanza", lines };
+  };
+
   const used = new Set<string>();
   const works: Work[] = [];
   let stanzaRows = 0;
@@ -127,7 +140,7 @@ export async function build(annotator: LatinAnnotator): Promise<CollectionBuild>
       ? latinStanzas.map((unit): Row => {
         const first = unit.firstLine!;
         const speaker = speakers.get(first);
-        const en: TextUnit = {
+        const en: TextUnit = !translation ? ownUnit(`${key}.${first}`, unit) : {
           key: `co-${first}`, kind: "stanza",
           lines: englishLines.slice(first - 1, first - 1 + unit.lines.length).map((line) => line.text),
           ...(speaker ? { speaker } : {}),
@@ -138,9 +151,9 @@ export async function build(annotator: LatinAnnotator): Promise<CollectionBuild>
         id: `${key}.1`,
         sides: {
           la: latinStanzas,
-          en: (translation?.stanzas ?? []).map((stanza): TextUnit => ({
+          en: translation?.stanzas.map((stanza): TextUnit => ({
             key: `co-${stanza.lines[0]!.n}`, kind: "stanza", lines: stanza.lines.map((line) => line.text),
-          })),
+          })) ?? latinStanzas.map((unit) => ownUnit(`${key}.1`, unit)),
         },
       }];
     if (stanzaByStanza) stanzaRows += rows.length;
@@ -148,6 +161,7 @@ export async function build(annotator: LatinAnnotator): Promise<CollectionBuild>
     const work: Work = { slug: `odes-${poem.book}-${poem.n}`, rows, analyses, notes: {} };
     works.push(work);
   }
+  if (own.size) throw new Error(`Odes: the reader's English opens rows the odes Conington left out do not have: ${[...own.keys()].join(", ")}`);
   const unused = Object.keys(READINGS).filter((k) => !used.has(k));
   if (unused.length) throw new Error(`READINGS not found in the text: ${unused.join(", ")}`);
 

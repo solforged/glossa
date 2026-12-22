@@ -116,7 +116,8 @@ export function readConsolation(source: string): Section[] {
     // Verse keeps its lines without Rand's numbers; prose joins the transcription's lines into one per paragraph.
     const shape = (groups: string[][]) => (kind === "m"
       ? groups.map((group) => group.map((line) => line.replace(LINE_NUMBER, "").trim()))
-      : groups.map((group) => [group.map((line) => line.trim()).join(" ")]));
+      // A compound broken at a line's end ("well-" / "ordered") is closed up.
+      : groups.map((group) => [group.map((line) => line.trim()).join(" ").replace(/(?<=\p{L}-) (?=\p{Ll})/gu, "")]));
     sections.push({
       book: latin.book,
       kind,
