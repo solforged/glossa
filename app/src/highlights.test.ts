@@ -268,6 +268,8 @@ describe("span breakdown and enclosing-highlight renderers", () => {
         difficulty: null,
         reviewedAt: null,
         createdAt: 100,
+        quote: null,
+        placed: true,
       },
       knownTags: ["ablative", "idiom", "word order"],
     });

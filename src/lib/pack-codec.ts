@@ -2,6 +2,7 @@
 // Zero Node/Bun dependencies so the exact same module runs in browsers, Web Workers and native JS runtimes.
 import type { Analysis, Piece, Row, SourceUnit, TextUnit, UnitKind } from "../../scripts/core/types";
 import type { CitationLevel, CollectionInfo, ReaderSite, SideSpec, WorkInfo } from "../sites/types";
+import type { CiteSpan } from "./cite";
 
 export const PACK_SCHEMA_VERSION = 2;
 
@@ -257,6 +258,8 @@ CREATE TABLE IF NOT EXISTS progress (
   updated_at INTEGER NOT NULL,
   -- The opening words of the row last_cite names, by which it is found again in a rebuilt text.
   quote TEXT,
+  -- The reader reached the last row, or marked the work finished by hand.
+  finished INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (corpus_id, work_slug)
 ) WITHOUT ROWID;
 
@@ -308,10 +311,11 @@ export function migrateMovedCorpora(
       adapter.exec("UPDATE highlights SET corpus_id = ? WHERE corpus_id = ?", [newId, oldId]);
       adapter.exec("UPDATE lookup_log SET corpus_id = ? WHERE corpus_id = ?", [newId, oldId]);
       adapter.exec(
-        "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at, quote) "
-        + "SELECT ?, work_slug, last_cite, furthest_ord, updated_at, quote FROM progress WHERE corpus_id = ? "
+        "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at, quote, finished) "
+        + "SELECT ?, work_slug, last_cite, furthest_ord, updated_at, quote, finished FROM progress WHERE corpus_id = ? "
         + "ON CONFLICT(corpus_id, work_slug) DO UPDATE SET "
         + "furthest_ord = MAX(progress.furthest_ord, excluded.furthest_ord), "
+        + "finished = MAX(progress.finished, excluded.finished), "
         + "last_cite = CASE WHEN excluded.updated_at > progress.updated_at THEN excluded.last_cite ELSE progress.last_cite END, "
         + "quote = CASE WHEN excluded.updated_at > progress.updated_at THEN excluded.quote ELSE progress.quote END, "
         + "updated_at = MAX(progress.updated_at, excluded.updated_at)",
@@ -369,7 +373,7 @@ export function ensureUserDbSchema(
     for (const [table, columns] of [
       ["cards", ["quote TEXT", "origin TEXT", "placed INTEGER"]],
       ["highlights", ["quote TEXT", "origin TEXT", "placed INTEGER"]],
-      ["progress", ["quote TEXT"]],
+      ["progress", ["quote TEXT", "finished INTEGER NOT NULL DEFAULT 0"]],
       ["bookmarks", ["quote TEXT"]],
     ] as const) {
       const present = new Set(adapter.tableColumns(table));
@@ -431,6 +435,8 @@ export interface CatalogWork {
   levels: readonly CitationLevel[];
   /** The work's heading on its reader's contents page; given for a collection's works, so the page groups them before download. */
   group?: string;
+  /** What the work holds, for the palette before any download (src/lib/cite.ts). */
+  span?: CiteSpan;
 }
 
 /** A heading within a catalogue section; one without a title shows its readers without a heading. */
@@ -530,6 +536,8 @@ export interface PackedWorkMeta extends WorkInfo {
   intro?: readonly string[];
   outline?: readonly PackedOutlineEntry[];
   activeSideIds?: readonly string[];
+  /** Verses that stand in another verse's row, by citation: "6.7" → "6.6". */
+  joined?: Readonly<Record<string, string>>;
 }
 
 /** ASCII record separator between units within a row's plain text. */

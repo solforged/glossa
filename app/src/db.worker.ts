@@ -108,6 +108,7 @@ import type {
   DecodedRow,
   DueHighlightReviewItem,
   DueReviewItem,
+  EditionPassage,
   FormSearchResponse,
   HighlightRecord,
   HighlightReviewSnapshot,
@@ -128,6 +129,7 @@ import type {
   ParadigmDrillItem,
   ParadigmDrillPassage,
   ProgressRecord,
+  ReadingRecord,
   ReaderHomeData,
   ReferenceScope,
   ReviewQueueItem,
@@ -704,7 +706,7 @@ function pruneLookupLog(db: Database): void {
   );
 }
 
-function isCardWorkInstalled(corpusId: string, workSlug: string): boolean {
+function isWorkInPacks(corpusId: string, workSlug: string): boolean {
   const corpusFile = `corpus-${corpusId}.db`;
   if (!hasPackFile(corpusFile)) return false;
   try {
@@ -712,6 +714,13 @@ function isCardWorkInstalled(corpusId: string, workSlug: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Rows in a work whose pack is installed. */
+function rowCountOf(corpusId: string, workSlug: string): number {
+  const corpusFile = `corpus-${corpusId}.db`;
+  const { id } = getCorpusCache(corpusFile).worksBySlug.get(workSlug)!;
+  return queryOne<{ n: number }>(getPackDb(corpusFile), "SELECT COUNT(*) AS n FROM rows WHERE work_id = ?", [id])!.n;
 }
 
 /** SQL condition on cards `c`: a word card leaves review while its word is Known, and comes back if the word does. */
@@ -730,8 +739,8 @@ function getDueReviewCount(): number {
     "SELECT corpus_id, work_slug FROM highlights WHERE review_state = 'active' AND placed IS NOT 0 AND (due_at IS NULL OR due_at <= ?)",
     [now],
   );
-  return cardRows.filter((r) => isCardWorkInstalled(r.corpus_id, r.work_slug)).length
-    + hlRows.filter((r) => isCardWorkInstalled(r.corpus_id, r.work_slug)).length;
+  return cardRows.filter((r) => isWorkInPacks(r.corpus_id, r.work_slug)).length
+    + hlRows.filter((r) => isWorkInPacks(r.corpus_id, r.work_slug)).length;
 }
 
 /**
@@ -852,7 +861,7 @@ function placeSavedItems(): void {
 
   const texts = new Map<string, LetterText>();
   const place = (item: Item, at: Anchor): { quote: string | null; at: Anchor | null } | null => {
-    if (!isCardWorkInstalled(item.corpus_id, item.work_slug)) return null;
+    if (!isWorkInPacks(item.corpus_id, item.work_slug)) return null;
     const corpusFile = `corpus-${item.corpus_id}.db`;
     const corpusDb = getPackDb(corpusFile);
     const workId = getCorpusCache(corpusFile).worksBySlug.get(item.work_slug)!.id;
@@ -900,7 +909,7 @@ function placeSavedItems(): void {
       );
     }
     for (const b of bookmarks) {
-      if (!isCardWorkInstalled(b.corpus_id, b.work_slug)) continue;
+      if (!isWorkInPacks(b.corpus_id, b.work_slug)) continue;
       execSql(
         userDb,
         "UPDATE bookmarks SET quote = ? WHERE corpus_id = ? AND work_slug = ? AND cite = ?",
@@ -908,7 +917,7 @@ function placeSavedItems(): void {
       );
     }
     for (const p of progress) {
-      if (!isCardWorkInstalled(p.corpus_id, p.work_slug)) continue;
+      if (!isWorkInPacks(p.corpus_id, p.work_slug)) continue;
       execSql(
         userDb,
         "UPDATE progress SET quote = ? WHERE corpus_id = ? AND work_slug = ?",
@@ -2295,7 +2304,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
           seg: a.seg,
           count: a.count,
         };
-        const reading = glossReadingFor(meta.lang_code, a.gloss);
+        // A reading the occurrence's morphology gives (說 yuè) wins over the lemma's.
+        const reading = parseMorph(a.morph).feats.Pinyin?.[0] ?? glossReadingFor(meta.lang_code, a.gloss);
         if (reading) summary.reading = reading;
         analyses[a.id] = summary;
       }
@@ -2860,14 +2870,68 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     return { changes, skipped, dueReviewCount: getDueReviewCount() };
   },
 
+  getPassages({ readerId, slug, cites }): (EditionPassage | null)[] {
+    const corpusFile = `corpus-${readerId}.db`;
+    const corpusDb = getPackDb(corpusFile);
+    const work = getCorpusCache(corpusFile).worksBySlug.get(slug);
+    if (!work) throw new Error(`Work "${slug}" not found`);
+    const rowCites = cites.map((cite) => work.meta.joined?.[cite] ?? cite);
+    const texts = new Map<string, string>();
+    const wanted = [...new Set(rowCites)];
+    for (let i = 0; i < wanted.length; i += 400) {
+      const slice = wanted.slice(i, i + 400);
+      for (const r of queryRows<{ cite: string; src_text: string }>(
+        corpusDb,
+        `SELECT cite, src_text FROM rows WHERE work_id = ? AND cite IN (${slice.map(() => "?").join(",")})`,
+        [work.id, ...slice],
+      )) texts.set(r.cite, r.src_text);
+    }
+    return rowCites.map((cite) => {
+      const text = texts.get(cite);
+      return text ? { cite, lines: text.split(UNIT_SEP).flatMap((unit) => unit.split("\n")).filter(Boolean) } : null;
+    });
+  },
+
   saveProgress({ corpusId, workSlug, cite, ord }): void {
     execSql(
       userDb,
-      "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at, quote) VALUES (?, ?, ?, ?, ?, ?) "
+      "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at, quote, finished) VALUES (?, ?, ?, ?, ?, ?, ?) "
       + "ON CONFLICT(corpus_id, work_slug) DO UPDATE SET last_cite = excluded.last_cite, quote = excluded.quote, "
-      + "furthest_ord = MAX(progress.furthest_ord, excluded.furthest_ord), updated_at = excluded.updated_at",
-      [corpusId, workSlug, cite, ord, Date.now(), openingInWork(corpusId, workSlug, cite)],
+      + "furthest_ord = MAX(progress.furthest_ord, excluded.furthest_ord), updated_at = excluded.updated_at, "
+      + "finished = MAX(progress.finished, excluded.finished)",
+      [corpusId, workSlug, cite, ord, Date.now(), openingInWork(corpusId, workSlug, cite), ord >= rowCountOf(corpusId, workSlug) - 1 ? 1 : 0],
     );
+  },
+
+  getReadingList(): ReadingRecord[] {
+    return queryRows<{ corpus_id: string; work_slug: string; last_cite: string; furthest_ord: number; updated_at: number; finished: number }>(
+      userDb, "SELECT corpus_id, work_slug, last_cite, furthest_ord, updated_at, finished FROM progress ORDER BY updated_at DESC",
+    ).filter((p) => isWorkInPacks(p.corpus_id, p.work_slug)).map((p) => ({
+      corpusId: p.corpus_id,
+      workSlug: p.work_slug,
+      lastCite: p.last_cite,
+      furthestOrd: p.furthest_ord,
+      updatedAt: p.updated_at,
+      rows: rowCountOf(p.corpus_id, p.work_slug),
+      finished: p.finished === 1,
+    }));
+  },
+
+  setFinished({ corpusId, workSlug, finished, cite, ord }): void {
+    execSql(
+      userDb,
+      "INSERT INTO progress (corpus_id, work_slug, last_cite, furthest_ord, updated_at, quote, finished) VALUES (?, ?, ?, ?, ?, ?, ?) "
+      + "ON CONFLICT(corpus_id, work_slug) DO UPDATE SET finished = excluded.finished",
+      [corpusId, workSlug, cite, ord, Date.now(), openingInWork(corpusId, workSlug, cite), finished ? 1 : 0],
+    );
+  },
+
+  getBookmarks(): BookmarkRecord[] {
+    return queryRows<{ corpus_id: string; work_slug: string; cite: string; label: string | null; created_at: number }>(
+      userDb, "SELECT corpus_id, work_slug, cite, label, created_at FROM bookmarks ORDER BY created_at DESC",
+    ).filter((b) => isWorkInPacks(b.corpus_id, b.work_slug)).map((b) => ({
+      corpusId: b.corpus_id, workSlug: b.work_slug, cite: b.cite, label: b.label, createdAt: b.created_at,
+    }));
   },
 
   toggleBookmark({ corpusId, workSlug, cite, label }): boolean {
@@ -3574,7 +3638,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     )) {
       const e = entry(c.lang);
       e.cards++;
-      if (!c.in_review || !isCardWorkInstalled(c.corpus_id, c.work_slug)) continue;
+      if (!c.in_review || !isWorkInPacks(c.corpus_id, c.work_slug)) continue;
       if (c.due_at === null || c.due_at <= now) e.due++;
       else trackUpcoming(e, c.due_at, c.reviewed_at !== null, now);
     }
@@ -3586,7 +3650,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     )) {
       const e = entry(h.lang);
       e.highlights++;
-      if (!h.in_review || !isCardWorkInstalled(h.corpus_id, h.work_slug)) continue;
+      if (!h.in_review || !isWorkInPacks(h.corpus_id, h.work_slug)) continue;
       if (h.due_at === null || h.due_at <= now) {
         e.due++;
         e.duePhrases++;
@@ -3617,7 +3681,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       lang ? [lang] : undefined,
     )) {
       const matches = !normalizedTag && (!corpusId || r.corpus_id === corpusId) && (!kind || r.kind === kind);
-      if (!isCardWorkInstalled(r.corpus_id, r.work_slug)) {
+      if (!isWorkInPacks(r.corpus_id, r.work_slug)) {
         if (matches) {
           const key = `${r.corpus_id}\0${r.work_slug}`;
           const work = elsewhere.get(key);
@@ -3649,7 +3713,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       const tags = parseTagsJson(h.tags_json);
       const matchesTag = !normalizedTag || tags.includes(normalizedTag);
       const matches = (!corpusId || h.corpus_id === corpusId) && (!kind || kind === "highlight") && matchesTag;
-      if (!isCardWorkInstalled(h.corpus_id, h.work_slug)) {
+      if (!isWorkInPacks(h.corpus_id, h.work_slug)) {
         if (matches) {
           const key = `${h.corpus_id}\0${h.work_slug}`;
           const work = elsewhere.get(key);

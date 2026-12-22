@@ -62,6 +62,13 @@ export interface ProgressRecord {
   updatedAt: number;
 }
 
+/** A work with a saved place, as the home page lists it. */
+export interface ReadingRecord extends ProgressRecord {
+  /** Rows in the work, so furthestOrd reads as a share of it. */
+  rows: number;
+  finished: boolean;
+}
+
 export interface BookmarkRecord {
   corpusId: string;
   workSlug: string;
@@ -151,6 +158,12 @@ export interface DecodedRow {
   continues: boolean;
   sourceUnits: Omit<SourceUnit, "key">[];
   translationSides: Omit<TextUnit, "key">[][];
+}
+
+/** A passage as another edition has it: its row's original text, line by line. */
+export interface EditionPassage {
+  cite: string;
+  lines: string[];
 }
 
 export interface WorkRowsChunk {
@@ -770,7 +783,16 @@ export interface WorkerMethods {
     skipped: number;
     dueReviewCount: number;
   };
+  /** The rows of an installed work at these citations, in their order; null where the work has no such row. */
+  getPassages: (args: { readerId: string; slug: string; cites: readonly string[] }) => (EditionPassage | null)[];
+  /** Keeps the reading place; reaching the last row also marks the work finished. */
   saveProgress: (args: { corpusId: string; workSlug: string; cite: string; ord: number }) => void;
+  /** Every installed work with a saved place, the latest read first. */
+  getReadingList: () => ReadingRecord[];
+  /** Marks a work finished or not; cite and ord make the saved place when there is none yet. */
+  setFinished: (args: { corpusId: string; workSlug: string; finished: boolean; cite: string; ord: number }) => void;
+  /** Every bookmark in an installed work, the latest first. */
+  getBookmarks: () => BookmarkRecord[];
   toggleBookmark: (args: { corpusId: string; workSlug: string; cite: string; label?: string }) => boolean;
   /** Explicit saves can add more passages for the same word; an exact token and kind are saved only once. */
   saveCard: (args: WordPlace & {

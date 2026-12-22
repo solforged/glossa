@@ -223,6 +223,14 @@ export function sharedPlace(work: string, cite: string): SharedPlace | null {
   return { book, cite };
 }
 
+/** The books a work holds, under their shared names: the Latin Daniel holds Susanna and Bel too. */
+export function booksOf(work: string): Set<string> {
+  const slug = work.slice(work.indexOf("/") + 1);
+  const books = new Set([BOOK_OF[slug] ?? slug]);
+  for (const s of shiftsOf(work)) if (s.book) books.add(s.book);
+  return books;
+}
+
 /** The citation in `work` of a shared place, or null when the work holds another book or lacks the verse. */
 export function citeOfShared(work: string, place: SharedPlace): string | null {
   const slug = work.slice(work.indexOf("/") + 1);

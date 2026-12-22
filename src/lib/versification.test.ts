@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { citeOfShared, sharedPlace } from "./versification";
+import { booksOf, citeOfShared, sharedPlace } from "./versification";
 
 /** The citation in `to` of a verse of `from`. */
 const across = (from: string, cite: string, to: string): string | null => {

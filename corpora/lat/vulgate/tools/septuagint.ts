@@ -108,7 +108,7 @@ for (const book of oldTestament) {
 
 const { verses, lemmaTokens } = align(await latinVerses(oldTestament.map((book) => book.code)), greek);
 const { glosses } = await lookUpLemmas({
-  lemmaTokens, read: (rel) => Bun.file(join(GRC_CACHE, rel)).text(), homeric: new Set(), noEntry: {}, minCoverage: 0,
+  lemmaTokens, read: (rel) => Bun.file(join(GRC_CACHE, rel)).text(), homeric: new Map(), noEntry: {}, minCoverage: 0,
   // Any lemma may lack an entry: it is shown without a gloss.
   names: () => true, related: lxxHeadwords,
   files: { liddell: "middle-liddell.xml", lsj: lsjFile, lsjParts: LSJ_PARTS },
