@@ -2,9 +2,11 @@
 // into works, under its own annotation scope, and tells which DCS dictionary rows its lemmas look up; build.ts then
 // gives every lemma of the reader one dictionary record and writes the reader's outputs.
 import { join } from "node:path";
+import { pack as sanskrit } from "../../../packs/san";
 import { dictionaryArticle, parseDictionary, type DcsDictionary, type DictionaryRow } from "../../../packs/san/build/dictionary";
 import { macdonellArticle, parseMacdonell, type MacdonellEntry } from "../../../packs/san/build/macdonell";
-import { sanskritNameArticles } from "../../../packs/san/build/names";
+import { nameArticles } from "../../../scripts/core/names";
+import { NAMES } from "./names";
 import { SAN_CACHE } from "../../../packs/san/build/sources";
 import { parseVei, veiArticles, type VeiEntry } from "../../../packs/san/build/vei";
 import type { Work } from "../../../scripts/core/types";
@@ -68,6 +70,9 @@ export function lookUp(dictionaries: Dictionaries, builds: readonly CollectionBu
   const records = new Map<string, DictHit>();
   const glosses = new Map<string, string>();
   const counts = { macdonell: 0, vei: 0, names: 0 };
+  // Every word of a written token counts, not just its first: a name is often a later member of a compound.
+  const nameEntries = nameArticles(NAMES, builds.flatMap((build) => build.works), "sa", sanskrit.fold, 1,
+    (analysis) => Object.hasOwn(NAMES, analysis[0]), true);
   for (const [key, matches] of rows) {
     const entries: Record<string, Article[]> = {};
     const dcsArticles = [...matches.values()].flatMap((row) => {
@@ -92,8 +97,8 @@ export function lookUp(dictionaries: Dictionaries, builds: readonly CollectionBu
       counts.macdonell++;
     }
 
-    const names = sanskritNameArticles(key);
-    if (names?.length) {
+    const names = nameEntries.get(key);
+    if (names) {
       entries.names = names;
       counts.names++;
     }

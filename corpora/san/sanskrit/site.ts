@@ -568,7 +568,8 @@ export const site: ReaderSite = {
   countNote: "Counts use DCS annotation, aligned onto Aufrecht’s Śākala Saṃhitā stanzas in the Ṛgveda and, in the Upaniṣads, " +
     "native in the Kaṭha and aligned onto the sandhied Sanskrit of Kena, Muṇḍaka and Chāndogya. Each written token counts once " +
     "for each lemma it contains, including words joined by sandhi or in compounds. Forms DCS leaves unannotated count as " +
-    "probable when all their candidate analyses agree on one lemma. Glosses come from the DCS dictionary (Oliver Hellwig, CC BY 4.0).",
+    "probable when all their candidate analyses agree on one lemma. Glosses come from the DCS dictionary (Oliver Hellwig, CC BY 4.0); " +
+    "those of names are the reader’s own.",
   sides: [{ id: "sa", role: "source", label: "Sanskrit" }, { id: "en", role: "translation", label: "English", lang: "en" }],
   collections: ALL.map((c) => c.info),
   groups: ALL.flatMap((c) => c.groups),

@@ -15,9 +15,11 @@ import type { DictionaryRow } from "../../../packs/san/build/dictionary";
 import { dcsMorph } from "../../../packs/san/build/morph";
 import { AnalysisTable } from "../../../scripts/core/analyses";
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
+import { identification } from "../../../scripts/core/names";
 import { parseTranslation } from "../../../scripts/core/translation";
 import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../scripts/core/types";
 import { type CollectionBuild, lookUp, readDictionaries } from "./common";
+import { NAMES } from "./names";
 import { build as buildGita } from "./gita/build";
 import { build as buildRigveda } from "./rigveda/build";
 import { build as buildUpanishads } from "./upanishads/build";
@@ -199,7 +201,8 @@ for (const work of all) {
   stats.push(statsLine(work.slug, work.rows.length, concordance.addWork(work.slug, work.rows, work.analyses)));
 }
 await outputs.writeShards("lex", records);
-await concordance.write(outputs, (lemma) => glosses.get(sanskrit.fold(lemma)) ?? "");
+await concordance.write(outputs, (lemma) =>
+  Object.hasOwn(NAMES, lemma) ? identification(NAMES[lemma]!) : glosses.get(sanskrit.fold(lemma)) ?? "");
 for (const [id, build] of [["rigveda", builds[0]!], ["upanishads", builds[1]!], ["gita", builds[2]!], ["classical", classical]] as const) {
   for (const line of build.summary) console.log(`${id}: ${line}`);
 }

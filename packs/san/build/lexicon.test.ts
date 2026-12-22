@@ -1,12 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { dictionaryHtmlFor } from "../../../src/lib/entry-html";
+import { nameSense } from "../../../scripts/core/names";
 import { pack as sanPack } from "../index";
 import { macdonellArticle, parseMacdonell } from "./macdonell";
-import { sanskritNameArticles } from "./names";
 import { slp1ToIast } from "./slp1";
 import { parseVei, veiArticles } from "./vei";
 
 describe("Sanskrit Cologne dictionary parsers and names guide", () => {
+  const agni = "Fire, and Agni, the god of fire. The Ṛgveda opens with a hymn to him (RV 1.1).";
+
   test("slp1ToIast converts Vedic and Classical SLP1 headwords accurately", () => {
     expect(slp1ToIast("agni")).toBe("agni");
     expect(slp1ToIast("ftvij")).toBe("ṛtvij");
@@ -67,7 +69,7 @@ tioned in the Rigveda.<sup>2</sup>
       sanPack,
       {
         entries: {
-          names: sanskritNameArticles("agni")!,
+          names: [{ head: "Agni", sections: [{ senses: [{ gloss: nameSense(agni) }] }] }],
           dcs: [{ head: "agni", sections: [{ grammar: "m", senses: [{ gloss: "fire; Agni" }] }] }],
           macdonell: [{ head: "agni", sections: [{ senses: [{ gloss: "ag-ní, <i>m.</i> fire; <i>god</i> Agni (RV.)." }] }] }],
           vei: [{ head: "Agni", sections: [{ senses: [{ gloss: "<p>Sacred fire of the Vedic altar.</p>" }] }] }],
@@ -79,7 +81,7 @@ tioned in the Rigveda.<sup>2</sup>
       },
     );
     // Names open at top even though DCS tags Agni as NOUN (anyPos: true), with live RV 1.1 link.
-    expect(html).toContain("<h4>Vedic & Epic Names</h4>");
+    expect(html).toContain("<h4>Name</h4>");
     expect(html).toContain('href="#/sanskrit/read/mandala-1?cite=1.1"');
     // DCS open, Macdonell & VEI neatly collapsed below.
     expect(html).toContain("<h4>DCS dictionary</h4>");

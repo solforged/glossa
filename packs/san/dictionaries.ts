@@ -61,8 +61,8 @@ const MACDONELL_ABBREVS: Readonly<Record<string, string>> = {
 export const DICTIONARIES: readonly Dictionary[] = [
   {
     id: "names",
-    title: "Vedic & Epic Names",
-    fullTitle: "Vedic & Epic Names — Deities, Seers & Figures",
+    title: "Name",
+    fullTitle: "Names in the texts",
     style: "names",
     anyPos: true,
   },
