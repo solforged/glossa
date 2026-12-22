@@ -16,6 +16,7 @@ export const DICTIONARIES: readonly Dictionary[] = [
     fullTitle: "Autenrieth’s Homeric Dictionary (1891, Perseus Digital Library)",
     style: "article",
     corpusOnly: true,
+    collections: ["homer", "hesiod", "hymns"],
   },
   {
     id: "dodson",

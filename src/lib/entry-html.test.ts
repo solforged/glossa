@@ -353,8 +353,9 @@ test("briefGlossFor goes on to the next real sense or dictionary when an entry o
 });
 
 test("briefGlossFor ranks Lewis & Short's articles by headword, class and length, since its long entries have no class", () => {
+  const latin = { ...pack, glosses: undefined };
   // populus: the poplar is classed as a noun; the people's entry is the long one, and so has no class.
-  expect(briefGlossFor(pack, { entries: { "lewis-short": [
+  expect(briefGlossFor(latin, { entries: { "lewis-short": [
     { head: "pōpŭlus", sections: [{ classes: ["NOUN"], senses: [{ marker: "I.", gloss: "<i>a poplar</i>, <i>poplar-tree</i>, Plin. 16, 23, 35" }] }] },
     { head: "pŏpŭlus", sections: [{ senses: [
       { marker: "I.", gloss: "(contr. POPLVS, Inscr. Column. Rostr.), i, m., <i>a people</i>, <i>the people</i>, a political community" },
@@ -362,7 +363,7 @@ test("briefGlossFor ranks Lewis & Short's articles by headword, class and length
     ] }] },
   ] } }, { lemma: "populus", morph: "NOUN Case=Nom|Number=Sing" })).toBe("a people, the people");
   // os: an entry filed under a form it names ("pyxăcanthus or -os") is not the lemma's.
-  expect(briefGlossFor(pack, { entries: { "lewis-short": [
+  expect(briefGlossFor(latin, { entries: { "lewis-short": [
     { head: "pyxăcanthus", sections: [{ classes: ["NOUN"], senses: [{ marker: "I.", gloss: "<i>a plant</i>, <i>boxthorn</i>, Plin. 12, 7, 15" }] }] },
     { head: "ōs", sections: [{ senses: [{ marker: "I.", gloss: "(no <i>gen. plur.</i>), n., <i>the mouth</i>: quam tibi ex ore orationem dedi" }] }] },
   ] } }, { lemma: "os", morph: "NOUN" })).toBe("the mouth");
@@ -379,23 +380,24 @@ test("briefGlossFor ranks Lewis & Short's articles by headword, class and length
       { head: "Opūs", sections: [{ classes: ["PROPN"], senses: [{ gloss: "the capital city of the Locri" }] }] },
     ],
   } };
-  expect(briefGlossFor(pack, opus, { lemma: "opus", morph: "NOUN" })).toBe("work, labor, accomplishment");
+  expect(briefGlossFor(latin, opus, { lemma: "opus", morph: "NOUN" })).toBe("work, labor, accomplishment");
   // Alone, the work's later sense still comes before the town.
-  expect(briefGlossFor(pack, { entries: { "lewis-short": lewisShort } }, { lemma: "opus", morph: "NOUN" })).toBe("work, labor");
+  expect(briefGlossFor(latin, { entries: { "lewis-short": lewisShort } }, { lemma: "opus", morph: "NOUN" })).toBe("work, labor");
   // The town is still the proper noun's entry.
-  expect(briefGlossFor(pack, { entries: { "lewis-short": lewisShort } }, { lemma: "Opus", morph: "PROPN" })).toBe("a town of Locris, in Greece");
+  expect(briefGlossFor(latin, { entries: { "lewis-short": lewisShort } }, { lemma: "Opus", morph: "PROPN" })).toBe("a town of Locris, in Greece");
 });
 
 test("briefGlossFor reads one Lewis & Short article before its others: the first that states a meaning", () => {
+  const latin = { ...pack, glosses: undefined };
   // Moyses: the headword's own entry only sends the reader to Moses, whose entry the record also holds.
-  expect(briefGlossFor(pack, { entries: {
+  expect(briefGlossFor(latin, { entries: {
     "lewis-short": [
       { head: "Moyses", sections: [{ senses: [{ marker: "I.", gloss: "v. Moses." }] }] },
       { head: "Mōses", sections: [{ classes: ["PROPN"], senses: [{ marker: "I.", gloss: "(in Vulg. nom. semper Moyses), = Μωσῆς, <i>Moses</i>: Juv. 14, 102" }] }] },
     ],
   } }, { lemma: "Moyses", morph: "PROPN" })).toBe("Moses");
   // magis: the adverb's entry only refers to magnus, and the platter is a noun, so Wiktionary's adverb comes before it.
-  expect(briefGlossFor(pack, { entries: {
+  expect(briefGlossFor(latin, { entries: {
     "lewis-short": [
       { head: "magis", sections: [{ classes: ["ADV"], senses: [{ marker: "I.", gloss: "adv., v. magnus <i>fin.</i>" }] }] },
       { head: "măgis", sections: [{ classes: ["NOUN"], senses: [{ marker: "I.", gloss: "<i>A dish</i>, <i>platter</i>, <i>plate</i>, Varr. L. L. 5, § 120" }] }] },
@@ -403,7 +405,7 @@ test("briefGlossFor reads one Lewis & Short article before its others: the first
     wikt: [{ head: "magis", sections: [{ classes: ["ADV"], senses: [{ gloss: "more, to a greater extent" }] }] }],
   } }, { lemma: "magis", morph: "ADV" })).toBe("more, to a greater extent");
   // an: the tagger's adverb is the dictionary's conjunction, and the suffix has no class: the lemma's own entry stays first.
-  expect(briefGlossFor(pack, { entries: {
+  expect(briefGlossFor(latin, { entries: {
     "lewis-short": [
       { head: "-ăn", sections: [{ senses: [{ marker: "I.", gloss: "This word appears in forsan, forsitan" }] }] },
       { head: "ăn", sections: [{ classes: ["CCONJ", "SCONJ"], senses: [{ marker: "I.", gloss: "<i>conj.</i>, <i>or</i>, <i>or whether</i>: it introduces the second part of a question" }] }] },
@@ -456,9 +458,29 @@ test("a checked gloss that names no works holds in every work, for its own class
   expect(briefGlossFor(greek, hit, { lemma: "ὅς", morph: "PRON", work: "iliad-1" })).toBe("his");
 });
 
+test("briefGlossFor takes the language's own gloss of a word in its class before any dictionary", () => {
+  const latinish = { ...pack, glosses: { "vel CCONJ": "or" } };
+  const hit: DictHit = { entries: { wikt: [{ head: "vel", sections: [{ senses: [{ gloss: "even" }] }] }] } };
+  expect(briefGlossFor(latinish, hit, { lemma: "vel", morph: "CCONJ" })).toBe("or");
+  expect(briefGlossFor(latinish, hit, { lemma: "vel", morph: "ADV" })).toBe("even");
+});
+
+test("a dictionary written for some collections speaks elsewhere only for a word no other dictionary has", () => {
+  const scoped = {
+    ...pack,
+    dictionaries: pack.dictionaries.map((d) => (d.id === "frieze" ? { ...d, collections: ["vergil"] } : { ...d, collections: undefined })),
+  };
+  const frieze = [{ head: "ratiō", sections: [{ senses: [{ gloss: "a plan (Vergil)" }] }] }];
+  const both: DictHit = { entries: { frieze, wikt: [{ head: "ratio", sections: [{ senses: [{ gloss: "reason" }] }] }] } };
+  expect(briefGlossFor(scoped, both, { lemma: "ratio", collection: "cicero" })).toBe("reason");
+  expect(dictionaryHtmlFor(scoped, both, { lemma: "ratio", collection: "cicero" })).not.toContain("a plan (Vergil)");
+  expect(dictionaryHtmlFor(scoped, both, { lemma: "ratio", collection: "vergil" })).toContain("a plan (Vergil)");
+  expect(briefGlossFor(scoped, { entries: { frieze } }, { lemma: "ratio", collection: "cicero" })).toBe("a plan (Vergil)");
+});
+
 test("briefGlossFor and dictionaryHtmlFor rank Persian glossary, Wiktionary, POS fits, and alef-madda", () => {
   // Reading glossary leads when present, followed by Wiktionary, then Steingass (matching Arabic).
-  expect(briefGlossFor(persian, {
+  expect(briefGlossFor({ ...persian, glosses: undefined }, {
     entries: {
       steingass: [{ head: "دار", sections: [{ text: "A house, dwelling." }] }],
       wikt: [{ head: "دار", sections: [{ classes: ["NOUN"], senses: [{ gloss: "tree" }] }] }],

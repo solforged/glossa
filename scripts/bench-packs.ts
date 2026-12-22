@@ -135,7 +135,7 @@ try {
 
     if (populatedCols.length > 1) {
       for (const { col, works: colWorks } of populatedCols) {
-        const sliced = sliceCollectionData(activeSite, pack, colWorks, lexicon, corpusRecords, allPara);
+        const sliced = sliceCollectionData(activeSite, pack, colWorks, lexicon, corpusRecords, allPara, langRecords);
         const built = buildCorpusWirePack({
           site: activeSite,
           pack,
@@ -165,7 +165,7 @@ try {
     } else {
       const activeLex = works.length === site.works.length
         ? lexicon
-        : sliceCollectionData(activeSite, pack, works, lexicon, corpusRecords, allPara).lexicon;
+        : sliceCollectionData(activeSite, pack, works, lexicon, corpusRecords, allPara, langRecords).lexicon;
       const built = buildCorpusWirePack({
         site: activeSite,
         pack,

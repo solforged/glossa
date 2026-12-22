@@ -5,6 +5,7 @@
 //   public/para/<shard>.json inflection tables (src/lib/paradigm.ts)
 import { mkdir, rename, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import type { LanguagePack } from "../../src/lang/types";
 import { isMeaning } from "../../src/lib/gloss";
 import { parseMorph } from "../../src/lib/morph";
 import { READERS, readerId } from "../../src/sites/registry";
@@ -42,6 +43,12 @@ export class Outputs {
     this.root = join(ROOT, "generated", id);
     this.data = join(this.root, "data");
     this.public = join(this.root, "public");
+  }
+
+  /** The short glosses the reader's language gives itself. */
+  async glosses(): Promise<NonNullable<LanguagePack["glosses"]>> {
+    const { pack } = (await import(join(ROOT, "packs", READERS[readerId(this.id)].pack, "index.ts"))) as { pack: LanguagePack };
+    return pack.glosses ?? {};
   }
 
   /** Empties the outputs. */
@@ -149,13 +156,15 @@ export class Concordance {
 
   /**
    * Writes lexicon.json. `glossFor` gives a lemma's full gloss; the lexicon keeps 70 characters, and none when the gloss
-   * is a grammar note, a cross-reference or a page number rather than a meaning (src/lib/gloss.ts).
+   * is a grammar note, a cross-reference or a page number rather than a meaning (src/lib/gloss.ts). The language's own
+   * glosses (LanguagePack.glosses) come before either.
    */
   async write(
     outputs: Outputs,
     glossFor: (lemma: string, morph: string) => string,
     classFor: (lemma: string, morph: string) => string | undefined = () => "",
   ): Promise<void> {
+    const glosses = await outputs.glosses();
     const lexicon: LemmaStat[] = [];
     for (const [lemma, buckets] of this.lemmas) {
       const groups = new Map<string, LemmaBucket & { classes: Set<string>; morphCount: number }>();
@@ -185,7 +194,9 @@ export class Concordance {
       );
       let first = true;
       for (const [key, group] of sortedGroups) {
-        const full = glossFor(lemma, group.morph);
+        const { upos } = parseMorph(group.morph);
+        const own = glosses[`${lemma} ${upos}`];
+        const full = own ?? glossFor(lemma, group.morph);
         const works = Object.fromEntries(
           Object.entries(group.works).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
         );
@@ -193,7 +204,7 @@ export class Concordance {
           lemma, morph: group.morph,
           ...(sortedGroups.length > 1 ? { classes: [...group.classes].sort(), ...(!first ? { homograph: key } : {}) } : {}),
           count: group.count, works,
-          gloss: shortGloss(isMeaning(full, { numeral: parseMorph(group.morph).upos === "NUM" }) ? full : ""),
+          gloss: shortGloss(own || isMeaning(full, { numeral: upos === "NUM" }) ? full : ""),
         });
         first = false;
       }
@@ -208,4 +219,6 @@ export class Concordance {
   }
 }
 
-const shortGloss = (gloss: string): string => gloss.length <= 70 ? gloss : `${gloss.slice(0, 70).trimEnd()}…`;
+/** At most 70 characters, cut between words. */
+const shortGloss = (gloss: string): string =>
+  gloss.length <= 70 ? gloss : `${gloss.slice(0, 71).replace(/\s+\S*$/u, "").slice(0, 70).replace(/[\s,;:(]+$/u, "")}…`;

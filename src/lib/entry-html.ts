@@ -286,6 +286,8 @@ export interface DictionaryOptions {
   morph?: string;
   /** Current work slug, to prefer names entries that cite it. */
   work?: string;
+  /** The collection being read, to leave out dictionaries written for others (Dictionary.collections). */
+  collection?: string;
   properNoun?: boolean;
   parts?: ReadonlyMap<string, DictHit | undefined>;
   fullTitles?: boolean;
@@ -332,15 +334,23 @@ function sectionGloss(dict: Dictionary, section: ArticleSection, deep: boolean, 
   return "";
 }
 
+/** False for a dictionary written for other collections than `collection`, unless no general dictionary has the word. */
+export function dictionaryApplies(pack: LanguagePack, dict: Dictionary, hit: DictHit, collection: string | undefined): boolean {
+  return !dict.collections || collection === undefined || dict.collections.includes(collection)
+    || !pack.dictionaries.some((other) => !other.collections && other.style !== "names" && hit.entries[other.id]?.length);
+}
+
 /** Concise plain-text 1-line gloss from the highest-ranked matching entry, or `""` when none applies. */
 export function briefGlossFor(
   pack: LanguagePack,
   hit: DictHit | undefined,
-  options: Pick<DictionaryOptions, "lemma" | "morph" | "work" | "properNoun"> = {},
+  options: Pick<DictionaryOptions, "lemma" | "morph" | "work" | "collection" | "properNoun"> = {},
 ): string {
+  const upos = options.morph === undefined ? undefined : parseMorph(options.morph).upos;
+  const own = pack.glosses?.[`${options.lemma} ${upos}`];
+  if (own) return own;
   if (options.lemma) hit = pack.dictionaryEntry?.(options.lemma) ?? hit;
   if (!hit) return "";
-  const upos = options.morph === undefined ? undefined : parseMorph(options.morph).upos;
   const proper = options.properNoun || upos === "PROPN";
   const capitalized = (article: Article) => headFitsProper(pack, article, options.lemma);
   const lemmaAlefs = pack.code === "fa" && options.lemma ? persianAlefs(options.lemma) : undefined;
@@ -353,7 +363,7 @@ export function briefGlossFor(
   const others: typeof candidates = [];
   for (const dict of pack.dictionaries) {
     const all = hit.entries[dict.id];
-    if (!all?.length) continue;
+    if (!all?.length || !dictionaryApplies(pack, dict, hit, options.collection)) continue;
     const primary = dict.fallbackFor ? hit.entries[dict.fallbackFor] : undefined;
     if (primary?.some((a) => (!proper || capitalized(a))
       && (!upos || a.sections.some((s) => !s.classes || s.classes.includes(upos))))) continue;
@@ -435,7 +445,7 @@ export function dictionaryHtmlFor(pack: LanguagePack, hit: DictHit | undefined, 
   let defines = false;
   for (const dict of pack.dictionaries) {
     const all = hit.entries[dict.id];
-    if (!all?.length) continue;
+    if (!all?.length || !dictionaryApplies(pack, dict, hit, options.collection)) continue;
     const primary = dict.fallbackFor ? hit.entries[dict.fallbackFor] : undefined;
     // An entry for a common homograph, or only for a different word class, cannot replace the fallback.
     if (primary?.some((a) => (!proper || capitalized(a))

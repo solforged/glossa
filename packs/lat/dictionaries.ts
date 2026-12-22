@@ -26,6 +26,7 @@ export const DICTIONARIES: readonly Dictionary[] = [{
   fullTitle: "Frieze’s Aeneid vocabulary (Frieze and Dennison 1902, Dickinson College Commentaries)",
   style: "article",
   corpusOnly: true,
+  collections: ["vergil"],
 }, {
   // Vulgate cross-lingual alignments stay corpus-local, ordered with Old Testament sources before the Greek New Testament.
   id: "hebrew",

@@ -510,7 +510,8 @@ export function collectCollectionParadigmAttestations(
 
 /**
  * Slices reader-wide `lexicon`, `corpusDict`, and `readerPara` down to one collection's `works`,
- * preserving homograph split definitions and exact per-collection posting counts.
+ * preserving homograph split definitions and exact per-collection posting counts. Articles of a dictionary written for
+ * other collections (Dictionary.collections) stay only where `langDict`, the reader's shared records, lacks the word.
  */
 export function sliceCollectionData(
   site: ReaderSite,
@@ -519,6 +520,7 @@ export function sliceCollectionData(
   lexicon: readonly LemmaStat[],
   corpusDict: ReadonlyMap<string, DictHit>,
   readerPara: ReadonlyMap<string, Paradigm[]>,
+  langDict: ReadonlyMap<string, DictHit>,
 ): {
   lexicon: LemmaStat[];
   corpusDict: Map<string, DictHit>;
@@ -555,11 +557,19 @@ export function sliceCollectionData(
       || ((a.homograph ?? "") < (b.homograph ?? "") ? -1 : (a.homograph ?? "") > (b.homograph ?? "") ? 1 : 0),
   );
 
+  const collections = new Set(site.works.filter((w) => workSlugs.has(w.slug)).map((w) => w.collection));
+  const foreign = new Set(pack.dictionaries
+    .filter((d) => d.collections && !d.collections.some((id) => collections.has(id)))
+    .map((d) => d.id));
   const slicedDict = new Map<string, DictHit>();
-  if (corpusDict.size) {
-    for (const [key, hit] of corpusDict) {
-      if (usedFolds.has(key)) slicedDict.set(key, hit);
+  for (const [key, hit] of corpusDict) {
+    if (!usedFolds.has(key)) continue;
+    if (!foreign.size || !Object.keys(langDict.get(key)?.entries ?? {}).length) {
+      slicedDict.set(key, hit);
+      continue;
     }
+    const entries = Object.fromEntries(Object.entries(hit.entries).filter(([id]) => !foreign.has(id)));
+    if (Object.keys(entries).length) slicedDict.set(key, { ...hit, entries });
   }
 
   const corpusPara = collectCollectionParadigmAttestations(site, pack, works, readerPara);

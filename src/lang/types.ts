@@ -39,6 +39,11 @@ export interface Dictionary {
   /** Entries belong to one corpus rather than the shared language pack (e.g. corpus-specific gloss counts). */
   corpusOnly?: boolean;
   /**
+   * The collections this dictionary was written for (Autenrieth: Homer and the epic poets). Elsewhere it is shown, and
+   * packed, only for a word that no other dictionary has.
+   */
+  collections?: readonly string[];
+  /**
    * Translations are printed in italics (as are the dictionary's own foreign words, Lewis & Short's "quocum") even
    * though sections carry word classes, which otherwise mark plain glosses.
    */
@@ -182,6 +187,12 @@ export interface LanguagePack {
   describeMorph(morph: string, options?: { tableLabel?: string }): MorphLabel;
   /** Dictionaries in display order. */
   dictionaries: readonly Dictionary[];
+  /**
+   * One-line glosses of the commonest words, keyed "lemma UPOS" ("ὁ DET"), for readings whose dictionaries open with a
+   * sense that is wrong or useless in running text. They lead wherever a short gloss is shown (briefGlossFor, and the
+   * lexicon at build); the articles themselves are untouched.
+   */
+  glosses?: Readonly<Record<string, string>>;
   /** Exact-lemma entries for senses that spelling-folded dictionary shards cannot distinguish. */
   dictionaryEntry?(lemma: string): DictHit | undefined;
   /** Inflection tables; absent when the pack has none. */

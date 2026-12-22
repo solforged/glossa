@@ -548,7 +548,7 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
     conc.addWork(w1.slug, w1.rows, w1.analyses);
     conc.addWork(w2.slug, w2.rows, w2.analyses);
     const lexiconPath = join(dir, "lexicon.json");
-    const fakeOutputs = { data: dir, public: dir } as unknown as Outputs;
+    const fakeOutputs = { data: dir, public: dir, glosses: async () => ({}) } as unknown as Outputs;
     await conc.write(
       fakeOutputs,
       (lemma, morph) => (lemma === "vit" ? (morph.startsWith("PRON") ? "we two" : "wisdom") : "want"),
@@ -1352,8 +1352,8 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
       }]],
     ]);
 
-    const slice1 = sliceCollectionData(site, ita, [w1], fullLex, fullCorpusDict, fullReaderPara);
-    const slice2 = sliceCollectionData(site, ita, [w2], fullLex, fullCorpusDict, fullReaderPara);
+    const slice1 = sliceCollectionData(site, ita, [w1], fullLex, fullCorpusDict, fullReaderPara, new Map());
+    const slice2 = sliceCollectionData(site, ita, [w2], fullLex, fullCorpusDict, fullReaderPara, new Map());
     const wire1 = buildCorpusWirePack({
       site, pack: ita, packId: "ita", collectionId: "c1", works: [w1],
       lexicon: slice1.lexicon, corpusDict: slice1.corpusDict, corpusPara: slice1.corpusPara,
@@ -1559,16 +1559,19 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
     const concA = new Concordance(sides);
     concA.addWork(wNoun.slug, wNoun.rows, wNoun.analyses);
     concA.addWork(wPron.slug, wPron.rows, wPron.analyses);
-    await concA.write({ data: dirA, public: dirA } as unknown as Outputs, glossFor, classFor);
+    // A gloss the language gives itself leads the reader's, for its own word class only.
+    const glosses = async () => ({ "vit NOUN": "wit" });
+    await concA.write({ data: dirA, public: dirA, glosses } as unknown as Outputs, glossFor, classFor);
 
     const concB = new Concordance(sides);
     concB.addWork(wPron.slug, wPron.rows, wPron.analyses);
     concB.addWork(wNoun.slug, wNoun.rows, wNoun.analyses);
-    await concB.write({ data: dirB, public: dirB } as unknown as Outputs, glossFor, classFor);
+    await concB.write({ data: dirB, public: dirB, glosses } as unknown as Outputs, glossFor, classFor);
 
     const lexA = (await Bun.file(join(dirA, "lexicon.json")).json()) as LemmaStat[];
     const lexB = (await Bun.file(join(dirB, "lexicon.json")).json()) as LemmaStat[];
     expect(lexA).toEqual(lexB);
+    expect(lexA.map((l) => l.gloss)).toEqual(["wit", "we two"]);
     expect(lexA.map((l) => [l.classes, l.homograph ?? ""])).toEqual([
       [["NOUN"], ""],
       [["PRON"], "pron"],
@@ -1585,8 +1588,8 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
       ],
       sourceNotes: {},
     };
-    const sliced1 = sliceCollectionData(site, non, [wNoun, wPron], lexA, new Map(), new Map());
-    const sliced2 = sliceCollectionData(site, non, [wNoun, wPron], [...lexA].reverse(), new Map(), new Map());
+    const sliced1 = sliceCollectionData(site, non, [wNoun, wPron], lexA, new Map(), new Map(), new Map());
+    const sliced2 = sliceCollectionData(site, non, [wNoun, wPron], [...lexA].reverse(), new Map(), new Map(), new Map());
     expect(sliced1.lexicon).toEqual(sliced2.lexicon);
     expect(sliced1.lexicon.map((l) => l.homograph ?? "")).toEqual(["", "pron"]);
   });

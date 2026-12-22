@@ -1014,6 +1014,7 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
       lemma: first.lemma,
       morph: first.morph,
       work: workSlug,
+      collection: collectionId,
       parts: partsMap,
       properNoun: first.src === "n",
       citeHref: (w, c, r = readerId) => `#/${encodeURIComponent(r)}/read/${encodeURIComponent(w)}?cite=${encodeURIComponent(c)}`,
@@ -1045,7 +1046,9 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
     const displayLemma = displayLemmaFor(pack, first.lemma, hit);
     const readingHtml = renderLemmaReadingHtml(pack, first.lemma, hit, rtl, Boolean(showTranslit));
     const readingTag = readingHtml ? ` ${readingHtml}` : "";
-    const brief = briefGlossFor(pack, hit, { lemma: first.lemma, morph: first.morph, work: workSlug, properNoun: first.src === "n" });
+    const brief = briefGlossFor(pack, hit, {
+      lemma: first.lemma, morph: first.morph, work: workSlug, collection: collectionId, properNoun: first.src === "n",
+    });
     const quickGloss = i === 0 && contextGloss ? "" : brief;
     const quickGlossHtml = quickGloss ? `<span class="wp-gloss" lang="en">${esc(quickGloss)}</span>` : "";
     const segTranslit = showTranslit

@@ -415,6 +415,7 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
   const dictHtml = dictionaryHtmlFor(pack, data.dict ?? undefined, {
     lemma: data.lemma.lemma,
     morph: data.lemma.morph,
+    collection: scope.collection === "all" ? undefined : scope.collection,
     parts: partsMap,
     properNoun: data.lemma.upos === "PROPN",
     fullTitles: true,

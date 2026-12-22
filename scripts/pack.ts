@@ -208,6 +208,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
   const mergeLangShards = async (id: ReaderId): Promise<{
     packId: string;
     pack: LanguagePack;
+    langRecords: Map<string, DictHit>;
     corpusRecords: Map<string, DictHit>;
     allPara: Map<string, Paradigm[]>;
     corpusPara: Map<string, Paradigm[]>;
@@ -226,14 +227,14 @@ async function runPack(argv: readonly string[]): Promise<void> {
     }
     mergeDictRecords(bundle.dict, langRecords);
     mergeParadigmRecords(bundle.paradigms, langPara);
-    return { packId, pack, corpusRecords, allPara, corpusPara };
+    return { packId, pack, langRecords, corpusRecords, allPara, corpusPara };
   };
 
   const citedBy = await citedByNotes();
   for (const id of targets) {
     const genDir = join(ROOT, "generated", id);
     const { site } = (await import(join(corpusDir(id), "site.ts"))) as { site: ReaderSite };
-    const { packId, pack, corpusRecords, allPara, corpusPara } = await mergeLangShards(id);
+    const { packId, pack, langRecords, corpusRecords, allPara, corpusPara } = await mergeLangShards(id);
 
     const lexicon = (await Bun.file(join(genDir, "data", "lexicon.json")).json()) as LemmaStat[];
     const { works, activeSite } = await loadBuiltWorks(id, site, genDir, allowPartial);
@@ -251,7 +252,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
 
     if (populatedCols.length > 1) {
       const colJobs = populatedCols.map(({ col, works: colWorks }) => {
-        const sliced = sliceCollectionData(activeSite, pack, colWorks, lexicon, corpusRecords, allPara);
+        const sliced = sliceCollectionData(activeSite, pack, colWorks, lexicon, corpusRecords, allPara, langRecords);
         const built = buildCorpusWirePack({
           site: activeSite,
           pack,
@@ -292,7 +293,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
           if (writeDb) {
             const fullLex = loadedWorkInfos.length === site.works.length
               ? lexicon
-              : sliceCollectionData(activeSite, pack, works, lexicon, corpusRecords, allPara).lexicon;
+              : sliceCollectionData(activeSite, pack, works, lexicon, corpusRecords, allPara, langRecords).lexicon;
             const dbStats = await buildCorpusPack({
               site: activeSite,
               pack,
@@ -343,7 +344,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
     } else {
       const activeLex = loadedWorkInfos.length === site.works.length
         ? lexicon
-        : sliceCollectionData(activeSite, pack, works, lexicon, corpusRecords, allPara).lexicon;
+        : sliceCollectionData(activeSite, pack, works, lexicon, corpusRecords, allPara, langRecords).lexicon;
       const built = buildCorpusWirePack({
         site: activeSite,
         pack,
