@@ -1841,7 +1841,7 @@ function buildOutline(
         lineCount: verseIdx >= 0 ? layouts[verseIdx]![1] : undefined,
       };
     }),
-  ).map((e) => ({ cite: e.id, ord: e.ord, num: e.num, text: e.text }));
+  ).map(({ id, ...entry }) => ({ cite: id, ...entry }));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -2244,6 +2244,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         title: w.meta.title,
         english: w.meta.english,
         collection: w.meta.collection,
+        group: w.meta.group,
         levels: w.meta.levels,
       })),
       rowCount,

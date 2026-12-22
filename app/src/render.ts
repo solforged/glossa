@@ -6,13 +6,17 @@ import type { DictHit } from "../../src/lib/dict";
 import { briefGlossFor, dictionaryHtmlFor, isRtlLang } from "../../src/lib/entry-html";
 import { readingForms } from "../../src/lib/morph";
 import type { PackedSiteMeta, TokenExcerpt } from "../../src/lib/pack-codec";
+import type { CitationLevel } from "../../src/sites/types";
 import { selectParadigm, type Paradigm } from "../../src/lib/paradigm";
 import type { WorkInfo } from "../../src/sites/types";
 import { resolvePackId } from "../../src/sites/registry";
 import { isBareCite } from "../../src/lib/cite";
 import type { TextQuote } from "./anchors";
 import { analyzeSpanStructure, type SpanTokenBreakdown } from "./highlights";
-import type { AnalysisSummary, CardKind, DecodedRow, HighlightRecord, SavedCardRecord, SectionVocab, SpanBreakdownData, VocabStateRecord } from "./protocol";
+import type {
+  AnalysisSummary, CardKind, DecodedRow, HighlightRecord, OutlineEntry, SavedCardRecord, SectionVocab, SpanBreakdownData,
+  VocabStateRecord,
+} from "./protocol";
 import {
   grammarDimension,
   packGrammarFeatureLabel,
@@ -351,6 +355,49 @@ export function renderRowHtml(
     </div>
     ${cols.join("")}
   </section>`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The contents drawer
+
+/** Past this many headings, those under another fold away too, so that the top ones can be seen together. */
+const LONG_OUTLINE = 100;
+
+/**
+ * A work's contents as list items, indented as its headings nest. Among headings, a run of divisions without one folds
+ * into its range, as a long work's lesser headings do. `entryHtml` writes one entry's link and actions.
+ */
+export function renderOutlineItems(
+  outline: readonly OutlineEntry[],
+  levels: readonly CitationLevel[],
+  entryHtml: (entry: OutlineEntry, index: number) => string,
+): string {
+  const headings = outline.reduce((n, entry) => n + (entry.plain ? 0 : 1), 0);
+  const listed = levels.findIndex((level) => level.list);
+  const folds = (entry: OutlineEntry) => entry.plain || (headings > LONG_OUTLINE && Boolean(entry.depth));
+  let out = "";
+  // How deep a division without a heading stands: under the last heading.
+  let under = 0;
+  for (let i = 0; i < outline.length;) {
+    let end = i;
+    while (end < outline.length && folds(outline[end]!)) end++;
+    const first = outline[i]!;
+    const depth = first.plain ? under : first.depth ?? 0;
+    if (end - i > 1) {
+      const run = outline.slice(i, end);
+      const unit = levels[first.plain ? listed : listed + 1]?.name.toLowerCase() ?? "section";
+      out += `<li class="outline-run" style="--depth:${depth}"><details>
+        <summary><span class="onum">${esc(first.num)}–${esc(run.at(-1)!.num)}</span> ${run.length} ${esc(unit)}s</summary>
+        <ol class="outline-entries">${run.map((entry, k) => `<li>${entryHtml(entry, i + k)}</li>`).join("")}</ol>
+      </details></li>`;
+      i = end;
+    } else {
+      if (!first.plain) under = depth + 1;
+      out += `<li${first.plain ? ' class="is-plain"' : ""} style="--depth:${depth}">${entryHtml(first, i)}</li>`;
+      i++;
+    }
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------------------------------------------

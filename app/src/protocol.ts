@@ -111,6 +111,10 @@ export interface OutlineEntry {
   ord: number;
   num: string;
   text: string;
+  /** How many headings stand over this one; absent at the top. */
+  depth?: number;
+  /** In a work with headings, a division without one of its own, listed by its opening words. */
+  plain?: true;
 }
 
 export interface WorkMetaData {
@@ -122,7 +126,10 @@ export interface WorkMetaData {
   site: PackedSiteMeta;
   workId: number;
   work: PackedWorkMeta;
-  works: { id: number; slug: string; abbr: string; title: string; english: string; collection: string; levels: PackedWorkMeta["levels"] }[];
+  works: {
+    id: number; slug: string; abbr: string; title: string; english: string; collection: string; group: string;
+    levels: PackedWorkMeta["levels"];
+  }[];
   rowCount: number;
   activeSideIds: string[];
   outline: OutlineEntry[];

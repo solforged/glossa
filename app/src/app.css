@@ -1710,7 +1710,23 @@ body:not(.marks-on) .tb-legend .lg-opt { opacity: 0.6; }
   display: flex;
   align-items: baseline;
   gap: 0.3rem;
+  padding-inline-start: calc(var(--depth, 0) * 0.9rem);
 }
+/* Beside headings, a division without one recedes. */
+.outline-entries li.is-plain a { font-size: 0.86em; }
+.outline-run details { flex: 1; min-width: 0; }
+.outline-run summary,
+.outline-group summary {
+  padding: 0.22rem 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+.outline-run summary { font-family: var(--ui); font-size: 0.72rem; color: var(--faint); }
+.outline-run summary .onum { margin-inline-end: 0.3rem; }
+.outline-run summary:hover,
+.outline-group summary:hover { color: var(--fg); }
+.outline-group summary { font-variant-caps: small-caps; }
+.outline-group .outline-works { padding-inline-start: 0.9rem; }
 .outline-entries a,
 .outline-works a {
   display: flex;
@@ -1734,7 +1750,7 @@ body:not(.marks-on) .tb-legend .lg-opt { opacity: 0.6; }
 .outline-prep:hover { color: var(--accent); }
 @media (hover: hover) and (pointer: fine) {
   /* Keep the action's track fixed. The incipit can extend over it until the action appears. */
-  .outline-entries li:has(.outline-prep) {
+  .outline-entries li:has(> .outline-prep) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
   }

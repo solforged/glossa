@@ -68,6 +68,7 @@ import {
   renderGrammarActionLinks,
   renderPassageEditions,
   renderRowHtml,
+  renderOutlineItems,
   renderSectionVocabBody,
   renderSpanBreakdownBody,
   renderTagChipsHtml,
@@ -510,31 +511,37 @@ export async function renderWorkView(
   const displayTitle = heading?.title ?? meta.work.title;
   const kicker = heading?.kicker ?? (collection ? `${collection.title} · ${meta.work.abbr}` : meta.work.abbr);
 
+  const workList = (works: typeof siblings): string => `<ol class="outline-works">
+    ${works.map((w) => {
+      const wLang = scriptLangForText(w.title, pack.code);
+      return `<li><a href="#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(w.slug)}"${wLang ? ` lang="${esc(wLang)}"` : ""} dir="auto"${w.slug === slug ? ' aria-current="page"' : ""}>${esc(w.title)}</a></li>`;
+    }).join("")}
+  </ol>`;
+  // Works under several headings (Michelet's tomes) fold to them, open at the one being read.
+  const siblingGroups = Map.groupBy(siblings, (w) => w.group);
+  const siblingsHtml = siblingGroups.size > 1
+    ? [...siblingGroups].map(([group, works]) => `<details class="outline-group"${group === meta.work.group ? " open" : ""}><summary>${esc(group)}</summary>${workList(works)}</details>`).join("")
+    : workList(siblings);
+
   // The work's contents, set in the running line's contents drawer.
   const contentsHtml = hasOutline
     ? `${meta.outline.length
           ? `<p class="outline-label"${titleAttrsFor(runningTitle)}>${esc(runningTitle)}</p>
              <ol class="outline-entries">
-               ${meta.outline.map((entry, i) => {
+               ${renderOutlineItems(meta.outline, meta.work.levels, (entry, i) => {
                  const entryLang = pack.dir === "rtl" && !scriptLangForText(entry.text, pack.code) ? "" : ` lang="${esc(pack.code)}"`;
                  const prepBtn = workHasLemmas
                    ? `<button type="button" class="outline-prep" data-prep="${i}" title="Words to learn before reading this section" aria-label="Words in ${esc(entry.num)}">Words</button>`
                    : "";
-                 return `<li><a href="#" data-jump-cite="${esc(entry.cite)}" data-jump-ord="${entry.ord}">
+                 return `<a href="#" data-jump-cite="${esc(entry.cite)}" data-jump-ord="${entry.ord}">
                    <span class="onum">${esc(entry.num)}</span>
                    <span class="otext"${entryLang} dir="auto">${esc(entry.text)}</span>
-                 </a>${prepBtn}</li>`;
-               }).join("")}
+                 </a>${prepBtn}`;
+               })}
              </ol>`
           : ""}
         ${siblings.length > 1
-          ? `<p class="outline-label">${esc(collection?.title ?? meta.site.shortName)}</p>
-             <ol class="outline-works">
-               ${siblings.map((w) => {
-                 const wLang = scriptLangForText(w.title, pack.code);
-                 return `<li><a href="#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(w.slug)}"${wLang ? ` lang="${esc(wLang)}"` : ""} dir="auto"${w.slug === slug ? ' aria-current="page"' : ""}>${esc(w.title)}</a></li>`;
-               }).join("")}
-             </ol>`
+          ? `<p class="outline-label">${esc(collection?.title ?? meta.site.shortName)}</p>${siblingsHtml}`
           : ""}`
     : "";
 
@@ -1231,7 +1238,10 @@ export async function renderWorkView(
   };
   const showPrep = async (index: number) => {
     const entry = meta.outline[index]!;
-    const next = meta.outline[index + 1];
+    // A heading's section runs to the next heading no deeper than it; a division without one, to the next entry.
+    const next = entry.plain
+      ? meta.outline[index + 1]
+      : meta.outline.slice(index + 1).find((e) => !e.plain && (e.depth ?? 0) <= (entry.depth ?? 0));
     const seq = ++lookupSeq;
     textEl.querySelector(".w.is-active")?.classList.remove("is-active");
     const label = entry.text || entry.num;

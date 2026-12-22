@@ -701,7 +701,11 @@ export function wireTopbar(options: {
     contentsButtons.forEach((btn) => btn.setAttribute("aria-expanded", String(open)));
     if (open) {
       options.onContentsOpen?.();
-      (drawer.querySelector<HTMLElement>(".is-here, [aria-current='page']") ?? drawer.querySelector<HTMLElement>("a[href]"))?.focus();
+      // The place being read, else the work being read; either may be folded away.
+      const here = drawer.querySelector<HTMLElement>(".is-here") ?? drawer.querySelector<HTMLElement>(".outline-works [aria-current='page']");
+      const fold = here?.closest("details");
+      if (fold) fold.open = true;
+      (here ?? drawer.querySelector<HTMLElement>("a[href]"))?.focus();
     } else if (returnFocus) {
       const target = phone.matches ? document.getElementById("tb-outline") ?? document.getElementById("tb-btn-title") : document.getElementById("tb-here");
       target?.focus();

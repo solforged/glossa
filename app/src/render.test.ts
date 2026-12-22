@@ -15,6 +15,7 @@ import {
   originalTokenText,
   renderGrammarActionLinks,
   renderLemmaReadingHtml,
+  renderOutlineItems,
   renderRowHtml,
   renderRowTranslation,
   renderWordPanelBody,
@@ -582,5 +583,23 @@ describe("reading rows as printed", () => {
     };
     const html = renderRowHtml(row, BASE_SITE, lzhPack, ["en"], {}, {}, false, { levels: [], sources: {} });
     expect(html.replace(/<[^>]+>/g, "")).toContain("We of the Spear-Danes in the days of yore");
+  });
+});
+
+describe("renderOutlineItems", () => {
+  const entry = (num: string, plain?: true) => ({ cite: num, ord: Number(num) || 0, num, text: num, ...(plain ? { plain } : {}) });
+  const levels = [{ name: "Paragraph", list: true }];
+  const links = (outline: ReturnType<typeof entry>[]) =>
+    renderOutlineItems(outline, levels, (e, i) => `<a data-i="${i}">${e.text}</a>`);
+
+  it("folds a run of paragraphs between headings into its range, keeping every entry and its index", () => {
+    const html = links([{ ...entry("h"), num: "" }, entry("1", true), entry("2", true), { ...entry("h2"), num: "" }, entry("3", true)]);
+    expect(html).toContain("1–2</span> 2 paragraphs</summary>");
+    expect([...html.matchAll(/data-i="(\d)"/g)].map((m) => m[1])).toEqual(["0", "1", "2", "3", "4"]);
+    expect(html.match(/<details>/g)).toHaveLength(1);
+  });
+
+  it("lists a work without headings flat", () => {
+    expect(links([entry("1"), entry("2"), entry("3")])).not.toContain("<details>");
   });
 });

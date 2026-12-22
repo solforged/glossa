@@ -556,6 +556,8 @@ export interface PackedOutlineEntry {
   ord: number;
   num: string;
   text: string;
+  depth?: number;
+  plain?: true;
 }
 
 /** Work metadata stored in `corpus-<id>.db`'s `works.meta_json`. */

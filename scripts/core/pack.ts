@@ -964,7 +964,7 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
     });
     const ordOf = work.outline && new Map(work.rows.map((row, ord) => [row.id, ord]));
     const outline = work.outline?.map(({ cite, num, text }) => ({ cite, ord: ordOf!.get(cite)!, num, text }))
-      ?? buildWorkOutline(info.levels, outlineRows).map((e) => ({ cite: e.id, ord: e.ord, num: e.num, text: e.text }));
+      ?? buildWorkOutline(info.levels, outlineRows).map(({ id, ...entry }) => ({ cite: id, ...entry }));
 
     const { levels, span, joined } = citeHoldings(work, info, sourceSideId, translationSideIds);
     packedWorks.push({

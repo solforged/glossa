@@ -25,18 +25,37 @@ describe("shared readingForms", () => {
 });
 
 describe("shared buildWorkOutline", () => {
-  test("builds listed division outlines with stripped leading numbers and CJK opening fallback", () => {
+  test("builds listed division outlines with stripped leading numbers, CJK openings and the headings inside", () => {
     const out = buildWorkOutline(
       [{ name: "Chapter", list: true, opening: true }, { name: "Verse" }],
       [
         { id: "1.1", ord: 0, headText: "1. Opening Rubric", firstBodyLine: "ignored" },
-        { id: "1.2", ord: 1, headText: "duplicate chapter" },
-        { id: "2.1", ord: 2, firstBodyLine: "子曰：「學而時習之，不亦說乎？」" },
+        { id: "1.2", ord: 1, headText: "A later heading" },
+        { id: "1.3", ord: 2, firstBodyLine: "unlisted" },
+        { id: "2.1", ord: 3, firstBodyLine: "子曰：「學而時習之，不亦說乎？」" },
       ],
     );
     expect(out).toEqual([
       { id: "1.1", ord: 0, num: "1", text: "Opening Rubric" },
-      { id: "2.1", ord: 2, num: "2", text: "子曰學而時習之不亦說乎" },
+      { id: "1.2", ord: 1, num: "2", text: "A later heading", depth: 1 },
+      { id: "2.1", ord: 3, num: "2", text: "子曰學而時習之不亦說乎", plain: true },
+    ]);
+  });
+
+  test("ranks a part over its sections, and keeps paragraphs apart from headings", () => {
+    const paragraph = (n: number, ord: number) => ({ id: String(n), ord, firstBodyLine: `Text ${n}` });
+    const out = buildWorkOutline(
+      [{ name: "Paragraph", list: true, opening: true }],
+      [
+        { id: "h1-1", ord: 0, headText: "A. Part" },
+        { id: "h1-2", ord: 1, headText: "§ 1." },
+        paragraph(1, 2),
+        { id: "h2-1", ord: 3, headText: "§ 2." },
+        paragraph(2, 4),
+      ],
+    );
+    expect(out.map((o) => [o.id, o.depth ?? 0, o.plain ?? false])).toEqual([
+      ["h1-1", 0, false], ["h1-2", 1, false], ["1", 0, true], ["h2-1", 1, false], ["2", 0, true],
     ]);
   });
 
