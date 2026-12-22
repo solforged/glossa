@@ -1092,6 +1092,52 @@ export function renderRowTranslation(text: string, opts: RowTranslationOptions):
     + `<summary>${label}</summary><p class="${opts.cls} row-tr-text"${attrs}>${body}</p></details>`;
 }
 
+/** A piece of a row's cell in another edition of the text: its words, or where they are to be found. */
+export interface EditionBlock {
+  /** The verse there ("9.1", "6.6–7"), "in 4.40" for words shown above, "ch. 13" where only the chapter is known. */
+  number: string;
+  href: string;
+  /** The citation in full. */
+  title: string;
+  /** The verses of this text it also holds, when that edition numbers them as one. */
+  covers?: string;
+  /** The words, with the work and the first and last citation a copy of them names. */
+  text?: { lines: readonly string[]; slug: string; from: string; to: string };
+}
+
+/** The cell that takes the translation's place; `blocks` is null for a row no other edition numbers, a heading. */
+export function renderEditionCell(blocks: readonly EditionBlock[] | null, lang: string, dir: "ltr" | "rtl", edition: string): string {
+  const missing = `<p class="ed-none" title="Not in the ${esc(edition)}" aria-label="Not in the ${esc(edition)}">—</p>`;
+  const verses = blocks?.map((b) => {
+    const data = b.text ? ` data-slug="${esc(b.text.slug)}" data-cite="${esc(b.text.from)}" data-end="${esc(b.text.to)}"` : "";
+    const covers = b.covers ? ` <span class="ed-covers" dir="ltr">${esc(b.covers)}</span>` : "";
+    const words = b.text ? ` ${b.text.lines.map(esc).join("<br>")}` : "";
+    return `<p class="ed-verse"${data}><a class="ed-cite" dir="ltr" href="${esc(b.href)}" title="${esc(b.title)}">${esc(b.number)}</a>${covers}${words}</p>`;
+  });
+  return `<div class="ed" lang="${esc(lang)}" dir="${dir}">${verses ? verses.join("") || missing : ""}</div>`;
+}
+
+/** One edition's part of the panel that sets a passage in every edition. */
+export interface EditionSection {
+  label: string;
+  /** `lines` is absent before download and where only the chapter is known. */
+  passages: readonly { cite: string; href?: string; lang?: string; dir?: "ltr" | "rtl"; lines?: readonly string[]; note?: string }[];
+  /** Bytes still to download. */
+  bytes?: number;
+}
+
+export function renderPassageEditions(sections: readonly EditionSection[]): string {
+  return sections.map((s) => {
+    const passages = s.passages.map((p) => `<p class="pe-cite"><span>${esc(p.cite)}</span>${p.href ? ` <a class="text-action" href="${esc(p.href)}">Open</a>` : ""}</p>
+      ${p.lines ? `<p class="pe-text" lang="${esc(p.lang!)}" dir="${p.dir}">${p.lines.map(esc).join("<br>")}</p>` : ""}
+      ${p.note ? `<p class="pe-note muted">${esc(p.note)}</p>` : ""}`).join("");
+    const download = s.bytes
+      ? `<p><button type="button" class="text-action" data-edition-download="${esc(s.label)}">Download · ${formatBytes(s.bytes)}</button></p>`
+      : "";
+    return `<section class="pe"><h3 class="pe-label">${esc(s.label)}</h3>${passages || `<p class="pe-note muted">Not in this edition</p>`}${download}</section>`;
+  }).join("");
+}
+
 /** A saved phrase or card in its line; when its text cannot show it, the words kept with it and why. */
 export function renderSavedPassage(
   excerpt: Pick<TokenExcerpt, "before" | "match" | "after"> | null, quote: TextQuote | null, placed: boolean, attrs: string, cls = "",

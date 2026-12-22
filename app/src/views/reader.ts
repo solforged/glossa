@@ -3,6 +3,18 @@
 import { formatCite, formatSectionCite, isBareCite } from "../../../src/lib/cite";
 import { readerHasForms, renderTopbar, setRunningCite, syncReadingBar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
+import {
+  choiceBytes,
+  editionChoices,
+  editionLabel,
+  installChoice,
+  isComparable,
+  ownBook,
+  refsInEdition,
+  type Edition,
+  type EditionChoice,
+  type EditionRef,
+} from "../editions";
 import { mountGuideStrip } from "../guides";
 import {
   decorateManuscriptText,
@@ -29,7 +41,9 @@ import { selectedTranslation, translationRanges } from "./reader-translation";
 import type {
   AnalysisSummary,
   CardKind,
+  EditionPassage,
   HighlightRecord,
+  InstallProgress,
   SavedCardRecord,
   SectionVocab,
   SpanBreakdownData,
@@ -42,13 +56,16 @@ import {
   cardButtonLabel,
   esc,
   escInlineHtml,
+  formatBytes,
   formatDueDate,
   formatHighlightReviewMeta,
   grammarChipTitle,
   grammarInventoryGroups,
   isRowVocalized,
   originalTokenText,
+  renderEditionCell,
   renderGrammarActionLinks,
+  renderPassageEditions,
   renderRowHtml,
   renderSectionVocabBody,
   renderSpanBreakdownBody,
@@ -59,6 +76,8 @@ import {
   resolveTokenAid,
   statusDotTitle,
   wireSpanStructureInteractions,
+  type EditionBlock,
+  type EditionSection,
 } from "../render";
 import {
   appState,
@@ -69,6 +88,7 @@ import {
   getReadingAid,
   getReadingMode,
   packIdForReader,
+  readStorage,
   readerCrumbs,
   setHighlightsVisible,
   setMarksEnabled,
@@ -76,6 +96,7 @@ import {
   toast,
   watchWorkEnd,
   wireReadingScroll,
+  writeStorage,
   type ReadingAidMode,
   type ReadingMode,
 } from "../state";
@@ -153,7 +174,7 @@ function lineAt(row: HTMLElement, y: number): HTMLElement | null {
 }
 
 /** Page furniture a quotation leaves out: line and stanza numbers, note calls, phrase markers and reading aids. */
-const QUOTE_SKIP = ".lnum, .slabel, .note-btn, .source-notes, .hl-end, .col-head, .hist-fig-btn, rt";
+const QUOTE_SKIP = ".lnum, .slabel, .note-btn, .source-notes, .hl-end, .col-head, .hist-fig-btn, .ed-cite, .ed-covers, .ed-none, rt";
 
 /**
  * The text `range` selects within `cols`, line by line as printed and without the page furniture, with the first and
@@ -177,7 +198,7 @@ function quoteRange(range: Range, cols: Iterable<Element>): { text: string; firs
       }
       text += part;
     } else if (node instanceof Element && !node.matches(QUOTE_SKIP)) {
-      const block = node.matches(".col, .stanza, .l, .prose, .rubric");
+      const block = node.matches(".col, .stanza, .l, .prose, .rubric, .ed-verse, br");
       if (block) endLine();
       node.childNodes.forEach(visit);
       if (block) endLine();
@@ -359,7 +380,7 @@ export async function renderWorkView(
   let highlightsOn = getHighlightsVisible();
   let scholiaOpen = false;
   /** What the open scholia panel shows, so a script toggle re-inspects the active word or phrase. */
-  let scholiaMode: "closed" | "word" | "span" | "note" | "prep" = "closed";
+  let scholiaMode: "closed" | "word" | "span" | "note" | "prep" | "editions" = "closed";
 
   /** Body classes of the page: set with the markup on commit, then toggled as the reader changes layout or Marks. */
   const bodyFlags = (): Record<string, boolean> => ({
@@ -396,8 +417,66 @@ export async function renderWorkView(
     workHasLemmas = (cov[0]?.uniqueLemmas ?? 0) > 0;
   }
 
+  // Another edition of the text: beside the original in the translation's place, and verse by verse in the panel.
+  const editions = editionChoices(readerId, slug);
+  // Only an English column gives way: the Tafhīm's facing column already holds its other edition.
+  const showChoice = editions.length > 0
+    && meta.site.sides.some((s) => s.role === "translation" && s.lang === "en" && activeSideIds.includes(s.id));
+  const besideKey = `${readerId}-beside`;
+  let beside = showChoice ? editions.find((c) => c.label === readStorage(besideKey) && !choiceBytes(c)) ?? null : null;
+  const joinedInto = new Map<string, string[]>();
+  for (const [verse, row] of Object.entries(meta.work.joined ?? {})) joinedInto.set(row, [...(joinedInto.get(row) ?? []), verse]);
+  const versesOf = (cite: string) => [cite, ...(joinedInto.get(cite) ?? [])];
+  /** The script, language and direction another reader's text is set in. */
+  const typeOf = async (otherId: string) => {
+    const other = await loadLanguagePack(packIdForReader(otherId));
+    const script = activeDisplayScript(otherId, other);
+    return {
+      lang: script?.tag ?? other.code,
+      dir: other.dir === "rtl" || isRtlLang(other.code) ? "rtl" as const : "ltr" as const,
+      show: (line: string) => script ? script.convert(line) : line,
+    };
+  };
+  /** Each ref's row in its edition, or null where the edition has none; one call per work. */
+  const readRefs = async (refs: readonly EditionRef[]) => {
+    const wanted = new Map<Edition, Set<string>>();
+    for (const { edition, cite } of refs) {
+      const cites = wanted.get(edition);
+      if (cites) cites.add(cite);
+      else wanted.set(edition, new Set([cite]));
+    }
+    const texts = new Map<string, EditionPassage | null>();
+    await Promise.all([...wanted].map(async ([{ readerId: otherId, slug: otherSlug }, set]) => {
+      const cites = [...set];
+      const passages = await db.call("getPassages", { readerId: otherId, slug: otherSlug, cites });
+      cites.forEach((cite, i) => texts.set(`${otherSlug}\0${cite}`, passages[i]!));
+    }));
+    return (ref: EditionRef) => texts.get(`${ref.edition.slug}\0${ref.cite}`)!;
+  };
+  /** What the edition beside holds for each loaded row, by citation; null for a row it does not number. */
+  const besideRows = new Map<string, { ref: EditionRef; passage: EditionPassage | null }[] | null>();
+  let besideType: Awaited<ReturnType<typeof typeOf>>;
+  /** Reads these rows in the edition beside, again if the choice changes meanwhile. */
+  const readBeside = async (cites: readonly string[]) => {
+    let choice: EditionChoice | null;
+    do {
+      choice = beside;
+      if (!choice) return;
+      const rows = cites.map((cite) => ({
+        cite,
+        refs: isComparable(readerId, cite) ? refsInEdition(readerId, slug, versesOf(cite), choice!) : null,
+      }));
+      const [type, read] = await Promise.all([typeOf(choice.editions[0]!.readerId), readRefs(rows.flatMap((r) => r.refs ?? []))]);
+      if (choice !== beside) continue;
+      besideType = type;
+      for (const { cite, refs } of rows) besideRows.set(cite, refs && refs.map((ref) => ({ ref, passage: read(ref) })));
+    } while (choice !== beside);
+  };
+
   let loadedStart = startOrd;
   let loadedEnd = startOrd + initialChunk.rows.length;
+  // Read before the page is set, so that a place is aimed at rows of their final height.
+  await readBeside(initialChunk.rows.map((r) => r.cite));
   const analysesCache: Record<number, AnalysisSummary> = { ...initialChunk.analyses };
   const vocabStatuses: Record<number, VocabStatus> = { ...meta.vocabStatuses };
   const bookmarks = new Set(meta.bookmarkedCites);
@@ -480,9 +559,12 @@ export async function renderWorkView(
     const label = useSourceRoles ? (side.role === "source" ? "Edition" : "Translation") : side.label;
     sourcesHtml += `<dt>${esc(label)}</dt><dd dir="auto">${esc(src)}</dd>`;
   }
-  const colHeadersHtml = isNonEnglishParallel
-    ? `<div class="col-headers" id="col-headers" style="--cols:${activeSideIds.length}"${meta.langDir ? ` dir="${meta.langDir}"` : ""}${readingMode === "source" ? " hidden" : ""}>${activeSides.map((s) => `<span class="col-head" lang="en">${esc(s.label)}</span>`).join("")}</div>`
-    : "";
+  const headerAttrs = `id="col-headers" style="--cols:${activeSideIds.length}"${meta.langDir ? ` dir="${meta.langDir}"` : ""}${readingMode === "source" ? " hidden" : ""}`;
+  const colHeadersHtml = showChoice
+    ? `<div class="col-headers has-choice" ${headerAttrs}><span class="col-head" lang="en">${esc(activeSides[0]!.label)}</span><span class="col-head col-choice" lang="en"><select id="beside-choice" aria-label="Text beside the original"></select> <span id="beside-progress" role="status"></span></span></div>`
+    : isNonEnglishParallel
+      ? `<div class="col-headers" ${headerAttrs}>${activeSides.map((s) => `<span class="col-head" lang="en">${esc(s.label)}</span>`).join("")}</div>`
+      : "";
   const footLinkTitle = (title: string) => {
     const lang = scriptLangForText(title, pack.code);
     return `<bdi${lang ? ` lang="${esc(lang)}"` : ""}>${esc(title)}</bdi>`;
@@ -644,7 +726,7 @@ export async function renderWorkView(
   /** Decorate newly loaded rows, including passages inserted before the current one. */
   const decorateRows = (scope: ParentNode) => {
     scope.querySelectorAll<HTMLElement>(".row").forEach((row) => {
-      if (colHeadersEl) {
+      if (colHeadersEl && !showChoice) {
         row.querySelectorAll<HTMLElement>(".col").forEach((col, i) => {
           if (col.hasChildNodes()) col.prepend(colHeadersEl.children[i]!.cloneNode(true));
         });
@@ -665,6 +747,10 @@ export async function renderWorkView(
               <button type="button" data-jump-side="translation">Translation</button>
             </div>`);
         }
+      }
+      if (editions.length && isComparable(readerId, row.dataset.cite!)) {
+        row.querySelector(".row-actions")!.insertAdjacentHTML("beforeend",
+          `<button class="editions-btn" type="button" data-editions title="This passage in other editions (e)" aria-label="This passage in other editions" aria-keyshortcuts="e">‖</button>`);
       }
       // A note the text gives a printed number keeps it; the others are counted through the passage, unless that
       // count could be taken for a printed number.
@@ -716,9 +802,123 @@ export async function renderWorkView(
     }
   };
 
+  /** "9.1", "6.6–7": the verses from the first to the last. */
+  const verseRange = (cites: readonly string[]) => {
+    const first = cites[0]!;
+    const last = cites.at(-1)!;
+    if (first === last) return first;
+    const chapter = first.slice(0, first.lastIndexOf(".") + 1);
+    return `${first}–${chapter && last.startsWith(chapter) ? last.slice(chapter.length) : last}`;
+  };
+  const cellHtml = new WeakMap<Element, string>();
+  /** Sets the edition beside in the translation's place, or gives the place back. */
+  const paintBeside = () => {
+    const rowEls = [...textEl.querySelectorAll<HTMLElement>(".row")];
+    const keyOf = (ref: EditionRef, passage: EditionPassage) => `${ref.edition.slug}\0${passage.cite}`;
+    // A passage that several rows share is printed once, at the first, and names them all.
+    const shared = new Map<string, { asked: string[]; rows: string[] }>();
+    for (const row of beside ? rowEls : []) {
+      const cite = row.dataset.cite!;
+      for (const { ref, passage } of besideRows.get(cite) ?? []) {
+        if (!passage) continue;
+        const key = keyOf(ref, passage);
+        const entry = shared.get(key) ?? { asked: [], rows: [] };
+        if (!entry.asked.includes(ref.cite)) entry.asked.push(ref.cite);
+        if (!entry.rows.includes(cite)) entry.rows.push(cite);
+        shared.set(key, entry);
+      }
+    }
+    const printed = new Set<string>();
+    for (const row of rowEls) {
+      const jump = row.querySelector('[data-jump-side="translation"]');
+      if (jump) jump.textContent = beside?.label ?? "Translation";
+      const col = row.querySelector<HTMLElement>(".col.translation");
+      if (!col) continue;
+      const items = beside ? besideRows.get(row.dataset.cite!) : undefined;
+      if (items === undefined) {
+        col.querySelector(":scope > .ed")?.remove();
+        cellHtml.delete(col);
+        continue;
+      }
+      const blocks = items && items.flatMap(({ ref, passage }): EditionBlock[] => {
+        const { work, readerId: otherId, slug: otherSlug } = ref.edition;
+        const href = (cite: string) => `#/${otherId}/read/${otherSlug}?cite=${encodeURIComponent(cite)}`;
+        // A verse number alone would read as this book's where it is another's, Susanna's in the Latin Daniel.
+        const otherBook = ownBook(otherId, otherSlug) !== ownBook(readerId, slug);
+        if (!passage) {
+          if (!ref.chapter) return [];
+          const title = formatCite(work, ref.cite);
+          return [{ number: otherBook ? title : `ch. ${ref.cite}`, href: href(ref.cite), title }];
+        }
+        const key = keyOf(ref, passage);
+        const { asked, rows } = shared.get(key)!;
+        if (printed.has(key)) {
+          return [{ number: `in ${passage.cite}`, href: href(passage.cite), title: formatCite(work, passage.cite) }];
+        }
+        printed.add(key);
+        const numbers = asked[0] === passage.cite ? asked : [passage.cite, ...asked];
+        const from = numbers[0]!;
+        const to = numbers.at(-1)!;
+        const title = formatSpanCite(work, from, to);
+        return [{
+          number: otherBook ? title : verseRange(numbers),
+          href: href(passage.cite),
+          title,
+          covers: rows.length > 1 && from === to ? `for ${verseRange(rows)}` : undefined,
+          text: { lines: passage.lines.map(besideType.show), slug: otherSlug, from, to },
+        }];
+      });
+      const html = renderEditionCell(blocks, besideType.lang, besideType.dir, beside!.label);
+      if (cellHtml.get(col) === html) continue;
+      col.querySelector(":scope > .ed")?.remove();
+      col.insertAdjacentHTML("beforeend", html);
+      cellHtml.set(col, html);
+    }
+  };
+
+  const choiceEl = document.getElementById("beside-choice") as HTMLSelectElement | null;
+  const progressEl = document.getElementById("beside-progress");
+  const fillChoices = () => {
+    if (!choiceEl) return;
+    choiceEl.innerHTML = `<option value="">${esc(activeTrSides[0]!.label)}</option>` + editions.map((c) => {
+      const bytes = choiceBytes(c);
+      return `<option value="${esc(c.label)}">${esc(c.label)}${bytes ? ` · ${formatBytes(bytes)}` : ""}</option>`;
+    }).join("");
+    choiceEl.value = beside?.label ?? "";
+  };
+  fillChoices();
+  const progressText = (p: InstallProgress) =>
+    p.phase === "download" ? `Downloading ${formatBytes(p.loaded)} of ${formatBytes(p.total)}` : "Saving…";
+  /** Changes the column beside the original; a choice not on this device is downloaded first. */
+  const chooseBeside = async (label: string, remember = true) => {
+    const choice = editions.find((c) => c.label === label) ?? null;
+    if (choice && choiceBytes(choice)) {
+      choiceEl!.disabled = true;
+      const installed = await installChoice(choice, (p) => { progressEl!.textContent = progressText(p); });
+      if (unmounted) return;
+      choiceEl!.disabled = false;
+      progressEl!.textContent = "";
+      fillChoices();
+      if (!installed) return;
+    }
+    beside = choice;
+    if (remember) writeStorage(besideKey, label);
+    if (choiceEl) choiceEl.value = label;
+    besideRows.clear();
+    if (choice) await readBeside([...textEl.querySelectorAll<HTMLElement>(".row")].map((r) => r.dataset.cite!));
+    if (unmounted || choice !== beside) return;
+    // The row being read stays where it is while the rows above it change height.
+    const row = window.scrollY > 8 ? rowAtReadingLine() : null;
+    const top = row?.getBoundingClientRect().top ?? 0;
+    paintBeside();
+    if (row) window.scrollBy(0, row.getBoundingClientRect().top - top);
+  };
+  choiceEl?.addEventListener("change", () => void chooseBeside(choiceEl.value));
+
   applyDisplayScript(root, readerId, pack);
   markGrammar(textEl);
   decorateRows(textEl);
+  paintBeside();
   if (readingAid !== "off") syncReadingAid(textEl);
   if (isManuscriptReader) decorateManuscriptText(readerId, meta.work.collection, textEl, slug);
 
@@ -1901,8 +2101,78 @@ export async function renderWorkView(
   });
 
   // Delegate familiarity, save-card, span/highlight and pre-reading actions inside the apparatus.
+  /** The row whose passage the panel shows in every edition. */
+  let passageRow: HTMLElement | null = null;
+  /** A passage as this edition and every other has it, this one first. */
+  const passageSections = async (cite: string): Promise<EditionSection[]> => {
+    const own: Edition = { readerId, slug, label: editionLabel(findCatalogReader(readerId)!, slug), work: meta.work };
+    const verses = versesOf(cite);
+    return Promise.all([{ label: own.label, editions: [own] }, ...editions].map(async (choice, i) => {
+      const refs = i ? refsInEdition(readerId, slug, verses, choice) : [{ edition: own, cite, chapter: false }];
+      const link = ({ work, readerId: otherId, slug: otherSlug }: Edition, at: string) => ({
+        cite: formatCite(work, at),
+        href: i ? `#/${otherId}/read/${otherSlug}?cite=${encodeURIComponent(at)}` : undefined,
+      });
+      const bytes = refs.length ? choiceBytes(choice) : 0;
+      if (!refs.length || bytes) return { label: choice.label, bytes, passages: refs.map((r) => link(r.edition, r.cite)) };
+      const [type, read] = await Promise.all([typeOf(choice.editions[0]!.readerId), readRefs(refs)]);
+      const passages = new Map<string, EditionSection["passages"][number]>();
+      for (const ref of refs) {
+        const passage = read(ref);
+        if (passage) {
+          passages.set(`${ref.edition.slug}\0${passage.cite}`, {
+            ...link(ref.edition, passage.cite),
+            lang: type.lang,
+            dir: type.dir,
+            lines: passage.lines.map(type.show),
+          });
+        } else if (ref.chapter) {
+          passages.set(`${ref.edition.slug}\0${ref.cite}`, { ...link(ref.edition, ref.cite), note: "Only the chapter is matched" });
+        }
+      }
+      return { label: choice.label, passages: [...passages.values()] };
+    }));
+  };
+  const openPassage = async (row: HTMLElement) => {
+    const seq = ++lookupSeq;
+    passageRow = row;
+    const cite = row.dataset.cite!;
+    currentEntry = null;
+    currentSpanBreakdown = null;
+    if (activeSpanHighlight) {
+      activeSpanHighlight = null;
+      paintActiveSpan();
+    }
+    textEl.querySelector(".w.is-active")?.classList.remove("is-active");
+    scholiaTitle.innerHTML = `${esc(passageLabel(cite))} · Editions`;
+    scholiaTitle.title = "";
+    scholiaTitle.setAttribute("lang", "en");
+    scholiaTitle.removeAttribute("dir");
+    scholiaBack.hidden = true;
+    scholiaBody.innerHTML = `<p class="wp-empty">Loading…</p>`;
+    setScholiaOpen(true);
+    scholiaMode = "editions";
+    keepAboveApparatus(row);
+    const sections = await passageSections(cite).catch((err: unknown) => (err instanceof Error ? err : new Error(String(err))));
+    if (unmounted || seq !== lookupSeq || scholiaMode !== "editions") return;
+    scholiaBody.innerHTML = sections instanceof Error
+      ? `<p class="wp-empty">Unable to load the other editions: ${esc(sections.message)}</p>`
+      : renderPassageEditions(sections);
+    scholiaBody.scrollTop = 0;
+  };
+
   scholiaBody.addEventListener("click", async (e) => {
     const target = e.target as HTMLElement;
+    const download = target.closest<HTMLButtonElement>("[data-edition-download]");
+    if (download) {
+      const choice = editions.find((c) => c.label === download.dataset.editionDownload)!;
+      download.disabled = true;
+      await installChoice(choice, (p) => { download.textContent = progressText(p); });
+      if (unmounted) return;
+      fillChoices();
+      if (scholiaMode === "editions") void openPassage(passageRow!);
+      return;
+    }
     const noteShow = target.closest<HTMLButtonElement>("[data-note-show]");
     if (noteShow) {
       scholiaBody.querySelector<HTMLElement>(".wp-note")!.dataset.show = noteShow.dataset.noteShow!;
@@ -2218,6 +2488,8 @@ export async function renderWorkView(
       if (direction === "next" && loadedEnd < meta.rowCount) {
         const chunk = await db.call("getWorkRows", { readerId, slug, startOrd: loadedEnd, limit: CHUNK_SIZE });
         if (unmounted || epoch !== windowEpoch) return;
+        await readBeside(chunk.rows.map((r) => r.cite));
+        if (unmounted || epoch !== windowEpoch) return;
         Object.assign(analysesCache, chunk.analyses);
         const frag = document.createElement("div");
         frag.innerHTML = chunk.rows.map((r) =>
@@ -2228,6 +2500,7 @@ export async function renderWorkView(
         decorateRows(frag);
         if (readingAid !== "off") syncReadingAid(frag, true);
         textEl.append(...frag.childNodes);
+        paintBeside();
         if (isManuscriptReader) decorateManuscriptText(readerId, meta.work.collection, textEl, slug);
         loadedEnd += chunk.rows.length;
         syncChunkBars();
@@ -2237,6 +2510,8 @@ export async function renderWorkView(
         const count = loadedStart - prevStart;
         const prevHeight = document.documentElement.scrollHeight;
         const chunk = await db.call("getWorkRows", { readerId, slug, startOrd: prevStart, limit: count });
+        if (unmounted || epoch !== windowEpoch) return;
+        await readBeside(chunk.rows.map((r) => r.cite));
         if (unmounted || epoch !== windowEpoch) return;
         Object.assign(analysesCache, chunk.analyses);
         const frag = document.createElement("div");
@@ -2248,6 +2523,7 @@ export async function renderWorkView(
         decorateRows(frag);
         if (readingAid !== "off") syncReadingAid(frag, true);
         textEl.prepend(...frag.childNodes);
+        paintBeside();
         if (isManuscriptReader) decorateManuscriptText(readerId, meta.work.collection, textEl, slug);
         loadedStart = prevStart;
         syncChunkBars();
@@ -2469,6 +2745,8 @@ export async function renderWorkView(
       const winStart = Math.max(0, found.ord - 6);
       const chunk = await db.call("getWorkRows", { readerId, slug, startOrd: winStart, limit: CHUNK_SIZE });
       if (unmounted || token !== reaimToken || epoch !== windowEpoch) return;
+      await readBeside(chunk.rows.map((r) => r.cite));
+      if (unmounted || token !== reaimToken || epoch !== windowEpoch) return;
       Object.assign(analysesCache, chunk.analyses);
       loadedStart = winStart;
       loadedEnd = winStart + chunk.rows.length;
@@ -2478,6 +2756,7 @@ export async function renderWorkView(
       applyDisplayScript(textEl, readerId, pack);
       markGrammar(textEl);
       decorateRows(textEl);
+      paintBeside();
       if (readingAid !== "off") syncReadingAid(textEl);
       if (isManuscriptReader) decorateManuscriptText(readerId, meta.work.collection, textEl, slug);
       syncChunkBars();
@@ -2552,6 +2831,7 @@ export async function renderWorkView(
         centerInView(wordEl);
         return;
       }
+      if (beside) void chooseBeside("", false);
       const hit = markInTranslation(rowEl, targetWord);
       if (!hit) return;
       if (readingMode === "source") setDeskMode("parallel", false);
@@ -2766,12 +3046,30 @@ export async function renderWorkView(
     dragging = false;
     scheduleSelUpdate();
   };
+  /** Another edition's words are cited as that edition numbers them. */
+  const copyBeside = (e: ClipboardEvent, range: Range) => {
+    const { text, first, last } = quoteRange(range, textEl.querySelectorAll(".ed"));
+    if (!first || !last) return;
+    const verse = (node: Node) => node.parentElement!.closest<HTMLElement>(".ed-verse")!;
+    const workOf = (el: HTMLElement) => beside!.editions.find((ed) => ed.slug === el.dataset.slug)!.work;
+    const from = verse(first);
+    const to = verse(last);
+    const cite = from.dataset.slug === to.dataset.slug
+      ? formatSpanCite(workOf(from), from.dataset.cite!, to.dataset.end)
+      : `${formatCite(workOf(from), from.dataset.cite!)} – ${formatCite(workOf(to), to.dataset.end!)}`;
+    e.clipboardData!.setData("text/plain", `${text}\n${cite}`);
+    e.preventDefault();
+  };
   /** A copy of the text is the column it began in, as printed, with its citation on a line of its own. */
   const onCopy = (e: ClipboardEvent) => {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || !e.clipboardData) return;
     const origin = selectionColumn(sel);
     if (!origin) return;
+    if (origin.querySelector(":scope > .ed")) {
+      copyBeside(e, sel.getRangeAt(0));
+      return;
+    }
     const cols = textEl.querySelectorAll(`.col[data-side="${CSS.escape(origin.dataset.side!)}"]`);
     const { text, first, last } = quoteRange(sel.getRangeAt(0), cols);
     if (!first || !last) return;
@@ -2886,6 +3184,13 @@ export async function renderWorkView(
       const sel = window.getSelection();
       if (sel && !sel.isCollapsed) return;
       openWord(wordEl);
+      return;
+    }
+
+    const editionsBtn = target.closest<HTMLButtonElement>("[data-editions]");
+    if (editionsBtn) {
+      focusedRowEl = editionsBtn.closest<HTMLElement>(".row")!;
+      void openPassage(focusedRowEl);
       return;
     }
 
@@ -3203,14 +3508,16 @@ export async function renderWorkView(
    */
   const closeScholiaToWord = () => {
     const entry = currentEntry;
-    let opener: HTMLElement | null | undefined = tabStopEl;
+    let opener: HTMLElement | null | undefined = scholiaMode === "editions"
+      ? passageRow?.querySelector<HTMLElement>("[data-editions]")
+      : tabStopEl;
     if (entry?.kind === "word") opener = entry.el;
     else if (entry?.kind === "span") opener = findTokenEl(entry.startCite, entry.startTok);
     const held = document.activeElement;
     const keyboardInPanel = Boolean(held && scholiaEl.contains(held) && held.matches(":focus-visible"));
     closeScholia();
     if (keyboardInPanel && opener?.isConnected) {
-      setTabStop(opener);
+      if (opener.matches(".w")) setTabStop(opener);
       opener.focus({ preventScroll: !onScreen(opener) });
     }
   };
@@ -3259,6 +3566,13 @@ export async function renderWorkView(
           `No new words left in ${passageLabel(cite)}`,
           (n) => `Marked ${n} ${n === 1 ? "word" : "words"} in ${passageLabel(cite)} known`,
         );
+      }
+    } else if (e.key === "e" && !e.metaKey && !e.ctrlKey && !e.altKey && editions.length) {
+      const rowEl = focusedRowEl ?? textEl.querySelector<HTMLElement>(".row");
+      if (rowEl && isComparable(readerId, rowEl.dataset.cite!)) {
+        e.preventDefault();
+        void openPassage(rowEl);
+        scholiaBody.focus({ preventScroll: true });
       }
     } else if (e.key === "m" && !e.metaKey && !e.ctrlKey && !e.altKey) {
       toggleMarks();
