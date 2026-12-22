@@ -208,7 +208,7 @@ So addressed by Hanumān, Sītā, who was like a daughter of the gods, said soft
 
 “‘I am held fast by the wicked Rāvaṇa through his treachery. Deliver me, hero, as Kauśikī was delivered from the world below.’”
 
-> Kauśikī is said to be the fortune of Indra, which was carried down to the world below and brought back.
+> Kauśikī is taken to be the fortune of Indra, which Viṣṇu brought up from the world below.
 
 ## 5.36.52
 

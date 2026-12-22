@@ -6,7 +6,7 @@ Hanumān leaps into the aśoka grove, stripping the trees in his haste, and hide
 
 ## 5.12.1
 
-Having reflected for a moment, and reached her in his thoughts, the splendid one sprang down from the wall of that house.
+Having reflected for a moment, and reached her in his thoughts, the splendid one sprang down onto the wall of that house.
 
 ## 5.12.2
 

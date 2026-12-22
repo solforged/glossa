@@ -58,7 +58,7 @@ When she had heard the words that came from the mouths of those demon women, Tri
 
 ## 5.25.14
 
-“Then, on the peak of that mountain, Jānakī mounted the shoulder of the elephant that stood in the sky, held by her husband.
+“Then, on the peak of that mountain, Jānakī mounted the shoulder of the elephant that her husband held, as it stood in the sky.
 
 ## 5.25.15
 

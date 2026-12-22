@@ -302,7 +302,7 @@ So addressed by Vaidehī, Hanumān, son of the Wind, began to describe Rāma jus
 
 ## 5.33.74
 
-“That great monkey, my father, on whom the divine sages looked, destroyed Śambasādana at the holy ford of the lord of rivers.
+“That great monkey, my father, to whom the divine sages looked, destroyed Śambasādana at the holy ford of the lord of rivers.
 
 > Śambasādana was a demon who troubled the sages. The lord of rivers is the ocean.
 

@@ -72,4 +72,4 @@ Then, coming into that honored city guarded by the arms of the Ten-faced one, an
 
 ## 5.6.17
 
-and then, as he roamed without seeing Janaka’s daughter, who walked the path of the good, the mind of the great-souled, keen-eyed, self-disciplined one, rich in every kind of reflection, grew very sad.
+and then, as he roamed without seeing Janaka’s daughter, the mind of the great-souled, keen-eyed, self-disciplined one, who walked the path of the good and was rich in every kind of reflection, grew very sad.

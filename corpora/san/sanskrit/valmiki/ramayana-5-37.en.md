@@ -42,7 +42,7 @@ Knowing that the monkey, the son of the Wind, was setting out, the lady Maithil�
 
 ## 5.37.10
 
-“When he hears the words that I have spoken, the manliness of the son of Daśaratha, ever full of energy, will grow, that he may win me back.
+“When he hears the words that I have spoken, words ever full of spirit, the manliness of the son of Daśaratha will grow, that he may win me back.
 
 ## 5.37.11
 
@@ -174,7 +174,7 @@ When Hanumān heard these words, full of meaning, coherent and reasonable, he re
 
 ## 5.37.43
 
-“So take heart, and blessings on you; bide your time. Before long you will see Rāma, blazing like fire.
+“So take heart, and blessings on you; bide your time. Before long you will see Rāma, like a blazing wind.
 
 ## 5.37.44
 

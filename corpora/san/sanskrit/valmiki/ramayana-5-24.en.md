@@ -114,7 +114,7 @@ Like a madwoman, like one distraught, like one whose mind has strayed, she griev
 
 ## 5.24.28
 
-“The city of Laṅkā, now rich in festivals, will with all her demons be like a woman who has lost her husband.
+“The city of Laṅkā, now rich in festivals, her lord lost, will with all her demons be like a woman who has lost her husband.
 
 ## 5.24.29
 
