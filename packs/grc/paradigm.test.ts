@@ -80,6 +80,16 @@ describe("extract", () => {
     expect(extract(odysseus)?.cells).toEqual({ "|gs": ["Ὀδῠσσέως"], "|ns": ["Ὀδῠσσεύς"], "epic:|gs": ["Ὀδῠσσῆος"], "epic:|ns": ["Ὀδῠσσεύς"] });
   });
 
+  test("drops the article a declension table prints, so that a form is the word alone", () => {
+    const entry: WiktEntry = { word: "κάμηλος", pos: "noun", tags: [], forms: [
+      { form: "Attic declension-2", tags: ["table-tags"] },
+      { form: "ἡ κάμηλος", tags: ["nominative", "singular"] },
+      { form: "αἱ κάμηλοι", tags: ["nominative", "plural"] },
+      { form: "κάμηλοι", tags: ["plural", "vocative"] },
+    ] };
+    expect(extract(entry)?.cells).toEqual({ "|ns": ["κάμηλος"], "|np": ["κάμηλοι"], "|vp": ["κάμηλοι"] });
+  });
+
   test("files a deponent's voiceless forms as middle–passive and splits a movable nu", () => {
     const cells = extract({
       word: "χώομαι", pos: "verb", tags: [], forms: [

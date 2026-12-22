@@ -505,11 +505,6 @@ describe("word panel clicked reading", () => {
       "pos|gsf": ["αὐτῆς"],
       "pos|gsn": ["αὐτοῦ"],
     })).toEqual(["pos|gsf"]);
-    // The article a noun table prints does not hide the nominative.
-    expect(current("κάμηλοι", "κάμηλος", "NOUN Case=Nom,Voc|Gender=Fem|Number=Plur", "noun", {
-      "|np": ["αἱ κάμηλοι"],
-      "|vp": ["κάμηλοι"],
-    })).toEqual(["|np", "|vp"]);
   });
 });
 

@@ -954,10 +954,7 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
           const cells = tables.cells(r.morph, r.lemma);
           const disambiguate = tables.attestation?.disambiguate;
           if (!disambiguate || !paradigm || !writtenForm || cells.length < 2) return cells;
-          // A table may print the article before a noun (αἱ κάμηλοι), which would leave only the vocative matching.
-          const words = Object.entries(paradigm.cells)
-            .map(([cell, forms]) => [cell, forms.map((form) => form.slice(form.lastIndexOf(" ") + 1))] as const);
-          return disambiguate(cells, writtenForm, { ...paradigm, cells: Object.fromEntries(words) });
+          return disambiguate(cells, writtenForm, paradigm);
         })
       : [];
     const explanation = pack.explainForm?.(first.morph, first.lemma, { paradigm, form: writtenForm, dialect }) ?? null;

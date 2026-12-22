@@ -48,6 +48,9 @@ function tables(entry: WiktEntry): { prefix: string; label: string; forms: WiktF
   return out;
 }
 
+/** A declension form without the article some of Wiktionary's tables print before it (αἱ κάμηλοι). */
+const withoutArticle = (form: string): string => form.slice(form.lastIndexOf(" ") + 1);
+
 /** Nominal codes of a declension form; a form without number or gender tags stands for each. */
 function nominalCodes(tags: readonly string[], genders: boolean): string[] {
   const numbers = pick(tags, NUMBER);
@@ -91,7 +94,7 @@ export function extract(entry: WiktEntry): Candidate | undefined {
   } else if (entry.pos === "noun" || entry.pos === "name") {
     kind = "noun";
     for (const { prefix, forms } of groups) {
-      for (const { form, tags } of forms) for (const code of nominalCodes(tags, false)) addForm(cells, `${prefix}|${code}`, form);
+      for (const { form, tags } of forms) for (const code of nominalCodes(tags, false)) addForm(cells, `${prefix}|${code}`, withoutArticle(form));
     }
   } else {
     // Personal pronouns decline without gender: their forms name no gender, or all three.
@@ -101,7 +104,7 @@ export function extract(entry: WiktEntry): Candidate | undefined {
     const degree = personal ? "" : entry.tags.includes("superlative") ? "sup" : entry.tags.includes("comparative") ? "cmp" : "pos";
     for (const { prefix, forms } of groups) {
       for (const { form, tags } of forms) {
-        for (const code of nominalCodes(tags, !personal)) addForm(cells, `${prefix}${degree}|${code}`, form);
+        for (const code of nominalCodes(tags, !personal)) addForm(cells, `${prefix}${degree}|${code}`, withoutArticle(form));
       }
     }
   }
