@@ -1203,7 +1203,7 @@ export async function renderReaderContents(
       const readable = hasVocabProgress && cov && cov.totalTokens > 0 && cov.tokenCoverage >= READABLE_NOW_COVERAGE
         ? `<span class="toc-readable" title="You know ${Math.round(READABLE_NOW_COVERAGE * 100)}% of its running words or more">readable now</span>`
         : "";
-      if (!compact && !metaBits.length && w.rowCount) metaBits.push(`${w.rowCount} passages`);
+      if (!compact && !metaBits.length && w.rowCount) metaBits.push(`${w.rowCount} passage${w.rowCount === 1 ? "" : "s"}`);
       const href = workHash(readerId, w.slug, w.progress?.lastCite);
       const subtitle = w.english && w.english !== w.title ? w.english : "";
       const rowCls = `toc-row${compact ? " is-compact" : ""}`;

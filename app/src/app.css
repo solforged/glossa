@@ -2726,6 +2726,20 @@ body.mode-veil .col.translation[aria-expanded="true"] > * {
   font-family: var(--serif);
   font-size: 0.85em;
 }
+.sandhi-glosses {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.an-particle > summary {
+  padding: 0.35rem 0;
+  cursor: pointer;
+  color: var(--muted);
+}
 .sandhi-translit {
   font-family: var(--serif);
   font-style: italic;

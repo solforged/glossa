@@ -50,6 +50,8 @@ export interface WorkInfo {
    * row before it. The reader then opens each prose row that does not carry on with ¶, so the edition's paragraphs show.
    */
   paragraphMarks?: true;
+  /** No word of the work carries vowel signs or a vocalized reading, so the reader offers no reading aid. */
+  unvocalized?: true;
 }
 
 /**

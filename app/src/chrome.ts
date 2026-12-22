@@ -84,6 +84,8 @@ export interface TopbarOptions {
     hasTranslation: boolean;
     mode: ReadingMode;
     marksOn: boolean;
+    /** The open work has no vowels to show (WorkInfo.unvocalized). */
+    unvocalized?: true;
     /** Whether saved phrase/passage highlights are shown on the reading page (default true). */
     highlightsOn: boolean;
     /** Whether any word is marked Learning or Known in this reader's language. */
@@ -476,7 +478,7 @@ export function renderTopbar(options: TopbarOptions): string {
   }
   let curAid: ReadingAidMode = "off";
   let readingAidSec = "";
-  const aid = reading && pack?.readingAid?.modes.length ? pack.readingAid : undefined;
+  const aid = reading && !reading.unvocalized && pack?.readingAid?.modes.length ? pack.readingAid : undefined;
   if (aid && pack) {
     curAid = getReadingAid(pack.code, aid.modes.map((m) => m.id));
     const hasNotes = aid.modes.some((m) => Boolean(m.note));

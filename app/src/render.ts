@@ -624,6 +624,7 @@ export interface WordPanelRenderInput {
   canExpandPhrase?: boolean;
 }
 
+const PARTICLE_CLASSES: Readonly<Record<string, true>> = { ADP: true, AUX: true, CCONJ: true, DET: true, PART: true, PRON: true, SCONJ: true };
 const ACUTE = "\u0301";
 const RUSSIAN_STRESS = /[\u0300\u0301]/gu;
 const RTL_RUN = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]+(?:[.\s]+[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]+)*/gu;
@@ -859,6 +860,9 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
   const dirAttr = rtl ? ' dir="rtl"' : "";
   const translitDir = rtl ? ' dir="ltr"' : "";
   const partsMap = new Map<string, DictHit | undefined>(Object.entries(partDicts).map(([k, v]) => [k, v ?? undefined]));
+  // In a written word of several words the particles fold away, so the word one came for is not screens below them.
+  const isParticle = (morph: string): boolean => Object.hasOwn(PARTICLE_CLASSES, morph.split(" ", 1)[0]!);
+  const foldParticles = enclitic && !candidates && groups.some((readings) => !isParticle(readings[0]!.morph));
 
   const blocks = groups.map((readings, i) => {
     const first = readings[0]!;
@@ -977,9 +981,8 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
     const displayLemma = displayLemmaFor(pack, first.lemma, hit);
     const readingHtml = renderLemmaReadingHtml(pack, first.lemma, hit, rtl, Boolean(showTranslit));
     const readingTag = readingHtml ? ` ${readingHtml}` : "";
-    const quickGloss = i === 0 && contextGloss
-      ? ""
-      : briefGlossFor(pack, hit, { lemma: first.lemma, morph: first.morph, work: workSlug, properNoun: first.src === "n" });
+    const brief = briefGlossFor(pack, hit, { lemma: first.lemma, morph: first.morph, work: workSlug, properNoun: first.src === "n" });
+    const quickGloss = i === 0 && contextGloss ? "" : brief;
     const quickGlossHtml = quickGloss ? `<span class="wp-gloss" lang="en">${esc(quickGloss)}</span>` : "";
     const segTranslit = showTranslit
       ? words.join(" / ")
@@ -1006,7 +1009,7 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
         : `<span class="an-parse">${esc(parse)}</span>`
       : "";
 
-    return `<div class="an" data-i="${i}" data-cite="${esc(cite)}" data-tok="${tokIdx}">
+    const block = `<div class="an" data-i="${i}" data-cite="${esc(cite)}" data-tok="${tokIdx}">
       ${seg}<div class="an-head"><span class="lemma" lang="${esc(pack.code)}"${dirAttr}><a href="${lemmaHref}">${esc(displayLemma)}</a></span>${readingTag}${sourceBadges[first.src] ?? ""}
         ${quickGlossHtml}${parseHtml}${count}
         ${renderStatusDot(pack.code, first.lemma, first.homograph, first.lemmaId, first.morph, status, lookups,
@@ -1020,6 +1023,9 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
       ${hasFormCard ? "" : grammarHtml}
       ${hasFormCard ? "" : paradigmHtml}
     </div>`;
+    if (!foldParticles || !isParticle(first.morph)) return block;
+    return `<details class="an-particle"><summary><span lang="${esc(pack.code)}"${dirAttr}>${esc(words.join(" / ") || displayLemma)}</span>`
+      + `${brief ? ` <span lang="en">${esc(brief)}</span>` : ""}</summary>${block}</details>`;
   });
 
   const segParts = enclitic && !candidates
@@ -1031,10 +1037,19 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
   const sandhiTranslit = showTranslit
     ? segParts.join(" + ")
     : (sandhiTranslitParts.length && sandhiTranslitParts.every(Boolean) ? sandhiTranslitParts.join(" + ") : "");
+  // One line for each part under the strip: what it means, before any of the parts' entries.
+  const partGlosses = segParts.length > 1
+    ? analyses.filter((a) => a.seg || a.lemma).map((a) => {
+      const gloss = briefGlossFor(pack, dicts[a.lemma] ?? undefined,
+        { lemma: a.lemma, morph: a.morph, work: workSlug, properNoun: a.src === "n" });
+      return gloss ? `<li><span lang="${esc(pack.code)}"${dirAttr}>${esc(a.seg || a.lemma)}</span> <span lang="en" dir="ltr">${esc(gloss)}</span></li>` : "";
+    }).join("")
+    : "";
   const sandhiStrip = segParts.length > 1
     ? `<div class="sandhi-strip" aria-label="Word breakdown"${dirAttr}>
         <span class="sandhi-parts">${segParts.map((p) => `<span lang="${esc(pack.code)}"${dirAttr}>${esc(p)}</span>`).join('<span class="sandhi-plus" aria-hidden="true"> + </span>')}</span>
         ${sandhiTranslit ? `<span class="sandhi-translit"${translitDir}>${esc(sandhiTranslit)}</span>` : ""}
+        ${partGlosses ? `<ul class="sandhi-glosses">${partGlosses}</ul>` : ""}
       </div>`
     : "";
 

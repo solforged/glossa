@@ -373,7 +373,7 @@ export async function renderWorkView(
   const hasOutline = meta.outline.length > 0 || siblings.length > 1;
 
   let readingMode: ReadingMode = hasTranslation ? getReadingMode() : "source";
-  let readingAid: ReadingAidMode = pack.readingAid?.modes.length
+  let readingAid: ReadingAidMode = !meta.work.unvocalized && pack.readingAid?.modes.length
     ? getReadingAid(pack.code, pack.readingAid.modes.map((m) => m.id))
     : "off";
   let marksOn = getMarksEnabled();
@@ -579,7 +579,7 @@ export async function renderWorkView(
     hasForms: readerHasForms(pack, inventory),
     pack,
     contents: contentsHtml,
-    reading: { hasTranslation, mode: readingMode, marksOn, highlightsOn, hasLearned: Object.values(vocabStatuses).some((st) => st !== VOCAB_NEW), lens: grammarInventoryGroups(inventory, pack) },
+    reading: { hasTranslation, mode: readingMode, marksOn, unvocalized: meta.work.unvocalized, highlightsOn, hasLearned: Object.values(vocabStatuses).some((st) => st !== VOCAB_NEW), lens: grammarInventoryGroups(inventory, pack) },
   })}
   <div class="${deskCls}" id="reading-desk">
     <main class="desk-main">
@@ -3225,7 +3225,8 @@ export async function renderWorkView(
       const attribution = credit.replace(/\.$/, "");
       const byline = attribution.replace(/^(?:[^ ,;]+ )*([^ ,;]+), [^,;]+ (\(\d{4}\))$/, "$1 $2");
       scholiaTitle.innerHTML = `<span class="note-heading">${esc(passage)} · Note ${esc(noteBtn.textContent!)}</span>`
-        + (byline ? `<span class="note-byline">${esc(byline)}</span>` : "");
+        // A credit too long to shorten prints once, in full, below the note.
+        + (byline && (byline !== attribution || credit.length <= 32) ? `<span class="note-byline">${esc(byline)}</span>` : "");
       scholiaTitle.title = credit;
       scholiaTitle.setAttribute("lang", "en");
       scholiaTitle.removeAttribute("dir");
