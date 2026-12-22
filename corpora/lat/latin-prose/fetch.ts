@@ -10,7 +10,7 @@ import { WIKTIONARY } from "../vulgate/fetch";
 import { SOURCES } from "./sources";
 
 export const OWN_WIKTIONARY = join(import.meta.dir, "data", "wiktionary.jsonl");
-export const OWN_WIKTIONARY_SHA = "91a0300847be07a27bfdc1ea766edbe664f9d3898d43b8d02955877061e4c37c";
+export const OWN_WIKTIONARY_SHA = "6b6f6bafbb8161b575e8704649f1701e255df6d703774a0895c866268df9094c";
 
 /** The lemmas of the annotation. */
 export async function wiktionaryKeys(): Promise<Set<string>> {

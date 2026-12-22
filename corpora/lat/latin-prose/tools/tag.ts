@@ -37,7 +37,7 @@ export interface Token {
   words: string[];
 }
 
-export function tokenize(text: string, lexicon: Lexicon): Token[] {
+export function tokenize(text: string, lexicon: Lexicon, enclitics: ReadonlySet<string>): Token[] {
   const raw = [...text.matchAll(/M'(?=\.)|\p{L}[\p{L}\p{M}]*|\d+|[^\s\p{L}\d]/gu)].map((m) => ({ form: m[0], at: m.index }));
   const out: Token[] = [];
   for (let i = 0; i < raw.length; i++) {
@@ -47,18 +47,18 @@ export function tokenize(text: string, lexicon: Lexicon): Token[] {
       i++;
     }
     const spaceAfter = /\s/u.test(text[at + form.length] ?? "");
-    out.push({ form, spaceAfter, words: split(form, lexicon) });
+    out.push({ form, spaceAfter, words: split(form, lexicon, enclitics) });
   }
   return out;
 }
 
 /** The words of a written form: itself, or a word and its enclitic. */
-function split(form: string, lexicon: Lexicon): string[] {
+function split(form: string, lexicon: Lexicon, enclitics: ReadonlySet<string>): string[] {
   if (!/^\p{L}/u.test(form)) return /^\p{N}/u.test(form) || /^\p{P}|^\p{S}/u.test(form) ? [] : [form];
   const match = ENCLITIC.exec(form);
   if (!match) return [form];
   const [, stem, enclitic] = match as unknown as [string, string, string];
-  if (lexicon.isJoined(form)) return [stem, enclitic];
+  if (lexicon.isJoined(form) || enclitics.has(form)) return [stem, enclitic];
   // An unknown word before -que is the common case (and of a name, usually); -ne and -ue only before a known one.
   if (!lexicon.has(form) && lexicon.has(stem)) return [stem, enclitic];
   if (!lexicon.has(form) && enclitic.toLowerCase() === "que" && /^\p{Lu}/u.test(stem)) return [stem, enclitic];
@@ -253,13 +253,14 @@ if (import.meta.main) {
   }
   const fixes = await corrections();
   const renamed = await renames();
+  const enclitics = new Set((await Bun.file(join(import.meta.dir, "enclitics.txt")).text()).split("\n").filter((line) => line && !line.startsWith("#")));
   const unused = new Set(fixes.keys());
   await mkdir(ANSWERS, { recursive: true });
   await mkdir(DATA, { recursive: true });
   for (const work of await texts()) {
     if (only.length && !only.some((prefix) => work.slug.startsWith(prefix))) continue;
     console.log(work.slug);
-    const rows: Row[] = work.passages.map((p) => ({ work: work.slug, id: p.id, text: p.la, tokens: tokenize(p.la, lexicon) }));
+    const rows: Row[] = work.passages.map((p) => ({ work: work.slug, id: p.id, text: p.la, tokens: tokenize(p.la, lexicon, enclitics) }));
     const late = work.slug.startsWith("histories-");
     const lookup = (word: string) => (late ? classical(word, lexicon) : word);
     const tagged = await tag(rows, lookup);

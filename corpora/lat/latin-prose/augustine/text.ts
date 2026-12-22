@@ -65,6 +65,8 @@ const SCAN: readonly (readonly [RegExp, string])[] = [
   [/\\'/gu, ""], [/\b0(?= \p{Ll})/gu, "O"], [/(?<=[.?!])s (?=o )/gu, " "], [/ ?\d+(?=[\s,.;:?!]|$)/gu, ""], [/ [•■*∗](?= )/gu, ""],
   [/ \.(?= \p{Ll})/gu, ""], [/([.!?]) ?[.,]+(?=$)/gu, "$1"], [/,\./gu, ","],
   [/(?<=\p{Ll})-[.,]? (?=\p{Ll})/gu, ""],
+  [/ +(?=[?!:;])/gu, ""], [/,[,;]*([,;])/gu, "$1"], [/(?<!\.)\.\.(?!\.)/gu, "."], [/\.,(?= \p{Ll})/gu, ","],
+  [/ " (?=et )/gu, "\" "], [/ - /gu, " — "],
 ];
 
 /** Corrections of single words the scan misread: "section<TAB>as scanned<TAB>as printed". */
@@ -161,8 +163,47 @@ function pusey(text: string): string[][] {
   const parts = body.slice(body.indexOf("*** START"), body.indexOf("*** END")).split(/\nBOOK [IVX]+\n/u).slice(1);
   if (parts.length !== BOOKS) throw new Error(`Pusey has ${parts.length} books`);
   return parts.map((part) => part.split(/\n\s*\n/u)
-    .map((p) => p.replace(/_/gu, "").replace(/\s+/gu, " ").trim())
+    .map((p) => p.replace(/_/gu, "").replace(/--/gu, "—").replace(/\s+/gu, " ").trim())
     .filter((p) => p && !/^GRATIAS TIBI DOMINE$/u.test(p)));
+}
+
+/**
+ * Chapters the alignment would open inside a row, each by its first section with the words of Pusey that begin it: the
+ * row is cut there.
+ */
+const CHAPTERS: Readonly<Record<string, string>> = {
+  "1.4.4": "What art Thou then, my God?",
+  "1.7.11": "Hear, O God. Alas, for man's sin!",
+  "1.18.28": "But what marvel that I was thus",
+  "6.13.23": "Continual effort was made",
+  "7.18.24": "Then I sought a way of obtaining strength",
+  "8.5.10": "But when that man of Thine, Simplicianus",
+  "8.8.19": "Then in this great contention",
+  "9.7.15": "Not long had the Church of Milan",
+  "10.4.5": "But for what fruit would they hear this?",
+  "10.14.21": "The same memory contains also",
+  "10.20.29": "How then do I seek Thee, O Lord?",
+  "10.36.58": "Shall we then account this also",
+  "10.38.63": "I am poor and needy",
+  "12.5.5": "Wherefore then may I not conceive",
+  "13.12.13": "Proceed in thy confession",
+  "13.30.45": "And I heard, O Lord my God",
+  "13.37.52": "For then shalt Thou rest in us",
+};
+
+/** Rows whose English opens with a sentence that translates the row before, each with the words its own begins on. */
+const OPENS: Readonly<Record<string, string>> = {
+  "2.2.2": "but I kept not the measure of love",
+  "4.7.12": "O foolish man that I then was",
+};
+
+/** A row's paragraphs of English, cut before `words`. */
+function cut(paragraphs: readonly string[], words: string): [string[], string[]] {
+  const at = paragraphs.findIndex((p) => p.includes(words));
+  if (at < 0) throw new Error(`Pusey: no "${words}" in the row`);
+  const from = paragraphs[at]!.indexOf(words);
+  const head = paragraphs[at]!.slice(0, from).trim();
+  return [[...paragraphs.slice(0, at), ...(head ? [head] : [])], [paragraphs[at]!.slice(from), ...paragraphs.slice(at + 1)]];
 }
 
 /** The note of a paragraph: what it quotes, then what it may be compared with. */
@@ -206,20 +247,33 @@ export async function augustine(xml: string, english: string): Promise<WorkText[
     const book = b + 1;
     const paragraphs = translation[b]!;
     const groups = align(list.map((s) => s.text), paragraphs, { maxLatin: 2, maxEnglish: 5 });
+    const id = (section: Section) => `${book}.${section.chapter}.${section.n}`;
     let s = 0;
     let p = 0;
-    let previous = 0;
-    const passages = groups.map(([a, e]): Passage => {
+    const rows = groups.flatMap(([a, e]): [Section[], string[]][] => {
       const held = list.slice(s, s += a);
       const en = paragraphs.slice(p, p += e);
+      const i = held.findIndex((h) => id(h) in CHAPTERS);
+      if (i <= 0) return [[held, en]];
+      const [before, after] = cut(en, CHAPTERS[id(held[i]!)]!);
+      return [[held.slice(0, i), before], [held.slice(i), after]];
+    });
+    rows.forEach(([held, en], i) => {
+      const words = OPENS[id(held[0]!)];
+      if (words === undefined) return;
+      const [before, after] = cut(en, words);
+      rows[i - 1]![1].push(...before);
+      rows[i] = [held, after];
+    });
+    let previous = 0;
+    const passages = rows.map(([held, en]): Passage => {
       const first = held[0]!;
-      const id = `${book}.${first.chapter}.${first.n}`;
       const continues = first.chapter === previous;
       previous = first.chapter;
       const text = note(held.flatMap((h) => referred.get(h) ?? []));
       return {
-        id, la: held.map((h) => h.text).join(" "), en,
-        ...(held.length > 1 ? { holds: held.slice(1).map((h) => `${book}.${h.chapter}.${h.n}`) } : {}),
+        id: id(first), la: held.map((h) => h.text).join(" "), en,
+        ...(held.length > 1 ? { holds: held.slice(1).map(id) } : {}),
         ...(continues ? { continues: true as const } : {}),
         ...(text ? { note: text } : {}),
       };

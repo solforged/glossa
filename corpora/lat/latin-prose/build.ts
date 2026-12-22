@@ -24,6 +24,7 @@ import { WIKTIONARY } from "../vulgate/fetch";
 import { DATA, texts } from "./edition";
 import { OWN_WIKTIONARY } from "./fetch";
 import { NAMES } from "./names";
+import { printFault } from "./lib/passage";
 import { site } from "./site";
 
 /** Every name used this often has a line in names.ts. */
@@ -70,6 +71,12 @@ if (import.meta.main) {
   if (works.length !== site.works.length || works.some((w, i) => w.slug !== site.works[i]!.slug)) {
     throw new Error("The site lists other works than the sources give");
   }
+  const faults = works.flatMap(({ slug, passages }) => passages.flatMap((p) =>
+    [p.la, ...p.en].flatMap((text) => {
+      const at = printFault(text);
+      return at === undefined ? [] : [`${slug} ${p.id}: «${at}»`];
+    })));
+  if (faults.length) throw new Error(`Print faults:\n${faults.join("\n")}`);
   for (const { slug, passages, outline } of works) {
     const annotated = await annotation(slug);
     if (annotated.size !== passages.length) throw new Error(`${slug}: data/conllu has other rows; run tools/tag.ts`);

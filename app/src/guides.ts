@@ -102,7 +102,7 @@ export const guides: readonly Guide[] = [
   },
 ];
 
-/** One or two works per language that a newcomer to it can start with, and why. */
+/** A few works per language that a newcomer to it can start with, and why. */
 export const startingPoints: Readonly<Record<string, readonly { reader: string; slug: string; why: string }[]>> = {
   akk: [{ reader: "akkadian", slug: "cyrus-cylinder", why: "A short text, told in order, of an event the Bible also knows." }],
   ang: [
@@ -140,6 +140,7 @@ export const startingPoints: Readonly<Record<string, readonly { reader: string; 
   lat: [
     { reader: "latin", slug: "gallic-war-1", why: "Straightforward narrative, a usual first author." },
     { reader: "vulgate", slug: "mark", why: "Simple sentences and a familiar story." },
+    { reader: "latin-prose", slug: "livy-1", why: "The founding of Rome, in stories told one at a time." },
   ],
   lzh: [{ reader: "chinese", slug: "analects-1", why: "Short sayings, each complete in itself." }],
   non: [{ reader: "edda", slug: "gylfaginning", why: "The tales of the gods, told in prose." }],

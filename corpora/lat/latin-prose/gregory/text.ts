@@ -6,7 +6,7 @@ import { DOMParser, type Element, type Node } from "@xmldom/xmldom";
 import { join } from "node:path";
 import { zipMember } from "../../../../scripts/core/zip";
 import { align, sentences } from "../lib/align";
-import { outlineOf, readHeadings, type Passage, type WorkText } from "../lib/passage";
+import { outlineOf, readHeadings, reopen, tidyLatin, type Passage, type WorkText } from "../lib/passage";
 
 /** Each book's chapters and the words that open and close it in the edition. */
 const BOOKS = [
@@ -15,10 +15,54 @@ const BOOKS = [
   { book: 4, chapters: 51, open: "INCIPIT LIBER QUARTUS FELICITER.", close: "EXPLICIT LIBER QUARTUS." },
 ] as const;
 
+/** Rows whose English the alignment opens in the wrong place, each with the words it opens on. */
+const OPENS: Readonly<Record<string, string>> = {
+  "2.3.9": "If I return, God, my brethren, shall fulfil",
+  "2.10.8": "And once more He saith by the mouth of Isaiah",
+  "2.10.9": "They are their own witnesses",
+  "2.20.2": "He poured out calumnies against Eucherius",
+  "2.27.2": "Syagrius did not seek delay",
+  "2.32.8": "for he could tell lively tales",
+  "2.34.5": "Thou fearest the people",
+  "2.34.6": "Wherefore it is better",
+  "2.34.7": "The blessed Avitus was",
+  "2.34.8": "He wrote a book of Homilies",
+  "2.36.2": "But the man of God",
+  "3.14.4": "But Munderic with his men repulsed the",
+  "3.15.17": "‘For this very night I saw two doves fly up",
+  "4.14.3": "let us not advance upon them, lest haply we",
+  "4.14.4": "But they would not be satisfied. A third",
+  "4.14.5": "The right is not on our side",
+  "4.28.5": "The king made mourning for her death; but",
+  "4.48.3": "At this many among them were moved by the",
+  "4.51.4": "And when he came to the royal villa",
+  "4.51.5": "There, too, fell his chamberlain",
+};
+
 /** Misreadings of the MGH's scan: [as scanned, as printed]. */
 const SCAN: readonly (readonly [string, string])[] = [
   ["B 1. In eo anno fulgor", "51. In eo anno fulgor"], ["für in nocte", "fur in nocte"], ["möllem", "mollem"], ["mereretuι", "mereretur"],
   ["aliut1", "aliut"],
+  // Words the edition's own text runs together or misspells.
+  ["vocemmagnam", "vocem magnam"], ["sepulturamconpone", "sepulturam conpone"], ["denuntiatcum", "denuntiat cum"],
+  ["pulsatusfebre", "pulsatus febre"], ["agerempublicum", "agerem publicum"], ["martyresac", "martyres ac"],
+  ["ministeriiornamenta", "ministerii ornamenta"], ["reciperenon", "recipere non"], ["sedtotum", "sed totum"],
+  ["plangeamodo", "plange amodo"], ["manupropria", "manu propria"], ["mundomigravit", "mundo migravit"],
+  ["quiaeum", "quia eum"], ["occursumeius", "occursum eius"], ["simevivo", "semivivo"],
+  ["patriseius", "patris eius"], ["delatusest", "delatus est"], ["domibusin", "domibus in"],
+  ["stragesde", "strages de"], ["feruntin", "ferunt in"], ["legatusad", "legatus ad"], ["utunum", "ut unum"],
+  ["quihas", "qui has"], ["praesentiamarcessire", "praesentiam arcessire"], ["adductumiurare", "adductum iurare"],
+  ["foeduscum", "foedus cum"], ["misitquequi", "misitque qui"], ["veroeius", "vero eius"], ["niteretui", "niteretur"],
+  ["propalaretui", "propalaretur"], ["reddebebatur", "reddebatur"], ["scciarents", "sociarent"],
+  ["oceulere", "occulere"], ["conruens, nbn", "conruens, non"],
+  ["neccohortandumgregem", "nec cohortandum gregem"], ["infirmitateP", "infirmitate"], ["regiasP", "regias"],
+  ["etAdovariodiscedendi", "et Adovario discedendi"],
+  ["grandecontumeliapatriaerestitutisunt", "grande contumelia patriae restituti sunt"],
+  ["ordenadomum", "ordena domum"], ["lentiaminamunda", "lentiamina munda"],
+  ["vertutemambigitur", "vertutem ambigitur"], ["eclesiisopibusqueac", "eclesiis opibusque ac"],
+  ["maedificavit", "medificavit"], ["lniustum", "Iniustum"], ["quodBelsuarius", "quod Belsuarius"],
+  ["heresiPelagiana", "heresi Pelagiana"], ["mini hanc potestatem", "mihi hanc potestatem"],
+  ["manum buam", "manum tuam"], ["etv primum", "et primum"],
 ];
 
 /** The edition's running text: line and page breaks as spaces, a word broken over a line joined again. */
@@ -108,11 +152,12 @@ export async function gregory(zip: Uint8Array): Promise<WorkText[]> {
         passages.push({
           id: `${book}.${n || "pr"}.${r + 1}`,
           ...(r ? { continues: true as const } : {}),
-          la: units.slice(s, s += a).join(" "),
+          la: tidyLatin(units.slice(s, s += a).join(" ")),
           en: [facing.slice(e, e += b).join(" ")],
         });
       }
     }
+    reopen(passages, OPENS);
     works.push({ slug: `histories-${book}`, passages, outline: outlineOf(passages, headings, book) });
   }
   return works;
