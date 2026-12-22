@@ -1,6 +1,7 @@
 import type { LanguagePack } from "../../src/lang/types";
 import type { DictHit } from "../../src/lib/dict";
 import { DICTIONARIES } from "./dictionaries";
+import { GLOSSES } from "./glosses";
 import { describeMorph } from "./morph";
 import { extractSteingassReading, vocalizedPersianToLatin } from "./script";
 import { fold, searchKey } from "./spelling";
@@ -39,6 +40,7 @@ export const pack: LanguagePack = {
   searchKey,
   describeMorph,
   dictionaries: DICTIONARIES,
+  glosses: GLOSSES,
   readingAid: {
     label: "Reading",
     modes: [

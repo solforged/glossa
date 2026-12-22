@@ -3,19 +3,27 @@
 (Entschluss) fassen
 (Gebot) befolgen
 (Herde) zusammenhalten
+(Kuh) weiden
 (Mahlzeit) vorbereiten
 (Objekte) gegeneinanderschlagen
+(Opfer
+(Opfer) verrichten
 (Opfer, Gebete [A.]) gerne annehmen
+(Rauch) aufsteigen
 (Stoff) zusammenlegen
 (Vergleichspartikel)
 (Verlangen) stillen
 (Wagen) anhalten
 (Wagen) wettfahrend
+(Wasser) aufsetzen
 (Wasser) aufstauen
+(Wasser) rauschen
 (Wasser) sieden
+(Wasser) spritzen
 (Weg) falsch
 (Ziege) meckern
 (guter) Ruf
+(ins.) rasch
 (nieder-)stechen
 (schallnachahmend)
 -nackig
@@ -129,6 +137,7 @@ Enkelin
 Entscheidungsstunde
 Erbrochenes
 Erdboden
+Erde
 Erdscholle
 Erfolg
 Ergebnis
@@ -169,14 +178,17 @@ Freundesbund
 Freundschaftsbund
 Frevler
 Furcht
+Gabe
 Gabenspender
 Gast
 Gattin
+Geber
 Gebirge
 Gedanken weckend
 Gefahr
 Gefallen
 Gefallen finden
+Gefallen finden an
 Gefolge
 Gefressenwerden
 Gegend
@@ -255,6 +267,7 @@ Jochzapfen
 Jungkuh
 Kamerad
 Kampf
+Kampf um herrliches Gut
 Kampfmut
 Kebse
 Kebsweib
@@ -272,6 +285,7 @@ Kraft gebend
 Krampf
 Kriegsheld
 Krone
+Kuh
 Kuhfladen habend
 Kuhmilch gewinnend
 Kuhspender
@@ -457,6 +471,7 @@ Wagenlenkerin
 Wagentross
 Wahl
 Wandel
+Wasser trinkend
 Wasserquell
 Wasserziegel
 Weberschiff
@@ -639,6 +654,7 @@ dagegen
 dampfen
 danach
 dann
+darauf
 dauerhaft
 deckenhoch
 dementsprechend
@@ -646,6 +662,8 @@ demutsvoll
 denn
 derb
 dichtend
+die Speichelproduktion anregen
+die Stimme erheben
 dienen
 donnern
 donnernd
@@ -723,6 +741,7 @@ erreichen
 erstarken
 erster Burgenbrecher
 erstrahlend
+erwachsen
 erwerben
 essen
 fahrend
@@ -737,6 +756,7 @@ feindliche Heere besiegend
 feindselig
 fernhalten
 fernstehend
+festen Stand finden
 festhalten
 feststampfen
 feststehen
@@ -871,6 +891,12 @@ hoheitsvoll
 huldigen
 hungrig
 immermelk
+in Gang setzen
+in Umlauf bringen
+in gleicher Linie
+in gleicher Weise
+in guter Absicht
+in helle Flammen setzen
 irgendwann
 irgendwo
 jagen
@@ -916,6 +942,7 @@ lebendig
 lebensgebend
 lebenslang
 lebensraubend
+leckere Gaben bringend
 leer
 legen
 leicht herauszutreiben
@@ -953,6 +980,7 @@ nacheinander
 nachlassen
 nachstrebend
 nestartig
+neu
 neuerer
 nichts herausgebend
 niederbeugen
@@ -984,11 +1012,13 @@ rasch siegend
 rasten
 rauben
 rauschend
+rechtes Nasenloch
 rechtschaffen
 rechtschaffen wandeln
 redselig
 redselig machend
 regsam
+reich belohnend
 reiten
 rennlustig
 richtig
@@ -997,6 +1027,7 @@ rinnend
 rollend
 rotes Bleioxid
 rotfarbig
+rufen
 ruhmbegierig
 ruhmreich
 salbungsvoll
@@ -1011,8 +1042,11 @@ schimmernd
 schirmen
 schirmhaft
 seicht (Wasser)
+seine Kraft zeigen
+seine Stimme erheben
 seit
 senden
+senden = mittheilen (Gaben)
 sesshaft
 sieden
 siegesgewiss
@@ -1021,6 +1055,8 @@ siegreich
 siegreich vordringen
 siegreichster
 singend
+so viel gerade
+sogar
 sogleich
 sonnenhaft
 sorgsam
@@ -1033,6 +1069,7 @@ spotten
 sprechen
 spritzend
 standfest
+stark berauschend
 steckenbleiben
 sterben
 stillen
@@ -1063,6 +1100,8 @@ treu
 triefend
 trinklustig
 trotzig
+um Gunst bittend
+um Hilfe rufen
 umfassend
 umherfahrend
 umklammern
@@ -1089,6 +1128,7 @@ unerwartet
 unfehlbar
 unfein
 unfromm
+unfruchtbare Kuh
 ungeduldig
 ungehemmt
 ungemolken
@@ -1137,6 +1177,7 @@ vertreiben
 vertreibend
 viehreich
 viel
+viel Platz habend
 viel aufwiegend
 vielbegehrt
 viele nacheinander
@@ -1171,9 +1212,12 @@ weiterschreiten
 weithin
 weithin scheinend
 wenig
+wenn auch nur
+wenn die Weide gut ist
 werben
 werkkundigster
 wertvoll
+wetteifern um
 wettlaufen
 widerliche Kinnbacken habend
 widerspenstig

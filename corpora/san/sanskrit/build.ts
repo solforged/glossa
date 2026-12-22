@@ -11,14 +11,14 @@
 import { join } from "node:path";
 import { pack as sanskrit } from "../../../packs/san";
 import { parseConllu, type DcsToken } from "../../../packs/san/build/conllu";
-import type { DictionaryRow } from "../../../packs/san/build/dictionary";
 import { dcsMorph } from "../../../packs/san/build/morph";
 import { AnalysisTable } from "../../../scripts/core/analyses";
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
 import { identification } from "../../../scripts/core/names";
 import { parseTranslation } from "../../../scripts/core/translation";
 import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../scripts/core/types";
-import { type CollectionBuild, lookUp, readDictionaries } from "./common";
+import { briefGlossFor } from "../../../src/lib/entry-html";
+import { type CollectionBuild, countRows, type LemmaRows, lookUp, readDictionaries } from "./common";
 import { NAMES } from "./names";
 import { build as buildGita } from "./gita/build";
 import { build as buildRigveda } from "./rigveda/build";
@@ -28,7 +28,7 @@ import { CACHE, DCS_FILES, dcsFile } from "./sources";
 
 const dictionaries = await readDictionaries();
 const dictionary = dictionaries.dcs;
-const lemmaRows = new Map<string, Map<string, DictionaryRow>>();
+const lemmaRows: LemmaRows = new Map();
 const labelled = new Set<string>();
 const counts = { words: 0, multiword: 0 };
 
@@ -44,9 +44,7 @@ function pieces(tokens: readonly DcsToken[], table: AnalysisTable): Piece[] {
       const key = sanskrit.fold(word.lemma);
       const matches = word.misc.LemmaId ? [dictionary.byId.get(word.misc.LemmaId)] : dictionary.byWord.get(key) ?? [];
       if (word.misc.LemmaId && !matches[0]) throw new Error(`Unknown DCS LemmaId ${word.misc.LemmaId}`);
-      const records = lemmaRows.get(key) ?? new Map<string, DictionaryRow>();
-      for (const match of matches) if (match) records.set(match.id, match);
-      lemmaRows.set(key, records);
+      countRows(lemmaRows, key, matches);
       const morph = dcsMorph(word.upos, word.features);
       if (!labelled.has(morph)) {
         sanskrit.describeMorph(morph); // Throws on any word class, feature or value without an English label.
@@ -190,7 +188,7 @@ const builds = [await buildRigveda(dictionaries), await buildUpanishads(dictiona
 const order = new Map(site.works.map((work, i) => [work.slug, i]));
 const all = builds.flatMap((build) => build.works).sort((a, b) => (order.get(a.slug) ?? Infinity) - (order.get(b.slug) ?? Infinity));
 if (site.works.map((work) => work.slug).join() !== all.map((work) => work.slug).join()) throw new Error("The site lists other works than those built");
-const { records, glosses, counts: found } = lookUp(dictionaries, builds);
+const { records, counts: found } = lookUp(dictionaries, builds);
 
 const outputs = new Outputs(site.id);
 await outputs.reset();
@@ -201,8 +199,11 @@ for (const work of all) {
   stats.push(statsLine(work.slug, work.rows.length, concordance.addWork(work.slug, work.rows, work.analyses)));
 }
 await outputs.writeShards("lex", records);
-await concordance.write(outputs, (lemma) =>
-  Object.hasOwn(NAMES, lemma) ? identification(NAMES[lemma]!) : glosses.get(sanskrit.fold(lemma)) ?? "");
+// A name in names.ts is identified by it; any other lemma has the word panel's own gloss of its commonest word class, so
+// the two cannot disagree.
+await concordance.write(outputs, (lemma, morph) => Object.hasOwn(NAMES, lemma)
+  ? identification(NAMES[lemma]!)
+  : briefGlossFor(sanskrit, records.get(sanskrit.fold(lemma)), { lemma, morph }));
 for (const [id, build] of [["rigveda", builds[0]!], ["upanishads", builds[1]!], ["gita", builds[2]!], ["classical", classical]] as const) {
   for (const line of build.summary) console.log(`${id}: ${line}`);
 }

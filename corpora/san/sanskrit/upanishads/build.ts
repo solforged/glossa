@@ -8,7 +8,7 @@ import type { DcsWord } from "../../../../packs/san/build/conllu";
 import { dcsMorph } from "../../../../packs/san/build/morph";
 import { AnalysisTable } from "../../../../scripts/core/analyses";
 import { sourceUnits, type Piece, type Row, type SourceUnit, type TextUnit, type Work } from "../../../../scripts/core/types";
-import type { CollectionBuild, Dictionaries, LemmaRows } from "../common";
+import { type CollectionBuild, countRows, type Dictionaries, type LemmaRows } from "../common";
 import {
   alignUpanishadDivision,
   normalizeChandogyaSanskrit,
@@ -37,12 +37,9 @@ export async function build({ dcs: dictionary }: Dictionaries): Promise<Collecti
 
   function recordLemma(word: DcsWord): void {
     const key = sanskrit.fold(word.lemma);
-    const byId = lemmaRows.get(key) ?? new Map();
-    lemmaRows.set(key, byId);
-    const matches = word.misc.LemmaId
+    countRows(lemmaRows, key, word.misc.LemmaId
       ? [dictionary.byId.get(word.misc.LemmaId)]
-      : dictionary.byWord.get(key) ?? [];
-    for (const row of matches) if (row) byId.set(row.id, row);
+      : dictionary.byWord.get(key) ?? []);
   }
 
   function tokenAnalysis(token: AlignedSurfaceToken, wordForm: string, table: AnalysisTable): number[] {

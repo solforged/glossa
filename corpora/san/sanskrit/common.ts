@@ -28,8 +28,22 @@ export async function readDictionaries(): Promise<Dictionaries> {
   };
 }
 
-/** The DCS dictionary rows each folded lemma's words look up, by row id, in the order the words are met. */
-export type LemmaRows = Map<string, Map<string, DictionaryRow>>;
+/** The DCS dictionary rows a lemma's words look up, by row id, and how many words look each up. */
+type RowCounts = Map<string, { row: DictionaryRow; words: number }>;
+/** Those rows, by folded lemma. */
+export type LemmaRows = Map<string, RowCounts>;
+
+/** Notes a word of `key` and the rows it names (several, when DCS names none and the spelling decides). */
+export function countRows(rows: LemmaRows, key: string, matches: readonly (DictionaryRow | undefined)[]): void {
+  let found = rows.get(key);
+  if (!found) rows.set(key, found = new Map());
+  for (const row of matches) {
+    if (!row) continue;
+    const seen = found.get(row.id);
+    if (seen) seen.words++;
+    else found.set(row.id, { row, words: 1 });
+  }
+}
 
 /** What a collection's build gives the reader's. */
 export interface CollectionBuild {
@@ -45,48 +59,36 @@ export interface CollectionBuild {
 export interface Lookups {
   /** Dictionary records keyed like the shards: the fold of the lemma. */
   records: Map<string, DictHit>;
-  /** The lexicon's gloss of each lemma with a DCS entry. */
-  glosses: Map<string, string>;
   /** Records with an entry of each dictionary, for the build's log. */
   counts: { macdonell: number; vei: number; names: number };
 }
 
 /**
- * Looks every lemma of the collections up. A lemma several collections have gets the DCS rows of all of them, those of
- * the earlier collection first, and the lexicon takes its gloss from the first row that states a meaning; the Macdonell
- * and names entries depend on the lemma alone; the Vedic Index's, on a collection that asks for it having the lemma.
+ * Looks every lemma of the collections up. A lemma several collections have gets the DCS rows of all of them, the row
+ * most words name first, so that of two roots of one spelling the commoner gives the short gloss; the Macdonell and
+ * names entries depend on the lemma alone; the Vedic Index's, on a collection that asks for it having the lemma.
  */
 export function lookUp(dictionaries: Dictionaries, builds: readonly CollectionBuild[]): Lookups {
   const rows: LemmaRows = new Map();
   const vedic = new Set<string>();
   for (const build of builds) {
     for (const [key, found] of build.lemmaRows) {
-      const merged = rows.get(key) ?? new Map<string, DictionaryRow>();
-      for (const [id, row] of found) if (!merged.has(id)) merged.set(id, row);
+      const merged: RowCounts = rows.get(key) ?? new Map();
+      for (const [id, { row, words }] of found) merged.set(id, { row, words: (merged.get(id)?.words ?? 0) + words });
       rows.set(key, merged);
       if (build.vei) vedic.add(key);
     }
   }
   const records = new Map<string, DictHit>();
-  const glosses = new Map<string, string>();
   const counts = { macdonell: 0, vei: 0, names: 0 };
   // Every word of a written token counts, not just its first: a name is often a later member of a compound.
   const nameEntries = nameArticles(NAMES, builds.flatMap((build) => build.works), "sa", sanskrit.fold, 1,
     (analysis) => Object.hasOwn(NAMES, analysis[0]), true);
   for (const [key, matches] of rows) {
     const entries: Record<string, Article[]> = {};
-    const dcsArticles = [...matches.values()].flatMap((row) => {
+    const dcsArticles = [...matches.values()].sort((a, b) => b.words - a.words).flatMap(({ row }) => {
       const article = dictionaryArticle(row);
-      if (!article) return [];
-      if (!glosses.has(key)) {
-        // A cross-reference ("= mahat") and a grammarians' term are not the word's meaning, and "ifc." (at the end of
-        // a compound) or "[ibc.]" (at its start) only says where the meaning holds.
-        const meanings = row.meanings
-          .filter((meaning) => !/^(?:=|\[gramm\.\])/u.test(meaning))
-          .map((meaning) => meaning.replace(/^(?:ifc\.|\[ibc\.\])\s*/u, ""));
-        if (meanings.length) glosses.set(key, meanings.join("; "));
-      }
-      return [article];
+      return article ? [article] : [];
     });
     if (dcsArticles.length) entries.dcs = dcsArticles;
 
@@ -111,5 +113,5 @@ export function lookUp(dictionaries: Dictionaries, builds: readonly CollectionBu
 
     if (Object.keys(entries).length) records.set(key, { entries });
   }
-  return { records, glosses, counts };
+  return { records, counts };
 }

@@ -7,7 +7,7 @@ import type { DcsToken } from "../../../../packs/san/build/conllu";
 import { dcsMorph } from "../../../../packs/san/build/morph";
 import { AnalysisTable } from "../../../../scripts/core/analyses";
 import { sourceUnits, type SourceUnit, type Piece, type Work } from "../../../../scripts/core/types";
-import type { CollectionBuild, Dictionaries, LemmaRows } from "../common";
+import { type CollectionBuild, countRows, type Dictionaries, type LemmaRows } from "../common";
 import { readDcsChapter } from "./alignment";
 import { alignEnglish } from "./english-alignment";
 import { parseBesant } from "./lib/besant";
@@ -36,9 +36,7 @@ export async function build({ dcs: dictionary }: Dictionaries): Promise<Collecti
           ? [dictionary.byId.get(word.misc.LemmaId)]
           : dictionary.byWord.get(key) ?? [];
         if (word.misc.LemmaId && !matches[0]) throw new Error(`Unknown DCS LemmaId ${word.misc.LemmaId}`);
-        const records = lemmaRows.get(key) ?? new Map();
-        for (const match of matches) if (match) records.set(match.id, match);
-        lemmaRows.set(key, records);
+        countRows(lemmaRows, key, matches);
         const morph = dcsMorph(word.upos, word.features);
         if (!labelledMorphs.has(morph)) {
           sanskrit.describeMorph(morph); // Throws on any word class, feature or value without an English label.

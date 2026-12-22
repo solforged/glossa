@@ -31,6 +31,34 @@ const UNMARKED_GERMAN: ReadonlySet<string> = new Set(readFileSync(join(import.me
 /** A meaning in English: not left in German. */
 const englishMeaning = (sense: string): boolean => !GERMAN.test(sense) && !UNMARKED_GERMAN.has(sense);
 
+/**
+ * DCS opens a meaning with the field it belongs to ("[medic.] a tumour"), or says where the word stands ("[ibc.] good-" at
+ * the start of a compound, "ifc. cutting" at its end).
+ */
+const LABELS = /^(?:(?:\[[^\]]*\]|ifc\.)\s*)+/u;
+
+/**
+ * Meanings in the order a reader wants them: everyday ones, then those of a field or of the grammarians, then
+ * cross-references ("= arka"), which state no meaning. A label goes behind its meaning, so that no gloss opens with it,
+ * and a label alone goes. "[ibc.]" and "ifc." name no field, so they move no meaning back.
+ */
+function orderMeanings(meanings: readonly string[]): string[] {
+  const everyday: string[] = [];
+  const special: string[] = [];
+  const references: string[] = [];
+  for (const meaning of meanings) {
+    const label = LABELS.exec(meaning)?.[0] ?? "";
+    if (!label) {
+      (meaning.startsWith("=") ? references : everyday).push(meaning);
+      continue;
+    }
+    const text = meaning.slice(label.length);
+    if (!text) continue;
+    (text.startsWith("=") ? references : /^(?:\[ibc\.\]|ifc\.)/u.test(label) ? everyday : special).push(`${text} ${label.trimEnd()}`);
+  }
+  return [...everyday, ...special, ...references];
+}
+
 /** Five tab-separated columns, with occasional unquoted newlines inside a field. Numeric ids start records. */
 export function parseDictionary(source: string): DcsDictionary {
   const lines = source.split(/\r?\n(?=\d+\t)/u);
@@ -43,7 +71,7 @@ export function parseDictionary(source: string): DcsDictionary {
     if (cols.length !== 5) throw new Error(`Expected five DCS dictionary columns: ${line}`);
     const [id, word, grammar, preverbs, meanings_] = cols as [string, string, string, string, string];
     if (byId.has(id)) throw new Error(`Duplicate DCS dictionary id ${id}`);
-    const meanings = meanings_.split(";").map((sense) => sense.trim()).filter((sense) => sense && englishMeaning(sense));
+    const meanings = orderMeanings(meanings_.split(";").map((sense) => sense.trim()).filter((sense) => sense && englishMeaning(sense)));
     const row = { id, word: repairSpelling(word), grammar, preverbs, meanings };
     byId.set(id, row);
     const key = fold(row.word);
@@ -56,15 +84,49 @@ export function parseDictionary(source: string): DcsDictionary {
 
 const esc = (text: string) => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;").replace(/"/gu, "&quot;");
 
+/** A noun row's words, numerals among them ("śata"). */
+const NOUN_CLASSES = ["NOUN", "PROPN", "NUM"];
+
+/**
+ * The word classes DCS's treebank tags the words of a row with, by the row's grammar column: a gender for a noun, a list
+ * of verb classes and voices ("1.Ā.,1.P.", "Denom. P.") for a verb. A few rows have no grammar and fit any reading.
+ */
+const CLASSES: Readonly<Record<string, readonly string[]>> = {
+  m: NOUN_CLASSES,
+  f: NOUN_CLASSES,
+  n: NOUN_CLASSES,
+  mf: NOUN_CLASSES,
+  mn: NOUN_CLASSES,
+  fn: NOUN_CLASSES,
+  mfn: NOUN_CLASSES,
+  nr: ["NUM"],
+  adj: ["ADJ", "NUM", "PRON"],
+  djan: ["ADJ", ...NOUN_CLASSES], // "adj. n.", garbled
+  djma: ["ADJ", ...NOUN_CLASSES], // "adj. m.", garbled
+  pron: ["PRON", "DET", "ADJ", "NUM"],
+  ind: ["ADV", "PART", "ADP", "CCONJ", "SCONJ", "INTJ", "X"],
+};
+const VERB_GRAMMAR = /^(?:\d+\.|Denom\.|Desid\.|Int\.)/u;
+const VERB_CLASSES = ["VERB", "AUX"];
+
+function dictionaryClasses(grammar: string): readonly string[] | undefined {
+  if (VERB_GRAMMAR.test(grammar)) return VERB_CLASSES;
+  if (!grammar) return undefined;
+  if (!Object.hasOwn(CLASSES, grammar)) throw new Error(`Unknown DCS grammar label: ${grammar}`);
+  return CLASSES[grammar];
+}
+
 export function dictionaryArticle(row: DictionaryRow): Article | undefined {
   if (!row.meanings.length) return undefined;
   const grammar = [row.grammar, row.preverbs ? `preverbs: ${row.preverbs}` : ""].filter(Boolean).join("; ");
+  const classes = dictionaryClasses(row.grammar);
   return {
     head: row.word,
     sections: [{
       grammar: esc(grammar),
       // DCS meanings are short glosses of one sense each; one line reads better than a column of single words.
       senses: [{ gloss: esc(row.meanings.join("; ")) }],
+      ...(classes ? { classes: [...classes] } : {}),
     }],
   };
 }
