@@ -24,7 +24,7 @@ export const site: ReaderSite = {
   countNote: "A compound or a joined pair of words counts once for each of its parts. Glosses are written for these " +
     "texts or come from the Digital Pāḷi Dictionary (CC BY-NC-SA 4.0).",
   sides: [{ id: "pli", role: "source", label: "Pali" }, { id: "en", role: "translation", label: "English", lang: "en" }],
-  collections: [{ id: "pali", title: "Pali", subtitle: "The Dhammapada and three discourses" }],
+  collections: [{ id: "pali", title: "Dhammapada and Discourses" }],
   groups: ["Verse", "Discourses"],
   works: [{
     slug: "dhammapada", abbr: "Dhp.", title: "Dhammapada", english: "The Dhammapada",

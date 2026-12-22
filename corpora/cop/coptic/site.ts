@@ -42,7 +42,7 @@ export const site: ReaderSite = {
     "from this reader’s glossary of the commonest words or from the Coptic Dictionary Online and Wiktionary " +
     "(CC BY-SA 4.0).",
   sides: [{ id: "cop", role: "source", label: "Coptic" }, { id: "en", role: "translation", label: "English", lang: "en" }],
-  collections: [{ id: "coptic", title: "Coptic", subtitle: "Two Gospels" }],
+  collections: [{ id: "coptic", title: "Gospels of Thomas and Mark" }],
   groups: ["Gospels"],
   works: [
     work("thomas", "Thom.", "ⲡⲉⲩⲁⲅⲅⲉⲗⲓⲟⲛ ⲡⲕⲁⲧⲁ ⲑⲱⲙⲁⲥ", "The Gospel of Thomas",
