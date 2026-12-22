@@ -63,3 +63,19 @@ export function lemmaOf(lemma: string, has: (key: string) => boolean): string {
   const [full, short] = lemmaSpellings(lemma);
   return short !== undefined && !has(fold(full)) && has(fold(short)) ? short : full;
 }
+
+/** The Clementine verses whose "os", in the singular's ambiguous form, is a bone ("os ex ossibus meis"). */
+const BONES: Readonly<Record<string, true>> = Object.fromEntries([
+  "GEN 2.23", "GEN 29.14", "EXO 12.46", "NUM 9.12", "NUM 19.16", "JDG 9.2", "2SA 5.1", "2SA 19.12", "2SA 19.13", "1CH 11.1",
+  "JOB 2.5", "JOB 19.20", "PSA 101.6", "PSA 138.15", "EZE 39.15",
+].map((verse) => [verse, true]));
+
+/**
+ * The Clementine tagger's lemma with PROIEL's homograph number for os, which its training did not keep: a bone (os#2),
+ * by the form (ossa) or else the verse, or the mouth (os#1).
+ */
+export const numbered = (lemma: string, form: string, verse: string): string =>
+  lemma !== "os" ? lemma : /^oss/iu.test(form) || Object.hasOwn(BONES, verse) ? "os#2" : "os#1";
+
+/** Names the tagger gave a common word's lemma, by that lemma and the form: the city Ai, and Korah. */
+export const MISTAGGED: Readonly<Record<string, string>> = { "hic Hai": "Hai", "cor Core": "Core" };

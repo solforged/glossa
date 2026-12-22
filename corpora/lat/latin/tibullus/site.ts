@@ -25,7 +25,7 @@ export const tibullus: Collection = {
       "for peace against the makers of the sword.",
     collection: "tibullus",
     group: GROUPS[0],
-    levels: [{ name: "Book" }, { name: "Poem", list: true }, { name: "Line" }],
+    levels: [{ name: "Book" }, { name: "Poem", list: true, opening: true }, { name: "Line" }],
     sources: {
       la: "Postgate (1905); annotation LASLA (CC BY-NC-SA 4.0)",
       en: "The reader’s own draft (AI-assisted, 2026)",
@@ -40,7 +40,7 @@ export const tibullus: Collection = {
       "welcoming Messalinus into his college of priests with a vision of early Rome, and Hope, which sustains a lover.",
     collection: "tibullus",
     group: GROUPS[0],
-    levels: [{ name: "Book" }, { name: "Poem", list: true }, { name: "Line" }],
+    levels: [{ name: "Book" }, { name: "Poem", list: true, opening: true }, { name: "Line" }],
     sources: {
       la: "Postgate (1905); annotation LASLA (CC BY-NC-SA 4.0)",
       en: "The reader’s own draft (AI-assisted, 2026)",
@@ -55,7 +55,7 @@ export const tibullus: Collection = {
       "Latin love poetry by a woman to survive, and two last elegies in Tibullus’ name.",
     collection: "tibullus",
     group: GROUPS[0],
-    levels: [{ name: "Book" }, { name: "Poem", list: true }, { name: "Line" }],
+    levels: [{ name: "Book" }, { name: "Poem", list: true, opening: true }, { name: "Line" }],
     sources: {
       la: "Postgate (1905); annotation LASLA (CC BY-NC-SA 4.0)",
       en: "The reader’s own draft (AI-assisted, 2026)",

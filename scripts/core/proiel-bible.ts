@@ -20,6 +20,7 @@ import { parseMorph } from "../../src/lib/morph";
 import type { ReaderSite } from "../../src/sites/types";
 import { DodsonLexicon, GreekEquivalents, greekNtLemmas } from "../../packs/grc/build/equivalents";
 import { AnalysisTable } from "./analyses";
+import { buildGlossary, glossFor as glossaryGloss, type GlossaryEntry, type GlossaryItem } from "./glossary";
 import { identification, nameArticles } from "./names";
 import { Concordance, Outputs, statsLine } from "./outputs";
 import { parseProiel, proielPieces, type ProielText, type ProielToken } from "./proiel";
@@ -78,6 +79,10 @@ export interface BibleReader {
   wiktionary: Wiktionary;
   /** Who and what the frequent names are, by lemma as shown (the reader's names.ts). */
   names?: Readonly<Record<string, string>>;
+  /** The least count of a name that needs a line in `names` (scripts/core/names.ts). */
+  minNameTokens?: number;
+  /** Hand-checked glosses by lemma as shown: each stands in the word panel ahead of the dictionaries, and is its gloss. */
+  glossary?: readonly GlossaryItem[];
   /** Treebank citation → English row id ("JOHN 1.39" → "1.38"). */
   renumber: Readonly<Record<string, string>>;
   /** English verses ("MATT 7.4") shown in the row of the verse before, whose treebank or supplement verse has both. */
@@ -406,9 +411,21 @@ export async function buildBibleReader(config: BibleReader): Promise<void> {
   }
   const names = config.names ?? {};
   if (config.names) {
-    for (const [key, articles] of nameArticles(config.names, works, config.side, pack.fold)) {
+    for (const [key, articles] of nameArticles(config.names, works, config.side, pack.fold, config.minNameTokens)) {
       records.set(key, { entries: { names: articles, ...records.get(key)?.entries } });
     }
+  }
+  const own = new Map<string, GlossaryEntry>();
+  for (const [head, items] of Map.groupBy(config.glossary ?? [], (item) => item.head)) {
+    const used = works.filter((work) => work.analyses.some(([lemma]) => lemma === head));
+    if (!used.length) continue;
+    const entry = buildGlossary(items, pack.fold).values().next().value!;
+    own.set(head, entry);
+    // An article for some word classes is shown only in the works that use its lemma (entry-html).
+    const article = items.some((item) => item.classes) ? { ...entry.article, works: used.map((work) => work.slug) } : entry.article;
+    const key = pack.fold(head);
+    const entries = records.get(key)?.entries;
+    records.set(key, { entries: { ...entries, glossary: [...entries?.glossary ?? [], article] } });
   }
   const words = coverage.wikt + coverage.greek + coverage.none;
   if (coverage.none > (1 - config.minCoverage) * words) {
@@ -418,6 +435,8 @@ export async function buildBibleReader(config: BibleReader): Promise<void> {
     const key = pack.fold(lemma);
     const upos = parseMorph(morph).upos;
     if (upos === "PROPN" && Object.hasOwn(names, lemma)) return identification(names[lemma]!);
+    const checked = own.get(lemma);
+    if (checked) return glossaryGloss(checked, upos);
     return config.wiktionary.gloss(key, upos === "PROPN", upos) || greek.gloss(key, dodsonGloss) ||
       parallels.map((parallel) => parallel.equivalents.gloss(key, parallel.gloss)).find(Boolean) || "";
   };

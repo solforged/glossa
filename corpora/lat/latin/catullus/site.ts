@@ -25,7 +25,7 @@ export const catullus: Collection = {
       "and Thetis, the lock of Berenice, the elegy to Allius, the lament for his brother, and the epigrams.",
     collection: "catullus",
     group: GROUPS[0],
-    levels: [{ name: "Poem", list: true }, { name: "Line" }],
+    levels: [{ name: "Poem", list: true, opening: true }, { name: "Line" }],
     sources: {
       la: "Merrill (1893); annotation LASLA (CC BY-NC-SA 4.0)",
       en: "The reader’s own draft (AI-assisted, 2026)",

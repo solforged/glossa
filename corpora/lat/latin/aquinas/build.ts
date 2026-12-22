@@ -33,7 +33,8 @@ export async function build(annotator: LatinAnnotator): Promise<CollectionBuild>
     let covered = 0;
     const scg = slug.startsWith("summa-contra-gentiles-");
     const ids = new Set<string>();
-    const rows: Row[] = passages.map(({ id, kind, la, en }) => {
+    const outline = passages.flatMap(({ id, contents }) => contents ? [{ cite: id, ...contents }] : []);
+    const rows: Row[] = passages.map(({ id, kind, la, en, label }) => {
       if (ids.has(id)) throw new Error(`${slug}: duplicate ${id}`);
       ids.add(id);
       const words = [...la.matchAll(WORD)];
@@ -51,14 +52,14 @@ export async function build(annotator: LatinAnnotator): Promise<CollectionBuild>
         pieces.push([surface, ids]);
       });
       if (end < la.length) pieces.push(la.slice(end));
-      return { id, sides: { la: la ? [{ key: id, kind, lines: [pieces] }] : [], en: en ? [{ key: id, kind, lines: kind === "head" ? en.split("\n") : [en] }] : [] } };
+      return { id, sides: { la: la ? [{ key: id, kind, lines: [pieces], ...label && { label } }] : [], en: en ? [{ key: id, kind, lines: kind === "head" ? en.split("\n") : [en] }] : [] } };
     });
     const percent = (n: number) => (n * 100 / total).toFixed(1) + "%";
     const coverage = scg ? `${percent(aligned)} aligned to ITTB, ${percent(covered)} with an analysis` :
       `${percent(covered)} with candidate analyses`;
     summary.push(`  ${slug}: ${coverage}`);
     if (scg && aligned / total < 0.95) throw new Error(`${summary.at(-1)}; check ITTB alignment`);
-    works.push({ slug, rows, analyses: analyses.list, notes: {} });
+    works.push({ slug, rows, analyses: analyses.list, notes: {}, ...outline.length && { outline } });
   }
   return { works, summary };
 }

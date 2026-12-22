@@ -18,11 +18,15 @@ test("Summa question, article, and row anchors come from the paired edition", ()
     pair("Ad primum sic proceditur.", "Objection 1:") + pair("Sed contra.", "On the contrary,"),
   )}`;
   expect(theologyQuestion(html, "FP", 2)).toEqual([
-    { id: "2.0.0", kind: "head", la: "Quaestio 2", en: "The existence of God" },
+    { id: "2.0.0", kind: "head", la: "Quaestio 2", en: "Q. 2: The existence of God", contents: { num: "2", text: "The existence of God" } },
     { id: "2.0.1", kind: "prose", la: "Primo, utrum sit demonstrabile.", en: "Whether it is demonstrable? In treating of God there will be a threefold division." },
-    { id: "2.1.0", kind: "head", la: "Articulus 1", en: "Whether the existence of God is self-evident?" },
-    { id: "2.1.1", kind: "prose", la: "Ad primum sic proceditur.", en: "Objection 1:" },
-    { id: "2.1.2", kind: "prose", la: "Sed contra.", en: "On the contrary," },
+    {
+      id: "2.1.0", kind: "head", la: "Articulus 1: Utrum sit demonstrabile",
+      en: "Q. 2, art. 1: Whether the existence of God is self-evident?",
+      contents: { num: "1", text: "Whether the existence of God is self-evident?", depth: 1 },
+    },
+    { id: "2.1.1", kind: "prose", la: "Ad primum sic proceditur.", en: "Objection 1:", label: "Objection 1" },
+    { id: "2.1.2", kind: "prose", la: "Sed contra.", en: "On the contrary,", label: "On the contrary" },
   ]);
   expect(() => theologyQuestion(html.replace("FPQ2A1THEP1", "FPQ2A2THEP1"), "FP", 2)).toThrow("Expected FPQ2A1THEP1");
 });

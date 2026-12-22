@@ -6,11 +6,13 @@ import { abridge } from "../../../scripts/core/abridge";
 import { isMeaning } from "../../../src/lib/gloss";
 import { parseMorph } from "../../../src/lib/morph";
 import type { AnalysisTable } from "../../../scripts/core/analyses";
+import { buildGlossary, type GlossaryItem } from "../../../scripts/core/glossary";
 import type { Analysis } from "../../../scripts/core/types";
 import type { Wiktionary } from "../../../scripts/core/wiktionary";
 import { pack as latin } from "../index";
 import type { AlignedWord } from "./align";
 import { friezeArticles, friezeClasses, friezeForm, friezeGloss, type FriezeEntry } from "./frieze";
+import { GLOSSARY, numeralItem } from "./glossary";
 import type { LaslaToken, LaslaWord } from "./lasla";
 import { capitalize, fittingEntry, isCapital, narrow, type LatinLemmas } from "./lemma";
 import type { LewisShortEntry } from "./lewis-short";
@@ -59,6 +61,8 @@ export class LatinAnnotator {
   private readonly entryClasses = new Map<FriezeEntry, Set<string>>();
   private readonly glossEntries = new Map<string, FriezeEntry[]>();
   private readonly lewisShortGlosses = new Map<string, LewisShortEntry[]>();
+  /** Our own glosses by lemma as shown; `records` adds the numerals'. */
+  private readonly glossary = Map.groupBy<string, GlossaryItem>(GLOSSARY, (item) => item.head);
 
   constructor({ aeneid, corpus, lemmas, wiktionary }: AnnotatorOptions) {
     this.lemmas = lemmas;
@@ -108,13 +112,15 @@ export class LatinAnnotator {
   private displayLemma(h: Homograph): string {
     let lemma = this.displayLemmas.get(h);
     if (lemma) return lemma;
+    const name = h.variant === "N" || h.variant === "A" || h.upos === "PROPN" || isCapital(h.lemma);
     const entry = this.entryOf.get(h);
     lemma = entry && friezeForm(entry);
     if (!lemma) {
-      const name = h.variant === "N" || h.variant === "A" || h.upos === "PROPN" || isCapital(h.lemma);
       lemma = this.lemmas.spell(name ? capitalize(h.lemma) : h.lemma, h.upos);
       if (!this.lemmas.frieze.has(latin.fold(h.lemma))) this.unmarkedLemmas++;
     }
+    // A name the vocabulary defines as the common word (Fortūna, Agricola) keeps its capital.
+    if (name) lemma = capitalize(lemma);
     this.displayLemmas.set(h, lemma);
     return lemma;
   }
@@ -165,17 +171,37 @@ export class LatinAnnotator {
    * Dictionary records for every lemma the analyses use, keyed like the shards: the fold of the lemma as shown (canō →
    * cano, -que → -que), which is LASLA's lemma except for the hyphen of an enclitic. A lemma is looked up in Lewis and
    * Short under LASLA's lemma, else under another headword (LatinLemmas.listed), and the record says which when Frieze
-   * has no entry.
+   * has no entry. `worksOf` gives the works that use each lemma.
    */
-  records(analyses: readonly Analysis[]): Map<string, DictHit> {
+  records(analyses: readonly Analysis[], worksOf: ReadonlyMap<string, ReadonlySet<string>>): Map<string, DictHit> {
     const laslaLemma = new Map<string, string>();
     for (const [h, lemma] of this.displayLemmas) laslaLemma.set(latin.fold(lemma), latin.fold(h.lemma));
 
+    /** The lemmas shown under each key, and the keys that are some word and not only a Roman numeral. */
+    const shown = new Map<string, Set<string>>();
+    const words = new Set<string>();
+    for (const [lemma, morph] of analyses) {
+      const key = latin.fold(lemma);
+      shown.set(key, (shown.get(key) ?? new Set()).add(lemma));
+      if (parseMorph(morph).upos !== "NUM" || !numeralItem(lemma)) words.add(key);
+    }
+
     const records = new Map<string, DictHit>();
-    for (const key of new Set(analyses.map((a) => latin.fold(a[0])))) {
+    for (const [key, spellings] of shown) {
+      // The dictionaries' entries under a numeral's letters are other words' (ii, vi).
+      const numeral = !words.has(key);
+      if (numeral) for (const spelling of spellings) this.glossary.set(spelling, [numeralItem(spelling)!]);
       const lemma = laslaLemma.get(key)!;
       const entries: DictHit["entries"] = {};
-      const frieze = this.lemmas.frieze.get(lemma);
+      const own = [...spellings].flatMap((spelling) => {
+        const items = this.glossary.get(spelling);
+        if (!items) return [];
+        const { article } = buildGlossary(items, latin.fold).values().next().value!;
+        // An article for some word classes is shown only in the works that use its lemma (entry-html).
+        return [items.some((item) => item.classes) ? { ...article, works: [...worksOf.get(spelling)!] } : article];
+      });
+      if (own.length) entries.glossary = own;
+      const frieze = numeral ? undefined : this.lemmas.frieze.get(lemma);
       if (frieze) {
         this.glossEntries.set(key, frieze);
         // Classes open the fitting section only when every homograph found its entry by count.
@@ -183,14 +209,14 @@ export class LatinAnnotator {
           .every((h) => frieze.length === 1 || this.entryOf.get(h)?.count === h.count);
         entries.frieze = friezeArticles(frieze.map((entry) => ({ entry, classes: exact ? [...this.entryClasses.get(entry) ?? []] : [] })));
       }
-      const found = this.lemmas.listed(lemma);
+      const found = numeral ? undefined : this.lemmas.listed(lemma);
       if (found) {
         this.lewisShortGlosses.set(key, found.entries);
         entries["lewis-short"] = lewisShortArticles(found.entries);
         this.lewisShort.found++;
         if (found.via !== lemma) this.lewisShort.variant++;
       }
-      if (!frieze && !found) continue;
+      if (!Object.keys(entries).length) continue;
       const listed = found && found.via !== lemma && !frieze ? entries["lewis-short"]![0]!.head : undefined;
       records.set(key, { entries, ...(listed ? { via: listed } : {}) });
     }
@@ -198,7 +224,7 @@ export class LatinAnnotator {
   }
 
   /**
-   * The lexicon gloss of a lemma (after `records`), from a dictionary of all Latin: the first sense of Wiktionary's
+   * The lexicon gloss of a lemma (after `records`): our own where there is one, else from a dictionary of all Latin: the first sense of Wiktionary's
    * entry for the reading's word class (in the article of the headword spelled as the lemma, else the longest), else
    * Lewis and Short's first translation. Only a word neither glosses takes the Aeneid vocabulary's definition, as does
    * an enclitic, whose italics in Lewis and Short are examples.
@@ -206,6 +232,8 @@ export class LatinAnnotator {
   glossFor = (lemma: string, morph: string): string => {
     const key = latin.fold(lemma);
     const upos = parseMorph(morph).upos;
+    const own = this.glossary.get(lemma);
+    if (own) return (own.find((item) => item.classes?.includes(upos)) ?? own[0]!).gloss;
     const style = { numeral: upos === "NUM" };
     // Each article's first section of the class: a word's relative pronoun comes before its interrogative.
     const articles = (this.wiktionary.article(key, upos === "PROPN") ?? []).flatMap(({ head, sections }) => {

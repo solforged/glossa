@@ -6,14 +6,21 @@ import { LatinLemmas } from "../../../packs/lat/build/lemma";
 import { ParadigmBuilder } from "../../../packs/lat/build/paradigms";
 import { readWiktionary } from "../../../packs/lat/build/wiktionary";
 import type { LatinParadigm } from "../../../packs/lat/paradigm";
+import { parseMorph } from "../../../src/lib/morph";
+import { identification, nameTally } from "../../../scripts/core/names";
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
 import { sourceUnits, type Analysis } from "../../../scripts/core/types";
 import { Wiktionary } from "../../../scripts/core/wiktionary";
 import { WIKTIONARY } from "../vulgate/fetch";
 import { COLLECTIONS } from "./collections";
 import { cached } from "./common";
+import { contentsOf } from "./headings";
+import { NAMES } from "./names";
 import { site } from "./site";
 import { AENEID_BOOKS, aeneidFile } from "./sources";
+
+/** Every name used this often has a line in names.ts. */
+const MIN_NAME_TOKENS = 8;
 
 const read = cached();
 const aeneid: LaslaWord[] = [];
@@ -41,6 +48,9 @@ const outputs = new Outputs(site.id);
 await outputs.reset();
 const concordance = new Concordance(site.sides);
 const paradigms = new ParadigmBuilder();
+const names = nameTally("la");
+/** The works that use each lemma. */
+const worksOf = new Map<string, Set<string>>();
 const summaries: string[] = [];
 const used: Analysis[] = [];
 /** Printed words by the lemma keys of their readings, to count those with a dictionary entry once the records exist. */
@@ -54,7 +64,11 @@ for (const { id, build } of COLLECTIONS) {
     if (site.works[written++]?.slug !== work.slug) throw new Error("The site lists other works than those built");
     const { analyses } = work;
     used.push(...analyses);
-    for (const analysis of analyses) paradigms.use(analysis);
+    names.add(work);
+    for (const analysis of analyses) {
+      paradigms.use(analysis);
+      worksOf.set(analysis[0], (worksOf.get(analysis[0]) ?? new Set()).add(work.slug));
+    }
     // The parts of a word split across two lines share the same array of analysis ids.
     let surface = "";
     let previous: readonly number[] | undefined;
@@ -78,13 +92,17 @@ for (const { id, build } of COLLECTIONS) {
       }
     }
     if (previous) paradigms.attest(surface, previous.map((id) => analyses[id]!));
-    await outputs.writeWork(work);
+    const outline = contentsOf(work);
+    await outputs.writeWork(outline ? { ...work, outline } : work);
     console.log(statsLine(work.slug, work.rows.length, concordance.addWork(work.slug, work.rows, analyses)));
   }
 }
 if (written !== site.works.length) throw new Error("The site lists other works than those built");
 
-const records = annotator.records(used);
+const records = annotator.records(used, worksOf);
+for (const [key, articles] of names.articles(NAMES, latin.fold, MIN_NAME_TOKENS)) {
+  records.set(key, { ...records.get(key), entries: { names: articles, ...records.get(key)?.entries } });
+}
 let printed = 0;
 let glossed = 0;
 for (const [keys, count] of printedByKeys) {
@@ -105,7 +123,9 @@ for (const paradigm of paradigms.build(await readWiktionary(lemmas))) {
 }
 await outputs.writeShards("lex", records);
 await outputs.writeShards("para", tables);
-await concordance.write(outputs, annotator.glossFor);
+await concordance.write(outputs, (lemma, morph) =>
+  (parseMorph(morph).upos === "PROPN" && Object.hasOwn(NAMES, lemma) ? identification(NAMES[lemma]!) : "") ||
+  annotator.glossFor(lemma, morph));
 for (const line of summaries) console.log(line);
 const { counts } = annotator;
 console.log(`words with a dictionary entry: ${(100 * glossed / printed).toFixed(1)}% of ${printed}`);

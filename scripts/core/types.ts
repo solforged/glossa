@@ -103,9 +103,10 @@ export interface Work {
   intro?: string[];
   /**
    * The work's contents where its citation levels do not name its divisions (Beowulf's fitts, in a poem cited by line):
-   * the row each opens at, its number and its title. Listed in place of the outline the rows would give.
+   * the row each opens at, its number, its title and how many headings stand over it. Listed in place of the outline
+   * the rows would give.
    */
-  outline?: readonly { cite: string; num: string; text: string }[];
+  outline?: readonly { cite: string; num: string; text: string; depth?: number }[];
 }
 
 /** A lexicon entry (data/lexicon.json). */

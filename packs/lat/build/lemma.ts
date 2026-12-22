@@ -110,7 +110,8 @@ export class LatinLemmas {
     const fits = (classes: readonly string[] | undefined) =>
       !classes || classes.includes(upos) || (upos === "NOUN" && classes.includes("ADJ"));
     heads = [...narrow(heads, ({ classes }) => fits(classes))];
-    heads = [...narrow(heads, ({ form }) => isCapital(form) === (upos === "PROPN"))];
+    // A name is not the common word spelled like it (Pilatus, pīlātus "armed with a javelin").
+    heads = upos === "PROPN" ? heads.filter(({ form }) => isCapital(form)) : [...narrow(heads, ({ form }) => !isCapital(form))];
     // An enclitic is a particle (-ne asks, nē forbids).
     heads = [...narrow(heads, ({ form }) => form.startsWith("-") === (upos === "PART"))];
     const forms = [...new Set(heads.map(({ form }) => form))];

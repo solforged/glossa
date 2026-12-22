@@ -5,10 +5,62 @@ import { inline } from "../../../../scripts/core/html";
 import { PROLOGUE } from "./prologue";
 import { GENTILES_BOOKS, SHORT_WORKS, THEOLOGY_PARTS } from "./site";
 
-export interface Passage { id: string; kind: "head" | "prose"; la: string; en: string }
+export interface Passage {
+  id: string;
+  kind: "head" | "prose";
+  la: string;
+  en: string;
+  /** The part of an article the paragraph is, shown beside it. */
+  label?: string;
+  /** What the contents list for a heading (Work.outline). */
+  contents?: { num: string; text: string; depth?: number };
+}
 const head = (id: string, la: string, en: string): Passage => ({ id, kind: "head", la, en });
 const prose = (id: string, la: string, en: string): Passage => ({ id, kind: "prose", la, en });
 const text = (node: Parameters<typeof inline>[0]) => inline(node).replace(/\s+/gu, " ");
+
+/** The ordinals a question's prologue counts its points by, in order. */
+const ORDINALS = ["primo", "secundo", "tertio", "quarto", "quinto", "sexto", "septimo", "octavo", "nono", "decimo",
+  "undecimo", "duodecimo", "tertiodecimo|decimotertio", "quartodecimo|decimoquarto", "quintodecimo|decimoquinto",
+  "sextodecimo|decimosexto"];
+const ORDINAL = new RegExp(`\\b(${ORDINALS.join("|")})\\b,?\\s*`, "giu");
+
+/**
+ * The Latin subjects of a question's articles, by article, as its prologue lists them ("Tertio, an Deus sit"). The list
+ * of articles ends the prologue, so a later item of a number replaces an earlier one.
+ */
+function articleSubjects(paragraphs: readonly string[]): Map<number, string> {
+  const subjects = new Map<number, string>();
+  for (const paragraph of paragraphs) {
+    const marks = [...paragraph.matchAll(ORDINAL)];
+    marks.forEach((mark, i) => {
+      const n = ORDINALS.findIndex((ordinal) => ordinal.split("|").includes(mark[1]!.toLowerCase())) + 1;
+      const item = paragraph.slice(mark.index + mark[0].length, marks[i + 1]?.index).replace(/[\s.;:,]+$/u, "");
+      if (item) subjects.set(n, item.charAt(0).toUpperCase() + item.slice(1));
+    });
+  }
+  return subjects;
+}
+
+/** Words the English edition's capitals hide the capital of. */
+const PROPER = /\b(god|christ|holy ghost|father|son|gift|gospel|paradise|(?:old|new) law|(?<=ghost—)love)\b/gu;
+/** A question heading in capitals as a sentence: "THE EXISTENCE OF GOD" → "The existence of God". */
+const sentence = (title: string): string => {
+  const lower = title.toLowerCase().replace(PROPER, (word) => word.replace(/\b\p{L}/gu, (letter) => letter.toUpperCase()));
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+};
+/** The one question whose heading the mirror lacks. */
+const UNTITLED: Readonly<Record<string, string>> = { "FS101": "Of the ceremonial precepts in themselves" };
+
+/** The part of an article a paragraph begins, by its English, or by its Latin where the English does not say. */
+function partLabel(la: string, en: string): string | undefined {
+  const objection = /^Objection (\d+)/u.exec(en);
+  if (objection) return `Objection ${objection[1]}`;
+  if (/^On the contrary/u.test(en) || /^Sed contra\b/u.test(la)) return "On the contrary";
+  if (/^I answer that/u.test(en) || /^Respondeo\b/u.test(la)) return "Answer";
+  const reply = /^Reply to (?:the )?Objections? (\d+(?:(?:,| and) \d+)*)/u.exec(en);
+  return reply ? `Reply to ${reply[1]}` : undefined;
+}
 
 /** Read cells in document order. Some tables use a spanning cell to continue one side of the previous pair. */
 function tablePairs($: ReturnType<typeof load>, table: ReturnType<ReturnType<typeof load>>): [string, string][] {
@@ -38,6 +90,7 @@ export function theologyQuestion(html: string, code: string, question: number): 
   // The fifth- and sixth-day questions have a single table containing their sole article.
   const single = code === "FP" && (question === 71 || question === 72);
   if (pages.length < (single ? 1 : 2)) throw new Error(`${code} q. ${question}: missing article tables`);
+  let subjects = new Map<number, string>();
   pages.forEach((element, index) => {
     const article = single ? 1 : index;
     const table = $(element);
@@ -54,9 +107,32 @@ export function theologyQuestion(html: string, code: string, question: number): 
     const inTable = table.find("tr").first().find("h3").length;
     // A treatise's heading and the question's are one <h3> with line breaks between them, kept as lines; the mirror
     // also prints its own code for the part ("FIRST PART (FP: Questions 1-119)").
-    const [laTitle, enTitle] = inTable ? pairs.shift()! : [fallback, heading ? inline(heading)
-      .replace(/ \((?:FP|FS|SS|TP): [^)]*\)/u, "").replace(/\n{2,}/gu, "\n") : ""];
-    result.push(head(`${id}.0`, laTitle || fallback, enTitle || `Question ${question}`));
+    const [laTitle, printed] = inTable ? pairs.shift()! : [fallback, heading ? inline(heading) : ""];
+    const enTitle = printed.replace(/ \((?:FP|FS|SS|TP): [^)]*\)/u, "").replace(/\n{2,}/gu, "\n");
+    if (index === 0) {
+      // The heading's last line is the question's ("THE EXISTENCE OF GOD (THREE ARTICLES)"), after its treatise's.
+      const lines = enTitle.split("\n");
+      // Its article count goes; q. 1 has the part and treatise on the same line.
+      const last = (lines.pop() ?? "").replace(/\s*\([A-Z]+ ARTICLES?\)$/u, "");
+      const [, treatise, title] = /^(.*\)\s+)?(.*)$/u.exec(last)!;
+      const subject = title ? sentence(title) : UNTITLED[`${code}${question}`];
+      if (!subject) throw new Error(`${expected}: no title`);
+      const before = [...lines, ...treatise ? [treatise.trim()] : []];
+      result.push({
+        ...head(`${id}.0`, laTitle || fallback, [...before, `Q. ${question}: ${subject}`].join("\n")),
+        contents: { num: String(question), text: subject },
+      });
+      subjects = articleSubjects(pairs.map(([la]) => la));
+    } else {
+      const subject = subjects.get(article);
+      // The mirror numbers one title ("1 Whether the nature…").
+      const title = enTitle.replace(/\n+/gu, " ").replace(/^\d+\s+/u, "").trim();
+      if (!title) throw new Error(`${expected}: no title`);
+      result.push({
+        ...head(`${id}.0`, `${laTitle || fallback}${subject ? `: ${subject}` : ""}`, `Q. ${question}, art. ${article}: ${title}`),
+        contents: { num: String(article), text: title, depth: 1 },
+      });
+    }
     // These English answers (and one reply) span two cells opposite a single Latin paragraph.
     const splitAnswer = code === "FP" && ["19.8", "34.1", "35.2", "37.1"].includes(id);
     const splitReply = code === "FP" && id === "42.1";
@@ -70,7 +146,10 @@ export function theologyQuestion(html: string, code: string, question: number): 
         const reply = result.at(-1)!;
         if (!reply.la.startsWith("Ad tertium dicendum")) throw new Error(`ST I ${id}: missing Latin reply`);
         reply.en += ` ${en}`;
-      } else result.push(prose(`${id}.${i + 1}`, la, en));
+      } else {
+        const label = article ? partLabel(la, en) : undefined;
+        result.push({ ...prose(`${id}.${i + 1}`, la, en), ...label && { label } });
+      }
     }
   });
   return result;
@@ -137,7 +216,7 @@ export function shortWork(html: string, slug: string): Passage[] {
 export function readEdition(read: (name: string) => string): Map<string, Passage[]> {
   const edition = new Map<string, Passage[]>();
   for (const { code, first, last, slug } of THEOLOGY_PARTS) {
-    const rows: Passage[] = code === "FP" ? [...PROLOGUE] : [];
+    const rows: Passage[] = code === "FP" ? PROLOGUE.map((passage, i) => i ? passage : { ...passage, contents: { num: "", text: "Prologue" } }) : [];
     for (let q = first; q <= last; q++) {
       rows.push(...theologyQuestion(read(`summa/${code}/${code}${String(q).padStart(3, "0")}.html`), code, q));
     }

@@ -5,6 +5,7 @@
 // (scripts/core/proiel-bible.ts).
 import { join } from "node:path";
 import { pack } from "../../../packs/lat";
+import { GLOSSARY } from "../../../packs/lat/build/glossary";
 import { capitalize, LatinLemmas } from "../../../packs/lat/build/lemma";
 import { fold } from "../../../packs/lat/spelling";
 import { parseProiel } from "../../../scripts/core/proiel";
@@ -14,8 +15,9 @@ import { cached as classical } from "../latin/common";
 import { CLEMENTINE_ROWS, clementineRows, DOUAY_PASSAGES, douayRows, JOINED, PARTIAL, RENUMBER } from "./alignment";
 import { BOOKS, collectionOf, type NEW_TESTAMENT, type VulgateBook } from "./books";
 import { CACHE, clementineVerses, HEBREW, parallelAlignment, SEPTUAGINT, WIKTIONARY } from "./fetch";
-import { lemmaOf, RULES } from "./latin";
+import { lemmaOf, MISTAGGED, numbered, RULES } from "./latin";
 import { parseVpl } from "./lib/vpl";
+import { NAMES } from "./names";
 import { site } from "./site";
 import { CLEMENTINE, DOUAY, HEBREW_SHA, SEPTUAGINT_SHA } from "./sources";
 
@@ -123,7 +125,8 @@ for (const verse of verses) {
     ...token,
     words: token.words.map((word) => {
       const aligned = words[k++]!;
-      return Object.keys(aligned).length ? { ...word, parallels: aligned } : word;
+      const lemma = MISTAGGED[`${word.lemma} ${word.form}`] ?? numbered(word.lemma, word.form, key);
+      return Object.keys(aligned).length ? { ...word, lemma, parallels: aligned } : { ...word, lemma };
     }),
   }));
   const verses = supplement.get(verse.book) ?? new Map<string, readonly SupplementToken[]>();
@@ -133,7 +136,8 @@ for (const verse of verses) {
 if (unpaired.size) throw new Error(`Alignments pair verses the Clementine lacks: ${[...unpaired].join(", ")}`);
 
 const wiktionary = new Wiktionary(await Bun.file(WIKTIONARY).text(), { fold, lemmasOnly: true });
-const treebankLemma = (lemma: string) => lemmaOf(lemma, (key) => wiktionary.has(key));
+// PROIEL lists the reflexive as se, the classical reader as sui.
+const treebankLemma = (lemma: string) => (lemma === "se" ? "sui" : lemmaOf(lemma, (key) => wiktionary.has(key)));
 const lemmas = new LatinLemmas([
   ...parseProiel(await read("proiel/latin-nt.xml")).divisions
     .flatMap((d) => d.sentences.flatMap((s) => s.tokens.flatMap((token) => (token.lemma ? [treebankLemma(token.lemma)] : [])))),
@@ -157,10 +161,17 @@ await buildBibleReader({
   // Spelled as the classical reader spells it, so that the whole-language glossary has one entry for the word. The
   // Clementine's tagger leaves some names' lemmas in lower case.
   lemma: (lemma, upos) => {
+    // PROIEL numbers the mouth os#1 and the bone os#2, which only the quantity of the first tells apart.
+    if (lemma === "os#1") return "ōs";
+    if (lemma === "os#2") return "os";
     const own = treebankLemma(lemma);
     return lemmas.spell(upos === "PROPN" ? capitalize(own) : own, upos);
   },
   wiktionary,
+  glossary: GLOSSARY,
+  names: NAMES,
+  // Every name used this often has a line in names.ts.
+  minNameTokens: 5,
   renumber: RENUMBER,
   joined: JOINED,
   lacunae: {},
