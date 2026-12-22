@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { iastToDevanagari } from "../../../../packs/san/script";
-import { alignRigvedaHymn, normalizeAufrecht, parseAddressees, repairDcsForm } from "./alignment";
+import { alignRigvedaHymn, fixGriffith, normalizeAufrecht, parseAddressees, repairDcsForm } from "./alignment";
 
 describe("Rigveda Aufrecht normalization and Devanagari conversion", () => {
   test("strips Vedic pitch accents and converts ISO-15919 vocalic liquids and retroflex lateral", () => {
@@ -45,6 +45,13 @@ describe("Rigveda Aufrecht normalization and Devanagari conversion", () => {
     }));
     expect(map.get("01.001")).toBe("Agni");
     expect(map.get("10.129")).toBe("The origin of things");
+  });
+
+  test("replaces damaged Griffith stanzas, only ones that exist and change", () => {
+    const stanzas = () => new Map([["10.025.02", "rn all thy forms"]]);
+    expect(fixGriffith(stanzas(), "10.025.02\tIn all thy forms").get("10.025.02")).toBe("In all thy forms");
+    expect(() => fixGriffith(stanzas(), "10.025.03\tIn all thy forms")).toThrow("unknown stanza");
+    expect(() => fixGriffith(stanzas(), "10.025.02\trn all thy forms")).toThrow("changes nothing");
   });
 });
 

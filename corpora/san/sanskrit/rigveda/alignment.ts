@@ -100,6 +100,22 @@ export function parseGriffith(csv: string): Map<string, string> {
   return out;
 }
 
+/**
+ * Puts right the stanzas of VedaWeb's griffith.csv that are cut short, run into the next or misread, from
+ * data/griffith-fixes.tsv (id and text, as in the CSV). The wording there is Griffith's second edition (1896) as
+ * Wikisource and sanskritweb.net transcribe it, checked against scans of the print where they differ. Throws on a
+ * stanza the CSV lacks and on a fix that changes nothing.
+ */
+export function fixGriffith(stanzas: Map<string, string>, fixes: string): Map<string, string> {
+  for (const [id, text] of parseGriffith(fixes)) {
+    const original = stanzas.get(id);
+    if (original === undefined) throw new Error(`Griffith fix for unknown stanza ${id}`);
+    if (original === text) throw new Error(`Griffith fix for ${id} changes nothing`);
+    stanzas.set(id, text);
+  }
+  return stanzas;
+}
+
 /** Parses VedaWeb's addressees.json into crisp English hymn headings ("MM.HHH" -> heading). */
 export function parseAddressees(json: string): Map<string, string> {
   const raw = JSON.parse(json) as Record<string, readonly (readonly [string, string])[]>;

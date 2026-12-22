@@ -8,6 +8,7 @@ import { sourceUnits, type Piece, type Row, type SourceUnit, type TextUnit, type
 import { type CollectionBuild, countRows, type Dictionaries, type LemmaRows } from "../common";
 import {
   alignRigvedaHymn,
+  fixGriffith,
   parseAddressees,
   parseAufrecht,
   parseGriffith,
@@ -19,7 +20,10 @@ import { CACHE, DCS_HYMNS } from "./sources";
 
 export async function build({ dcs: dictionary }: Dictionaries): Promise<CollectionBuild> {
   const aufrechtByHymn = parseAufrecht(await Bun.file(join(CACHE, "vedaweb/aufrecht.csv")).text());
-  const griffithByStanza = parseGriffith(await Bun.file(join(CACHE, "vedaweb/griffith.csv")).text());
+  const griffithByStanza = fixGriffith(
+    parseGriffith(await Bun.file(join(CACHE, "vedaweb/griffith.csv")).text()),
+    await Bun.file(join(import.meta.dir, "data", "griffith-fixes.tsv")).text(),
+  );
   const addresseesByHymn = parseAddressees(await Bun.file(join(CACHE, "vedaweb/addressees.json")).text());
 
   const lemmaRows: LemmaRows = new Map();

@@ -19,6 +19,8 @@
 //   two divide a passage otherwise (Judith 4:5–17, Ecclesiasticus 29:16–35), the Clementine verse listed stands in the
 //   row of the Douay-Rheims verse it names, after the verse already there; with JOINED, the Douay-Rheims verses that
 //   begin inside a Clementine verse share its row.
+// - DOUAY_PASSAGES: where eBible's Douay-Rheims divides a passage otherwise than the Clementine, so that its numbers
+//   part from the Latin's (Tobias 7:3–7), its words are cut into the rows where the Clementine's verses begin.
 //
 // No verse is missing: every Douay-Rheims verse the treebank lacks takes the Clementine's.
 import { clementineText, type VplVerse } from "./lib/vpl";
@@ -72,6 +74,39 @@ export const CLEMENTINE_ROWS: Readonly<Record<string, string>> = {
   "SIR 29.17": "29.16",
   ...Object.fromEntries(Array.from({ length: 18 }, (_, i) => [`SIR 29.${18 + i}`, `29.${17 + i}`])),
 };
+
+/**
+ * Passages of the Douay-Rheims to divide anew: from the row of verse `from`, each further row's English begins with the
+ * words listed for it, which must follow one another in the passage.
+ */
+export const DOUAY_PASSAGES: readonly { code: string; chapter: number; from: number; openings: readonly string[] }[] = [
+  // The Clementine's Tobias 7:3 has the Douay-Rheims's 7:3–4, and its 7:6–7 are the Douay-Rheims's 7:7.
+  {
+    code: "TOB", chapter: 7, from: 3,
+    openings: ["And Raguel said to them:", "And when he was speaking", "And Raguel went to him", "said: A blessing"],
+  },
+];
+
+/** A book's Douay-Rheims verses, those of DOUAY_PASSAGES cut into rows. Throws on words the passage does not have. */
+export function douayRows(code: string, verses: readonly VplVerse[]): VplVerse[] {
+  const out = [...verses];
+  for (const { chapter, from, openings } of DOUAY_PASSAGES.filter((passage) => passage.code === code)) {
+    const first = out.findIndex((verse) => verse.chapter === chapter && verse.verse === from);
+    const passage = out.slice(first, first + openings.length + 1);
+    if (first < 0 || passage.at(-1)?.chapter !== chapter) throw new Error(`DOUAY_PASSAGES: ${code} has no ${chapter}:${from} on`);
+    const text = passage.map((verse) => verse.text).join(" ");
+    const cuts = [0];
+    for (const opening of openings) {
+      const at = text.indexOf(opening, cuts.at(-1)! + 1);
+      if (at < 0) throw new Error(`DOUAY_PASSAGES: ${code} ${chapter}:${from} on has no "${opening}" in its place`);
+      cuts.push(at);
+    }
+    passage.forEach((verse, i) => {
+      out[first + i] = { ...verse, text: text.slice(cuts[i], cuts[i + 1]).trim() };
+    });
+  }
+  return out;
+}
 
 /** A book's Clementine verses as the reader prints them (lib/vpl.ts), by the Douay-Rheims row they stand in. */
 export function clementineRows(code: string, verses: readonly VplVerse[]): Map<string, string> {

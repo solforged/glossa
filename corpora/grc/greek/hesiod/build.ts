@@ -11,6 +11,19 @@ import { POEMS } from "./sources";
 const read = cached("hesiod");
 const PUNCTUATION = /[ ,.;·:!?—†]/gu;
 
+/**
+ * Evelyn-White's English of Theogony 929a–t stands at the lines his prose numbers (929a, e, j, o and t). The Greek has a
+ * row for each line, so each line between takes its clause, which begins with these words.
+ */
+const THEOGONY_LINES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  "929a": { "929b": "And because of this strife", "929c": "without union with Zeus", "929d": "who excelled all" },
+  "929e": { "929f": "apart from Hera", "929g": "deceiving Metis", "929h": "But he seized her", "929i": "for fear that" },
+  "929j": {
+    "929k": "swallow her down", "929l": "and the father of men", "929m": "by way of his head", "929n": "And she remained",
+  },
+  "929o": { "929p": "who was wiser", "929q": "There the goddess", "929r": "all the deathless", "929s": "she who made" },
+};
+
 export async function lemmas(): Promise<Set<string>> {
   return new Set((await build()).lemmaTokens.keys());
 }
@@ -34,6 +47,20 @@ export async function build(): Promise<CollectionBuild> {
       if (!paragraph.endsWith(moved)) throw new Error("Theogony 304: English card boundary changed");
       earlier[earlier.length - 1] = paragraph.slice(0, -moved.length).trimEnd();
       later.unshift(moved);
+      for (const [block, lines] of Object.entries(THEOGONY_LINES)) {
+        const whole = english.get(block)!;
+        const [text, ...rest] = whole.paragraphs;
+        let end = text!.length;
+        for (const [row, opening] of Object.entries(lines).reverse()) {
+          const start = text!.lastIndexOf(opening, end - 1);
+          if (start <= 0 || rest.length) throw new Error(`Theogony ${row}: English of ${block} changed`);
+          english.set(row, { paragraphs: [text!.slice(start, end).trim()], notes: [] });
+          end = start;
+        }
+        whole.paragraphs = [text!.slice(0, end).trim()];
+      }
+      // The note of 929o's block, on what the goddess received, belongs to the line that says so.
+      english.get("929q")!.notes.push(...english.get("929o")!.notes.splice(0));
     }
 
     const tokens = new Map<string, GlauxWord[]>();

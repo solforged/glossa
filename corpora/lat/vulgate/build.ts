@@ -11,7 +11,7 @@ import { parseProiel } from "../../../scripts/core/proiel";
 import { buildBibleReader, type SupplementToken } from "../../../scripts/core/proiel-bible";
 import { Wiktionary } from "../../../scripts/core/wiktionary";
 import { cached as classical } from "../latin/common";
-import { CLEMENTINE_ROWS, clementineRows, JOINED, PARTIAL, RENUMBER } from "./alignment";
+import { CLEMENTINE_ROWS, clementineRows, DOUAY_PASSAGES, douayRows, JOINED, PARTIAL, RENUMBER } from "./alignment";
 import { BOOKS, collectionOf, type NEW_TESTAMENT, type VulgateBook } from "./books";
 import { CACHE, clementineVerses, HEBREW, parallelAlignment, SEPTUAGINT, WIKTIONARY } from "./fetch";
 import { lemmaOf, RULES } from "./latin";
@@ -93,6 +93,8 @@ const strays = Object.keys(CLEMENTINE_ROWS).filter((verse) => {
   return !clementine.get(book?.ebible ?? "")?.some((v) => `${v.chapter}.${v.verse}` === id);
 });
 if (strays.length) throw new Error(`CLEMENTINE_ROWS lists verses the Clementine lacks: ${strays.join(", ")}`);
+const unread = DOUAY_PASSAGES.filter((passage) => !BOOKS.some((book) => book.code === passage.code));
+if (unread.length) throw new Error(`DOUAY_PASSAGES lists books the edition lacks: ${unread.map((p) => p.code).join(", ")}`);
 /** The tagged Clementine verses by book code and row, each checked against the Clementine's text. */
 const rowTexts = new Map(BOOKS.map((book) => [book.code, clementineRows(book.code, clementine.get(book.ebible) ?? [])]));
 /** The texts aligned with the Old Testament, by dictionary id, in the order their glosses stand in for a lemma's. */
@@ -148,7 +150,7 @@ await buildBibleReader({
     verses: (code) => {
       const verses = douay.get(BOOKS.find((book) => book.code === code)?.ebible ?? "");
       if (!verses) throw new Error(`The Douay-Rheims has no ${code}`);
-      return verses;
+      return douayRows(code, verses);
     },
   },
   rules: RULES,

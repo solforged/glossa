@@ -27,11 +27,11 @@ The goddess was indignant. Since she could not harm him (and, in love, would not
 
 There was a little pool, curving in a bending arc, Scylla’s welcome resting place. She would retreat to it from the heat of sea and sky, when the sun stood highest in mid-heaven and had cut the shadows to the shortest from the zenith. This the goddess first fouled, defiling it with monstrous poisons. Here she sprinkled juices pressed from a baneful root, and with her magic lips she muttered three times nine times a dark spell of strange, tangled words.
 
+Scylla came and had waded in as far as the middle of her waist when she saw her groin disfigured by barking monsters. At first, not believing they were parts of her own body, she shrank back, drove them off and feared the snapping mouths of the dogs; but those she flees she drags along with her. Looking for her thighs, her legs and her feet, she finds instead Cerberus-like jaws in their place. She stands on a rabid mass of dogs, and the beasts’ backs are fastened to her truncated loins and protruding belly.
+
 > *Zancle* is the old name of Messina; Rhegium (Reggio) lies across the strait. Hecate is the goddess of witchcraft.
 
 ## 14.68
-
-Scylla came and had waded in as far as the middle of her waist when she saw her groin disfigured by barking monsters. At first, not believing they were parts of her own body, she shrank back, drove them off and feared the snapping mouths of the dogs; but those she flees she drags along with her. Looking for her thighs, her legs and her feet, she finds instead Cerberus-like jaws in their place. She stands on a rabid mass of dogs, and the beasts’ backs are fastened to her truncated loins and protruding belly.
 
 Her lover Glaucus wept and fled the embraces of Circe, who had used the power of her herbs all too hostilely. Scylla stayed where she was, and when the first chance came, in hatred of Circe she robbed Ulysses of his companions. Soon she would have sunk the Trojan ships too, had she not first been transformed into a rock, which even now stands there in stone; and the sailor avoids that rock too.
 
