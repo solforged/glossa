@@ -9,6 +9,7 @@ import { fold as foldChu, searchKey as searchKeyChu } from "../../packs/chu/spel
 import { fold as foldDeu, searchKey as searchKeyDeu } from "../../packs/deu/spelling";
 import { fold as foldFas, searchKey as searchKeyFas } from "../../packs/fas/spelling";
 import { fold as foldFra, searchKey as searchKeyFra } from "../../packs/fra/spelling";
+import { fold as foldFro, searchKey as searchKeyFro } from "../../packs/fro/spelling";
 import { fold as foldGmh, searchKey as searchKeyGmh } from "../../packs/gmh/spelling";
 import { fold as foldGot, searchKey as searchKeyGot } from "../../packs/got/spelling";
 import { fold as foldGrc, searchKey as searchKeyGrc } from "../../packs/grc/spelling";
@@ -257,6 +258,7 @@ const SPELLING_BY_PACK: Readonly<Record<PackId, HydrationSpelling>> = {
   deu: { fold: foldDeu, searchKey: searchKeyDeu },
   fas: { fold: foldFas, searchKey: searchKeyFas },
   fra: { fold: foldFra, searchKey: searchKeyFra },
+  fro: { fold: foldFro, searchKey: searchKeyFro },
   gmh: { fold: foldGmh, searchKey: searchKeyGmh },
   got: { fold: foldGot, searchKey: searchKeyGot },
   grc: { fold: foldGrc, searchKey: searchKeyGrc },

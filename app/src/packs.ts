@@ -22,6 +22,7 @@ const PACK_LOADERS: Readonly<Record<PackId, PackLoader>> = {
   fas: () => import("../../packs/fas/index"),
   deu: () => import("../../packs/deu/index"),
   fra: () => import("../../packs/fra/index"),
+  fro: () => import("../../packs/fro/index"),
   osp: () => import("../../packs/osp/index"),
 };
 

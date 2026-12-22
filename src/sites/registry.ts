@@ -12,7 +12,7 @@ export const SECTIONS = [
       { id: "indian", title: "Indian" },
       { id: "chinese", title: "Chinese" },
       { id: "persian-arabic", title: "Persian & Arabic" },
-      { id: "romance", title: "Italian & Spanish" },
+      { id: "romance", title: "French, Italian & Spanish" },
     ],
   },
   {
@@ -52,6 +52,7 @@ export const PACK_CODES = {
   deu: "de",
   fas: "fa",
   fra: "fr",
+  fro: "fro",
   gmh: "gmh",
   got: "got",
   grc: "grc",
@@ -90,6 +91,7 @@ export const READERS = {
   persian: { pack: "fas", shelf: "persian-arabic" },
   arabic: { pack: "ara", shelf: "persian-arabic" },
   italian: { pack: "ita", shelf: "romance" },
+  oldfrench: { pack: "fro", shelf: "romance" },
   spanish: { pack: "osp", shelf: "romance" },
   // The Bible: the originals, then the translations in the order they were made.
   tanakh: { pack: "hbo", shelf: "bible" },
