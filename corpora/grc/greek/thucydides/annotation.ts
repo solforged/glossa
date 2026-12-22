@@ -82,7 +82,6 @@ export const ANNOTATION: ProseAnnotation = {
   NO_ENTRY: {
     "ἀντικαθέζομαι": "ἀντικαθεζόμενοι, “encamped against each other”: a compound neither dictionary lists",
     "προσπεριαγγέλλω": "προσπεριήγγειλαν, “sent round orders as well”: a compound neither dictionary lists",
-    "ὑπερφαίνω": "ὑπερεφάνησαν, “appeared over (the hill)”: a compound neither dictionary lists",
   },
   MISSING: {},
   EXTRA: {},

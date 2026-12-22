@@ -81,7 +81,6 @@ export const ANNOTATION: ProseAnnotation = {
     "ἀπαρενθύμητος": "not to be neglected, from παρενθυμέομαι",
     "εὐχαριεντίζομαι": "to jest gracefully, from χαριεντίζομαι",
     "θυμηδία": "delight, joy",
-    "κατεντείνω": "to strain hard, from ἐντείνω",
     "οὐερνάκλος": "the Latin vernaculus, a home-bred slave, a buffoon",
     "προαποσβέννυμι": "to be quenched before, from ἀποσβέννυμι",
     "συγκαταμείρομαι": "to be allotted by fate together with, from μείρομαι",

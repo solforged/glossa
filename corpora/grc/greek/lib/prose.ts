@@ -102,7 +102,7 @@ function sections<T>(work: Element, what: string,
   for (const chapter of chapters.length || !divs(work, "section").length ? chapters : [work]) {
     const whole = chapter === work && /^(edition|translation)$/u.test(work.getAttribute("type") ?? "");
     const c = whole ? "" : (chapter.getAttribute("n") ?? "").toLowerCase();
-    if (!whole && !/^\d+[a-z]?$/u.test(c)) throw new Error(`${what}: chapter "${c}"`);
+    if (!whole && !/^(\d+[a-z]?|pr)$/u.test(c)) throw new Error(`${what}: chapter "${c}"`); // "pr": Arrian's preface
     const heads = children(chapter).filter(isElement).filter((child) => child.localName === "head");
     const heading = heads.length ? collapse(heads.map(withoutNotes).join(" ")) : undefined;
     const first = out.length;
@@ -245,6 +245,7 @@ function walkGreek(root: Element, where: string, out: Section<Span[]>[],
       case "q":
       case "choice":
       case "corr":
+      case "hi": // a letter set apart (Diodorus's)
       case "term": // a foreign word glossed in the text: Plutarch's Egyptian ος, "many"
         return children(node).forEach((c) => walk(c, kind));
       case "add":

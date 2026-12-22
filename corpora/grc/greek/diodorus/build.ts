@@ -1,16 +1,18 @@
-// Builds Diodorus for the Ancient Greek reader (corpora/grc/greek/build.ts) as prose (corpora/grc/greek/prose.ts): the account
-// of Egypt in Book I of the Library of History (1.10–98), from Perseus's Greek of Books 1–5, Oldfather's English of
-// Book I on four LacusCurtius pages (diodorus/oldfather.ts), and one GLAUx file.
+// Builds Diodorus for the Ancient Greek reader (corpora/grc/greek/build.ts) as prose (corpora/grc/greek/prose.ts): a work
+// to each book of the Library of History that survives whole (1–5, 11–20), from Perseus's Greek, the Loeb's English on
+// LacusCurtius's pages (lib/thayer.ts) and one GLAUx file.
+import { parseThayer } from "../lib/thayer";
 import { buildProse, proseLemmas, type ProseCollection } from "../prose";
-import { ANNOTATION } from "./annotation";
-import { parseOldfather } from "./oldfather";
+import { ANNOTATION, PAGE_FIXES } from "./annotation";
 import { diodorus } from "./site";
-import { FILES } from "./sources";
+import { BOOKS, englishFiles, GLAUX, greekFile } from "./sources";
 
 const DIODORUS: ProseCollection = {
-  id: "diodorus", translator: "Oldfather", noteKey: "ol", annotation: ANNOTATION,
-  parseEnglish: (pages, _book, what) => parseOldfather(pages, what),
-  works: [{ info: diodorus.works[0]!, files: FILES, book: "1", excerpts: [["1.10.1", "1.98.10"]] }],
+  id: "diodorus", translator: "the Loeb", noteKey: "ol", annotation: ANNOTATION,
+  mendGreek: (xml) => xml.replaceAll("|", ""), // bars of Perseus's digitization
+  parseEnglish: (pages, book, what) => parseThayer(pages, what, PAGE_FIXES[book!]),
+  works: BOOKS.map((book, i) =>
+    ({ info: diodorus.works[i]!, files: { greek: greekFile(book), english: englishFiles(book), glaux: GLAUX }, book })),
 };
 
 export const lemmas = (): Promise<Set<string>> => proseLemmas(DIODORUS);

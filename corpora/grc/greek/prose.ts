@@ -54,6 +54,10 @@ export interface ProseAnnotation {
   ENGLISH_JOINS: Readonly<Record<string, string>>;
   /** GLAUx's sections that the Greek does not print here, by citation of the section or its chapter: why. */
   SKIPPED: Readonly<Record<string, string>>;
+  /** Where the sections join (ProseCollection.joinUnmarked): chapters of the Greek the translator leaves out: why. */
+  UNTRANSLATED?: Readonly<Record<string, string>>;
+  /** Where the sections join: sections of the English that the Greek lacks, each a row without Greek: why. */
+  ENGLISH_ONLY?: Readonly<Record<string, string>>;
 }
 
 /** A work of a prose collection: what the site lists, and where its text lies. */
@@ -92,6 +96,13 @@ export interface ProseCollection {
    * file (lib/prose.ts parseEnglish).
    */
   parseEnglish?: (texts: readonly string[], book: string | undefined, what: string) => Section<string>[];
+  /** Mends the Greek file's markup before it is read. */
+  mendGreek?: (xml: string) => string;
+  /**
+   * The English does not mark every section of the Greek (Paton's Polybius, Chinnock's Arrian): a section it does not
+   * mark shares the row of the one before in its chapter, and the sections are paired by number, not by their order.
+   */
+  joinUnmarked?: true;
   /** The works, in the order the collection's site lists them. */
   works: readonly ProseWork[];
   annotation: ProseAnnotation;
@@ -135,7 +146,7 @@ export async function buildProse(collection: ProseCollection): Promise<Collectio
   const used = {
     text: new Set<string>(), variants: new Set<string>(), patches: new Set<string>(), fixes: new Set<string>(),
     missing: new Set<string>(), extra: new Set<string>(), sections: new Set<string>(), splits: new Set<string>(),
-    joins: new Set<string>(), skipped: new Set<string>(),
+    joins: new Set<string>(), skipped: new Set<string>(), untranslated: new Set<string>(), englishOnly: new Set<string>(),
   };
   const counts = { tokens: 0, words: 0, divided: 0, crasis: 0, broken: 0, patched: 0, garbled: 0, notes: 0, verse: 0, deleted: 0 };
   const lemmaTokens = new Map<string, number>();
@@ -147,7 +158,8 @@ export async function buildProse(collection: ProseCollection): Promise<Collectio
     const rowId = (chapter: string, section: string): string =>
       (levels === 3 ? `${book}.${chapter}.${section}` : levels === 2 ? `${chapter}.${section}` : section);
     const citeOf = (id: string): string => formatCite(info, id);
-    const edition = parseGreek(await read(files.greek), book, `${info.abbr} (Greek)`);
+    const xml = await read(files.greek);
+    const edition = parseGreek(collection.mendGreek?.(xml) ?? xml, book, `${info.abbr} (Greek)`);
     const byBook = book !== undefined && (levels !== 2 || edition.every((section) => section.chapter === book));
     if (levels === 3 && book === undefined) throw new Error(`${info.slug}: cited by book, but names no book`);
     const kept = excerpts && excerpted(edition.map((section) => rowId(section.chapter, section.section)), excerpts, info.slug);
@@ -159,7 +171,8 @@ export async function buildProse(collection: ProseCollection): Promise<Collectio
     // A section of the English that the Greek lacks, the translator's introduction (Babbitt's), introduces the work.
     const intro = parsed.find((section) => section.section === "intro");
     const translation = intro ? parsed.filter((section) => section !== intro) : parsed;
-    const english = pairEnglish(kept ? translation.filter((section) => kept.has(rowId(section.chapter, section.section))) : translation,
+    const pair = collection.joinUnmarked ? joinEnglish : pairEnglish;
+    const paired = pair(kept ? translation.filter((section) => kept.has(rowId(section.chapter, section.section))) : translation,
       greek, (s) => citeOf(rowId(s.chapter, s.section)), annotation, used);
     const tokens = (await tokensOf(files.glaux)).filter((token) => {
       if (byBook && !token.line.startsWith(`${book}.`)) return false;
@@ -267,7 +280,7 @@ export async function buildProse(collection: ProseCollection): Promise<Collectio
       });
     });
 
-    // 3. Analyses, pieces and rows: one row per section.
+    // 3. Analyses, pieces and rows: a row per section, or per run of sections the English does not divide.
     const table = new AnalysisTable();
     const piece = (part: Part): Piece => {
       if (typeof part === "string") return part;
@@ -278,37 +291,54 @@ export async function buildProse(collection: ProseCollection): Promise<Collectio
       return words[part]!.supplied ? [words[part]!.surface, ids, 1] : [words[part]!.surface, ids];
     };
     const notes: Record<string, string> = {};
-    const rows = greek.map((section, s): Row => {
-      const cite = section.chapter ? `${section.chapter}.${section.section}` : section.section;
+    const citeIn = (s: { chapter: string; section: string }) => (s.chapter ? `${s.chapter}.${s.section}` : s.section);
+    /** The units of a section of the Greek, labelled with its number where it shares its row. */
+    const sourceOf = (s: number, labelled: boolean): SourceUnit[] => {
+      const section = greek[s]!;
+      const cite = citeIn(section);
       const source = cuts[s]!.map((block, b): SourceUnit => {
         const unit: SourceUnit = block.kind === "prose"
           ? { key: `g-${cite}-${b}`, kind: "prose", lines: [block.text.map(piece)] }
           : { key: `g-${cite}-${b}`, kind: "stanza", lines: block.lines.map((line) => line.map(piece)) };
         if (block.kind === "verse") counts.verse++;
-        return b === 0 && section.speaker ? { ...unit, speaker: section.speaker } : unit;
+        return {
+          ...unit,
+          ...(b === 0 && labelled ? { label: section.section } : {}),
+          ...(b === 0 && section.speaker ? { speaker: section.speaker } : {}),
+        };
       });
       // A chapter's title, which GLAUx does not annotate, heads its first row.
       if (section.heading) source.unshift({ key: `g-${cite}-h`, kind: "head", lines: [[section.heading]] });
-      const other = english[s]!;
-      const keys = other.notes.map((note, k) => {
+      return source;
+    };
+    const rows = paired.map(({ greek: held, english: other }): Row => {
+      const [first, ...more] = held.map((s) => greek[s]!);
+      const of = first ?? other!;
+      const cite = citeIn(of);
+      const source = held.flatMap((s) => sourceOf(s, more.length > 0));
+      const keys = (other?.notes ?? []).map((note, k) => {
         const key = `${collection.noteKey}-${cite}-${k + 1}`;
         notes[key] = note;
         return key;
       });
       counts.notes += keys.length;
-      const translation = other.blocks.map((block, b): TextUnit => {
+      const translation = (other?.blocks ?? []).map((block, b): TextUnit => {
         const unit: TextUnit = block.kind === "prose"
           ? { key: `${collection.noteKey}-${cite}-${b}`, kind: "prose", lines: [unmark(block.text)] }
           : { key: `${collection.noteKey}-${cite}-${b}`, kind: "stanza", lines: block.lines.map(unmark) };
         return {
           ...unit,
-          ...(b === 0 && section.speaker && other.speaker ? { speaker: other.speaker } : {}),
-          ...(b === other.blocks.length - 1 && keys.length ? { notes: keys } : {}),
+          ...(b === 0 && first?.speaker && other!.speaker ? { speaker: other!.speaker } : {}),
+          ...(b === other!.blocks.length - 1 && keys.length ? { notes: keys } : {}),
         };
       });
-      if (other.heading) translation.unshift({ key: `${collection.noteKey}-${cite}-h`, kind: "head", lines: [other.heading] });
-      const continues = info.paragraphMarks && !section.paragraph;
-      return { id: rowId(section.chapter, section.section), sides: { grc: source, en: translation }, ...(continues ? { continues: true } : {}) };
+      if (other?.heading) translation.unshift({ key: `${collection.noteKey}-${cite}-h`, kind: "head", lines: [other.heading] });
+      const continues = info.paragraphMarks && first && !first.paragraph;
+      return {
+        id: rowId(of.chapter, of.section), sides: { grc: source, en: translation },
+        ...(continues ? { continues: true } : {}),
+        ...(more.length ? { holds: more.map((section) => rowId(section.chapter, section.section)) } : {}),
+      };
     });
     works.push({ slug: info.slug, rows, analyses: table.list, notes, ...(intro ? { intro: introOf(intro) } : {}) });
   }
@@ -327,6 +357,8 @@ export async function buildProse(collection: ProseCollection): Promise<Collectio
   unused("ENGLISH_SPLITS", Object.keys(ENGLISH_SPLITS), used.splits);
   unused("ENGLISH_JOINS", Object.keys(ENGLISH_JOINS), used.joins);
   unused("SKIPPED", Object.keys(SKIPPED), used.skipped);
+  unused("UNTRANSLATED", Object.keys(annotation.UNTRANSLATED ?? {}), used.untranslated);
+  unused("ENGLISH_ONLY", Object.keys(annotation.ENGLISH_ONLY ?? {}), used.englishOnly);
   return {
     works, lemmaTokens, noEntry: NO_ENTRY,
     summary: [`  ${works.length} works, ${works.reduce((n, w) => n + w.rows.length, 0)} sections, ${counts.verse} passages of verse; ` +
@@ -359,16 +391,23 @@ function excerpted(ids: readonly string[], excerpts: readonly (readonly [string,
   return kept;
 }
 
-/**
- * The English sections in the Greek's order: the same chapters and sections, numbered alike but for those listed in
- * SECTION_NUMBERS (and Herodotus's preface, which the English numbers "pr" and the Greek "0"). An English section the
- * Greek prints as part of the one before is joined to it (ENGLISH_JOINS); a Greek section whose English runs on in the
- * section before takes the English from the words that open it (ENGLISH_SPLITS).
- */
-function pairEnglish(english: readonly Section<string>[], greek: readonly Section<Span[]>[],
-  citeOf: (section: { chapter: string; section: string }) => string,
-  { SECTION_NUMBERS: numbers, ENGLISH_SPLITS: splits, ENGLISH_JOINS: joins }: ProseAnnotation,
-  used: { sections: Set<string>; splits: Set<string>; joins: Set<string> }): Section<string>[] {
+/** A row: the Greek sections it holds, by their places in the edition, and their English. */
+interface Paired {
+  greek: number[];
+  english?: Section<string>;
+}
+
+interface Used {
+  sections: Set<string>;
+  splits: Set<string>;
+  joins: Set<string>;
+  untranslated: Set<string>;
+  englishOnly: Set<string>;
+}
+
+/** The English, each section that the Greek prints as part of the one before joined to it (ENGLISH_JOINS). */
+function joinedEnglish(english: readonly Section<string>[], citeOf: (section: Section<string>) => string,
+  joins: ProseAnnotation["ENGLISH_JOINS"], used: Used): Section<string>[] {
   const sections: Section<string>[] = [];
   for (const e of english) {
     const at = citeOf(e);
@@ -380,6 +419,81 @@ function pairEnglish(english: readonly Section<string>[], greek: readonly Sectio
     sections.at(-1)!.blocks.push(...e.blocks);
     sections.at(-1)!.notes.push(...e.notes);
   }
+  return sections;
+}
+
+/**
+ * The rows of a translation that marks some of the Greek's sections (ProseCollection.joinUnmarked): a row opens at each
+ * section it marks, and at a chapter's first section, and holds the Greek up to the next. A section is found by its
+ * number, wherever the translator put it (Paton's order in Polybius 8). A chapter he leaves out is a row without
+ * English (UNTRANSLATED), and a section of his that the Greek lacks a row without Greek (ENGLISH_ONLY), after the one
+ * that precedes it in the English.
+ */
+function joinEnglish(english: readonly Section<string>[], greek: readonly Section<Span[]>[],
+  citeOf: (section: { chapter: string; section: string }) => string, annotation: ProseAnnotation, used: Used): Paired[] {
+  const { SECTION_NUMBERS: numbers, UNTRANSLATED: untranslated = {}, ENGLISH_ONLY: only = {} } = annotation;
+  const sections = joinedEnglish(english, citeOf, annotation.ENGLISH_JOINS, used).filter((e) => e.blocks.length);
+  const byNumber = new Map<string, Section<string>>();
+  for (const e of sections) {
+    const key = `${e.chapter}.${e.section}`;
+    if (byNumber.has(key)) throw new Error(`${citeOf(e)}: the English has it twice`);
+    byNumber.set(key, e);
+  }
+
+  const rows: Paired[] = [];
+  const rowOf = new Map<Section<string>, Paired>();
+  let chapter: string | undefined;
+  let row: Paired | undefined;
+  greek.forEach((g, s) => {
+    const at = citeOf(g);
+    const want = numbers[at] ?? g.section;
+    if (at in numbers) used.sections.add(at);
+    const e = byNumber.get(`${g.chapter}.${want}`);
+    if (e) byNumber.delete(`${g.chapter}.${want}`);
+    if (g.chapter !== chapter || !row) {
+      chapter = g.chapter;
+      rows.push(row = { greek: [s], english: e });
+    } else if (e && row.english) rows.push(row = { greek: [s], english: e });
+    else {
+      row.greek.push(s);
+      row.english ??= e;
+    }
+    if (e) rowOf.set(e, row);
+  });
+  for (const { greek: held, english: e } of rows) {
+    if (e) continue;
+    const at = citeOf({ ...greek[held[0]!]!, section: "" }).replace(/\.$/u, "");
+    if (!(at in untranslated)) throw new Error(`${at}: no English`);
+    used.untranslated.add(at);
+  }
+  // What is left of the English, the Greek lacks: each such section after the row of the English before it.
+  let before: Paired | undefined;
+  for (const e of sections) {
+    const paired = rowOf.get(e);
+    if (paired) {
+      before = paired;
+      continue;
+    }
+    const at = citeOf(e);
+    if (!(at in only)) throw new Error(`${at}: the Greek lacks it`);
+    used.englishOnly.add(at);
+    const alone: Paired = { greek: [], english: e };
+    rows.splice(before ? rows.indexOf(before) + 1 : 0, 0, alone);
+    before = alone;
+  }
+  return rows;
+}
+
+/**
+ * The English sections in the Greek's order: the same chapters and sections, numbered alike but for those listed in
+ * SECTION_NUMBERS (and Herodotus's preface, which the English numbers "pr" and the Greek "0"). An English section the
+ * Greek prints as part of the one before is joined to it (ENGLISH_JOINS); a Greek section whose English runs on in the
+ * section before takes the English from the words that open it (ENGLISH_SPLITS).
+ */
+function pairEnglish(english: readonly Section<string>[], greek: readonly Section<Span[]>[],
+  citeOf: (section: { chapter: string; section: string }) => string,
+  { SECTION_NUMBERS: numbers, ENGLISH_SPLITS: splits, ENGLISH_JOINS: joins }: ProseAnnotation, used: Used): Paired[] {
+  const sections = joinedEnglish(english, citeOf, joins, used);
   const paired: Section<string>[] = [];
   let next = 0;
   for (const g of greek) {
@@ -399,7 +513,7 @@ function pairEnglish(english: readonly Section<string>[], greek: readonly Sectio
   }
   const extra = sections[next];
   if (extra) throw new Error(`${citeOf(greek.at(-1)!)}: the English goes on to ${extra.chapter}.${extra.section}`);
-  return paired;
+  return paired.map((e, s) => ({ greek: [s], english: e }));
 }
 
 /**

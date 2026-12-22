@@ -477,7 +477,6 @@ const NO_ENTRY: Readonly<Record<string, string>> = {
   "ἀρχικλά": "the manuscripts' reading in 35, which Bernardakis prints; other editors read ἀρχηΐδα, leader (of the Thyiads)",
   "ἁδούσιος": "pleasing, gracious: the sense in which, Plutarch says, Plato named Hades (29)",
   "ἑκκαιπεντηκονταγώνιος": "of fifty-six angles: the figure the Pythagoreans give Typhon (30)",
-  "ἀναπηρόω": "maim, cripple (55), from ἀνάπηρος",
   "βάλ": "bal, the Egyptian word for myrrh, as Plutarch explains it (79)",
 };
 

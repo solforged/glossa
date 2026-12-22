@@ -152,13 +152,9 @@ export const ANNOTATION: ProseAnnotation = {
   NO_ENTRY: {
     "ἀποδοκέω": "ἀπέδοξε, “it was resolved not to”: neither dictionary lists the verb",
     "ἄριμα": "a Scythian word, “one”, which Herodotus explains (4.27)",
-    "προσεξαιρέω": "a rare compound neither dictionary lists",
-    "ἀγγαρήϊον": "the Persian post (8.98), which neither dictionary lists in this spelling",
     "λωτοφάγος": "the Lotus-eaters, whom neither dictionary lists as a common noun",
     "ἐκχόω": "ἐξεχώσθη, “was silted up”: a compound neither dictionary lists",
-    "ἀλωπεκέη": "fox-skin caps (7.75.1), which neither dictionary lists",
     "συνεστία": "the feast (6.128.1), which neither dictionary lists",
-    "προκαταλέγω": "προκαταλεχθείσης, “described before”: a compound neither dictionary lists",
     "ἀντεμπίμπρημι": "ἀντενεπίμπρασαν, “burned in return”: a compound neither dictionary lists",
   },
   MISSING: {},

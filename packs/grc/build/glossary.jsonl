@@ -125,6 +125,464 @@
 {"head": "ἀλλόφυλος", "pos": "noun", "gloss": "foreign; in the Septuagint, a Philistine", "classes": ["NOUN", "ADJ"]}
 {"head": "μιμνήσκω", "pos": "verb", "gloss": "to remember, remind", "classes": ["VERB"]}
 {"head": "μιμνῄσκω", "pos": "verb", "gloss": "to remember, remind", "classes": ["VERB"]}
+{"head": "βινέω", "pos": "verb", "gloss": "to fuck", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "καταβινέω", "pos": "verb", "gloss": "to fuck", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "βινητιάω", "pos": "verb", "gloss": "to be itching for a fuck", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "πέος", "pos": "noun", "gloss": "cock, prick", "classes": ["NOUN"]}
+{"head": "πόσθη", "pos": "noun", "gloss": "cock, prick; foreskin", "classes": ["NOUN"]}
+{"head": "πόσθιον", "pos": "noun", "gloss": "little cock", "classes": ["NOUN"]}
+{"head": "πόστιον", "pos": "noun", "gloss": "little cock (a foreigner's way of saying πόσθιον)", "classes": ["NOUN"]}
+{"head": "σάθη", "pos": "noun", "gloss": "cock, prick", "classes": ["NOUN"]}
+{"head": "ψωλή", "pos": "noun", "gloss": "a cock with its foreskin drawn back, a hard-on", "classes": ["NOUN"]}
+{"head": "ψωλός", "pos": "noun", "gloss": "with the foreskin drawn back; a horny man; circumcised", "classes": ["NOUN", "ADJ"]}
+{"head": "ἀποψωλέω", "pos": "verb", "gloss": "to draw back the foreskin of", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "στύω", "pos": "verb", "gloss": "to give a hard-on; in the middle, to have a hard-on", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "φαλλός", "pos": "noun", "gloss": "a phallus", "classes": ["NOUN"]}
+{"head": "Ὀρθαγόρας", "pos": "proper noun", "gloss": "Orthagoras, a joke name for an erect cock", "classes": ["PROPN"]}
+{"head": "κύσθος", "pos": "noun", "gloss": "cunt", "classes": ["NOUN"]}
+{"head": "σάκανδρος", "pos": "noun", "gloss": "cunt", "classes": ["NOUN"]}
+{"head": "ὕσσαξ", "pos": "noun", "gloss": "cunt", "classes": ["NOUN"]}
+{"head": "αἰδοῖον", "pos": "noun", "gloss": "the genitals, private parts", "classes": ["NOUN"]}
+{"head": "ὄρχις", "pos": "noun", "gloss": "a testicle, ball", "classes": ["NOUN"]}
+{"head": "ὀρχίπεδον", "pos": "noun", "gloss": "balls, testicles", "classes": ["NOUN"]}
+{"head": "ὀρχιπεδίζω", "pos": "verb", "gloss": "to grab by the balls", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "πρωκτός", "pos": "noun", "gloss": "asshole, ass", "classes": ["NOUN", "ADJ"]}
+{"head": "πρωκτίζω", "pos": "verb", "gloss": "to fuck in the ass", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "πυγίζω", "pos": "verb", "gloss": "to fuck in the ass", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "εὐρύπρωκτος", "pos": "adjective", "gloss": "wide-assed (from being buggered); lewd", "classes": ["ADJ"]}
+{"head": "λακκόπρωκτος", "pos": "adjective", "gloss": "with an asshole as wide as a cistern", "classes": ["ADJ"]}
+{"head": "χαυνόπρωκτος", "pos": "adjective", "gloss": "with a gaping asshole", "classes": ["ADJ"]}
+{"head": "καταπύγων", "pos": "noun", "gloss": "a man who takes it up the ass; a lewd wretch", "classes": ["NOUN", "ADJ"]}
+{"head": "διαμηρίζω", "pos": "verb", "gloss": "to fuck between the thighs", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "διασποδέω", "pos": "verb", "gloss": "to screw hard, bang", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "σπλεκόω", "pos": "verb", "gloss": "to screw, fuck", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "διασπλεκόω", "pos": "verb", "gloss": "to screw thoroughly", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ληκάω", "pos": "verb", "gloss": "to screw", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "λαικάζω", "pos": "verb", "gloss": "to suck cock; to whore", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "λαικαστής", "pos": "noun", "gloss": "a cocksucker, lecher", "classes": ["NOUN"]}
+{"head": "λαικάστρια", "pos": "noun", "gloss": "a cocksucking whore", "classes": ["NOUN"]}
+{"head": "λαικαστρία", "pos": "noun", "gloss": "a cocksucking whore", "classes": ["NOUN"]}
+{"head": "δέφω", "pos": "verb", "gloss": "to knead soft; in the middle, to jerk off", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἀναφλάω", "pos": "adverb", "gloss": "to jerk off", "classes": ["ADV"]}
+{"head": "ὄλισβος", "pos": "noun", "gloss": "a dildo", "classes": ["NOUN"]}
+{"head": "χέζω", "pos": "verb", "gloss": "to shit", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "χεζητιάω", "pos": "verb", "gloss": "to need to shit", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "χεσείω", "pos": "verb", "gloss": "to want to shit", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἐγχέζω", "pos": "verb", "gloss": "to shit oneself; to shit in", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἐπιχέζω", "pos": "verb", "gloss": "to shit on", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "καταχέζω", "pos": "verb", "gloss": "to shit all over", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "κακκάω", "pos": "verb", "gloss": "to go poo-poo", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἀποπατέω", "pos": "verb", "gloss": "to go off to shit", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἐναποπατέω", "pos": "verb", "gloss": "to shit in", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "σκῶρ", "pos": "noun", "gloss": "shit", "classes": ["NOUN"]}
+{"head": "βδέω", "pos": "verb", "gloss": "to fart (silently)", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "πέρδομαι", "pos": "verb", "gloss": "to fart", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "προσπέρδομαι", "pos": "verb", "gloss": "to fart at", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἀποπέρδομαι", "pos": "verb", "gloss": "to let a fart", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "πορδή", "pos": "noun", "gloss": "a fart", "classes": ["NOUN"]}
+{"head": "παππάξ", "pos": "interjection", "gloss": "brrrap! (the noise of a fart)", "classes": ["INTJ"]}
+{"head": "παπαπαππάξ", "pos": "adverb", "gloss": "brrrrrap! (a long fart)", "classes": ["ADV", "NOUN"]}
+{"head": "οὐρέω", "pos": "verb", "gloss": "to piss", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἐνουρέω", "pos": "verb", "gloss": "to piss in", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "προσουρέω", "pos": "verb", "gloss": "to piss against", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "νυκτερείσιος", "pos": "adjective", "gloss": "of the night, of what is done in bed", "classes": ["ADJ"]}
+{"head": "σκοτοβινιάω", "pos": "verb", "gloss": "to be dying for a screw in the dark", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "κατατριακοντουτίζω", "pos": "verb", "gloss": "to run through for thirty years (a pun on screwing)", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἐν", "pos": "preposition", "gloss": "in, among", "classes": ["ADP", "ADV"]}
+{"head": "εἰς", "pos": "preposition", "gloss": "into, to", "classes": ["ADP", "ADV"]}
+{"head": "ἀπό", "pos": "preposition", "gloss": "from, away from", "classes": ["ADP", "ADV"]}
+{"head": "ἀντί", "pos": "preposition", "gloss": "instead of; opposite", "classes": ["ADP", "ADV"]}
+{"head": "ἐπεί", "pos": "conjunction", "gloss": "after, when; since, because", "classes": ["SCONJ", "ADV"]}
+{"head": "ἐπειδή", "pos": "conjunction", "gloss": "after, when; since, because", "classes": ["SCONJ", "ADV"]}
+{"head": "πρίν", "pos": "conjunction", "gloss": "before, until", "classes": ["SCONJ", "ADV"]}
+{"head": "νή", "pos": "particle", "gloss": "yes, by (in oaths)", "classes": ["PART", "ADV", "INTJ", "ADP"]}
+{"head": "τρεῖς", "pos": "numeral", "gloss": "three", "classes": ["NUM", "ADJ"]}
+{"head": "ἰή", "pos": "interjection", "gloss": "hurrah! (a cry of joy)", "classes": ["INTJ"]}
+{"head": "εὐοῖ", "pos": "interjection", "gloss": "evoe! (the cry of Bacchus' worshippers)", "classes": ["INTJ"]}
+{"head": "εὐαί", "pos": "noun", "gloss": "hurrah! (a Bacchic cry)", "classes": ["NOUN"]}
+{"head": "παπαῖ", "pos": "interjection", "gloss": "oh! ow! (a cry of pain or surprise)", "classes": ["INTJ"]}
+{"head": "ἰαππαπαιάξ", "pos": "interjection", "gloss": "wow! (a cry of astonishment)", "classes": ["INTJ"]}
+{"head": "ὤμοι", "pos": "interjection", "gloss": "oh me! alas!", "classes": ["INTJ"]}
+{"head": "ἰατταταῖ", "pos": "interjection", "gloss": "alas! oh!", "classes": ["INTJ"]}
+{"head": "ἐπήν", "pos": "conjunction", "gloss": "whenever, after", "classes": ["SCONJ"]}
+{"head": "ἤνπερ", "pos": "conjunction", "gloss": "if really", "classes": ["SCONJ"]}
+{"head": "δήπουθεν", "pos": "adverb", "gloss": "surely, of course", "classes": ["ADV", "PART"]}
+{"head": "κοινῇ", "pos": "adverb", "gloss": "in common, together", "classes": ["ADV"]}
+{"head": "μηδαμῶς", "pos": "adverb", "gloss": "by no means, don't!", "classes": ["ADV"]}
+{"head": "ἐνθαδί", "pos": "adverb", "gloss": "right here", "classes": ["ADV"]}
+{"head": "ἐνθενδί", "pos": "adverb", "gloss": "from right here", "classes": ["ADV"]}
+{"head": "ἐντευθενί", "pos": "adverb", "gloss": "from right here", "classes": ["ADV"]}
+{"head": "ὡδί", "pos": "adverb", "gloss": "in this way, like this", "classes": ["ADV"]}
+{"head": "νυνδί", "pos": "adverb", "gloss": "right now", "classes": ["ADV"]}
+{"head": "ἔλαττων", "pos": "noun", "gloss": "smaller, less", "classes": ["NOUN"]}
+{"head": "ὀλίγιστος", "pos": "adjective", "gloss": "least, very few", "classes": ["ADJ"]}
+{"head": "πτωχίστερος", "pos": "adjective", "gloss": "more beggarly", "classes": ["ADJ"]}
+{"head": "Ὀρέστης", "pos": "proper noun", "gloss": "Orestes", "classes": ["PROPN"]}
+{"head": "Ἡρακλῆς", "pos": "proper noun", "gloss": "Heracles", "classes": ["PROPN"]}
+{"head": "Ἡρακλείδαι", "pos": "proper noun", "gloss": "the sons of Heracles", "classes": ["PROPN"]}
+{"head": "Ἄργος", "pos": "proper noun", "gloss": "Argos", "classes": ["PROPN"]}
+{"head": "Θεσσαλία", "pos": "proper noun", "gloss": "Thessaly", "classes": ["PROPN"]}
+{"head": "Λήδη", "pos": "proper noun", "gloss": "Leda", "classes": ["PROPN"]}
+{"head": "Ἡσίοδος", "pos": "proper noun", "gloss": "Hesiod", "classes": ["PROPN"]}
+{"head": "Κηφεύς", "pos": "proper noun", "gloss": "Cepheus", "classes": ["PROPN"]}
+{"head": "Κράτης", "pos": "proper noun", "gloss": "Crates", "classes": ["PROPN"]}
+{"head": "Σόλων", "pos": "proper noun", "gloss": "Solon", "classes": ["PROPN"]}
+{"head": "Λυγκεύς", "pos": "proper noun", "gloss": "Lynceus", "classes": ["PROPN"]}
+{"head": "Πρωτεύς", "pos": "proper noun", "gloss": "Proteus", "classes": ["PROPN"]}
+{"head": "Κέκροψ", "pos": "proper noun", "gloss": "Cecrops, a king of Athens in legend", "classes": ["PROPN"]}
+{"head": "Παρνασσός", "pos": "proper noun", "gloss": "Parnassus", "classes": ["PROPN"]}
+{"head": "Σοφοκλῆς", "pos": "proper noun", "gloss": "Sophocles", "classes": ["PROPN"]}
+{"head": "Πυθών", "pos": "proper noun", "gloss": "Pytho (Delphi)", "classes": ["PROPN"]}
+{"head": "Μήδεια", "pos": "proper noun", "gloss": "Medea", "classes": ["PROPN"]}
+{"head": "Ἴσθμια", "pos": "proper noun", "gloss": "the Isthmian Games", "classes": ["PROPN"]}
+{"head": "Αἰγίνη", "pos": "proper noun", "gloss": "Aegina", "classes": ["PROPN"]}
+{"head": "Ἐρύξις", "pos": "proper noun", "gloss": "Eryxis", "classes": ["PROPN"]}
+{"head": "Χρέμης", "pos": "proper noun", "gloss": "Chremes", "classes": ["PROPN"]}
+{"head": "Κωμαρχίδης", "pos": "proper noun", "gloss": "Comarchides, a name meaning son of the village chief", "classes": ["PROPN"]}
+{"head": "Φιλοκτήμων", "pos": "proper noun", "gloss": "Philoctemon", "classes": ["PROPN"]}
+{"head": "Ἀκαλανθίς", "pos": "proper noun", "gloss": "Goldfinch (a title of Artemis)", "classes": ["PROPN"]}
+{"head": "Κολαινίς", "pos": "proper noun", "gloss": "Colaenis (a title of Artemis)", "classes": ["PROPN"]}
+{"head": "Γεραίστιος", "pos": "proper noun", "gloss": "of Geraestus (a title of Poseidon)", "classes": ["PROPN"]}
+{"head": "Ληναίτης", "pos": "proper noun", "gloss": "of the Lenaea festival", "classes": ["PROPN"]}
+{"head": "Κάπνιος", "pos": "proper noun", "gloss": "Smoky (a man's nickname)", "classes": ["PROPN"]}
+{"head": "Ἑρμῄδιον", "pos": "proper noun", "gloss": "dear little Hermes", "classes": ["PROPN"]}
+{"head": "Χαλκίοικος", "pos": "proper noun", "gloss": "of the Brazen House (a title of Athena)", "classes": ["PROPN"]}
+{"head": "χαλκίοικος", "pos": "adjective", "gloss": "dwelling in the Brazen House (of Athena)", "classes": ["ADJ"]}
+{"head": "Εὐρώτας", "pos": "proper noun", "gloss": "the Eurotas, the river of Sparta", "classes": ["PROPN"]}
+{"head": "Σιμουντίς", "pos": "adjective", "gloss": "of the river Simois", "classes": ["ADJ"]}
+{"head": "Μίμας", "pos": "proper noun", "gloss": "Mimas, a headland in Ionia", "classes": ["PROPN"]}
+{"head": "Κερβέριοι", "pos": "proper noun", "gloss": "the Cerberians (a play on Cerberus)", "classes": ["PROPN"]}
+{"head": "Ἱππόβινος", "pos": "proper noun", "gloss": "Hippobinus, a mocking twist on Hipponicus: \"horse-screwer\"", "classes": ["PROPN"]}
+{"head": "Καρίων", "pos": "proper noun", "gloss": "Carion, a slave's name", "classes": ["PROPN"]}
+{"head": "Κεραμεῖς", "pos": "proper noun", "gloss": "Cerameis, a district of Attica", "classes": ["PROPN"]}
+{"head": "Σκίρος", "pos": "proper noun", "gloss": "the Scira, a festival", "classes": ["PROPN"]}
+{"head": "Παρνήθιος", "pos": "adjective", "gloss": "of Mount Parnes", "classes": ["ADJ"]}
+{"head": "Κυζικηνικός", "pos": "adjective", "gloss": "of Cyzicus", "classes": ["ADJ"]}
+{"head": "Βάκχιος", "pos": "proper noun", "gloss": "of Bacchus, Bacchic", "classes": ["PROPN"]}
+{"head": "Θρᾷττα", "pos": "proper noun", "gloss": "a Thracian slave girl", "classes": ["PROPN"]}
+{"head": "Σκύθαινα", "pos": "proper noun", "gloss": "a Scythian woman", "classes": ["PROPN"]}
+{"head": "Τραγασαῖος", "pos": "adjective", "gloss": "of Tragasae (a play on eating)", "classes": ["ADJ"]}
+{"head": "Ἀσαναῖος", "pos": "adjective", "gloss": "Athenian (in the Spartan dialect)", "classes": ["ADJ", "ADV"]}
+{"head": "Ἀσάνα", "pos": "proper noun", "gloss": "Athens; Athena (in the Spartan dialect)", "classes": ["PROPN"]}
+{"head": "κηφῆνες", "pos": "noun", "gloss": "drones", "classes": ["NOUN"]}
+{"head": "κάνθαρος", "pos": "noun", "gloss": "a dung beetle", "classes": ["NOUN"]}
+{"head": "Κάνθαρος", "pos": "proper noun", "gloss": "Cantharus, a harbor of the Piraeus", "classes": ["PROPN"]}
+{"head": "ὦμος", "pos": "noun", "gloss": "shoulder", "classes": ["NOUN"]}
+{"head": "οὖς", "pos": "noun", "gloss": "ear", "classes": ["NOUN"]}
+{"head": "δέλτα", "pos": "noun", "gloss": "delta; the triangle of pubic hair", "classes": ["NOUN"]}
+{"head": "δέπας", "pos": "noun", "gloss": "a cup, goblet", "classes": ["NOUN"]}
+{"head": "ὀλή", "pos": "noun", "gloss": "barley grains sprinkled at a sacrifice", "classes": ["NOUN"]}
+{"head": "τεός", "pos": "adjective", "gloss": "your, yours", "classes": ["ADJ"]}
+{"head": "ἐπιλανθάνω", "pos": "verb", "gloss": "to forget", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "εἰλιγγιάω", "pos": "verb", "gloss": "to be dizzy", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἐντρώγω", "pos": "verb", "gloss": "to eat, gobble up", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "διαπρίζω", "pos": "verb", "gloss": "to saw in two", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "μελιτοῦττα", "pos": "noun", "gloss": "a honey cake", "classes": ["NOUN"]}
+{"head": "ἡμιεκτέον", "pos": "noun", "gloss": "a half-sixth (a dry measure)", "classes": ["NOUN"]}
+{"head": "φειδωλία", "pos": "noun", "gloss": "thrift, stinginess", "classes": ["NOUN"]}
+{"head": "φάλαινα", "pos": "noun", "gloss": "a whale", "classes": ["NOUN"]}
+{"head": "χθιζινός", "pos": "adjective", "gloss": "yesterday's", "classes": ["ADJ"]}
+{"head": "λαχανόπωλις", "pos": "noun", "gloss": "a woman who sells vegetables", "classes": ["NOUN"]}
+{"head": "καρχαρόδων", "pos": "noun", "gloss": "saw-toothed, with jagged teeth", "classes": ["NOUN"]}
+{"head": "δρυκολάπτης", "pos": "noun", "gloss": "a woodpecker", "classes": ["NOUN"]}
+{"head": "ἔσθος", "pos": "noun", "gloss": "clothing, a garment", "classes": ["NOUN"]}
+{"head": "μειδιάω", "pos": "verb", "gloss": "to smile", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "εἱλίσσω", "pos": "verb", "gloss": "to twirl, wind", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ὑληφόρος", "pos": "adjective", "gloss": "carrying wood", "classes": ["ADJ"]}
+{"head": "πικτίς", "pos": "adjective", "gloss": "a beaver (or an animal like it)", "classes": ["ADJ"]}
+{"head": "προσκέπτομαι", "pos": "verb", "gloss": "to look out for, keep an eye on", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἀποπυδαρίζω", "pos": "verb", "gloss": "to dance a jig", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "δελέασμα", "pos": "noun", "gloss": "a bait", "classes": ["NOUN"]}
+{"head": "μολγός", "pos": "noun", "gloss": "a leather bag; a hide", "classes": ["NOUN"]}
+{"head": "συνερτικός", "pos": "adjective", "gloss": "good at stringing arguments together", "classes": ["ADJ"]}
+{"head": "ἰτητέον", "pos": "adjective", "gloss": "one must go", "classes": ["ADJ"]}
+{"head": "παλαιογενής", "pos": "adjective", "gloss": "born long ago, ancient", "classes": ["ADJ"]}
+{"head": "κατακρήμναμαι", "pos": "verb", "gloss": "to hang down", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἡμιθνής", "pos": "noun", "gloss": "half dead", "classes": ["NOUN"]}
+{"head": "μεγασθενής", "pos": "adjective", "gloss": "of great strength", "classes": ["ADJ"]}
+{"head": "αὑτός", "pos": "adjective", "gloss": "the same", "classes": ["ADJ"]}
+{"head": "ξυνωρίς", "pos": "noun", "gloss": "a pair of horses, a two-horse chariot", "classes": ["NOUN"]}
+{"head": "κάπνη", "pos": "noun", "gloss": "a smoke hole, chimney", "classes": ["NOUN"]}
+{"head": "διατινθαλέος", "pos": "adjective", "gloss": "scalding hot", "classes": ["ADJ"]}
+{"head": "κατερυκάνω", "pos": "verb", "gloss": "to hold back", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "σύρφαξ", "pos": "noun", "gloss": "the rabble", "classes": ["NOUN"]}
+{"head": "γλωττοποιέω", "pos": "verb", "gloss": "to use the tongue for sex", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "κολλύρα", "pos": "noun", "gloss": "a roll of coarse bread", "classes": ["NOUN"]}
+{"head": "παλάσιον", "pos": "noun", "gloss": "a cake of dried figs", "classes": ["NOUN"]}
+{"head": "κωμῳδοποιητής", "pos": "noun", "gloss": "a comic poet", "classes": ["NOUN"]}
+{"head": "αὐλεία", "pos": "noun", "gloss": "the front door of the courtyard", "classes": ["NOUN"]}
+{"head": "ἄπαργμα", "pos": "noun", "gloss": "the first cuts offered to a god", "classes": ["NOUN"]}
+{"head": "ἀκαλανθίς", "pos": "noun", "gloss": "a goldfinch", "classes": ["NOUN"]}
+{"head": "ἐκπρίζω", "pos": "verb", "gloss": "to saw through, saw off", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "κτίστωρ", "pos": "noun", "gloss": "a founder", "classes": ["NOUN"]}
+{"head": "παντόπτης", "pos": "noun", "gloss": "all-seeing", "classes": ["NOUN"]}
+{"head": "δάκετον", "pos": "noun", "gloss": "a biting creature", "classes": ["NOUN"]}
+{"head": "δούριος", "pos": "adjective", "gloss": "wooden", "classes": ["ADJ"]}
+{"head": "βακτηρεύω", "pos": "verb", "gloss": "to beat with a stick", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ὀκτωδάκτυλος", "pos": "adjective", "gloss": "eight inches long", "classes": ["ADJ"]}
+{"head": "τέγη", "pos": "noun", "gloss": "a roof", "classes": ["NOUN"]}
+{"head": "γερωχία", "pos": "noun", "gloss": "council of elders, senate", "classes": ["NOUN"]}
+{"head": "θωπικός", "pos": "adjective", "gloss": "flattering, wheedling", "classes": ["ADJ"]}
+{"head": "ψάμμη", "pos": "noun", "gloss": "sand", "classes": ["NOUN"]}
+{"head": "ἐπιμάρτυς", "pos": "noun", "gloss": "a witness", "classes": ["NOUN"]}
+{"head": "ἀπειρολεχής", "pos": "adjective", "gloss": "unwed, virgin", "classes": ["ADJ"]}
+{"head": "μιτροφορέω", "pos": "verb", "gloss": "to wear a headband", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "διακορέω", "pos": "verb", "gloss": "to take the virginity of", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἄφαρκτος", "pos": "adjective", "gloss": "unguarded", "classes": ["ADJ"]}
+{"head": "στραγγουριάω", "pos": "verb", "gloss": "to piss drop by drop, have trouble pissing", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "καθαιματόω", "pos": "verb", "gloss": "to stain with blood", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "εὐλύρας", "pos": "noun", "gloss": "skilled with the lyre", "classes": ["NOUN"]}
+{"head": "μυρρινών", "pos": "noun", "gloss": "a myrtle grove", "classes": ["NOUN"]}
+{"head": "κύπειρος", "pos": "noun", "gloss": "galingale (a sweet-smelling sedge)", "classes": ["NOUN"]}
+{"head": "πανήμερος", "pos": "adjective", "gloss": "all day long", "classes": ["ADJ"]}
+{"head": "ὡρακίζω", "pos": "verb", "gloss": "to faint, feel faint", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "νουθεσία", "pos": "noun", "gloss": "warning, advice", "classes": ["NOUN"]}
+{"head": "θάλαμαξ", "pos": "noun", "gloss": "a rower on the lowest bench", "classes": ["NOUN"]}
+{"head": "πώμαλα", "pos": "particle", "gloss": "not at all", "classes": ["PART"]}
+{"head": "γναφεύω", "pos": "verb", "gloss": "to full cloth, work as a laundryman", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "πελάθω", "pos": "verb", "gloss": "to come near", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἀμφορείδιον", "pos": "noun", "gloss": "a little jar", "classes": ["NOUN"]}
+{"head": "χοιρίδιον", "pos": "noun", "gloss": "a little pig", "classes": ["NOUN"]}
+{"head": "τιτθίον", "pos": "noun", "gloss": "a little breast", "classes": ["NOUN"]}
+{"head": "τριβώνιον", "pos": "noun", "gloss": "a little old cloak", "classes": ["NOUN"]}
+{"head": "κωλακρέτης", "pos": "noun", "gloss": "a treasurer at Athens who paid the jurors", "classes": ["NOUN"]}
+{"head": "ἐμβάδιον", "pos": "noun", "gloss": "a little shoe", "classes": ["NOUN"]}
+{"head": "ἱματίδιον", "pos": "noun", "gloss": "a little cloak", "classes": ["NOUN"]}
+{"head": "σπυρίδιον", "pos": "noun", "gloss": "a little basket", "classes": ["NOUN"]}
+{"head": "ἀμπέλιον", "pos": "noun", "gloss": "a little vine", "classes": ["NOUN"]}
+{"head": "κατωνάκη", "pos": "noun", "gloss": "a coarse cloak with a sheepskin border, worn by slaves", "classes": ["NOUN"]}
+{"head": "ὅκα", "pos": "conjunction", "gloss": "when", "classes": ["SCONJ"]}
+{"head": "ὅκκα", "pos": "conjunction", "gloss": "whenever", "classes": ["SCONJ"]}
+{"head": "πρέσβειρα", "pos": "noun", "gloss": "an august lady, queen", "classes": ["NOUN"]}
+{"head": "ἀλάβαστος", "pos": "noun", "gloss": "a perfume jar", "classes": ["NOUN"]}
+{"head": "κυανέμβολος", "pos": "adjective", "gloss": "with a dark-blue ram", "classes": ["ADJ"]}
+{"head": "θούριος", "pos": "adjective", "gloss": "rushing, furious", "classes": ["ADJ"]}
+{"head": "κνισάω", "pos": "verb", "gloss": "to fill with the smoke of burnt fat", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "λάρυγξ", "pos": "noun", "gloss": "the throat, gullet", "classes": ["NOUN"]}
+{"head": "τετρεμαίνω", "pos": "verb", "gloss": "to tremble", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "μοχλευτής", "pos": "noun", "gloss": "one who heaves up with a lever", "classes": ["NOUN"]}
+{"head": "πορνίδιον", "pos": "noun", "gloss": "a little whore", "classes": ["NOUN"]}
+{"head": "προσκαίω", "pos": "verb", "gloss": "to burn at the fire", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "πρόχοος", "pos": "noun", "gloss": "a pitcher", "classes": ["NOUN"]}
+{"head": "κροκωτίδιον", "pos": "noun", "gloss": "a little saffron gown", "classes": ["NOUN"]}
+{"head": "μυσίδδω", "pos": "verb", "gloss": "to speak (in the Spartan dialect)", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "παρσένος", "pos": "noun", "gloss": "a maiden", "classes": ["NOUN"]}
+{"head": "σιά", "pos": "noun", "gloss": "goddess", "classes": ["NOUN"]}
+{"head": "χώνη", "pos": "noun", "gloss": "a funnel", "classes": ["NOUN"]}
+{"head": "φιλόχορος", "pos": "adjective", "gloss": "loving the dance", "classes": ["ADJ"]}
+{"head": "ὑπαείδω", "pos": "verb", "gloss": "to sing along, accompany", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "συμπαραστατέω", "pos": "verb", "gloss": "to stand by and help", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἀντεμπήγνυμαι", "pos": "verb", "gloss": "to stick in on one's side", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "λαρκίδιον", "pos": "noun", "gloss": "a little charcoal basket", "classes": ["NOUN"]}
+{"head": "ἐνασπιδόομαι", "pos": "verb", "gloss": "to arm oneself with a shield", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "βακτήριον", "pos": "noun", "gloss": "a little stick", "classes": ["NOUN"]}
+{"head": "φυσιγγόομαι", "pos": "verb", "gloss": "to be fired up with garlic", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "τροπωτήρ", "pos": "noun", "gloss": "the thong that holds an oar", "classes": ["NOUN"]}
+{"head": "τροπόω", "pos": "verb", "gloss": "to fasten an oar by its thong", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "γηροβοσκέω", "pos": "verb", "gloss": "to care for in old age", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ῥυγχίον", "pos": "noun", "gloss": "a little snout", "classes": ["NOUN"]}
+{"head": "ἀρωραῖος", "pos": "adjective", "gloss": "of the fields, rustic", "classes": ["ADJ"]}
+{"head": "ὀδελός", "pos": "noun", "gloss": "a spit", "classes": ["NOUN"]}
+{"head": "Βοιωτίδιον", "pos": "proper noun", "gloss": "a little Boeotian", "classes": ["PROPN"]}
+{"head": "ὀρναπέτιον", "pos": "noun", "gloss": "a bird", "classes": ["NOUN"]}
+{"head": "ἐνσταλάζω", "pos": "verb", "gloss": "to drip into", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "βοίδιον", "pos": "noun", "gloss": "a little ox", "classes": ["NOUN"]}
+{"head": "ἐγχέλειον", "pos": "noun", "gloss": "eel meat", "classes": ["NOUN"]}
+{"head": "λεκάνιον", "pos": "noun", "gloss": "a little dish", "classes": ["NOUN"]}
+{"head": "κιστίς", "pos": "noun", "gloss": "a little box", "classes": ["NOUN"]}
+{"head": "βουλευμάτιον", "pos": "noun", "gloss": "a little scheme", "classes": ["NOUN"]}
+{"head": "νοίδιον", "pos": "noun", "gloss": "a bit of sense", "classes": ["NOUN"]}
+{"head": "πώλη", "pos": "noun", "gloss": "sale", "classes": ["NOUN"]}
+{"head": "διαπασσαλεύω", "pos": "verb", "gloss": "to peg out, stretch with pegs", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "πυργίδιον", "pos": "noun", "gloss": "a little tower", "classes": ["NOUN"]}
+{"head": "Δημακίδιον", "pos": "proper noun", "gloss": "dear little Demos", "classes": ["PROPN"]}
+{"head": "βλαυτίον", "pos": "noun", "gloss": "a little slipper", "classes": ["NOUN"]}
+{"head": "ὀφθαλμίδιον", "pos": "noun", "gloss": "a little eye", "classes": ["NOUN"]}
+{"head": "ὑφελκτέον", "pos": "adjective", "gloss": "one must draw out from under", "classes": ["ADJ"]}
+{"head": "αἰνίζω", "pos": "verb", "gloss": "to praise", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "καταγνοέω", "pos": "verb", "gloss": "to fail to recognize", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ὀκλαδία", "pos": "noun", "gloss": "a folding stool", "classes": ["NOUN"]}
+{"head": "λούτριον", "pos": "noun", "gloss": "dirty bathwater", "classes": ["NOUN"]}
+{"head": "διφρίσκος", "pos": "noun", "gloss": "a little chariot", "classes": ["NOUN"]}
+{"head": "γαστρίδιον", "pos": "noun", "gloss": "a little belly", "classes": ["NOUN"]}
+{"head": "περιφλύω", "pos": "verb", "gloss": "to singe all round", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "πηρίδιον", "pos": "noun", "gloss": "a little bag", "classes": ["NOUN"]}
+{"head": "νεοσσοτροφέομαι", "pos": "verb", "gloss": "to be reared like a nestling", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "Κορυβαντιάω", "pos": "verb", "gloss": "to be in a Corybantic frenzy", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "φιλο", "pos": "numeral", "gloss": "\"philo-\", the first part of words meaning \"lover of\"", "classes": ["NUM"]}
+{"head": "βωλίον", "pos": "noun", "gloss": "a little clod", "classes": ["NOUN"]}
+{"head": "κεντόω", "pos": "verb", "gloss": "to prick, goad", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ὀπίας", "pos": "noun", "gloss": "cheese curdled with fig juice", "classes": ["NOUN"]}
+{"head": "ὀξυκάρδιος", "pos": "adjective", "gloss": "quick-tempered", "classes": ["ADJ"]}
+{"head": "πυριάτη", "pos": "noun", "gloss": "beestings, curd of a cow's first milk", "classes": ["NOUN"]}
+{"head": "δικαστηρίδιον", "pos": "noun", "gloss": "a little law court", "classes": ["NOUN"]}
+{"head": "ἀρύστιχος", "pos": "noun", "gloss": "a little ladle", "classes": ["NOUN"]}
+{"head": "θυμίδιον", "pos": "noun", "gloss": "my dear heart", "classes": ["NOUN"]}
+{"head": "κύτταρον", "pos": "noun", "gloss": "a cell of a honeycomb", "classes": ["NOUN"]}
+{"head": "διασαλακωνίζω", "pos": "verb", "gloss": "to swagger", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "σκωμμάτιον", "pos": "noun", "gloss": "a little joke", "classes": ["NOUN"]}
+{"head": "ἀντεικάζω", "pos": "verb", "gloss": "to liken in return", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "χοίροθλιψ", "pos": "noun", "gloss": "cunt-squeezer, lecher", "classes": ["NOUN"]}
+{"head": "εἰσοικίζω", "pos": "verb", "gloss": "to settle in, move in", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἁμαρτωλία", "pos": "noun", "gloss": "a fault, sin", "classes": ["NOUN"]}
+{"head": "Διιπόλεια", "pos": "proper noun", "gloss": "the Dipolia, a festival of Zeus", "classes": ["PROPN"]}
+{"head": "φιαλόω", "pos": "verb", "gloss": "to hollow out like a bowl", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "δοράτιον", "pos": "noun", "gloss": "a little spear", "classes": ["NOUN"]}
+{"head": "ταρίχιον", "pos": "noun", "gloss": "a bit of salt fish", "classes": ["NOUN"]}
+{"head": "συκίδιον", "pos": "noun", "gloss": "a little fig", "classes": ["NOUN"]}
+{"head": "ὀψοφάγος", "pos": "noun", "gloss": "a lover of fish and dainties, gourmand", "classes": ["NOUN"]}
+{"head": "ὕς", "pos": "noun", "gloss": "a pig, swine", "classes": ["NOUN"]}
+{"head": "δαλίον", "pos": "noun", "gloss": "a little torch", "classes": ["NOUN"]}
+{"head": "χλανισκίδιον", "pos": "noun", "gloss": "a little cloak", "classes": ["NOUN"]}
+{"head": "ἐπιψακάζω", "pos": "verb", "gloss": "to drizzle on", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "προφορέομαι", "pos": "verb", "gloss": "to run to and fro (as in setting up a loom)", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "θένω", "pos": "verb", "gloss": "to strike", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "σκυτεύς", "pos": "noun", "gloss": "a shoemaker, leather worker", "classes": ["NOUN"]}
+{"head": "φαληρίς", "pos": "noun", "gloss": "a coot", "classes": ["NOUN"]}
+{"head": "βοιδάριον", "pos": "noun", "gloss": "a little ox", "classes": ["NOUN"]}
+{"head": "πρινίδιον", "pos": "noun", "gloss": "a little oak", "classes": ["NOUN"]}
+{"head": "ταλαός", "pos": "adjective", "gloss": "wretched, enduring", "classes": ["ADJ"]}
+{"head": "παρθένειος", "pos": "adjective", "gloss": "of a maiden", "classes": ["ADJ"]}
+{"head": "ὡτοτύξιος", "pos": "adjective", "gloss": "Ototyxian, a made-up people (\"boo-hoo men\")", "classes": ["ADJ"]}
+{"head": "ἱερακίσκος", "pos": "noun", "gloss": "a little hawk", "classes": ["NOUN"]}
+{"head": "συγκαλυμμός", "pos": "noun", "gloss": "a veiling, covering up", "classes": ["NOUN"]}
+{"head": "σαυνάκα", "pos": "noun", "gloss": "a word of Triballian gibberish", "classes": ["NOUN"]}
+{"head": "καλάνι", "pos": "noun", "gloss": "beautiful (in a foreigner's broken Greek)", "classes": ["NOUN"]}
+{"head": "βασιλιναῦ", "pos": "adjective", "gloss": "queen (in a foreigner's broken Greek)", "classes": ["ADJ"]}
+{"head": "ὄρνιτο", "pos": "noun", "gloss": "to the bird (in a foreigner's broken Greek)", "classes": ["NOUN"]}
+{"head": "κωμῆτις", "pos": "noun", "gloss": "a woman of the same district, neighbor", "classes": ["NOUN"]}
+{"head": "ζώνιον", "pos": "noun", "gloss": "a little girdle", "classes": ["NOUN"]}
+{"head": "γυμνάδδομαι", "pos": "verb", "gloss": "to exercise (in the Spartan dialect)", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "μοιμυάω", "pos": "verb", "gloss": "to make a face, purse the lips", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἀποπυτίζω", "pos": "verb", "gloss": "to squirt out", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ποτόδδω", "pos": "verb", "gloss": "to smell (in the Spartan dialect)", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "οἰσπώτη", "pos": "noun", "gloss": "sheep's dung caught in the wool", "classes": ["NOUN"]}
+{"head": "ἐγκαταμίγνυμαι", "pos": "verb", "gloss": "to be mixed in", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ὑσπλαγίς", "pos": "noun", "gloss": "a starting rope", "classes": ["NOUN"]}
+{"head": "σέτω", "pos": "verb", "gloss": "let him put (in the Spartan dialect)", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "οὔπα", "pos": "interjection", "gloss": "not yet", "classes": ["INTJ"]}
+{"head": "φυσατήριον", "pos": "noun", "gloss": "a flute, pipe", "classes": ["NOUN"]}
+{"head": "σηροκτόνος", "pos": "adjective", "gloss": "killer of wild beasts", "classes": ["ADJ"]}
+{"head": "αἰές", "pos": "noun", "gloss": "always", "classes": ["NOUN"]}
+{"head": "παιήων", "pos": "noun", "gloss": "Paean, the healer (a title of Apollo); a paean", "classes": ["NOUN"]}
+{"head": "παδάω", "pos": "verb", "gloss": "to leap", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "πάμμαχος", "pos": "adjective", "gloss": "fighting in every way", "classes": ["ADJ"]}
+{"head": "τράμις", "pos": "noun", "gloss": "the perineum", "classes": ["NOUN"]}
+{"head": "οἰστροδόνητος", "pos": "adjective", "gloss": "driven wild by the gadfly's sting", "classes": ["ADJ"]}
+{"head": "μοιχότροπος", "pos": "adjective", "gloss": "with the ways of an adulterer", "classes": ["ADJ"]}
+{"head": "ἀνδρεράστρια", "pos": "adjective", "gloss": "a woman crazy for men", "classes": ["ADJ"]}
+{"head": "δουλάριον", "pos": "noun", "gloss": "a slave girl", "classes": ["NOUN"]}
+{"head": "ἀστή", "pos": "noun", "gloss": "a woman citizen", "classes": ["NOUN"]}
+{"head": "ῥῶ", "pos": "noun", "gloss": "rho, the letter r", "classes": ["NOUN"]}
+{"head": "πολυπότνια", "pos": "noun", "gloss": "much-revered lady", "classes": ["NOUN"]}
+{"head": "ἐπαναφυσάω", "pos": "verb", "gloss": "to play along on the pipe", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἄδελφιδιον", "pos": "noun", "gloss": "dear brother or sister", "classes": ["NOUN"]}
+{"head": "ναῦλον", "pos": "noun", "gloss": "fare for a passage", "classes": ["NOUN"]}
+{"head": "σανδαλίσκος", "pos": "noun", "gloss": "a little sandal", "classes": ["NOUN"]}
+{"head": "ἑκατογκέφαλος", "pos": "adjective", "gloss": "hundred-headed", "classes": ["ADJ"]}
+{"head": "συνναυμαχέω", "pos": "verb", "gloss": "to fight at sea alongside", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ὑπερμαίνομαι", "pos": "verb", "gloss": "to go stark mad", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "μειαγωγέω", "pos": "verb", "gloss": "to weigh like a sacrificial lamb", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἀντίτεχνος", "pos": "adjective", "gloss": "a rival in one's craft", "classes": ["ADJ"]}
+{"head": "λίσφος", "pos": "adjective", "gloss": "worn smooth; in the plural, the hips", "classes": ["ADJ"]}
+{"head": "δήϊος", "pos": "adjective", "gloss": "hostile, destructive; burning", "classes": ["ADJ"]}
+{"head": "ἀλινδήθρα", "pos": "noun", "gloss": "a place for horses to roll; a rolling ground (for big words)", "classes": ["NOUN"]}
+{"head": "τευτλίον", "pos": "noun", "gloss": "a bit of beet", "classes": ["NOUN"]}
+{"head": "Ἐριούνιος", "pos": "proper noun", "gloss": "Eriunios, the luck-bringer (a title of Hermes)", "classes": ["PROPN"]}
+{"head": "κῳδάριον", "pos": "noun", "gloss": "a little fleece", "classes": ["NOUN"]}
+{"head": "διαύλιον", "pos": "noun", "gloss": "a flute interlude", "classes": ["NOUN"]}
+{"head": "τοφλαττοθρατʹ", "pos": "noun", "gloss": "\"tophlattothrat\", a mock twanging refrain", "classes": ["NOUN", "NUM"]}
+{"head": "φλαττοθρατ", "pos": "noun", "gloss": "\"phlattothrat\", a mock twanging refrain", "classes": ["NOUN"]}
+{"head": "αὔλημα", "pos": "noun", "gloss": "a tune for the pipe", "classes": ["NOUN"]}
+{"head": "λύριον", "pos": "noun", "gloss": "a little lyre", "classes": ["NOUN"]}
+{"head": "ἐγρηγορέω", "pos": "verb", "gloss": "to be awake", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἀσκίδιον", "pos": "noun", "gloss": "a little wineskin", "classes": ["NOUN"]}
+{"head": "κοπρεαῖος", "pos": "noun", "gloss": "Dungy, from a word for dung", "classes": ["NOUN"]}
+{"head": "ἡμιδιπλοίδιον", "pos": "noun", "gloss": "a short double tunic", "classes": ["NOUN"]}
+{"head": "καλαμίνθη", "pos": "noun", "gloss": "catmint", "classes": ["NOUN"]}
+{"head": "κάππα", "pos": "noun", "gloss": "kappa, the letter k", "classes": ["NOUN"]}
+{"head": "διαίσσω", "pos": "verb", "gloss": "to dart through", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "μυρόπωλις", "pos": "noun", "gloss": "a woman who sells perfume", "classes": ["NOUN"]}
+{"head": "Σμοῖος", "pos": "proper noun", "gloss": "Smoius, a man's name", "classes": ["PROPN"]}
+{"head": "χρυσοδαίδαλτος", "pos": "adjective", "gloss": "richly worked with gold", "classes": ["ADJ"]}
+{"head": "μελλοδειπνικός", "pos": "adjective", "gloss": "sung before dinner", "classes": ["ADJ"]}
+{"head": "σκελίσκος", "pos": "noun", "gloss": "a little leg", "classes": ["NOUN"]}
+{"head": "πεινέω", "pos": "verb", "gloss": "to be hungry", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "στάμνος", "pos": "noun", "gloss": "a wine jar", "classes": ["NOUN"]}
+{"head": "θυείδιον", "pos": "noun", "gloss": "a little mortar", "classes": ["NOUN"]}
+{"head": "ἰσχάδιον", "pos": "noun", "gloss": "a little dried fig", "classes": ["NOUN"]}
+{"head": "σκορόδιον", "pos": "noun", "gloss": "a bit of garlic", "classes": ["NOUN"]}
+{"head": "πελεκάω", "pos": "verb", "gloss": "to hew with an axe", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "καπηλίς", "pos": "noun", "gloss": "a woman who keeps a tavern", "classes": ["NOUN"]}
+{"head": "χλαῖνα", "pos": "noun", "gloss": "a thick cloak", "classes": ["NOUN"]}
+{"head": "ὄ", "pos": "interjection", "gloss": "oh!", "classes": ["INTJ"]}
+{"head": "μυστιλάομαι", "pos": "verb", "gloss": "to scoop up with a hollow piece of bread", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ὠστίζομαι", "pos": "verb", "gloss": "to push and shove", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "σκόλιον", "pos": "noun", "gloss": "a drinking song sung in turn", "classes": ["NOUN"]}
+{"head": "τρισμακάριος", "pos": "adjective", "gloss": "thrice blessed", "classes": ["ADJ"]}
+{"head": "ἀπόφυξις", "pos": "noun", "gloss": "a way of getting off, acquittal", "classes": ["NOUN"]}
+{"head": "τιοτίγξ", "pos": "interjection", "gloss": "\"tiotinx\", a bird's song", "classes": ["INTJ"]}
+{"head": "τοτοτοτοτοτοτοτοτοτίγξ", "pos": "interjection", "gloss": "\"totototinx\", a bird's song", "classes": ["INTJ"]}
+{"head": "δεσπόσυνος", "pos": "adjective", "gloss": "a slave born in the house", "classes": ["ADJ"]}
+{"head": "ἐγχύνω", "pos": "verb", "gloss": "to pour in", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "ἐξιπόω", "pos": "verb", "gloss": "to press out, squeeze", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "κλινίδιον", "pos": "noun", "gloss": "a little couch", "classes": ["NOUN"]}
+{"head": "κλινίς", "pos": "noun", "gloss": "a couch", "classes": ["NOUN"]}
+{"head": "πιλίδιον", "pos": "noun", "gloss": "a little felt cap", "classes": ["NOUN"]}
+{"head": "ἐμπολέω", "pos": "verb", "gloss": "to buy and sell, make a profit", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "Ὀρτυγομήτρα", "pos": "proper noun", "gloss": "the Quail Mother (a title of Leto)", "classes": ["PROPN"]}
+{"head": "καλαθίσκος", "pos": "noun", "gloss": "a little basket", "classes": ["NOUN"]}
+{"head": "κοί", "pos": "interjection", "gloss": "oink! (a pig's squeal)", "classes": ["INTJ"]}
+{"head": "βρῦν", "pos": "noun", "gloss": "\"bry\", a child's word for a drink", "classes": ["NOUN"]}
+{"head": "Σώτειρα", "pos": "proper noun", "gloss": "Savior (a title of goddesses)", "classes": ["PROPN"]}
+{"head": "κρόμμυον", "pos": "noun", "gloss": "an onion", "classes": ["NOUN"]}
+{"head": "μυρσίνη", "pos": "noun", "gloss": "myrtle", "classes": ["NOUN"]}
+{"head": "Μυρρίνη", "pos": "proper noun", "gloss": "Myrrhine (Myrtle)", "classes": ["PROPN"]}
+{"head": "Γλάνις", "pos": "proper noun", "gloss": "Glanis, a prophet's name", "classes": ["PROPN"]}
+{"head": "σπάλαξ", "pos": "noun", "gloss": "a mole rat", "classes": ["NOUN"]}
+{"head": "κρέξ", "pos": "noun", "gloss": "a corncrake", "classes": ["NOUN"]}
+{"head": "ἴκτινος", "pos": "noun", "gloss": "a kite (the bird)", "classes": ["NOUN"]}
+{"head": "Κελεός", "pos": "proper noun", "gloss": "Celeus; a green woodpecker", "classes": ["PROPN"]}
+{"head": "βούτομος", "pos": "noun", "gloss": "sedge", "classes": ["NOUN"]}
+{"head": "ἄννηθον", "pos": "noun", "gloss": "dill", "classes": ["NOUN"]}
+{"head": "γογγύλη", "pos": "noun", "gloss": "a round turnip", "classes": ["NOUN"]}
+{"head": "ὀρίγανος", "pos": "noun", "gloss": "oregano", "classes": ["NOUN"]}
+{"head": "πόρδαλις", "pos": "noun", "gloss": "a leopard", "classes": ["NOUN"]}
+{"head": "σφάκος", "pos": "noun", "gloss": "sage", "classes": ["NOUN"]}
+{"head": "στοιβή", "pos": "noun", "gloss": "a thorny burnet; padding", "classes": ["NOUN"]}
+{"head": "ἀχράς", "pos": "noun", "gloss": "a wild pear", "classes": ["NOUN"]}
+{"head": "τιθύμαλλος", "pos": "noun", "gloss": "spurge", "classes": ["NOUN"]}
+{"head": "ἀνάγυρος", "pos": "noun", "gloss": "stinking bean-trefoil", "classes": ["NOUN"]}
+{"head": "ἄγχουσα", "pos": "noun", "gloss": "alkanet (a red dye)", "classes": ["NOUN", "VERB"]}
+{"head": "ἴφυον", "pos": "noun", "gloss": "lavender", "classes": ["NOUN"]}
+{"head": "ὀρφώς", "pos": "verb", "gloss": "a sea perch, grouper", "classes": ["VERB", "ADJ", "NOUN"]}
+{"head": "κορχορος", "pos": "noun", "gloss": "blue pimpernel", "classes": ["NOUN"]}
+{"head": "Ἀμοργίς", "pos": "proper noun", "gloss": "fine flax of Amorgos", "classes": ["PROPN"]}
+{"head":"τυννοῦτος","pos":"adjective","gloss":"so small, so little","classes":["ADJ","PRON","DET","ADV"]}
+{"head":"βατράχειος","pos":"adjective","gloss":"frog-green","classes":["ADJ","NOUN"]}
+{"head":"θρανίας","pos":"noun","gloss":"a kind of fish","classes":["NOUN"]}
+{"head": "τιό", "pos": "interjection", "gloss": "tio (a bird’s call)", "classes": ["INTJ", "NOUN", "PART"]}
+{"head": "τυραννεύω", "pos": "verb", "gloss": "to be a tyrant, rule as a despot", "classes": ["VERB"]}
+{"head": "συμποτικός", "pos": "adjective", "gloss": "of a drinking party, convivial", "classes": ["ADJ", "ADV"]}
+{"head": "συμπόσιος", "pos": "adjective", "gloss": "of a drinking party, convivial", "classes": ["ADJ", "ADV"]}
+{"head": "τριηραρχέω", "pos": "verb", "gloss": "to command a trireme", "classes": ["VERB"]}
+{"head": "παππίδιον", "pos": "noun", "gloss": "daddy dear", "classes": ["NOUN"]}
+{"head": "ληδάριον", "pos": "noun", "gloss": "a light summer dress", "classes": ["NOUN"]}
+{"head": "φιλοτιμία", "pos": "noun", "gloss": "love of honor, ambition", "classes": ["NOUN"]}
+{"head": "Δεύς", "pos": "proper noun", "gloss": "Zeus (in the Boeotian dialect)", "classes": ["PROPN", "NOUN"]}
+{"head": "δοχμή", "pos": "noun", "gloss": "a hand’s breadth", "classes": ["NOUN"]}
+{"head": "πονητής", "pos": "noun", "gloss": "a hard worker", "classes": ["NOUN"]}
+{"head": "τριβωνικῶς", "pos": "adverb", "gloss": "like an old hand; like a worn cloak", "classes": ["ADV"]}
+{"head": "ἀτηρός", "pos": "adjective", "gloss": "ruinous, baneful", "classes": ["ADJ"]}
+{"head": "Ἀττικωνικός", "pos": "adjective", "gloss": "Atticonian, a comic twist on “Attic”", "classes": ["ADJ", "PROPN"]}
+{"head": "ὀλέκρανον", "pos": "noun", "gloss": "the point of the elbow", "classes": ["NOUN"]}
+{"head": "συσπλαγχνεύω", "pos": "verb", "gloss": "to share the sacrificial meat", "classes": ["VERB"]}
+{"head": "φῖτυ", "pos": "noun", "gloss": "a shoot, offspring", "classes": ["NOUN"]}
+{"head": "ἀντιψάλλω", "pos": "verb", "gloss": "to play the lyre in answer", "classes": ["VERB"]}
+{"head": "ναβαισατρεῦ", "pos": "interjection", "gloss": "a word of Triballian gibberish", "classes": ["INTJ", "NOUN", "VERB", "PART", "X"]}
+{"head": "μελανοσυρμαῖος", "pos": "adjective", "gloss": "black-robed and taking purges (of Egyptians)", "classes": ["ADJ", "NOUN"]}
+{"head": "Μελιτίδης", "pos": "proper noun", "gloss": "Melitides, a proverbial blockhead", "classes": ["PROPN", "NOUN"]}
+{"head": "συκοφάντρια", "pos": "noun", "gloss": "a woman informer", "classes": ["NOUN"]}
 {"head": "δέ", "pos": "conjunction", "gloss": "but, and", "classes": ["CCONJ", "PART", "ADV", "SCONJ"]}
 {"head": "λέγω", "pos": "verb", "gloss": "to say, speak; in Homer, also to gather, count", "classes": ["VERB", "ADJ"]}
 {"head": "δοκέω", "pos": "verb", "gloss": "to seem; to think, suppose", "classes": ["VERB"]}

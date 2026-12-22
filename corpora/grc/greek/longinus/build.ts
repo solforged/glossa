@@ -57,7 +57,6 @@ const LONGINUS: GlauxTextCollection = {
     "προσπεριορίζω": "περιορίζω",
   },
   NO_ENTRY: {
-    "ἀποπλάσσω": "“mould, model after”: a compound of πλάσσω neither dictionary lists",
     "προσεπιθεωρητέον": "“one must consider besides”: a verbal adjective neither dictionary lists",
   },
   // Perseus prints σχήματος, ματος (16.2) where Roberts has σχήματος.

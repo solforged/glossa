@@ -86,6 +86,8 @@ export interface Row {
    * (WorkInfo.paragraphMarks). Absent on a row that begins a paragraph.
    */
   continues?: true;
+  /** Other citations the row answers to: the sections of an edition it holds with its own (Polybius 4.1.2 in 4.1.1). */
+  holds?: string[];
 }
 
 /** A row's units on a source side. */

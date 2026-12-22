@@ -1068,7 +1068,6 @@ const NO_ENTRY: Readonly<Record<string, string>> = {
   "ὀψόπωλις": "the fish market (Tim. 14.3), which neither dictionary lists",
   "βαθυπτόλημος": "Pindar's epithet of Rome (Marc. 21.2), which neither dictionary lists",
   "μεγαλευκτός": "“most glorious”, in a hymn to Flamininus (Flam. 16.4), which neither dictionary lists",
-  "ὀψιγάμιον": "a suit for marrying late (Lys. 30.5), which neither dictionary lists",
   "θώρ": "the Phoenician word for an ox (Sull. 17.5)",
   "συνδιημερεύσεσις": "“spending days together” (Nic. 5.1), which neither dictionary lists",
   "συμπαρίημι": "“to let go together” (Crass. 24.4): a compound neither dictionary lists",
@@ -1082,7 +1081,6 @@ const NO_ENTRY: Readonly<Record<string, string>> = {
   "ἁπλόκυς": "“a plain dog”, Brutus's jibe at a Cynic (Brut. 34.7), which neither dictionary lists",
   "ψευδόκυς": "“a sham dog”, Brutus's jibe at a Cynic (Brut. 34.7), which neither dictionary lists",
   "ἐπεγρήγορος": "“wakeful” (Brut. 36.2), which neither dictionary lists",
-  "περισκιάζω": "“to shade all round” (Arat. 22.1): a compound neither dictionary lists",
   "παρακαθέζομαι": "“to sit beside” (Art. 26.4): a compound neither dictionary lists",
 };
 

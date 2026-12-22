@@ -40,6 +40,7 @@ const INCIPITS: Readonly<Record<string, Incipit>> = {
   "greek/pindar": { word: "ἄριστον", source: "Olympian 1.1" },
   "greek/aeschylus": { word: "τάδε", source: "Persians 1" },
   "greek/sophocles": { word: "λόγος", source: "Women of Trachis 1" },
+  "greek/aristophanes": { word: "ὅσα", source: "Acharnians 1" },
   "greek/herodotus": { word: "Ἡροδότου", source: "Histories, proem" },
   "greek/thucydides": { word: "Θουκυδίδης", source: "History 1.1.1" },
   "greek/xenophon": { word: "μετὰ", source: "Hellenica 1.1.1" },

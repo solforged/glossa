@@ -4,8 +4,12 @@ import * as aeschylus from "./aeschylus/build";
 import { SOURCES as AESCHYLUS } from "./aeschylus/sources";
 import * as anna from "./anna/build";
 import { SOURCES as ANNA } from "./anna/sources";
+import * as aristophanes from "./aristophanes/build";
+import { SOURCES as ARISTOPHANES } from "./aristophanes/sources";
 import * as aristotle from "./aristotle/build";
 import { SOURCES as ARISTOTLE } from "./aristotle/sources";
+import * as arrian from "./arrian/build";
+import { SOURCES as ARRIAN } from "./arrian/sources";
 import type { CollectionBuild } from "./common";
 import * as diodorus from "./diodorus/build";
 import { SOURCES as DIODORUS } from "./diodorus/sources";
@@ -39,6 +43,8 @@ import * as plato from "./plato/build";
 import { SOURCES as PLATO } from "./plato/sources";
 import * as theocritus from "./theocritus/build";
 import { SOURCES as THEOCRITUS } from "./theocritus/sources";
+import * as polybius from "./polybius/build";
+import { SOURCES as POLYBIUS } from "./polybius/sources";
 import * as plutarch from "./plutarch/build";
 import { SOURCES as PLUTARCH } from "./plutarch/sources";
 import * as sophocles from "./sophocles/build";
@@ -68,6 +74,7 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "aeschylus", sources: AESCHYLUS, lemmas: aeschylus.lemmas, build: aeschylus.build },
   { id: "sophocles", sources: SOPHOCLES, lemmas: sophocles.lemmas, build: sophocles.build },
   { id: "euripides", sources: EURIPIDES, lemmas: euripides.lemmas, build: euripides.build },
+  { id: "aristophanes", sources: ARISTOPHANES, lemmas: aristophanes.lemmas, build: aristophanes.build },
   { id: "herodotus", sources: HERODOTUS, lemmas: herodotus.lemmas, build: herodotus.build },
   { id: "thucydides", sources: THUCYDIDES, lemmas: thucydides.lemmas, build: thucydides.build },
   { id: "xenophon", sources: XENOPHON, lemmas: xenophon.lemmas, build: xenophon.build },
@@ -75,12 +82,14 @@ export const COLLECTIONS: readonly CollectionSource[] = [
   { id: "plato", sources: PLATO, lemmas: plato.lemmas, build: plato.build },
   { id: "aristotle", sources: ARISTOTLE, lemmas: aristotle.lemmas, build: aristotle.build },
   { id: "theocritus", sources: THEOCRITUS, lemmas: theocritus.lemmas, build: theocritus.build },
+  { id: "polybius", sources: POLYBIUS, lemmas: polybius.lemmas, build: polybius.build },
   { id: "diodorus", sources: DIODORUS, lemmas: diodorus.lemmas, build: diodorus.build },
   { id: "strabo", sources: STRABO, lemmas: strabo.lemmas, build: strabo.build },
   { id: "philo", sources: PHILO, lemmas: philo.lemmas, build: philo.build },
   { id: "josephus", sources: JOSEPHUS, lemmas: josephus.lemmas, build: josephus.build },
   { id: "plutarch", sources: PLUTARCH, lemmas: plutarch.lemmas, build: plutarch.build },
   { id: "epictetus", sources: EPICTETUS, lemmas: epictetus.lemmas, build: epictetus.build },
+  { id: "arrian", sources: ARRIAN, lemmas: arrian.lemmas, build: arrian.build },
   { id: "marcus", sources: MARCUS, lemmas: marcus.lemmas, build: marcus.build },
   { id: "longinus", sources: LONGINUS, lemmas: longinus.lemmas, build: longinus.build },
   { id: "lucian", sources: LUCIAN, lemmas: lucian.lemmas, build: lucian.build },
