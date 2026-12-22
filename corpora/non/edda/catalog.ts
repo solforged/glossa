@@ -1,5 +1,7 @@
 // The list of works, their grouping and where each side of the facing text comes from.
 
+import { NJALA_CHAPTERS } from "./saga-headings";
+
 export type Collection = "poetic" | "prose";
 
 export interface WorkDef {
@@ -26,6 +28,7 @@ export interface WorkDef {
 const MYTH = "Mythological poems";
 const HERO = "Heroic poems";
 const SNORRI = "Snorri’s Edda";
+const ICELANDERS = "Sagas of Icelanders";
 
 export const WORKS: WorkDef[] = [
   { slug: "voluspa", abbr: "Vsp", title: "Völuspá", titleOn: "Vǫluspá", english: "The Wise-Woman’s Prophecy", collection: "poetic", group: MYTH,
@@ -152,4 +155,25 @@ export const WORKS: WorkDef[] = [
     snorra: "hattatal" },
 ];
 
-export const GROUPS = [MYTH, HERO, SNORRI];
+/** A saga: chapters of prose, cited by chapter and paragraph. */
+export interface SagaDef {
+  slug: string;
+  abbr: string;
+  title: string;
+  english: string;
+  group: string;
+  summary: string;
+  /** The Old Norse text (a Saga Corpus file) and the translation, under .cache/sources/. */
+  text: string;
+  translation: string;
+  /** Chapter headings (saga-headings.ts). */
+  headings: readonly string[];
+}
+
+export const SAGAS: SagaDef[] = [
+  { slug: "njals-saga", abbr: "Nj", title: "Brennu-Njáls saga", english: "The Story of Burnt Njal", group: ICELANDERS,
+    summary: "Gunnarr of Hlíðarendi and the wise Njáll are friends through a feud their wives began; Gunnarr is slain, and Njáll is burned in his house.",
+    text: "sagas/njala.xml", translation: "sagas/njala-dasent.txt", headings: NJALA_CHAPTERS },
+];
+
+export const GROUPS = [MYTH, HERO, SNORRI, ICELANDERS];

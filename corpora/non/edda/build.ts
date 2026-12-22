@@ -1,8 +1,8 @@
-// Builds data for the Eddas from the cached sources (`READER=edda bun run fetch` first) into generated/edda/
+// Builds data for the Eddas and the sagas from the cached sources (`READER=edda bun run fetch` first) into generated/edda/
 // (scripts/core/outputs.ts), plus .cache/raw/<slug>.json, the unaligned units used for alignment review.
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { WORKS, type WorkDef } from "./catalog";
+import { SAGAS, WORKS, type WorkDef } from "./catalog";
 import { Concordance, Outputs, ROOT, statsLine } from "../../../scripts/core/outputs";
 import { suffixEntry, zoegaFits, zoegaGrammarPattern } from "../../../packs/non/dictionaries";
 import { fold } from "../../../packs/non/spelling";
@@ -16,8 +16,11 @@ import { pronounMorph } from "../../../packs/non/build/menota";
 import { AnalysisTable } from "../../../scripts/core/analyses";
 import { parseBellows } from "./lib/bellows";
 import { parseBugge } from "./lib/bugge";
+import { corrected } from "./lib/corrections";
 import { NameIndex, inflectedNameMorph, nameArticle, nameMorph, type NameGloss } from "./lib/names";
 import { NAMES } from "./names";
+import { sagaWork, type SagaLexicon } from "./lib/saga-work";
+import { SAGA_NAMES } from "./saga-names";
 import { identification, nameArticles } from "../../../scripts/core/names";
 import { eaeUnits, headText, parseEae } from "./lib/eae";
 import { ParadigmBuilder } from "../../../packs/non/build/paradigms";
@@ -115,7 +118,7 @@ function eaeSide(def: WorkDef, table: AnalysisTable): SourceUnit[] {
 /** An analysis table drawing candidates from the form index; Bugge's diplomatic texts match more loosely. */
 const analysisTable = (diplomatic: boolean) =>
   new AnalysisTable({
-    lookup: (surface) => index.get(surface, diplomatic), names: nameFor,
+    lookup: (surface) => corrected(surface, () => index.get(surface, diplomatic)), names: nameFor,
     morph: (lemma, morph) => pronounMorph(lemma, nameMorph(lemma, morph)),
   });
 
@@ -274,14 +277,10 @@ const stats: string[] = [];
 const paradigms = new ParadigmBuilder();
 const works: Work[] = [];
 
-for (const def of WORKS) {
-  const raw = await rawWork(def);
-  await Bun.write(join(ROOT, ".cache", "raw", `${def.slug}.json`), JSON.stringify(raw, null, 1));
-  const rows = await align(def, raw);
-  const work: Work = { slug: def.slug, rows, analyses: raw.analyses, notes: raw.notes, intro: raw.intro };
+/** Collects a work's lemmas, their classes and the names among them. */
+function record(work: Work): void {
   works.push(work);
-
-  for (const a of raw.analyses) {
+  for (const a of work.analyses) {
     usedLemmas.add(a[0]);
     paradigms.use(a);
     if (!lemmaMorph.has(a[0]) || a[2] === "e") lemmaMorph.set(a[0], a[1]);
@@ -301,6 +300,13 @@ for (const def of WORKS) {
     }
     if (upos === "PROPN" && a[2] !== "n") knownNames.add(a[0]);
   }
+}
+
+for (const def of WORKS) {
+  const raw = await rawWork(def);
+  await Bun.write(join(ROOT, ".cache", "raw", `${def.slug}.json`), JSON.stringify(raw, null, 1));
+  const rows = await align(def, raw);
+  record({ slug: def.slug, rows, analyses: raw.analyses, notes: raw.notes, intro: raw.intro });
   for (const row of rows) {
     for (const u of sourceUnits(row, "non")) {
       for (const line of u.lines) {
@@ -309,6 +315,8 @@ for (const def of WORKS) {
     }
   }
 }
+const eddaWorks = [...works];
+const eddaLemmas = new Set(usedLemmas);
 
 // Dictionary shards: corpus lemmas, plus the headwords needed to explain compounds.
 const zoegaEntries = JSON.parse(await read("lex/zoega.json")) as DictEntry[];
@@ -329,6 +337,27 @@ interface RawHit {
   via?: string;
   parts?: string[];
 }
+// The sagas are tagged by machine in modern spelling; their words are written as the poems' annotation and the
+// dictionaries write them.
+const spellingKey = (lemma: string) => (/^\p{Lu}/u.test(lemma) ? "^" : "") + fold(lemma);
+const spellings = new Map<string, string>();
+for (const word of zoegaEntries.map((e) => dictionaryHeadword(e.word))) {
+  if (!spellings.has(spellingKey(word))) spellings.set(spellingKey(word), word);
+}
+for (const lemma of editionClasses.keys()) spellings.set(spellingKey(lemma), lemma);
+const lexicon: SagaLexicon = {
+  isHeadword: (word) => zoega.has(fold(word)) || cv.has(fold(word)),
+  // The dictionaries write pt where Icelandic and Guðni Jónsson have ft ("eptir", "lopt").
+  spell: (lemma) => spellings.get(spellingKey(lemma)) ?? spellings.get(spellingKey(lemma.replace("ft", "pt"))) ?? lemma,
+  inflClass: (lemma) => parseMorph(classMorphs.get(lemma)?.get("VERB") ?? "").feats.InflClass?.[0],
+};
+for (const def of SAGAS) {
+  const work = sagaWork(def.slug, await read(def.text), await read(def.translation), def.headings, lexicon);
+  await Bun.write(join(ROOT, ".cache", "raw", `${def.slug}.json`), JSON.stringify(work, null, 1));
+  record(work);
+}
+const sagaWorks = works.slice(eddaWorks.length);
+
 const shards = new Map<string, RawHit>(); // fold(lemma) → hit
 const glosses = new Map<string, string>(); // `${lemma}\t${upos}` → gloss
 
@@ -544,16 +573,19 @@ for (const lemma of usedLemmas) {
     const suffix = suffixEntry(lemma)?.entries.zoega?.[0]?.sections[0]?.senses?.[0]?.gloss;
     let gloss = suffix ? suffix.replace(/<[^>]+>/g, "") : dictionaryGloss(hit, morph);
     const proper = parseMorph(morph).upos === "PROPN";
-    // A name described in names.ts needs no identification from Bellows.
-    const line = proper && Object.hasOwn(NAMES, lemma) ? NAMES[lemma]! : undefined;
-    const n = proper && !line ? names.glosses(lemma) : [];
+    // A name described in names.ts or saga-names.ts needs no identification from Bellows, whose index is of the Eddas.
+    const lines = !proper ? [] : [
+      ...(eddaLemmas.has(lemma) && Object.hasOwn(NAMES, lemma) ? [NAMES[lemma]!] : []),
+      ...(Object.hasOwn(SAGA_NAMES, lemma) ? [SAGA_NAMES[lemma]!] : []),
+    ];
+    const n = proper && !lines.length && eddaLemmas.has(lemma) ? names.glosses(lemma) : [];
     if (n.length) {
       hit.n = n;
       // A proper noun's own identification beats a gloss of the common word it shares a spelling with.
       gloss = [...new Set(n.map((e) => e.desc))].slice(0, 2).join("; ");
     }
-    if (line) gloss = identification(line);
-    if (!hit.z && !hit.c && !hit.w && !hit.n && !line) {
+    if (lines.length) gloss = [...new Set(lines.map(identification))].join("; ");
+    if (!hit.z && !hit.c && !hit.w && !hit.n && !lines.length) {
       const parts = compoundParts(lemma, morph);
       if (!parts) continue;
       hit.parts = parts.map((part) => part.word);
@@ -567,7 +599,11 @@ for (const lemma of usedLemmas) {
   }
 }
 const records = new Map([...shards].map(([k, hit]) => [k, shardRecord(hit)]));
-for (const [k, articles] of nameArticles(NAMES, works, "non", fold)) {
+const nameEntries = nameArticles(NAMES, eddaWorks, "non", fold);
+for (const [k, articles] of nameArticles(SAGA_NAMES, sagaWorks, "non", fold)) {
+  nameEntries.set(k, [...nameEntries.get(k) ?? [], ...articles]);
+}
+for (const [k, articles] of nameEntries) {
   records.set(k, { ...records.get(k), entries: { names: articles, ...records.get(k)?.entries } });
 }
 await outputs.writeShards("lex", records);

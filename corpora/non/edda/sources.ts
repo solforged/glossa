@@ -4,6 +4,8 @@
 // transcriptions (etext.old.no) for poems outside Codex Regius.
 // Poetic Edda (English): Henry Adams Bellows 1923 (Project Gutenberg #73533, public domain).
 // Prose Edda: Icelandic Wikisource (Guðni Jónsson text) and Arthur Gilchrist Brodeur 1916 (English Wikisource).
+// Sagas: Brennu-Njáls saga from the Saga Corpus of the Árni Magnússon Institute (CC BY 4.0, via the CLARIN-IS
+// repository) and Sir George Dasent's translation of 1861 (Project Gutenberg #17919, public domain).
 // Dictionaries: Zoëga's Concise Dictionary of Old Icelandic and Cleasby–Vigfusson (public domain, stscoundrel JSON
 // exports), and Wiktionary's Old Norse entries via kaikki.org (CC BY-SA 4.0). Live exports and rolling dumps are
 // pinned to the snapshot this build was verified against.
@@ -15,8 +17,11 @@ const ws = (host: string, title: string, revision: number, action: "render" | "r
 
 const BRODEUR = "The Prose Edda (1916 translation by Arthur Gilchrist Brodeur)";
 
-/** Cache path under .cache/sources/ → [URL, SHA-256]. Brodeur hashes exclude HTML comments (see pinnedPart). */
-export const SOURCES: Readonly<Record<string, readonly [url: string, sha256: string]>> = {
+/**
+ * Cache path under .cache/sources/ → [URL, SHA-256], or [URL of a zip archive, SHA-256 of its member, member]. Brodeur
+ * hashes exclude HTML comments (see pinnedPart).
+ */
+export const SOURCES: Readonly<Record<string, readonly [url: string, sha256: string, member?: string]>> = {
   // Poetic Edda, Old Norse: Eddukvæði electronic edition (EAE, 2024), CC BY-SA 4.0
   "eae/codex-regius.xml": [
     "https://menotag.ku.dk/q?o=menotageditionxmldownload&id=7&type=orig",
@@ -89,6 +94,16 @@ export const SOURCES: Readonly<Record<string, readonly [url: string, sha256: str
   "brodeur/skaldskaparmal.html": [
     ws("en.wikisource.org", `${BRODEUR}/Skáldskaparmál`, 13284439, "render"),
     "175113df8ecb13337992343f19e896837343a846e9401f76a66b6eb343660163",
+  ],
+  // Sagas
+  "sagas/njala.xml": [
+    "https://repository.clarin.is/repository/xmlui/bitstream/handle/20.500.12537/32/Saga%20Corpus.zip?sequence=1&isAllowed=y",
+    "e301d141aa1b8c2223a0b156c0b1aee9a2d9908a7297f9ac58d3bd2c0f6eafb7",
+    "Saga Corpus/F04.xml",
+  ],
+  "sagas/njala-dasent.txt": [
+    "https://www.gutenberg.org/cache/epub/17919/pg17919.txt",
+    "6d1fc58dfb48447c29f7a6804a92d9d60a1e6bd14fd17267a9a72b3e51c0def1",
   ],
   // Dictionaries
   "lex/zoega.json": [
