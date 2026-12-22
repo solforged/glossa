@@ -14,6 +14,7 @@ export const mendGreek = (xml: string): string => xml
 export const ANNOTATION: ProseAnnotation = {
   // Perseus keeps digits from its digitization, words run together or broken in two, and misprints.
   TEXT_FIXES: {
+    "Arr. Anab. 4.5.7": [["Ἀνδρομάχῳ μάχῳ", "Ἀνδρομάχῳ"]],
     "Arr. Anab. 1.25.1": [["ἐπιβο9υλεύειν", "ἐπιβουλεύειν"]],
     "Arr. Anab. 3.3.4": [["οἷς2τισιν", "οἷστισιν"]],
     "Arr. Anab. 3.10.2": [["νικῆσαἰ λέξανδρον", "νικῆσαι Ἀλέξανδρον"]],
@@ -68,6 +69,8 @@ export const ANNOTATION: ProseAnnotation = {
     "Arr. Ind. 3.7 ἕσπέρην": [{ lemma: "ἑσπέρα", postag: "n-s---fa-" }],
   },
   LEMMA_FIXES: {
+    "Πύλης": "Πύλαι", "Μακεδ \u0301νιος": "Μακεδονικός", "Ἡρώ": "ἥρως", "Δ\u0314": "διά",
+    "Φρ\u0301γαδασμαι": "Φραδασμένης", "ἀναδράω": "Ἄνδρων",
     "* \u0301ʼαλινδα": "Ἄλινδα",
     "εἴωθα": "ἔθω", "διεκπίτνω": "διεκπίπτω", "κατοράω": "καθοράω", "τῆν": "ὁ", "ἀποκλῄζω": "ἀποκλείω",
     "ναύσταθμος": "ναύσταθμον", "ἱκετηρία": "ἱκετήριος", "κά̓κες": "ἐκεῖνος", "ἐπανακέω": "ἐπανήκω",
@@ -103,7 +106,7 @@ export const ANNOTATION: ProseAnnotation = {
     "Arr. Anab. 1.9.4 τῆς": { lemma: "ὁ", postag: "l-s---fg-" },
     "Arr. Anab. 2.4.7 τὸν": { lemma: "ὁ", postag: "l-s---ma-" },
   },
-  EXTRA: {},
+  EXTRA: { "Arr. Anab. 4.5.7 μάχῳ": "a repeated end of Ἀνδρομάχῳ" },
   SECTION_NUMBERS: {},
   ENGLISH_SPLITS: {},
   ENGLISH_JOINS: {},

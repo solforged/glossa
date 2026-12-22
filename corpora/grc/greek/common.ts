@@ -7,13 +7,28 @@ import { agdtMorph, type AgdtWord } from "../../../packs/grc/build/agdt";
 import { GRC_CACHE } from "../../../packs/grc/build/sources";
 import { lemmaSpelling } from "../../../packs/grc/build/spellings";
 import type { Analysis, Work } from "../../../scripts/core/types";
+import { ENGLISH_SLIPS } from "./english-slips";
 
 /** The reader's cache: the dictionaries and the Wiktionary dump, and each collection's sources under its id. */
 export const CACHE = GRC_CACHE;
 
-/** Reads a cached source of a collection (or, with no collection, of the reader) by its path under the cache. */
-export const cached = (collection?: string) => (rel: string): Promise<string> =>
-  Bun.file(collection ? join(CACHE, collection, rel) : join(CACHE, rel)).text();
+/**
+ * Reads a cached source of a collection (or, with no collection, of the reader) by its path under the cache, with its
+ * slips mended (english-slips.ts).
+ */
+export const cached = (collection?: string) => async (rel: string): Promise<string> => {
+  const path = collection ? join(collection, rel) : rel;
+  let text = await Bun.file(join(CACHE, path)).text();
+  for (const [from, to] of ENGLISH_SLIPS[path] ?? []) {
+    if (text.split(from).length !== 2) throw new Error(`${path}: the slip "${from}" does not stand in the file once`);
+    text = text.replace(from, () => to);
+    mended.add(path);
+  }
+  return text;
+};
+
+/** The files that have been read with their slips mended: the reader's build checks that every one has. */
+export const mended = new Set<string>();
 
 /** What a collection's build gives the reader's. */
 export interface CollectionBuild {

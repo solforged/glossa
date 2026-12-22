@@ -10,7 +10,7 @@ export const PAGE_FIXES: Readonly<Record<string, readonly (readonly [string, str
   "5": [['NAME="4242.3"', 'NAME="42.3"']],
   "11": [["NAME=6>", 'NAME="3.6">']],
   "12": [['NAME="2.3">2<', 'NAME="2.2">2<']],
-  "16": [['NAME="15.5"', 'NAME="14.5"']],
+  "16": [['NAME="15.5"', 'NAME="14.5"'], ["pIckard-Cambridge", "Pickard-Cambridge"]],
 };
 
 export const ANNOTATION: ProseAnnotation = {
@@ -50,8 +50,14 @@ export const ANNOTATION: ProseAnnotation = {
     "Diod. 19.53.8": [["ἐκπολιορκήσασκατέσκαψεν", "ἐκπολιορκήσας κατέσκαψεν"]],
     "Diod. 19.84.8": [["Πτολε- μαῖον", "Πτολεμαῖον"]],
     "Diod. 20.23.1": [["εἰς2βολὰς", "εἰσβολὰς"]],
+    "Diod. 14.55.4": [["Πάνορμονκαὶ", "Πάνορμον καὶ"]],
+    "Diod. 15.76.3": [["Λακωνικὸσκαὶ", "Λακωνικὸς καὶ"]],
+    "Diod. 17.1.4": [["Ἀσίανσχεδὸν", "Ἀσίαν σχεδὸν"]],
   },
   VARIANTS: {
+    "Diod. 14.55.4 Πάνορμον": "Πάνορμονκαὶ", // GLAUx joins Πάνορμον καὶ (MISSING)
+    "Diod. 15.76.3 Λακωνικὸς": "Λακωνικὸσκαὶ",
+    "Diod. 17.1.4 Ἀσίαν": "Ἀσίανσχεδὸν",
     "Diod. 1.74.7 συντρέχοντες": "σνντρέχοντες", // Perseus's misprint
     // GLAUx keeps the raised point before the word.
     "Diod. 13.62.4 τῶν": "·τῶν",
@@ -60,7 +66,11 @@ export const ANNOTATION: ProseAnnotation = {
     "Diod. 1.98.7 μερίσαντες": "μερίσντες", // GLAUx's slip
   },
   TAG_PATCHES: {
+    "Diod. 16.69.2 Καρῶν": [{ lemma: "Κάρ", postag: "n-p---mg-" }],
     "Diod. 2.18.6 τῶν": [{ lemma: "ὁ" }],
+    "Diod. 14.55.4 Πάνορμον": [{ lemma: "Πάνορμος", postag: "n-s---ma-" }],
+    "Diod. 15.76.3 Λακωνικὸς": [{ lemma: "Λακωνικός", postag: "a-s---mn-" }],
+    "Diod. 17.1.4 Ἀσίαν": [{ lemma: "Ἀσία", postag: "n-s---fa-" }],
     "Diod. 4.33.11 ἀπὸ": [{ lemma: "ἀπό", postag: "r--------" }],
     "Diod. 17.28.5 αὐτοὶδὲ": [{ lemma: "αὐτός" }],
     "Diod. 18.25.5 τοῖς": [{ lemma: "ὁ" }],
@@ -76,6 +86,7 @@ export const ANNOTATION: ProseAnnotation = {
     "Diod. 1.98.10 ῤηθέντα": [{ lemma: "ἐρῶ" }],
   },
   LEMMA_FIXES: {
+    "Μακεδ \u0301νιος": "Μακεδονικός", "Ἐστρατιήγω": "στρατηγέω", "Ἐλλήνιος": "Ἑλληνίς",
     "περιπεπόννυμι": "περιποιέω", "εἴωθα": "ἔθω", "ἀπάλλυμαι": "ἀπόλλυμι",
     "λύκων": "λύκος", "δύσειδβολος": "δύσβολος",
     "κιννάβαρις": "κιννάβαρι", "μάλωτος": "μαλλωτός", "προνοοῦμαι": "προνοέω", "ἄληλος": "ἀλλήλων",
@@ -142,7 +153,11 @@ export const ANNOTATION: ProseAnnotation = {
     "συναποχωρέω": "to withdraw together", "ἀντίστραπτος": "turned to face the other way",
     "παστοφόρος": "pastophorus, one of the Egyptian priests who carried the shrines of the gods in procession",
   },
-  MISSING: {},
+  MISSING: {
+    "Diod. 14.55.4 καὶ": { lemma: "καί", postag: "c--------" },
+    "Diod. 15.76.3 καὶ": { lemma: "καί", postag: "c--------" },
+    "Diod. 17.1.4 σχεδὸν": { lemma: "σχεδόν", postag: "d--------" },
+  },
   EXTRA: {},
   // Where the Loeb's English divides 4.45 finer than Vogel's Greek, and its 53.3 begins where the Greek's 53.4 does.
   SECTION_NUMBERS: {

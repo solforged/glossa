@@ -49,7 +49,10 @@ const BROKEN: Readonly<Record<string, readonly [string, string]>> = {
 
 export const ANNOTATION: ProseAnnotation = {
   TEXT_FIXES: {
+    "Epict. Diss. 1.1.30": [["φυγῇ,,", "φυγῇ,"]],
     "Epict. Diss. 1.2.23": [["περὶ στάσει", "περιστάσει"]],
+    "Epict. Diss. 3.26.13": [["ἐστιν;,", "ἐστιν;"]],
+    "Epict. Diss. 4.8.23": [["φιλόσοφος;;", "φιλόσοφος;"]],
     "Epict. Diss. 1.9.5": [["ἐπι πεπλεγμένα", "ἐπιπεπλεγμένα"]],
     "Epict. Diss. 2.17.37": [["1εἰς", "εἰς"]], // a stray footnote number
     "Epict. Diss. 2.2.15": [["ἐπεί τ οι", "ἐπεί τοι"]],
@@ -75,6 +78,7 @@ export const ANNOTATION: ProseAnnotation = {
     ...Object.fromEntries(Object.entries(BROKEN).map(([key, [lemma, postag]]) => [key, [{ lemma, postag }]])),
   },
   LEMMA_FIXES: {
+    "Ἀλλέ": "ἀλλά",
     "βουλεύομαι": "βουλεύω", "γηράω": "γηράσκω", "δείξιͅσμι": "δείκνυμι", "διακατακάθημαι": "διακάθημαι",
     "δούλη": "δοῦλος", "εἴθισμαι": "ἐθίζω", "εἴωθα": "ἔθω", "εὐπατριδοῦς": "εὐπατρίδης", "εὐρούσος": "εὔρους",
     "εὔρουν": "εὔρους", "εὐτάκτως": "εὔτακτος", "ζημιώςζω": "ζημιόω", "κακόρυγχος": "κακόρρυγχος",

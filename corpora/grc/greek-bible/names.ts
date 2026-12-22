@@ -809,4 +809,9 @@ export const NAMES: Readonly<Record<string, string>> = {
   "Ἀκύλας": "Aquila, a Jewish tentmaker from Pontus, fellow worker of Paul with his wife Priscilla. They have left Rome for Corinth (Acts 18.2), and Paul sends them greetings (Rom 16.3).",
   "Πρίσκα": "Prisca or Priscilla, wife of Aquila and fellow worker of Paul. She leaves Rome with her husband (Acts 18.2), and Paul greets them as helpers (Rom 16.3).",
   "Λαοδίκεια": "Laodicea, a rich city of southwestern Asia Minor near Colossae. Paul is concerned for the believers there (Col 2.1), and it is one of the seven churches (Rev 1.11).",
+  "Ἀντίπατρος": "Antipater, son of Jason, Jewish envoy.",
+  "Κόϊντος": "Quintus, a Roman first name.",
+  "Μάνιος": "Manius, a Roman name.",
+  "Ξέρξης": "Xerxes (Ahasuerus), king of Persia.",
+  "Ὑδάσπης": "Hydaspes, a river in the east.",
 };

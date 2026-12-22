@@ -3,6 +3,7 @@
 // footnotes ("==Footnotes=="). Wikisource preserves inline footnote numbers attached directly to the preceding word or
 // punctuation (with two omitted in OCR, #39 in ch. 20 and #87 in ch. 33, and #55 fused onto "70055"); we strip them in
 // strict sequential order 1..184 and attach each note's HTML to its chapter.
+import { tidyEnglish } from "../lib/english";
 import type { Section } from "../lib/prose";
 import { esc } from "../../../../scripts/core/html";
 
@@ -13,7 +14,7 @@ const curly = (text: string): string =>
 
 /** A footnote's plain text as HTML, tagging embedded Greek runs with lang="grc". */
 function noteHtml(raw: string): string {
-  return curly(esc(raw.replace(/\s+/gu, " ").trim())
+  return curly(esc(tidyEnglish(raw))
     .replace(/'''([^]*?)'''/gu, "<b>$1</b>")
     .replace(/''([^]*?)''/gu, "<i>$1</i>"))
     .replace(/[\p{Script=Greek}][\p{Script=Greek}\p{M}’ʼ]*(?:[\s,.·;:]+[\p{Script=Greek}][\p{Script=Greek}\p{M}’ʼ]*)*/gu,
@@ -98,7 +99,7 @@ export function parseKenyon(json: string, what: string): Section<string>[] {
 
     const blocks = cleaned
       .split(/\n\s*\n/u)
-      .map((p) => curly(p.replace(/''+/gu, "").replace(/\s+/gu, " ").trim()).replace(/\s+([,.;:!?])/gu, "$1"))
+      .map((p) => curly(tidyEnglish(p.replace(/''+/gu, ""))))
       .filter(Boolean)
       .map((text) => ({ kind: "prose" as const, text }));
     if (!blocks.length) throw new Error(`${what} ${chapNum}: empty chapter`);

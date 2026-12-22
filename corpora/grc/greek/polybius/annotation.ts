@@ -51,7 +51,9 @@ const whole = (match: string): string => {
 /** Mends the Greek file's text nodes; the editors' headings and Latin glosses are not Polybius's words. */
 export const mendGreek = (xml: string): string => xml
   .replace(/<head[^>]*>[\s\S]*?<\/head>/gu, "")
-  .replace(/<p>\s*<foreign xml:lang="lat">(?:(?!<\/p>)[\s\S])*<\/foreign>\s*<\/p>/gu, "")
+  .replace(/<p>\s*<foreign xml:lang="lat">(?:(?!<\/p>)[\s\S])*<\/foreign>\s*(?:—\s*)?<\/p>/gu, "")
+  // A bracketed reference after a sentence takes its own point with it.
+  .replace(/([.;·]\s*)\[(?:(?!\]|\[|<\/p>)[\s\S])*?<foreign xml:lang="lat">(?:(?!\]|\[|<\/p>)[\s\S])*\]\./gu, "$1")
   .replace(/\[(?:(?!\]|\[|<\/p>)[\s\S])*?<foreign xml:lang="lat">(?:(?!\]|\[|<\/p>)[\s\S])*\]/gu, "")
   .replace(/<foreign xml:lang="lat">[\s\S]*?<\/foreign>/gu, "")
   .replace(/(?<=>)[^<]+/gu, mendText)
@@ -65,13 +67,18 @@ const renumber = (from: string, to: string, last: number): (readonly [string, st
 /** Slips in the markup of LacusCurtius's pages, by book: [as a page has it, as meant] (lib/thayer.ts). */
 export const PAGE_FIXES: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
   "1": [['NAME="5.8">8<', 'NAME="5.3">3<']],
-  "3": [['NAME="103103.', 'NAME="103.']],
+  "3": [['NAME="103103.', 'NAME="103.'],
+    // The page skips from one "eight hundred and" to the next.
+    ['thirteen thousand eight hundred and <SPAN CLASS="whole">seventy</SPAN> Balearians',
+      'thirteen thousand eight hundred and fifty foot, and also eight hundred and <SPAN CLASS="whole">seventy</SPAN> Balearians']],
   "11": renumber("19a", "18a", 3),
   "12": [...renumber("26e", "27a", 4), ...renumber("28a", "28b", 10)],
   "14": [['NAME="6.1">1</A>\u00a0The Carthaginians', 'NAME="6.6">6</A>\u00a0The Carthaginians']],
   "15": [['NAME="32.19">19</A>\u00a0When the king', 'NAME="32.9">9</A>\u00a0When the king']],
   "18": renumber("40a", "41a", 1),
   "30": [['NAME="9.8">8</A>\u00a0When Aemilius', 'NAME="9.18">18</A>\u00a0When Aemilius']],
+  "4": [["— n owing", "— owing"]],
+  "9": [['military preparations.\xa0.\xa0.<SPAN CLASS="emend">.</SPAN>', 'military preparations.\xa0.\xa0.\xa0<SPAN CLASS="emend">.</SPAN>']],
 };
 
 export const ANNOTATION: ProseAnnotation = {
@@ -81,6 +88,9 @@ export const ANNOTATION: ProseAnnotation = {
     "Polyb. 1.59.1": [["ὁμοίως δὲ Ῥωμαῖοι", "ὅμως δὲ Ῥωμαῖοι"]],
     "Polyb. 7.14d.1": [["εἰς2πλέοντι", "εἰσπλέοντι"]],
     "Polyb. 8.10.4": [["[ἐπι]γραφή", "ἐπιγραφή"]],
+    // Paton's English goes on where Perseus's Greek stops: Athenaeus on Timaeus, and the rest of the treaty.
+    "Polyb. 12.6.6": [["Λοκροῖς.", "Λοκροῖς. […]"]],
+    "Polyb. 21.43.5": [["καὶ χώρας", "καὶ χώρας […]"]],
     "Polyb. 21.47.1": [["… δι …", "…"], ["… ς πράξεις", "… πράξεις"]],
     "Polyb. 22.16.1": [["〈ανου〉ς", "ανθρώπους"], ["ανους … τα του", "ανουστατου"]],
     "Polyb. 29.12.10": [["οιον ει τ", "οιονειτ"]],
@@ -124,6 +134,7 @@ export const ANNOTATION: ProseAnnotation = {
     "Polyb. 38.21.1 ουτ": [],
   },
   LEMMA_FIXES: {
+    "Πύλης": "Πύλαι", "χει": "χειρισμός",
     "μέγῃ’": "μέγας",
     "εἴωθα": "ἔθω", "συστραεύω": "συστρατεύω", "τοιγαροῦν": "τοιγάρ", "προνοοῦμαι": "προνοέω",
     "τηλίκαυτος": "τηλικοῦτος", "μεταμελέω": "μεταμέλομαι", "μεταμελέομαι": "μεταμέλομαι", "παρασχάω": "παρέχω",
@@ -207,7 +218,22 @@ export const ANNOTATION: ProseAnnotation = {
     "Polyb. 2.23.11": "10", "Polyb. 2.23.12": "11", "Polyb. 2.23.13": "12", "Polyb. 2.23.14": "13",
     "Polyb. 14.12.5": "6",
   },
-  ENGLISH_SPLITS: {},
+  // LacusCurtius sets these sections' numbers late or early, or not at all.
+  ENGLISH_SPLITS: {
+    "Polyb. 1.36.3": "for brilliant and exceptional",
+    "Polyb. 2.43.5": "In the same term of office", "Polyb. 2.43.6": "These events took place",
+    "Polyb. 2.43.7": "Having in so short a space",
+    "Polyb. 2.61.6": "praise and honourable mention",
+    "Polyb. 3.33.10": "Iberian Oretes", "Polyb. 3.33.11": "a popular appellation",
+    "Polyb. 3.72.9": "while he divided his cavalry", "Polyb. 3.72.10": "Tiberius now recalled",
+    "Polyb. 3.72.11": "He drew up his infantry",
+    "Polyb. 5.34.4": "showing himself as regards",
+    "Polyb. 5.84.3": "The way in which these animals", "Polyb. 5.84.4": "and then, when he has once",
+    "Polyb. 14.9.10": "They also advised", "Polyb. 14.9.11": "There were several debates",
+    "Polyb. 18.50.2": "Their arrival was at once", "Polyb. 18.50.3": "Hegesianax and Lysias",
+    "Polyb. 18.50.4": "In the unofficial interviews", "Polyb. 18.50.5": "For Lucius Cornelius",
+    "Polyb. 20.6.3": "the populace thus learning",
+  },
   ENGLISH_JOINS: {
     "Polyb. 3.50.9": "printed with section 8", "Polyb. 10.11.9": "printed with section 8",
     ...Object.fromEntries(["30.26.6", "30.26.7", "30.26.8", "30.26.9"].map((s) => [`Polyb. ${s}`, "printed with section 5"])),
@@ -217,10 +243,6 @@ export const ANNOTATION: ProseAnnotation = {
     "Polyb. 27.12.2": "printed with section 1", "Polyb. 27.12.3": "printed with section 1",
   },
   SKIPPED: {},
-  // Single words, place names and scraps that Paton prints without a translation.
-  UNTRANSLATED: Object.fromEntries(["6.1", "6.11a", "6.11b", "6.59", "7.14b", "7.14c", "7.14d", "8.3a", "8.8a", "8.14b",
-    "8.38b", "9.44", "9.45", "12.1", "13.10", "16.40", "21.40", "21.47", "22.1", "22.2", "24.4", "25.1"]
-    .map((chapter) => [`Polyb. ${chapter}`, "Paton gives no translation"])),
   ENGLISH_ONLY: {
     "Polyb. 30.26.5": "Perseus's Greek stops at section 3",
     "Polyb. 33.2.1": "from Aulus Gellius, in Latin", "Polyb. 33.2.9": "from Aulus Gellius, in Latin",

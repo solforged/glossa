@@ -293,6 +293,7 @@ export const MISSING: Readonly<Record<string, Required<Patch>>> = {
 
 /** GLAUx lemmas no dictionary here lists under that spelling, by GLAUx's lemma: the headword. Applied to every token. */
 export const LEMMA_FIXES: Readonly<Record<string, string>> = {
+  "Ἀϊδόσδε": "Ἄϊδόσδε",
   "μεταλέγω": "μετεῖπον", // Epic μετέειπε, as in Hesiod: the dictionaries list the aorist
   "ἀπρίατος": "ἀπριάτην", // the adverb (ἀπριάτην ἀνάποινον, Il. 1.99), which the dictionaries list under this form
   "συμφράζω": "συμφράζομαι", // the dictionaries list the middle, as in Hesiod

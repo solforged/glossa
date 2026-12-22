@@ -43,7 +43,7 @@ const ARISTOPHANES: GlauxTextCollection = {
   noteKey: "tr",
   works: aristophanes.works.map((info) => {
     const slug = info.slug as AristophanesWork;
-    const { cast, book, pins, joined = [], parts } = PLAYS[slug];
+    const { cast, book, pins, joined = [], added = [], parts } = PLAYS[slug];
     return {
       info, glaux: glauxFile(slug), verse: true as const, parts,
       english: async (tokens) => {
@@ -56,6 +56,11 @@ const ARISTOPHANES: GlauxTextCollection = {
         const speeches = book
           ? gutenbergSpeeches(edition, book, Object.keys(cast), info.abbr)
           : perseusSpeeches(edition, info.abbr);
+        for (const { before, speaker, text } of added) {
+          const at = speeches.findIndex((speech) => speech.paragraphs[0]!.startsWith(before));
+          if (at < 0) throw new Error(`${info.abbr}: no speech opens ${JSON.stringify(before)}`);
+          speeches.splice(at, 0, { speaker, paragraphs: [text] });
+        }
         return translationOf(turns, speeches, align(turns, speeches, cast, pins, new Set([...breaks].map(Number)), info.abbr));
       },
     };

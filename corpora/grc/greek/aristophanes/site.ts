@@ -81,7 +81,8 @@ export const aristophanes: Collection = {
     `and W. M. Geldart’s Oxford text, 1906–07, public domain), tokenized and annotated by GLAUx 2.1 (${CC_BY_SA}). ` +
     "The English: the <i>Clouds</i> in William James Hickie’s translation (1853); the other plays in the anonymous " +
     "translation of <i>The Eleven Comedies</i> (1912), the <i>Lysistrata</i> and <i>Frogs</i> as Project Gutenberg " +
-    "publishes it and the rest as the Perseus Digital Library does, in places revised by Eugene O’Neill, Jr. (1938).",
+    "publishes it and the rest as the Perseus Digital Library does, in places revised by Eugene O’Neill, Jr. (1938); " +
+    "the few lines of the <i>Frogs</i> it leaves out are in the reader’s own English.",
   works: PLAYS.map(([slug, abbr, title, translation, checked, summary]) => ({
     slug,
     abbr,

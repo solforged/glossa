@@ -1,7 +1,8 @@
 // Each play of Aristophanes: who the translation's speakers are in the Greek (`cast`, english.ts), where the
 // reviewer pins a speech the alignment would set elsewhere (`pins`: the Greek line, the speech's opening words),
-// lines that must share a row because the translation gives them in another order (`joined`: first and last), and
-// the play's parts with the line each begins at, the outline of the play.
+// lines that must share a row because the translation gives them in another order or in one sentence (`joined`: first
+// and last), speeches the translation leaves out, in the reader's own English (`added`), and the play's parts with the
+// line each begins at, the outline of the play.
 import type { Cast } from "./english";
 import type { AristophanesWork } from "./sources";
 
@@ -11,6 +12,8 @@ export interface Play {
   book?: string;
   pins?: readonly (readonly [line: number, opening: string])[];
   joined?: readonly (readonly [first: number, last: number])[];
+  /** Each before the speech that opens with `before`. */
+  added?: readonly { before: string; speaker: string; text: string }[];
   parts: readonly (readonly [line: string, title: string])[];
 }
 
@@ -160,6 +163,7 @@ export const PLAYS: Readonly<Record<AristophanesWork, Play>> = {
       "Informer": "ΣΥΚΟΦΑΝΤΗΣ", "Prometheus": "ΠΡΟΜΗΘΕΥΣ", "Poseidon": "ΠΟΣΕΙΔΩΝ", "Triballus": "ΤΡΙΒΑΛΛΟΣ",
       "Heracles": "ΗΡΑΚΛΗΣ",
     },
+    joined: [[1565, 1572]],
     parts: [
       ["1", "Prologue: two Athenians find Tereus the hoopoe"],
       ["268", "Parodos: the birds assemble"],
@@ -226,6 +230,11 @@ export const PLAYS: Readonly<Record<AristophanesWork, Play>> = {
       [444, "And now do ye"], [559, "And then, alas! the fresh cheese"], [565, "By the gods, yes"], [569, "Run quick and call Cleon"],
       [570, "And you, should you run"], [574, "And I in hurling you"], [575, "And I in slitting"], [927, "There was no comprehending"],
       [948, "Then, starting with the very first verse"],
+    ],
+    joined: [[313, 315], [937, 945]],
+    added: [
+      { before: "Can I be the son of Alcmena", speaker: "XANTHIAS", text: "I know, I know what you are after; stop, stop that talk. I will not be Heracles again." },
+      { before: "Can I be the son of Alcmena", speaker: "DIONYSUS", text: "Oh! don't say that, my dear little Xanthias." },
     ],
     cast: {
       "XANTHIAS": "ΞΑΝΘΙΑΣ", "DIONYSUS": "ΔΙΟΝΥΣΟΣ", "HERACLES": "ΗΡΑΚΛΗΣ", "DEAD MAN": "ΝΕΚΡΟΣ", "CHARON": "ΧΑΡΩΝ",

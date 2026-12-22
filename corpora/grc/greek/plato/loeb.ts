@@ -2,7 +2,8 @@
 // or a quotation, are what GLAUx cites. One section may finish one letter and open the next.
 import type { Element, Node } from "@xmldom/xmldom";
 import type { Translation } from "../../../../scripts/core/translation";
-import { children, collapse, isElement, marked, noteHtml, quotationMarks, workDiv } from "../lib/prose";
+import { children, isElement, marked, noteHtml, quotationMarks, workDiv } from "../lib/prose";
+import { BREAK, tidyEnglish } from "../lib/english";
 
 const section = (id: string) => `<milestone unit="section" n="${id}"/>`;
 const supplement = "<note>Glossa: the bracketed text is supplied from the Greek (AI-assisted draft), not part of the Perseus English.</note>";
@@ -78,8 +79,12 @@ function readBook(root: Element, slug: string): Translation {
     return row;
   };
   const paragraph = () => {
-    const value = marked(collapse(text)).replace(/\s+([,.;:!?])/gu, "$1");
-    text = "";
+    let value = tidyEnglish(marked(text));
+    // The mark of a quotation whose first paragraph opens next goes with that paragraph.
+    const opening = /[“‘]*$/u.exec(value)![0];
+    value = value.slice(0, value.length - opening.length).trimEnd();
+    if (!value && opening) return;
+    text = opening;
     if (!value) return;
     current().paragraphs.push(speaker ? { text: value, speaker } : { text: value });
     speaker = undefined;
@@ -107,6 +112,7 @@ function readBook(root: Element, slug: string): Translation {
         break;
       case "milestone": {
         const unit = node.getAttribute("unit");
+        text += BREAK;
         if (unit === "para") paragraph();
         if (unit !== "section") return;
         const id = node.getAttribute("n");
@@ -129,11 +135,16 @@ function readBook(root: Element, slug: string): Translation {
       case "gap": text += "…"; return;
       case "note": case "bibl": {
         const note = noteHtml(node, marks, slug);
+        text += BREAK;
         if (note) current().notes.push(note); // Meno 81b has an empty bibliographic tag after the verse.
         return;
       }
-      case "cit": case "placeName": case "title": case "foreign": case "gloss": case "term":
-      case "date": case "name": case "emph": case "corr": case "add": case "supplied": case "hi": break;
+      case "cit": case "placeName": case "title": case "foreign": case "gloss": case "term": case "emph": case "hi":
+        text += BREAK; // set against the words around it with no space
+        children(node).forEach(walk);
+        text += BREAK;
+        return;
+      case "date": case "name": case "corr": case "add": case "supplied": break;
       default: throw new Error(`${slug}: unexpected translation element ${node.localName}`);
     }
     children(node).forEach(walk);

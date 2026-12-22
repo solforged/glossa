@@ -16,7 +16,8 @@ import type { GreekParadigm } from "../../../packs/grc/paradigm";
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
 import { sourceUnits, type Work } from "../../../scripts/core/types";
 import { COLLECTIONS } from "./collections";
-import { cached, labelled } from "./common";
+import { cached, labelled, mended } from "./common";
+import { ENGLISH_SLIPS } from "./english-slips";
 import { NAMES } from "./names";
 import { site } from "./site";
 
@@ -41,6 +42,8 @@ for (const { id, build } of COLLECTIONS) {
   if (id === "homer") homeric = built.lemmaTokens;
   summaries.push(`${id}:`, ...built.summary);
 }
+const unread = Object.keys(ENGLISH_SLIPS).filter((path) => !mended.has(path));
+if (unread.length) throw new Error(`ENGLISH_SLIPS of files no build reads: ${unread.join(", ")}`);
 if (site.works.map((w) => w.slug).join() !== works.map((w) => w.slug).join()) throw new Error("The site lists other works than those built");
 
 const { records, glosses, summary: lookupSummary } = await lookUpLemmas({

@@ -441,7 +441,7 @@ export const ANNOTATION: ProseAnnotation = {
     "Joseph. Ap. 1.281": "But now that he was not subject in his body",
     "Joseph. Ap. 1.282": "nay, more, if any one of their disease be healed",
     "Joseph. Ap. 1.283": "although it were to be expected that, on the contrary",
-    "Joseph. Ap. 1.284": "Nor;was it only those leprous people",
+    "Joseph. Ap. 1.284": "Nor was it only those leprous people",
     "Joseph. Ap. 1.285": "How can it then be supposed that Moses",
     "Joseph. Ap. 1.286": "Nor indeed is that other notion of Manetho",
     "Joseph. Ap. 1.287": "I think, therefore, I have made it sufficiently evident",

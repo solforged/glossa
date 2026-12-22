@@ -3,6 +3,7 @@
 // them. Murray's prose is not line for line: Perseus also records, every fifth line, the point in his English where that
 // line is reached. Those marks fall mid-sentence; rows.ts reads them to place a sentence of his at a Greek line.
 import { DOMParser, type Element, type Node } from "@xmldom/xmldom";
+import { tidyEnglish } from "../../lib/english";
 
 export interface GreekLine {
   n: number;
@@ -146,7 +147,7 @@ export function parseEnglish(xml: string, book: number, newlines: "paragraphs" |
       text += "\n";
       walk(p);
     }
-    const paragraphs = text.split("\n").map(collapse).filter(Boolean);
+    const paragraphs = text.split("\n").map(tidyEnglish).filter(Boolean);
     cards.push({ start: Number(div.getAttribute("n")), paragraphs, marks });
   }
   for (const [i, card] of cards.entries()) {

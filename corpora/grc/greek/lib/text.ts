@@ -17,6 +17,14 @@ export interface Text {
   kinds: SpanKind[];
 }
 
+/**
+ * Whether a letter `c` stands against a comma, semicolon or raised dot that closes a word, where the file left the space
+ * out ("ἐξηνδραποδίσαντο,τὴν"); ὅ,τι and ὅ,τε are printed so.
+ */
+export const gluedMark = (before: string | undefined, mark: string | undefined, c: string): boolean =>
+  (mark === "," || mark === ";" || mark === "·") && /\p{L}/u.test(c) && /[\p{L}\p{M}]/u.test(before ?? "")
+  && !(c === "τ" && /[ὅὃὍὋ]/u.test(before!));
+
 export const textOf = (spans: readonly Span[]): Text => {
   const chars: string[] = [];
   const kinds: SpanKind[] = [];

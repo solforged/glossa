@@ -260,6 +260,7 @@ const MISREAD: Readonly<Record<string, readonly [string, Patch | null]>> = {
   "Plut. Sull. 29.5 ἀφήσοντες": ["ἀφ’", { lemma: "ἀφίημι", postag: "v-pfpamn-" }], // ἀφʼ; σοντες
   "Plut. Cim. 5.4 πρὸς": ["πρὸστὰς", { lemma: "πρός", postag: "r--------" }], // GLAUx joins πρὸς τὰς (MISSING)
   "Plut. Cim. 6.5 σπασάμενον": ["σπασάμενοντὸ", { lemma: "σπάω", postag: "v-sapmma-" }], // GLAUx joins σπασάμενον τὸ (MISSING)
+  "Plut. Cim. 15.3 Ἑλλήνων": ["Ἑλλήνωνπαρῆλθε", { lemma: "Ἕλλην", postag: "n-p---mg-" }], // joins Ἑλλήνων παρῆλθε (MISSING)
   "Plut. Luc. 20.4 ἐζημίωσεν": ["ἐξημίωσεν", { lemma: "ζημιόω" }],
   "Plut. Luc. 21.7 ἀμυνεῖσθαι": ["ἀμυνεῖθαι", { lemma: "ἀμύνω" }],
   "Plut. Luc. 27.2 τέσσαρας": ["τέσσσαρας", { lemma: "τέσσαρες" }],
@@ -323,6 +324,7 @@ const MISREAD: Readonly<Record<string, readonly [string, Patch | null]>> = {
 
 /** Words Perseus runs together, by section: the words, which are printed without the space. */
 const RUN_TOGETHER: Readonly<Record<string, readonly string[]>> = {
+  "Plut. Cim. 15.3": ["Ἑλλήνων παρῆλθε"],
   "Plut. Fab. 19.1": ["Ἀννίβαν ἐπύθοντο"],
   "Plut. Fab. 26.2": ["μὲν οὖν"],
   "Plut. Marc. 26.4": ["ἀποθανεῖν Ῥωμαίων"],
@@ -397,6 +399,11 @@ const RUN_TOGETHER: Readonly<Record<string, readonly string[]>> = {
 };
 
 const TEXT_FIXES: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
+  // Marks Perseus doubles, or sets beside a question mark of its own
+  "Plut. Brut. 9.4": [["δή;,", "δή,"]],
+  "Plut. Phil. 10.6": [[",,", ","]],
+  "Plut. Eum. 16.2": [[",,", ","]],
+  "Plut. De Is. et Os. 79": [["ὑγιεινόν..", "ὑγιεινόν."]],
   "Plut. Rom. 6.3": [["ἐξελέοθαι", "ἐξελέσθαι"]],
   "Plut. Rom. 25.5": [["άψαντες", "ἅψαντες"]],
   "Plut. Rom. 29.7": [["ταῦτʼ οὐν", "ταῦτʼ οὖν"]],
@@ -541,14 +548,14 @@ const TEXT_FIXES: Readonly<Record<string, readonly (readonly [string, string])[]
   "Plut. Mar. 29.4": [["καθἀπαξ", "καθάπαξ"]],
   "Plut. Mar. 29.5": [["ὐφήκατο", "ὑφήκατο"]],
   "Plut. Mar. 32.1": [["παρημεχεῖτο", "παρημελεῖτο"]],
-  "Plut. Mar. 33.1": [["ὑπερέβαλλεν̓", "ὑπερέβαλλεν"]],
+  "Plut. Mar. 33.1": [["ὑπερέβαλλεν̓", "ὑπερέβαλλεν"], [",,", ","]],
   "Plut. Mar. 35.5": [["δ̓·", "δʼ"]],
   "Plut. Mar. 39.4": [["ἀπόρεντον", "ἀπόρευτον"]],
   "Plut. Mar. 41.2": [["προσβαλὼυ", "προσβαλὼν"]],
   "Plut. Mar. 43.3": [["ἐκαλει", "ἐκάλει"]],
   "Plut. Mar. 46.3": [["ἀμνήμονας ς καὶ", "ἀμνήμονας καὶ"]],
   "Plut. Lys. 18.4": [["σάμιοι δὲ", "Σάμιοι δὲ"]],
-  "Plut. Sull. 15.2": [["τὴ;ν", "τὴν"], ["μηβὲ", "μηδὲ"]],
+  "Plut. Sull. 15.2": [["τὴ; ν", "τὴν"], ["μηβὲ", "μηδὲ"]],
   "Plut. Sull. 22.1": [["λι μένα", "λιμένα"]],
   "Plut. Sull. 28.2": [["κολακεύ οντες", "κολακεύοντες"]],
   "Plut. Sull. 28.4": [["στρατοπε δεύοντα", "στρατοπεδεύοντα"]],
@@ -583,7 +590,7 @@ const TEXT_FIXES: Readonly<Record<string, readonly (readonly [string, string])[]
   "Plut. Eum. 11.2": [["συμμετρίαν σιν,", "συμμετρίαν,"]],
   "Plut. Eum. 14.5": [["ὠς τοῦ", "ὡς τοῦ"]],
   "Plut. Eum. 19.1": [["ἀὐτοῦ", "αὐτοῦ"]],
-  "Plut. Ages. 3.1": [["αἰ,τίαν", "αἰτίαν"]],
+  "Plut. Ages. 3.1": [["αἰ, τίαν", "αἰτίαν"]],
   "Plut. Ages. 8.1": [["κρεοδαιτην", "κρεοδαίτην"]],
   "Plut. Ages. 11.4": [["ἥς", "ἧς"]],
   "Plut. Ages. 15.1": [["τῆς; Ἀσίας", "τῆς Ἀσίας"]],
@@ -660,7 +667,7 @@ const TEXT_FIXES: Readonly<Record<string, readonly (readonly [string, string])[]
   "Plut. Cic. 8.4": [["ἐλάτονες", "ἐλάττονες"]],
   "Plut. Cic. 15.3": [["ἀπσήγγελλε", "ἀπήγγελλε"]],
   "Plut. Cic. 19.3": [["παριμένοντος", "περιμένοντος"]],
-  "Plut. Cic. 22.1": [["τῆ;ς", "τῆς"]],
+  "Plut. Cic. 22.1": [["τῆ; ς", "τῆς"]],
   "Plut. Cic. 32.5": [["μἠ ῥήτορα", "μὴ ῥήτορα"]],
   "Plut. Cic. 37.1": [["Καῖσαρ ι", "Καίσαρι"]],
   "Plut. Comp. Dem. Cic. 1.1": [["ἀξια μνήμης", "ἄξια μνήμης"], ["δικῶν συν συνεξεταζομένους", "δικῶν συνεξεταζομένους"]],
@@ -750,6 +757,9 @@ const TEXT_FIXES: Readonly<Record<string, readonly (readonly [string, string])[]
  * (εἴωθα, ἐγχειρίδιον), or a word the dictionaries spell otherwise (δεκαπέντε, listed as πεντεκαίδεκα).
  */
 const LEMMA_FIXES: Readonly<Record<string, string>> = {
+  "Πύλης": "Πύλαι", "Ἑρμᾶς": "Ἑρμῆς", "Μακεδ \u0301νιος": "Μακεδονικός", "Τής": "ὁ", "Τούς": "ὁ", "Ἀλλέ": "ἀλλά",
+  "Ἐκυρόω": "κυρόω", "Νομᾷ": "Νομᾶς", "Ἐδαλίσκω": "δηλόω", "Ἐτυχάνω": "τυγχάνω", "Νινικῄσκω": "νικάω",
+  "Ἐλληνικός": "Ἑλληνικός", "Βνσπαραμνθητος": "δυσπαραμύθητος", "Κλ\u0301σαυσος": "Κλαῦσος",
   "ἀιδνής": "ἀιδνός",
   "πλησίον": "πλησίος",
   "ἱκετηρία": "ἱκετήριος",
@@ -1106,6 +1116,7 @@ export const ANNOTATION: ProseAnnotation = {
     "Plut. Cim. 4.2 ὓλῃ": { lemma: "ὕλη", postag: "n-s---fd-" }, // ἐν τῇ Σκαπτῇ ὕλῃ
     "Plut. Cim. 5.4 τὰς": { lemma: "ὁ", postag: "l-p---fa-" },
     "Plut. Cim. 6.5 τὸ": { lemma: "ὁ", postag: "l-s---na-" },
+    "Plut. Cim. 15.3 παρῆλθε": { lemma: "παρέρχομαι", postag: "v3saia---" },
     "Plut. Crass. 23.3 πλευρῶν": { lemma: "πλευρά", postag: "n-p---fg-" }, // GLAUx joins τῶν πλευρῶν (MISREAD)
     "Plut. Alex. 60.3 ὦ": { lemma: "ὦ", postag: "i--------" }, // lost at a page break
     "Plut. Cat. Min. 1.5 ὁ": { lemma: "ὁ", postag: "l-s---mn-" },

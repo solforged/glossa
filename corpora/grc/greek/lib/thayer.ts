@@ -4,7 +4,7 @@
 // follows opens that section itself. Paragraphs (<P>) break the prose, and verse is a table of lines (<TABLE
 // CLASS="verse">, a <P> to a line). The headings within a book (Paton's over his fragments) head the section they
 // stand before. Left out: the page titles, the Loeb's page numbers, the links to the Greek, the separators between
-// notes (❦), and Thayer's own notes and the marks of his corrections, though not the corrections (he mends the Loeb's
+// notes (❦), and Thayer's own notes, the signs that open them, and the marks of his corrections, though not the corrections (he mends the Loeb's
 // misprints in place: <SPAN CLASS="emend">). Each of the translator's notes, which link back to their references in
 // the text (#ref19), becomes a note of the reference's section, in HTML, marked in its text by NOTE_MARK. Thayer's
 // straight quotation marks are made curly.
@@ -12,6 +12,7 @@ import * as cheerio from "cheerio";
 import type { AnyNode, Element } from "domhandler";
 import { hasClass, inline } from "../../../../scripts/core/html";
 import { NOTE_MARK, type Block, type Section } from "./prose";
+import { tidyEnglish } from "./english";
 
 /** A section's anchor, by its name: Thayer gives a few no class or another one. */
 const SECTION = /^\d+[a-z]?\.\d+[a-z]?$/u;
@@ -22,7 +23,9 @@ const OPENING_HEADINGS =
 
 /** What is not the translator's: a page number, a link to the Greek, Thayer's note or the mark of his correction. */
 const skipped = (el: Element): boolean =>
-  hasClass(el, "pagenum") || hasClass(el, "mynote") || hasClass(el, "correction") || hasClass(el, "ivy") || el.name === "img";
+  hasClass(el, "pagenum") || hasClass(el, "mynote") || hasClass(el, "correction") || hasClass(el, "ivy") || el.name === "img"
+  // His signs that open a comment, a unit converted or a word explained (º, •): the words are in attributes.
+  || hasClass(el, "comment") || hasClass(el, "conversion") || hasClass(el, "glossary");
 
 /** Soft hyphens (Thayer's hint for a word broken across the Loeb's pages) and word joiners (before a note's reference). */
 const INVISIBLE = /[\u00ad\u2060]/gu;
@@ -85,14 +88,14 @@ function parsePage(html: string, what: string): Section<string>[] {
   let last = " "; // the last character of the English so far, for the quotation marks
 
   const flushProse = (): void => {
-    const text = prose.join("").replace(/\s+/gu, " ").replace(/\s+([,.;:!?])/gu, "$1").trim();
+    const text = tidyEnglish(prose.join(""));
     if (text) section!.blocks.push({ kind: "prose", text });
     prose = [];
   };
   const open = (chapter: string, n: string): void => {
     if (section && section.chapter === chapter && section.section === n) return; // the chapter's anchor, then its first section's
     if (section) flushProse();
-    const before = lead?.join("").replace(/\s+/gu, " ").trim();
+    const before = lead && tidyEnglish(lead.join(""));
     section = {
       chapter, section: n, paragraph, blocks: before ? [{ kind: "prose", text: before }] : [], notes: leadNotes,
       ...(headings.length ? { heading: headings.join(" · ") } : {}),
@@ -157,7 +160,7 @@ function parsePage(html: string, what: string): Section<string>[] {
       flushProse();
       verse = [[]];
       el.children.forEach(walk);
-      const lines = verse.map((line) => line.join("").replace(/\s+/gu, " ").trim()).filter(Boolean);
+      const lines = verse.map((line) => tidyEnglish(line.join(""))).filter(Boolean);
       verse = undefined;
       if (lines.length) section!.blocks.push({ kind: "verse", lines } satisfies Block<string>);
       return;

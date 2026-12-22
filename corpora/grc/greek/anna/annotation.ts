@@ -156,7 +156,6 @@ export const ANNOTATION: AnnaAnnotation = {
       ["ὁ δὲ καθόπερ θηρίον", "ὁ δὲ καθάπερ θηρίον"],
       ["τὴν τοῦ πολέμιον ἅλωσιν", "τὴν τοῦ πολεμίου ἅλωσιν"],
       ["ἔφη ἀποβάντες τῶν", "ἔφη “ἀποβάντες τῶν"],
-      ["ἑαυτοὺς διαναπαύσοντες”", "ἑαυτοὺς διαναπαύσοντες”."],
       ["τῷ στρατηγοῦ εὐθὺς", "τῷ τοῦ στρατηγοῦ εὐθὺς"],
       ["κρείττονος λογισμοῦ καὶ", "κρείττονος γίνεται λογισμοῦ καὶ"],
     ],
@@ -6229,6 +6228,24 @@ export const ANNOTATION: AnnaAnnotation = {
   },
   ENGLISH_FIXES: {
     "Alex. 1.1": [["phalanxes. I At that time", "phalanxes. At that time"]], // a stray chapter numeral
-    "Alex. 1.8": [["demonstrations, 23] but", "demonstrations, but"], ["letter \" r \" his", "letter \"r\" his"]], // a page number
+    "Alex. 1.8": [["demonstrations, 23] but", "demonstrations, but"]], // a page number
+    "Alex. 1.10": [["this man's cry is is said", "this man's cry is said"]],
+    "Alex. 2.7": [["addressed, to him by a man who- appeared, to them", "addressed to him by a man who appeared to them"]],
+    "Alex. 3.3": [["would have been been able", "would have been able"]],
+    "Alex. 3.5": [
+      ["the stateof Saul", "the state of Saul"],
+      ["a scapegoat- for whatever", "a scapegoat for whatever"],
+      ["individual soldier- and the rabble", "individual soldier—and the rabble"],
+    ],
+    "Alex. 4.6": [["in f ront of", "in front of"]],
+    "Alex. 7.6": [["sent to f etch", "sent to fetch"]],
+    "Alex. 7.8": [["sailed for Smyrnain order", "sailed for Smyrna in order"]],
+    "Alex. 10.7": [["to f etch Ubus", "to fetch Ubus"]],
+    "Alex. 10.4": [["eighteen,) stades", "eighteen) stades"]],
+    "Alex. 11.2": [["to t e Sultan", "to the Sultan"]],
+    "Alex. 11.4": [["AlltheCounts", "All the Counts"]],
+    "Alex. 11.7": [["the Turks f elt safe", "the Turks felt safe"], ["to be c singing", "to be ‘singing"]],
+    "Alex. 12.2": [["both f ell from", "both fell from"]],
+    "Alex. 12.9": [["join the rivernear Deure", "join the river near Deure"], ["given t at name", "given that name"]],
   },
 };

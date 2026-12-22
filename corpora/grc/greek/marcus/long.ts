@@ -3,6 +3,7 @@
 // our intellectual part…"); the first, opened by a drop initial, has no number. A chapter is one section, "1", of
 // paragraphs: prose, or verse (a quotation set apart in a {{center block}} or {{left block}}, or lines broken by
 // <br>). Long's footnotes (<ref>) become the section's notes in HTML, marked in its text by NOTE_MARK.
+import { tidyEnglish } from "../lib/english";
 import { NOTE_MARK, type Block, type Section } from "../lib/prose";
 import { esc } from "../../../../scripts/core/html";
 
@@ -47,9 +48,9 @@ function expand(text: string, html: boolean, what: string): string {
 
 /** A footnote's wikitext as HTML: its paragraphs in <p> where it has several, Greek in <span lang="grc">. */
 function noteHtml(wiki: string, what: string): string {
-  const text = expand(esc(wiki.replace(/\s*<br\s*\/?>\s*/gu, MARK.br)), true, what);
-  const paragraphs = text.split(/\n\s*\n/u).map((p) => curly(p.replace(/\s+/gu, " ").trim()
-    .replace(/'''([^]*?)'''/gu, "<b>$1</b>").replace(/''([^]*?)''/gu, "<i>$1</i>")).replaceAll(MARK.br, "<br>")
+  const text = expand(esc(wiki.replace(/\s*<br\b[^>]*>\s*/gu, MARK.br)), true, what);
+  const paragraphs = text.split(/\n\s*\n/u).map((p) => tidyEnglish(curly(p
+    .replace(/'''([^]*?)'''/gu, "<b>$1</b>").replace(/''([^]*?)''/gu, "<i>$1</i>"))).replaceAll(MARK.br, "<br>")
     .replace(/[\p{Script=Greek}][\p{Script=Greek}\p{M}’ʼ]*(?:[\s,.·;:]+[\p{Script=Greek}][\p{Script=Greek}\p{M}’ʼ]*)*/gu,
       (greek) => `<span lang="grc">${greek}</span>`)).filter(Boolean);
   return paragraphs.length > 1 ? paragraphs.map((p) => `<p>${p}</p>`).join("") : paragraphs[0] ?? "";
@@ -84,7 +85,7 @@ export function parseLong(json: string, book: string | undefined, what: string):
   const plain = (text: string): string => {
     const odd = /[<>{}]|\[\[|\]\]/u.exec(text);
     if (odd) throw new Error(`${what} ${chapter.chapter}: unexpected markup near ${JSON.stringify(text.slice(odd.index - 40, odd.index + 40))}`);
-    return curly(text.replace(/\s+/gu, " ").trim()).replace(/\s+([,.;:!?])/gu, "$1")
+    return curly(tidyEnglish(text))
       .replace(new RegExp(`${MARK.note}(\\d+)${MARK.noteEnd}`, "gu"), (_, n: string) => {
         chapter.notes.push(notes[Number(n)]!);
         return NOTE_MARK;
@@ -105,8 +106,8 @@ export function parseLong(json: string, book: string | undefined, what: string):
       out.push(chapter);
       paragraph = paragraph.slice(number[0].length);
     }
-    const block: Block<string> = quoted || /<br\s*\/?>/u.test(paragraph)
-      ? { kind: "verse", lines: paragraph.split(/<br\s*\/?>|\n/u).map(plain).filter(Boolean) }
+    const block: Block<string> = quoted || /<br\b[^>]*>/u.test(paragraph)
+      ? { kind: "verse", lines: paragraph.split(/<br\b[^>]*>|\n/u).map(plain).filter(Boolean) }
       : { kind: "prose", text: plain(paragraph) };
     chapter.blocks.push(block);
   }

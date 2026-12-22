@@ -7,6 +7,7 @@ import * as cheerio from "cheerio";
 import type { AnyNode, Element } from "domhandler";
 import { hasClass, inline } from "../../../../scripts/core/html";
 import { NOTE_MARK, type Section } from "../lib/prose";
+import { tidyEnglish } from "../lib/english";
 
 const pageNumber = (el: Element): boolean => hasClass(el, "pagenum") || hasClass(el, "pagenum2") || hasClass(el, "pagenum3");
 const collapse = (text: string): string => text.replace(/\s+/gu, " ").trim();
@@ -34,7 +35,7 @@ export function parseChinnock(html: string, book: string, what: string): Section
       const id = node.attribs.href!.slice(1);
       const note = $(`#${id}`).closest("div.footnote").find("p");
       if (!note.length) throw new Error(`${what}: no footnote ${id}`);
-      section!.notes.push(collapse(note.toArray()
+      section!.notes.push(tidyEnglish(note.toArray()
         .map((p) => inline(p.children, { italics: true, skip: (el) => el.name === "a" || pageNumber(el) })).join(" ")));
       return NOTE_MARK;
     }
@@ -73,7 +74,7 @@ export function parseChinnock(html: string, book: string, what: string): Section
       titled = false;
       continue;
     }
-    const paragraph = collapse(read(el));
+    const paragraph = tidyEnglish(read(el));
     if (paragraph) section.blocks.push({ kind: "prose", text: paragraph });
   }
   return out;

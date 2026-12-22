@@ -5,8 +5,17 @@
 // with its <speaker>, <said>), and verse quoted in it (oracles, inscriptions: <quote> of <l> lines) becomes a block of
 // its own. A chapter's title (<head>, Epictetus's) goes with its first section.
 import { DOMParser, type Element, type Node } from "@xmldom/xmldom";
-import type { Span, SpanKind } from "./text";
+import { BREAK, tidyEnglish } from "./english";
+import { gluedMark, type Span, type SpanKind } from "./text";
 import { esc } from "../../../../scripts/core/html";
+
+/** English without the marks of its notes, spaced as it would be without them. */
+export function unmark(text: string): string {
+  if (!text.includes(NOTE_MARK)) return text;
+  // A mark right after the note closes what stood before it; an ellipsis (". . .") keeps its space.
+  return text.replace(new RegExp(`([“‘(])?\\s*${NOTE_MARK}\\s*([”’),;:!?]|\\.(?![\\s.]*\\.))?`, "gu"), (_, open?: string, close?: string) =>
+    (open || close ? `${open ?? ""}${close ?? ""}` : " ")).replace(/\s+/gu, " ").trim();
+}
 
 /** A section's text in order: prose, or verse lines quoted in it. */
 export type Block<T> = { kind: "prose"; text: T } | { kind: "verse"; lines: T[] };
@@ -358,7 +367,7 @@ const greekText = (text: string): string =>
     .replace(/(?<=[\s\p{P}])[\u02bc\u1fdd\p{M}]+(?!\p{L})/gu, "")
     .replace(/\?+(?=\p{L})/gu, "");
 
-/** Spaces collapsed and trimmed, none before punctuation; runs of one kind joined. */
+/** Spaces collapsed and trimmed, none before punctuation and one after a mark between words; runs of one kind joined. */
 function tidySpans(spans: readonly Span[]): Span[] {
   const chars: { c: string; kind: SpanKind }[] = [];
   for (const span of spans) {
@@ -366,6 +375,7 @@ function tidySpans(spans: readonly Span[]): Span[] {
       const space = /\s/u.test(c);
       if (space && (!chars.length || chars.at(-1)!.c === " ")) continue;
       if (/[,.;·:!?]/u.test(c) && chars.at(-1)?.c === " ") chars.pop();
+      if (gluedMark(chars.at(-2)?.c, chars.at(-1)?.c, c)) chars.push({ c: " ", kind: span.kind });
       chars.push(space ? { c: " ", kind: span.kind } : { c, kind: span.kind });
     }
   }
@@ -446,7 +456,7 @@ export function quotationMarks(work: Element, quoted = isQuotation): (el: Elemen
 }
 
 const finalizeEnglish = (blocks: Blocks<string>): Block<string>[] => {
-  const tidy = (parts: readonly string[]) => marked(collapse(parts.join(""))).replace(/\s+([,.;:!?])/gu, "$1");
+  const tidy = (parts: readonly string[]) => tidyEnglish(marked(parts.join("")));
   return blocks.blocks.flatMap((block): Block<string>[] => {
     if (block.kind === "verse") return [{ kind: "verse", lines: block.lines.map(tidy).filter(Boolean) }];
     const text = tidy(block.text);
@@ -454,11 +464,19 @@ const finalizeEnglish = (blocks: Blocks<string>): Block<string>[] => {
   });
 };
 
+/** Elements the files set against the words around them with no space ("the<title>Ethics</title>", "Cf.<bibl>"). */
+const APART = new Set(["q", "said", "quote", "cit", "title", "foreign", "emph", "hi", "gloss", "bibl", "placeName"]);
+
+const setApart = (el: Element): boolean => APART.has(el.localName!) && el.getAttribute("rend") !== "superscript";
+
 /** A translator's footnote, keeping its quotations, Greek and typography but never raw TEI. */
 export function noteHtml(note: Element, marks: (el: Element) => Marks, where: string): string {
   const html = (node: Node): string => {
     if (node.nodeType === 3) return esc(node.nodeValue ?? "");
     if (!isElement(node)) return "";
+    return setApart(node) ? `${BREAK}${element(node)}${BREAK}` : element(node);
+  };
+  const element = (node: Element): string => {
     const inner = () => children(node).map(html).join("");
     switch (node.localName) {
       case "title":
@@ -516,7 +534,7 @@ export function noteHtml(note: Element, marks: (el: Element) => Marks, where: st
         throw new Error(`${where}: unexpected element ${node.localName} in a note`);
     }
   };
-  return marked(collapse(children(note).map(html).join("")));
+  return tidyEnglish(marked(children(note).map(html).join("")));
 }
 
 /**
@@ -548,6 +566,12 @@ function walkEnglish(root: Element, marks: (el: Element) => Marks, where: string
       return blocks.add(text, !/\S/u.test(text));
     }
     if (!isElement(node)) return;
+    if (!setApart(node)) return element(node);
+    blocks.add(BREAK, true);
+    element(node);
+    blocks.add(BREAK, true);
+  };
+  const element = (node: Element): void => {
     switch (node.localName) {
       case "div":
         return children(node).forEach(walk);
@@ -564,6 +588,7 @@ function walkEnglish(root: Element, marks: (el: Element) => Marks, where: string
       case "milestone": {
         const unit = node.getAttribute("unit") ?? "";
         const n = node.getAttribute("n") ?? "";
+        blocks.add(BREAK, true); // Rackham's line numbers stand between words with no space
         if (splitBekker && (unit === "page" || unit === "section") && BEKKER.test(n)) {
           if (opening && !section.section) {
             section.section = n;

@@ -20,6 +20,7 @@ const SOPHOCLES: GlauxTextCollection = {
   // drawn-out cry (746) and of two words it takes for verbs (εἰσοπίσω 1103, πέργαμα 1334; see TAG_FIXES). In the
   // Women of Trachis, a feminine the dictionaries list under its masculine, a compound of βλώσκω and a middle.
   LEMMA_FIXES: {
+    "Οὐταῖος": "Οἰταῖος",
     "οἷον": "οἷος", "συμφράζω": "συμφράζομαι", "ἁδυεπής": "ἡδυεπής", "τοιγαροῦν": "τοιγάρ",
     "προσταλάω": "προστέλλω", "συνθάω": "σύνθημα", "ε͂νδος": "ὅδε", "εῖνδος": "ὅδε", "ποτόν": "ποτός",
     "νήλιπος": "νηλίπους", "ἐξεφίστημι": "ἐξεπίσταμαι", "διασκεδάω": "διασκεδάννυμι", "ἐπινίζω": "ἐπινίσσομαι",

@@ -1,5 +1,6 @@
 // Polybius: the Histories, what survives of them, in Greek (as Perseus gives it, with GLAUx's annotation of the same
-// words) and Paton's English. A collection of the Ancient Greek reader (corpora/grc/greek/site.ts).
+// words) and Paton's English, with the reader's own where he prints none. A collection of the Ancient Greek reader
+// (corpora/grc/greek/site.ts).
 import type { Collection } from "../../../../src/sites/types";
 
 const GROUP = "Histories";
@@ -56,8 +57,9 @@ export const polybius: Collection = {
   },
   groups: [GROUP],
   credits: "Polybius: the text of Theodor Büttner-Wobst, public domain, via the Perseus Digital Library, and W. R. " +
-    "Paton’s translation (Loeb Classical Library, 1922–1927), public domain, via Bill Thayer’s LacusCurtius; annotation " +
-    'from GLAUx 2.1, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.',
+    "Paton’s translation (Loeb Classical Library, 1922–1927), public domain, via Bill Thayer’s LacusCurtius, with the " +
+    "reader’s own English where he prints none; annotation from GLAUx 2.1, " +
+    '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.',
   works: BOOKS.map(([book, english, summary]) => ({
     slug: `polybius-${book}`,
     abbr: `Polyb. ${book}`,
@@ -69,7 +71,7 @@ export const polybius: Collection = {
     levels: [{ name: "Book" }, { name: "Chapter", list: true, opening: true }, { name: "Section" }],
     sources: {
       grc: "Theodor Büttner-Wobst, Polybii Historiae (1889–1905); annotation: GLAUx 2.1, automatic (CC BY-SA 4.0)",
-      en: "W. R. Paton (Loeb Classical Library, 1922–1927)",
+      en: "W. R. Paton (Loeb Classical Library, 1922–1927); the reader’s own English where he prints none",
     },
   })),
 };

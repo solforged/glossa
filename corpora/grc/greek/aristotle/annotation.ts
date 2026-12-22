@@ -16,9 +16,22 @@ export interface AristotleAnnotation {
   MISSING: Readonly<Record<string, Required<Patch>>>;
   /** GLAUx tokens standing for no printed word, by "treatise token.at token.form": why. */
   EXTRA: Readonly<Record<string, string>>;
+  /** Changes to a treatise's English file, by treatise: [as Perseus has it, as meant]. */
+  ENGLISH_FIXES: Readonly<Record<string, readonly (readonly [string, string])[]>>;
 }
 
 export const ANNOTATION: AristotleAnnotation = {
+  // Fyfe prints Poetics 18.10–12 (1456a 7–10) before 18.4, leaving gaps where the Greek has it, and sets the number 12
+  // a sentence late.
+  ENGLISH_FIXES: {
+    poetics: [
+      [`n="4"><p rend="align(indent)"> Tragedies should properly be classed as the same or different mainly in virtue of the plot, that is to say those that have the same entanglement and denouement. Many who entangle well are bad at the denouement. Both should always be mastered.</p>\n<p rend="align(indent)">`, `n="4"><p rend="align(indent)">`],
+      [`18" n="10"><p> <gap reason="omitted" rend=". . ."/></p>`, `18" n="10"><p>Tragedies should properly be classed as the same or different mainly in virtue of the plot, that is to say those that have the same entanglement and denouement.</p>`],
+      [`18" n="11"><p><gap reason="omitted" rend=". . ."/></p>`, `18" n="11"><p>Many who entangle well are bad at the denouement.</p>`],
+      [`18" n="12"><p rend="align(indent)"> One must remember, as we have often said, not to make a tragedy an epic structure: </p>`, `18" n="12"><p>Both should always be mastered.</p>`],
+      [`18" n="13"><p>by epic I mean`, `18" n="13"><p>One must remember, as we have often said, not to make a tragedy an epic structure: by epic I mean`],
+    ],
+  },
   TEXT_FIXES: {
     // Politics: Perseus OCR/encoding slips
     "Arist. Pol. 1.1258b": [["τὰσώματα", "τὰ σώματα"]],
@@ -33,6 +46,7 @@ export const ANNOTATION: AristotleAnnotation = {
     "Arist. Pol. 7.1327b": [["(oὐ γὰρ", "(οὐ γὰρ"]], // Latin o
     "Arist. Pol. 8.1338a": [["(oὐδὲν γὰρ", "(οὐδὲν γὰρ"]], // Latin o
     // Constitution of the Athenians: Perseus Beta-code quote markers ("3) and medial sigma
+    "Arist. Ath. Pol. 12": [["γάλα..", "γάλα."]],
     "Arist. Ath. Pol. 16": [
       ['"3ὅσα κακὰ καὶ ὀδύναι"3 ἔφη, "3καὶ τούτων τῶν κακῶν καὶ τῶν ὀδυνῶν Πεισίστρατον δεῖ λαβεῖν τὴν δεκάτην."3',
         "“ὅσα κακὰ καὶ ὀδύναι” ἔφη, “καὶ τούτων τῶν κακῶν καὶ τῶν ὀδυνῶν Πεισίστρατον δεῖ λαβεῖν τὴν δεκάτην.”"],
@@ -264,6 +278,7 @@ export const ANNOTATION: AristotleAnnotation = {
     "2424.104068816": [{ lemma: "ὁπότε", postag: "d--------" }], // ὁποτεοῦν (Met. 9.1048b)
   },
   LEMMA_FIXES: {
+    "ψευδομάρτυρα": "ψευδομαρτύριον", "τυρρηνίς": "τυραννίς",
     // Standard dictionary headwords where GLAUx uses a substantive, adverb, variant or compound form
     "δούλη": "δοῦλος",
     "ἐν-ὑπάρχω": "ἐνυπάρχω",

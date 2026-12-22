@@ -16,6 +16,7 @@ const LONGINUS: GlauxTextCollection = {
   // GLAUx's automatic lemmas the dictionaries do not know: Sappho's Aeolic forms (10.2), crasis (τἀχιλλέως, κἀκείνης),
   // Perseus's misprints (σκοπτῇ, νοῦτο, μεγολοφυΐας) and rare compounds, by the lemma the dictionaries list.
   LEMMA_FIXES: {
+    "Δἴ": "Ζεύς",
     "ἀναλανθάνω": "ἀναληθής",
     "μεγαλόφρον": "μεγαλόφρων",
     "σκοπτεύς": "σκοπιά",
@@ -60,7 +61,7 @@ const LONGINUS: GlauxTextCollection = {
     "προσεπιθεωρητέον": "“one must consider besides”: a verbal adjective neither dictionary lists",
   },
   // Perseus prints σχήματος, ματος (16.2) where Roberts has σχήματος.
-  SLIPS: { "277.117949620": "ματος" },
+  SLIPS: { "277.117949620": "ματος", "277.117949621": "," },
 };
 
 export const lemmas = (): Promise<Set<string>> => glauxTextLemmas(LONGINUS);

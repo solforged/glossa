@@ -9,7 +9,7 @@ import { formatCite } from "../../../../src/lib/cite";
 import type { WorkInfo } from "../../../../src/sites/types";
 import { analysis, cached, countLemma, type CollectionBuild } from "../common";
 import { align, crasis, segments } from "../lib/glaux";
-import { NOTE_MARK, parseEnglish, parseEnglishBekker, parseGreek, parseGreekBekker, parseGreekChapters, type Block, type Section } from "../lib/prose";
+import { parseEnglish, parseEnglishBekker, parseGreek, parseGreekBekker, parseGreekChapters, unmark, type Block, type Section } from "../lib/prose";
 import { cut, fixText, textOf, type Part, type Span, type Word } from "../lib/text";
 import { outlined } from "../lib/outline";
 import { ANNOTATION } from "./annotation";
@@ -33,12 +33,6 @@ const garbled = (token: AgdtWord): boolean =>
   /^\p{Lu}/u.test(token.form) && !/[\u0300\u0301\u0313\u0314\u0342]/u.test(token.lemma.normalize("NFD"));
 
 const untagged = (token: AgdtWord): boolean => !token.lemma || token.postag[0] === "-" || token.postag[0] === "x";
-
-function unmark(text: string): string {
-  if (!text.includes(NOTE_MARK)) return text;
-  return text.replace(new RegExp(`([“‘])?\\s*${NOTE_MARK}\\s*([”’,.;:!?])?`, "gu"), (_, open?: string, close?: string) =>
-    (open || close ? `${open ?? ""}${close ?? ""}` : " ")).replace(/\s+/gu, " ").trim();
-}
 
 interface TreatiseSpec {
   id: string;
@@ -84,7 +78,7 @@ export async function lemmas(): Promise<Set<string>> {
 type Cut = Block<Part[]>;
 
 export async function build(only?: readonly string[]): Promise<CollectionBuild> {
-  const { TEXT_FIXES, VARIANTS, TAG_PATCHES, LEMMA_FIXES, NO_ENTRY, MISSING, EXTRA } = ANNOTATION;
+  const { TEXT_FIXES, VARIANTS, TAG_PATCHES, LEMMA_FIXES, NO_ENTRY, MISSING, EXTRA, ENGLISH_FIXES } = ANNOTATION;
   const used = {
     text: new Set<string>(), variants: new Set<string>(), patches: new Set<string>(),
     fixes: new Set<string>(), missing: new Set<string>(), extra: new Set<string>(),
@@ -95,11 +89,15 @@ export async function build(only?: readonly string[]): Promise<CollectionBuild> 
 
   for (const treatise of treatises()) {
     if (only && !only.includes(treatise.id)) continue;
-    const [greekXml, englishRaw, glauxXml] = await Promise.all([
+    const [greekXml, englishFile, glauxXml] = await Promise.all([
       read(treatise.files.greek),
       read(treatise.files.english),
       read(treatise.files.glaux),
     ]);
+    const englishRaw = (ENGLISH_FIXES[treatise.id] ?? []).reduce((xml, [from, to]) => {
+      if (xml.split(from).length !== 2) throw new Error(`${treatise.id}: ENGLISH_FIXES "${from.slice(0, 60)}" is not in the English once`);
+      return xml.replace(from, to);
+    }, englishFile);
     const glauxTokens: GlauxWord[] = readGlaux(glauxXml).filter(
       (token) => !(treatise.id === "athenian-constitution" && token.line.startsWith("fragments")),
     );

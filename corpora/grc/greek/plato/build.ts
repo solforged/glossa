@@ -46,7 +46,11 @@ function collection(): GlauxTextCollection {
     }),
     LEMMA_FIXES, NO_ENTRY,
     // GLAUx inserts a lone gamma between speakers at Phd. 57a, 58a and 59b, absent from the Perseus Greek.
-    SLIPS: { "2.101694013": "γ", "9.101694103": "γ", "37.101694608": "γ" },
+    SLIPS: {
+      "2.101694013": "γ", "9.101694103": "γ", "37.101694608": "γ",
+      // A comma GLAUx sets before the question mark or comma of Burnet's text.
+      "91.101809868": ",", "573.101986986": ",", "1462.101787628": ",",
+    },
     repairText(file, tokens) {
       if (file === "philebus.xml") {
         // At 18d the conjunction has been joined to the name; give each word its own analysis.

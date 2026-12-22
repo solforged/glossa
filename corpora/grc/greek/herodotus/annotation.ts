@@ -80,6 +80,7 @@ export const ANNOTATION: ProseAnnotation = {
     "Hdt. 6.128.1 συνεστίῃ": [{ lemma: "συνεστία", postag: "n-s---fd-" }], // ἐν τῇ συνεστίῃ, the feast, not a verb
   },
   LEMMA_FIXES: {
+    "Ἀμάν": "Ἄμασις",
     "ἰόω": "ἰάομαι", // μὴ τῷ κακῷ τὸ κακὸν ἰῶ (3.53.4)
     "Ἀριστεύς": "Ἀριστέας", // Ἀριστέω, the poet of Proconnesus (4.15)
     "σταθμάομαι": "σταθμάω",
@@ -168,7 +169,12 @@ export const ANNOTATION: ProseAnnotation = {
     "Hdt. 6.11.3": "4", "Hdt. 6.49.2": "3", "Hdt. 6.58.3": "6", "Hdt. 7.19.2": "3", "Hdt. 7.37.3": "4", "Hdt. 7.41.2": "3",
     "Hdt. 7.67.2": "3", "Hdt. 7.83.2": "3",
   },
-  ENGLISH_SPLITS: {},
+  // Godley's section numbers stand late or early here.
+  ENGLISH_SPLITS: {
+    "Hdt. 1.164.3": "but while they were deliberating", "Hdt. 1.203.1": "This is a sea by itself",
+    "Hdt. 4.163.3": "“For the lifetimes", "Hdt. 6.8.2": "near these in the line",
+    "Hdt. 9.93.1": "The Greeks waited through that day",
+  },
   ENGLISH_JOINS: {},
   SKIPPED: {},
 };

@@ -3,6 +3,7 @@
 // "II These deeds …"), each its paragraphs as plain text. The page's notes (<ref>) are the bracketed glosses and
 // references of the Internet Medieval Sourcebook's text of Dawes, not Dawes's own, and are left out with the page's
 // header, its links and its typography.
+import { tidyEnglish } from "../../lib/english";
 
 export interface EnglishChapter {
   /** The chapter's number; "" for text before the first heading or numeral (the Preface's first chapter). */
@@ -48,7 +49,7 @@ export function parseDawes(wikitext: string, what: string): EnglishChapter[] {
   const chapters: EnglishChapter[] = [{ n: "", paragraphs: [] }];
   let lines: string[] = [];
   const close = () => {
-    let paragraph = lines.join(" ").replace(/\s+/gu, " ").replace(/ (?=[,.;:!?])/gu, "").trim();
+    let paragraph = tidyEnglish(lines.join(" "));
     const numeral = paragraph.match(/^([IVXL]+) (?=\p{Lu})/u);
     if (numeral) {
       chapters.push({ n: String(roman(numeral[1]!)), paragraphs: [] });

@@ -6,6 +6,7 @@ import { DOMParser, type Element, type Node } from "@xmldom/xmldom";
 import type { GlauxWord } from "../../../../packs/grc/build/glaux";
 import type { Translation } from "../../../../scripts/core/translation";
 import { itemsOf } from "../lib/glaux-text";
+import { BREAK, tidyEnglish } from "../lib/english";
 
 /** A speech of the translation. */
 export interface Speech {
@@ -57,15 +58,19 @@ export function perseusSpeeches(xml: string, what: string): Speech[] {
     const el = node as Element;
     const name = el.localName!;
     if (name === "milestone") {
+      out.push(BREAK);
       const n = Number.parseInt(el.getAttribute("n") ?? "", 10);
       if (Number.isInteger(n)) marked(n);
       return;
     }
-    if (LEFT_OUT[name]) return;
+    if (LEFT_OUT[name]) {
+      out.push(BREAK);
+      return;
+    }
     if (name === "l" && speech) {
       const n = Number.parseInt(el.getAttribute("n") ?? "", 10);
       // A line number on the speech's first line places it exactly, whatever the page marks around it say.
-      if (n > 0 && !speech.paragraphs.length && !collapse(out.join(""))) {
+      if (n > 0 && !speech.paragraphs.length && !tidyEnglish(out.join(""))) {
         speech.from = speech.to = n;
         open = open.filter((waiting) => waiting !== speech);
       }
@@ -82,6 +87,15 @@ export function perseusSpeeches(xml: string, what: string): Speech[] {
       return;
     }
     if (LEFT_OUT[el.localName!]) return;
+    // A paragraph outside any <sp> (a pnigos, which Perseus divides off) carries on the speech before it.
+    const bare = el.localName === "p" ? speeches.at(-1) : undefined;
+    if (bare) {
+      const out: string[] = [];
+      text(el, bare, out);
+      const paragraph = tidyEnglish(out.join("").replace(/--/gu, "—"));
+      if (paragraph) bare.paragraphs.push(paragraph);
+      return;
+    }
     if (el.localName !== "sp") {
       for (let child = el.firstChild; child; child = child.nextSibling) if (child.nodeType === 1) walk(child as Element);
       return;
@@ -97,7 +111,7 @@ export function perseusSpeeches(xml: string, what: string): Speech[] {
     // Prose speeches are parted into <p>; the verse editions run one speech's <l> chunks on.
     let out: string[] = [];
     const end = () => {
-      const paragraph = collapse(out.join(""));
+      const paragraph = tidyEnglish(out.join("").replace(/--/gu, "—"));
       if (paragraph) speech.paragraphs.push(paragraph);
       out = [];
     };
@@ -125,7 +139,7 @@ export function gutenbergSpeeches(book: string, title: string, labels: readonly 
   const scene = text.lastIndexOf("\nSCENE:", end);
   if (end < 0 || scene < 0) throw new Error(`${what}: no play "${title}" in the book`);
   const cue = new RegExp(
-    `^(${[...labels].sort((a, b) => b.length - a.length).join("|")})(?![\\p{Lu}])[.,:]?(?:\\s*\\[\\d+\\])?(?:\\s*[(\\[]_[^)\\]]*_[)\\]])?\\s*[.,:]?\\s*`,
+    `^(${[...labels].sort((a, b) => b.length - a.length).join("|")})(?![\\p{Lu}])[.,:]?(?:\\s*\\[\\d+\\])?(?:\\s*[(\\[]_[^)\\]]*_[)\\]])?\\s*(?:[.,:](?!\\.))?\\s*`,
     "u",
   );
   const speeches: Speech[] = [];
@@ -138,7 +152,7 @@ export function gutenbergSpeeches(book: string, title: string, labels: readonly 
       throw new Error(`${what}: the cast does not name the speaker of ${JSON.stringify(paragraph.slice(0, 60))}`);
     }
     if (found) paragraph = paragraph.slice(found[0].length);
-    paragraph = collapse(paragraph.replace(/\[\d+\]/gu, "").replace(/\s*[(\[]_[^)\]]*_[)\]]/gu, "").replace(/_/gu, "").replace(/--/gu, "—"));
+    paragraph = tidyEnglish(paragraph.replace(/\[\d+\]/gu, "").replace(/\s*[(\[]_[^)\]]*_[)\]]/gu, "").replace(/_/gu, "").replace(/--/gu, "—"));
     // A stage direction on its own.
     if (!found && /^[([].*[)\]]\.?$/u.test(paragraph)) continue;
     if (found) speeches.push({ speaker: found[1]!, paragraphs: [] });

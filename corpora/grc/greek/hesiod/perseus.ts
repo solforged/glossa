@@ -1,5 +1,6 @@
 import { DOMParser, type Element, type Node } from "@xmldom/xmldom";
 import type { Span, SpanKind } from "../lib/text";
+import { BREAK, tidyEnglish } from "../lib/english";
 
 interface Verse {
   n: string;
@@ -115,14 +116,15 @@ function noteHtml(note: Element): string {
     if (node.nodeType === 3) return escape(node.nodeValue ?? "");
     if (!element(node)) return "";
     const text = children(node).map(render).join("");
+    // These stand against the words around them with no space.
     switch (node.localName) {
-      case "hi": return `<i>${text}</i>`;
-      case "foreign": return node.getAttribute("xml:lang") === "grc" ? `<span lang="grc">${text}</span>` : text;
-      case "placeName": return text;
+      case "hi": return `${BREAK}<i>${text}</i>${BREAK}`;
+      case "foreign": return `${BREAK}${node.getAttribute("xml:lang") === "grc" ? `<span lang="grc">${text}</span>` : text}${BREAK}`;
+      case "placeName": return `${BREAK}${text}${BREAK}`;
       default: throw new Error(`Hesiod: unexpected note markup ${node.localName}`);
     }
   }
-  return collapse(children(note).map(render).join(""));
+  return tidyEnglish(children(note).map(render).join(""));
 }
 
 /** A card may start inside an English <l>. Only card and supplemental row boundaries split the prose. */
@@ -161,6 +163,7 @@ export function parseEnglish(xml: string, cards: readonly string[], breaks: Read
         case "note":
           if (!row) throw new Error("Hesiod: note before first English card");
           row.notes.push(noteHtml(node));
+          append(BREAK);
           break;
         default: throw new Error(`Hesiod: unexpected English element ${node.localName}`);
       }
@@ -170,7 +173,7 @@ export function parseEnglish(xml: string, cards: readonly string[], breaks: Read
   if (nextCard !== cards.length) throw new Error(`Hesiod: ${nextCard} English cards for ${cards.length} Greek cards`);
   const rows = new Map<string, EnglishRow>();
   for (const [id, { parts, notes }] of raw) {
-    const paragraphs = parts.join("").split(/\n[^\S\n]*\n/u).map((p) => collapse(p).replace(/\s+([,.;:!?])/gu, "$1")).filter(Boolean);
+    const paragraphs = parts.join("").split(/\n[^\S\n]*\n/u).map(tidyEnglish).filter(Boolean);
     if (!paragraphs.length) throw new Error(`Hesiod: empty translation at ${id}`);
     rows.set(id, { paragraphs, notes });
   }

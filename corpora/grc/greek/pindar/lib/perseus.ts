@@ -4,8 +4,9 @@
 // English runs in passages (<l n>) named by the Greek line they open at; each lies inside one strophe of the Greek, and
 // her milestones match the Greek's.
 import { DOMParser, type Element, type Node } from "@xmldom/xmldom";
-import type { Span, SpanKind } from "../../lib/text";
+import { gluedMark, type Span, type SpanKind } from "../../lib/text";
 import { esc } from "../../../../../scripts/core/html";
+import { tidyEnglish } from "../../lib/english";
 
 export interface GreekLine {
   n: number;
@@ -131,6 +132,7 @@ function greekSpans(l: Element, what: string): Span[] {
     const space = /\s/u.test(ch.c);
     if (space && (!kept.length || kept.at(-1)!.c === " ")) continue;
     if (/[,.;·:!?]/u.test(ch.c) && kept.at(-1)?.c === " ") kept.pop();
+    if (gluedMark(kept.at(-2)?.c, kept.at(-1)?.c, ch.c)) kept.push({ c: " ", kind: ch.kind });
     kept.push(space ? { c: " ", kind: ch.kind } : ch);
   }
   if (kept.at(-1)?.c === " ") kept.pop();
@@ -191,7 +193,7 @@ function passage(l: Element, what: string, n: number): EnglishPassage {
     switch (node.localName) {
       case "note":
         if (html) throw new Error(`${what}: a note inside a note`);
-        notes.push(collapse(children(node).map((c) => text(c, true)).join("")));
+        notes.push(tidyEnglish(children(node).map((c) => text(c, true)).join("")));
         return " ";
       case "choice":
         return children(node).filter(isElement).filter((el) => el.localName === "corr").map((c) => text(c, html)).join("");
@@ -210,7 +212,7 @@ function passage(l: Element, what: string, n: number): EnglishPassage {
         throw new Error(`${what}: unexpected element ${node.localName}`);
     }
   };
-  const body = collapse(children(l).map((c) => text(c, false)).join("")).replace(/\s+([,.;:!?])/gu, "$1");
+  const body = tidyEnglish(children(l).map((c) => text(c, false)).join(""));
   if (!body) throw new Error(`${what}: empty passage`);
   return { n, text: body, notes };
 }

@@ -1604,7 +1604,7 @@ export const ENGLISH_SPLITS: Readonly<Record<string, string>> = {
   "Epict. Diss. 3.13.18": "What kind of",
   "Epict. Diss. 3.13.19": "Shall I then,",
   "Epict. Diss. 3.13.20": "Every great power",
-  "Epict. Diss. 3.13.21": "but not.... Practise",
+  "Epict. Diss. 3.13.21": "but not . . . . Practise",
   "Epict. Diss. 3.13.22": "Not so; but",
   "Epict. Diss. 3.13.23": "Show to them",
   "Epict. Diss. 3.14.2": "Man, if you",
