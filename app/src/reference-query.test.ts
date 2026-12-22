@@ -1,7 +1,9 @@
 import { Database, type SQLQueryBindings } from "bun:sqlite";
 import { afterAll, expect, test } from "bun:test";
 import { CORPUS_DB_SCHEMA, encodePostings, encodeTokenStream } from "../../src/lib/pack-codec";
-import { glossaryPage, indexGlossary, lemmaConcordance, searchPassages, type ReferenceEdition } from "./reference-query";
+import {
+  glossaryPage, indexGlossary, lemmaConcordance, searchWorkHits, searchWorks, textMatcher, type ReferenceEdition,
+} from "./reference-query";
 import { VOCAB_KNOWN, type VocabStatus } from "./study";
 
 // The two editions deliberately reuse a slug and numeric IDs for different words, works, rows and analyses.
@@ -14,15 +16,15 @@ function edition(readerId: string, collections: string[], hasFts: boolean) {
     slug: `book-${i + 1}`, meta: { collection, title: `${collection} ${i + 1}`, abbr: collection, sources: { tr: "edition" }, levels: [] },
   }]));
   const ed: ReferenceEdition = {
-    readerId, worksById, hasFts, hasSearchKey: true, spelling: { searchKey: (text) => text.toLowerCase() },
+    readerId, worksById, hasFts, hasSearchKey: true, spelling: { searchKey: (text) => text.toLowerCase() }, cache: { searchNotes: null },
     sides: [{ id: "src", role: "source", label: "Latin" }, { id: "tr", role: "translation", label: `Facing ${readerId}` }],
     sql: { queryAll: <T,>(s: string, bind: unknown[] = []) => db.query(s).all(...(bind as SQLQueryBindings[])) as T[] },
   };
   db.exec(`INSERT INTO morphs VALUES (1, 'NOUN'), (2, 'VERB'), (3, 'NOUN Case=Nom'), (4, 'NOUN Case=Acc')`);
-  const passage = (id: number, work: number, source: string, analysis: number, facing: string) => {
+  const passage = (id: number, work: number, source: string, analysis: number, facing: string, notes?: string[]) => {
     const tokens = encodeTokenStream([{ start: 0, length: source.length, flags: 0, analyses: [analysis] }]);
-    db.query("INSERT INTO rows(id, work_id, ord, cite, src_text, tr_text, tok_blob, lemmas_blob) VALUES (?, ?, ?, ?, ?, ?, ?, X'')")
-      .run(id, work, id, String(id), source, facing, tokens);
+    db.query("INSERT INTO rows(id, work_id, ord, cite, src_text, tr_text, tr_layout_json, tok_blob, lemmas_blob) VALUES (?, ?, ?, ?, ?, ?, ?, ?, X'')")
+      .run(id, work, id, String(id), source, facing, notes ? JSON.stringify([[0, 1, null, null, null, notes]]) : null, tokens);
     if (hasFts) db.query("INSERT INTO rows_fts(rowid, src, tr) VALUES (?, ?, ?)").run(id, source, facing);
   };
   const postings = (lemma: number, work: number, ...rowIds: number[]) => {
@@ -62,7 +64,6 @@ const scope = { readerId: "poems", packId: "lat", collection: "all" };
 const glossary = { ...scope, sort: "freq", query: "", statusFilter: "all", limit: 10, offset: 0 } as const;
 const noun = { id: 1, lemma: "arma", homograph: "n", morph: "NOUN" };
 const detail = { ...scope, lemmaId: 1, concLimit: 2, concOffset: 0 };
-const search = { ...scope, ftsQuery: 'tr:"war"', rawTerms: ["war"], sideFilter: "tr", limit: 2 } satisfies Parameters<typeof searchPassages>[1];
 
 test("a named collection includes all its books but no counts, glossary entries or passages from its neighbours", () => {
   const collection = "vergil";
@@ -73,9 +74,8 @@ test("a named collection includes all its books but no counts, glossary entries 
   expect(lemmaConcordance([poems.ed], { ...detail, collection }, noun)).toMatchObject({
     totalPostings: 2, byWork: [{ slug: "book-1", count: 1 }, { slug: "book-2", count: 1 }],
   });
-  const page = searchPassages([poems.ed], { ...search, collection });
-  expect(page.total).toBe(2);
-  expect(page.hits.map((h) => h.cite)).toEqual(["1", "2"]);
+  expect(searchWorks(poems.ed, { readerId: "poems", collection, query: "war", side: "tr" }))
+    .toMatchObject([{ slug: "book-1", passages: 1 }, { slug: "book-2", passages: 1 }]);
 });
 
 test("the language glossary merges by lemma and homograph, not local ID, and re-reads status without losing owner links", () => {
@@ -111,9 +111,8 @@ test("a hit cites the matched word's own line and names the word, in the origina
   verse.db.query("INSERT INTO rows(id, work_id, ord, cite, src_text, tr_text, layout_json, tok_blob, lemmas_blob) VALUES (1, 1, 1, '5.33', ?, ?, ?, ?, X'')")
     .run(source, "Sing the anger,\ngoddess", JSON.stringify([[1, 3, null, 33]]), encodeTokenStream(spans));
   verse.db.query("INSERT INTO rows_fts(rowid, src, tr) VALUES (1, ?, ?)").run(source.toLowerCase(), "Sing the anger,\ngoddess");
-  const find = (term: string, sideFilter: "all" | "src") => searchPassages([verse.ed], {
-    ...search, ftsQuery: sideFilter === "src" ? `src:"${term}"*` : `"${term}"*`, rawTerms: [term], trTerms: [term], sideFilter,
-  }).hits[0];
+  const find = (query: string, side: "all" | "src") =>
+    searchWorkHits(verse.ed, { readerId: "verse", workSlug: "book-1", query, side, offset: 0, limit: 5 }).hits[0];
   expect(find("πηληϊάδεω", "src")).toMatchObject({ cite: "5.34", word: "Πηληϊάδεω" });
   expect(find("μῆνιν", "all")).toMatchObject({ cite: "5.33", word: "Μῆνιν" });
   expect(find("goddess", "all")).toMatchObject({ cite: "5.33", word: "goddess" });
@@ -121,14 +120,41 @@ test("a hit cites the matched word's own line and names the word, in the origina
   expect(find("the", "all")).toMatchObject({ cite: "5.33", word: "the" });
 });
 
-test("full text keeps one global cursor across FTS and LIKE editions, including a completely skipped edition", () => {
-  const run = (offset: number) => searchPassages(editions, { ...search, offset });
-  const first = run(0);
-  expect(first.total).toBe(5);
-  expect(first.hits.map((h) => h.cite)).toEqual(["1", "2"]);
-  expect(run(2).hits).toMatchObject([
-    { readerId: "poems", cite: "3", trSide: { label: "Facing poems" } },
-    { readerId: "prose", cite: "1", trSide: { label: "Facing prose" } },
-  ]);
-  expect(run(4)).toMatchObject({ total: 5, hits: [{ readerId: "prose", cite: "3" }] });
+for (const hasFts of [true, false]) {
+  test(`footnotes are found, open at the passage that calls them and page with its matches (${hasFts ? "FTS" : "LIKE"})`, () => {
+    const book = edition(`annotated-${hasFts}`, ["droysen"], hasFts);
+    book.passage(1, 1, "bellum", 1, "war", ["n1"]);
+    book.passage(2, 1, "pax", 1, "peace", ["n2"]);
+    book.passage(3, 1, "bellum", 1, "war");
+    book.db.exec(`INSERT INTO notes VALUES
+      (1, 'n1', '<p lang="de">Der Krieg.</p><p>Servius on the war.</p>'),
+      (1, 'n2', '<p>Of war &amp; peace: Grysar &#39;55.</p>'),
+      (1, 'n3', '<p>A war note no passage calls.</p>')`);
+    const works = (query: string, side: "all" | "tr" = "all") =>
+      searchWorks(book.ed, { readerId: book.ed.readerId, collection: "all", query, side });
+    const hits = (query: string, offset = 0, limit = 10) =>
+      searchWorkHits(book.ed, { readerId: book.ed.readerId, workSlug: "book-1", query, side: "all", offset, limit }).hits;
+
+    expect(works("war")).toMatchObject([{ slug: "book-1", passages: 2, notes: 2 }]);
+    expect(works("war", "tr")).toMatchObject([{ passages: 2, notes: 0 }]);
+    expect(hits("war").map((h) => [h.cite, "note" in h ? h.note.key : "text"]))
+      .toEqual([["1", "text"], ["1", "n1"], ["2", "n2"], ["3", "text"]]);
+    expect(hits("war", 2, 2)).toMatchObject([{ note: { key: "n2" } }, { cite: "3" }]);
+    // A word only a footnote has, quoted from the paragraph that has it.
+    expect(works("Grysar")).toMatchObject([{ passages: 0, notes: 1 }]);
+    expect(hits("Grysar")).toEqual([{ cite: "2", note: { key: "n2", text: "Of war & peace: Grysar '55." } }]);
+    expect(hits("krieg")).toEqual([{ cite: "1", note: { key: "n1", text: "Der Krieg.", lang: "de" } }]);
+    expect(works("rysar")).toEqual([]);
+  });
+}
+
+test("a note matches whole words whatever their accents, the last one only begun, and Chinese without spaces", () => {
+  expect(textMatcher("rex")("Grex et rēx.")).toBe(true);
+  expect(textMatcher("rex")("Grex.")).toBe(false);
+  expect(textMatcher("dux reg")("Regis dux")).toBe(true);
+  expect(textMatcher("reg dux")("Regis dux")).toBe(false);
+  expect(textMatcher('"dux et rex"')("Dux, et rex")).toBe(true);
+  expect(textMatcher('"dux et rex"')("rex et dux")).toBe(false);
+  expect(textMatcher("可道")("道可道非常道")).toBe(true);
+  expect(textMatcher("")("anything")).toBe(true);
 });

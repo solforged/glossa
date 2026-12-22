@@ -1,13 +1,18 @@
 // A language can span several independent SQLite databases. Row, lemma, analysis and work IDs are local to one.
 import {
-  decodePostings, decodeTokenStream, extractTokenExcerpt,
+  decodePostings, decodeRowTranslations, decodeTokenStream, extractTokenExcerpt,
   type PackedSiteMeta, type PackedWorkMeta, type Posting, type TokenExcerpt, type TokenSpan,
 } from "../../src/lib/pack-codec";
 import type { HydrationSpelling, PackSqlQueryTarget } from "../../src/lib/pack-wire";
 import { foldTranslation } from "../../src/lib/search-highlight";
-import type { ConcordanceHit, LemmaDetailData, LexiconPage, LexiconRow, SearchResponse, WorkerMethods } from "./protocol";
+import type {
+  ConcordanceHit, LemmaDetailData, LexiconPage, LexiconRow, SearchArgs, SearchNoteHit, SearchPassageHit, SearchWork,
+  SearchWorkHits, WorkerMethods,
+} from "./protocol";
 import { searchSql } from "./search-sql";
-import { foldGloss, VOCAB_KNOWN, VOCAB_LEARNING, VOCAB_NEW, type VocabStatus } from "./study";
+import {
+  buildFtsQuery, foldGloss, VOCAB_KNOWN, VOCAB_LEARNING, VOCAB_NEW, type ParsedSearchQuery, type VocabStatus,
+} from "./study";
 
 type Work = { slug: string; meta: Pick<PackedWorkMeta, "collection" | "title" | "abbr" | "levels" | "sources"> };
 export interface ReferenceEdition {
@@ -17,8 +22,19 @@ export interface ReferenceEdition {
   sides: PackedSiteMeta["sides"];
   hasFts: boolean;
   hasSearchKey: boolean;
-  /** The language's search folding, which the query's source terms went through. */
+  /** The language's search folding, which the query's source terms go through. */
   spelling: Pick<HydrationSpelling, "searchKey" | "searchContext">;
+  /** Kept with the open database: its footnotes, read and folded at the first search that looks in them. */
+  cache: { searchNotes: SearchNote[] | null };
+}
+
+/** A footnote that can be opened: the passage that calls it, and its words folded for matching. */
+export interface SearchNote {
+  workId: number;
+  key: string;
+  rowId: number;
+  cite: string;
+  text: string;
 }
 
 function workIds(edition: ReferenceEdition, collection: string): number[] | null {
@@ -65,7 +81,7 @@ function excerptAt(
   return excerpt;
 }
 
-type SearchRow = { work_id: number; cite: string; src_text: string; tr_text: string | null; tok_blob: Uint8Array; layout_json: string | null };
+type SearchRow = { id: number; cite: string; src_text: string; tr_text: string | null; tok_blob: Uint8Array; layout_json: string | null };
 
 /** The first token of the row that a source term names, in its printed form or an editor's segmented reading of it. */
 function sourceMatch(ed: ReferenceEdition, row: SearchRow, terms: readonly string[][]): { tok: TokenSpan; quality: number } | undefined {
@@ -119,42 +135,161 @@ function firstMatch(
   return { cite: excerpt.cite, word: excerpt.match };
 }
 
-/** Count every edition but fetch only the part of the requested page that falls within each one. */
-export function searchPassages(editions: ReferenceEdition[], args: Parameters<WorkerMethods["searchCorpus"]>[0]): SearchResponse {
-  const result: SearchResponse = { total: 0, hits: [], usedFts: true };
-  const srcTerms = args.rawTerms.map(keyWords).filter((term) => term.length);
-  const trTerms = (args.trTerms?.length ? args.trTerms : args.rawTerms).map(keyWords).filter((term) => term.length);
-  for (const ed of editions) {
-    const offset = Math.max(0, (args.offset ?? 0) - result.total);
-    const limit = args.limit - result.hits.length;
-    const sql = searchSql({ ...args, limit, offset }, ed.hasFts, workIds(ed, args.collection));
-    if (!sql) continue;
-    result.usedFts &&= sql.usedFts;
-    const matched = sql.pageSize ? ed.sql.queryAll<SearchRow>(sql.page, sql.pageBind) : [];
-    // A nonzero offset can skip past this entire edition, in which case it tells us nothing about the total.
-    result.total += matched.length < sql.pageSize && (!sql.pageOffset || matched.length)
-      ? sql.pageOffset + matched.length
-      : ed.sql.queryAll<{ n: number }>(sql.count, sql.bind)[0]!.n;
-    if (!matched.length) continue;
-    const srcLabel = ed.sides.find((s) => s.role === "source")?.label;
-    const translations = ed.sides.filter((s) => s.role === "translation");
-    for (const row of matched) {
-      const w = ed.worksById.get(row.work_id)!;
-      result.hits.push({
-        readerId: ed.readerId,
-        workSlug: w.slug,
-        workTitle: w.meta.title,
-        workAbbr: w.meta.abbr,
-        collection: w.meta.collection,
-        ...firstMatch(ed, row, args.sideFilter, srcTerms, trTerms),
-        srcText: row.src_text,
-        trText: row.tr_text,
-        srcLabel,
-        trSide: translations.find((side) => w.meta.sources[side.id]) ?? translations[0],
-      });
+/** The query as one edition's language folds it, confined to a column if the reader chose one. */
+function parseSearch(ed: ReferenceEdition, query: string, side: SearchArgs["side"]): ParsedSearchQuery {
+  return buildFtsQuery(query, ed.spelling.searchKey, ed.spelling.searchContext, side === "all" ? undefined : side);
+}
+
+const HAN_CHAR = /\p{Script=Han}/u;
+const WORD_EDGE = "[\\p{L}\\p{M}\\p{N}]";
+
+/** A query term as a pattern over folded text. Chinese is written without spaces, so a Han character has no edges. */
+function termPattern(term: string, prefix: boolean): { first: string; pattern: RegExp } | null {
+  const words = keyWords(term).flatMap((part) => part.match(TRANSLATION_WORD) ?? []);
+  if (!words.length) return null;
+  let source = HAN_CHAR.test(words[0]!) ? "" : `(?<!${WORD_EDGE})`;
+  words.forEach((word, i) => {
+    if (i) source += HAN_CHAR.test(word) || HAN_CHAR.test(words[i - 1]!) ? "[^\\p{L}\\p{N}]*" : "[^\\p{L}\\p{N}]+";
+    source += word;
+  });
+  if (!prefix && !HAN_CHAR.test(words.at(-1)!)) source += `(?!${WORD_EDGE})`;
+  return { first: words[0]!, pattern: new RegExp(source, "u") };
+}
+
+/**
+ * Whether folded text holds every term of a query as the full-text index reads it: whole words, the last one only
+ * begun. A term counts in the source's folding or the translation's. Null for a query without words.
+ */
+function foldedMatcher({ ftsQuery, terms, trTerms }: ParsedSearchQuery): ((folded: string) => boolean) | null {
+  const prefix = /\*\)?$/.test(ftsQuery);
+  const wanted = trTerms.flatMap((term, i) => {
+    const forms = terms.length === trTerms.length && terms[i] !== term ? [term, terms[i]!] : [term];
+    const patterns = forms.flatMap((form) => termPattern(form, prefix && i === trTerms.length - 1) ?? []);
+    return patterns.length ? [patterns] : [];
+  });
+  return wanted.length
+    ? (folded) => wanted.every((forms) => forms.some((f) => folded.includes(f.first) && f.pattern.test(folded)))
+    : null;
+}
+
+/** Whether a text holds a query's words, whatever their accents and case; every text does for a query without words. */
+export function textMatcher(query: string): (text: string) => boolean {
+  const matches = foldedMatcher(buildFtsQuery(query, foldTranslation));
+  return matches ? (text) => matches(foldTranslation(text)) : () => true;
+}
+
+const ENTITIES: Readonly<Record<string, string>> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#39;": "'" };
+
+/** A footnote's words without its markup. */
+function noteText(html: string): string {
+  return html.replace(/<br\b[^>]*>|<\/(?:p|div|section|tr|td|th)>/g, " ").replace(/<[^>]*>/g, "")
+    .replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => ENTITIES[entity]!).replace(/\s+/g, " ").trim();
+}
+
+/** The words of a footnote to show: of one printed in two languages, the paragraph that was matched. */
+function noteQuote(html: string, matches: (folded: string) => boolean): { text: string; lang?: string } {
+  for (const block of html.split("</p>")) {
+    const text = noteText(block);
+    if (matches(foldTranslation(text))) return { text, lang: /\blang="([^"]+)"/.exec(block)?.[1] };
+  }
+  return { text: noteText(html) };
+}
+
+/** Every footnote some passage calls, in reading order. One that none calls has no place to open at. */
+function readNotes(ed: ReferenceEdition): SearchNote[] {
+  const uncalled = new Map(ed.sql.queryAll<{ work_id: number; key: string; html: string }>("SELECT work_id, key, html FROM notes")
+    .map((n) => [`${n.work_id}\0${n.key}`, n.html]));
+  const notes: SearchNote[] = [];
+  if (!uncalled.size) return notes;
+  const sideCount = ed.sides.filter((side) => side.role === "translation").length;
+  // Only a translation's units name notes, as lists of strings in the row's layout.
+  const rows = ed.sql.queryAll<{ id: number; work_id: number; cite: string; tr_text: string | null; tr_layout_json: string }>(
+    "SELECT id, work_id, cite, tr_text, tr_layout_json FROM rows "
+    + `WHERE work_id IN (SELECT work_id FROM notes) AND tr_layout_json LIKE '%["%' ORDER BY id`,
+  );
+  for (const row of rows) {
+    for (const units of decodeRowTranslations(row.tr_text, row.tr_layout_json, sideCount)) {
+      for (const key of units.flatMap((unit) => unit.notes ?? [])) {
+        const id = `${row.work_id}\0${key}`;
+        const html = uncalled.get(id);
+        if (html === undefined) continue;
+        uncalled.delete(id);
+        notes.push({ workId: row.work_id, key, rowId: row.id, cite: row.cite, text: foldTranslation(noteText(html)) });
+      }
     }
   }
-  return result;
+  return notes;
+}
+
+/** The footnotes of an edition that hold a query. */
+function noteMatches(ed: ReferenceEdition, matches: ((folded: string) => boolean) | null): SearchNote[] {
+  if (!matches) return [];
+  ed.cache.searchNotes ??= readNotes(ed);
+  return ed.cache.searchNotes.filter((note) => matches(note.text));
+}
+
+/** The works of one edition a search finds something in: in their text and, across both columns, their footnotes. */
+export function searchWorks(ed: ReferenceEdition, { query, side, collection }: SearchArgs): SearchWork[] {
+  const parsed = parseSearch(ed, query, side);
+  const ids = workIds(ed, collection);
+  const sql = searchSql(parsed, side, ed.hasFts, ids);
+  if (!sql) return [];
+  const passages = new Map(ed.sql.queryAll<{ work_id: number; n: number }>(sql.works, sql.bind).map((w) => [w.work_id, w.n]));
+  const notes = new Map<number, number>();
+  if (side === "all") {
+    const within = ids && new Set(ids);
+    for (const note of noteMatches(ed, foldedMatcher(parsed))) {
+      if (!within || within.has(note.workId)) notes.set(note.workId, (notes.get(note.workId) ?? 0) + 1);
+    }
+  }
+  return [...new Set([...passages.keys(), ...notes.keys()])].sort((a, b) => a - b).map((id) => {
+    const { slug, meta } = ed.worksById.get(id)!;
+    return { slug, title: meta.title, collection: meta.collection, passages: passages.get(id) ?? 0, notes: notes.get(id) ?? 0 };
+  });
+}
+
+/** A page of one work's matches, passages and footnotes together in reading order. */
+export function searchWorkHits(
+  ed: ReferenceEdition,
+  { workSlug, query, side, offset, limit }: Parameters<WorkerMethods["searchWork"]>[0],
+): SearchWorkHits {
+  const [workId, work] = [...ed.worksById].find(([, w]) => w.slug === workSlug)!;
+  const parsed = parseSearch(ed, query, side);
+  const sql = searchSql(parsed, side, ed.hasFts, [workId])!;
+  const matches = foldedMatcher(parsed);
+  const found: { rowId: number; note?: SearchNote }[] = ed.sql.queryAll<{ id: number }>(sql.rows, sql.bind)
+    .map(({ id }) => ({ rowId: id }));
+  if (side === "all") {
+    for (const note of noteMatches(ed, matches)) if (note.workId === workId) found.push({ rowId: note.rowId, note });
+  }
+  // The sort is stable: a passage stays ahead of the footnotes it calls.
+  const page = found.sort((a, b) => a.rowId - b.rowId).slice(offset, offset + limit);
+  const rowIds = page.flatMap((hit) => hit.note ? [] : [hit.rowId]);
+  const rows = new Map(rowIds.length ? ed.sql.queryAll<SearchRow>(
+    `SELECT id, cite, src_text, tr_text, tok_blob, layout_json FROM rows WHERE id IN (${rowIds.map(() => "?").join(",")})`,
+    rowIds,
+  ).map((row) => [row.id, row]) : []);
+  const srcTerms = parsed.terms.map(keyWords).filter((term) => term.length);
+  const trTerms = (parsed.trTerms.length ? parsed.trTerms : parsed.terms).map(keyWords).filter((term) => term.length);
+  const translations = ed.sides.filter((s) => s.role === "translation");
+  return {
+    workAbbr: work.meta.abbr,
+    workLevels: work.meta.levels,
+    srcLabel: ed.sides.find((s) => s.role === "source")?.label,
+    trSide: translations.find((s) => work.meta.sources[s.id]) ?? translations[0],
+    terms: parsed.terms,
+    trTerms: parsed.trTerms,
+    hits: page.map(({ rowId, note }): SearchPassageHit | SearchNoteHit => {
+      if (note) {
+        const { html } = ed.sql.queryAll<{ html: string }>(
+          "SELECT html FROM notes WHERE work_id = ? AND key = ?", [workId, note.key],
+        )[0]!;
+        return { cite: note.cite, note: { key: note.key, ...noteQuote(html, matches!) } };
+      }
+      const row = rows.get(rowId)!;
+      return { ...firstMatch(ed, row, side, srcTerms, trTerms), srcText: row.src_text, trText: row.tr_text };
+    }),
+  };
 }
 
 type Entry = Omit<LexiconRow, "readerId" | "status" | "lookups"> & { fold: string; search_key?: string };

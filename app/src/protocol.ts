@@ -412,14 +412,26 @@ export interface LemmaDetailData {
   cards: SavedCardRecord[];
 }
 
-export interface SearchResultHit {
+/** One search of one edition: all of it, or one of its collections. */
+export interface SearchArgs {
   readerId: string;
-  srcLabel?: string;
-  trSide?: PackedSiteMeta["sides"][number];
-  workSlug: string;
-  workTitle: string;
-  workAbbr: string;
+  /** A collection, or "all" for the whole edition. */
   collection: string;
+  /** As typed: each edition folds it with its own language's spelling. */
+  query: string;
+  side: "all" | "src" | "tr";
+}
+
+/** A work a search found something in. */
+export interface SearchWork {
+  slug: string;
+  title: string;
+  collection: string;
+  passages: number;
+  notes: number;
+}
+
+export interface SearchPassageHit {
   /** Citation of the matched word: its line in numbered verse, else its row. */
   cite: string;
   /** That word as printed: in the original, or in the translation where it matched better. */
@@ -428,10 +440,23 @@ export interface SearchResultHit {
   trText: string | null;
 }
 
-export interface SearchResponse {
-  total: number;
-  hits: SearchResultHit[];
-  usedFts: boolean;
+export interface SearchNoteHit {
+  /** The passage that calls the footnote. */
+  cite: string;
+  /** `text` is the footnote's words, or of one printed in two languages the paragraph matched, in `lang` if it says. */
+  note: { key: string; text: string; lang?: string };
+}
+
+/** A page of one work's matches, in reading order. */
+export interface SearchWorkHits {
+  hits: (SearchPassageHit | SearchNoteHit)[];
+  workAbbr: string;
+  workLevels: PackedWorkMeta["levels"];
+  srcLabel?: string;
+  trSide?: PackedSiteMeta["sides"][number];
+  /** The query as the edition folded it, for marking the matched words. */
+  terms: string[];
+  trTerms: string[];
 }
 
 /** A word the learner has marked or looked up, as it occurs in a language's editions on the device. */
@@ -766,15 +791,8 @@ export interface WorkerMethods {
     concOffset: number;
     concLimit: number;
   }) => LemmaDetailData;
-  searchCorpus: (args: ReferenceScope & {
-    ftsQuery: string;
-    rawTerms: string[];
-    trTerms?: string[];
-    sideFilter: "all" | "src" | "tr";
-    limit: number;
-    /** Rows to skip before the page: the hits already shown. */
-    offset?: number;
-  }) => SearchResponse;
+  searchCorpus: (args: SearchArgs) => SearchWork[];
+  searchWork: (args: Omit<SearchArgs, "collection"> & { workSlug: string; offset: number; limit: number }) => SearchWorkHits;
   /**
    * Learning with a `place` starts the word's review there unless it has a word card already: `reviewDueAt` is when that
    * new card is due. Known takes the word's cards out of review, so the due count is returned either way.

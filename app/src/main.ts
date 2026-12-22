@@ -136,6 +136,14 @@ async function renderRoute(): Promise<void> {
       }
       return;
     }
+    // Search of everything on the device, #/search; an edition's own is #/<reader>/search.
+    if (segs.length === 1 && segs[0] === "search") {
+      // Loaded on demand like every view, so the first load stays small.
+      const { renderSearch } = await import("./views/reference");
+      if (seq !== routeSeq) return;
+      finish(await renderSearch(hostFor(), null, params));
+      return;
+    }
     let readerId = segs[0]!;
     if (Object.hasOwn(MOVED, readerId)) {
       const moved = MOVED[readerId]!;
@@ -225,6 +233,7 @@ async function renderRoute(): Promise<void> {
         params.get("cite") ?? undefined,
         params.get("w") ?? undefined,
         params.get("hl") ?? undefined,
+        params.get("note") ?? undefined,
       ));
       return;
     }

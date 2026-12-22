@@ -15,32 +15,28 @@ for (let i = 1; i <= 250; i++) {
   put.run(i, i % 2, String(i), src, tr);
   index.run(i, src, tr);
 }
-const base: Parameters<typeof searchSql>[0] = {
-  readerId: "test", ftsQuery: "tr:the", sideFilter: "tr", collection: "all", rawTerms: ["the"], limit: 100,
-};
-function run(fts: boolean, ids: number[] | null, options: Partial<Parameters<typeof searchSql>[0]> = {}) {
-  const sql = searchSql({ ...base, ...options }, fts, ids)!;
+const the: Parameters<typeof searchSql>[0] = { ftsQuery: "tr:the", terms: ["the"], trTerms: ["the"] };
+function run(fts: boolean, ids: number[] | null, query = the, side: Parameters<typeof searchSql>[1] = "tr") {
+  const sql = searchSql(query, side, fts, ids)!;
   return {
-    total: db.query<{ n: number }, (number | string)[]>(sql.count).get(...sql.bind)!.n,
-    cites: db.query<{ cite: string }, (number | string)[]>(sql.page).all(...sql.pageBind).map(r => r.cite),
+    works: db.query<{ work_id: number; n: number }, (number | string)[]>(sql.works).all(...sql.bind),
+    rows: db.query<{ id: number }, (number | string)[]>(sql.rows).all(...sql.bind).map((r) => r.id),
   };
 }
 const all = Array.from({ length: 250 }, (_, i) => i + 1);
 for (const fts of [true, false]) {
-  test(`exact total but at most one ordered text page (${fts ? "FTS" : "LIKE"})`, () => {
-    const expected = all.filter(i => i % 4 !== 0);
-    expect(run(fts, null)).toEqual({ total: expected.length, cites: expected.slice(0, 100).map(String) });
-    const odds = expected.filter(i => i % 2);
-    expect(run(fts, [1])).toEqual({ total: odds.length, cites: odds.slice(0, 100).map(String) });
-    expect(run(fts, [])).toEqual({ total: 0, cites: [] });
-    expect(run(fts, null, { offset: 100 })).toEqual({ total: expected.length, cites: expected.slice(100, 200).map(String) });
-    expect(run(fts, null, { limit: 0 })).toEqual({ total: expected.length, cites: [] });
+  test(`each work's matches are counted and every one is listed in reading order (${fts ? "FTS" : "LIKE"})`, () => {
+    const expected = all.filter((i) => i % 4 !== 0);
+    const [evens, odds] = [expected.filter((i) => i % 2 === 0), expected.filter((i) => i % 2)];
+    expect(run(fts, null)).toEqual({ works: [{ work_id: 0, n: evens.length }, { work_id: 1, n: odds.length }], rows: expected });
+    expect(run(fts, [1])).toEqual({ works: [{ work_id: 1, n: odds.length }], rows: odds });
+    expect(run(fts, [])).toEqual({ works: [], rows: [] });
   });
 }
 test("LIKE uses literal wildcards and keeps source and translation terms distinct", () => {
-  const src = all.filter(i => i % 5 === 0);
-  expect(run(false, null, { rawTerms: ["%", "_"], sideFilter: "src" }).cites).toEqual(src.map(String));
-  expect(run(false, null, { rawTerms: ["unmatched"], trTerms: ["the"], sideFilter: "all" }).total).toBe(188);
-  expect(run(false, null, { rawTerms: ["word", "20%"], sideFilter: "all" }).cites).toEqual(src.map(String));
-  expect(searchSql({ ...base, ftsQuery: "", rawTerms: [] }, true, null)).toBeNull();
+  const src = all.filter((i) => i % 5 === 0);
+  expect(run(false, null, { ftsQuery: "", terms: ["%", "_"], trTerms: [] }, "src").rows).toEqual(src);
+  expect(run(false, null, { ftsQuery: "", terms: ["unmatched"], trTerms: ["the"] }, "all").rows).toHaveLength(188);
+  expect(run(false, null, { ftsQuery: "", terms: ["word", "20%"], trTerms: [] }, "all").rows).toEqual(src);
+  expect(searchSql({ ftsQuery: "", terms: [], trTerms: [] }, "all", true, null)).toBeNull();
 });

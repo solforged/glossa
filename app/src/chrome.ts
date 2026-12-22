@@ -1206,23 +1206,31 @@ export function openCommandPalette(): void {
         });
       }
 
-      if (ctx.readerId) {
-        const qBdi = `<bdi${langAttrFor(q, ctxLang)}>${esc(q)}</bdi>`;
-        add("Search", [
-          {
-            title: `Search “${q}” in ${scopeName}`,
-            titleHtml: `Search “${qBdi}” in ${esc(scopeName ?? ctx.readerId)}`,
-            hint: "Full-text search",
-            run: () => go(reference("search", q)),
-          },
-          {
-            title: `Filter the glossary for “${q}”`,
-            titleHtml: `Filter the glossary for “${qBdi}”`,
-            hint: "Glossary",
-            run: () => go(reference("glossary", q)),
-          },
-        ], 3, false);
-      }
+      const qBdi = `<bdi${langAttrFor(q, ctxLang)}>${esc(q)}</bdi>`;
+      add("Search", [
+        ...(ctx.readerId
+          ? [
+            {
+              title: `Search “${q}” in ${scopeName}`,
+              titleHtml: `Search “${qBdi}” in ${esc(scopeName ?? ctx.readerId)}`,
+              hint: "Full-text search",
+              run: () => go(reference("search", q)),
+            },
+            {
+              title: `Filter the glossary for “${q}”`,
+              titleHtml: `Filter the glossary for “${qBdi}”`,
+              hint: "Glossary",
+              run: () => go(reference("glossary", q)),
+            },
+          ]
+          : []),
+        {
+          title: `Search “${q}” in the whole library`,
+          titleHtml: `Search “${qBdi}” in the whole library`,
+          hint: "Downloaded texts, footnotes, your notes",
+          run: () => go(`#/search?q=${encodeURIComponent(q)}`),
+        },
+      ], 3, false);
     }
 
     // Navigation, in the bar's wording.
@@ -1233,7 +1241,7 @@ export function openCommandPalette(): void {
           { title: "Glossary", hint: `Words by frequency · ${scopeName}`, run: () => go(reference("glossary")) },
           { title: "Search", hint: `Full-text search · ${scopeName}`, run: () => go(reference("search")) },
         ]
-        : []),
+        : [{ title: "Search", hint: "Every downloaded text", run: () => go("#/search") }]),
       ...(reader
         ? [
           { title: "Words", hint: `What you are learning in ${appState.catalog?.languages[reader.pack]?.name ?? reader.language}`, run: () => go(`#/words/${reader.pack}`) },

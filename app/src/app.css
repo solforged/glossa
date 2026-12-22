@@ -5217,3 +5217,48 @@ body:has(.guide-strip):not(.mode-source) .row-gutter:has(.passage-jump) { top: c
   .guide-strip-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .guide-strip-why { font-size: 0.88rem; line-height: 1.35; }
 }
+
+/* ------------------------------------------------------------------ Search: matches grouped by work */
+.sr-reach { margin: 0 0 var(--line-quarter); }
+.sr-groups { list-style: none; margin: 0; padding: 0; }
+.sr-group { border-bottom: 1px solid var(--border); }
+.sr-group h2 { margin: 0; font: inherit; }
+.sr-group-head {
+  display: grid;
+  grid-template-columns: 0.8em minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  width: 100%;
+  min-height: 40px;
+  padding: var(--line-quarter) 0;
+  text-align: start;
+}
+.sr-group-head::before { content: "▸"; color: var(--muted); font-family: var(--ui); }
+.sr-group-head[aria-expanded="true"]::before { content: "▾"; }
+.sr-group-head:hover .sr-work { text-decoration: underline; }
+.sr-work { margin-inline-end: 0.6rem; font-size: 1.2rem; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.sr-where { color: var(--muted); font: 0.82rem/1.4 var(--ui); }
+.sr-n { color: var(--muted); font: 0.78rem/1.4 var(--ui); font-variant-numeric: tabular-nums; }
+.sr-group-body { padding: 0 0 var(--line-half) 1.55rem; }
+#sr-list .passage-item { padding: var(--line-quarter) 0; }
+#sr-list .passage-cite, .sr-saved .passage-cite { font-family: var(--ui); font-size: 0.82rem; font-weight: 500; font-variant-caps: normal; }
+.sr-label {
+  float: left;
+  margin-inline-end: 0.6em;
+  color: var(--muted);
+  /* No taller than the first line it sits beside, or the second would be indented too. */
+  font: 500 0.78rem/2 var(--ui);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+/* A paragraph set right to left keeps its label on a line of its own, at its start. */
+.sr-label:has(+ :is([dir="rtl"], [lang="ar"], [lang="fa"], [lang="hbo"])) { float: none; display: block; text-align: right; line-height: 1.4; }
+.sr-group-body .passage-item p { clear: left; }
+.sr-label + p { clear: none !important; }
+.sr-saved { margin-bottom: var(--line); border-bottom: 1.5px solid var(--rule); }
+.sr-saved .lib-kicker { font: 500 0.9rem/1.4 var(--ui); font-variant-caps: all-small-caps; letter-spacing: 0.1em; margin: 0; }
+.sr-saved .passage-item { padding: var(--line-quarter) 0; }
+@media (max-width: 760px) {
+  .sr-group-body { padding-inline-start: 0; }
+  .sr-n { grid-column: 2; }
+}

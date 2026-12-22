@@ -87,7 +87,10 @@ import {
   type SpanTokenAnalysisInput,
   type SpanTokenInput,
 } from "./highlights";
-import { glossaryPage, indexGlossary, lemmaConcordance, searchPassages, type GlossaryIndex, type ReferenceEdition } from "./reference-query";
+import {
+  glossaryPage, indexGlossary, lemmaConcordance, searchWorkHits, searchWorks, textMatcher, type GlossaryIndex,
+  type ReferenceEdition, type SearchNote,
+} from "./reference-query";
 import { createStorageGate } from "./storage-gate";
 import {
   applyItems,
@@ -141,7 +144,8 @@ import type {
   RpcRequest,
   RpcResponse,
   SavedCardRecord,
-  SearchResponse,
+  SearchWork,
+  SearchWorkHits,
   SectionVocab,
   SectionWord,
   SpanBreakdownData,
@@ -237,6 +241,8 @@ interface CorpusHandleCache {
   grammarInventory: string[] | null;
   /** Every occurrence the last form search matched, so paging through it does not scan again. */
   formSearch: { key: string; matches: { rowId: number; tokIdx: number; analysisId: number }[] } | null;
+  /** The footnotes search looks in, folded once. */
+  searchNotes: SearchNote[] | null;
 }
 /** Cached parsed site/works/schema metadata per open corpus DB handle. */
 const corpusHandleCache = new Map<string, CorpusHandleCache>();
@@ -493,21 +499,23 @@ function getCorpusCache(file: string): CorpusHandleCache {
     worksBySlug.set(w.slug, { id: w.id, meta: w.meta });
   }
   const hasSearchKey = queryRows<{ name: string }>(db, "PRAGMA table_info(lemmas)").some((r) => r.name === "search_key");
-  cached = { meta, site, worksList, worksById, worksBySlug, hasSearchKey, lexiconTotals: null, grammarInventory: null, formSearch: null };
+  cached = { meta, site, worksList, worksById, worksBySlug, hasSearchKey, lexiconTotals: null, grammarInventory: null, formSearch: null, searchNotes: null };
   corpusHandleCache.set(file, cached);
   return cached;
 }
 
-function referenceEditions({ readerId, readerIds }: ReferenceScope): ReferenceEdition[] {
-  return (readerIds ?? [readerId]).map((id) => {
-    const file = `corpus-${id}.db`;
-    const { meta, site, worksById, hasSearchKey } = getCorpusCache(file);
-    return {
-      readerId: id, sql: wasmSqlTarget(getPackDb(file)), worksById, sides: site.sides,
-      hasFts: meta.fts_included === "1", hasSearchKey, spelling: spellingForLang(meta.lang_code!),
-    };
-  });
+function referenceEdition(readerId: string): ReferenceEdition {
+  const file = `corpus-${readerId}.db`;
+  const cache = getCorpusCache(file);
+  const { meta, site, worksById, hasSearchKey } = cache;
+  return {
+    readerId, sql: wasmSqlTarget(getPackDb(file)), worksById, sides: site.sides,
+    hasFts: meta.fts_included === "1", hasSearchKey, spelling: spellingForLang(meta.lang_code!), cache,
+  };
 }
+
+const referenceEditions = ({ readerId, readerIds }: ReferenceScope): ReferenceEdition[] =>
+  (readerIds ?? [readerId]).map(referenceEdition);
 
 function getCorpusLexiconTotals(file: string): { total: number; totalOccurrences: number } {
   const ctx = getCorpusCache(file);
@@ -2766,8 +2774,12 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     };
   },
 
-  searchCorpus(args): SearchResponse {
-    return searchPassages(referenceEditions(args), args);
+  searchCorpus(args): SearchWork[] {
+    return searchWorks(referenceEdition(args.readerId), args);
+  },
+
+  searchWork(args): SearchWorkHits {
+    return searchWorkHits(referenceEdition(args.readerId), args);
   },
 
   setVocabStatus({ lang, lemma, homograph, status, place }) {

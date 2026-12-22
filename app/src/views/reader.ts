@@ -328,6 +328,7 @@ export async function renderWorkView(
   targetCite?: string,
   targetWord?: string,
   targetHighlightId?: string,
+  targetNote?: string,
 ): Promise<() => void> {
   const { root } = host;
   const packId = packIdForReader(readerId);
@@ -2336,6 +2337,7 @@ export async function renderWorkView(
     // The word and phrase a link named belong to the passage it arrived at.
     params.delete("w");
     params.delete("hl");
+    params.delete("note");
     history.replaceState({ place: { cite, offset, held } }, "", `${workPath}?${params}`);
   };
 
@@ -2555,6 +2557,13 @@ export async function renderWorkView(
       if (readingMode === "source") setDeskMode("parallel", false);
       else if (readingMode === "veil") togglePeek(rowEl, true);
       centerInView(hit);
+    } else if (targetNote) {
+      // A footnote a search hit names: open it where it is called.
+      const calls = [...rowEl.querySelectorAll<HTMLButtonElement>(`.note-btn[data-note="${CSS.escape(targetNote)}"]`)];
+      const call = calls.find((b) => b.checkVisibility()) ?? calls[0];
+      if (!call) return;
+      call.click();
+      centerInView(call);
     }
   };
 

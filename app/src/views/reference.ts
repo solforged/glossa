@@ -5,14 +5,21 @@ import { dictionaryHtmlFor } from "../../../src/lib/entry-html";
 import { readerHasForms, renderTopbar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
 import { activeDisplayScript, applyDisplayScript, loadLanguagePack } from "../packs";
-import type { ConcordanceHit, LexiconRow, ReferenceScope, SavedCardRecord, SearchResultHit } from "../protocol";
+import type {
+  ConcordanceHit, LexiconRow, NoteEntry, ReferenceScope, SavedCardRecord, SearchArgs, SearchWork, SearchWorkHits,
+} from "../protocol";
 import { esc, formatDueDate, formSearchExamples, grammarInventoryGroups, renderLemmaReadingHtml, renderVocabStatusBar } from "../render";
-import { appState, findCatalogReader, go, isCollectionInstalled, languageCrumbs, languageEditions, packIdForReader, readerCrumbs, toast } from "../state";
+import {
+  appState, findCatalogReader, findCollectionForWork, go, isCollectionInstalled, languageCrumbs, languageEditions, libraryCrumbs,
+  packIdForReader, readerCrumbs, toast,
+} from "../state";
 import { buildFtsQuery, highlightSnippet, isRtlLang, nextVocabStatus, scriptLangForText, truncateAtWord, VOCAB_KNOWN, VOCAB_LABELS, VOCAB_LEARNING, VOCAB_NEW, vocabCycleHint, type VocabStatus } from "../study";
 import { partialCoverageHtml, wirePartialCoverage } from "./library";
 import type { ViewHost } from "../view-host";
 import { SIDE_SEP, UNIT_SEP, type PackedSiteMeta } from "../../../src/lib/pack-codec";
 import { seriesFor } from "../series";
+import { foldTranslation } from "../../../src/lib/search-highlight";
+import { PACK_CODES } from "../../../src/sites/registry";
 
 function referenceScope(readerId: string, packId: string, params: URLSearchParams): ReferenceScope {
   if (params.get("scope") === "language") {
@@ -24,7 +31,15 @@ function referenceScope(readerId: string, packId: string, params: URLSearchParam
   return { readerId, collection: params.get("collection") || "all" };
 }
 
-function referenceHeader(scope: ReferenceScope, packId: string, pack: LanguagePack, site: PackedSiteMeta, requireLemmas: boolean) {
+function referenceHeader(
+  scope: ReferenceScope,
+  packId: string,
+  pack: LanguagePack,
+  site: PackedSiteMeta,
+  requireLemmas: boolean,
+  /** Search alone can also leave the language for the whole library. */
+  wholeLibrary = false,
+) {
   const { readerId, readerIds, collection } = scope;
   const language = Boolean(readerIds);
   const current = site.collections.find((c) => c.id === collection);
@@ -34,6 +49,7 @@ function referenceHeader(scope: ReferenceScope, packId: string, pack: LanguagePa
   const coverage = current ? "" : partialCoverageHtml(readerId, { language, requireLemmas });
   const picker = `<label style="min-width:0">Scope
     <select id="sr-col" style="max-width:100%">
+      ${wholeLibrary ? `<option value="library">Whole library</option>` : ""}
       <option value="language"${language ? " selected" : ""}>All downloaded ${esc(pack.name)} texts</option>
       <option value="all"${!language && !current ? " selected" : ""}>This edition · ${esc(site.shortName)}</option>
       ${site.collections.map((c) => {
@@ -52,19 +68,19 @@ function referenceHash(params: URLSearchParams): string {
 }
 
 /**
- * Where a result list was left, kept in its history entry: how much of it was loaded (the hits a search showed, or the
- * concordance page's offset), and the first entry on screen with its height there.
+ * Where a result list was left, kept in its history entry: how much of it was loaded (the works a search had open and
+ * their hits, or the concordance page's offset), and the first entry on screen with its height there.
  */
-interface ListPlace {
-  loaded: number;
+interface ListPlace<T> {
+  loaded: T;
   index: number;
   top: number;
 }
 
-const keptListPlace = (): ListPlace | undefined => (history.state as { list?: ListPlace } | null)?.list;
+const keptListPlace = <T>(): ListPlace<T> | undefined => (history.state as { list?: ListPlace<T> } | null)?.list;
 
 /** Keeps a list's place as the reader scrolls and leaves, so that Back returns to it. */
-function keepListPlace(list: () => Element | null | undefined, loaded: () => number): () => void {
+function keepListPlace<T>(list: () => Element | null | undefined, loaded: () => T): () => void {
   const controller = new AbortController();
   const { signal } = controller;
   const path = location.hash.split("?")[0];
@@ -93,7 +109,7 @@ function keepListPlace(list: () => Element | null | undefined, loaded: () => num
 }
 
 /** Scrolls a list to its kept place, and again once the entries above have settled to their heights. */
-function restoreListPlace(list: Element | null | undefined, at: ListPlace): void {
+function restoreListPlace(list: Element | null | undefined, at: ListPlace<unknown>): void {
   const item = list?.children[at.index];
   if (!item) return;
   const scroll = () => window.scrollBy(0, item.getBoundingClientRect().top - at.top);
@@ -113,6 +129,10 @@ function wireScope(root: HTMLElement, params: URLSearchParams): void {
   select.addEventListener("change", () => {
     params.delete("scope");
     params.delete("collection");
+    if (select.value === "library") {
+      go(`#/search${params.size ? `?${params}` : ""}`);
+      return;
+    }
     if (select.value === "language") params.set("scope", "language");
     else if (select.value !== "all") params.set("collection", select.value);
     go(referenceHash(params));
@@ -368,7 +388,7 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
   const { root } = host;
   const packId = packIdForReader(readerId);
   const scope = referenceScope(readerId, packId, params);
-  const kept = keptListPlace();
+  const kept = keptListPlace<number>();
   let concOffset = kept?.loaded ?? 0;
   const concLimit = 60;
   const [data, inventory] = await Promise.all([
@@ -642,8 +662,75 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
   };
 }
 
-export async function renderSearch(host: ViewHost, readerId: string, params: URLSearchParams): Promise<() => void> {
-  const { root } = host;
+/** Hits a work opens with, and how many More adds. */
+const HITS_PER_PAGE = 20;
+/** Up to this many matches in all, every work opens by itself. */
+const OPEN_ALL_UP_TO = 30;
+
+/** Where a search looks and what stands above its results: an edition or language, or the whole library. */
+interface SearchPage {
+  title: string;
+  topbar: Parameters<typeof renderTopbar>[0];
+  /** The databases asked, smallest first, so that one large edition does not hold up the rest. */
+  targets: Pick<SearchArgs, "readerId" | "collection">[];
+  /** Whose notes are searched; all of them across the whole library. */
+  noteReaderIds?: string[];
+  /** Results can come from more than one edition, so each work says which. */
+  severalEditions: boolean;
+  /** What an edition's page says of its downloads, beside the title. */
+  coverage: string;
+  /** What the library's page says it searches, under the title. */
+  reach: string;
+  picker: string;
+  wirePicker: () => void;
+  srcOption: string;
+  trOption: string;
+  extras: string;
+  placeholder: string;
+}
+
+const editionName = (readerId: string): string => findCatalogReader(readerId)?.shortName ?? readerId;
+
+function smallestFirst(readerIds: readonly string[]): string[] {
+  const bytes = new Map(appState.bootInfo.installed.filter((p) => p.kind === "corpus").map((p) => [p.packId, p.bytes]));
+  return [...readerIds].sort((a, b) => (bytes.get(a) ?? 0) - (bytes.get(b) ?? 0));
+}
+
+function libraryPage(root: HTMLElement, params: URLSearchParams): SearchPage {
+  const installed = appState.bootInfo.installed.filter((p) => p.kind === "corpus").map((p) => p.packId);
+  // One option for each language on the device, in the catalog's order.
+  const languages = new Map<string, string>();
+  for (const reader of appState.catalog?.readers ?? []) {
+    if (installed.includes(reader.id) && !languages.has(reader.pack)) {
+      languages.set(reader.pack, appState.catalog!.languages[reader.pack]?.name ?? reader.language);
+    }
+  }
+  const options = [...languages].map(([packId, name]) =>
+    `<option value="${esc(`#/${encodeURIComponent(languageEditions(packId)[0]!)}/search?scope=language`)}">All downloaded ${esc(name)} texts</option>`);
+  return {
+    title: "Whole library",
+    topbar: { crumbs: [...libraryCrumbs(), { label: "Search" }] },
+    targets: smallestFirst(installed).map((readerId) => ({ readerId, collection: "all" })),
+    severalEditions: true,
+    coverage: "",
+    reach: `<p class="sr-reach ui-text muted">${installed.length
+      ? `In the texts on this device: ${esc(installed.map(editionName).join(", "))}.`
+      : "No text is on this device yet."} <a href="#/">Download more in the Library</a></p>`,
+    picker: `<label style="min-width:0">Scope
+      <select id="sr-col" style="max-width:100%"><option value="library" selected>Whole library</option>${options.join("")}</select>
+    </label>`,
+    wirePicker: () => {
+      const select = root.querySelector<HTMLSelectElement>("#sr-col")!;
+      select.addEventListener("change", () => go(`${select.value}${params.size ? `&${params}` : ""}`));
+    },
+    srcOption: "Originals only",
+    trOption: "Translations only",
+    extras: "",
+    placeholder: "Search every downloaded text and its footnotes…",
+  };
+}
+
+async function editionPage(root: HTMLElement, readerId: string, params: URLSearchParams): Promise<SearchPage> {
   const packId = packIdForReader(readerId);
   const scope = referenceScope(readerId, packId, params);
   const [home, inventory] = await Promise.all([
@@ -653,71 +740,112 @@ export async function renderSearch(host: ViewHost, readerId: string, params: URL
   const pack = await loadLanguagePack(packId || home.langCode);
   // Readers without morphology (no grammar to choose) get no forms link.
   const formExamples = formSearchExamples(grammarInventoryGroups(inventory, pack));
-
-  const header = referenceHeader(scope, packId, pack, home.site, false);
-  let rawQuery = params.get("q") ?? "";
-  const kept = keptListPlace();
-  const side = params.get("side");
-  let sideFilter: "all" | "src" | "tr" = side === "src" || side === "tr" ? side : "all";
-
-  host.commit(`${renderTopbar({
-    crumbs: [...header.crumbs, { label: "Search" }],
-    readerId,
-    activeNav: "search",
-    hasForms: readerHasForms(pack, inventory),
-    pack,
-  })}
-  <main class="folio wide">
-    <header class="folio-head search-head">
-      <div class="folio-row">
-        <div class="folio-title">
-          <h1>Search · ${esc(header.title)}</h1>
-          <p class="folio-meta" id="sr-count"></p>
-        </div>
-        ${header.coverage}
-      </div>
-      <div class="search-line">
-        <input type="search" id="sr-q" value="${esc(rawQuery)}" placeholder="${esc(home.site.searchPlaceholder || "Search source or translation…")}" autocomplete="off" spellcheck="false" dir="auto" />
-      </div>
-      <div class="folio-row filter-strip">
-        <label>Column
-          <select id="sr-side">
-            <option value="all">Both columns</option>
-            <option value="src">${esc(home.langName)} only</option>
-            <option value="tr">Facing text only</option>
-          </select>
-        </label>
-        ${header.picker}
-        ${home.site.searchHint ? `<details class="folio-note"><summary>Search tips</summary><p>${home.site.searchHint}</p></details>` : ""}
-        ${formExamples.length ? `<a href="#/${encodeURIComponent(readerId)}/forms${header.query}" title="${formExamples.map((f) => `every ${esc(f)}`).join(", ")}">Search by grammatical form</a>` : ""}
-      </div>
-    </header>
-    <div id="sr-results"></div>
-  </main>`);
-
-  document.title = `Search · ${header.title}`;
-  wireScope(root, params);
+  const header = referenceHeader(scope, packId, pack, home.site, false, true);
+  const readerIds = scope.readerIds ?? [readerId];
   appState.paletteContext = {
     readerId,
     works: home.works.map((w) => ({ slug: w.slug, abbr: w.meta.abbr, title: w.meta.title, english: w.meta.english, levels: w.meta.levels })),
   };
+  return {
+    title: header.title,
+    topbar: {
+      crumbs: [...header.crumbs, { label: "Search" }],
+      readerId,
+      activeNav: "search",
+      hasForms: readerHasForms(pack, inventory),
+      pack,
+    },
+    targets: smallestFirst(readerIds).map((id) => ({ readerId: id, collection: scope.collection })),
+    noteReaderIds: readerIds,
+    severalEditions: readerIds.length > 1,
+    coverage: header.coverage,
+    reach: "",
+    picker: header.picker,
+    wirePicker: () => wireScope(root, params),
+    srcOption: `${home.langName} only`,
+    trOption: "Facing text only",
+    extras: `${home.site.searchHint ? `<details class="folio-note"><summary>Search tips</summary><p>${home.site.searchHint}</p></details>` : ""}
+      ${formExamples.length ? `<a href="#/${encodeURIComponent(readerId)}/forms${header.query}" title="${formExamples.map((f) => `every ${esc(f)}`).join(", ")}">Search by grammatical form</a>` : ""}`,
+    placeholder: home.site.searchPlaceholder || "Search source or translation…",
+  };
+}
+
+/** A work with matches: its heading in the results, and the hits under it once it is opened. */
+interface SearchGroup {
+  readerId: string;
+  work: SearchWork;
+  total: number;
+  /** The search that found it, which its further pages repeat. */
+  search: Pick<SearchArgs, "query" | "side">;
+  el: HTMLLIElement;
+  hits: SearchWorkHits["hits"];
+  /** What the hits are marked and labeled by; unset until the first page answers. */
+  page?: Omit<SearchWorkHits, "hits">;
+  loading?: Promise<void>;
+}
+
+/** What Back restores of a search: each open work and how many of its hits it showed. */
+type OpenGroups = [key: string, shown: number][];
+
+const groupKey = (group: SearchGroup): string => `${group.readerId}/${group.work.slug}`;
+
+const counted = (n: number, one: string): string => `${n.toLocaleString("en")} ${one}${n === 1 ? "" : "s"}`;
+
+const snippetLabel = (label: string): string => `<span class="sr-label" lang="en">${esc(label)}</span>`;
+
+/** Search of one edition or language, or with no `readerId` of the whole library. */
+export async function renderSearch(host: ViewHost, readerId: string | null, params: URLSearchParams): Promise<() => void> {
+  const { root } = host;
+  if (readerId === null) appState.paletteContext = {};
+  const page = readerId === null ? libraryPage(root, params) : await editionPage(root, readerId, params);
+  let rawQuery = params.get("q") ?? "";
+  const kept = keptListPlace<OpenGroups>();
+  const side = params.get("side");
+  let sideFilter: SearchArgs["side"] = side === "src" || side === "tr" ? side : "all";
+
+  host.commit(`${renderTopbar(page.topbar)}
+  <main class="folio wide search-page">
+    <header class="folio-head search-head">
+      <div class="folio-row">
+        <div class="folio-title">
+          <h1>Search · ${esc(page.title)}</h1>
+          <p class="folio-meta" id="sr-count" role="status"></p>
+        </div>
+        ${page.coverage}
+      </div>
+      ${page.reach}
+      <div class="search-line">
+        <input type="search" id="sr-q" value="${esc(rawQuery)}" placeholder="${esc(page.placeholder)}" aria-label="Search" autocomplete="off" spellcheck="false" dir="auto" />
+      </div>
+      <div class="folio-row filter-strip">
+        <label>Search in
+          <select id="sr-side">
+            <option value="all">Everything</option>
+            <option value="src">${esc(page.srcOption)}</option>
+            <option value="tr">${esc(page.trOption)}</option>
+          </select>
+        </label>
+        ${page.picker}
+        ${page.extras}
+      </div>
+    </header>
+    <section class="sr-saved" id="sr-saved" aria-labelledby="sr-saved-head" hidden></section>
+    <ul class="sr-groups" id="sr-list"></ul>
+    <p class="muted" id="sr-none" hidden></p>
+  </main>`);
+
+  document.title = `Search · ${page.title}`;
+  page.wirePicker();
 
   const inputEl = document.getElementById("sr-q") as HTMLInputElement;
   const countEl = document.getElementById("sr-count")!;
-  const resultsEl = document.getElementById("sr-results")!;
-  interface RenderedSearch {
-    q: string;
-    terms: string[];
-    trTerms: string[];
-    sideFilter: "all" | "src" | "tr";
-    hits: SearchResultHit[];
-    total: number;
-  }
-  const pageSize = 100;
-  let lastSearch: RenderedSearch | null = null;
+  const savedEl = document.getElementById("sr-saved")!;
+  const listEl = document.getElementById("sr-list")!;
+  const noneEl = document.getElementById("sr-none")!;
+  let groups: SearchGroup[] = [];
+  let groupSeq = 0;
   let searchSeq = 0;
   let unmounted = false;
-  const srcAttrs = `lang="${esc(pack.code)}"${pack.dir ? ` dir="${pack.dir}"` : ""}`;
 
   // Only offer expansion when the facing passage actually exceeds two rendered lines.
   const previews = new ResizeObserver((entries) => {
@@ -730,137 +858,282 @@ export async function renderSearch(host: ViewHost, readerId: string, params: URL
     }
     for (const button of changes) button.hidden = !button.hidden;
   });
-  resultsEl.addEventListener("click", (e) => {
-    const button = (e.target as HTMLElement).closest<HTMLButtonElement>(".sr-toggle");
-    if (!button) return;
-    const expanded = button.getAttribute("aria-expanded") === "true";
-    button.setAttribute("aria-expanded", String(!expanded));
-    button.textContent = expanded ? `Show full ${button.dataset.label}` : "Show less";
-  });
 
-  const appendHits = (hits: readonly SearchResultHit[], offset: number, state: RenderedSearch) => {
-    const wholeWords = Boolean(activeDisplayScript(readerId, pack));
-    const context = Math.max(100, state.q.length + 40);
-    const itemsHtml = hits.map((h, i) => {
-      const word = h.word ? `&w=${encodeURIComponent(h.word)}` : "";
-      const href = `#/${encodeURIComponent(h.readerId)}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.cite)}${word}`;
-      const srcHtml = state.sideFilter === "tr" ? "" : highlightSnippet(h.srcText, state.terms, pack, context, wholeWords);
-      const trHtml = h.trText && state.sideFilter !== "src" ? highlightSnippet(h.trText, state.trTerms, undefined, context) : "";
-      const citeLang = scriptLangForText(h.workTitle, pack.code);
-      const { trSide } = h;
-      const detectedTr = h.trText ? scriptLangForText(h.trText, trSide?.lang) : "";
-      const trLang = !trSide?.lang || (detectedTr && trSide.lang.toLowerCase().split("-")[0] === "en") ? detectedTr : trSide.lang;
-      const trRtl = trSide?.dir === "rtl" || isRtlLang(trLang);
-      const trAttrs = `${trLang ? `lang="${esc(trLang)}"` : ""}${trRtl ? ' dir="rtl" style="font-style:normal"' : ""}`;
+  const hitHtml = (group: SearchGroup, pack: LanguagePack, hit: SearchWorkHits["hits"][number], index: number): string => {
+    const { readerId: edition, work, search } = group;
+    const shown = group.page!;
+    const context = Math.max(100, search.query.length + 40);
+    const cite = hit.cite === "t" ? "Title" : formatCite({ slug: work.slug, abbr: shown.workAbbr, levels: shown.workLevels }, hit.cite);
+    const passage = `#/${encodeURIComponent(edition)}/read/${encodeURIComponent(work.slug)}?cite=${encodeURIComponent(hit.cite)}`;
+    const top = (href: string) => `<div class="passage-top"><a class="passage-cite" href="${href}">${esc(cite)}</a></div>`;
 
-      // The highlighter escapes passage text, so only an actual hit can produce a mark.
-      const srcHit = srcHtml.includes("<mark>");
-      const trHit = trHtml.includes("<mark>");
-      const trFirst = state.sideFilter === "tr" || (trHit && !srcHit);
-      let pair = trFirst ? `<p class="passage-tr" ${trAttrs}>${trHtml}</p>` : `<p class="passage-src" ${srcAttrs}>${srcHtml}</p>`;
-      if (srcHit && trHit) {
-        pair += `<p class="passage-tr" ${trAttrs}>${trHtml}</p>`;
-      } else if (h.trText && h.srcText) {
-        const id = `sr-other-${offset + i}`;
-        const label = esc(trFirst ? h.srcLabel ?? home.langName : trSide?.label ?? "facing text");
-        const text = (trFirst ? h.srcText : h.trText).replaceAll(SIDE_SEP, " ").replaceAll(UNIT_SEP, " ");
-        pair += `<p id="${id}" class="${trFirst ? "passage-src" : "passage-tr"} sr-other" ${trFirst ? srcAttrs : trAttrs}>${esc(text)}</p>
-          <button type="button" class="text-action sr-toggle" aria-expanded="false" aria-controls="${id}" data-label="${label}" hidden>Show full ${label}</button>`;
-      }
+    if ("note" in hit) {
+      const html = highlightSnippet(hit.note.text, [...shown.trTerms, ...shown.terms], undefined, context * 2);
+      return `<li class="passage-item">
+        ${top(`${passage}&note=${encodeURIComponent(hit.note.key)}`)}
+        ${snippetLabel("Footnote")}<p class="passage-tr" lang="${esc(hit.note.lang ?? "en")}">${html}</p>
+      </li>`;
+    }
+
+    const srcAttrs = `lang="${esc(pack.code)}"${pack.dir ? ` dir="${pack.dir}"` : ""}`;
+    const wholeWords = Boolean(activeDisplayScript(edition, pack));
+    const srcHtml = search.side === "tr" ? "" : highlightSnippet(hit.srcText, shown.terms, pack, context, wholeWords);
+    const trHtml = hit.trText && search.side !== "src" ? highlightSnippet(hit.trText, shown.trTerms, undefined, context) : "";
+    const { trSide } = shown;
+    const detectedTr = hit.trText ? scriptLangForText(hit.trText, trSide?.lang) : "";
+    const trLang = !trSide?.lang || (detectedTr && trSide.lang.toLowerCase().split("-")[0] === "en") ? detectedTr : trSide.lang;
+    const trRtl = trSide?.dir === "rtl" || isRtlLang(trLang);
+    const trAttrs = `${trLang ? `lang="${esc(trLang)}"` : ""}${trRtl ? ' dir="rtl" style="font-style:normal"' : ""}`;
+    const srcLabel = shown.srcLabel ?? "Original";
+    const trLabel = trSide?.label ?? "Translation";
+
+    // The highlighter escapes passage text, so only an actual hit can produce a mark.
+    const srcHit = srcHtml.includes("<mark>");
+    const trHit = trHtml.includes("<mark>");
+    const trFirst = search.side === "tr" || (trHit && !srcHit);
+    let pair = trFirst
+      ? `${snippetLabel(trLabel)}<p class="passage-tr" ${trAttrs}>${trHtml}</p>`
+      : `${snippetLabel(srcLabel)}<p class="passage-src" ${srcAttrs}>${srcHtml}</p>`;
+    if (srcHit && trHit) {
+      pair += `${snippetLabel(trLabel)}<p class="passage-tr" ${trAttrs}>${trHtml}</p>`;
+    } else if (hit.trText && hit.srcText) {
+      const id = `${group.el.dataset.id}-other-${index}`;
+      const label = esc(trFirst ? srcLabel : trLabel);
+      const text = (trFirst ? hit.srcText : hit.trText).replaceAll(SIDE_SEP, " ").replaceAll(UNIT_SEP, " ");
+      pair += `<p id="${id}" class="${trFirst ? "passage-src" : "passage-tr"} sr-other" ${trFirst ? srcAttrs : trAttrs}>${esc(text)}</p>
+        <button type="button" class="text-action sr-toggle" aria-expanded="false" aria-controls="${id}" data-label="${label}" hidden>Show full ${label}</button>`;
+    }
+    const word = hit.word ? `&w=${encodeURIComponent(hit.word)}` : "";
+    return `<li class="passage-item">${top(passage + word)}${pair}</li>`;
+  };
+
+  /** Writes a work's hits from `from` on under its heading, and what is still to come. */
+  const appendHits = (group: SearchGroup, pack: LanguagePack, from: number) => {
+    const tmp = document.createElement("ul");
+    tmp.innerHTML = group.hits.slice(from).map((hit, i) => hitHtml(group, pack, hit, from + i)).join("");
+    applyDisplayScript(tmp, group.readerId, pack);
+    for (const preview of tmp.querySelectorAll(".sr-other")) previews.observe(preview);
+    group.el.querySelector(".passage-list")!.append(...tmp.children);
+    const more = group.el.querySelector<HTMLButtonElement>(".sr-more")!;
+    more.hidden = group.hits.length >= group.total;
+    more.textContent = `More · ${group.hits.length.toLocaleString("en")} of ${group.total.toLocaleString("en")}`;
+  };
+
+  const loadHits = (group: SearchGroup, limit: number): Promise<void> => group.loading ??= (async () => {
+    const [{ hits, ...shown }, pack] = await Promise.all([
+      db.call("searchWork", { ...group.search, readerId: group.readerId, workSlug: group.work.slug, offset: group.hits.length, limit }),
+      loadLanguagePack(packIdForReader(group.readerId)),
+    ]);
+    // A newer search has taken this work off the page.
+    if (unmounted || !group.el.isConnected) return;
+    const from = group.hits.length;
+    group.page = shown;
+    group.hits.push(...hits);
+    appendHits(group, pack, from);
+  })().catch((err: unknown) => toast(`Could not load results: ${err instanceof Error ? err.message : String(err)}`))
+    .finally(() => { group.loading = undefined; });
+
+  const openGroup = (group: SearchGroup, open: boolean, limit = HITS_PER_PAGE): Promise<void> => {
+    group.el.querySelector(".sr-group-head")!.setAttribute("aria-expanded", String(open));
+    group.el.querySelector<HTMLElement>(".sr-group-body")!.hidden = !open;
+    return open && !group.page ? loadHits(group, limit) : Promise.resolve();
+  };
+
+  /** Places a work among those found so far: most matches first, the earlier answer first among equals. */
+  const insertGroup = (edition: string, work: SearchWork, search: SearchGroup["search"]) => {
+    const total = work.passages + work.notes;
+    // Within one collection's results its name would repeat on every work.
+    const book = page.targets[0]!.collection === "all"
+      ? findCatalogReader(edition)?.collections?.find((c) => c.id === work.collection)?.title
+      : undefined;
+    const where = [book === work.title ? undefined : book, page.severalEditions ? editionName(edition) : undefined]
+      .filter(Boolean).join(" · ");
+    const count = [work.passages && counted(work.passages, "passage"), work.notes && counted(work.notes, "footnote")]
+      .filter(Boolean).join(" · ");
+    const lang = scriptLangForText(work.title, PACK_CODES[packIdForReader(edition) as keyof typeof PACK_CODES]);
+    const id = `sr-g${++groupSeq}`;
+    const el = document.createElement("li");
+    el.className = "sr-group";
+    el.dataset.id = id;
+    el.innerHTML = `<h2><button type="button" class="sr-group-head" aria-expanded="false" aria-controls="${id}">
+        <span><bdi class="sr-work"${lang ? ` lang="${esc(lang)}"` : ""}>${esc(work.title)}</bdi>
+          ${where ? `<span class="sr-where">${esc(where)}</span>` : ""}</span>
+        <span class="sr-n">${count}</span>
+      </button></h2>
+      <div class="sr-group-body" id="${id}" hidden>
+        <ul class="passage-list"></ul>
+        <button type="button" class="text-action sr-more" hidden></button>
+      </div>`;
+    const group: SearchGroup = { readerId: edition, work, total, search, el, hits: [] };
+    let at = groups.findIndex((g) => g.total < total);
+    if (at < 0) at = groups.length;
+    listEl.insertBefore(el, groups[at]?.el ?? null);
+    groups.splice(at, 0, group);
+  };
+
+  /** The learner's own notes that match, above the texts. */
+  const showNotes = (notes: readonly NoteEntry[], query: string) => {
+    savedEl.hidden = !notes.length;
+    if (!notes.length) return;
+    const terms = buildFtsQuery(query, foldTranslation).trTerms;
+    const items = notes.map((n) => {
+      const work = `#/${encodeURIComponent(n.readerId)}/read/${encodeURIComponent(n.workSlug)}?cite=${encodeURIComponent(n.cite)}`;
+      const href = !n.placed ? work
+        : n.highlightId ? `${work}&hl=${encodeURIComponent(n.highlightId)}`
+        : n.quote ? `${work}&w=${encodeURIComponent(n.quote)}` : work;
+      const cite = formatCite({ slug: n.workSlug, abbr: n.workAbbr, levels: n.workLevels }, n.cite);
+      const quoteLang = n.side === "source" ? n.lang : "en";
       return `<li class="passage-item">
         <div class="passage-top">
-          <a class="passage-cite" href="${href}">${header.editionPrefix(h.readerId)}<bdi${citeLang ? ` lang="${esc(citeLang)}"` : ""}>${esc(h.workTitle)}</bdi> · ${esc(h.cite)}</a>
+          <a class="passage-cite" href="${href}"><bdi>${esc(n.workTitle)}</bdi> · ${esc(cite)}</a>
+          <span class="passage-stats">${n.kind === "card" ? "Card" : "Phrase"}</span>
         </div>
-        ${pair}
+        ${n.quote ? `<p class="passage-src" lang="${esc(quoteLang)}" dir="auto">${esc(truncateAtWord(n.quote, 160).text)}</p>` : ""}
+        ${n.note ? `<p class="passage-tr" dir="auto">${highlightSnippet(n.note, terms)}</p>` : ""}
+        ${n.tags.length ? `<p class="ui-text muted">${n.tags.map((t) => `#${esc(t)}`).join(" ")}</p>` : ""}
       </li>`;
     }).join("");
-    const listEl = document.getElementById("sr-list")!;
-    const tmp = document.createElement("ul");
-    tmp.innerHTML = itemsHtml;
-    applyDisplayScript(tmp, readerId, pack);
-    for (const preview of tmp.querySelectorAll(".sr-other")) previews.observe(preview);
-    listEl.append(...tmp.children);
-    const shown = state.hits.length;
-    document.getElementById("sr-foot")!.innerHTML = shown < state.total
-      ? `<span></span>
-        <span class="ui-text muted">1–${shown.toLocaleString("en")} of ${state.total.toLocaleString("en")}</span>
-        <span><button class="text-action" type="button" id="sr-more">More →</button></span>`
+    savedEl.innerHTML = `<h2 class="lib-kicker" id="sr-saved-head">Your notes · ${notes.length.toLocaleString("en")}</h2>
+      <ul class="passage-list">${items}</ul>`;
+  };
+
+  const showCount = (pending: string | undefined) => {
+    const passages = groups.reduce((n, g) => n + g.work.passages, 0);
+    const notes = groups.reduce((n, g) => n + g.work.notes, 0);
+    const found = groups.length
+      ? [passages && counted(passages, "passage"), notes && counted(notes, "footnote")].filter(Boolean).join(" and ")
+        + ` in ${counted(groups.length, "work")}`
       : "";
-    document.getElementById("sr-more")?.addEventListener("click", () => void runSearch(true));
+    countEl.textContent = pending ? `${found}${found ? " · " : ""}Searching ${editionName(pending)}…` : found;
   };
 
-  const renderResults = (state: RenderedSearch) => {
-    previews.disconnect();
-    if (!state.hits.length) {
-      resultsEl.innerHTML = `<p class="muted">No passages match “${esc(state.q)}”.</p>`;
-      return;
-    }
-    resultsEl.innerHTML = `<ul class="passage-list" id="sr-list"></ul><div class="work-foot" id="sr-foot"></div>`;
-    appendHits(state.hits, 0, state);
-  };
-
-  const runSearch = async (more = false, limit = pageSize) => {
-    const q = rawQuery.trim();
-    if (more && (!lastSearch || lastSearch.q !== q || lastSearch.sideFilter !== sideFilter)) return;
+  /** Asks each database in turn, showing what each finds. False when a newer search or another page took over. */
+  const runSearch = async (): Promise<boolean> => {
     const seq = ++searchSeq;
-    if (!q) {
-      lastSearch = null;
+    const stale = () => unmounted || seq !== searchSeq;
+    const search = { query: rawQuery.trim(), side: sideFilter };
+    let cleared = false;
+    // The last search's results stay on screen until this one's first answer.
+    const clear = () => {
+      if (cleared) return;
+      cleared = true;
       previews.disconnect();
+      groups = [];
+      listEl.replaceChildren();
+      savedEl.hidden = true;
+      noneEl.hidden = true;
       countEl.textContent = "";
-      resultsEl.innerHTML = "";
-      return;
+    };
+    if (!search.query) {
+      clear();
+      return true;
     }
-    const parsed = buildFtsQuery(q, pack.searchKey, pack.searchContext, sideFilter === "all" ? undefined : sideFilter);
-    const res = await db.call("searchCorpus", {
-      ...scope,
-      ftsQuery: parsed.ftsQuery,
-      rawTerms: parsed.terms,
-      trTerms: parsed.trTerms,
-      sideFilter,
-      limit,
-      offset: more && lastSearch ? lastSearch.hits.length : 0,
+    const answer = await db.call("getNotes", { query: search.query, readerIds: page.noteReaderIds });
+    if (stale()) return false;
+    const notes = answer.filter((n) => {
+      if (n.kind === "bookmark" || !(n.note || n.tags.length)) return false;
+      if (search.side !== "all" && (n.side === "source") !== (search.side === "src")) return false;
+      const collection = page.targets[0]?.collection;
+      return !collection || collection === "all"
+        || findCollectionForWork(findCatalogReader(n.readerId), n.workSlug)?.id === collection;
     });
-    if (unmounted || seq !== searchSeq) return;
-    countEl.textContent = `${res.total.toLocaleString("en")} passage${res.total === 1 ? "" : "s"}`;
+    if (notes.length) {
+      clear();
+      showNotes(notes, search.query);
+    }
+    for (const target of page.targets) {
+      showCount(target.readerId);
+      const works = await db.call("searchCorpus", { ...target, ...search });
+      if (stale()) return false;
+      clear();
+      if (notes.length && savedEl.hidden) showNotes(notes, search.query);
+      for (const work of works) insertGroup(target.readerId, work, search);
+    }
+    clear();
+    showCount(undefined);
+    noneEl.hidden = groups.length > 0 || notes.length > 0;
+    noneEl.textContent = `No passages or footnotes match “${search.query}”.`;
+    return true;
+  };
 
-    if (more && lastSearch) {
-      const offset = lastSearch.hits.length;
-      lastSearch.hits.push(...res.hits);
-      lastSearch.total = res.total;
-      appendHits(res.hits, offset, lastSearch);
-    } else {
-      lastSearch = { q, terms: parsed.terms, trTerms: parsed.trTerms, sideFilter, hits: res.hits, total: res.total };
-      renderResults(lastSearch);
+  /** A handful of matches is shown outright. */
+  const openFew = () => {
+    if (groups.length === 1 || groups.reduce((n, g) => n + g.total, 0) <= OPEN_ALL_UP_TO) {
+      for (const group of groups) void openGroup(group, true);
     }
   };
 
-  let debounce: number | null = null;
+  const search = async () => {
+    if (await runSearch()) openFew();
+  };
+
+  listEl.addEventListener("click", (e) => {
+    const button = (e.target as HTMLElement).closest("button");
+    if (!button) return;
+    if (button.classList.contains("sr-toggle")) {
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", String(!expanded));
+      button.textContent = expanded ? `Show full ${button.dataset.label}` : "Show less";
+      return;
+    }
+    const group = groups.find((g) => g.el === button.closest(".sr-group"))!;
+    if (button.classList.contains("sr-more")) void loadHits(group, HITS_PER_PAGE);
+    else void openGroup(group, button.getAttribute("aria-expanded") !== "true");
+  });
+
+  let debounce: number | undefined;
   inputEl.addEventListener("input", () => {
     rawQuery = inputEl.value;
     setFilter(params, "q", rawQuery.trim());
-    if (debounce !== null) clearTimeout(debounce);
-    debounce = window.setTimeout(() => void runSearch(), 110);
+    window.clearTimeout(debounce);
+    debounce = window.setTimeout(() => void search(), 110);
   });
   const sideSelect = root.querySelector<HTMLSelectElement>("#sr-side")!;
   sideSelect.value = sideFilter;
   sideSelect.addEventListener("change", () => {
-    sideFilter = sideSelect.value as typeof sideFilter;
+    sideFilter = sideSelect.value as SearchArgs["side"];
     setFilter(params, "side", sideFilter === "all" ? "" : sideFilter);
-    void runSearch();
+    void search();
   });
 
-  const hitList = () => document.getElementById("sr-list");
-  if (rawQuery) await runSearch(false, Math.max(pageSize, kept?.loaded ?? 0));
-  else inputEl.focus();
-  if (kept) restoreListPlace(hitList(), kept);
-  const unkeep = keepListPlace(hitList, () => lastSearch?.hits.length ?? 0);
-  wirePartialCoverage(root, readerId);
+  const openGroups = (): OpenGroups => groups.flatMap((g) =>
+    g.el.querySelector(".sr-group-head")!.getAttribute("aria-expanded") === "true" ? [[groupKey(g), g.hits.length]] : []);
+  let unkeep = () => {};
+  const keep = () => {
+    if (!unmounted) unkeep = keepListPlace(() => listEl, openGroups);
+  };
+  // The page is usable while the databases answer; a place to return to is only kept once it has been restored.
+  if (!kept) keep();
+  if (!rawQuery) inputEl.focus();
+  else {
+    void (async () => {
+      const done = await runSearch();
+      if (kept) {
+        if (done) {
+          await Promise.all(kept.loaded.map(([key, shown]) => {
+            const group = groups.find((g) => groupKey(g) === key);
+            return group && openGroup(group, true, Math.max(HITS_PER_PAGE, shown));
+          }));
+          if (!unmounted) restoreListPlace(listEl, kept);
+        }
+        keep();
+      } else if (done) openFew();
+    })();
+  }
+  if (readerId !== null) wirePartialCoverage(root, readerId);
 
   const unwire = wireTopbar({
-    readerId,
-    pack,
+    readerId: readerId ?? undefined,
+    pack: page.topbar.pack,
+    // Snippets are written in the display script, so a change writes them again.
     onScriptChange: () => {
-      if (lastSearch) renderResults(lastSearch);
+      const pack = page.topbar.pack!;
+      previews.disconnect();
+      for (const group of groups) {
+        if (!group.page) continue;
+        group.el.querySelector(".passage-list")!.replaceChildren();
+        appendHits(group, pack, 0);
+      }
     },
   });
   return () => {
@@ -868,6 +1141,6 @@ export async function renderSearch(host: ViewHost, readerId: string, params: URL
     unkeep();
     previews.disconnect();
     unwire();
-    if (debounce !== null) clearTimeout(debounce);
+    window.clearTimeout(debounce);
   };
 }

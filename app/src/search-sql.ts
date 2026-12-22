@@ -1,11 +1,18 @@
-import type { WorkerMethods } from "./protocol";
+import type { SearchArgs } from "./protocol";
+import type { ParsedSearchQuery } from "./study";
 
-type Search = Parameters<WorkerMethods["searchCorpus"]>[0];
-
-/** Use the same predicate for the exact count and the bounded text page, including on pre-FTS packs. */
-export function searchSql({ ftsQuery, rawTerms, trTerms, sideFilter, limit, offset }: Search, hasFts: boolean, workIds: number[] | null) {
+/**
+ * One database's predicate for a search, including on pre-FTS packs: its works with matches, counted, and the matching
+ * rows in reading order. `workIds` narrows it (null: the whole edition). Null when the query names nothing.
+ */
+export function searchSql(
+  { ftsQuery, terms: rawTerms, trTerms }: ParsedSearchQuery,
+  side: SearchArgs["side"],
+  hasFts: boolean,
+  workIds: number[] | null,
+) {
   const usedFts = hasFts && !!ftsQuery;
-  const plainTerms = trTerms?.length ? trTerms : rawTerms;
+  const plainTerms = trTerms.length ? trTerms : rawTerms;
   if (!usedFts && !rawTerms.length && !plainTerms.length) return null;
   const where: string[] = [];
   const bind: (string | number)[] = [];
@@ -16,14 +23,14 @@ export function searchSql({ ftsQuery, rawTerms, trTerms, sideFilter, limit, offs
     bind.push(ftsQuery);
   } else {
     const like = (term: string) => `%${term.replace(/[\\_%]/g, "\\$&")}%`;
-    const n = sideFilter === "tr" ? plainTerms.length : Math.max(rawTerms.length, plainTerms.length);
+    const n = side === "tr" ? plainTerms.length : Math.max(rawTerms.length, plainTerms.length);
     for (let i = 0; i < n; i++) {
       const alternatives: string[] = [];
-      if (sideFilter !== "tr") {
+      if (side !== "tr") {
         alternatives.push("lower(r.src_text) LIKE ? ESCAPE '\\'");
         bind.push(like(rawTerms[i] ?? plainTerms[i]!));
       }
-      if (sideFilter !== "src") {
+      if (side !== "src") {
         alternatives.push("lower(coalesce(r.tr_text, '')) LIKE ? ESCAPE '\\'");
         bind.push(like(plainTerms[i] ?? rawTerms[i]!));
       }
@@ -35,12 +42,9 @@ export function searchSql({ ftsQuery, rawTerms, trTerms, sideFilter, limit, offs
     bind.push(...workIds);
   }
   const match = `${from} WHERE ${where.join(" AND ")}`;
-  const pageSize = Number.isSafeInteger(limit) ? Math.max(0, limit) : 0;
-  const pageOffset = offset !== undefined && Number.isSafeInteger(offset) ? Math.max(0, offset) : 0;
   return {
-    usedFts, bind, pageSize, pageOffset,
-    count: `SELECT count(*) AS n ${match}`,
-    page: `SELECT r.work_id, r.cite, r.src_text, r.tr_text, r.tok_blob, r.layout_json ${match} ORDER BY r.id LIMIT ? OFFSET ?`,
-    pageBind: [...bind, pageSize, pageOffset],
+    bind,
+    works: `SELECT r.work_id, count(*) AS n ${match} GROUP BY r.work_id`,
+    rows: `SELECT r.id ${match} ORDER BY r.id`,
   };
 }
