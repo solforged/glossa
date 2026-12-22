@@ -156,6 +156,8 @@ export interface AlignResult {
   diffs: number;
   kyotoChars: number;
   punctChars: number;
+  /** Each character of the punctuated edition that no Kyoto character answers to, with those before it. */
+  lacking: string[];
 }
 
 /**
@@ -263,6 +265,7 @@ export function alignKyotoToPunctuated(
   let i = n;
   let j = m;
   let same = 0;
+  const lacking: string[] = [];
   while (i > 0 || j > 0) {
     const dir = bp[i * stride + (j - i + band)]!;
     if (i > 0 && j > 0 && dir === 0) {
@@ -276,6 +279,7 @@ export function alignKyotoToPunctuated(
       i--;
     } else {
       // Punct-only char: carry its punctuation to adjacent Kyoto char so marks are not lost.
+      lacking.unshift(pChars.slice(Math.max(0, j - 6), j).join(""));
       if (i > 0) charAfter[i - 1] = pAfter[j - 1]! + charAfter[i - 1]!;
       else if (n > 0) charBefore[0] = pBefore[j - 1]! + charBefore[0]!;
       j--;
@@ -318,7 +322,7 @@ export function alignKyotoToPunctuated(
     charPos += len;
   }
 
-  return { blocks, same, diffs: dist, kyotoChars: n, punctChars: m };
+  return { blocks, same, diffs: dist, kyotoChars: n, punctChars: m, lacking };
 }
 
 /** A block's pieces: Kyoto's words with the punctuation the punctuated edition has before and after them. */

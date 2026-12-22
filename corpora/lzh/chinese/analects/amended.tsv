@@ -1,0 +1,6 @@
+# Where the treebank leaves out or misplaces a character of the text (common.ts): sentence id, how many of its words in
+# the treebank come before, and the word to put there (form, lemma, UPOS, XPOS, features, gloss, as the treebank gives
+# it elsewhere), or "-form" to take out the treebank's word at that place.
+KR1h0004_013_par9_29-29	0	-曰
+KR1h0004_013_par9_34-35	0	曰	曰	VERB	v,動詞,行為,伝達	_	say
+KR1h0004_015_par8_3-9	6	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	[3PRON]

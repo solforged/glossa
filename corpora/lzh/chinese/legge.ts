@@ -1,15 +1,17 @@
 // Builds a Kyoto + Legge collection of the Classical Chinese reader: the Great Learning, the Doctrine of the Mean and
-// Mencius. The text is the treebank's (every token with its lemma, UPOS, features and gloss); James Legge's bilingual
-// pages on English Wikisource give the paragraphs and the punctuation (aligned by packs/lzh/build/kyoto.ts) and his
-// English the translation. One work per treatise or book, one row per paragraph of Legge's, numbered through the work
-// or, in a work of chapters, within its chapter.
+// Mencius. The text is the treebank's (every token with its lemma, UPOS, features and gloss), with
+// <collection>/amended.tsv putting back what it drops; James Legge's bilingual pages on English Wikisource give the
+// paragraphs and the punctuation (aligned by packs/lzh/build/kyoto.ts) and his English the translation. One work per
+// treatise or book, one row per paragraph of Legge's, numbered through the work or, in a work of chapters, within its
+// chapter.
 import { AnalysisTable } from "../../../scripts/core/analyses";
 import type { Row, SourceUnit, TextUnit, Work } from "../../../scripts/core/types";
 import { alignKyotoToPunctuated, blockPieces, parseKyotoDocs, parseLeggeWikisource, type AlignedBlock, type KyotoDoc, type KyotoWord } from "../../../packs/lzh/build/kyoto";
 import type { LemmaState } from "../../../packs/lzh/build/state";
-import { cached, type CollectionBuild, KYOTO_FILE } from "./common";
+import { amend, cached, type CollectionBuild, KYOTO_FILE } from "./common";
 import { markSenses } from "./senses";
 
+  "mencius-4b": [["禽於獸", "禽獸"]],
 /** A work of a Kyoto + Legge collection. */
 export interface LeggeWork {
   slug: string;
@@ -55,6 +57,8 @@ function chapterIds(doc: KyotoDoc, blocks: readonly AlignedBlock[], chapters: nu
 export async function buildLegge(id: string, workList: readonly LeggeWork[], state: LemmaState): Promise<CollectionBuild> {
   const read = cached(id);
   const docs = new Map(parseKyotoDocs(await read(KYOTO_FILE)).map((doc) => [doc.id, doc]));
+  await amend(id, [...docs.values()].flatMap((doc) => doc.sentences));
+  for (const doc of docs.values()) doc.tokens = doc.sentences.flatMap((sentence) => sentence.tokens);
   const works: Work[] = [];
   let same = 0;
   let kyotoChars = 0;
@@ -65,6 +69,7 @@ export async function buildLegge(id: string, workList: readonly LeggeWork[], sta
     markSenses(work.slug, doc.tokens);
     const pairs = parseLeggeWikisource(await read(work.legge), work.slug);
     const aligned = alignKyotoToPunctuated(doc.tokens, pairs.map((p) => p.zh), work.slug);
+    if (aligned.lacking.length) throw new Error(`${work.slug}: the treebank lacks characters of Legge's Chinese, after ${aligned.lacking.join(", ")}`);
     same += aligned.same;
     kyotoChars += aligned.kyotoChars;
     diffs += aligned.diffs;

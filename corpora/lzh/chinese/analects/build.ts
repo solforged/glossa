@@ -1,12 +1,12 @@
 // Builds the twenty books of the Analects for the Classical Chinese reader (corpora/lzh/chinese/build.ts).
-// The Chinese is the Kyoto treebank's own text, every token with its lemma, UPOS, features and gloss; Legge's Chinese
-// gives the chapters and the punctuation (alignment.ts), his English the translation. One work per book, one row per
-// chapter of Legge's, preceded by a row for the book's title.
+// The Chinese is the Kyoto treebank's own text (amended.tsv puts back what it drops), every token with its lemma, UPOS,
+// features and gloss; Legge's Chinese gives the chapters and the punctuation (alignment.ts), his English the
+// translation. One work per book, one row per chapter of Legge's, preceded by a row for the book's title.
 import { fold } from "../../../../packs/lzh/spelling";
 import type { LemmaState } from "../../../../packs/lzh/build/state";
 import { AnalysisTable } from "../../../../scripts/core/analyses";
 import type { Piece, Row, SourceUnit, Work } from "../../../../scripts/core/types";
-import { cached, type CollectionBuild, KYOTO_FILE } from "../common";
+import { amend, cached, type CollectionBuild, KYOTO_FILE } from "../common";
 import { alignBook, DIFFERENCES, MISSING_MARKERS, REPEATED, SUBSTITUTES, Used, type AlignedChapter } from "./alignment";
 import { parseKyoto, type KyotoToken } from "./lib/conllu";
 import { parseLegge } from "./lib/legge";
@@ -49,6 +49,7 @@ function chapterLines(state: LemmaState, chapter: AlignedChapter, table: Analysi
 export async function build(state: LemmaState): Promise<CollectionBuild> {
   const read = cached("analects");
   const books = parseKyoto(await read(KYOTO_FILE));
+  await amend("analects", books.flatMap((book) => book.sentences));
   const legge = parseLegge(await read(FILES.legge));
 
   const used = new Used();

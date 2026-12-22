@@ -2,6 +2,7 @@
 // and annotation into works and tells the reader-wide LemmaState (packs/lzh/build/state.ts) its words; build.ts
 // then looks every lemma up once and writes the reader's outputs.
 import { join } from "node:path";
+import type { KyotoWord } from "../../../packs/lzh/build/kyoto";
 import { ROOT } from "../../../scripts/core/outputs";
 import type { Work } from "../../../scripts/core/types";
 
@@ -14,6 +15,42 @@ export const KYOTO_FILE = "kyoto.conllu";
 /** Reads a cached file of a collection or, with no collection, of the reader. */
 export const cached = (collection?: string) => (rel: string): Promise<string> =>
   Bun.file(collection ? join(CACHE, collection, rel) : join(CACHE, rel)).text();
+
+/**
+ * Makes <collection>/amended.tsv's changes to the treebank's words, where it leaves out or misplaces a character of the
+ * text (Mencius 3A.4 lacks its last 33). Every row must find its sentence.
+ */
+export async function amend(collection: string, sentences: readonly { id: string; text: string; tokens: KyotoWord[] }[]): Promise<void> {
+  const file = Bun.file(join(import.meta.dir, collection, "amended.tsv"));
+  if (!(await file.exists())) return;
+  const rows = (await file.text()).split("\n").filter((line) => line && !line.startsWith("#")).map((line) => line.split("\t"));
+  const changes = Map.groupBy(rows, ([id]) => id!);
+  for (const sentence of sentences) {
+    const here = changes.get(sentence.id);
+    if (!here) continue;
+    const tokens: KyotoWord[] = [];
+    for (let place = 0; place <= sentence.tokens.length; place++) {
+      let token = sentence.tokens[place];
+      for (const [, at, form, lemma, upos, xpos, feats, gloss] of here) {
+        if (Number(at) !== place) continue;
+        if (form!.startsWith("-")) {
+          if (form !== `-${token?.form}`) throw new Error(`${sentence.id}: no ${form!.slice(1)} to take out at place ${place}`);
+          token = undefined;
+        } else {
+          tokens.push({
+            form: form!, lemma: lemma!, upos: upos!, xpos: xpos!, gloss: gloss!,
+            feats: feats === "_" ? {} : Object.fromEntries(feats!.split("|").map((pair) => pair.split("="))),
+          });
+        }
+      }
+      if (token) tokens.push(token);
+    }
+    sentence.tokens = tokens;
+    sentence.text = tokens.map((token) => token.form).join("");
+    changes.delete(sentence.id);
+  }
+  if (changes.size) throw new Error(`${collection}/amended.tsv: no sentence ${[...changes.keys()].join(", ")}`);
+}
 
 /** What a collection's build gives the reader's. */
 export interface CollectionBuild {

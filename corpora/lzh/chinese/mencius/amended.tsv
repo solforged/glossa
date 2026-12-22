@@ -1,0 +1,42 @@
+# Where the treebank leaves out or misplaces a character of the text (common.ts): sentence id, how many of its words in
+# the treebank come before, and the word to put there (form, lemma, UPOS, XPOS, features, gloss, as the treebank gives
+# it elsewhere), or "-form" to take out the treebank's word at that place.
+KR1h0001_003_par2_908-912	0	曰	曰	VERB	v,動詞,行為,伝達	_	say
+KR1h0001_005_par4_1080-1084	5	是	是	PRON	n,代名詞,指示,*	PronType=Dem	this
+KR1h0001_005_par4_1080-1084	5	亂	亂	VERB	v,動詞,行為,動作	_	disorder
+KR1h0001_005_par4_1080-1084	5	天	天	NOUN	n,名詞,制度,場	Case=Loc	heaven
+KR1h0001_005_par4_1080-1084	5	下	下	NOUN	n,名詞,固定物,関係	Case=Loc	down
+KR1h0001_005_par4_1080-1084	5	也	也	PART	p,助詞,句末,*	_	[final-particle]
+KR1h0001_005_par4_1080-1084	5	巨	巨	VERB	v,動詞,描写,量	Degree=Pos|VerbForm=Part	great
+KR1h0001_005_par4_1080-1084	5	屨	屨	NOUN	n,名詞,可搬,道具	_	sandal
+KR1h0001_005_par4_1080-1084	5	小	小	VERB	v,動詞,描写,量	Degree=Pos|VerbForm=Part	small
+KR1h0001_005_par4_1080-1084	5	屨	屨	NOUN	n,名詞,可搬,道具	_	sandal
+KR1h0001_005_par4_1080-1084	5	同	同	VERB	v,動詞,描写,形質	Degree=Pos	same
+KR1h0001_005_par4_1080-1084	5	賈	賈	NOUN	n,名詞,人,役割	_	merchant
+KR1h0001_005_par4_1080-1084	5	人	人	NOUN	n,名詞,人,人	_	person
+KR1h0001_005_par4_1080-1084	5	豈	豈	ADV	v,副詞,疑問,反語	_	[expect-negative-answer]
+KR1h0001_005_par4_1080-1084	5	為	爲	VERB	v,動詞,行為,生産	_	make
+KR1h0001_005_par4_1080-1084	5	之	之	PRON	n,代名詞,人称,止格	Person=3|PronType=Prs	[3PRON]
+KR1h0001_005_par4_1080-1084	5	哉	哉	PART	p,助詞,句末,*	_	[exclamatory-particle]
+KR1h0001_005_par4_1080-1084	5	從	從	VERB	v,動詞,行為,動作	_	follow
+KR1h0001_005_par4_1080-1084	5	許子	許子	PROPN	n,名詞,人,複合的人名	NameType=Prs	Xuzi
+KR1h0001_005_par4_1080-1084	5	之	之	SCONJ	p,助詞,接続,属格	_	's
+KR1h0001_005_par4_1080-1084	5	道	道	NOUN	n,名詞,制度,儀礼	_	doctrine
+KR1h0001_005_par4_1080-1084	5	相	相	ADV	v,副詞,範囲,共同	_	each-other
+KR1h0001_005_par4_1080-1084	5	率	率	VERB	v,動詞,行為,動作	_	limit
+KR1h0001_005_par4_1080-1084	5	而	而	CCONJ	p,助詞,接続,並列	_	and
+KR1h0001_005_par4_1080-1084	5	為	爲	VERB	v,動詞,行為,生産	_	make
+KR1h0001_005_par4_1080-1084	5	偽	偽	VERB	v,動詞,描写,態度	Degree=Pos	counterfeit
+KR1h0001_005_par4_1080-1084	5	者	者	PART	p,助詞,提示,*	_	that-which
+KR1h0001_005_par4_1080-1084	5	也	也	PART	p,助詞,句末,*	_	[final-particle]
+KR1h0001_005_par4_1080-1084	5	惡	惡	ADV	v,副詞,疑問,所在	_	how
+KR1h0001_005_par4_1080-1084	5	能	能	AUX	v,助動詞,可能,*	Mood=Pot	can
+KR1h0001_005_par4_1080-1084	5	治	治	VERB	v,動詞,行為,動作	_	govern
+KR1h0001_005_par4_1080-1084	5	國	國	NOUN	n,名詞,主体,集団	_	country
+KR1h0001_005_par4_1080-1084	5	家	家	NOUN	n,名詞,主体,集団	_	family
+KR1h0001_005_par4_262-276	4	其	其	PRON	n,代名詞,人称,起格	Person=3|PronType=Prs	[3PRON]
+KR1h0001_008_par3_79-85	1	君	君	NOUN	n,名詞,人,役割	_	ruler
+KR1h0001_010_par4_1-3	2	問	問	ADV	v,動詞,行為,伝達	VerbForm=Conv	ask
+KR1h0001_010_par4_362-366	5	也	也	PART	p,助詞,句末,*	_	[final-particle]
+KR1h0001_014_par37_324-326	2	-也
+KR1h0001_014_par37_327-329	3	也	也	PART	p,助詞,句末,*	_	[final-particle]
