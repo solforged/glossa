@@ -10,7 +10,7 @@ import { fold, modernSpelling } from "../spelling";
 
 export const WIKTIONARY = join(import.meta.dir, "..", "data", "wiktionary.jsonl");
 /** SHA-256 of the extract (updated after `READER=<id> bun run fetch --kaikki`). */
-export const WIKTIONARY_SHA = "bcd645fa5ac1334ec2be8c33525f12fb14390c1b9a39cf1206f4c0ec20ca67b7";
+export const WIKTIONARY_SHA = "8d14ece3ab286fb35b4f546b4cfd347c680bc2d25baeb1280cfe380199cfa68a";
 const KAIKKI_URL = "https://kaikki.org/dictionary/German/kaikki.org-dictionary-German.jsonl";
 
 /** The extract's text, after its bytes are checked against the pin. */

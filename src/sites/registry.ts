@@ -101,6 +101,7 @@ export const READERS = {
   klyuchevsky: { pack: "rus", shelf: "history" },
   altertum: { pack: "deu", shelf: "scholarship" },
   "french-scholarship": { pack: "fra", shelf: "scholarship" },
+  marx: { pack: "deu", shelf: "left" },
   "russian-radicals": { pack: "rus", shelf: "left" },
   gcr: { pack: "deu", shelf: "conservative-revolution" },
 } as const satisfies Readonly<Record<string, { pack: PackId; shelf: ShelfId }>>;

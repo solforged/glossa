@@ -25,6 +25,8 @@ const arrian = { name: "Arrian", native: "Ἀρριανός" };
 const vyasa = { name: "Vyāsa (traditional)", native: "व्यास" };
 const fustel = { name: "Numa Denis Fustel de Coulanges", sort: "Fustel de Coulanges" };
 const jullian = { name: "Camille Jullian", sort: "Jullian" };
+const marx = { name: "Karl Marx", sort: "Marx" };
+const engels = { name: "Friedrich Engels", sort: "Engels" };
 const dumichen = { name: "Johannes Dümichen", sort: "Dümichen" };
 const paul = { name: "Paul of Tarsus", native: "Παῦλος" };
 const patmos = { name: "John of Patmos", native: "Ἰωάννης" };
@@ -184,6 +186,10 @@ const CREDITS: Partial<Record<ReaderId, Credits>> = {
       ["mikhailovsky", /^Mik\./, { name: "Nikolay Mikhailovsky", native: "Николай Михайловский", sort: "Mikhailovsky" }],
       ["bogdanov", /^(Emp\.|Tekt\.|Marx)/, { name: "Alexander Bogdanov", native: "Александр Богданов", sort: "Bogdanov" }],
     ],
+  },
+  marx: {
+    collections: [["marx-engels", /^(Manif\.|Thes\.|Cap\.)/, marx]],
+    works: { manifest: [marx, engels], vorreden: [marx, engels] },
   },
   gcr: {
     collections: [

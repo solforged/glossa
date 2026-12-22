@@ -93,6 +93,7 @@ const INCIPITS: Readonly<Record<string, Incipit>> = {
   "vulgate/new-testament": { word: "liber generationis", source: "Matthew 1.1" },
   "french-history": { word: "Cette", source: "Michelet, Préface de 1869" },
   klyuchevsky: { word: "Научная", source: "Klyuchevsky, Lecture 1" },
+  marx: { word: "Ein Gespenst", source: "Communist Manifesto, preamble" },
 };
 
 function incipitHtml({ word, source }: Incipit, packId: PackId): string {
