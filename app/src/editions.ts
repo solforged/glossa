@@ -30,6 +30,7 @@ export interface EditionChoice {
 const BIBLE_READERS: Readonly<Record<string, true>> = {
   tanakh: true,
   "greek-bible": true,
+  coptic: true,
   vulgate: true,
   gothic: true,
   slavonic: true,

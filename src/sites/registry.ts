@@ -50,6 +50,7 @@ export const PACK_CODES = {
   ang: "ang",
   ara: "ar",
   chu: "cu",
+  cop: "cop",
   deu: "de",
   egy: "egy-Latn",
   fas: "fa",
@@ -99,6 +100,7 @@ export const READERS = {
   // The Bible: the originals, then the translations in the order they were made.
   tanakh: { pack: "hbo", shelf: "bible" },
   "greek-bible": { pack: "grc", shelf: "bible" },
+  coptic: { pack: "cop", shelf: "bible" },
   gothic: { pack: "got", shelf: "bible" },
   vulgate: { pack: "lat", shelf: "bible" },
   slavonic: { pack: "chu", shelf: "bible" },

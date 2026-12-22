@@ -166,6 +166,21 @@ input, select { font: inherit; color: inherit; }
 }
 [lang="non"] { font-feature-settings: "locl" 1, "ss01" 1, "kern" 1, "liga" 1; }
 
+/* The serif is redefined as for Church Slavonic, so that components that set it take the Coptic face. */
+[lang="cop"] {
+  --serif: "Glossa Coptic", var(--font-serif);
+  font-family: var(--serif);
+  font-style: normal;
+  font-variant: normal;
+}
+
+/* Egyptian transliteration in one face, which has its letters and the edition's brackets. */
+[lang="egy-Latn"] {
+  --serif: "Glossa Egyptological", var(--font-serif);
+  font-family: var(--serif);
+  font-variant: normal;
+}
+
 :lang(sa-Deva) {
   font-family: "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", "Devanagari Sangam MN", "Kohinoor Devanagari", "Mangal", var(--serif);
   font-style: normal;

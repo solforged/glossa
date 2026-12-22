@@ -9,6 +9,7 @@ const LANGUAGE_INCIPITS: Readonly<Record<PackId, Incipit>> = {
   ang: { word: "Hwæt", source: "Beowulf 1" },
   ara: { word: "بسم", source: "Muqaddimah, preface" },
   chu: { word: "Зачѧло", source: "Mark 1.1" },
+  cop: { word: "ⲛⲁⲉⲓ", source: "Thomas, prologue" },
   deu: { word: "Ihr", source: "Faust, Zueignung" },
   egy: { word: "ḏd.jn", source: "Shipwrecked Sailor 1" },
   fas: { word: "اَگَر", source: "Rostam and Sohrab 1" },

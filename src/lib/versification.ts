@@ -31,6 +31,7 @@ const BOOK_OF: Readonly<Record<string, string>> = {
  * for verses with no counterpart. A verse listed twice holds both. "~" is a text too different to match by verse.
  */
 const NUMBERING: Readonly<Record<string, string>> = {
+  "coptic/mark": "9.44>0 9.46>0",
   "greek-bible/exodus":
     "20.13-14>20.14 20.15>20.13 36.8>39.1 36.9-38>39.2 37.1-2>36.8 37.3-6>36.35 37.7-21>38.9 38.1-3>37.1 "
     + "38.4-8>37.5 38.9-10>37.10 38.11-12>37.15 38.13-17>37.17 38.18-24>0 38.25>37.29 38.26>38.8 38.27>0 "

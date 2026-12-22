@@ -112,6 +112,24 @@
   src: url("../../src/fonts/Egyptological-Regular.woff2") format("woff2");
   unicode-range: U+A722-A725;
 }
+/* Coptic (packs/cop): Noto Sans Coptic (OFL: src/fonts/NotoSansCoptic-OFL.txt), with its own strokes and dots so that
+   they sit over the letters. */
+@font-face {
+  font-family: "Glossa Coptic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../../src/fonts/NotoSansCoptic.woff2") format("woff2");
+  unicode-range: U+00B7, U+0300-036F, U+03E2-03EF, U+2C80-2CFF, U+FE20-FE2F;
+}
+@font-face {
+  font-family: "Glossa Fallback";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../../src/fonts/NotoSansCoptic.woff2") format("woff2");
+  unicode-range: U+03E2-03EF, U+2C80-2CFF;
+}
 /* Hieroglyphs: the basic block of Noto Sans Egyptian Hieroglyphs (OFL: src/fonts/NotoSansEgyptianHieroglyphs-OFL.txt),
    without hinting; the texts write signs one after another, so its stacking controls are unused. */
 @font-face {

@@ -119,6 +119,10 @@ export const startingPoints: Readonly<Record<string, readonly { reader: string; 
   fra: [{ reader: "french-scholarship", slug: "introduction", why: "Clear, orderly prose in a short opening chapter." }],
   fro: [{ reader: "oldfrench", slug: "roland", why: "Verse of short, plain clauses, in a story told one step at a time." }],
   gmh: [{ reader: "nibelungen", slug: "adventure-1", why: "The short opening adventure." }],
+  cop: [
+    { reader: "coptic", slug: "thomas", why: "Short sayings, many of them familiar from the Gospels." },
+    { reader: "coptic", slug: "mark", why: "The shortest Gospel, and a story you may already know." },
+  ],
   got: [{ reader: "gothic", slug: "mark", why: "The shortest Gospel, and a story you may already know." }],
   grc: [
     { reader: "greek-bible", slug: "mark", why: "Plain Koine Greek and a familiar story." },

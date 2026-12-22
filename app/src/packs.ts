@@ -17,6 +17,7 @@ const PACK_LOADERS: Readonly<Record<PackId, PackLoader>> = {
   ara: () => import("../../packs/ara/index"),
   chu: () => import("../../packs/chu/index"),
   got: () => import("../../packs/got/index"),
+  cop: () => import("../../packs/cop/index"),
   gmh: () => import("../../packs/gmh/index"),
   rus: () => import("../../packs/rus/index"),
   fas: () => import("../../packs/fas/index"),
