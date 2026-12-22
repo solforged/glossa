@@ -1382,8 +1382,7 @@ export async function ingestCorpusCollection(
   const insertLemma = db.prepare(
     "INSERT INTO lemmas (id, lemma, fold, search_key, homograph, classes, upos, morph_id, gloss, count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)",
   );
-  const updateLemmaGloss = db.prepare("UPDATE lemmas SET gloss = ? WHERE id = ?");
-  const updateLemmaClasses = db.prepare("UPDATE lemmas SET classes = ? WHERE id = ?");
+  const updateLemma = db.prepare("UPDATE lemmas SET gloss = ?, morph_id = ?, upos = ?, classes = ? WHERE id = ?");
   const updateLemmaCount = db.prepare("UPDATE lemmas SET count = count + ? WHERE id = ?");
   const insertAnalysis = db.prepare("INSERT INTO analyses (id, lemma_id, morph_id, src, seg) VALUES (?, ?, ?, ?, ?)");
   const insertRow = db.prepare(
@@ -1431,14 +1430,14 @@ export async function ingestCorpusCollection(
     }
 
     // 2. Merge lemmas by stable (lemma, homograph) natural key
-    const lemmaByKey = new Map<string, { id: number; gloss: string; classes: string[] }>();
+    const lemmaByKey = new Map<string, { id: number; gloss: string; morphId: number; upos: string; classes: string[] }>();
     const lemmasByText = new Map<string, LemmaLookup[]>();
     let maxLemmaId = 0;
-    for (const l of db.queryAll<{ id: number; lemma: string; homograph: string; classes: string; gloss: string }>(
-      "SELECT id, lemma, homograph, classes, gloss FROM lemmas",
-    )) {
+    for (const l of db.queryAll<{
+      id: number; lemma: string; homograph: string; classes: string; upos: string; morph_id: number; gloss: string;
+    }>("SELECT id, lemma, homograph, classes, upos, morph_id, gloss FROM lemmas")) {
       const classes = l.classes ? l.classes.split(",").filter(Boolean) : [];
-      lemmaByKey.set(`${l.lemma}\0${l.homograph}`, { id: l.id, gloss: l.gloss, classes });
+      lemmaByKey.set(`${l.lemma}\0${l.homograph}`, { id: l.id, gloss: l.gloss, morphId: l.morph_id, upos: l.upos, classes });
       const list = lemmasByText.get(l.lemma);
       if (list) list.push({ id: l.id, classes });
       else lemmasByText.set(l.lemma, [{ id: l.id, classes }]);
@@ -1451,25 +1450,30 @@ export async function ingestCorpusCollection(
       lemmaTextByLocalId[i + 1] = lemma;
       const key = `${lemma}\0${homograph}`;
       const existing = lemmaByKey.get(key);
+      const globalMorphId = morphIdMap[localMorphId]!;
+      const upos = morphUposByGlobalId.get(globalMorphId)!;
       if (existing) {
         lemmaIdMap[i + 1] = existing.id;
-        if (!existing.gloss && gloss) {
-          updateLemmaGloss.run(gloss, existing.id);
-          existing.gloss = gloss;
-        }
+        // The incoming pack wins, so a corrected lemma reaches readers who update. An empty gloss does not erase one
+        // that another collection supplies, and classes only grow because other installed collections may rely on them.
+        const nextGloss = gloss || existing.gloss;
+        let changed = nextGloss !== existing.gloss || globalMorphId !== existing.morphId || upos !== existing.upos;
         if (classesStr) {
-          let changed = false;
           for (const cls of classesStr.split(",")) {
             if (cls && !existing.classes.includes(cls)) {
               existing.classes.push(cls);
               changed = true;
             }
           }
-          if (changed) updateLemmaClasses.run(existing.classes.join(","), existing.id);
+        }
+        if (changed) {
+          updateLemma.run(nextGloss, globalMorphId, upos, existing.classes.join(","), existing.id);
+          existing.gloss = nextGloss;
+          existing.morphId = globalMorphId;
+          existing.upos = upos;
         }
       } else {
         const gid = ++maxLemmaId;
-        const globalMorphId = morphIdMap[localMorphId]!;
         const classes = classesStr ? [...new Set(classesStr.split(",").filter(Boolean))] : [];
         insertLemma.run(
           gid,
@@ -1478,12 +1482,12 @@ export async function ingestCorpusCollection(
           spelling.searchKey(lemma),
           homograph,
           classes.join(","),
-          morphUposByGlobalId.get(globalMorphId)!,
+          upos,
           globalMorphId,
           gloss,
         );
         lemmaIdMap[i + 1] = gid;
-        lemmaByKey.set(key, { id: gid, gloss, classes });
+        lemmaByKey.set(key, { id: gid, gloss, morphId: globalMorphId, upos, classes });
         const list = lemmasByText.get(lemma);
         if (list) list.push({ id: gid, classes });
         else lemmasByText.set(lemma, [{ id: gid, classes }]);
@@ -1597,8 +1601,7 @@ export async function ingestCorpusCollection(
     insertWork.finalize?.();
     insertMorph.finalize?.();
     insertLemma.finalize?.();
-    updateLemmaGloss.finalize?.();
-    updateLemmaClasses.finalize?.();
+    updateLemma.finalize?.();
     updateLemmaCount.finalize?.();
     insertAnalysis.finalize?.();
     insertRow.finalize?.();

@@ -596,6 +596,8 @@ async function hydrateWirePackToStorage(
       await poolUtil.reserveMinimumCapacity(needed);
     }
     if (getOpfsFiles().has(`/${file}`)) {
+      // The new copy is written in place: unlist the pack first, so an update killed midway is offered and retried.
+      execSql(userDb, "DELETE FROM installed_packs WHERE file = ?", [file]);
       poolUtil.unlink(`/${file}`);
       cachedOpfsFiles = null;
     }
@@ -1626,7 +1628,10 @@ function collectionStep(
 ): PackStep | null {
   const corpusFile = `corpus-${readerId}.db`;
   const progressLabel = collection.title || `${readerId}/${collection.id}`;
-  if (hasPackFile(corpusFile)) {
+  const isListed = (): boolean =>
+    queryOne(userDb, "SELECT 1 AS n FROM installed_packs WHERE file = ?", [corpusFile]) !== undefined;
+  // An unlisted file may be what a killed first install left behind, whose `meta` can already claim this collection.
+  if (isListed() && hasPackFile(corpusFile)) {
     try {
       const rawCols = getPackMeta(corpusFile).installed_collections;
       const installedCols = rawCols ? (JSON.parse(rawCols) as Record<string, string>) : null;
@@ -1644,6 +1649,21 @@ function collectionStep(
     async install(rawBytes, report) {
       report("import", rawBytes.byteLength, rawBytes.byteLength);
       const installedBytes = await runExclusive(async () => {
+        // A tab killed during the first install leaves a file that is unreadable or only partly written, and no later
+        // step repairs it. Hydration runs unjournaled and builds this index only after its commit, so the index tells
+        // a whole database apart; an unlisted whole one (say user.db was lost) is kept and listed again below.
+        if (poolUtil && hasPackFile(corpusFile) && !isListed()) {
+          closePackDb(corpusFile);
+          const leftover = new poolUtil.OpfsSAHPoolDb(`/${corpusFile}`);
+          let whole = false;
+          try {
+            whole = queryOne(leftover, "SELECT 1 AS n FROM sqlite_master WHERE name = 'idx_lemmas_lemma'") !== undefined;
+          } catch {
+            // A file cut off midway can be too damaged to read.
+          }
+          leftover.close();
+          if (!whole) removePackFile(corpusFile);
+        }
         const db = await ensureWritableCorpusDb(corpusFile);
         invalidatePackCache(corpusFile);
         try {

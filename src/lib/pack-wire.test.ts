@@ -332,6 +332,44 @@ describe("pack hydration durability and incremental collection merge", () => {
     db.close();
   });
 
+  test("replacing a collection takes the corrected gloss and morphology but keeps a gloss the update leaves empty", async () => {
+    const wire = (morph: string, veroGloss: string, amoreGloss: string) => encodeCorpusWirePack({
+      meta: { readerId: "test-reader", packId: "ita", collectionId: "c1", langCode: "it", langName: "Italian", site: MINI_SITE },
+      works: [makeWork("w1", "c1")],
+      morphs: [morph],
+      lemmas: [
+        ["vero", "", "", 1, veroGloss],
+        ["amore", "", "", 1, amoreGloss],
+      ],
+      analyses: [{ lemmaId: 1, morphId: 1, src: "e", seg: null }],
+      rows: [{
+        workId: 1, cite: "1", continues: 0, srcText: "vero", trText: null,
+        layoutJson: null, trLayoutJson: null, tokens: [{ start: 0, length: 4, analyses: [1], flags: 0 }],
+      }],
+      notes: [],
+    });
+
+    const db = new Database(":memory:");
+    const ingest = (bytes: Uint8Array, sha: string) => ingestCorpusCollection(
+      sqliteTarget(db),
+      bytes,
+      sha,
+      { fold: ita.fold, searchKey: ita.searchKey },
+      (raw) => deflateRawSync(raw, { level: 6 }),
+      (raw) => inflateRawSync(raw),
+    );
+    await ingest(wire("NOUN", "truth", "love"), "v1");
+    await ingest(wire("ADJ", "true", ""), "v2");
+
+    expect(db.query(
+      "SELECT l.lemma, l.gloss, l.upos, m.ud FROM lemmas l JOIN morphs m ON m.id = l.morph_id ORDER BY l.id",
+    ).all()).toEqual([
+      { lemma: "vero", gloss: "true", upos: "ADJ", ud: "ADJ" },
+      { lemma: "amore", gloss: "love", upos: "ADJ", ud: "ADJ" },
+    ]);
+    db.close();
+  });
+
   test("mergeParadigmLists does not collide with Object.prototype keys like Latin constructor", () => {
     const langPara: Paradigm = {
       lemma: "constructor",
