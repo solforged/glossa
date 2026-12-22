@@ -12,6 +12,7 @@ import { Wiktionary } from "../../../scripts/core/wiktionary";
 import { JOINED, LACUNAE, RENUMBER } from "./alignment";
 import { CACHE, WIKTIONARY } from "./fetch";
 import { lemmaOf } from "./lemmas";
+import { NAMES } from "./names";
 import { site } from "./site";
 
 /** Gothic for the tag conversion: wisan "be" is the auxiliary and copula (wisan#2 is "feast"). */
@@ -65,6 +66,7 @@ await buildBibleReader({
   rules: RULES,
   lemma: (lemma) => lemmaOf(lemma),
   wiktionary: new Wiktionary(await Bun.file(WIKTIONARY).text(), { fold, display, lemmasOnly: true }),
+  names: NAMES,
   renumber: RENUMBER,
   joined: JOINED,
   lacunae: LACUNAE,

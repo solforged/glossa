@@ -11,7 +11,7 @@ const SOURCES = {
 };
 
 /** The adventures' English headings (Needler's) and what happens in each. */
-const ADVENTURES: readonly (readonly [string, string])[] = [
+export const ADVENTURES: readonly (readonly [string, string])[] = [
   ["Kriemhild’s Dream", "Kriemhild grows up at Worms under her brothers Gunther, Gernot and Giselher. She dreams of a " +
     "falcon torn by two eagles, and her mother Ute reads it as the husband she will lose."],
   ["Siegfried", "Siegfried, son of Siegmund and Sieglind, grows up at Xanten in the Netherlands and is knighted at a " +
@@ -92,8 +92,9 @@ const ADVENTURES: readonly (readonly [string, string])[] = [
     "sword, and Hildebrand strikes her down."],
 ];
 
-const works: WorkInfo[] = ADVENTURES.map(([english, summary], i) => ({
-  slug: `adventure-${i + 1}`, abbr: `Nib. ${i + 1}`, title: `Adventure ${i + 1}`, english, summary,
+// The title carries the heading itself, so the contents drawer lists it; there is no second English title to give.
+const works: WorkInfo[] = ADVENTURES.map(([heading, summary], i) => ({
+  slug: `adventure-${i + 1}`, abbr: `Nib. ${i + 1}`, title: `Adventure ${i + 1}: ${heading}`, english: "", summary,
   collection: "nibelungenlied", group: GROUPS[i < 19 ? 0 : 1], levels: LEVELS, sources: SOURCES,
 }));
 

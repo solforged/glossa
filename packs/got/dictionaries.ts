@@ -1,6 +1,11 @@
 import type { Dictionary } from "../../src/lang/types";
 
 export const DICTIONARIES: readonly Dictionary[] = [{
+  id: "names",
+  title: "Name",
+  fullTitle: "Names in the texts",
+  style: "names",
+}, {
   id: "wikt",
   title: "Wiktionary",
   fullTitle: "Wiktionary, Gothic entries (via kaikki.org)",

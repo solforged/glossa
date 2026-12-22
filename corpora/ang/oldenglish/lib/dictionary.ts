@@ -1,6 +1,7 @@
 import { btKey, btLemma, btMeaning, type BtDictionary } from "../../../../packs/ang/build/bt";
 import type { Wiktionary } from "../../../../packs/ang/build/wiktionary";
 import { fold } from "../../../../packs/ang/spelling";
+import { identification, nameSense } from "../../../../scripts/core/names";
 import { mergeDictRecords } from "../../../../scripts/core/pack";
 import type { Work } from "../../../../scripts/core/types";
 import type { Article, ArticleSection, DictHit } from "../../../../src/lib/dict";
@@ -154,8 +155,10 @@ export function addWorkDictionary(
     const classes = editorial.get(lemma);
     if (classes) classes.add(upos);
     else editorial.set(lemma, new Set([upos]));
-    for (const work of slugs) setGloss(lemmaReading, work, definition);
-    add(key, id, [{ head: lemma, works: slugs, sections: [{ classes: [upos], senses: [{ gloss: escape(definition) }] }] }]);
+    const name = upos === "PROPN";
+    for (const work of slugs) setGloss(lemmaReading, work, name ? identification(definition) : definition);
+    const gloss = name ? nameSense(definition) : escape(definition);
+    add(key, id, [{ head: lemma, works: slugs, sections: [{ classes: [upos], senses: [{ gloss }] }] }]);
   }
 
   const wiktTargets = new Map<string, Article[]>();

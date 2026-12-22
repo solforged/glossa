@@ -72,6 +72,7 @@ export function zoegaFits(morph: string, grammar: string): boolean {
 }
 
 export const DICTIONARIES: readonly Dictionary[] = [
+  { id: "names", title: "Name", fullTitle: "Names in the texts", style: "names" },
   { id: "bellows", title: "Bellows, index of names", fullTitle: "Bellows, index of names", style: "names" },
   {
     id: "zoega",

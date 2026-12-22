@@ -18,7 +18,9 @@ import { CACHE, dictionaryKey, TAGS, WIKTIONARY } from "./fetch";
 import { ALIASES, LEMMAS, personalLemma } from "./lib/lemmas";
 import { parseLexicon, parseStanzas, type MhdbdbWord } from "./lib/mhdbdb";
 import { parseNeedler } from "./lib/needler";
-import { site } from "./site";
+import { NAMES } from "./names";
+import { ADVENTURES, site } from "./site";
+import { identification, nameArticles } from "../../../scripts/core/names";
 
 /** Share of the words that are not names whose lemma must have a Wright or Wiktionary entry. */
 const MIN_COVERAGE = 0.94;
@@ -170,7 +172,7 @@ const works: Work[] = adventures.map((adventure, a) => {
       return key;
     });
     const en: TextUnit[] = [
-      ...s ? [] : [{ key: `h${adventure.n}`, kind: "head" as const, lines: [site.works[a]!.english] }],
+      ...s ? [] : [{ key: `h${adventure.n}`, kind: "head" as const, lines: [ADVENTURES[a]![0]] }],
       { key: `en${english.n}`, kind: "stanza", lines: english.lines, ...noteKeys.length ? { notes: noteKeys } : {} },
     ];
     const gmh: SourceUnit[] = [{ key: `s${english.n}`, kind: "stanza", lines }];
@@ -233,6 +235,9 @@ for (const [key, { lemma, name, tokens }] of lemmas) {
 }
 const unusedAliases = Object.keys(ALIASES).filter((lemma) => !usedAliases.has(lemma));
 if (unusedAliases.length) throw new Error(`ALIASES that no lemma used: ${unusedAliases.join(", ")}`);
+for (const [key, articles] of nameArticles(NAMES, works, "gmh", pack.fold)) {
+  records.set(key, { entries: { names: articles, ...records.get(key)?.entries } });
+}
 const counted = coverage.wright + coverage.wikt + coverage.none;
 const missing = [...without].sort((a, b) => b[1] - a[1]).map(([lemma, n]) => `${lemma} (${n})`);
 if (coverage.none > (1 - MIN_COVERAGE) * counted) {
@@ -245,7 +250,8 @@ const concordance = new Concordance(site.sides);
 for (const work of works) await outputs.writeWork(work);
 for (const work of works) console.log(statsLine(work.slug, work.rows.length, concordance.addWork(work.slug, work.rows, work.analyses)));
 await outputs.writeShards("lex", records);
-await concordance.write(outputs, (lemma) => glosses.get(pack.fold(lemma)) ?? "");
+await concordance.write(outputs, (lemma) => Object.hasOwn(NAMES, lemma)
+  ? identification(NAMES[lemma]!) : glosses.get(pack.fold(lemma)) ?? "");
 
 const percent = (n: number, of: number) => `${((100 * n) / of).toFixed(2)}%`;
 console.log(`words ${words.length}; two readings ${[...readings.values()].filter((r) => r.length > 1).length}; ` +

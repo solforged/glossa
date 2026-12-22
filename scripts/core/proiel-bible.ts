@@ -20,6 +20,7 @@ import { parseMorph } from "../../src/lib/morph";
 import type { ReaderSite } from "../../src/sites/types";
 import { DodsonLexicon, GreekEquivalents, greekNtLemmas } from "../../packs/grc/build/equivalents";
 import { AnalysisTable } from "./analyses";
+import { identification, nameArticles } from "./names";
 import { Concordance, Outputs, statsLine } from "./outputs";
 import { parseProiel, proielPieces, type ProielText, type ProielToken } from "./proiel";
 import { proielMorph, type ProielRules } from "./proiel-morph";
@@ -75,6 +76,8 @@ export interface BibleReader {
   /** The lemma as the reader shows it, from the treebank's. */
   lemma: (lemma: string, upos: string) => string;
   wiktionary: Wiktionary;
+  /** Who and what the frequent names are, by lemma as shown (the reader's names.ts). */
+  names?: Readonly<Record<string, string>>;
   /** Treebank citation → English row id ("JOHN 1.39" → "1.38"). */
   renumber: Readonly<Record<string, string>>;
   /** English verses ("MATT 7.4") shown in the row of the verse before, whose treebank or supplement verse has both. */
@@ -401,6 +404,12 @@ export async function buildBibleReader(config: BibleReader): Promise<void> {
       without.push(`${lemma} (${tokens})`);
     }
   }
+  const names = config.names ?? {};
+  if (config.names) {
+    for (const [key, articles] of nameArticles(config.names, works, config.side, pack.fold)) {
+      records.set(key, { entries: { names: articles, ...records.get(key)?.entries } });
+    }
+  }
   const words = coverage.wikt + coverage.greek + coverage.none;
   if (coverage.none > (1 - config.minCoverage) * words) {
     throw new Error(`${coverage.none} of ${words} words have neither a Wiktionary entry nor an aligned word: ${without.join(", ")}`);
@@ -408,6 +417,7 @@ export async function buildBibleReader(config: BibleReader): Promise<void> {
   const glossFor = (lemma: string, morph: string): string => {
     const key = pack.fold(lemma);
     const upos = parseMorph(morph).upos;
+    if (upos === "PROPN" && Object.hasOwn(names, lemma)) return identification(names[lemma]!);
     return config.wiktionary.gloss(key, upos === "PROPN", upos) || greek.gloss(key, dodsonGloss) ||
       parallels.map((parallel) => parallel.equivalents.gloss(key, parallel.gloss)).find(Boolean) || "";
   };

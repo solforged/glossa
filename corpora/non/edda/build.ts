@@ -17,6 +17,8 @@ import { AnalysisTable } from "../../../scripts/core/analyses";
 import { parseBellows } from "./lib/bellows";
 import { parseBugge } from "./lib/bugge";
 import { NameIndex, inflectedNameMorph, nameArticle, nameMorph, type NameGloss } from "./lib/names";
+import { NAMES } from "./names";
+import { identification, nameArticles } from "../../../scripts/core/names";
 import { eaeUnits, headText, parseEae } from "./lib/eae";
 import { ParadigmBuilder } from "../../../packs/non/build/paradigms";
 import {
@@ -542,13 +544,16 @@ for (const lemma of usedLemmas) {
     const suffix = suffixEntry(lemma)?.entries.zoega?.[0]?.sections[0]?.senses?.[0]?.gloss;
     let gloss = suffix ? suffix.replace(/<[^>]+>/g, "") : dictionaryGloss(hit, morph);
     const proper = parseMorph(morph).upos === "PROPN";
-    const n = proper ? names.glosses(lemma) : [];
+    // A name described in names.ts needs no identification from Bellows.
+    const line = proper && Object.hasOwn(NAMES, lemma) ? NAMES[lemma]! : undefined;
+    const n = proper && !line ? names.glosses(lemma) : [];
     if (n.length) {
       hit.n = n;
       // A proper noun's own identification beats a gloss of the common word it shares a spelling with.
       gloss = [...new Set(n.map((e) => e.desc))].slice(0, 2).join("; ");
     }
-    if (!hit.z && !hit.c && !hit.w && !hit.n) {
+    if (line) gloss = identification(line);
+    if (!hit.z && !hit.c && !hit.w && !hit.n && !line) {
       const parts = compoundParts(lemma, morph);
       if (!parts) continue;
       hit.parts = parts.map((part) => part.word);
@@ -561,7 +566,11 @@ for (const lemma of usedLemmas) {
     writeHit(lemma, hit, true);
   }
 }
-await outputs.writeShards("lex", new Map([...shards].map(([k, hit]) => [k, shardRecord(hit)])));
+const records = new Map([...shards].map(([k, hit]) => [k, shardRecord(hit)]));
+for (const [k, articles] of nameArticles(NAMES, works, "non", fold)) {
+  records.set(k, { ...records.get(k), entries: { names: articles, ...records.get(k)?.entries } });
+}
+await outputs.writeShards("lex", records);
 
 const tables = new Map<string, Paradigm[]>();
 for (const paradigm of paradigms.build(wiktionary, (lemma) => dictionaryHit(lemma, lemmaMorph.get(lemma)).z)) {
