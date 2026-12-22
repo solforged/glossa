@@ -1,5 +1,6 @@
 // Builds French Scholarship on Antiquity (Fustel de Coulanges and Georges Sorel) into generated/french-scholarship/.
 // Run `READER=french-scholarship bun run fetch` first.
+import { GLOSSARY as FRENCH_GLOSSARY } from "../../../packs/fra/build/glossary";
 import { FRENCH } from "../../../packs/fra/build/reader";
 import { sourceUnits, type Work } from "../../../scripts/core/types";
 import { buildUdpipeReader } from "../../../scripts/core/udpipe-reader";
@@ -30,10 +31,14 @@ function applyFrenchPunctuation(works: Work[]): Work[] {
   return works;
 }
 
+// The authors' glossaries come first: Fustel's gens is the Roman clan, not the French word for people.
+const authorTerms = [...FUSTEL_GLOSSARY, ...SOREL_GLOSSARY];
+const authorHeads = new Set(authorTerms.map((item) => item.head));
+
 await buildUdpipeReader({
   site,
   language: FRENCH,
-  glossary: [...FUSTEL_GLOSSARY, ...SOREL_GLOSSARY],
+  glossary: [...authorTerms, ...FRENCH_GLOSSARY.filter((item) => !authorHeads.has(item.head))],
   minCoverage: 0.99,
   // Prefer modern 1864-era headwords first, then the exact folded key, then Sorel's initial e -> é fallback.
   lookupKeys: (key) => [fustelModernKey(key), key, sorelModernKey(key)].filter((k): k is string => k !== undefined),

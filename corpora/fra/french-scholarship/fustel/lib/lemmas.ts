@@ -347,8 +347,27 @@ const IMPERFECT_SUBJ_3PL = new Set([
 /** Section-marker Roman numerals tagged NUM by UDPipe (kept readable without requiring a dictionary entry). */
 const ROMAN_SECTION_NUMS = new Set(["I", "II", "III"]);
 
+/** The lemmas UDPipe files other personal pronouns under: "lui" for il, elle and the object le, "soi" for se. */
+const PRONOUN_HEADS = new Set(["lui", "eux", "moi", "toi", "soi"]);
+/** A personal pronoun's surface → the headword it has of its own. */
+const PRONOUNS: Readonly<Record<string, string>> = {
+  il: "il", elle: "elle", ils: "ils", elles: "elles", le: "le", la: "le", "l'": "le", les: "le", lui: "lui", leur: "leur",
+  eux: "eux", je: "je", "j'": "je", me: "me", "m'": "me", moi: "moi", tu: "tu", te: "te", "t'": "te", toi: "toi", se: "se",
+  "s'": "se", soi: "soi",
+};
+/** A possessive determiner's surface → its headword; UDPipe calls them all "son", leur and nos among them. */
+const POSSESSIVES: Readonly<Record<string, string>> = {
+  mon: "mon", ma: "mon", mes: "mon", ton: "ton", ta: "ton", tes: "ton", son: "son", sa: "son", ses: "son",
+  notre: "notre", nos: "notre", votre: "votre", vos: "votre", leur: "leur", leurs: "leur",
+};
+
 export function normalizeLemma(lemma: string, form: string): string {
   const lower = form.toLowerCase();
+  if (PRONOUN_HEADS.has(lemma) || lemma === "son") {
+    const surface = lower.replace(/^-(?:t-)?/u, "").replace("’", "'");
+    const own = (lemma === "son" ? POSSESSIVES : PRONOUNS)[surface];
+    if (own) return own;
+  }
   // 1864 Durand edition prints "fusent comptés" (I.2.3), "les disposions" (II.7.11), and "elel a fait" (IV.10.14).
   if (lower === "fusent") return "être";
   if (lower === "bût") return "boire";

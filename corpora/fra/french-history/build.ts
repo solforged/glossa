@@ -3,6 +3,7 @@
 // Run `READER=french-history bun run fetch` first.
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
+import { GLOSSARY } from "../../../packs/fra/build/glossary";
 import { FRENCH } from "../../../packs/fra/build/reader";
 import type { Work } from "../../../scripts/core/types";
 import { buildUdpipeReader, readConllu } from "../../../scripts/core/udpipe-reader";
@@ -19,7 +20,7 @@ const data = join(import.meta.dir, "data");
 await buildUdpipeReader({
   site,
   language: FRENCH,
-  glossary: [],
+  glossary: GLOSSARY,
   minCoverage: 0.99,
   repair: repairWord,
   lookupKeys: (key) => [modernKey(key), key].filter((k): k is string => k !== undefined),
