@@ -73,6 +73,8 @@ export interface BibleReader {
   files: { treebank: string; greek: string; dodson: string };
   /** The English: a book's verses by its code, and the prefix of the keys of their units ("kjv"). */
   english: { key: string; verses: (code: string) => readonly EnglishVerse[] };
+  /** The English of the treebank's incipits and explicits, by book code: a line for each. */
+  headings?: Readonly<Record<string, { Incipit?: readonly string[]; Explicit?: readonly string[] }>>;
   rules: ProielRules;
   /** The lemma as the reader shows it, from the treebank's. */
   lemma: (lemma: string, upos: string) => string;
@@ -125,6 +127,38 @@ function runs(ids: readonly string[]): string[] {
     }
   }
   flush();
+  return out;
+}
+
+/**
+ * A passage of the translation to divide into its verses anew: from the row of verse `from`, each further row's English
+ * begins with the words listed for it, which must follow one another in the passage.
+ */
+export interface Passage {
+  code: string;
+  chapter: number;
+  from: number;
+  openings: readonly string[];
+}
+
+/** A book's verses with its passages of `passages` cut into rows anew. Throws on words a passage does not have. */
+export function recut<V extends EnglishVerse>(code: string, verses: readonly V[], passages: readonly Passage[]): V[] {
+  const out = [...verses];
+  for (const { chapter, from, openings } of passages.filter((passage) => passage.code === code)) {
+    const first = out.findIndex((verse) => verse.chapter === chapter && verse.verse === from);
+    const passage = out.slice(first, first + openings.length + 1);
+    if (first < 0 || passage.at(-1)?.chapter !== chapter) throw new Error(`recut: ${code} has no ${chapter}:${from} on`);
+    const text = passage.map((verse) => verse.text).join(" ");
+    const cuts = [0];
+    for (const opening of openings) {
+      const at = text.indexOf(opening, cuts.at(-1)! + 1);
+      if (at < 0) throw new Error(`recut: ${code} ${chapter}:${from} on has no "${opening}" in its place`);
+      cuts.push(at);
+    }
+    passage.forEach((verse, i) => {
+      out[first + i] = { ...verse, text: text.slice(cuts[i], cuts[i + 1]).trim() };
+    });
+  }
   return out;
 }
 
@@ -351,6 +385,16 @@ export async function buildBibleReader(config: BibleReader): Promise<void> {
     if (!first || !last) throw new Error(`${book.code} has no rows`);
     first.sides[side] = [...head("Incipit"), ...first.sides[side] as SourceUnit[]];
     last.sides[side] = [...last.sides[side] as SourceUnit[], ...head("Explicit")];
+    if (config.headings) {
+      const translated = (which: "Incipit" | "Explicit"): TextUnit[] => {
+        const lines = config.headings?.[book.code]?.[which] ?? [];
+        const count = found.heads[which]?.length ?? 0;
+        if (lines.length !== count) throw new Error(`${book.code} has ${count} lines of ${which}, ${lines.length} translated`);
+        return lines.map((line, i) => ({ key: `${book.code.toLowerCase()}-${which.toLowerCase()}-${i + 1}`, kind: "head", lines: [line] }));
+      };
+      first.sides.en = [...translated("Incipit"), ...first.sides.en as TextUnit[]];
+      last.sides.en = [...last.sides.en as TextUnit[], ...translated("Explicit")];
+    }
 
     // Leave out the rows of long gaps.
     const gaps = new Set<string>();

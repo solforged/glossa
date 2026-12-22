@@ -10,7 +10,7 @@ import { fold } from "../../../../packs/ita/spelling";
 import type { Work } from "../../../../scripts/core/types";
 import type { DictHit } from "../../../../src/lib/dict";
 import { cached, type CollectionBuild } from "../common";
-import { ARTE_OMISSIONS, ARTE_SPANNING_BEADS, ARTE_TEXT_FIXES, LEMMA_FIXES, PRINCE_BEAD_OVERRIDES, PRINCE_NOTES, PRINCE_OMISSIONS } from "./alignment";
+import { ARTE_OMISSIONS, ARTE_TEXT_FIXES, LEMMA_FIXES, PRINCE_BEAD_OVERRIDES, PRINCE_NOTES, PRINCE_OMISSIONS } from "./alignment";
 import { buildArte } from "./arte";
 import { buildDiscorsi } from "./discorsi";
 import { Annotator, type Tally } from "./lib/annotate";
@@ -54,7 +54,7 @@ export async function build(): Promise<CollectionBuild> {
     if (Object.keys(hit.entries).length) records.set(fold(lemma), hit);
   }
 
-  const tables = { LEMMA_FIXES, PRINCE_BEAD_OVERRIDES, PRINCE_OMISSIONS, PRINCE_NOTES, ARTE_TEXT_FIXES, ARTE_SPANNING_BEADS, ARTE_OMISSIONS };
+  const tables = { LEMMA_FIXES, PRINCE_BEAD_OVERRIDES, PRINCE_OMISSIONS, PRINCE_NOTES, ARTE_TEXT_FIXES, ARTE_OMISSIONS };
   const unused = Object.entries(tables).flatMap(([name, table]) => Object.keys(table).map((key) => `${name} ${key}`)).filter((key) => !an.used.has(key));
   if (unused.length) throw new Error(`Exception tables that nothing used: ${unused.join(", ")}`);
 

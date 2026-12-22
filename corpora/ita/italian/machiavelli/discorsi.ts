@@ -11,7 +11,7 @@ import { parseUnit, type Sentence } from "./lib/conllu";
 import { getDiscorsiText, readDiscorsi } from "./lib/discorsi-text";
 import { esc } from "../../../../scripts/core/html";
 
-const ID = /^(?:disc-[0-3]-\d+-\d+-\d+|E[1-3]-\d+-\d+-\d+)$/u;
+const ID = /^(?:disc-[0-3]-\d+-\d+-\d+|E[0-3]-\d+-\d+-\d+)$/u;
 
 // These three indivisible English clauses straddle Italian paragraph boundaries. Keep each with the earlier
 // paragraph; splitting or repeating it would change Thomson's text. Every entry must be used exactly once.
@@ -93,15 +93,13 @@ export async function buildDiscorsi(an: Annotator): Promise<Work[]> {
     const sections = [...chapters.values()].filter((chapter) => chapter.book === book);
     for (const section of sections) {
       const italian: SentRow[] = section.sentences.map((sentence) => ({ id: sentence.id, par: sentence.par, sent: sentence.n, text: sentence.text }));
-      const english = section.book === 0 ? [] : parseSegments(await readDiscorsi("en-sent", section.key, "tsv"), section.key);
-      const englishLines = section.book === 0 ? [] : (await readDiscorsi("en", section.key, "txt")).replace(/\n$/u, "").split("\n");
-      if (section.book !== 0) {
-        if (!englishLines[0]?.startsWith("# ")) throw new Error(`Discorsi ${section.key}: missing English heading`);
-        englishLines[0] = englishLines[0]!.slice(2);
-        const pars = new Set(english.map((segment) => segment.par));
-        if (pars.size !== englishLines.length || Math.max(...pars) !== englishLines.length - 1) throw new Error(`Discorsi ${section.key}: English paragraph coverage differs`);
-        for (const par of pars) cover(englishLines[par]!, english.filter((segment) => segment.par === par).map((segment) => segment.text), `Discorsi ${section.key} English ${par}`);
-      }
+      const english = parseSegments(await readDiscorsi("en-sent", section.key, "tsv"), section.key);
+      const englishLines = (await readDiscorsi("en", section.key, "txt")).replace(/\n$/u, "").split("\n");
+      if (!englishLines[0]?.startsWith("# ")) throw new Error(`Discorsi ${section.key}: missing English heading`);
+      englishLines[0] = englishLines[0]!.slice(2);
+      const pars = new Set(english.map((segment) => segment.par));
+      if (pars.size !== englishLines.length || Math.max(...pars) !== englishLines.length - 1) throw new Error(`Discorsi ${section.key}: English paragraph coverage differs`);
+      for (const par of pars) cover(englishLines[par]!, english.filter((segment) => segment.par === par).map((segment) => segment.text), `Discorsi ${section.key} English ${par}`);
       const beads = parseBeads(await readDiscorsi("alignment", section.key, "tsv"), section.key, ID);
       beadCount += beads.length;
       if (beads.flatMap((bead) => bead.itIds).join() !== italian.map((sentence) => sentence.id).join()) throw new Error(`Discorsi ${section.key}: Italian sentences not aligned once each in order`);
@@ -118,7 +116,7 @@ export async function buildDiscorsi(an: Annotator): Promise<Work[]> {
       for (const bead of beads) {
         if (bead.enIds.length) continue;
         for (const id of bead.itIds) {
-          if (section.book !== 0 && id !== REPEATED_QUOTE) throw new Error(`Discorsi: unlisted omission ${id}`);
+          if (id !== REPEATED_QUOTE) throw new Error(`Discorsi: unlisted omission ${id}`);
           const sentence = section.sentences.find((sentence) => sentence.id === id)!;
           missing.set(sentence.par, [...missing.get(sentence.par) ?? [], sentence.text]);
           omissions++;
@@ -141,10 +139,9 @@ export async function buildDiscorsi(an: Annotator): Promise<Work[]> {
           translation.push(target);
           for (const segment of block.rows) shown.set(segment.id, target);
         });
-        if (section.book === 0 || missing.has(par)) {
+        if (missing.has(par)) {
           const key = `omit-${address}`;
-          notes[key] = section.book === 0 ? "<p>Thomson’s translation omits Machiavelli’s dedication to Zanobi Buondelmonti and Cosimo Rucellai.</p>" :
-            `<p>Thomson’s English has nothing for this repeated quotation from Livy: <i>${esc(missing.get(par)!.join(" "))}</i></p>`;
+          notes[key] = `<p>Thomson’s English has nothing for this repeated quotation from Livy: <i>${esc(missing.get(par)!.join(" "))}</i></p>`;
           const target = translation.at(-1) ?? { key: `en-${address}-omission`, kind: "prose" as const, lines: [] };
           target.notes = [...target.notes ?? [], key];
           if (!translation.includes(target)) translation.push(target);
@@ -172,7 +169,7 @@ export async function buildDiscorsi(an: Annotator): Promise<Work[]> {
   }
   if (seenNotes.size !== footnotes.length) throw new Error("Discorsi: unplaced footnotes");
   if (usedSpanning.size !== Object.keys(SPANNING).length) throw new Error("Discorsi: unused cross-paragraph exceptions");
-  if (omissions !== 23) throw new Error(`Discorsi: ${omissions} omissions, expected the dedication's 22 sentences and one repeated quotation`);
+  if (omissions !== 1) throw new Error(`Discorsi: ${omissions} omissions, expected one repeated quotation`);
   console.log(`discorsi: ${chapters.size} sections, ${paragraphs.length} paragraphs including rubrics, ${sentenceCount} sentences, ${beadCount} beads, ${seenNotes.size} footnotes, ${omissions} Italian sentences with no English, ${unaligned} English segments with no Italian`);
   return works;
 }

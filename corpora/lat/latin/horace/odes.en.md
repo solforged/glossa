@@ -18,7 +18,7 @@ That once so readily would ply
 
 Its hinges. Less and less you hear,
 
-‘Your lover through long nights I die:
+‘While I, your own, long nights must die,
 
 Sleep, Lydia dear?’
 
@@ -98,7 +98,7 @@ Loved more than runaway Pholoe,
 
 Than Chloris, gleaming shoulder-white
 
-As the clear moon upon the sea,
+As the clear moon on midnight sea,
 
 Or Gyges, that fair Cnidian wight,
 
@@ -108,9 +108,9 @@ Whom in a choir of maidens place,
 
 And strangers, keen howe'er they be,
 
-Would miss the difference, such his face
+Would miss the difference, with that face
 
-Of either, and his locks so free.
+Of boy or girl, those tresses free.
 
 ## 3.20.1
 
@@ -130,7 +130,7 @@ She goes to claim Nearchus fair:
 
 Great match, if yours shall be the prey,
 
-Or most her share.
+Or hers the share.
 
 ## 3.20.9
 
@@ -138,7 +138,7 @@ Meanwhile, while you swift arrows ply,
 
 And she her dreadful teeth doth whet,
 
-The umpire of the fight, they cry,
+The umpire, as the tale goes by,
 
 His foot has set
 
@@ -162,7 +162,7 @@ When the locks that now float wanton o'er your shoulders shall be shed,
 
 And the colour that out-blushes now the bloom of roses red
 
-Change, and turn your Ligurinus to a rough and bristly face,
+Change, and turn, O Ligurinus, to a rough and bristly face,
 
 ‘Ah!’ you'll cry, as oft as in the glass a stranger takes your place,
 

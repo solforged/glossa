@@ -97,14 +97,14 @@ const works: WorkInfo[] = [
     title: "Discorsi · Dedica",
     english: "Discourses on Livy, Dedication",
     summary: "Machiavelli sends the Discourses to Zanobi Buondelmonti and Cosimo Rucellai, choosing not princes " +
-      "but men who deserve to be. Thomson’s translation leaves it out.",
+      "but men who deserve to be.",
     collection: "machiavelli",
     group: "Discorsi",
     // One paragraph, the letter, headed by its salutation: Disc. 0.1 (see the comment above).
     levels: [{ name: "Paragraph" }],
     sources: {
       it: DISCORSI_SOURCES.it,
-      en: "None: Thomson (1883) omits the dedication",
+      en: DISCORSI_SOURCES.en,
     },
   },
   ...DISCORSI_BOOKS.map(({ title, english, summary }, i): WorkInfo => ({

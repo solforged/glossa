@@ -17,9 +17,9 @@
 import { join } from "node:path";
 import { AnalysisTable } from "../../../../scripts/core/analyses";
 import type { Row, SourceUnit, TextUnit, Work } from "../../../../scripts/core/types";
-import { ARTE_OMISSIONS, ARTE_SPANNING_BEADS, ARTE_TEXT_FIXES } from "./alignment";
+import { ARTE_OMISSIONS, ARTE_TEXT_FIXES } from "./alignment";
 import { cached } from "../common";
-import { ARTE_DATA, cover, englishBlocks, parseBeads, parseSegments, placeEnglish, type Bead, type SentRow } from "./lib/align";
+import { ARTE_DATA, cover, englishBlocks, parseBeads, parseSegments, placeEnglish, type SentRow } from "./lib/align";
 import type { Annotator } from "./lib/annotate";
 import { parseUnit, type Sentence } from "./lib/conllu";
 import { parseArteText, SPEAKERS, type ArteBook } from "./lib/liberliber";
@@ -165,15 +165,7 @@ export async function buildArte(an: Annotator): Promise<Work> {
         english.push(segment);
       }
     }
-    const spanning = (bead: Bead, pars: readonly number[]): number => {
-      const first = bead.itIds[0]!;
-      const par = Object.hasOwn(ARTE_SPANNING_BEADS, first) ? ARTE_SPANNING_BEADS[first] : undefined;
-      if (par === undefined) throw new Error(`${unit}: the bead from ${first} joins paragraphs ${pars.join(" and ")}; ARTE_SPANNING_BEADS must say where its English goes`);
-      if (!pars.includes(par)) throw new Error(`${unit}: ARTE_SPANNING_BEADS puts the bead from ${first} on paragraph ${par}, not one of ${pars.join(", ")}`);
-      an.used.add(`ARTE_SPANNING_BEADS ${first}`);
-      return par;
-    };
-    const placed = placeEnglish(beads, italian, english, unit, spanning);
+    const placed = placeEnglish(beads, italian, english, unit);
     unaligned += placed.unaligned;
 
     // Italian sentences with no English: listed, and noted on the English side of their paragraph, at the clause of the

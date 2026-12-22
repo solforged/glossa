@@ -6,10 +6,10 @@ import { pack } from "../../../packs/got";
 import { fold } from "../../../packs/got/spelling";
 import { gothicToLatin } from "../../../packs/got/script";
 import { parseKjvNt } from "../../../scripts/core/kjv";
-import { buildBibleReader, type BibleBook } from "../../../scripts/core/proiel-bible";
+import { buildBibleReader, type BibleBook, recut } from "../../../scripts/core/proiel-bible";
 import type { ProielRules } from "../../../scripts/core/proiel-morph";
 import { Wiktionary } from "../../../scripts/core/wiktionary";
-import { JOINED, LACUNAE, RENUMBER } from "./alignment";
+import { HEADINGS, JOINED, LACUNAE, PASSAGES, RENUMBER } from "./alignment";
 import { CACHE, WIKTIONARY } from "./fetch";
 import { lemmaOf } from "./lemmas";
 import { NAMES } from "./names";
@@ -44,7 +44,7 @@ const EPISTLE = [
 const ENGLISH = "The English is the King James Version, which translates a Greek text close to the one Wulfila followed; " +
   "the two still differ in wording. Rows are the King James verses of each chapter, from the first verse the Gothic " +
   "has to the last. Where the manuscripts have lost up to three verses, only the English shows; a longer loss is left " +
-  "out, and a line says which verses are lost.";
+  "out, and a line says which verses are lost. An ellipsis in the Gothic marks where a verse breaks off.";
 
 const books: BibleBook[] = [
   ["matthew", "MATT"], ["mark", "MARK"], ["luke", "LUKE"], ["john", "JOHN"], ["romans", "ROM"], ["1-corinthians", "1COR"],
@@ -62,7 +62,8 @@ await buildBibleReader({
   site, pack, side: "got", books,
   read: (rel) => Bun.file(join(CACHE, rel)).text(),
   files: { treebank: "proiel/gothic-nt.xml", greek: "proiel/greek-nt.xml", dodson: "dodson.xml" },
-  english: { key: "kjv", verses: (code) => parseKjvNt(kjv, code) },
+  english: { key: "kjv", verses: (code) => recut(code, parseKjvNt(kjv, code), PASSAGES) },
+  headings: HEADINGS,
   rules: RULES,
   lemma: (lemma) => lemmaOf(lemma),
   wiktionary: new Wiktionary(await Bun.file(WIKTIONARY).text(), { fold, display, lemmasOnly: true }),

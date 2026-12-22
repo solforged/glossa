@@ -16,7 +16,6 @@
 // English is vendored, one section per chapter ("<book>-<chapter>"; the proemi are chapter 0):
 //   en/<section>.txt         Thomson's paragraphs, one per line; the first line is the heading. en/front.txt is his
 //                            title page, his dedication to Pasquale Villari and the contents, which are not shown.
-//                            Machiavelli's dedication ("0-0") has no English.
 //   en-sent/<section>.tsv    the same text cut into clauses, with the ids the alignment names
 //   alignment/<section>.tsv  Thomson's clauses against the annotation's sentence ids, checked bead by bead
 //   notes/notes.tsv          his 17 footnotes, each with the clause it follows

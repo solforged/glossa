@@ -86,6 +86,13 @@ const aligned: AlignedRow[] = lines.map((line) => {
 });
 
 // ---------------------------------------------------------------- rows
+/**
+ * English a row lacks, ahead of Warner's: his edition opens the story with the couplet that Ganjoor's closes it with
+ * (21.27), and he does not repeat it there. The lines are those of his prelude, adapted.
+ */
+const REPEATED: Readonly<Record<string, readonly string[]>> = {
+  "21.27": ["A story this, and fraught with many a tear,", "And Rustam will enrage the gentle heart."],
+};
 const works: Work[] = SECTIONS.map((section: Section, s) => {
   const table = new AnalysisTable();
   const notes: Record<string, string> = {};
@@ -118,7 +125,10 @@ const works: Work[] = SECTIONS.map((section: Section, s) => {
       key: `fa${first.n}`, kind: "stanza", hemistichs: true, firstLine: first.k,
       lines: row.couplets.map((couplet) => an.pieces(annotated.get(couplet.n)!, table)),
     };
-    rows.push({ id: `${s + 1}.${first.k}`, sides: { fa: [fa], en } });
+    const id = `${s + 1}.${first.k}`;
+    const repeated = REPEATED[id];
+    if (repeated) en.unshift({ key: `en${id}`, kind: "stanza", stichic: true, lines: [...repeated] });
+    rows.push({ id, sides: { fa: [fa], en } });
   }
   const intro = s ? undefined : introduction();
   return { slug: site.works[s]!.slug, rows, analyses: table.list, notes, ...(intro ? { intro } : {}) };

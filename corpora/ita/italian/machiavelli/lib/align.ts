@@ -130,8 +130,8 @@ export interface Placed {
 /**
  * Places every English sentence on the Italian paragraph its bead names. A bead with no Italian sentence attaches
  * to the paragraph before it (or the next one, when it is the first bead). A bead whose Italian sentences span
- * two paragraphs keeps its English with the first of them, unless `spanning` names the paragraph (the Prince's
- * alignment has no such bead; the Arte's has one, ARTE_SPANNING_BEADS).
+ * two paragraphs keeps its English with the first of them, unless `spanning` names the paragraph (the Prince's and
+ * the Arte's alignments have no such bead; the Discorsi's do).
  */
 export function placeEnglish(
   beads: readonly Bead[],

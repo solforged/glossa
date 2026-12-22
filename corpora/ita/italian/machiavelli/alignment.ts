@@ -85,19 +85,6 @@ export const ARTE_TEXT_FIXES: Readonly<Record<string, TextFix>> = {
 };
 
 /**
- * A bead of the alignment that joins sentences of two Italian paragraphs: its first Italian sentence id → the paragraph
- * (of the book) whose row shows its English. Any other such bead stops the build.
- *
- * Farneworth runs Martelli's paragraph 2 of Book I (the narrator, ending "A che Cosimo rispose … Disse dunque") into
- * Cosimo's first turn, paragraph 3, and prints no break and no label between them; his one clause "—You have now
- * introduced a subject, said Cosimo (but to avoid … the name of the several speakers) …" translates the narrator's
- * last three sentences and the turn's first. It stands with the turn, under Cosimo's name, so that the turn reads whole.
- */
-export const ARTE_SPANNING_BEADS: Readonly<Record<string, number>> = {
-  "1-1-2-16": 3,
-};
-
-/**
  * The Italian sentences Farneworth's translation has no English for (the 1-0 beads of the alignment): sentence id →
  * why, from the alignment's notes. The reader shows each in its paragraph with a note on the English side. A 1-0 bead
  * that is not listed, or a listed sentence that has English, stops the build.

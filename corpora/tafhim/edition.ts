@@ -16,7 +16,10 @@ interface Witness extends Pick<Edition, "source" | "links" | "glossary"> {
 const witness = (lang: "ar" | "fa"): Promise<Witness> => Bun.file(new URL(`data/${lang}.json`, import.meta.url)).json();
 const english = (from: string, q: Question) => `<p><b>From the ${from}</b><br>${esc(q.englishQuestion)}</p><p>${esc(q.englishAnswer)}</p>`;
 
-/** The same pairs and citations in both packs. Only the language used for word lookups changes. */
+/**
+ * The same pairs and citations in both packs. Only the language used for word lookups changes, and with it the English
+ * column, which translates that language; the note on the other version gives the English of that one.
+ */
 export async function loadTafhim(code: string) {
   if (code !== "ar" && code !== "fa") throw new Error(`Tafhīm has no ${code} witness`);
   const [ar, fa] = await Promise.all([witness("ar"), witness("fa")]);
@@ -38,11 +41,15 @@ export async function loadTafhim(code: string) {
           if (![q.question, q.answer, q.englishQuestion, q.englishAnswer].every(s => s.trim())) throw new Error(`Tafhīm ${id}: incomplete ${q.topic} reading`);
         }
         const [source, parallel] = arabic ? [a, p] : [p, a];
-        notes[id] = `${english("Arabic", a)}${english("Persian", p)}<p><a href="#/${switchTo.toLowerCase()}/read/tafhim?cite=${id}">Read question ${id} with ${switchTo} word lookup</a></p>`;
+        notes[id] = `${english(switchTo, parallel)}<p><a href="#/${switchTo.toLowerCase()}/read/tafhim?cite=${id}">Read question ${id} with ${switchTo} word lookup</a></p>`;
         return { id, sides: {
           [code]: [
             { key: id, kind: "head", lines: [pieces(source.question)] },
             { key: id, kind: "prose", lines: source.answer.split("\n").map(pieces) },
+          ],
+          en: [
+            { key: id, kind: "head", lines: [source.englishQuestion] },
+            { key: id, kind: "prose", lines: source.englishAnswer.split("\n") },
           ],
           [facing]: [
             { key: id, kind: "head", lines: [parallel.question], notes: [id] },

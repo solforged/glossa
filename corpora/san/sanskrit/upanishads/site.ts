@@ -139,6 +139,6 @@ export const upanishads: Collection = {
   groups: GROUPS,
   credits: `Kaṭha text: Digital Corpus of Sanskrit (${CC_BY}). ` +
     `Sandhied Devanagari editions of Kena, Muṇḍaka, and Chāndogya: Sanskrit Wikisource (${CC_BY_SA}). ` +
-    `English translation and scholarly footnotes: Friedrich Max Müller, <i>The Upanishads</i> (<i>Sacred Books of the East</i>, Vols. 1 &amp; 15, Oxford, 1879/1884, public domain), DjVu-proofread on English Wikisource.`,
+    `English translation and scholarly footnotes: Friedrich Max Müller, <i>The Upanishads</i> (<i>Sacred Books of the East</i>, Vols. 1 &amp; 15, Oxford, 1879/1884, public domain), DjVu-proofread on English Wikisource; the English of Chāndogya 2.13, which he did not translate, is the reader’s own.`,
   works: [...VERSE_WORKS, ...CHANDOGYA_WORKS],
 };

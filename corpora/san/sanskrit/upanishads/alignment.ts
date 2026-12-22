@@ -33,14 +33,47 @@ const CHANDOGYA_MERGE_INTO_PREV = new Set([
 ]);
 
 /**
+ * ChU 2.13.1–2, which Max Müller left untranslated, printing the Sanskrit in a footnote under the line "Next follows
+ * the Vāmadevya as interwoven in generation": the reader's own English, in his manner.
+ */
+const CHANDOGYA_2_13: readonly string[] = [
+  "He beckons to her: that is the Hiṅkāra. He makes his wish known: that is the Prastāva. He lies down with the " +
+    "woman: that is the Udgītha. He lies upon the woman: that is the Pratihāra. He comes to his time: that is the " +
+    "Nidhana. He comes to the end: that is the Nidhana. This is the Vāmadevya Sāman, as interwoven in generation.",
+  "He who thus knows this Vāmadevya interwoven in generation couples, and from every coupling he has offspring. He " +
+    "reaches the full life, he lives long, becomes great with children and cattle, great by fame. The rule is, 'Let " +
+    "him shun no woman.'",
+];
+
+/**
  * Normalizes Chāndogya SBE verses so every English row aligns 1-to-1 with Sanskrit Wikisource:
+ * - ChU 2.13: the reader's own English where Müller has none.
+ * - ChU 5.21: Müller's first paragraph runs on into the chain of 5.21.2 ("If Apāna is satisfied…"); give it to 5.21.2.
  * - ChU 2.23: Max Müller split canonical 2.23.1 ("Three branches of the law…") across numbered 1 & 2,
  *   shifting 2.23.2–3 to 3–4; merge 1+2 back into 2.23.1 and shift 3→2, 4→3.
  */
 export function normalizeChandogyaSbe(verses: readonly SbeVerse[]): SbeVerse[] {
   const out: SbeVerse[] = [];
+  let chain = "";
   for (let i = 0; i < verses.length; i++) {
     const v = verses[i]!;
+    if (v.division === "2.13" && v.verse === 1) {
+      out.push({ ...v, paragraphs: [...CHANDOGYA_2_13], notes: [] });
+      continue;
+    }
+    if (v.division === "5.21" && v.verse === 1) {
+      const text = v.paragraphs.join(" ");
+      const at = text.indexOf("If Apāna is satisfied");
+      if (at < 0) throw new Error("ChU 5.21.1: the chain of 5.21.2 is not where it was");
+      chain = text.slice(at).trim();
+      out.push({ ...v, paragraphs: [text.slice(0, at).trim()] });
+      continue;
+    }
+    if (v.division === "5.21" && v.verse === 2) {
+      const [first = "", ...rest] = v.paragraphs;
+      out.push({ ...v, paragraphs: [`'${chain} ${first.replace(/^'/u, "")}`, ...rest] });
+      continue;
+    }
     if (v.division === "2.23" && v.verse === 1 && verses[i + 1]?.division === "2.23" && verses[i + 1]?.verse === 2) {
       const next = verses[++i]!;
       out.push({

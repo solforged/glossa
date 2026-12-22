@@ -194,7 +194,7 @@ export const ARTE_SHA = {
   } as Readonly<Record<ArteUnit, string>>,
   alignment: {
     "p": "188041dcf73e2d78418a73737f8cc21a5227b4d5aae3288aa9d9bee6c0142394",
-    "1-1": "b2c2baee047f0958bac1990b64750624f378bf736bbd7d74935750f7f92fed0c",
+    "1-1": "76a32a007085654af48a729fc8bc6c5b935b2573be20fb6199ef7bf8d863432c",
     "1-2": "87e69cd32eb60b7603c93f6af554e03f97650b552451cb726edd1a58a5d05eab",
     "1-3": "723f1886cb26900be306204cf546591895017acb05870af520b7c2921a8e5685",
     "2-1": "9b8bcf0d92349758fa974bec45e0eeb7fe3eb13e8d4d818f15ed5e1e47310aa6",
@@ -227,7 +227,7 @@ export const ARTE_SHA = {
   } as Readonly<Record<ArteBook, string>>,
   "en-sent": {
     "p": "1aba348ba4d8ba6a50d020a75053205cdbd8b4a95d8be9d2fe451d2c565a898a",
-    "1": "11221b33d9cac765629c6064bde19053031b153a1366aca7033b15272a49d81f",
+    "1": "842a153da98edbf8cdf3bd182418eb0b9fbd2a509cb450de27faceeae2e2c45d",
     "2": "010202cbdddeda2850e053b62627f23d1e8a503e9c9590da5f59a92361665453",
     "3": "fee3c3b2620051d9d8e91da4505a950682ef8c7decccc276cf313c410c9bae79",
     "4": "8aff98a1ce315a49cb558256bd62c7de446acb7b34c9fb5b36b55277a30ac9b4",

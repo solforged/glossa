@@ -74,9 +74,8 @@ export function readDiscorsi(kind: DiscorsiKind, name: string, extension: string
   return readPinned(join(DISCORSI_DATA, rel), pins[name]!, `discorsi/${rel}`);
 }
 
-/** The files each kind holds. The dedication ("0-0") has an alignment (every sentence a 1-0 bead) but no English. */
+/** The files each kind holds. */
 function layout(kind: DiscorsiKind): string[] {
-  const english = DISCORSI_SECTIONS.filter((section) => section !== "0-0");
   switch (kind) {
     case "conllu":
       return DISCORSI_UNITS.map((unit) => `${unit}.conllu`);
@@ -85,9 +84,9 @@ function layout(kind: DiscorsiKind): string[] {
     case "alignment":
       return DISCORSI_SECTIONS.map((section) => `${section}.tsv`);
     case "en":
-      return [...english.map((section) => `${section}.txt`), "front.txt"];
+      return [...DISCORSI_SECTIONS.map((section) => `${section}.txt`), "front.txt"];
     case "en-sent":
-      return english.map((section) => `${section}.tsv`);
+      return DISCORSI_SECTIONS.map((section) => `${section}.tsv`);
     case "notes":
       return ["notes.tsv"];
   }

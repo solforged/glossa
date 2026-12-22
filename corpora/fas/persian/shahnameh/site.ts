@@ -94,7 +94,8 @@ export const site: ReaderSite = {
   lede: "The tragedy of Rostam and Sohrab from Ferdowsi’s <i>Shahnameh</i> (completed 1010): the champion of Iran " +
     "fathers a son in Samangan, and meets him years later as an enemy in single combat. Ganjoor’s Persian, with its " +
     "short vowels and ezafes written in, stands beside Arthur George and Edmond Warner’s blank verse (1906), a run of " +
-    "couplets to each row. Click any Persian word for its lemma and grammar and the entries of Steingass’s dictionary " +
+    "couplets to each row. Warner translated a longer edition than Ganjoor’s, so a row’s English " +
+    "sometimes has lines the Persian lacks. Click any Persian word for its lemma and grammar and the entries of Steingass’s dictionary " +
     "and Wiktionary. The vowels and the grammar are a language model’s, checked by machine (the vowels against the " +
     "metre) but not by a person.",
   credits: "Persian text: <a href=\"https://ganjoor.net/ferdousi/shahname/sohrab\">Ganjoor</a>, from its open data " +
