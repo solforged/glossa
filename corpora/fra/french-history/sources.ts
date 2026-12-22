@@ -35,3 +35,27 @@ export const PIN = {
   mirrors: Object.fromEntries(entries.map(([file, { ebook, mirror }]) =>
     [file, [`https://mirrors.xmission.com/gutenberg/${mirror}/${ebook}-h/${file}`]] as const)),
 };
+
+// UDPipe 2 (french-gsd-ud-2.17-251125, CC BY-NC-SA 4.0) tags of each tome's printed lines (tools/tag.ts), kept outside git
+// and pinned here.
+export const CONLLU_SHA = {
+  "michelet-t1": "8d974f04fc6220600b241f22f10e148180e22d0fff4f8ae038e7e4c10f5ef66c",
+  "michelet-t2": "d1802b5eeff2262a07dd1659371daf3f14ebd8cb40936e49e5fe7cca84504eeb",
+  "michelet-t3": "8f2e9db2baee8f542d2b94225d880e0392a09cebb9f07ed3aa82345083e5e75a",
+  "michelet-t4": "8f6d4b52de2e0ca3afb8a0bae574537624198eb6197b4e3b0651c015e2b9aa6c",
+  "michelet-t5": "d5ce88c4e3f01ad7d9e993a6a3ca3a47d8a82daf6de0b9af852bb10838309c24",
+  "michelet-t6": "6ae7cc76efaec574bdfb887d7deadbbeef9fc31041186f7d3af0b261e885004a",
+  "michelet-t7": "5f31d98b22f468d48bb8be364927b7a15f7a444e8839ec641861ac58de0ecbef",
+  "michelet-t8": "c93f5fa80a68393680ce87e0b5c8522307208d9e95756a4753f416a056663b4e",
+  "michelet-t9": "482a77feb14d3ea94b1202910dd0291374cff6a01b53daba02ce163c8d34cd2b",
+  "michelet-t10": "c73fb6bb7159cdc9c245d831a15c80ce5912505ebda8a8116edfdb91e3856595",
+  "michelet-t11": "d3cfcabfeb30a5c82ac46802c0fc524625fed340167eb6471dfceecf054c2861",
+  "michelet-t12": "3fe78d77b04cf96b5e808002a8c89872e754592c4b202e70531b5478ab5e25b3",
+  "michelet-t13": "8fa2341c4c9f7ef13b3441ce7e477a14824e985fac88844498199ae9a4d33ec1",
+  "michelet-t14": "a5638c84b53eac3ad67497dd03566a278fc1177da02031cde4253d0abf653321",
+  "michelet-t15": "7849cc41e5ded596ab701d686f8a8b71ba8a5558eca0397e884f6d4e8a1b0d49",
+  "michelet-t16": "984a36e9435e161fcd7f2d16d40b496558aac958fc0c12414aa133ed592b3c4c",
+  "michelet-t17": "03709984d81eae98e2828d3619d03d238d75ab792bbde8b9f1105e1d4ca183f8",
+  "michelet-t18": "f92cb4745093c696cfed9c1d1a006cfa57d34a68086aeb45100059403aff85df",
+  "michelet-t19": "849d7984ab9ea2b0dd189d66be80fc6be77e943209f6383b41908b2c4f7bb181",
+};

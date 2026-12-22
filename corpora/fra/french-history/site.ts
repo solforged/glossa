@@ -84,6 +84,7 @@ const roman: Record<Tome, string> = {
 };
 // Tomes XII–XVIII of the edition are dated 1877 on their title pages.
 const edition = (tome: Tome) => `Jules Michelet, Histoire de France, nouvelle édition, revue et augmentée (Paris: Librairie internationale, A. Lacroix & Cie, ${tome >= 12 && tome <= 18 ? 1877 : 1876}), tome`;
+const MORPH_NOTE = "Morphology: UDPipe 2 (french-gsd-ud-2.17-251125), machine-tagged.";
 const english = "AI-assisted English draft made from the facing French for this reader; awaiting independent human review.";
 
 // Match the blocks and line breaks of volumeHeadings. Other rubrics are already part of the numbered text.
@@ -433,7 +434,7 @@ const divisions: Readonly<Record<Tome, readonly Division[]>> = {
     {
       slug: "michelet-t1-preface-1869", abbr: "Mich. I Préf.", title: "Préface de 1869", english: "Preface of 1869",
       group: front, pages: "pp. i–xliv",
-      summary: "How do you write the history of a country as if it were the life of a person? Michelet recalls the flash of July 1830, the archives that changed his method, and the books in which he tried to bring the past back to life. Selected word help covers paragraphs 1–9.",
+      summary: "How do you write the history of a country as if it were the life of a person? Michelet recalls the flash of July 1830, the archives that changed his method, and the books in which he tried to bring the past back to life. Paragraphs 1–9 also say what words mean there.",
     },
     {
       slug: "michelet-t1-preface-contents", abbr: "Mich. I Table Préf.", title: "Table de la préface de 1869", english: "Contents of the 1869 Preface",
@@ -443,7 +444,7 @@ const divisions: Readonly<Record<Tome, readonly Division[]>> = {
     {
       slug: "michelet-t1-l1-c1", abbr: "Mich. I.1.1", title: "Celtes et Ibères", english: "Celts and Iberians",
       group: bookI, pages: "livre I, chapitre I, pp. 1–32",
-      summary: "Michelet begins with Strabo’s portrait of the Gauls, contrasts Celts and Iberians, and follows Celtic migrations and encounters with Rome. The generalizations about peoples and races are his and his sources’, not the reader’s. Selected word help covers paragraphs 1–3.",
+      summary: "Michelet begins with Strabo’s portrait of the Gauls, contrasts Celts and Iberians, and follows Celtic migrations and encounters with Rome. The generalizations about peoples and races are his and his sources’, not the reader’s. Paragraphs 1–3 also say what words mean there.",
     },
     {
       slug: "michelet-t1-l1-c1-supplement", abbr: "Mich. I.1.1 Écl.", title: "Éclaircissements : les Ibères ou Basques", english: "Supplement: The Iberians or Basques",
@@ -2434,17 +2435,20 @@ const michelet = { id: "michelet", title: "Histoire de France", subtitle: "Jules
 export const site: ReaderSite = {
   id: ID, name: "Michelet, Histoire de France", shortName: "Michelet",
   eyebrow: "Jules Michelet · Histoire de France, tomes I–XIX",
-  lede: "Read all nineteen volumes complete in French beside an English draft. Follow the divisions in print order, or start with the opening nine paragraphs of the 1869 preface and the first three of <i>Celts and Iberians</i>, where you can select marked French words for help. Use the note buttons beside the English to read Michelet’s notes and their draft translations.",
-  credits: "French: Jules Michelet, <i>Histoire de France</i>, tomes I–XIX, A. Lacroix &amp; Cie, 1876–1877, via Project Gutenberg. English: new AI-assisted draft for this reader, awaiting independent human review.",
+  lede: "Read all nineteen volumes complete in French beside an English draft. Click any French word for its lemma, grammar and Wiktionary entry; the opening paragraphs of the 1869 preface and of <i>Celts and Iberians</i> also say what words mean there. Use the note buttons beside the English to read Michelet’s notes and their draft translations.",
+  credits: "French: Jules Michelet, <i>Histoire de France</i>, tomes I–XIX, A. Lacroix &amp; Cie, 1876–1877, via Project Gutenberg. Lemmas and morphology: <a href=\"https://lindat.mff.cuni.cz/services/udpipe/\">UDPipe 2</a> (<code>french-gsd-ud-2.17-251125</code>, CC BY-NC-SA 4.0). Dictionary: Wiktionary’s French entries via <a href=\"https://kaikki.org/\">kaikki.org</a> (CC BY-SA 4.0 and GFDL). English: new AI-assisted draft for this reader, awaiting independent human review.",
   corpus: "Michelet’s Histoire de France", searchHint: "Search the drafted volumes in French or English. Accents are optional: try <i>eclair</i> for <i>éclair</i>.",
   searchPlaceholder: "e.g. Juillet, résurrection, Strabon",
-  countNote: "The lexicon counts only selected French readings in the first nine paragraphs of the 1869 preface and the first three of Celts and Iberians. It is not a frequency list of the whole history.",
+  countNote: "Counts use UDPipe 2’s French GSD lemmas, repaired for older spellings and tagger slips, over the French text; headings, notes and figures are not counted. Contractions (<i>du</i> = <i>de</i> + <i>le</i>, <i>aux</i> = <i>à</i> + <i>les</i>) count once for each word. Glosses come from Wiktionary’s French entries.",
   sides: [{ id: "fr", role: "source", label: "French" }, { id: "en", role: "translation", label: "English", lang: "en" }],
   collections: [michelet],
   groups: [front, bookI, bookII, contents, frontII, bookIIcontinued, bookIII, bookIV, contentsII, frontIII, bookIVcontinued, bookV, contentsIII, frontIV, bookVcontinued, bookVI, contentsIV, frontV, bookVIend, bookVII, bookVIII, contentsV, frontVI, bookIX, bookX, bookXI, contentsVI, frontVII, bookXIcontinued, bookXII, bookXIII, bookXIV, contentsVII, frontVIII, bookXV, bookXVI, bookXVII, contentsVIII, frontIX, introIX, bookIrenaissance, contentsIX, frontX, chaptersX, contentsX, frontXI, chaptersXI, contentsXI, frontXII, chaptersXII, endXII, contentsXII, frontXIII, chaptersXIII, notesXIII, contentsXIII, frontXIV, chaptersXIV, contentsXIV, frontXV, chaptersXV, notesXV, contentsXV, frontXVI, chaptersXVI, notesXVI, contentsXVI, frontXVII, chaptersXVII, contentsXVII, frontXVIII, chaptersXVIII, contentsXVIII, frontXIX, chaptersXIX, contentsXIX],
   works: tomeNumbers.flatMap(tome => divisions[tome].map(({ pages, level = "Paragraph", ...division }) => ({
     ...division, collection: michelet.id, levels: [{ name: level, list: true, opening: true }],
-    sources: { fr: `${edition(tome)} ${roman[tome]}, ${pages}.`, en: english },
+    sources: { fr: `${edition(tome)} ${roman[tome]}, ${pages}. ${MORPH_NOTE}`, en: english },
   }))),
-  notes: { credit: "Michelet, Histoire de France · Draft apparatus", introLabel: "About this division" }, sourceNotes: {},
+  notes: { credit: "Michelet, Histoire de France · Draft apparatus", introLabel: "About this division" },
+  sourceNotes: {
+    e: `<span class="badge" title="Tagged by UDPipe 2 (french-gsd-ud-2.17-251125) and not checked word by word">machine-tagged</span>`,
+  },
 };

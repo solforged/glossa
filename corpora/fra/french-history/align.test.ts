@@ -33,7 +33,10 @@ const callsHtml = `<p>Galls${call(5)} et ${call(6)}.</p>
   <p>Galls (voy. p. 165, note <a href="#footnote139">1</a>).</p><p>À Westminster${call(139)}.</p>`;
 const run = (overrides: Partial<Parameters<typeof align>[0]> = {}) => align({
   tome: 1, volume, siteSlugs, drafts, frenchHeadings, englishHeadings, noteCalls: extractNoteCalls(load(callsHtml)),
-  frenchNotes, englishNotes: JSON.stringify(englishNotes), ...overrides,
+  frenchNotes, englishNotes: JSON.stringify(englishNotes),
+  // A word per annotated line, so the tests see which rows ask for contextual notes.
+  pieces: (line, table, annotated) => annotated ? [[line, [table.add([line, "NOUN", "e"])]]] : [line],
+  ...overrides,
 });
 const withChapterDrafts = (rows: unknown) => new Map(drafts).set(chapter, rows);
 
@@ -47,7 +50,7 @@ test("metadata heads precede the numbered text, with their own keys and printed 
     { key: "fr-1-head-1", kind: "head", lines: [["HISTOIRE DE FRANCE"]] },
     { key: "fr-1-head-2", kind: "head", lines: [["CHAPITRE PREMIER"], ["CELTES ET IBÈRES"]] },
   ]);
-  expect(fr[2]).toEqual({ key: "fr-1", kind: "prose", lines: [[["Galls", [0]], "[5] et [6]."]] });
+  expect(fr[2]).toEqual({ key: "fr-1", kind: "prose", lines: [[["Galls[5] et [6].", [0]]]] });
   expect(textUnits(rows[0]!, "en")).toEqual([
     { key: "en-1-head-1", kind: "head", lines: ["HISTORY OF FRANCE"] },
     { key: "en-1-head-2", kind: "head", lines: ["CHAPTER ONE", "CELTS AND IBERIANS"] },
@@ -56,7 +59,7 @@ test("metadata heads precede the numbered text, with their own keys and printed 
   expect(sourceUnits(rows[1]!, "fr").map(u => u.key)).toEqual(["fr-2"]);
 });
 
-test("keeps verse, blank lines, and lineated supplement rubrics without extending word help", () => {
+test("keeps verse, blank lines, and lineated supplement rubrics, asking for notes only in the annotated paragraphs", () => {
   const [pref, ch, supp] = run();
   expect(sourceUnits(ch!.rows[4]!, "fr")).toEqual([{ key: "fr-5", kind: "stanza", lines: [["Un chant."], [""], ["Un autre vers."]] }]);
   expect(textUnits(ch!.rows[4]!, "en")[0]).toMatchObject({ kind: "stanza", lines: ["A song.", "", "Another line."] });

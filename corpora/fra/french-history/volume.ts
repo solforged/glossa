@@ -1,7 +1,10 @@
-import type { CheerioAPI } from "cheerio";
+import { join } from "node:path";
+import { load, type CheerioAPI } from "cheerio";
 import type { AnyNode, Element } from "domhandler";
+import { cacheDir } from "../../../scripts/core/fetch";
 import { hasClass } from "../../../scripts/core/html";
-import { TOMES, type Tome } from "./sources";
+import { sha256 } from "../../../scripts/core/pins";
+import { htmlFile, ID, TOMES, type Tome } from "./sources";
 
 interface Layout {
   /** Direct body children that open each division, in print order; the first division opens the book. */
@@ -996,6 +999,17 @@ function listRows(list: Element, slug: string, append: (text: string) => void): 
     }
     append(text);
   }
+}
+
+/** A tome's transcription from the source cache, checked against its pin and parsed. */
+export async function loadTome(tome: Tome): Promise<CheerioAPI> {
+  const file = htmlFile(tome);
+  const bytes = await Bun.file(join(cacheDir(ID), file)).bytes();
+  const sha = sha256(bytes);
+  if (sha !== TOMES[tome].sha) throw new Error(`${file}: SHA-256 ${sha}, expected ${TOMES[tome].sha}; check the edition before rebuilding`);
+  // Older transcriptions declare ISO-8859-1.
+  const charset = /<meta[^>]*charset=([\w-]+)/iu.exec(new TextDecoder("ascii").decode(bytes.subarray(0, 1024)))?.[1] ?? "utf-8";
+  return load(new TextDecoder(charset).decode(bytes));
 }
 
 /** Extract the printed text of one tome, excluding its endnote apparatus. Does not mutate the DOM. */

@@ -43,13 +43,13 @@ bun run dev
 
 Each tome is a collection. Read the English beside the French in the **Parallel** layout, and switch divisions with **Contents**. Cite by division and local row number, not printed page: `Mich. I Préf. 9` opens `#/french-history/read/michelet-t1-preface-1869?cite=9`, `Mich. II.2.3 1` opens `#/french-history/read/michelet-t2-l2-c3?cite=1`, and `Mich. II.3 1` opens `#/french-history/read/michelet-t2-l3?cite=1`.
 
-Tome I’s preface ¶¶1–9 and “Celtes et Ibères” ¶¶1–3 retain their pilot citations. Only selected words in these twelve paragraphs have glossary entries. Search covers both languages throughout the translated text. Use **n** after the English to open a note. Michelet’s numbered notes have French and English, including continuations and tables. Reader’s notes are labelled separately.
+Every French word opens its lemma, grammar and Wiktionary entry. UDPipe 2 tagged them ([tools/tag.ts](tools/tag.ts), one paragraph per printed line, the tags pinned by SHA-256 in [sources.ts](sources.ts)) and no one has checked them word by word. Numbers in figures and the note calls are not words. Tome I’s preface ¶¶1–9 and “Celtes et Ibères” ¶¶1–3 also carry hand-written notes on what words mean there ([words.ts](words.ts)). Search covers both languages throughout the translated text. Use **n** after the English to open a note. Michelet’s numbered notes have French and English, including continuations and tables. Reader’s notes are labelled separately.
 
 To add a later tome, follow [Continuing the Michelet translation](CONTINUING.md).
 
 ## Review and revise
 
-The English for tome I has had a second AI-assisted comparison against the pinned French: 1,004 rows, ten book and chapter rubrics, and 392 blocks in the 318 notes. Corrections included the placement of note calls, quoted speakers and the distinction between *les Gaules* (territory) and *les Gaulois* (people). Neither the translation nor the word help has had independent human review.
+The English for tome I has had a second AI-assisted comparison against the pinned French: 1,004 rows, ten book and chapter rubrics, and 392 blocks in the 318 notes. Corrections included the placement of note calls, quoted speakers and the distinction between *les Gaules* (territory) and *les Gaulois* (people). Neither the translation nor the word help has had independent human review. A change to the French rows needs their tome tagged again: `bun corpora/fra/french-history/tools/tag.ts N`, then pin the SHA-256 it prints, run `bun corpora/fra/french-history/tools/lemmas.ts` (the lemmas the tagger made up, in [data/lemmas.tsv](data/lemmas.tsv)) and `bun run fetch --kaikki` (the French Wiktionary extract the French readers share).
 
 Each translated division of tomes II–XIX has had one AI-assisted check against the pinned French; from tome IV, a further agent also rechecks about a tenth of the checked parts. The review records, [REVIEW.md](REVIEW.md) for tome II and `REVIEW-tome-N.md` from tome III on, such as [tome V’s](REVIEW-tome-5.md), list the corrections and doubtful readings.
 

@@ -1,10 +1,9 @@
 import type { CheerioAPI } from "cheerio";
 import { AnalysisTable } from "../../../scripts/core/analyses";
-import type { SourceUnit, TextUnit, Work } from "../../../scripts/core/types";
+import type { Piece, SourceUnit, TextUnit, Work } from "../../../scripts/core/types";
 import { renderNote } from "./note-html";
 import type { Tome } from "./sources";
 import { isTranscriberNoteCall, type extractVolume } from "./volume";
-import { pieces } from "./words";
 import { esc } from "../../../scripts/core/html";
 
 interface Draft { id: number; en: string; note?: string }
@@ -23,6 +22,8 @@ interface Alignment {
   uncalledNotes?: Readonly<Record<string, string>>;
   frenchNotes: ReadonlyMap<string, string[]>;
   englishNotes: string;
+  /** A French line as pieces; `annotated` in the passages that carry contextual notes. */
+  pieces: (line: string, table: AnalysisTable, annotated: boolean) => Piece[];
 }
 
 const nonempty = (s: unknown): s is string => typeof s === "string" && !!s.trim();
@@ -81,7 +82,7 @@ function parseNoteDrafts(json: string): Map<string, string[]> {
  * Pair a tome's drafted sections with the French. A section without a draft is not published, but its
  * note calls are still checked; English notes must belong to published sections.
  */
-export function align({ tome, volume, siteSlugs, drafts, frenchHeadings, englishHeadings, noteCalls, uncalledNotes = {}, frenchNotes, englishNotes }: Alignment): Work[] {
+export function align({ tome, volume, siteSlugs, drafts, frenchHeadings, englishHeadings, noteCalls, uncalledNotes = {}, frenchNotes, englishNotes, pieces }: Alignment): Work[] {
   const slugs = volume.map(s => s.slug);
   const sections = new Set(slugs);
   for (const slug of drafts.keys()) {
@@ -130,8 +131,8 @@ export function align({ tome, volume, siteSlugs, drafts, frenchHeadings, english
     }
     if (enHead.some(h => numbers(h).length)) throw new Error(`${slug}: unexpected English note call in heading`);
 
-    // The tome has only the hand-selected word readings made for the original excerpts.
-    const glossedThrough = slug === "michelet-t1-preface-1869" ? 9 : slug === "michelet-t1-l1-c1" ? 3 : 0;
+    // Contextual notes were written for the opening paragraphs of two divisions.
+    const annotatedThrough = slug === "michelet-t1-preface-1869" ? 9 : slug === "michelet-t1-l1-c1" ? 3 : 0;
     const table = new AnalysisTable();
     const notes: Record<string, string> = {};
     works.push({ slug, rows: rows.map(({ id: rowId, fr }, i) => {
@@ -177,7 +178,7 @@ export function align({ tome, volume, siteSlugs, drafts, frenchHeadings, english
       const frLines = fr.split("\n");
       const enLines = draft.en.split("\n");
       const kind = frLines.length > 1 || enLines.length > 1 ? "stanza" : "prose";
-      source.push({ key: `fr-${id}`, kind, lines: frLines.map(line => rowId <= glossedThrough ? pieces(line, table) : [line]) });
+      source.push({ key: `fr-${id}`, kind, lines: frLines.map(line => pieces(line, table, rowId <= annotatedThrough)) });
       translation.push({ key: `en-${id}`, kind, lines: enLines, notes: keys });
       return { id, sides: { fr: source, en: translation } };
     }), analyses: table.list, notes });
