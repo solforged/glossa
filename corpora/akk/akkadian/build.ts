@@ -161,13 +161,13 @@ function token(word: Word): Token {
   return { kind: "word", lemma, norm, morph: morphOf(tagged, code, translit, drawn(signs), logo), lost };
 }
 
-/** A line's citation: "iii 18" is 3.18, the cylinder's lines their numbers. */
+/** A line's citation: "iii 18" is 3.18, "vi 84A" 6.84a, the cylinder's lines their numbers. */
 function cite(label: string): string {
   const [column, line] = label.includes(" ") ? label.split(" ") as [string, string] : [undefined, label];
   if (column === undefined) return line;
   const n = ["i", "ii", "iii", "iv", "v", "vi"].indexOf(column) + 1;
   if (!n) throw new Error(`Unknown column in line ${label}`);
-  return `${n}.${line}`;
+  return `${n}.${line.toLowerCase()}`;
 }
 
 const SUPERSCRIPT: Readonly<Record<string, string>> = {
