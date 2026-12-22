@@ -20,6 +20,7 @@ import { CONLLU_SHA as FUSTEL_CONLLU } from "../corpora/fra/french-scholarship/f
 import { CONLLU_SHA as SOREL_CONLLU } from "../corpora/fra/french-scholarship/sorel/sources";
 import { CONLLU_SHA as GCR_CONLLU } from "../corpora/deu/gcr/sources";
 import { FAUST1_CONLLU_SHA } from "../corpora/deu/german/goethe/sources";
+import { CONLLU_SHA as MARX_CONLLU } from "../corpora/deu/marx/sources";
 import { CONLLU_SHA as KLYUCHEVSKY_CONLLU } from "../corpora/rus/klyuchevsky/sources";
 import { CONLLU_SHA as BOGDANOV_CONLLU, TEKTOLOGY_CONLLU_SHA } from "../corpora/rus/russian-radicals/bogdanov/sources";
 import { CONLLU_SHA as MIKHAILOVSKY_CONLLU } from "../corpora/rus/russian-radicals/mikhailovsky/sources";
@@ -59,6 +60,7 @@ export const PINNED_SOURCES: readonly PinnedSource[] = [
   ...conlluEntries("gcr", "corpora/deu/gcr/data/conllu", GCR_CONLLU),
   { group: "german", path: join(ROOT, "corpora", "deu", "german", "goethe", "data", "conllu", "faust-1.conllu.zst"), sha: FAUST1_CONLLU_SHA },
   ...conlluEntries("klyuchevsky", "corpora/rus/klyuchevsky/data/conllu", KLYUCHEVSKY_CONLLU),
+  ...conlluEntries("marx", "corpora/deu/marx/data/conllu", MARX_CONLLU),
   ...conlluEntries("russian-radicals", "corpora/rus/russian-radicals/bogdanov/data/conllu", BOGDANOV_CONLLU),
   ...conlluEntries("russian-radicals", "corpora/rus/russian-radicals/bogdanov/data/tektology/conllu", TEKTOLOGY_CONLLU_SHA),
   ...conlluEntries("russian-radicals", "corpora/rus/russian-radicals/mikhailovsky/data/conllu", MIKHAILOVSKY_CONLLU),
