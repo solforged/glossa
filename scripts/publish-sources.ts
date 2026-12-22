@@ -17,6 +17,7 @@ import { existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { CONLLU_SHA as ALTERTUM_CONLLU } from "../corpora/deu/altertum/sources";
 import { CONLLU_SHA as FUSTEL_CONLLU } from "../corpora/fra/french-scholarship/fustel/sources";
+import { CONLLU_SHA as MICHELET_CONLLU } from "../corpora/fra/french-history/sources";
 import { CONLLU_SHA as SOREL_CONLLU } from "../corpora/fra/french-scholarship/sorel/sources";
 import { CONLLU_SHA as GCR_CONLLU } from "../corpora/deu/gcr/sources";
 import { FAUST1_CONLLU_SHA } from "../corpora/deu/german/goethe/sources";
@@ -55,6 +56,7 @@ export const PINNED_SOURCES: readonly PinnedSource[] = [
   { group: "grc", path: GRC_WIKTIONARY, sha: GRC_WIKTIONARY_SHA },
   { group: "lat", path: LAT_WIKTIONARY, sha: LAT_WIKTIONARY_SHA },
   ...conlluEntries("altertum", "corpora/deu/altertum/data/conllu", ALTERTUM_CONLLU),
+  ...conlluEntries("french-history", "corpora/fra/french-history/data/conllu", MICHELET_CONLLU),
   ...conlluEntries("french-scholarship", "corpora/fra/french-scholarship/fustel/data/conllu", FUSTEL_CONLLU),
   ...conlluEntries("french-scholarship", "corpora/fra/french-scholarship/sorel/data/conllu", SOREL_CONLLU),
   ...conlluEntries("gcr", "corpora/deu/gcr/data/conllu", GCR_CONLLU),
