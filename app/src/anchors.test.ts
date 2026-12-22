@@ -4,6 +4,7 @@ import {
   encodeQuote,
   findOpening,
   findQuote,
+  findSide,
   letterText,
   parseQuote,
   quoteAnchor,
@@ -80,6 +81,22 @@ describe("anchors", () => {
     const moved = [side("1.1", "An invocation."), side("1.2", "Sing the wrath of Achilles, goddess, the ruinous wrath.")];
     expect(quoteHolds(moved, at, quote)).toBe(false);
     expect(findQuote(letterText(moved), quote)).toEqual({ startCite: "1.2", startTok: 2, endCite: "1.2", endTok: 5 });
+  });
+
+  test("a phrase that lost its side is put back on the one translation that has its words", () => {
+    const side = (id: string, ...stored: string[]) => {
+      const rows: AnchorRow[] = stored.map((text, i) => ({ cite: `${i + 1}`, text: translationText(text) }));
+      return { id, around: rows, whole: () => letterText(rows) };
+    };
+    const at: Anchor = { startCite: "1", startTok: 1, endCite: "1", endTok: 2 };
+    const english = side("en", "The wrath sing, goddess.");
+    const quote = quoteAnchor(english.around, at)!;
+    const french = side("fr", "Chante, déesse, la colère.");
+    expect(findSide([french, english], at, quote)).toEqual({ side: "en", at });
+    // Moved to another row by a rebuild, it is still found; on two translations alike, it is not guessed.
+    const moved = side("en", "An invocation.", "The wrath sing, goddess.");
+    expect(findSide([french, moved], at, quote)).toEqual({ side: "en", at: { ...at, startCite: "2", endCite: "2" } });
+    expect(findSide([english, side("en2", "The wrath sing, goddess.")], at, quote)).toBeNull();
   });
 
   test("letters outside the basic plane keep their token", () => {

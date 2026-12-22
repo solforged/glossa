@@ -62,6 +62,7 @@ import {
   encodeQuote,
   findOpening,
   findQuote,
+  findSide,
   letterText,
   parseQuote,
   quoteAnchor,
@@ -798,9 +799,12 @@ function createCard(input: Parameters<WorkerMethods["saveCard"]>[0], now: number
   const quote = quoteInWork(corpusId, workSlug, null, { startCite: cite, startTok: tokIdx, endCite: cite, endTok: tokIdx });
   const row = queryOne<CardRow>(
     userDb,
-    "INSERT INTO cards (lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, due_at, introduced_at, created_at, changed_at, quote, placed) "
-    + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) RETURNING ${CARD_COLUMNS}`,
-    [lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote?.trim() || null, dueAt, dueAt, now, changedAt, quote && encodeQuote(quote)],
+    "INSERT INTO cards (lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, due_at, introduced_at, created_at, changed_at, quote, edited_at, scheduled_at, placed) "
+    + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) RETURNING ${CARD_COLUMNS}`,
+    [
+      lang, lemma, homograph, corpusId, workSlug, cite, tokIdx, kind, morphUd, userNote?.trim() || null, dueAt, dueAt, now, changedAt,
+      quote && encodeQuote(quote), userNote?.trim() ? changedAt : 0, changedAt,
+    ],
   )!;
   if (tombstone) execSql(userDb, "DELETE FROM card_tombstones WHERE key = ?", [key]);
   return cardRecord(row);
@@ -882,6 +886,19 @@ function placeSavedItems(): void {
   if (!cards.length && !highlights.length && !bookmarks.length && !progress.length) return;
 
   const texts = new Map<string, LetterText>();
+  // An older app rewrites a phrase on a translation without its side; the quoted words still tell which it was.
+  const lostSide = (item: Item, at: Anchor) => {
+    const quote = parseQuote(item.quote);
+    if (!quote) return null;
+    const corpusFile = `corpus-${item.corpus_id}.db`;
+    const { site, worksBySlug } = getCorpusCache(corpusFile);
+    const workId = worksBySlug.get(item.work_slug)!.id;
+    return findSide(site.sides.filter((s) => s.role === "translation").map(({ id }) => ({
+      id,
+      around: rowsAround(corpusFile, workId, id, at),
+      whole: () => letterText(anchorRows(corpusFile, workId, id)),
+    })), at, quote);
+  };
   const place = (item: Item, at: Anchor, side: string | null = null): { quote: string | null; at: Anchor | null } | null => {
     if (!isWorkInPacks(item.corpus_id, item.work_slug)) return null;
     const corpusFile = `corpus-${item.corpus_id}.db`;
@@ -919,14 +936,19 @@ function placeSavedItems(): void {
       const was: Anchor = { startCite: h.start_cite, startTok: h.start_tok, endCite: h.end_cite, endTok: h.end_tok };
       const res = place(h, was, h.side);
       if (!res) continue;
-      quoted ||= h.quote === null && res.quote !== null;
+      const translated = !res.at && h.side === null ? lostSide(h, was) : null;
+      if (translated) {
+        execSql(userDb, "UPDATE highlights SET side = ?, review_state = 'paused' WHERE id = ?", [translated.side, h.id]);
+      }
+      quoted ||= translated !== null || (h.quote === null && res.quote !== null);
+      const found = translated?.at ?? res.at;
       const origin = h.origin ?? JSON.stringify([was.startCite, was.startTok, was.endCite, was.endTok]);
-      const at = res.at ?? was;
+      const at = found ?? was;
       const here = [at.startCite, at.startTok, at.endCite, at.endTok];
       execSql(
         userDb,
         "UPDATE highlights SET start_cite = ?, start_tok = ?, end_cite = ?, end_tok = ?, quote = ?, origin = ?, placed = ? WHERE id = ?",
-        [...here, res.quote, origin === JSON.stringify(here) ? null : origin, res.at ? 1 : 0, h.id],
+        [...here, res.quote, origin === JSON.stringify(here) ? null : origin, found ? 1 : 0, h.id],
       );
     }
     for (const b of bookmarks) {
@@ -1242,10 +1264,10 @@ function getVocabState(lang: string, lemma: string, homograph: string): VocabSta
 }
 
 const CARD_COLUMNS = "id, lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, "
-  + "due_at, stability, difficulty, reviewed_at, created_at, quote, origin, placed";
+  + "due_at, stability, difficulty, reviewed_at, created_at, quote, origin, placed, edited_at, scheduled_at";
 
 const HIGHLIGHT_COLUMNS = "id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, "
-  + "review_state, due_at, stability, difficulty, reviewed_at, created_at, quote, origin, placed, side";
+  + "review_state, due_at, stability, difficulty, reviewed_at, created_at, quote, origin, placed, side, edited_at, scheduled_at";
 
 function highlightRecord(h: HighlightRow): HighlightRecord {
   return {
@@ -3035,6 +3057,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       quote: card.quote && encodeQuote(card.quote),
       origin: null,
       placed: null,
+      edited_at: null,
+      scheduled_at: null,
     }, deletedAt, Date.now());
     placeSavedItems();
     const row = queryOne<CardRow>(userDb, `SELECT ${CARD_COLUMNS} FROM cards WHERE id = ?`, [id])!;
@@ -3042,7 +3066,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
   },
 
   setCardNote({ cardId, note }): void {
-    execSql(userDb, "UPDATE cards SET user_note = ?, changed_at = ? WHERE id = ?", [note.trim() || null, Date.now(), cardId]);
+    const now = Date.now();
+    execSql(userDb, "UPDATE cards SET user_note = ?, changed_at = ?, edited_at = ? WHERE id = ?", [note.trim() || null, now, now, cardId]);
   },
 
   saveHighlight(input) {
@@ -3085,11 +3110,11 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const changedAt = nextSyncTimestamp(now, readSyncMeta(syncSqlOf(userDb)).pushedThrough);
     const row = queryOne<HighlightRow>(
       userDb,
-      "INSERT INTO highlights (id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, introduced_at, created_at, changed_at, quote, side, placed) "
-      + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) RETURNING ${HIGHLIGHT_COLUMNS}`,
+      "INSERT INTO highlights (id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, introduced_at, created_at, changed_at, quote, side, edited_at, scheduled_at, placed) "
+      + `VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1) RETURNING ${HIGHLIGHT_COLUMNS}`,
       [
         id, lang, corpusId, workSlug, startCite, startTok, endCite, endTok, note, tagsJson, reviewState, dueAt, dueAt, now, changedAt,
-        quote && encodeQuote(quote), side,
+        quote && encodeQuote(quote), side, note !== null || tagsJson !== "[]" ? changedAt : 0, changedAt,
       ],
     )!;
     return {
@@ -3150,6 +3175,9 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
 
     const changedAt = nextSyncTimestamp(now, prev.changed_at, readSyncMeta(syncSqlOf(userDb)).pushedThrough);
     // Other words are saved afresh, with their own quote and anchor.
+    // The words and the review each keep their own time, by which sync merges two devices' changes.
+    const editedAt = spanChanged || note !== prev.note || tagsJson !== prev.tags_json ? changedAt : prev.edited_at;
+    const scheduledAt = reviewState !== prev.review_state ? changedAt : prev.scheduled_at;
     let { quote, origin, placed } = prev;
     if (spanChanged) {
       const words = quoteInWork(prev.corpus_id, prev.work_slug, prev.side, { startCite, startTok, endCite, endTok });
@@ -3158,9 +3186,12 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const row = queryOne<HighlightRow>(
       userDb,
       "UPDATE highlights SET start_cite = ?, start_tok = ?, end_cite = ?, end_tok = ?, note = ?, tags_json = ?, "
-      + "review_state = ?, due_at = ?, introduced_at = COALESCE(introduced_at, ?), changed_at = ?, quote = ?, origin = ?, placed = ? "
-      + `WHERE id = ? RETURNING ${HIGHLIGHT_COLUMNS}`,
-      [startCite, startTok, endCite, endTok, note, tagsJson, reviewState, dueAt, introducedAt, changedAt, quote, origin, placed, input.id],
+      + "review_state = ?, due_at = ?, introduced_at = COALESCE(introduced_at, ?), changed_at = ?, quote = ?, origin = ?, placed = ?, "
+      + `edited_at = ?, scheduled_at = ? WHERE id = ? RETURNING ${HIGHLIGHT_COLUMNS}`,
+      [
+        startCite, startTok, endCite, endTok, note, tagsJson, reviewState, dueAt, introducedAt, changedAt, quote, origin, placed,
+        editedAt, scheduledAt, input.id,
+      ],
     )!;
     const rec = highlightRecord(row);
     return {
@@ -3200,6 +3231,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       side: highlight.side,
       origin: null,
       placed: null,
+      edited_at: null,
+      scheduled_at: null,
     }, deletedAt, Date.now());
     placeSavedItems();
     const row = queryOne<HighlightRow>(userDb, `SELECT ${HIGHLIGHT_COLUMNS} FROM highlights WHERE id = ?`, [id])!;
@@ -4040,8 +4073,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     try {
       execSql(
         userDb,
-        `UPDATE cards SET ${KEEP_INTRODUCED_AT}, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? WHERE id = ?`,
-        [update.dueAt, update.stability, update.difficulty, now, now, cardId],
+        `UPDATE cards SET ${KEEP_INTRODUCED_AT}, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ?, scheduled_at = ? WHERE id = ?`,
+        [update.dueAt, update.stability, update.difficulty, now, now, now, cardId],
       );
 
       if (card.kind === "form") {
@@ -4118,8 +4151,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     try {
       execSql(
         userDb,
-        "UPDATE cards SET due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? WHERE id = ?",
-        [snapshot.dueAt, snapshot.stability, snapshot.difficulty, snapshot.reviewedAt, restoreAt, snapshot.cardId],
+        "UPDATE cards SET due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ?, scheduled_at = ? WHERE id = ?",
+        [snapshot.dueAt, snapshot.stability, snapshot.difficulty, snapshot.reviewedAt, restoreAt, restoreAt, snapshot.cardId],
       );
       if (snapshot.vocabStatus !== undefined) {
         execSql(
@@ -4181,8 +4214,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     };
     execSql(
       userDb,
-      `UPDATE highlights SET ${KEEP_INTRODUCED_AT}, review_state = ?, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? WHERE id = ?`,
-      [nextState, update.dueAt, update.stability, update.difficulty, now, changedAt, highlightId],
+      `UPDATE highlights SET ${KEEP_INTRODUCED_AT}, review_state = ?, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ?, scheduled_at = ? WHERE id = ?`,
+      [nextState, update.dueAt, update.stability, update.difficulty, now, changedAt, changedAt, highlightId],
     );
     return { ...update, reviewState: nextState, dueReviewCount: getDueReviewCount(), snapshot, promoted };
   },
@@ -4198,9 +4231,12 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     const restoreAt = nextSyncTimestamp(Date.now(), snapshot.changedAt, row.changed_at, pushedThrough);
     const updated = queryOne<HighlightRow>(
       userDb,
-      "UPDATE highlights SET review_state = ?, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ? "
+      "UPDATE highlights SET review_state = ?, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, changed_at = ?, scheduled_at = ? "
       + `WHERE id = ? RETURNING ${HIGHLIGHT_COLUMNS}`,
-      [snapshot.reviewState, snapshot.dueAt, snapshot.stability, snapshot.difficulty, snapshot.reviewedAt, restoreAt, snapshot.highlightId],
+      [
+        snapshot.reviewState, snapshot.dueAt, snapshot.stability, snapshot.difficulty, snapshot.reviewedAt, restoreAt, restoreAt,
+        snapshot.highlightId,
+      ],
     )!;
     return { highlight: highlightRecord(updated), dueReviewCount: getDueReviewCount() };
   },
@@ -4846,14 +4882,17 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
   },
 
   applySyncItems({ items, cursor, pushedThrough }) {
-    const changed = applyItems(syncSqlOf(userDb), items, { cursor, pushedThrough });
+    const sql = syncSqlOf(userDb);
+    const changed = applyItems(sql, items, { cursor, pushedThrough });
     if (changed > 0) {
       // Pulled word statuses change which forms a status-filtered form search returns.
       invalidateFormSearchCache();
       // A pulled card or phrase was saved in the other device's text, which may be cut differently from this one's.
       placeSavedItems();
     }
-    return { changed, dueReviewCount: getDueReviewCount() };
+    // A merge the server lacks, or a repaired phrase, lowered what counts as pushed.
+    const resend = pushedThrough !== undefined && readSyncMeta(sql).pushedThrough < pushedThrough;
+    return { changed, resend, dueReviewCount: getDueReviewCount() };
   },
 
   resetSync(): void {

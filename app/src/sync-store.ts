@@ -1,7 +1,8 @@
 // The device's side of sync: which rows of user.db go to the server as items, and how items pulled from it merge back.
-// Word statuses, tracked grammar and review cards sync; lookups, reading progress and bookmarks stay on the device.
-// Items merge as on the server (server/sync.ts): the later change wins, at equal times the greater value, and a
-// deletion counts least.
+// Word statuses, tracked grammar, review cards and phrases sync; lookups, reading progress and bookmarks stay on the
+// device. The server keeps one value per item: the later change, at equal times the greater value, a deletion counting
+// least. A card or phrase both sides have is merged here by halves, what the learner wrote and where it stands in
+// review, each from the side that wrote it last, and a merge the server does not hold is pushed back to it.
 import { MAX_KEY_CHARS, MAX_VALUE_CHARS, type SyncItem } from "../../src/lib/sync-wire";
 import { parseQuote } from "./anchors";
 import { isHighlightReviewState, normalizeTags, parseTagsJson, type HighlightReviewState } from "./highlights";
@@ -25,8 +26,14 @@ export type CardIdentity = {
   kind: string;
 };
 
+/**
+ * When each half of a card or phrase was last written: the learner's words (note, tags, the passage marked; 0 while
+ * there have been none) and its place in review. Null from an older app, and in rows one of its tabs wrote.
+ */
+type Times = { edited_at: number | null; scheduled_at: number | null };
+
 /** What a card holds beyond its identity: the part that syncs as its value. */
-type CardState = {
+type CardState = Times & {
   morph_ud: string | null;
   user_note: string | null;
   due_at: number | null;
@@ -43,7 +50,7 @@ type Placement = { origin: string | null; placed: number | null };
 export type StoredCard = CardIdentity & CardState & Placement & { id: number };
 
 /** What a highlight holds beyond its stable id: the part that syncs as its value. */
-export type HighlightState = {
+export type HighlightState = Times & {
   lang: string;
   corpus_id: string;
   work_slug: string;
@@ -73,10 +80,12 @@ type Change =
 
 const CURSOR = "sync_cursor";
 const PUSHED_THROUGH = "sync_pushed_through";
+/** The earliest time of a merged record the server does not hold yet. */
+const RESEND = "sync_resend";
 const CARD_WHERE = "lang = ? AND lemma = ? AND homograph = ? AND corpus_id = ? AND work_slug = ? AND kind = ? "
   + "AND (origin = ? OR (origin IS NULL AND cite = ? AND tok_idx = ?))";
-const CARD_STATE_COLUMNS = "morph_ud, user_note, due_at, stability, difficulty, reviewed_at, created_at, quote";
-const HIGHLIGHT_STATE_COLUMNS = "lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, stability, difficulty, reviewed_at, created_at, quote, side";
+const CARD_STATE_COLUMNS = "morph_ud, user_note, due_at, stability, difficulty, reviewed_at, created_at, quote, edited_at, scheduled_at";
+const HIGHLIGHT_STATE_COLUMNS = "lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, stability, difficulty, reviewed_at, created_at, quote, side, edited_at, scheduled_at";
 
 /** The card with the anchor it was saved with, by which every device knows it. */
 function savedCard<T extends CardIdentity & { origin: string | null }>(c: T): T {
@@ -102,6 +111,7 @@ const whereBind = (c: CardIdentity) => [
 const highlightBind = (s: HighlightState) => [
   s.lang, s.corpus_id, s.work_slug, s.start_cite, s.start_tok, s.end_cite, s.end_tok,
   s.note, s.tags_json, s.review_state, s.due_at, s.stability, s.difficulty, s.reviewed_at, s.created_at, s.quote, s.side,
+  s.edited_at, s.scheduled_at,
 ];
 
 /**
@@ -118,8 +128,14 @@ function cardValue(s: CardState): string {
     difficulty: s.difficulty,
     reviewedAt: s.reviewed_at,
     createdAt: s.created_at,
+    ...timesValue(s),
   });
 }
+
+const timesValue = (s: Times) => ({
+  ...(s.edited_at !== null ? { editedAt: s.edited_at } : {}),
+  ...(s.scheduled_at !== null ? { scheduledAt: s.scheduled_at } : {}),
+});
 
 /** The side comes first, as the quote does on a card: at equal times a state that names it wins over one without. */
 function highlightValue(s: HighlightState): string {
@@ -141,8 +157,30 @@ function highlightValue(s: HighlightState): string {
     difficulty: s.difficulty,
     reviewedAt: s.reviewed_at,
     createdAt: s.created_at,
+    ...timesValue(s),
   });
 }
+
+/**
+ * The state with both its times. One without them says only that it last changed at `at`: a rating (reviewed by then)
+ * changed just the schedule, and so did a change that left the words `unchanged` from ours; otherwise the words are
+ * new and the schedule is as of the last review. Words that are `blank` are older than any that were written.
+ */
+function timed<S extends Times & { reviewed_at: number | null; created_at: number }>(
+  s: S, at: number, unchanged: boolean, blank: boolean,
+): S & { edited_at: number; scheduled_at: number } {
+  const schedule = unchanged || (s.reviewed_at !== null && s.reviewed_at >= at);
+  return {
+    ...s,
+    edited_at: s.edited_at ?? (blank ? 0 : schedule ? s.created_at : at),
+    scheduled_at: s.scheduled_at ?? (schedule ? at : s.reviewed_at ?? s.created_at),
+  };
+}
+
+const timedCard = <S extends CardState>(s: S, at: number, unchanged = false) =>
+  timed(s, at, unchanged, s.user_note === null);
+
+const hasNoWords = (h: HighlightState) => h.note === null && h.tags_json === "[]";
 
 /** Deletes a card and retains both a sync tombstone and the complete state needed by Undo. */
 export function deleteCard(sql: SyncSql, cardId: number, now: number): { card: StoredCard | null; deletedAt: number } {
@@ -169,7 +207,7 @@ export function restoreCard(sql: SyncSql, card: StoredCard, deletedAt: number, n
     const tombstone = sql.rows<{ at: number }>("SELECT at FROM card_tombstones WHERE key = ?", [key])[0];
     const at = nextSyncTimestamp(now, deletedAt, existing?.changed_at, tombstone?.at, readMetaNumber(sql, PUSHED_THROUGH));
     const free = !existing && !sql.rows("SELECT 1 FROM cards WHERE id = ?", [card.id]).length;
-    return writeCard(sql, key, saved, saved, at, existing?.id, free ? card.id : undefined);
+    return writeCard(sql, key, saved, timedCard(saved, at), at, existing?.id, free ? card.id : undefined);
   });
 }
 
@@ -196,7 +234,8 @@ export function restoreHighlight(sql: SyncSql, highlight: StoredHighlight, delet
     const existing = sql.rows<{ changed_at: number | null }>("SELECT changed_at FROM highlights WHERE id = ?", [highlight.id])[0];
     const tombstone = sql.rows<{ at: number }>("SELECT at FROM highlight_tombstones WHERE id = ?", [highlight.id])[0];
     const at = nextSyncTimestamp(now, deletedAt, existing?.changed_at, tombstone?.at, readMetaNumber(sql, PUSHED_THROUGH));
-    writeHighlight(sql, highlight.id, savedHighlight(highlight), at);
+    const saved = savedHighlight(highlight);
+    writeHighlight(sql, highlight.id, timed(saved, at, false, hasNoWords(saved)), at);
     return highlight.id;
   });
 }
@@ -252,7 +291,11 @@ function parseKey(key: string): unknown[] | null {
   }
 }
 
-function parseCardState(value: string): CardState | null {
+/** A time a value carries, never later than the change `at` that sent it, so a fast clock cannot outrank the rest. */
+const timeOf = (v: unknown, at: number): number | null =>
+  Number.isSafeInteger(v) && (v as number) >= 0 ? Math.min(v as number, at) : null;
+
+function parseCardState(value: string, at: number): CardState | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(value);
@@ -260,7 +303,8 @@ function parseCardState(value: string): CardState | null {
     return null;
   }
   if (typeof parsed !== "object" || parsed === null) return null;
-  const { morphUd, note, dueAt, stability, difficulty, reviewedAt, createdAt, quote } = parsed as Record<string, unknown>;
+  const { morphUd, note, dueAt, stability, difficulty, reviewedAt, createdAt, quote, editedAt, scheduledAt } =
+    parsed as Record<string, unknown>;
   if (
     !isStringOrNull(morphUd) || !isStringOrNull(note) || !isNumberOrNull(dueAt) || !isNumberOrNull(stability)
     || !isNumberOrNull(difficulty) || !isNumberOrNull(reviewedAt) || typeof createdAt !== "number"
@@ -276,10 +320,12 @@ function parseCardState(value: string): CardState | null {
     reviewed_at: reviewedAt,
     created_at: createdAt,
     quote: parseQuote(quote) && (quote as string),
+    edited_at: timeOf(editedAt, at),
+    scheduled_at: timeOf(scheduledAt, at),
   };
 }
 
-function parseHighlightState(value: string): HighlightState | null {
+function parseHighlightState(value: string, at: number): HighlightState | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(value);
@@ -289,7 +335,7 @@ function parseHighlightState(value: string): HighlightState | null {
   if (typeof parsed !== "object" || parsed === null) return null;
   const {
     lang, corpusId, workSlug, startCite, startTok, endCite, endTok,
-    note, tags, reviewState, dueAt, stability, difficulty, reviewedAt, createdAt, quote, side,
+    note, tags, reviewState, dueAt, stability, difficulty, reviewedAt, createdAt, quote, side, editedAt, scheduledAt,
   } = parsed as Record<string, unknown>;
   if (
     typeof lang !== "string" || !lang
@@ -327,6 +373,8 @@ function parseHighlightState(value: string): HighlightState | null {
     created_at: createdAt,
     quote: parseQuote(quote) && (quote as string),
     side: side ?? null,
+    edited_at: timeOf(editedAt, at),
+    scheduled_at: timeOf(scheduledAt, at),
   };
 }
 
@@ -334,7 +382,7 @@ function parseHighlightState(value: string): HighlightState | null {
 function parseItem(item: SyncItem): Change | null {
   if (item.kind === "highlight") {
     if (!item.key || item.key.length > 128) return null;
-    const state = item.value === null ? null : parseHighlightState(item.value);
+    const state = item.value === null ? null : parseHighlightState(item.value, item.at);
     if (item.value !== null && !state) return null;
     return { kind: "highlight", id: item.key, state, at: item.at };
   }
@@ -360,7 +408,7 @@ function parseItem(item: SyncItem): Change | null {
     ) {
       return null;
     }
-    const state = item.value === null ? null : parseCardState(item.value);
+    const state = item.value === null ? null : parseCardState(item.value, item.at);
     if (item.value !== null && !state) return null;
     return { kind: "card", key: item.key, card: { lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind }, state, at: item.at };
   }
@@ -373,6 +421,20 @@ function supersedes(sql: SyncSql, next: { value: string | null; at: number }, cu
   return sql.rows<{ gt: number }>("SELECT ? > ? AS gt", [next.value ?? "", current.value ?? ""])[0]!.gt === 1;
 }
 
+/** Which half wins: the one written later, at the same time the one in the record the server would keep. */
+const later = (next: number, current: number, nextSupersedes: boolean) => next === current ? nextSupersedes : next > current;
+
+/**
+ * The time a merged record is stored with. One holding more than `theirs`, the server's copy, is pushed again, dated just
+ * past that copy and no later: a deletion made after both edits still wins.
+ */
+function mergedAt(sql: SyncSql, more: boolean, mine: number, theirs: number): number {
+  if (!more) return Math.max(mine, theirs);
+  const at = Math.max(mine, theirs + 1);
+  sql.exec("INSERT INTO meta (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v = MIN(CAST(v AS INTEGER), ?2)", [RESEND, at]);
+  return at;
+}
+
 /** Leaves `placed` NULL, for the worker to find the word in this device's text. A state without a quote keeps ours. */
 function writeCard(
   sql: SyncSql, key: string, card: CardIdentity, state: CardState, at: number, existingId?: number, preferredId?: number,
@@ -380,19 +442,19 @@ function writeCard(
   sql.exec("DELETE FROM card_tombstones WHERE key = ?", [key]);
   const values = [
     state.morph_ud, state.user_note, state.due_at, state.stability, state.difficulty, state.reviewed_at, state.created_at,
-    state.quote, at,
+    state.quote, state.edited_at, state.scheduled_at, at,
   ];
   if (existingId !== undefined) {
     sql.exec(
       `UPDATE cards SET morph_ud = ?, user_note = ?, due_at = ?, stability = ?, difficulty = ?, reviewed_at = ?, created_at = ?,
-       quote = COALESCE(?, quote), changed_at = ?, placed = NULL WHERE id = ?`,
+       quote = COALESCE(?, quote), edited_at = ?, scheduled_at = ?, changed_at = ?, placed = NULL WHERE id = ?`,
       [...values, existingId],
     );
     return existingId;
   }
   return sql.rows<{ id: number }>(
     `INSERT INTO cards (id, lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, ${CARD_STATE_COLUMNS}, changed_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
     [
       preferredId ?? null, card.lang, card.lemma, card.homograph, card.corpus_id, card.work_slug, card.cite, card.tok_idx, card.kind,
       ...values,
@@ -406,14 +468,17 @@ function applyCard(sql: SyncSql, change: Extract<Change, { kind: "card" }>): boo
     `SELECT id, ${CARD_STATE_COLUMNS}, changed_at FROM cards WHERE ${CARD_WHERE} LIMIT 1`,
     identity,
   )[0];
-  const tombstone = local ? undefined : sql.rows<{ at: number }>("SELECT at FROM card_tombstones WHERE key = ?", [change.key])[0];
-  const current = local
-    ? { value: cardValue(local), at: local.changed_at ?? 0 }
-    : tombstone && { value: null, at: tombstone.at };
-  const next = { value: change.state && cardValue(change.state), at: change.at };
-  if (current && !supersedes(sql, next, current)) return false;
-
-  if (!change.state) {
+  const at = local?.changed_at ?? 0;
+  if (!local || !change.state) {
+    // A deletion and a card are not halves of one thing: the later of the two stands.
+    const tombstone = local ? undefined : sql.rows<{ at: number }>("SELECT at FROM card_tombstones WHERE key = ?", [change.key])[0];
+    const current = local ? { value: cardValue(local), at } : tombstone && { value: null, at: tombstone.at };
+    const next = { value: change.state && cardValue(change.state), at: change.at };
+    if (current && !supersedes(sql, next, current)) return false;
+    if (change.state) {
+      writeCard(sql, change.key, change.card, timedCard(change.state, change.at), change.at);
+      return true;
+    }
     sql.exec(`DELETE FROM cards WHERE ${CARD_WHERE}`, identity);
     sql.exec(
       "INSERT INTO card_tombstones (key, at) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET at = excluded.at",
@@ -421,7 +486,28 @@ function applyCard(sql: SyncSql, change: Extract<Change, { kind: "card" }>): boo
     );
     return local !== undefined;
   }
-  writeCard(sql, change.key, change.card, change.state, change.at, local?.id);
+
+  const theirs = timedCard(change.state, change.at, change.state.user_note === local.user_note);
+  const mine = timedCard(local, at);
+  const newer = supersedes(sql, { value: cardValue(theirs), at: change.at }, { value: cardValue(mine), at });
+  const words = later(theirs.edited_at, mine.edited_at, newer) ? theirs : mine;
+  const review = later(theirs.scheduled_at, mine.scheduled_at, newer) ? theirs : mine;
+  const merged: CardState = {
+    morph_ud: words.morph_ud,
+    user_note: words.user_note,
+    created_at: words.created_at,
+    quote: words.quote ?? theirs.quote ?? mine.quote,
+    edited_at: words.edited_at,
+    due_at: review.due_at,
+    stability: review.stability,
+    difficulty: review.difficulty,
+    reviewed_at: review.reviewed_at,
+    scheduled_at: review.scheduled_at,
+  };
+  const shared = (c: CardState) => cardValue({ ...c, quote: null, edited_at: null, scheduled_at: null });
+  const next = mergedAt(sql, shared(merged) !== shared(theirs), at, change.at);
+  if (next === at && cardValue(merged) === cardValue(mine)) return false;
+  writeCard(sql, change.key, change.card, merged, next, local.id);
   return true;
 }
 
@@ -430,7 +516,7 @@ function writeHighlight(sql: SyncSql, id: string, state: HighlightState, at: num
   sql.exec("DELETE FROM highlight_tombstones WHERE id = ?", [id]);
   sql.exec(
     `INSERT INTO highlights (id, ${HIGHLIGHT_STATE_COLUMNS}, changed_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
        lang = excluded.lang, corpus_id = excluded.corpus_id, work_slug = excluded.work_slug,
        start_cite = excluded.start_cite, start_tok = excluded.start_tok,
@@ -438,7 +524,8 @@ function writeHighlight(sql: SyncSql, id: string, state: HighlightState, at: num
        note = excluded.note, tags_json = excluded.tags_json, review_state = excluded.review_state,
        due_at = excluded.due_at, stability = excluded.stability, difficulty = excluded.difficulty,
        reviewed_at = excluded.reviewed_at, created_at = excluded.created_at, changed_at = excluded.changed_at,
-       quote = excluded.quote, side = excluded.side, origin = NULL, placed = NULL`,
+       quote = excluded.quote, side = excluded.side, edited_at = excluded.edited_at, scheduled_at = excluded.scheduled_at,
+       origin = NULL, placed = NULL`,
     [id, ...highlightBind(state), at],
   );
 }
@@ -448,15 +535,18 @@ function applyHighlight(sql: SyncSql, change: Extract<Change, { kind: "highlight
     `SELECT ${HIGHLIGHT_STATE_COLUMNS}, origin, changed_at FROM highlights WHERE id = ?`,
     [change.id],
   )[0];
-  const tombstone = local ? undefined : sql.rows<{ at: number }>("SELECT at FROM highlight_tombstones WHERE id = ?", [change.id])[0];
   const saved = local && savedHighlight(local);
-  const current = saved
-    ? { value: highlightValue(saved), at: saved.changed_at ?? 0 }
-    : tombstone && { value: null, at: tombstone.at };
-  const next = { value: change.state && highlightValue(change.state), at: change.at };
-  if (current && !supersedes(sql, next, current)) return false;
-
-  if (!change.state) {
+  const at = local?.changed_at ?? 0;
+  if (!saved || !change.state) {
+    // As for cards: between a deletion and a phrase, the later stands.
+    const tombstone = local ? undefined : sql.rows<{ at: number }>("SELECT at FROM highlight_tombstones WHERE id = ?", [change.id])[0];
+    const current = saved ? { value: highlightValue(saved), at } : tombstone && { value: null, at: tombstone.at };
+    const next = { value: change.state && highlightValue(change.state), at: change.at };
+    if (current && !supersedes(sql, next, current)) return false;
+    if (change.state) {
+      writeHighlight(sql, change.id, timed(change.state, change.at, false, hasNoWords(change.state)), change.at);
+      return true;
+    }
     sql.exec("DELETE FROM highlights WHERE id = ?", [change.id]);
     sql.exec(
       "INSERT INTO highlight_tombstones (id, at) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET at = excluded.at",
@@ -464,15 +554,36 @@ function applyHighlight(sql: SyncSql, change: Extract<Change, { kind: "highlight
     );
     return local !== undefined;
   }
-  // An older client sends no quote or side; ours still hold unless it moved the highlight to other words.
-  const sameWords = saved && saved.start_cite === change.state.start_cite && saved.start_tok === change.state.start_tok
-    && saved.end_cite === change.state.end_cite && saved.end_tok === change.state.end_tok;
-  let state = change.state;
-  if (sameWords) {
-    const side = state.side ?? saved.side;
-    state = { ...state, side, review_state: side === null ? state.review_state : "paused", quote: state.quote ?? saved.quote };
-  }
-  writeHighlight(sql, change.id, state, change.at);
+
+  const state = change.state;
+  const samePassage = saved.start_cite === state.start_cite && saved.start_tok === state.start_tok
+    && saved.end_cite === state.end_cite && saved.end_tok === state.end_tok;
+  const theirs = timed(
+    state, change.at, samePassage && state.note === saved.note && state.tags_json === saved.tags_json,
+    samePassage && hasNoWords(state),
+  );
+  const mine = timed(saved, at, false, hasNoWords(saved));
+  const newer = supersedes(sql, { value: highlightValue(theirs), at: change.at }, { value: highlightValue(mine), at });
+  const words = later(theirs.edited_at, mine.edited_at, newer) ? theirs : mine;
+  const review = later(theirs.scheduled_at, mine.scheduled_at, newer) ? theirs : mine;
+  const other = words === theirs ? mine : theirs;
+  // An older app drops the side and may drop the quote; both still hold for the same passage.
+  const side = words.side ?? (samePassage ? other.side : null);
+  const merged: HighlightState = {
+    ...words,
+    side,
+    quote: words.quote ?? (samePassage ? other.quote : null),
+    review_state: side === null ? review.review_state : "paused",
+    due_at: review.due_at,
+    stability: review.stability,
+    difficulty: review.difficulty,
+    reviewed_at: review.reviewed_at,
+    scheduled_at: review.scheduled_at,
+  };
+  const shared = (h: HighlightState) => highlightValue({ ...h, quote: null, side: null, edited_at: null, scheduled_at: null });
+  const next = mergedAt(sql, shared(merged) !== shared(theirs), at, change.at);
+  if (next === at && highlightValue(merged) === highlightValue(mine)) return false;
+  writeHighlight(sql, change.id, merged, next);
   return true;
 }
 
@@ -527,7 +638,7 @@ export function repushAll(sql: SyncSql): void {
 
 /** Starts over: the next sync pushes every change and pulls every item, as for an account new to this user.db. */
 export function resetSyncMeta(sql: SyncSql): void {
-  sql.exec("DELETE FROM meta WHERE k IN (?, ?)", [CURSOR, PUSHED_THROUGH]);
+  sql.exec("DELETE FROM meta WHERE k IN (?, ?, ?)", [CURSOR, PUSHED_THROUGH, RESEND]);
 }
 
 function transaction<T>(sql: SyncSql, run: () => T): T {
@@ -554,7 +665,12 @@ export function applyItems(sql: SyncSql, items: readonly SyncItem[], meta: { cur
       if (change && applyChange(sql, change)) changed++;
     }
     writeMetaNumber(sql, CURSOR, meta.cursor);
-    if (meta.pushedThrough !== undefined) writeMetaNumber(sql, PUSHED_THROUGH, meta.pushedThrough);
+    if (meta.pushedThrough !== undefined) {
+      // Merged records dated within what was pushed go with the next push.
+      const resend = readMetaNumber(sql, RESEND);
+      writeMetaNumber(sql, PUSHED_THROUGH, resend ? Math.min(meta.pushedThrough, resend - 1) : meta.pushedThrough);
+      sql.exec("DELETE FROM meta WHERE k = ?", [RESEND]);
+    }
     return changed;
   });
 }

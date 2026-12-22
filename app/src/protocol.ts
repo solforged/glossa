@@ -963,7 +963,8 @@ export interface WorkerMethods {
   /** What changed since the last push, the server cursor, and the time the next push starts from once this one is through. */
   getSyncChanges: () => { cursor: number; through: number; items: SyncItem[] };
   /** Merges pulled items and records their cursor; after a sync's last push, also how far its changes reached. */
-  applySyncItems: (args: { items: SyncItem[]; cursor: number; pushedThrough?: number }) => { changed: number; dueReviewCount: number };
+  /** `resend`: the merge left something the server does not hold, so another sync should follow. */
+  applySyncItems: (args: { items: SyncItem[]; cursor: number; pushedThrough?: number }) => { changed: number; resend: boolean; dueReviewCount: number };
   /** Forgets the sync position: the next sync pushes every change and pulls every item. */
   resetSync: () => void;
   exportUserDb: () => Uint8Array;

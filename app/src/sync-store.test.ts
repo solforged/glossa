@@ -1,7 +1,9 @@
 import { Database, type SQLQueryBindings } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
+import { sync } from "../../server/sync";
+import { createAccount, memoryD1, post } from "../../server/testing";
 import { ensureUserDbSchema, migrateMovedCorpora } from "../../src/lib/pack-codec";
-import type { SyncItem } from "../../src/lib/sync-wire";
+import type { SyncItem, SyncResponse } from "../../src/lib/sync-wire";
 import {
   applyItems,
   collectChanges,
@@ -32,8 +34,8 @@ function device(): { raw: Database; sql: SyncSql } {
 const CARD_COLUMNS = "lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, morph_ud, user_note, due_at, stability, difficulty, reviewed_at, created_at, changed_at";
 
 function saveCard(raw: Database, changedAt: number, note: string | null = null): number {
-  raw.query(`INSERT INTO cards (${CARD_COLUMNS}) VALUES ('grc', 'λόγος', '', 'greek', 'iliad', '1.1', 3, 'word', 'Case=Nom', ?, 5000, 2.5, 4.1, 300, 250, ?)`)
-    .run(note, changedAt);
+  raw.query(`INSERT INTO cards (${CARD_COLUMNS}, edited_at, scheduled_at) VALUES ('grc', 'λόγος', '', 'greek', 'iliad', '1.1', 3, 'word', 'Case=Nom', ?, 5000, 2.5, 4.1, 300, 250, ?, ?, ?)`)
+    .run(note, changedAt, note === null ? 0 : changedAt, changedAt);
   return raw.query<{ id: number }, []>("SELECT last_insert_rowid() AS id").get()!.id;
 }
 
@@ -215,7 +217,7 @@ describe("sync store", () => {
     saveCard(desktop.raw, 300);
     const phone = device();
     applyItems(phone.sql, collectChanges(desktop.sql, 0), { cursor: 1 });
-    phone.raw.query("UPDATE cards SET due_at = 9000, changed_at = 400").run();
+    phone.raw.query("UPDATE cards SET due_at = 9000, changed_at = 400, scheduled_at = 400").run();
 
     const quote = '["μῆνιν ἄειδε ","λόγος"," θεά"]';
     desktop.raw.query("UPDATE cards SET quote = ?").run(quote);
@@ -223,14 +225,16 @@ describe("sync store", () => {
     repushAll(desktop.sql);
     const items = collectChanges(desktop.sql, readSyncMeta(desktop.sql).pushedThrough);
     expect(items).toHaveLength(1);
-    // The phone reviewed since, so its schedule stands; a device still at the old state takes the quote.
-    expect(applyItems(phone.sql, items, { cursor: 2 })).toBe(0);
+    // The phone reviewed since, so its schedule stands, and it takes the quote; so does a device still at the old state.
+    expect(applyItems(phone.sql, items, { cursor: 2 })).toBe(1);
+    expect(phone.raw.query("SELECT quote, due_at FROM cards").all()).toEqual([{ quote, due_at: 9000 }]);
     const tablet = device();
     saveCard(tablet.raw, 300);
     expect(applyItems(tablet.sql, items, { cursor: 2 })).toBe(1);
     expect(tablet.raw.query("SELECT quote FROM cards").all()).toEqual([{ quote }]);
     // An older client's review carries no quote and leaves ours alone.
-    const reviewed = collectChanges(phone.sql, 300);
+    const reviewed = collectChanges(phone.sql, 300)
+      .map((item) => ({ ...item, value: JSON.stringify({ ...JSON.parse(item.value!), quote: undefined }) }));
     expect(applyItems(tablet.sql, reviewed, { cursor: 3 })).toBe(1);
     expect(tablet.raw.query("SELECT quote, due_at FROM cards").all()).toEqual([{ quote, due_at: 9000 }]);
   });
@@ -313,12 +317,129 @@ describe("sync store", () => {
     ensureUserDbSchema(adapter);
     raw.exec(`
       ALTER TABLE highlights DROP COLUMN side;
-      INSERT INTO highlights (id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, created_at, changed_at)
-        VALUES ('hl-1', 'grc', 'greek', 'iliad-1', '1.1', 0, '1.1', 2, 1, 1);
+      ALTER TABLE highlights DROP COLUMN edited_at;
+      ALTER TABLE highlights DROP COLUMN scheduled_at;
+      INSERT INTO highlights (id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, reviewed_at, created_at, changed_at, placed)
+        VALUES ('hl-1', 'grc', 'greek', 'iliad-1', '1.1', 0, '1.1', 2, 'kept', 9, 1, 9, 0);
       INSERT INTO meta (k, v) VALUES ('sync_cursor', '42');
     `);
     ensureUserDbSchema(adapter);
-    expect(raw.query("SELECT side, start_tok, end_tok FROM highlights").get()).toEqual({ side: null, start_tok: 0, end_tok: 2 });
+    // Its last change was a rating, so the note is as old as the phrase. A phrase not found before is looked for again.
+    expect(raw.query("SELECT side, start_tok, end_tok, placed, edited_at, scheduled_at FROM highlights").get())
+      .toEqual({ side: null, start_tok: 0, end_tok: 2, placed: null, edited_at: 1, scheduled_at: 9 });
     expect(raw.query("SELECT v FROM meta WHERE k = 'sync_cursor'").all()).toEqual([]);
+  });
+});
+
+type Device = ReturnType<typeof device>;
+const NOW = 1_000_000;
+
+/** An account on the real server, and one sync of a device with it as account.ts and the worker make it. */
+async function account() {
+  const { db } = await memoryD1();
+  const { token } = await createAccount(db, NOW);
+  return async (d: Device, at: number) => {
+    const { cursor, pushedThrough } = readSyncMeta(d.sql);
+    const body = { since: cursor, items: collectChanges(d.sql, pushedThrough) };
+    const res = (await (await sync(db, post("/api/sync", body, { token }), at)).json()) as SyncResponse;
+    applyItems(d.sql, res.items, { cursor: res.cursor, pushedThrough: at - 1 });
+  };
+}
+
+/** The learner's writes, as the worker makes them; `old` as an app from before the two times makes them. */
+const ITEMS = {
+  card: {
+    create: (d: Device, at: number) => void saveCard(d.raw, at),
+    note: (d: Device, at: number, old = false) =>
+      d.raw.query(`UPDATE cards SET user_note = 'mine', changed_at = ?1${old ? "" : ", edited_at = ?1"}`).run(at),
+    review: (d: Device, at: number, old = false) =>
+      d.raw.query(`UPDATE cards SET due_at = 7000, stability = 9, reviewed_at = ?1, changed_at = ?1${old ? "" : ", scheduled_at = ?1"}`).run(at),
+    remove: (d: Device, at: number) => void deleteCard(d.sql, d.raw.query<{ id: number }, []>("SELECT id FROM cards").get()!.id, at),
+    read: (d: Device) => d.raw.query("SELECT user_note AS note, due_at, stability, reviewed_at FROM cards").all(),
+  },
+  highlight: {
+    create: (d: Device, at: number) =>
+      void d.raw.query(
+        "INSERT INTO highlights (id, lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, review_state, due_at, "
+        + "stability, reviewed_at, created_at, changed_at, edited_at, scheduled_at) "
+        + "VALUES ('hl', 'grc', 'greek', 'iliad-1', '1.1', 0, '1.1', 2, 'active', 5000, 2.5, 300, 250, ?1, 0, ?1)",
+      ).run(at),
+    note: (d: Device, at: number, old = false) =>
+      d.raw.query(`UPDATE highlights SET note = 'mine', changed_at = ?1${old ? "" : ", edited_at = ?1"}`).run(at),
+    review: (d: Device, at: number, old = false) =>
+      d.raw.query(`UPDATE highlights SET due_at = 7000, stability = 9, reviewed_at = ?1, changed_at = ?1${old ? "" : ", scheduled_at = ?1"}`).run(at),
+    remove: (d: Device, at: number) => void deleteHighlight(d.sql, "hl", at),
+    read: (d: Device) => d.raw.query("SELECT note, due_at, stability, reviewed_at FROM highlights").all(),
+  },
+} as const;
+
+/** Two devices and a third to sign in later, all after both hold one freshly saved card or phrase. */
+async function shared(kind: keyof typeof ITEMS) {
+  const sync = await account();
+  const [desktop, phone, tablet] = [device(), device(), device()];
+  ITEMS[kind].create(desktop, NOW + 10);
+  await sync(desktop, NOW + 20);
+  await sync(phone, NOW + 30);
+  return { sync, desktop, phone, tablet, item: ITEMS[kind] };
+}
+
+const BOTH = [{ note: "mine", due_at: 7000, stability: 9, reviewed_at: expect.any(Number) }];
+
+describe("two devices that change one card or phrase", () => {
+  for (const kind of ["card", "highlight"] as const) {
+    for (const [first, second] of [["note", "review"], ["review", "note"]] as const) {
+      for (const early of ["noter", "reviewer"] as const) {
+        test(`${kind}: a ${first} then a ${second} elsewhere are both kept, the ${early} syncing first`, async () => {
+          const { sync, desktop: noter, phone: reviewer, tablet, item } = await shared(kind);
+          const write = { note: () => item.note(noter, NOW + (first === "note" ? 100 : 200)), review: () => item.review(reviewer, NOW + (first === "review" ? 100 : 200)) };
+          write[first]();
+          write[second]();
+          const order = early === "noter" ? [noter, reviewer] : [reviewer, noter];
+          let at = NOW + 300;
+          for (const d of [...order, ...order, ...order]) await sync(d, at += 10);
+          await sync(tablet, at + 10);
+          for (const d of [noter, reviewer, tablet]) expect(item.read(d)).toEqual(BOTH);
+          // Nothing is left to send, so devices do not keep answering each other.
+          for (const d of order) expect(collectChanges(d.sql, readSyncMeta(d.sql).pushedThrough)).toEqual([]);
+        });
+      }
+    }
+
+    test(`${kind}: between a deletion and an edit the later one stands, as before`, async () => {
+      for (const [deletedAt, editedAt, left] of [[200, 100, 0], [100, 200, 1]] as const) {
+        const { sync, desktop, phone, item } = await shared(kind);
+        item.note(phone, NOW + editedAt);
+        item.remove(desktop, NOW + deletedAt);
+        await sync(desktop, NOW + 300);
+        await sync(phone, NOW + 310);
+        await sync(desktop, NOW + 320);
+        expect([item.read(desktop).length, item.read(phone).length]).toEqual([left, left]);
+      }
+    });
+
+    test(`${kind}: a review from an older app keeps the note written here`, async () => {
+      const { sync, desktop, phone: old, tablet, item } = await shared(kind);
+      item.note(desktop, NOW + 100);
+      await sync(desktop, NOW + 110);
+      // The older app had not pulled the note: its whole record, newer and without it, replaces ours on the server.
+      item.review(old, NOW + 200, true);
+      await sync(old, NOW + 210);
+      await sync(desktop, NOW + 220);
+      await sync(desktop, NOW + 230);
+      await sync(tablet, NOW + 240);
+      for (const d of [desktop, tablet]) expect(item.read(d)).toEqual(BOTH);
+    });
+  }
+
+  test("an older app's undone rating reaches a device that had pulled the rating", async () => {
+    const { sync, desktop, phone: old, item } = await shared("card");
+    const before = item.read(old);
+    item.review(old, NOW + 100, true);
+    await sync(old, NOW + 110);
+    await sync(desktop, NOW + 120);
+    old.raw.query("UPDATE cards SET due_at = 5000, stability = 2.5, reviewed_at = 300, changed_at = ?").run(NOW + 130);
+    await sync(old, NOW + 140);
+    await sync(desktop, NOW + 150);
+    expect(item.read(desktop)).toEqual(before);
   });
 });

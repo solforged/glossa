@@ -222,6 +222,8 @@ async function runSync(token: string, rerender: boolean): Promise<void> {
       });
       since = pulled.cursor;
       changed += applied.changed;
+      // Two devices' edits were joined here: push the result without waiting for the next write.
+      if (applied.resend) queued = { rerender: queued?.rerender ?? false };
       appState.bootInfo.dueReviewCount = applied.dueReviewCount;
     }
     window.dispatchEvent(new Event("glossa:review-updated"));

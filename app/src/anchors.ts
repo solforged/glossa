@@ -194,6 +194,22 @@ export function findQuote(text: LetterText, quote: TextQuote): Anchor | null {
   return framed && anchorAt(text, ...framed);
 }
 
+/**
+ * The translation a quote was saved on, for a phrase that lost its side: the one side holding it at `at`, else the one
+ * side where it can be found. Null when none or several do.
+ */
+export function findSide(
+  sides: readonly { id: string; around: readonly AnchorRow[]; whole: () => LetterText }[], at: Anchor, quote: TextQuote,
+): { side: string; at: Anchor } | null {
+  const holding = sides.filter((s) => quoteHolds(s.around, at, quote));
+  if (holding.length) return holding.length === 1 ? { side: holding[0]!.id, at } : null;
+  const found = sides.flatMap((s) => {
+    const there = findQuote(s.whole(), quote);
+    return there ? [{ side: s.id, at: there }] : [];
+  });
+  return found.length === 1 ? found[0]! : null;
+}
+
 /** The opening words of a row, by which a bookmark or a reading place is found again. */
 export function rowOpening(srcText: string): string {
   return srcText.replaceAll(UNIT_SEP, "\n").trimStart().slice(0, CONTEXT_CHARS * 2).trimEnd();

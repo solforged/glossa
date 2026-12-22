@@ -190,8 +190,12 @@ CREATE TABLE IF NOT EXISTS cards (
   -- When the card first became due, which day's allowance of new cards it took. Stays on this device: NULL for older
   -- cards and ones from another device, which derive it from due_at, reviewed_at and created_at.
   introduced_at INTEGER,
-  -- When the card was last saved, reviewed or annotated. Sync merges cards by it.
+  -- When the card was last saved, reviewed or annotated. Sync pushes what changed since the last push.
   changed_at INTEGER,
+  -- When its note was last written (0 while it never had one) and its place in review last changed. Sync merges a card
+  -- two devices changed by them (app/src/sync-store.ts).
+  edited_at INTEGER,
+  scheduled_at INTEGER,
   -- The word and the text around it (app/src/anchors.ts), by which it is found again in a rebuilt text.
   quote TEXT,
   -- cite and tok_idx say where the word is in the text on this device. When a rebuild moved it, origin keeps the
@@ -234,7 +238,10 @@ CREATE TABLE IF NOT EXISTS highlights (
   placed INTEGER,
   -- The translation the phrase was saved on, by side id; NULL for the original. There start_tok and end_tok number that
   -- side's words (app/src/anchors.ts).
-  side TEXT
+  side TEXT,
+  -- As on cards; the words are the note, the tags and the passage marked.
+  edited_at INTEGER,
+  scheduled_at INTEGER
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS idx_highlights_work ON highlights(corpus_id, work_slug);
 CREATE INDEX IF NOT EXISTS idx_highlights_lang_due ON highlights(lang, review_state, due_at);
@@ -372,11 +379,6 @@ export function ensureUserDbSchema(
     // Left NULL: the daily allowance derives an older card's introduction from its due, review and creation times.
     if (!cardCols.has("introduced_at")) adapter.exec("ALTER TABLE cards ADD COLUMN introduced_at INTEGER");
     if (!highlightCols.has("introduced_at")) adapter.exec("ALTER TABLE highlights ADD COLUMN introduced_at INTEGER");
-    if (!highlightCols.has("side")) {
-      adapter.exec("ALTER TABLE highlights ADD COLUMN side TEXT");
-      // An older build kept a pulled phrase without its side. Pulling everything again restores it.
-      adapter.exec("DELETE FROM meta WHERE k = 'sync_cursor'");
-    }
     // Left NULL: the worker fills them in from the installed texts (placeSavedItems in db.worker.ts).
     for (const [table, columns] of [
       ["cards", ["quote TEXT", "origin TEXT", "placed INTEGER"]],
@@ -388,6 +390,13 @@ export function ensureUserDbSchema(
       for (const column of columns) {
         if (!present.has(column.split(" ")[0]!)) adapter.exec(`ALTER TABLE ${table} ADD COLUMN ${column}`);
       }
+    }
+    if (!highlightCols.has("side")) {
+      adapter.exec("ALTER TABLE highlights ADD COLUMN side TEXT");
+      // An older build kept a phrase from a translation without its side. Pulling everything again restores it, and the
+      // worker looks once more for the words of any phrase it could not find.
+      adapter.exec("DELETE FROM meta WHERE k = 'sync_cursor'");
+      adapter.exec("UPDATE highlights SET placed = NULL WHERE placed = 0");
     }
     if (addedDueAt) {
       adapter.exec(
@@ -402,6 +411,16 @@ export function ensureUserDbSchema(
     }
     // The last review is the latest change a card without changed_at shows; the backfill above may have just set it.
     if (!cardCols.has("changed_at")) adapter.exec("UPDATE cards SET changed_at = COALESCE(reviewed_at, created_at)");
+    // Times for rows from before them, read from changed_at as sync reads an older app's (timed in sync-store.ts).
+    for (const [table, blank] of [["cards", "user_note IS NULL"], ["highlights", "note IS NULL AND tags_json = '[]'"]] as const) {
+      if (new Set(adapter.tableColumns(table)).has("edited_at")) continue;
+      adapter.exec(`ALTER TABLE ${table} ADD COLUMN edited_at INTEGER`);
+      adapter.exec(`ALTER TABLE ${table} ADD COLUMN scheduled_at INTEGER`);
+      adapter.exec(
+        `UPDATE ${table} SET edited_at = CASE WHEN ${blank} THEN 0 WHEN reviewed_at >= changed_at THEN created_at ELSE changed_at END, `
+        + "scheduled_at = CASE WHEN reviewed_at >= changed_at THEN changed_at ELSE COALESCE(reviewed_at, created_at) END",
+      );
+    }
     if (addedStatusAt) {
       adapter.exec("ALTER TABLE vocab ADD COLUMN status_at INTEGER");
       // updated_at is the best surviving guess, late when lookups followed the choice. A status-0 row without lookups
