@@ -11,6 +11,7 @@ import type { LemmaState } from "../../../../packs/lzh/build/state";
 import { cached, type CollectionBuild, KYOTO_FILE } from "../common";
 import { segmentStratagem } from "./lib/rows";
 import { STRATAGEMS } from "./sources";
+import { markSenses } from "../senses";
 
 const DATA = join(import.meta.dir, "data");
 
@@ -25,6 +26,7 @@ export async function build(state: LemmaState): Promise<CollectionBuild> {
   for (const strat of STRATAGEMS) {
     const doc = docById.get(strat.kyotoDoc);
     if (!doc) throw new Error(`zhanguoce: missing Kyoto document ${strat.kyotoDoc}`);
+    markSenses(strat.slug, doc.tokens);
     const segs = segmentStratagem(doc);
     const english = readTsvMap(await Bun.file(join(DATA, "en", `${strat.slug}.tsv`)).text(), `data/en/${strat.slug}.tsv`);
     if (english.size !== segs.length) {
@@ -47,9 +49,7 @@ export async function build(state: LemmaState): Promise<CollectionBuild> {
         return key;
       });
 
-      const lines: Piece[][] = seg.sentences.map((sent) =>
-        sent.tokens.map((tok): Piece => [tok.form, [state.analysisFor(tok.form, tok, table)]]),
-      );
+      const lines: Piece[][] = seg.sentences.map((sent) => sent.tokens.map((tok) => state.word(tok.form, tok, table)));
       const src: SourceUnit = { key: `kyoto-${strat.number}.${seg.index}`, kind: "stanza", label: String(seg.index), lines };
       const en: TextUnit = {
         key: `en-${strat.number}.${seg.index}`,

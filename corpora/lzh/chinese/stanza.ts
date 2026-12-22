@@ -9,6 +9,7 @@ import type { Row, SourceUnit, TextUnit, Work } from "../../../scripts/core/type
 import type { LemmaState } from "../../../packs/lzh/build/state";
 import { noteHtml, parseChapterConllu, readNotesMap, readTsvMap, rowPieces, type TextRow } from "../../../packs/lzh/build/stanza";
 import type { CollectionBuild } from "./common";
+import { markSenses } from "./senses";
 
 export interface StanzaCollection {
   id: string;
@@ -33,6 +34,7 @@ export async function buildStanza({ id, works: slugs, rows: editionRows }: Stanz
       throw new Error(`${slug}: CoNLL-U has ${taggedRows.length} rows, the Wikisource parser produced ${edition.length}`);
     }
     if (english.size !== edition.length) throw new Error(`${slug}: data/en/${slug}.tsv has ${english.size} rows, expected ${edition.length}`);
+    markSenses(slug, taggedRows.flatMap((row) => row.sentences.flatMap((sentence) => sentence.tokens)));
 
     const table = new AnalysisTable();
     const rows: Row[] = [];

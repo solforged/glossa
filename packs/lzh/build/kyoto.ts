@@ -328,7 +328,7 @@ export function blockPieces(state: LemmaState, block: AlignedBlock, table: Analy
     const before = block.punctBefore.get(i);
     if (before) pieces.push(before);
     const tok = block.tokens[i]!;
-    pieces.push([tok.form, [state.analysisFor(tok.form, tok, table)]]);
+    pieces.push(state.word(tok.form, tok, table));
     const after = block.punctAfter.get(i);
     if (after) pieces.push(after);
   }

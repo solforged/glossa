@@ -5,6 +5,12 @@ import { kyotoGrammar } from "./morph";
 // senses and reconstructions, then Unihan's one-line definition.
 export const DICTIONARIES: readonly Dictionary[] = [
   {
+    id: "names",
+    title: "Name",
+    fullTitle: "Names in the texts",
+    style: "names",
+  },
+  {
     id: "kyoto",
     title: "Kyoto Treebank",
     fullTitle: "Glosses in the Kyoto University Treebank, with occurrence counts in the reader’s treebank texts",

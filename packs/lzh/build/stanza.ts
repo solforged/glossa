@@ -243,7 +243,7 @@ export function rowPieces(state: LemmaState, tagged: TaggedRow, table: AnalysisT
       if (slice !== token.form) {
         throw new Error(`${sent.id}: token "${token.form}" does not match text slice "${slice}" at offset ${pos}`);
       }
-      pieces.push([token.form, [state.analysisFor(token.lemma, token, table)]]);
+      pieces.push(state.word(token.lemma, token, table));
       pos += formChars.length;
     }
     while (pos < chars.length) {

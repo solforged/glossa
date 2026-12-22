@@ -1213,7 +1213,13 @@ export async function renderReaderContents(
       const titleLangAttr = titleLang ? ` lang="${esc(titleLang)}" dir="auto"` : "";
       const titleHtml = `<span class="toc-title"${titleLangAttr} title="${esc(w.title)}">${esc(shownTitle)}</span>`;
       const metaHtml = metaBits.length ? `<span class="toc-meta">${esc(metaBits.join(" · "))}</span>` : "";
-      const enHtml = subtitle ? `<span class="toc-en"${inlineLangAttr(subtitle, true)} title="${esc(subtitle)}">${esc(subtitle)}</span>` : "";
+      // English that quotes a Chinese name ("Qin I · 秦一 · …") tags the name alone: Chinese faces set the English's
+      // apostrophes full width.
+      const mixed = /\p{Script=Latin}/u.test(subtitle);
+      const enText = mixed ? esc(subtitle).replace(/\p{Script=Han}+/gu, `<span lang="lzh-Hant">$&</span>`) : esc(subtitle);
+      const enHtml = subtitle
+        ? `<span class="toc-en"${mixed ? "" : inlineLangAttr(subtitle, true)} title="${esc(subtitle)}">${enText}</span>`
+        : "";
       return compact
         ? `<li><a class="${rowCls}" href="${href}"${colAttr}>${titleHtml}${enHtml}${readable}${metaHtml}</a></li>`
         : `<li><a class="${rowCls}" href="${href}"${colAttr}>

@@ -8,6 +8,7 @@ import type { Row, SourceUnit, TextUnit, Work } from "../../../scripts/core/type
 import { alignKyotoToPunctuated, blockPieces, parseKyotoDocs, parseLeggeWikisource, type AlignedBlock, type KyotoDoc, type KyotoWord } from "../../../packs/lzh/build/kyoto";
 import type { LemmaState } from "../../../packs/lzh/build/state";
 import { cached, type CollectionBuild, KYOTO_FILE } from "./common";
+import { markSenses } from "./senses";
 
 /** A work of a Kyoto + Legge collection. */
 export interface LeggeWork {
@@ -61,6 +62,7 @@ export async function buildLegge(id: string, workList: readonly LeggeWork[], sta
   for (const work of workList) {
     const doc = docs.get(work.kyotoDoc);
     if (!doc) throw new Error(`${id}: missing Kyoto document ${work.kyotoDoc}`);
+    markSenses(work.slug, doc.tokens);
     const pairs = parseLeggeWikisource(await read(work.legge), work.slug);
     const aligned = alignKyotoToPunctuated(doc.tokens, pairs.map((p) => p.zh), work.slug);
     same += aligned.same;

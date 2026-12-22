@@ -7,7 +7,7 @@ import { parseUnihanReadings } from "./unihan";
 import { LemmaState } from "./state";
 import { wiktionaryArticle } from "./wiktionary";
 
-const noun = { upos: "NOUN", xpos: "n,名詞,人,人", feats: {} };
+const noun = { form: "子", upos: "NOUN", xpos: "n,名詞,人,人", feats: {} };
 
 describe("LemmaState", () => {
   test("a lemma's treebank glosses and morphologies add up across the texts that tag it", () => {
@@ -27,29 +27,29 @@ describe("LemmaState", () => {
   test("a word's own sense gives its pinyin and its headline gloss", () => {
     const state = new LemmaState();
     const table = new AnalysisTable();
-    const say = { upos: "VERB", xpos: "v,動詞,行為,伝達", feats: {}, gloss: "explain" };
-    const glad = { upos: "VERB", xpos: "v,動詞,行為,態度", feats: {}, gloss: "relaxed" };
+    const say = { form: "說", upos: "VERB", xpos: "v,動詞,行為,伝達", feats: {}, gloss: "explain" };
+    const glad = { form: "說", upos: "VERB", xpos: "v,動詞,行為,態度", feats: {}, gloss: "relaxed" };
     const morphs = [say, say, glad].map((token) => table.list[state.analysisFor("說", token, table)]![1]);
     const { records } = state.buildDictionary({ wiktionary: new Map(), unihan: new Map() });
     expect(morphs.map((morph) => parseMorph(morph).feats.Pinyin![0])).toEqual(["shuō", "shuō", "yuè"]);
     expect(morphs.map((morph) => briefGlossFor(pack, records.get("說"), { lemma: "說", morph }))).toEqual(["explain", "explain", "relaxed"]);
   });
 
-  test("a sense the tag does not decide keeps the common reading", () => {
+  test("a sense settled for one place gives that word its reading and meaning, over the tag's", () => {
     const state = new LemmaState();
     const table = new AnalysisTable();
-    // Stanza files the noun 朝 "morning" as "court" too; only the treebank's hand tag (with its gloss) is trusted.
-    const court = { upos: "NOUN", xpos: "n,名詞,制度,場", feats: {} };
-    const reading = (token: typeof court & { gloss?: string }) =>
-      parseMorph(table.list[state.analysisFor("朝", token, table)]![1]).feats.Pinyin![0];
-    expect(reading(court)).toBe("zhāo");
-    expect(reading({ ...court, gloss: "court" })).toBe("cháo");
+    const court = { form: "朝", upos: "NOUN", xpos: "n,名詞,制度,場", feats: {} };
+    const reading = (id: number) => parseMorph(table.list[id]![1]).feats.Pinyin![0];
+    const [form, [tagged], ...plain] = state.word("朝", court, table);
+    expect([form, reading(tagged!), plain]).toEqual(["朝", "cháo", []]);
+    const [, [settled], , gloss] = state.word("朝", { ...court, pinyin: "zhāo", contextGloss: "morning" }, table);
+    expect([reading(settled!), gloss]).toEqual(["zhāo", "morning"]);
   });
 
   test("the lexicon takes the treebank's gloss for a class it tagged, and Unihan's definition for one it did not", () => {
     const state = new LemmaState();
     state.analysisFor("道", { ...noun, gloss: "way" }, new AnalysisTable());
-    const verb = { upos: "VERB", xpos: "v,動詞,行為,動作", feats: {} };
+    const verb = { form: "道", upos: "VERB", xpos: "v,動詞,行為,動作", feats: {} };
     state.analysisFor("道", verb, new AnalysisTable()); // tagged by Stanza only as a verb
     const unihan = parseUnihanReadings("U+9053\tkDefinition\tway, road; speak\nU+9053\tkMandarin\tdào\n", new Set(["道"]));
     const lookups = { wiktionary: new Map(), unihan };

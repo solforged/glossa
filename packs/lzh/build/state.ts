@@ -4,6 +4,7 @@
 import type { DictHit } from "../../../src/lib/dict";
 import { parseMorph } from "../../../src/lib/morph";
 import type { AnalysisTable } from "../../../scripts/core/analyses";
+import type { WordPiece } from "../../../scripts/core/types";
 import { describeMorph, glossText } from "../morph";
 import { fold } from "../spelling";
 import { dictionaryRecord, firstPinyin, type LemmaUse, type Lookups } from "./dictionary";
@@ -64,6 +65,12 @@ export class LemmaState {
     if (!use) this.uses.set(shown, use = { lemma: shown, morphs: new Map() });
     this.bump(use.morphs, token.upos, morph);
     return table.add([shown, morph, "e"]);
+  }
+
+  /** A token as a word of the text: its analysis and, where its sense was settled, what it means there. */
+  word(lemma: string, token: MorphToken, table: AnalysisTable): WordPiece {
+    const analyses = [this.analysisFor(lemma, token, table)];
+    return token.contextGloss ? [token.form, analyses, 0, token.contextGloss] : [token.form, analyses];
   }
 
   /** Every character of every lemma, for Unihan's lookup. */
