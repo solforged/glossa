@@ -33,7 +33,7 @@ const loose = (word: string): string => word.normalize("NFD").replace(/\p{M}/gu,
 export class DodsonLexicon {
   private readonly exact = new Map<string, string[]>();
   private readonly loose = new Map<string, string[]>();
-  private readonly numbered = new Map<number, { article: Article; gloss: string }[]>();
+  private readonly numbered = new Map<number, { word: string; article: Article; gloss: string }[]>();
   readonly size: number;
 
   constructor(xml: string) {
@@ -51,7 +51,7 @@ export class DodsonLexicon {
       const orth = /<orth>([^]*?)<\/orth>/u.exec(body!)?.[1] ?? word;
       const full = /<def role="full">([^]*?)<\/def>/u.exec(body!)?.[1] ?? brief;
       const article: Article = { head: unxml(orth).normalize("NFC"), sections: [{ senses: [{ gloss: esc(unxml(full)) }] }] };
-      this.numbered.set(Number(number), [...this.numbered.get(Number(number)) ?? [], { article, gloss: unxml(brief) }]);
+      this.numbered.set(Number(number), [...this.numbered.get(Number(number)) ?? [], { word, article, gloss: unxml(brief) }]);
     }
     if (size !== 5410) throw new Error(`Dodson's lexicon has ${size} entries, expected 5,410`);
     this.size = size;
@@ -60,6 +60,15 @@ export class DodsonLexicon {
   /** The entries numbered `strong` (Strong's number): the headword as printed with the full definition, and the gloss. */
   entries(strong: number): readonly { article: Article; gloss: string }[] {
     return this.numbered.get(strong) ?? [];
+  }
+
+  /** The entries of the names, which Dodson capitalizes, by headword. */
+  names(): Map<string, { article: Article; gloss: string }[]> {
+    const names = new Map<string, { article: Article; gloss: string }[]>();
+    for (const entry of [...this.numbered.values()].flat()) {
+      if (/^\p{Lu}/u.test(entry.word)) names.set(entry.word, [...names.get(entry.word) ?? [], entry]);
+    }
+    return names;
   }
 
   /** The gloss of a lemma, or undefined when no headword is spelled like it, with or without accents. */

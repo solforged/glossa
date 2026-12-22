@@ -11,10 +11,11 @@ import { DodsonLexicon } from "../../../../packs/grc/build/equivalents";
 import { lookUpLemmas } from "../../../../packs/grc/build/lookup";
 import { robinsonMorph } from "../../../../packs/grc/build/robinson";
 import { GRC_CACHE, LSJ_PARTS, lsjFile } from "../../../../packs/grc/build/sources";
+import { lemmaSpelling, letters } from "../../../../packs/grc/build/spellings";
 import { AnalysisTable } from "../../../../scripts/core/analyses";
 import { parseKjvNt } from "../../../../scripts/core/kjv";
 import type { Row, TextUnit, Work } from "../../../../scripts/core/types";
-import { type BibleState, cached, type CollectionBuild } from "../common";
+import { type BibleState, cached, type CollectionBuild, type Names } from "../common";
 import { JOINED, OMITTED, RENUMBER, RENUMBERED } from "./alignment";
 import { NO_ENTRY } from "./annotation";
 import { BOOKS } from "./books";
@@ -35,7 +36,7 @@ const INTRO = [
     "the two differ in wording, and now and then in what a verse holds. Rows are the King James verses.",
 ];
 
-export async function build(state: BibleState): Promise<CollectionBuild> {
+export async function build(state: BibleState): Promise<CollectionBuild & { names: Names }> {
   const kjvSource = await read("kjv.txt");
   const dodson = new DodsonLexicon(await read("dodson.xml"));
   /** Lemma → tokens; lemma → Strong's number → tokens. */
@@ -48,16 +49,17 @@ export async function build(state: BibleState): Promise<CollectionBuild> {
     const words = readBook(await read(tischendorfFile(book.file)), book.file);
     const analyses = new AnalysisTable();
     const analyze = (word: TischWord, form: string): number => {
+      const lemma = lemmaSpelling(word.lemma);
       const morph = robinsonMorph(word.tag, word.lemma);
       if (!state.labelled.has(morph)) {
         greek.describeMorph(morph); // Throws on any word class, feature or value without an English label.
         state.labelled.add(morph);
       }
-      lemmaTokens.set(word.lemma, (lemmaTokens.get(word.lemma) ?? 0) + 1);
-      const numbers = strongs.get(word.lemma) ?? new Map<number, number>();
+      lemmaTokens.set(lemma, (lemmaTokens.get(lemma) ?? 0) + 1);
+      const numbers = strongs.get(lemma) ?? new Map<number, number>();
       numbers.set(word.strong, (numbers.get(word.strong) ?? 0) + 1);
-      strongs.set(word.lemma, numbers);
-      const analysis: [string, string, "e"] = [word.lemma, morph, "e"];
+      strongs.set(lemma, numbers);
+      const analysis: [string, string, "e"] = [lemma, morph, "e"];
       state.paradigms.use(analysis);
       state.paradigms.attest(form, [analysis]);
       return analyses.add(analysis);
@@ -128,14 +130,33 @@ export async function build(state: BibleState): Promise<CollectionBuild> {
     own.set(lemma, { entries: { dodson: found.map((entry) => entry.article) }, gloss: glosses.join("; ") });
   }
   const lookups = await lookUpLemmas({
-    lemmaTokens, read: (rel) => Bun.file(join(GRC_CACHE, rel)).text(), homeric: new Set(), noEntry: NO_ENTRY,
+    lemmaTokens, read: (rel) => Bun.file(join(GRC_CACHE, rel)).text(), homeric: new Map(), noEntry: NO_ENTRY,
     minCoverage: MIN_COVERAGE, names: true, own,
     files: { liddell: "middle-liddell.xml", lsj: lsjFile, lsjParts: LSJ_PARTS },
   });
 
+  // The names the Septuagint's unaccented ones are matched to: the text's lemmas, then Dodson's other headwords. Two
+  // names of the same letters name neither.
+  const names = new Map<string, { lemma: string; own?: { entries: Record<string, Article[]>; gloss: string } }>();
+  const shared = new Set<string>();
+  for (const lemma of lemmaTokens.keys()) {
+    if (!/^\p{Lu}/u.test(lemma)) continue;
+    const key = letters(lemma);
+    if (names.has(key)) shared.add(key);
+    names.set(key, { lemma });
+  }
+  for (const key of shared) names.delete(key);
+  for (const [head, entries] of dodson.names()) {
+    const key = letters(head);
+    if (names.has(key) || shared.has(key)) continue;
+    const gloss = [...new Set(entries.map((entry) => entry.gloss))].join("; ");
+    names.set(key, { lemma: head, own: { entries: { dodson: entries.map((entry) => entry.article) }, gloss } });
+  }
+
   return {
     works,
     lookups,
+    names,
     summary: [
       `Dodson entries: ${own.size} lemmas; verses Tischendorf leaves out: ${Object.values(OMITTED).flat().length}`,
     ],

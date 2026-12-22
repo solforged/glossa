@@ -5,10 +5,11 @@
 // of its own, and lxx-morph's for its Septuagint (corpora/grc/greek-bible/septuagint/build.ts), some of which the
 // dictionaries list under another headword; mergeLookups joins those two collections' lookups.
 import type { Article, DictHit } from "../../../src/lib/dict";
-import { isMeaning, italicGloss } from "../../../src/lib/gloss";
+import { isMeaning } from "../../../src/lib/gloss";
 import { abridge } from "../../../scripts/core/abridge";
 import { pack as greek } from "../index";
 import { looseKey, unaccent } from "../spelling";
+import { chooseGloss } from "./gloss";
 import { bareKey, HeadwordIndex, type Found } from "./headwords";
 import { headwordForm, parseAutenrieth, parseLiddell, parseLsj, type LexiconEntry } from "./lexica";
 import { esc } from "../../../scripts/core/html";
@@ -24,8 +25,11 @@ export interface LookupOptions {
   read: (rel: string) => Promise<string>;
   /** Cache paths: Autenrieth (when the reader has Homeric words), the Middle Liddell, and the LSJ's part n. */
   files: { autenrieth?: string; liddell: string; lsj: (part: number) => string; lsjParts: number };
-  /** Homer's lemmas: those (and lemmas spelt like them) are looked up in Autenrieth's Homeric Dictionary, the first. */
-  homeric: ReadonlySet<string>;
+  /**
+   * Homer's lemmas, with their number of tokens in Homer: those (and lemmas spelt like them) are looked up in
+   * Autenrieth's Homeric Dictionary, the first, and one mostly Homer's keeps a Homeric gloss (gloss.ts).
+   */
+  homeric: ReadonlyMap<string, number>;
   /** Lemmas no dictionary lists, with the reason: the lookup throws on any other, and on one that is listed. */
   noEntry: Readonly<Record<string, string>>;
   /** Share of tokens whose lemma must have a dictionary entry. */
@@ -87,7 +91,7 @@ export async function lookUpLemmas({
   const lemmas = [...lemmaTokens.keys()];
   const wantedKeys = new Set(lemmas.flatMap((lemma) => [lemma, ...related?.(lemma) ?? []]).map((word) => bareKey(looseKey(word))));
   const wanted = (key: string) => wantedKeys.has(bareKey(key));
-  const homericKeys = new Set([...homeric].map(looseKey));
+  const homericKeys = new Set([...homeric.keys()].map(looseKey));
   const lsj: LexiconEntry[] = [];
   let lsjTotal = 0;
   for (let part = 1; part <= files.lsjParts; part++) {
@@ -140,18 +144,15 @@ export async function lookUpLemmas({
   if (coverage < minCoverage) throw new Error(`Only ${(100 * coverage).toFixed(2)}% of tokens have a dictionary entry`);
 
   /**
-   * The lexicon's gloss for a lemma: the first italic (the translation, not an abbreviation such as "ao") in the first
-   * article that has one; else the opening of the first sense, which for a name is its description; a bare
-   * cross-reference gives its target's gloss, or none when the target has none.
+   * The lexicon's gloss for a lemma: a translation from its entries (gloss.ts); else the opening of the first sense,
+   * which for a name is its description; a bare cross-reference gives its target's gloss, or none when the target has
+   * none.
    */
   function glossOf(lemma: string, hops = 2): string {
-    const senses = (lookups.get(lemma)?.found ?? []).flatMap(({ found }) => found.entries)
-      .flatMap((entry) => entry.article.sections.flatMap((section) => section.senses ?? []));
-    for (const sense of senses) {
-      const italic = italicGloss(sense.gloss, plain);
-      if (italic) return italic.replace(/[,;:.\s—]+$/u, "");
-    }
-    const opening = plain(senses[0]?.gloss ?? "");
+    const found = lookups.get(lemma)?.found ?? [];
+    const gloss = chooseGloss(lemma, found, (homeric.get(lemma) ?? 0) > (lemmaTokens.get(lemma) ?? 0) / 2);
+    if (gloss) return gloss;
+    const opening = plain(found[0]?.found.entries[0]?.article.sections[0]?.senses?.[0]?.gloss ?? "");
     const [, reference, target] = REFERENCE.exec(opening) ?? [];
     const followed = target && hops > 0 && lookups.has(target) ? glossOf(target, hops - 1) : "";
     const text = (reference ?? opening).replace(/[,;:.\s—]+$/u, "");

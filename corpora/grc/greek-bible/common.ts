@@ -3,6 +3,7 @@
 // records and writes the reader's outputs.
 import { join } from "node:path";
 import type { Lookups } from "../../../packs/grc/build/lookup";
+import type { Article } from "../../../src/lib/dict";
 import type { ParadigmBuilder } from "../../../packs/grc/build/paradigms";
 import { ROOT } from "../../../scripts/core/outputs";
 import type { Work } from "../../../scripts/core/types";
@@ -20,6 +21,12 @@ export interface BibleState {
   labelled: Set<string>;
   paradigms: ParadigmBuilder;
 }
+
+/**
+ * The names the New Testament and Dodson's lexicon spell, by their letters (spellings.ts `letters`): the lemma each
+ * is listed under, and for a name only Dodson has, its entry and gloss.
+ */
+export type Names = ReadonlyMap<string, { lemma: string; own?: { entries: Record<string, Article[]>; gloss: string } }>;
 
 /** What a collection's build gives the reader's. */
 export interface CollectionBuild {

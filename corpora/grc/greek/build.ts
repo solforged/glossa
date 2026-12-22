@@ -26,13 +26,13 @@ const works: Work[] = [];
 const lemmaTokens = new Map<string, number>();
 const noEntry: Record<string, string> = {};
 const summaries: string[] = [];
-let homeric: ReadonlySet<string> = new Set();
+let homeric: ReadonlyMap<string, number> = new Map();
 for (const { id, build } of COLLECTIONS) {
   const built = await build();
   works.push(...built.works);
   for (const [lemma, n] of built.lemmaTokens) lemmaTokens.set(lemma, (lemmaTokens.get(lemma) ?? 0) + n);
   Object.assign(noEntry, built.noEntry);
-  if (id === "homer") homeric = new Set(built.lemmaTokens.keys());
+  if (id === "homer") homeric = built.lemmaTokens;
   summaries.push(`${id}:`, ...built.summary);
 }
 if (site.works.map((w) => w.slug).join() !== works.map((w) => w.slug).join()) throw new Error("The site lists other works than those built");

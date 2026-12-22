@@ -76,7 +76,10 @@ const plain = (html: string): string =>
 
 const unescapeXml = (text: string): string => text.replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&");
 
-/** A headword as printed: the Middle Liddell numbers homographs (ἄν1, ἄν2) and ends some words in σ; Autenrieth marks some with <>. */
+/**
+ * A headword as printed: the Middle Liddell numbers homographs (ἄν1, ἄν2) and ends some words in σ. The LSJ's "<*>"
+ * for a sign that could not be read comes out of the Beta Code as <>.
+ */
 const cleanHead = (text: string): string =>
   text.replace(/<>/gu, "").replace(/\d+$/u, "").replace(/σ$/u, "ς").replace(/\s+/gu, " ").trim();
 
@@ -108,7 +111,8 @@ const AUTENRIETH_NOTE_MAX = 700;
 export function autenriethSections(body: string): { grammar?: string; senses: Sense[] } {
   const colon = body.indexOf(":");
   const note = colon >= 0 && colon < AUTENRIETH_NOTE_MAX;
-  const grammar = note ? tidy(body.slice(0, colon)).replace(/^,\s*/u, "") : "";
+  // A headword printed in parentheses, "(ὦλξ), acc. …", leaves its pair behind; a comma after it has nothing to follow.
+  const grammar = note ? tidy(body.slice(0, colon)).replace(/^\(\)/u, "").replace(/^,\s*/u, "") : "";
   // An entry without a note still continues its headword with a comma (", onos = …"): the comma has nothing to follow.
   const rest = tidy(note ? body.slice(colon + 1) : body).replace(/^,\s*/u, "");
   const starts: { at: number; end: number; n: number }[] = [];
@@ -127,11 +131,35 @@ export function autenriethSections(body: string): { grammar?: string; senses: Se
   return { ...(grammar ? { grammar } : {}), senses };
 }
 
+/** Words an unread sign (below) left short of a letter or of an initial breathing: Beta Code as the file has it → word. */
+const UNREAD: Readonly<Record<string, string>> = {
+  "tr<*>fw": "tre/fw", "tin<*>s": "tino/s", "tin<*>/s": "tino/s", "kak<*>thtos": "kako/thtos", "<*>(odo/en": "r(odo/en",
+  "<*>i/qhmi": "ti/qhmi", "<*>pi/ssw": "o)pi/ssw", "k<*>te": "ki/oite",
+  "ai<*>=san": "ai)=san", "ai<*>=ma": "ai)=ma", "a<*>ssein": "a)/ssein", "a<*>oros": "a)/oros",
+  "a/pona<*>sswsin": "a)pona/sswsin", "o<*>/te": "o(/te", "o<*>\\n": "o(\\n", "h<*>=": "h)=", "oi<*>sqa": "oi)=sqa",
+  "*ou<*>/lumpo/nde": "*ou)/lumpo/nde", "ei<*>=a": "ei)=a", "ei<*>ra_/wn": "ei)ra_/wn", "u=<*>dwr": "u(/dwr",
+  "i<*>hna": "i)/hna", "i<*>a/nqh": "i)a/nqh", "i<*>axon": "i)/axon", "i<*>ero/s": "i(ero/s", "i<*>e/menai": "i(e/menai",
+  "i<*>ei=sai": "i(ei=sai", "i<*>emenos": "i(e/menos", "i<*>ko/mhn": "i(ko/mhn", "i<*>keu": "i(=keu",
+  "i<*>ma_/s": "i(ma_/s",
+};
+
+/**
+ * Perseus writes "<*>" for a sign of Autenrieth's page it could not read: mostly an accent, a breathing, a vowel's
+ * length or an elision mark, which is left out (with the parentheses around one that stood alone); where that would
+ * leave a word visibly broken, the word is restored (UNREAD).
+ */
+export const repairAutenrieth = (xml: string): string => xml
+  .replace(/[（(]<foreign lang="greek">&lt;\*&gt;<\/foreign>\)/gu, "")
+  .replace(/\*?[a-z()/\\=|_^]*&lt;\*&gt;[a-z()/\\=|_^]*/gu, (word) => {
+    const beta = word.replace("&lt;*&gt;", "<*>");
+    return UNREAD[beta] ?? beta.replace("<*>", "");
+  });
+
 /** Autenrieth's entries (type="main") whose headwords `wanted` accepts. */
 export function parseAutenrieth(xml: string, wanted: (key: string) => boolean): LexiconEntry[] {
   const out: LexiconEntry[] = [];
   let total = 0;
-  for (const [, tag, inner] of xml.matchAll(/<entryFree\b([^>]*)>([^]*?)<\/entryFree>/gu)) {
+  for (const [, tag, inner] of repairAutenrieth(xml).matchAll(/<entryFree\b([^>]*)>([^]*?)<\/entryFree>/gu)) {
     total++;
     const key = attribute(tag!, "key");
     const keys = [headwordKey(keyWord(key))];

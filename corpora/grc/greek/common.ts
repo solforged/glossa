@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { pack as greek } from "../../../packs/grc";
 import { agdtMorph, type AgdtWord } from "../../../packs/grc/build/agdt";
 import { GRC_CACHE } from "../../../packs/grc/build/sources";
+import { lemmaSpelling } from "../../../packs/grc/build/spellings";
 import type { Analysis, Work } from "../../../scripts/core/types";
 
 /** The reader's cache: the dictionaries and the Wiktionary dump, and each collection's sources under its id. */
@@ -26,9 +27,10 @@ export interface CollectionBuild {
   summary: string[];
 }
 
-/** Counts a token of `lemma`. */
+/** Counts a token of `lemma`, under the spelling the reader lists it in (spellings.ts). */
 export const countLemma = (counts: Map<string, number>, lemma: string): void => {
-  counts.set(lemma, (counts.get(lemma) ?? 0) + 1);
+  const listed = lemmaSpelling(lemma);
+  counts.set(listed, (counts.get(listed) ?? 0) + 1);
 };
 
 /** Morphologies already checked for English labels. */
@@ -44,5 +46,6 @@ export function analysis(token: AgdtWord, segment?: string): Analysis {
     greek.describeMorph(morph); // Throws on any word class, feature or value without an English label.
     labelled.add(morph);
   }
-  return segment === undefined ? [token.lemma, morph, "e"] : [token.lemma, morph, "e", segment];
+  const lemma = lemmaSpelling(token.lemma);
+  return segment === undefined ? [lemma, morph, "e"] : [lemma, morph, "e", segment];
 }

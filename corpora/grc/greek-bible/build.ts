@@ -16,8 +16,9 @@ import * as septuagint from "./septuagint/build";
 import { site } from "./site";
 
 const state: BibleState = { labelled: new Set(), paradigms: new ParadigmBuilder() };
-const lxx = await septuagint.build(state);
+// The New Testament first: its names, accented, are how the Septuagint's are spelled.
 const nt = await newTestament.build(state);
+const lxx = await septuagint.build(state, nt.names);
 const works = [...lxx.works, ...nt.works];
 if (site.works.map((w) => w.slug).join() !== works.map((w) => w.slug).join()) throw new Error("The site lists other works than those built");
 // Where both Testaments have a lemma, the New Testament's Dodson entries and gloss come first (mergeLookups).
