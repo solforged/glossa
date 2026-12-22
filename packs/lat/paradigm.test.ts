@@ -69,6 +69,20 @@ describe("morphCells", () => {
     expect(morphCells("VERB Aspect=Prosp|Case=Abl|VerbForm=Sup")).toEqual(["sup|b"]);
   });
 
+  test("files the Index Thomisticus's passive prospective participle under the gerundive, the active under the future participle", () => {
+    // dicendum, and a deponent's loquendi; dicturum; futurum, which has no voice.
+    expect(morphCells("VERB Aspect=Prosp|Case=Nom|Gender=Neut|Number=Sing|VerbForm=Part|Voice=Pass")).toEqual(["gdv|nsn"]);
+    expect(morphCells("VERB Aspect=Prosp|Case=Gen|Deponent=Yes|Gender=Neut|Number=Sing|VerbForm=Part|Voice=Pass")).toEqual(["gdv|gsn"]);
+    expect(morphCells("VERB Aspect=Prosp|Case=Acc|Degree=Pos|Gender=Masc|Number=Sing|VerbForm=Part|Voice=Act")).toEqual(["pfut|asm"]);
+    expect(morphCells("AUX Aspect=Prosp|Case=Nom|Degree=Pos|Gender=Neut|Number=Sing|VerbForm=Part")).toEqual(["pfut|nsn"]);
+  });
+
+  test("gives a pronoun without a number the cells of both, as the reflexive has one form for them", () => {
+    expect(morphCells("PRON Case=Acc|Person=3|PronType=Prs|Reflex=Yes")).toEqual(["|as", "|ap"]);
+    expect(morphCells("PRON Case=Dat|Number=Sing|Person=3|PronType=Prs|Reflex=Yes")).toEqual(["|ds"]);
+    expect(morphCells("NOUN Case=Acc")).toEqual([]);
+  });
+
   test("leaves uninflected classes without a table", () => {
     expect(paradigmKind("ADV Degree=Pos")).toBeUndefined();
     expect(paradigmKind("NUM NumType=Card|Number=Plur")).toBeUndefined();

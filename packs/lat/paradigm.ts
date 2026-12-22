@@ -66,10 +66,10 @@ function finiteTense(tense: string, aspect: string): string | undefined {
 /**
  * Table cells for an analysis, e.g. "NOUN Case=Acc|Number=Sing" → ["|as"], "VERB Aspect=Perf|Mood=Ind|Number=Sing|
  * Person=3|Tense=Past|VerbForm=Fin|Voice=Act" → ["act|perf_ind_3sg"]. An ambiguous analysis ("Gender=Fem,Masc,Neut")
- * gives one cell per reading; an incomplete one gives none.
+ * gives one cell per reading; an incomplete one gives none, but a pronoun without a number has both.
  */
 export function morphCells(morph: string): string[] {
-  const { feats } = parseMorph(morph);
+  const { upos, feats } = parseMorph(morph);
   const kind = paradigmKind(morph);
   const codes = (name: string, table: Record<string, string>) =>
     (feats[name] ?? []).map((value) => table[value]).filter((code): code is string => code !== undefined);
@@ -78,7 +78,8 @@ export function morphCells(morph: string): string[] {
   const numbers = codes("Number", NUMBER);
   const genders = codes("Gender", GENDER);
   const nominal = (mode: string) => combine([`${mode}|`], cases, numbers, genders);
-  if (kind === "noun") return combine(["|"], cases, numbers);
+  // The reflexive has one form for both numbers, and the Index Thomisticus gives it none (sē, sibi, suī).
+  if (kind === "noun") return combine(["|"], cases, upos === "PRON" && !numbers.length ? ["s", "p"] : numbers);
   if (kind === "adj") {
     const degrees = codes("Degree", DEGREE);
     return combine(degrees.length ? degrees : ["pos"], nominal(""));
@@ -91,8 +92,10 @@ export function morphCells(morph: string): string[] {
   if (verbForm === "Sup") return combine(["sup|"], cases.filter((c) => c === "a" || c === "b"));
   if (verbForm === "Gdv") return nominal("gdv");
   if (verbForm === "Part") {
-    const mode = aspect === "Perf" ? "pperf" : aspect === "Prosp" ? "pfut" : "ppres";
-    return nominal(mode);
+    // The Index Thomisticus files the gerundive, and the gerund as its neuter singular, as the passive participle of
+    // the prospective aspect (dīcendum, loquendī); the active one is the future participle (dictūrus, locūtūrus).
+    const prospective = one("Voice") === "Pass" ? "gdv" : "pfut";
+    return nominal(aspect === "Perf" ? "pperf" : aspect === "Prosp" ? prospective : "ppres");
   }
   const voice = !feats.Deponent && one("Voice") === "Pass" ? "pass" : "act";
   if (verbForm === "Inf") {
