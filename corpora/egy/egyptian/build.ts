@@ -150,7 +150,7 @@ interface Parsed {
 }
 
 const parsed: Parsed[] = [];
-for (const { slug } of site.works as { slug: WorkSlug }[]) {
+for (const { slug } of site.works as readonly { slug: WorkSlug }[]) {
   const rows = sentenceRows(workSentences(slug, await readText(slug))).map((row) => ({
     row,
     tokens: row.items.flatMap((item) => (item.kind === "word" && item.word.text !== "[…]" ? [token(item.word)] : [])),
