@@ -12,7 +12,7 @@ import { abridge } from "../../../scripts/core/abridge";
 import { pack as greek } from "../index";
 import { looseKey, unaccent } from "../spelling";
 import { chooseGloss } from "./gloss";
-import { bareKey, HeadwordIndex, type Found } from "./headwords";
+import { bareKey, HeadwordIndex, ownWord, type Found } from "./headwords";
 import { headwordForm, parseAutenrieth, parseLiddell, parseLsj, type LexiconEntry } from "./lexica";
 import { esc } from "../../../scripts/core/html";
 
@@ -121,11 +121,11 @@ export async function lookUpLemmas({
   const accentOnly = new Set<string>();
   const noEntry: string[] = [];
   for (const lemma of lemmas) {
-    const search = (word: string) => dictionaries.flatMap(({ id, index }) => {
+    const search = (word: string) => ownWord(word, dictionaries.flatMap(({ id, index }) => {
       if (id === "autenrieth" && !homericKeys.has(looseKey(lemma))) return [];
       const hit = index.find(word);
       return hit ? [{ id, found: hit }] : [];
-    });
+    }), dictionaries.map(({ index }) => index));
     let found = search(lemma);
     let elsewhere = false;
     for (const headword of found.length ? [] : related?.(lemma) ?? []) {
@@ -134,7 +134,7 @@ export async function lookUpLemmas({
       if (elsewhere) break;
     }
     const first = found[0];
-    const head = first && (elsewhere || first.found.how === "accent")
+    const head = first && (elsewhere || found.every(({ found: hit }) => hit.how === "accent"))
       ? headwordForm(first.found.entries[0]!.article).normalize("NFC")
       : undefined;
     lookups.set(lemma, { found, ...(head && head !== lemma ? { via: head } : {}) });

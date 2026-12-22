@@ -4,8 +4,7 @@
 // with the oldest sense.
 import type { Sense } from "../../../src/lib/dict";
 import { italicGloss } from "../../../src/lib/gloss";
-import { headwordKey } from "../spelling";
-import type { Found } from "./headwords";
+import { type Found, spelling } from "./headwords";
 import { headwordForm, type LexiconEntry } from "./lexica";
 
 /** A sense that sends the reader to a part of another word's article: "v. πρότερος B." */
@@ -37,8 +36,6 @@ const plain = (html: string): string =>
 
 const capitalized = (word: string): boolean => /^\p{Lu}/u.test(word);
 const unaccented = (word: string): string => word.normalize("NFD").replace(/[\u0300\u0301\u0342]/gu, "").normalize("NFC");
-/** A headword's key without the iota subscript, which editions and dictionaries write and leave out (θνῄσκω, θνήσκω). */
-const spelling = (word: string): string => headwordKey(word).normalize("NFD").replace(/\u0345/gu, "");
 
 /** The English words of a translation that tell its sense, cut to a stem. */
 const senseWords = (text: string): string[] =>
@@ -91,20 +88,15 @@ const length = (entry: LexiconEntry): number => sensesOf(entry).reduce((n, sense
 
 /**
  * The article of each dictionary that is the lemma's own: of a dictionary's homographs the longest (λέγω "say" rather
- * than "lay" or "gather"), among those spelled with the lemma's capital and accents. A dictionary that only has a
- * word accented otherwise (νομός for νόμος) is left out where another has the word itself; an unaccented lemma, an
- * enclitic, is accented by the dictionaries as they please. Where the lemma's article only sends to a part of another
- * ("πρῶτος: v. πρότερος B."), that part is the lemma's.
+ * than "lay" or "gather"), among those spelled with the lemma's capital and accents; an unaccented lemma, an enclitic,
+ * is accented by the dictionaries as they please. Where the lemma's article only sends to a part of another ("πρῶτος:
+ * v. πρότερος B."), that part is the lemma's.
  */
 function ownArticles(lemma: string, found: readonly { id: string; found: Found }[]): { id: string; senses: Sense[] }[] {
   const enclitic = lemma === unaccented(lemma);
   const written = (word: string) => (enclitic ? unaccented(word) : word).normalize("NFC").toLowerCase();
-  const spelled = found.map(({ id, found: { entries } }) => ({
-    id, entries, exact: enclitic ? entries : entries.filter((entry) => entry.keys.some((key) => spelling(key) === spelling(lemma))),
-  }));
-  const anyExact = spelled.some((dictionary) => dictionary.exact.length);
-  return spelled.flatMap(({ id, entries, exact }) => {
-    if (anyExact && !exact.length) return [];
+  return found.flatMap(({ id, found: { entries } }) => {
+    const exact = enclitic ? entries : entries.filter((entry) => entry.keys.some((key) => spelling(key) === spelling(lemma)));
     let candidates = exact.length ? exact : entries;
     for (const own of [
       (entry: LexiconEntry) => capitalized(headwordForm(entry.article)) === capitalized(lemma),
