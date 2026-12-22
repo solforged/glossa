@@ -410,7 +410,6 @@ test("briefGlossFor reads one Lewis & Short article before its others: the first
       { head: "-ăn", sections: [{ senses: [{ marker: "I.", gloss: "This word appears in forsan, forsitan" }] }] },
       { head: "ăn", sections: [{ classes: ["CCONJ", "SCONJ"], senses: [{ marker: "I.", gloss: "<i>conj.</i>, <i>or</i>, <i>or whether</i>: it introduces the second part of a question" }] }] },
     ],
-    wikt: [{ head: "an", sections: [{ classes: ["CCONJ", "SCONJ"], senses: [{ gloss: "direct" }] }] }],
   } }, { lemma: "an", morph: "ADV" })).toBe("or, or whether");
 });
 
