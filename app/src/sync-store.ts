@@ -47,7 +47,12 @@ type CardState = Times & {
 /** Where this device's text has an item whose words moved since it was saved (see USER_DB_SCHEMA); never synced. */
 type Placement = { origin: string | null; placed: number | null };
 
-export type StoredCard = CardIdentity & CardState & Placement & { id: number };
+/** The name a card was saved under, when a rebuild has respelled its entry since (renames.ts); never synced apart. */
+type Naming = { saved_lemma: string | null; saved_homograph: string | null };
+
+export type StoredCard = CardIdentity & CardState & Placement & Naming & { id: number };
+
+type TimedCard = CardState & { edited_at: number; scheduled_at: number };
 
 /** What a highlight holds beyond its stable id: the part that syncs as its value. */
 export type HighlightState = Times & {
@@ -82,16 +87,17 @@ const CURSOR = "sync_cursor";
 const PUSHED_THROUGH = "sync_pushed_through";
 /** The earliest time of a merged record the server does not hold yet. */
 const RESEND = "sync_resend";
-const CARD_WHERE = "lang = ? AND lemma = ? AND homograph = ? AND corpus_id = ? AND work_slug = ? AND kind = ? "
-  + "AND (origin = ? OR (origin IS NULL AND cite = ? AND tok_idx = ?))";
+const CARD_WHERE = "lang = ? AND COALESCE(saved_lemma, lemma) = ? AND COALESCE(saved_homograph, homograph) = ? "
+  + "AND corpus_id = ? AND work_slug = ? AND kind = ? AND (origin = ? OR (origin IS NULL AND cite = ? AND tok_idx = ?))";
 const CARD_STATE_COLUMNS = "morph_ud, user_note, due_at, stability, difficulty, reviewed_at, created_at, quote, edited_at, scheduled_at";
 const HIGHLIGHT_STATE_COLUMNS = "lang, corpus_id, work_slug, start_cite, start_tok, end_cite, end_tok, note, tags_json, review_state, due_at, stability, difficulty, reviewed_at, created_at, quote, side, edited_at, scheduled_at";
 
-/** The card with the anchor it was saved with, by which every device knows it. */
-function savedCard<T extends CardIdentity & { origin: string | null }>(c: T): T {
-  if (c.origin === null) return c;
-  const [cite, tok_idx] = JSON.parse(c.origin) as [string, number];
-  return { ...c, cite, tok_idx };
+/** The card with the name and anchor it was saved with, by which every device knows it. */
+function savedCard<T extends CardIdentity & Naming & { origin: string | null }>(c: T): T {
+  const named = c.saved_lemma === null ? c : { ...c, lemma: c.saved_lemma, homograph: c.saved_homograph! };
+  if (named.origin === null) return named;
+  const [cite, tok_idx] = JSON.parse(named.origin) as [string, number];
+  return { ...named, cite, tok_idx };
 }
 
 /** The highlight with the anchor it was saved with, by which every device knows it. */
@@ -255,8 +261,9 @@ export function collectChanges(sql: SyncSql, after: number): SyncItem[] {
   )) {
     items.push({ kind: "grammar", key: JSON.stringify([r.lang, r.feat]), value: String(r.status), at: r.updated_at });
   }
-  for (const r of sql.rows<CardIdentity & CardState & { origin: string | null; changed_at: number }>(
-    `SELECT lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, ${CARD_STATE_COLUMNS}, origin, changed_at
+  for (const r of sql.rows<CardIdentity & CardState & Naming & { origin: string | null; changed_at: number }>(
+    `SELECT lang, lemma, homograph, corpus_id, work_slug, cite, tok_idx, kind, ${CARD_STATE_COLUMNS}, saved_lemma, saved_homograph,
+       origin, changed_at
      FROM cards WHERE changed_at > ?`,
     [after],
   )) {
@@ -435,6 +442,44 @@ function mergedAt(sql: SyncSql, more: boolean, mine: number, theirs: number): nu
   return at;
 }
 
+/** Each half of a card from the side that wrote it last; `newer` says whether `theirs` wins a tie. */
+function mergedCard(mine: TimedCard, theirs: TimedCard, newer: boolean): CardState {
+  const words = later(theirs.edited_at, mine.edited_at, newer) ? theirs : mine;
+  const review = later(theirs.scheduled_at, mine.scheduled_at, newer) ? theirs : mine;
+  return {
+    morph_ud: words.morph_ud,
+    user_note: words.user_note,
+    created_at: words.created_at,
+    quote: words.quote ?? theirs.quote ?? mine.quote,
+    edited_at: words.edited_at,
+    due_at: review.due_at,
+    stability: review.stability,
+    difficulty: review.difficulty,
+    reviewed_at: review.reviewed_at,
+    scheduled_at: review.scheduled_at,
+  };
+}
+
+/** Folds one card into another on the same word, which a rebuild made one; the dropped name is deleted everywhere. */
+export function mergeCards(sql: SyncSql, keepId: number, dropId: number): void {
+  const read = (id: number) => sql.rows<StoredCard & { changed_at: number | null }>("SELECT * FROM cards WHERE id = ?", [id])[0]!;
+  const keep = read(keepId);
+  const drop = read(dropId);
+  const [at, dropAt] = [keep.changed_at ?? 0, drop.changed_at ?? 0];
+  const mine = timedCard(keep, at);
+  const theirs = timedCard(drop, dropAt);
+  const newer = supersedes(sql, { value: cardValue(theirs), at: dropAt }, { value: cardValue(mine), at });
+  const saved = savedCard(keep);
+  writeCard(sql, cardKey(saved), saved, mergedCard(mine, theirs, newer), Math.max(at, dropAt) + 1, keepId);
+  sql.exec("UPDATE cards SET placed = ? WHERE id = ?", [keep.placed, keepId]);
+  sql.exec("DELETE FROM cards WHERE id = ?", [dropId]);
+  // Just past the dropped card as it stands, so a later change made to it elsewhere still brings it back to be folded.
+  sql.exec(
+    "INSERT INTO card_tombstones (key, at) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET at = excluded.at",
+    [cardKey(savedCard(drop)), dropAt + 1],
+  );
+}
+
 /** Leaves `placed` NULL, for the worker to find the word in this device's text. A state without a quote keeps ours. */
 function writeCard(
   sql: SyncSql, key: string, card: CardIdentity, state: CardState, at: number, existingId?: number, preferredId?: number,
@@ -490,20 +535,7 @@ function applyCard(sql: SyncSql, change: Extract<Change, { kind: "card" }>): boo
   const theirs = timedCard(change.state, change.at, change.state.user_note === local.user_note);
   const mine = timedCard(local, at);
   const newer = supersedes(sql, { value: cardValue(theirs), at: change.at }, { value: cardValue(mine), at });
-  const words = later(theirs.edited_at, mine.edited_at, newer) ? theirs : mine;
-  const review = later(theirs.scheduled_at, mine.scheduled_at, newer) ? theirs : mine;
-  const merged: CardState = {
-    morph_ud: words.morph_ud,
-    user_note: words.user_note,
-    created_at: words.created_at,
-    quote: words.quote ?? theirs.quote ?? mine.quote,
-    edited_at: words.edited_at,
-    due_at: review.due_at,
-    stability: review.stability,
-    difficulty: review.difficulty,
-    reviewed_at: review.reviewed_at,
-    scheduled_at: review.scheduled_at,
-  };
+  const merged = mergedCard(mine, theirs, newer);
   const shared = (c: CardState) => cardValue({ ...c, quote: null, edited_at: null, scheduled_at: null });
   const next = mergedAt(sql, shared(merged) !== shared(theirs), at, change.at);
   if (next === at && cardValue(merged) === cardValue(mine)) return false;
@@ -631,9 +663,24 @@ export function readSyncMeta(sql: SyncSql): { cursor: number; pushedThrough: num
   return { cursor: readMetaNumber(sql, CURSOR), pushedThrough: readMetaNumber(sql, PUSHED_THROUGH) };
 }
 
-/** The next sync pushes every item again at the time it changed, so quotes just filled in reach the server. */
+/**
+ * The next sync pushes every item again at the time it changed, so quotes just filled in and words just respelled reach
+ * the server. Marked as owed, so that the last page of a sync under way does not count them pushed.
+ */
 export function repushAll(sql: SyncSql): void {
   writeMetaNumber(sql, PUSHED_THROUGH, 0);
+  writeMetaNumber(sql, RESEND, 1);
+}
+
+/** The words pulled items name, as `lang\0lemma\0homograph`, for moving those this device's texts spell otherwise. */
+export function itemWords(items: readonly SyncItem[]): Set<string> {
+  const words = new Set<string>();
+  for (const item of items) {
+    const change = parseItem(item);
+    const word = change?.kind === "vocab" ? change : change?.kind === "card" ? change.card : null;
+    if (word) words.add(`${word.lang}\0${word.lemma}\0${word.homograph}`);
+  }
+  return words;
 }
 
 /** Starts over: the next sync pushes every change and pulls every item, as for an account new to this user.db. */

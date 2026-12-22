@@ -45,6 +45,11 @@ export class Outputs {
     this.public = join(this.root, "public");
   }
 
+  /** Which word class of each lemma the reader's published lexicons leave unmarked (`Concordance.write`). */
+  get pins(): string {
+    return join(corpusDir(this.id), "unmarked.tsv");
+  }
+
   /** The short glosses the reader's language gives itself. */
   async glosses(): Promise<NonNullable<LanguagePack["glosses"]>> {
     const { pack } = (await import(join(ROOT, "packs", READERS[readerId(this.id)].pack, "index.ts"))) as { pack: LanguagePack };
@@ -158,18 +163,24 @@ export class Concordance {
    * Writes lexicon.json. `glossFor` gives a lemma's full gloss; the lexicon keeps 70 characters, and none when the gloss
    * is a grammar note, a cross-reference or a page number rather than a meaning (src/lib/gloss.ts). The language's own
    * glosses (LanguagePack.glosses) come before either.
+   *
+   * `classFor` tells a spelling's words apart: the commonest goes unmarked, the rest carry its key as their homograph
+   * number. Saved words are keyed by both, so the class once unmarked stays so however the counts change; outputs.pins,
+   * which is committed, records it.
    */
   async write(
     outputs: Outputs,
     glossFor: (lemma: string, morph: string) => string,
-    classFor: (lemma: string, morph: string) => string | undefined = () => "",
+    classFor?: (lemma: string, morph: string) => string | undefined,
   ): Promise<void> {
     const glosses = await outputs.glosses();
     const lexicon: LemmaStat[] = [];
+    const pins = classFor && await readPins(outputs.pins);
+    let pinned = 0;
     for (const [lemma, buckets] of this.lemmas) {
       const groups = new Map<string, LemmaBucket & { classes: Set<string>; morphCount: number }>();
       for (const bucket of buckets.values()) {
-        const keys = new Set(bucket.morphs.map((morph) => classFor(lemma, morph)));
+        const keys = new Set(bucket.morphs.map((morph) => classFor ? classFor(lemma, morph) : ""));
         // An unannotated reading must agree on the homograph, not merely its spelling.
         if (keys.size !== 1 || keys.has(undefined)) continue;
         const key = [...keys][0]!;
@@ -192,6 +203,14 @@ export class Concordance {
         ([keyA, a], [keyB, b]) =>
           b.count - a.count || (keyA < keyB ? -1 : keyA > keyB ? 1 : 0),
       );
+      const unmarked = pins?.get(lemma);
+      if (unmarked) {
+        const at = sortedGroups.findIndex(([, group]) => unmarked.some((upos) => group.classes.has(upos)));
+        if (at > 0) sortedGroups.unshift(...sortedGroups.splice(at, 1));
+      } else if (pins && sortedGroups.length) {
+        pins.set(lemma, [...sortedGroups[0]![1].classes].sort());
+        pinned++;
+      }
       let first = true;
       for (const [key, group] of sortedGroups) {
         const { upos } = parseMorph(group.morph);
@@ -216,7 +235,20 @@ export class Concordance {
         || ((a.homograph ?? "") < (b.homograph ?? "") ? -1 : (a.homograph ?? "") > (b.homograph ?? "") ? 1 : 0),
     );
     await Bun.write(join(outputs.data, "lexicon.json"), JSON.stringify(lexicon));
+    if (pinned) {
+      const lines = [...pins!].sort(([a], [b]) => (a < b ? -1 : 1)).map(([lemma, classes]) => `${lemma}\t${classes.join(" ")}\n`);
+      await writeFileAtomic(outputs.pins, lines.join(""));
+    }
   }
+}
+
+async function readPins(path: string): Promise<Map<string, string[]>> {
+  const file = Bun.file(path);
+  const text = await file.exists() ? await file.text() : "";
+  return new Map(text.split("\n").filter(Boolean).map((line) => {
+    const [lemma, classes] = line.split("\t") as [string, string];
+    return [lemma, classes.split(" ")];
+  }));
 }
 
 /** At most 70 characters, cut between words. */

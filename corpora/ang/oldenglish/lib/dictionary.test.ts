@@ -258,7 +258,7 @@ test("the concordance keeps a poem-only homograph and prefers prose for a shared
   concordance.addWork("beowulf", [{ id: "1", sides: { ang: [{ key: "s", kind: "stanza", lines: [[["in", [0]], " ", ["to", [1]]]] }] } }], poemAnalyses);
   const dir = await mkdtemp(join(tmpdir(), "ang-concordance-"));
   try {
-    await concordance.write({ data: dir, glosses: async () => ({}) } as unknown as Outputs, glossFor, classFor);
+    await concordance.write({ data: dir, pins: join(dir, "unmarked.tsv"), glosses: async () => ({}) } as unknown as Outputs, glossFor, classFor);
     const lexicon = await Bun.file(join(dir, "lexicon.json")).json() as LemmaStat[];
     expect(lexicon.filter(({ lemma }) => lemma === "in").map(({ classes, gloss, works }) => ({ classes, gloss, works }))).toEqual([
       { classes: ["ADP"], gloss: "Within.", works: { beowulf: 1 } },

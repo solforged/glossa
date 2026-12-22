@@ -208,7 +208,11 @@ CREATE TABLE IF NOT EXISTS cards (
   -- [cite, tok_idx] it was saved with, which is still its identity in sync. Stays on this device.
   origin TEXT,
   -- Whether quote was found at cite and tok_idx: NULL not checked yet, 0 not found. Stays on this device.
-  placed INTEGER
+  placed INTEGER,
+  -- lemma and homograph name the entry as the texts on this device spell it. When a rebuild respelled it, these keep the
+  -- name the card was saved with, which is still its identity in sync (app/src/renames.ts).
+  saved_lemma TEXT,
+  saved_homograph TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_cards_lemma ON cards(lang, lemma, homograph);
 
@@ -387,7 +391,7 @@ export function ensureUserDbSchema(
     if (!highlightCols.has("introduced_at")) adapter.exec("ALTER TABLE highlights ADD COLUMN introduced_at INTEGER");
     // Left NULL: the worker fills them in from the installed texts (placeSavedItems in db.worker.ts).
     for (const [table, columns] of [
-      ["cards", ["quote TEXT", "origin TEXT", "placed INTEGER"]],
+      ["cards", ["quote TEXT", "origin TEXT", "placed INTEGER", "saved_lemma TEXT", "saved_homograph TEXT"]],
       ["highlights", ["quote TEXT", "origin TEXT", "placed INTEGER"]],
       ["progress", ["quote TEXT", "finished INTEGER NOT NULL DEFAULT 0"]],
       ["bookmarks", ["quote TEXT"]],

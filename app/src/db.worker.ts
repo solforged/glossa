@@ -95,11 +95,13 @@ import {
   glossaryPage, indexGlossary, lemmaConcordance, searchWorkHits, searchWorks, type GlossaryIndex,
   type ReferenceEdition, type SearchNote,
 } from "./reference-query";
+import { renameSavedWords } from "./renames";
 import { createStorageGate } from "./storage-gate";
 import {
   applyItems,
   cardKey,
   collectChanges,
+  itemWords,
   deleteCard as deleteCardRow,
   deleteHighlight as deleteHighlightRow,
   readSyncMeta,
@@ -980,6 +982,30 @@ function placeSavedItems(): void {
     throw err;
   }
   if (quoted) repushAll(syncSqlOf(userDb));
+}
+
+/** The installed corpus packs and their versions, as of the last time saved words were moved to their entries. */
+const WORDS_CHECKED = "words_checked";
+const corpusVersions = (): string[] =>
+  queryRows<{ file: string; sha256: string }>(userDb, "SELECT file, sha256 FROM installed_packs WHERE kind = 'corpus'")
+    .map((p) => `${p.file}:${p.sha256}`);
+const markWordsChecked = (): void =>
+  execSql(userDb, "INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", [WORDS_CHECKED, corpusVersions().join(" ")]);
+/** Whether a corpus has been installed or replaced since, by this app or an older one. */
+function wordsUnchecked(): boolean {
+  const checked = new Set(queryOne<{ v: string }>(userDb, "SELECT v FROM meta WHERE k = ?", [WORDS_CHECKED])?.v.split(" "));
+  return corpusVersions().some((version) => !checked.has(version));
+}
+
+/** Moves saved words whose entries the installed texts now spell differently (renames.ts); `pulled` limits to those. */
+function moveSavedWords(pulled?: ReadonlySet<string>): void {
+  const editions = queryRows<{ file: string; pack_id: string }>(userDb, "SELECT file, pack_id FROM installed_packs WHERE kind = 'corpus'")
+    .filter((p) => hasPackFile(p.file))
+    .map((p) => ({ reader: p.pack_id, lang: getPackMeta(p.file).lang_code!, db: syncSqlOf(getPackDb(p.file)) }));
+  const { moved, unresolved } = renameSavedWords(syncSqlOf(userDb), editions, spellingForLang, pulled);
+  if (unresolved) console.warn(`[glossa] ${unresolved} saved words have no single entry in these texts and were left as they were`);
+  if (moved) invalidateFormSearchCache();
+  if (!pulled) markWordsChecked();
 }
 
 /** Checks a reader's saved items against the text just installed for it. */
@@ -1929,6 +1955,7 @@ async function openOpfsStorage(waitForLock: boolean, abortOnPause = false): Prom
   if (freshPool) pruneLookupLog(userDb);
   try {
     placeSavedItems();
+    if (wordsUnchecked()) moveSavedWords();
   } catch (err) {
     // A damaged text must not lock the learner out of user.db; its items stay unchecked and are tried again next time.
     console.warn("[glossa] could not check saved items against their texts:", err);
@@ -2039,6 +2066,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     await syncReaderSiteMeta(reader.id, reader.siteFile, reader.siteSha256, packsBaseUrl);
     return runExclusive(() => {
       cleanupMovedStandalonePacks(reader.id);
+      if (wordsUnchecked()) moveSavedWords();
       return listInstalledPacks();
     });
   },
@@ -2052,6 +2080,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
     await syncReaderSiteMeta(readerId, siteFile, siteSha256, packsBaseUrl);
     return runExclusive(() => {
       cleanupMovedStandalonePacks(readerId);
+      if (wordsUnchecked()) moveSavedWords();
       return listInstalledPacks();
     });
   },
@@ -2090,6 +2119,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
         "UPDATE installed_packs SET sha256 = ?, bytes = ?, installed_at = ? WHERE file = ?",
         [aggSha, dbBytes, Date.now(), corpusFile],
       );
+      // Taking a collection away respells nothing.
+      markWordsChecked();
     }
     return listInstalledPacks();
   },
@@ -3068,6 +3099,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       placed: null,
       edited_at: null,
       scheduled_at: null,
+      saved_lemma: null,
+      saved_homograph: null,
     }, deletedAt, Date.now());
     placeSavedItems();
     const row = queryOne<CardRow>(userDb, `SELECT ${CARD_COLUMNS} FROM cards WHERE id = ?`, [id])!;
@@ -4896,6 +4929,8 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       invalidateFormSearchCache();
       // A pulled card or phrase was saved in the other device's text, which may be cut differently from this one's.
       placeSavedItems();
+      // And its word may be spelled as that device's text has it.
+      moveSavedWords(itemWords(items));
     }
     // A merge the server lacks, or a repaired phrase, lowered what counts as pushed.
     const resend = pushedThrough !== undefined && readSyncMeta(sql).pushedThrough < pushedThrough;
@@ -5000,6 +5035,7 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
       userDb = next;
     }
     placeSavedItems();
+    moveSavedWords();
     invalidateFormSearchCache();
     return buildBootInfo();
   },

@@ -547,7 +547,7 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
     conc.addWork(w1.slug, w1.rows, w1.analyses);
     conc.addWork(w2.slug, w2.rows, w2.analyses);
     const lexiconPath = join(dir, "lexicon.json");
-    const fakeOutputs = { data: dir, public: dir, glosses: async () => ({}) } as unknown as Outputs;
+    const fakeOutputs = { data: dir, public: dir, pins: join(dir, "unmarked.tsv"), glosses: async () => ({}) } as unknown as Outputs;
     await conc.write(
       fakeOutputs,
       (lemma, morph) => (lemma === "vit" ? (morph.startsWith("PRON") ? "we two" : "wisdom") : "want"),
@@ -1557,12 +1557,12 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
     concA.addWork(wPron.slug, wPron.rows, wPron.analyses);
     // A gloss the language gives itself leads the reader's, for its own word class only.
     const glosses = async () => ({ "vit NOUN": "wit" });
-    await concA.write({ data: dirA, public: dirA, glosses } as unknown as Outputs, glossFor, classFor);
+    await concA.write({ data: dirA, public: dirA, pins: join(dirA, "unmarked.tsv"), glosses } as unknown as Outputs, glossFor, classFor);
 
     const concB = new Concordance(sides);
     concB.addWork(wPron.slug, wPron.rows, wPron.analyses);
     concB.addWork(wNoun.slug, wNoun.rows, wNoun.analyses);
-    await concB.write({ data: dirB, public: dirB, glosses } as unknown as Outputs, glossFor, classFor);
+    await concB.write({ data: dirB, public: dirB, pins: join(dirB, "unmarked.tsv"), glosses } as unknown as Outputs, glossFor, classFor);
 
     const lexA = (await Bun.file(join(dirA, "lexicon.json")).json()) as LemmaStat[];
     const lexB = (await Bun.file(join(dirB, "lexicon.json")).json()) as LemmaStat[];
