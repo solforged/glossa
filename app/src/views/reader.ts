@@ -25,6 +25,7 @@ import {
   renderManuscriptDivider,
   renderOpeningWitness,
   wireManuscriptInteractions,
+  type PageScan,
 } from "../manuscript";
 import type { ViewHost } from "../view-host";
 import { activeDisplayScript, applyDisplayScript, loadLanguagePack, readOriginalText } from "../packs";
@@ -583,6 +584,7 @@ export async function renderWorkView(
   })}
   <div class="${deskCls}" id="reading-desk">
     <main class="desk-main">
+      <div class="desk-width"></div>
       <div class="desk-inner">
         <header class="work-colophon">
           <div class="work-colophon-text">
@@ -679,8 +681,10 @@ export async function renderWorkView(
   const isRtlOrCjk = packRtl || isRtlFacing || pack.code === "lzh" || pack.code.startsWith("lzh-");
   const narrowThreshold = isRtlOrCjk ? 760 : 640;
   const deskMain = deskEl.querySelector<HTMLElement>(".desk-main")!;
+  // Observed on an empty strip as wide as the column: stacking changes the column's height, and an observer that
+  // resizes what it watches makes the browser report "ResizeObserver loop completed with undelivered notifications".
   const narrowObs = new ResizeObserver((entries) => deskMain.classList.toggle("is-narrow", entries[0]!.contentRect.width <= narrowThreshold));
-  narrowObs.observe(deskMain);
+  narrowObs.observe(deskMain.querySelector(".desk-width")!);
 
   const colHeadersEl = document.getElementById("col-headers");
   const sideById = new Map(meta.site.sides.map((s) => [s.id, s]));
@@ -3634,8 +3638,46 @@ export async function renderWorkView(
     },
   });
 
+  // Page scans of this work and, as they are turned past either end, of the works beside it in its collection.
+  const scanLists: Promise<{ src: string; title: string; cite: string }[]>[] = [];
+  const scansIn = (at: number) => scanLists[at] ??= db.call("getWorkRows", {
+    readerId, slug: siblings[at]!.slug, startOrd: 0, limit: Number.MAX_SAFE_INTEGER,
+  }).then(({ rows }) => rows.flatMap((row) => row.sourceUnits.flatMap(({ figure, label }) => {
+    if (!figure || !label) return [];
+    // A scan stands at the end of its page, whose text begins at the first row numbered like its own.
+    const page = row.cite.slice(0, row.cite.lastIndexOf(".") + 1);
+    return [{ src: figure.src, title: figure.alt, cite: rows.find((r) => r.cite.startsWith(page))!.cite }];
+  })));
+  const pageScan = async (at: number, i: number): Promise<PageScan> => {
+    const { src, title, cite } = (await scansIn(at))[i]!;
+    return {
+      src,
+      title,
+      async turn(step) {
+        let w = at;
+        let n = i + step;
+        let scans = await scansIn(w);
+        while (n < 0 || n >= scans.length) {
+          w += step;
+          if (!siblings[w]) return undefined;
+          scans = await scansIn(w);
+          n = step > 0 ? 0 : scans.length - 1;
+        }
+        return pageScan(w, n);
+      },
+      read() {
+        const other = siblings[at]!.slug;
+        if (other === slug) void goToCite(cite, "jump");
+        else location.hash = `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(other)}?cite=${encodeURIComponent(cite)}`;
+      },
+    };
+  };
   // Ordinary readers can also have facsimiles, including in later chunks.
-  const unwireManuscript = wireManuscriptInteractions(root);
+  const unwireManuscript = wireManuscriptInteractions(root, async (src) => {
+    const at = siblings.findIndex((w) => w.slug === slug);
+    const i = (await scansIn(at)).findIndex((scan) => scan.src === src);
+    return i < 0 ? undefined : pageScan(at, i);
+  });
 
   if (effectiveTargetCite) {
     void goToCite(effectiveTargetCite, restore ? "restore" : "link", restore?.offset);

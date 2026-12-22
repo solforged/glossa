@@ -909,7 +909,8 @@ function placeSavedItems(): void {
       const found = quoteAnchor(around, at);
       return { quote: found && encodeQuote(found), at: found && at };
     }
-    if (quoteHolds(around, at, quote)) return { quote: item.quote, at };
+    // The same words, as this text prints them: lists show the quote.
+    if (quoteHolds(around, at, quote)) return { quote: encodeQuote(quoteAnchor(around, at)!), at };
     const key = `${item.corpus_id}\0${workId}\0${side ?? ""}`;
     let text = texts.get(key);
     if (!text) texts.set(key, text = letterText(anchorRows(corpusFile, workId, side)));

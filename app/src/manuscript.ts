@@ -301,6 +301,50 @@ export function decorateManuscriptText(readerId: string | undefined, collectionI
 // ---------------------------------------------------------------------------------------------------------------
 // Witness and facsimile lightbox
 
+/** The scan of one printed page, in a run of them that can be turned through. */
+export interface PageScan {
+  src: string;
+  title: string;
+  /** The scan one page back or on; undefined past either end. */
+  turn(step: -1 | 1): Promise<PageScan | undefined>;
+  /** Shows this page's text. */
+  read(): void;
+}
+
+/** Where the print begins on a scan, as fractions of its width and height: zooming in starts there, not on the margin. */
+function printOrigin(img: HTMLImageElement): [x: number, y: number] {
+  const width = 240;
+  const height = Math.round(width * img.naturalHeight / img.naturalWidth);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d", { willReadFrequently: true })!;
+  context.drawImage(img, 0, 0, width, height);
+  const { data } = context.getImageData(0, 0, width, height);
+  // The edges of a scan carry shadows and the gutter.
+  const inset = Math.round(width / 12);
+  const light = (x: number, y: number) => {
+    const i = 4 * (y * width + x);
+    return data[i]! + data[i + 1]! + data[i + 2]!;
+  };
+  let paper = 0;
+  for (let y = inset; y < height - inset; y++) {
+    for (let x = inset; x < width - inset; x++) paper += light(x, y);
+  }
+  const ink = 0.75 * paper / ((height - 2 * inset) * (width - 2 * inset));
+  // The first column or row with ink in more than a speck of it.
+  const first = (along: number, across: number, at: (a: number, b: number) => number): number => {
+    for (let a = inset; a < along - inset; a++) {
+      let marks = 0;
+      for (let b = inset; b < across - inset; b++) {
+        if (at(a, b) < ink && ++marks > 3) return a / along;
+      }
+    }
+    return 0;
+  };
+  return [first(width, height, light), first(height, width, (y, x) => light(x, y))];
+}
+
 function openFigureLightbox(opts: {
   src: string;
   title: string;
@@ -309,7 +353,7 @@ function openFigureLightbox(opts: {
   kind: "monochrome" | "color";
   rotateA?: string;
   rotateB?: string;
-}): void {
+}, pageScan?: Promise<PageScan | undefined>): void {
   document.getElementById("cr-fig-lightbox")?.remove();
   const dlg = document.createElement("dialog");
   dlg.id = "cr-fig-lightbox";
@@ -322,6 +366,14 @@ function openFigureLightbox(opts: {
     <div class="fig-lb-head">
       <h2 class="fig-lb-title">${esc(opts.title)}</h2>
       <div class="fig-lb-controls">
+        <span class="fig-lb-turn" hidden>
+          <button type="button" class="hist-fig-btn" data-turn="-1" aria-label="Previous page" disabled>‹</button>
+          <button type="button" class="hist-fig-btn" data-turn="1" aria-label="Next page" disabled>›</button>
+        </span>
+        <span class="fig-lb-zoom" hidden>
+          <button type="button" class="hist-fig-btn" data-zoom="-1" aria-label="Zoom out" disabled>−</button>
+          <button type="button" class="hist-fig-btn" data-zoom="1" aria-label="Zoom in">+</button>
+        </span>
         ${rotBtn}
         <button type="button" class="scholia-close" id="fig-lb-close" aria-label="Close">×</button>
       </div>
@@ -335,6 +387,7 @@ function openFigureLightbox(opts: {
           ${opts.credit ? `<p class="hist-fig-credit">${esc(opts.credit)}</p>` : ""}
         </div>`
       : ""}
+    <div class="fig-lb-foot fig-lb-read" hidden><button type="button" class="hist-fig-btn">Go to this page in the text</button></div>
   </div>`;
   document.body.append(dlg);
 
@@ -352,31 +405,106 @@ function openFigureLightbox(opts: {
   const lbRot = dlg.querySelector<HTMLButtonElement>("#fig-lb-rot");
   const lbImg = dlg.querySelector<HTMLImageElement>("#fig-lb-img")!;
   lbImg.addEventListener("error", () => {
-    lbImg.replaceWith("Image unavailable. Check your connection and reopen the image.");
-  });
-  // Full-size scans need to be legible even on a narrow screen.
-  lbImg.addEventListener("load", () => {
-    if (lbImg.naturalWidth <= lbImg.clientWidth) return;
-    const zoom = document.createElement("button");
-    zoom.type = "button";
-    zoom.className = "hist-fig-btn";
-    zoom.textContent = "Full size";
-    zoom.addEventListener("click", () => {
-      const full = lbImg.classList.toggle("is-full-size");
-      zoom.textContent = full ? "Fit" : "Full size";
-    });
-    dlg.querySelector(".fig-lb-controls")!.prepend(zoom);
+    lbImg.alt = "Image unavailable. Check your connection and reopen the image.";
   });
   lbRot?.addEventListener("click", () => {
     const next = lbImg.classList.toggle("is-rotated");
     lbRot.setAttribute("aria-pressed", String(next));
     lbRot.textContent = next ? (opts.rotateB ?? "") : (opts.rotateA ?? "");
   });
+
+  // Zoom in steps from the whole page up to the scan's own pixels, so that it stays legible on a narrow screen.
+  const stage = dlg.querySelector<HTMLElement>(".fig-lb-stage")!;
+  const zoomButtons = dlg.querySelectorAll<HTMLButtonElement>("[data-zoom]");
+  let level = 0;
+  /** The width at each level, the first being the whole page; measured on leaving it. */
+  let widths: number[] = [];
+  const showPrint = () => {
+    const [x, y] = printOrigin(lbImg);
+    stage.scrollTo(x * lbImg.width, y * lbImg.height);
+  };
+  const zoom = (step: number) => {
+    if (level === 0) {
+      if (step < 0 || lbImg.naturalWidth <= lbImg.clientWidth) return;
+      widths = [lbImg.clientWidth];
+      for (let w = lbImg.clientWidth * 1.5; w < lbImg.naturalWidth * 0.9; w *= 1.5) widths.push(w);
+      widths.push(lbImg.naturalWidth);
+    }
+    const from = level;
+    // The line at the top stays at the top, and the middle of the view in the middle.
+    const x = (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth;
+    const y = stage.scrollTop / stage.scrollHeight;
+    level = Math.max(0, Math.min(widths.length - 1, level + step));
+    lbImg.classList.toggle("is-zoomed", level > 0);
+    lbImg.style.width = level ? `${widths[level]}px` : "";
+    zoomButtons[0]!.disabled = level === 0;
+    zoomButtons[1]!.disabled = level === widths.length - 1;
+    if (!level) return;
+    if (!from) showPrint();
+    else stage.scrollTo(x * stage.scrollWidth - stage.clientWidth / 2, y * stage.scrollHeight);
+  };
+  for (const button of zoomButtons) button.addEventListener("click", () => zoom(Number(button.dataset.zoom)));
+  lbImg.addEventListener("load", () => {
+    if (level) showPrint();
+    else if (lbImg.naturalWidth > lbImg.clientWidth) dlg.querySelector<HTMLElement>(".fig-lb-zoom")!.hidden = false;
+  });
+
+  // Turning pages.
+  const turnButtons = dlg.querySelectorAll<HTMLButtonElement>("[data-turn]");
+  let scan: PageScan | undefined;
+  /** The scans one page back and on, once they are known. */
+  let beside: (PageScan | undefined)[] = [];
+  const setScan = async (next: PageScan) => {
+    scan = next;
+    const found = await Promise.all([next.turn(-1), next.turn(1)]);
+    if (scan !== next) return;
+    beside = found;
+    turnButtons.forEach((button, i) => button.disabled = !found[i]);
+  };
+  const turn = async (i: 0 | 1) => {
+    const next = beside[i];
+    if (!next) return;
+    beside = [];
+    for (const button of turnButtons) button.disabled = true;
+    // The page stays up until the next has loaded, so the dialog keeps its size; a failure shows as `error` above.
+    const ahead = new Image();
+    ahead.src = next.src;
+    await ahead.decode().catch(() => {});
+    dlg.querySelector(".fig-lb-title")!.textContent = next.title;
+    lbImg.alt = next.title;
+    lbImg.src = next.src;
+    await setScan(next);
+  };
+  turnButtons.forEach((button, i) => button.addEventListener("click", () => void turn(i as 0 | 1)));
+  const read = dlg.querySelector<HTMLElement>(".fig-lb-read")!;
+  read.addEventListener("click", () => {
+    dlg.close();
+    scan!.read();
+  });
+  void pageScan?.then((found) => {
+    if (!found) return;
+    dlg.querySelector<HTMLElement>(".fig-lb-turn")!.hidden = false;
+    read.hidden = false;
+    return setScan(found);
+  });
+
+  dlg.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "+" || e.key === "=") zoom(1);
+    else if (e.key === "-") zoom(-1);
+    // Zoomed in, the arrows move about the page.
+    else if (level === 0 && (e.key === "ArrowLeft" || e.key === "ArrowRight")) void turn(e.key === "ArrowLeft" ? 0 : 1);
+    else return;
+    e.preventDefault();
+  });
   dlg.showModal();
 }
 
-/** Wires click-to-zoom lightboxes on witnesses and facsimiles inside `root`. */
-export function wireManuscriptInteractions(root: HTMLElement): () => void {
+/**
+ * Wires click-to-zoom lightboxes on witnesses and facsimiles inside `root`. `pageScan` finds the scanned page a
+ * clicked image shows, when it is one.
+ */
+export function wireManuscriptInteractions(root: HTMLElement, pageScan?: (src: string) => Promise<PageScan | undefined>): () => void {
   const onClick = (e: MouseEvent) => {
     const zoomTarget = (e.target as HTMLElement).closest<HTMLElement>("[data-zoom-src]");
     const src = zoomTarget?.dataset.zoomSrc;
@@ -389,7 +517,7 @@ export function wireManuscriptInteractions(root: HTMLElement): () => void {
       kind: zoomTarget.dataset.zoomKind === "color" ? "color" : "monochrome",
       rotateA: zoomTarget.dataset.zoomRotateA,
       rotateB: zoomTarget.dataset.zoomRotateB,
-    });
+    }, zoomTarget.matches(".hist-fig-btn") ? pageScan?.(src) : undefined);
   };
   root.addEventListener("click", onClick);
   return () => root.removeEventListener("click", onClick);

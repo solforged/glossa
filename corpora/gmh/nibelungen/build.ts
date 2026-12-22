@@ -19,7 +19,7 @@ import { ALIASES, LEMMAS, personalLemma } from "./lib/lemmas";
 import { parseLexicon, parseStanzas, type MhdbdbWord } from "./lib/mhdbdb";
 import { parseNeedler } from "./lib/needler";
 import { NAMES } from "./names";
-import { ADVENTURES, site } from "./site";
+import { site } from "./site";
 import { identification, nameArticles } from "../../../scripts/core/names";
 
 /** Share of the words that are not names whose lemma must have a Wright or Wiktionary entry. */
@@ -118,7 +118,7 @@ const stanzaOf = new Map(stanzas.map((stanza) => [stanza.n, stanza]));
 const works: Work[] = adventures.map((adventure, a) => {
   const analyses = new AnalysisTable();
   const notes: Record<string, string> = {};
-  const rows: Row[] = adventure.stanzas.map((english, s) => {
+  const rows: Row[] = adventure.stanzas.map((english) => {
     const stanza = stanzaOf.get(english.n)!;
     // MHDBDB's text is in lower case: a stanza's first word, a sentence's and a name take their capital.
     let sentence = true;
@@ -171,10 +171,7 @@ const works: Work[] = adventures.map((adventure, a) => {
       notes[key] = `<p>${note}</p>`;
       return key;
     });
-    const en: TextUnit[] = [
-      ...s ? [] : [{ key: `h${adventure.n}`, kind: "head" as const, lines: [ADVENTURES[a]![0]] }],
-      { key: `en${english.n}`, kind: "stanza", lines: english.lines, ...noteKeys.length ? { notes: noteKeys } : {} },
-    ];
+    const en: TextUnit[] = [{ key: `en${english.n}`, kind: "stanza", lines: english.lines, ...noteKeys.length ? { notes: noteKeys } : {} }];
     const gmh: SourceUnit[] = [{ key: `s${english.n}`, kind: "stanza", lines }];
     return { id: `${a + 1}.${english.n}`, sides: { gmh, en } };
   });

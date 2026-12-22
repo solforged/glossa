@@ -2370,7 +2370,8 @@ body.mode-source .source-notes { display: flex; }
   ruby-position: over;
   ruby-align: center;
 }
-.w > ruby > rb { font: inherit; }
+/* One box, so that a reading wider than its word cannot pull the word's last mark off its letter. */
+.w > ruby > rb { display: inline-block; font: inherit; }
 .w > ruby > rt {
   font-family: var(--ui);
   font-size: 0.56em;
@@ -4524,7 +4525,22 @@ dialog.fig-lightbox::backdrop {
   align-items: center;
   gap: 0.5rem;
 }
+.fig-lb-turn:not([hidden]),
+.fig-lb-zoom:not([hidden]) { display: inline-flex; }
+.fig-lb-turn .hist-fig-btn,
+.fig-lb-zoom .hist-fig-btn {
+  min-width: 2rem;
+  min-height: 2rem;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+.fig-lb-controls .hist-fig-btn:disabled {
+  color: var(--faint);
+  opacity: 0.45;
+  text-decoration: none;
+}
 .fig-lb-stage {
+  min-height: 0;
   padding: 1rem;
   overflow: auto;
   display: flex;
@@ -4540,8 +4556,8 @@ dialog.fig-lightbox::backdrop {
   height: auto;
   transition: transform 240ms ease;
 }
-.fig-lb-stage:has(.is-full-size) { display: block; }
-.fig-lb-img.is-full-size { max-width: none; max-height: none; margin: auto; }
+.fig-lb-stage:has(.is-zoomed) { display: block; }
+.fig-lb-img.is-zoomed { max-width: none; max-height: none; margin: auto; }
 .fig-lb-img.is-rotated { transform: rotate(180deg); }
 .fig-lb-img.is-mono {
   mix-blend-mode: multiply;

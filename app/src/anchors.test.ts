@@ -35,6 +35,15 @@ const NEW = [
 ];
 
 describe("anchors", () => {
+  test("a phrase saved across a half-line divider keeps its place where a text has a wide space there instead", () => {
+    const old = [row("1", "De los sos ojos ... tan fuertemientre llorando"), row("2", "tornava la cabeça ... i estávalos catando")];
+    const now = old.map((r) => row(r.cite, r.text.replace(" ... ", "\u2003")));
+    const at: Anchor = { startCite: "1", startTok: 3, endCite: "2", endTok: 1 };
+    const quote = quoteAnchor(old, at)!;
+    expect(quote.exact).toBe("ojos ... tan fuertemientre llorando\ntornava la");
+    expect(quoteHolds(now, at, quote)).toBe(true);
+    expect(findQuote(letterText(now), quote)).toEqual(at);
+  });
   test("a phrase is found again in a text cut into other rows, and holds only where it is", () => {
     const old: Anchor = { startCite: "2", startTok: 9, endCite: "2", endTok: 12 };
     const quote = quoteAnchor(OLD, old)!;

@@ -62,7 +62,8 @@ export function formatBytes(bytes: number): string {
 // ---------------------------------------------------------------------------------------------------------------
 // Reading view row rendering
 
-const HEMISTICH_BREAK = /\s*\.\.\.\s*/g;
+/** The wide space a pack stores between the halves of a verse line (scripts/core/pack.ts). */
+const HEMISTICH_BREAK = /\u2003/g;
 // Each hemistich is a .hemi box, so a couplet too long for the column wraps between its halves, not inside one.
 const HEMISTICH_GAP = '</span><span class="hem"> </span><span class="hemi">';
 

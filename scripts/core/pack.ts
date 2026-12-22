@@ -874,7 +874,12 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
 
     for (let ord = 0; ord < work.rows.length; ord++) {
       const row = work.rows[ord]!;
-      const srcUnits = sourceUnits(row, sourceSideId);
+      // Sources divide a verse line's halves with " ... ". The stored text, which search results and saved phrases
+      // quote, has a wide space there instead; the page draws it as a gap (app/src/render.ts).
+      const srcUnits = sourceUnits(row, sourceSideId).map((unit) => unit.hemistichs ? {
+        ...unit,
+        lines: unit.lines.map((line) => line.map((p) => typeof p === "string" ? p.replace(/\s*\.\.\.\s*/g, "\u2003") : p)),
+      } : unit);
       const encodedSrc = encodeRowSource(srcUnits, (localId) => mapped[localId]!.id);
       const trSides = translationSideIds.map((sideId) => textUnits(row, sideId));
       const encodedTr = encodeRowTranslations(trSides);

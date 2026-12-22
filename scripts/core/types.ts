@@ -27,8 +27,8 @@ export interface SourceUnit {
   firstLine?: number;
   /**
    * Verse of lines of two hemistichs (Arabic and Persian poetry). The pieces divide the halves with " ... ", which the
-   * page draws as a gap; no line is indented more than another, as in a stichic TextUnit. With `firstLine` the lines
-   * are numbered too (the couplets of the Shahnameh).
+   * pack stores as a wide space and the page draws as a gap; no line is indented more than another, as in a stichic
+   * TextUnit. With `firstLine` the lines are numbered too (the couplets of the Shahnameh).
    */
   hemistichs?: true;
   /**

@@ -112,8 +112,10 @@ export async function buildWisdom(site: ReaderSite, code: string, editions: Read
     if (!rows.length) throw new Error(`${slug}: no readings`);
     if (at !== lines.length) throw new Error(`${slug}: the annotation has ${lines.length} lines, the text ${at}`);
     for (const surface of Object.keys(edition.glossary)) if (!used.has(surface)) throw new Error(`${slug}: glossary form absent from text: ${surface}`);
-    const intro = [esc(edition.source), edition.links.map(({ url, label }) =>
-      `<a href="${esc(new URL(url).href).replaceAll('"', '&quot;')}">${esc(label)}</a>`).join(" · ")];
+    // Each right-to-left phrase on its own, so that a list of them ("خد, حص, س") keeps the order of the sentence.
+    const isolated = (text: string) => esc(text).replace(/[\u0590-\u08ff]+(?: [\u0590-\u08ff]+)*/g, "<bdi>$&</bdi>");
+    const intro = [isolated(edition.source), edition.links.map(({ url, label }) =>
+      `<a href="${esc(new URL(url).href).replaceAll('"', '&quot;')}">${isolated(label)}</a>`).join(" · ")];
     works.push({ slug, rows, intro, notes, analyses: table.list });
     summary.push(`${slug}: ${rows.length} aligned passages; ${used.size} glossed forms`);
   }

@@ -281,7 +281,6 @@ describe("cross-reader catalog citations", () => {
     expect(resolveWork("ChU 6.8.7", allWorks)).toMatchObject({ work: { reader: "sanskrit", slug: "chandogya-6" }, cite: "8.7" });
     expect(resolveWork("An. 1.1", allWorks)).toMatchObject({ work: { reader: "chinese", slug: "analects-1" }, cite: "1" });
     expect(resolveWork("Muq. 1.2.19", allWorks)).toMatchObject({ work: { reader: "arabic", slug: "discussion-2" }, cite: "19" });
-    expect(resolveWork("Äg. 2 f013.1", allWorks)).toMatchObject({ work: { reader: "altertum", slug: "meyer-preface" }, cite: "f013.1" });
     expect(resolveWork("Iliad 1.1", allWorks)).toMatchObject({ work: { reader: "greek", slug: "iliad-1" }, cite: "1.1" });
     expect(resolveWork("Genesis 1:1", allWorks)).toMatchObject({ work: { slug: "genesis" }, cite: "1.1" });
     expect(resolveWork("Beowulf 26", allWorks)).toMatchObject({ work: { reader: "oldenglish", slug: "beowulf" }, cite: "26" });

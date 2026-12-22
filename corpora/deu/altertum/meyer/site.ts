@@ -76,7 +76,8 @@ export function meyerCollection(morphNote: string): Collection {
     works.push({
       ...section,
       collection: "meyer",
-      abbr: `Äg. ${works.length + 1}`,
+      // One abbreviation for the volume, so that a printed page ("Äg. m206") is found in whichever section holds it.
+      abbr: "Äg.",
       summary,
       levels: [{ name: "Page", list: true, example: page }, { name: "Block" }],
       sources: page.startsWith("d") || section.slug === "meyer-dumichen-title" ? dumichen : meyer,
