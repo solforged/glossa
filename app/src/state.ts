@@ -1,6 +1,6 @@
 // Shared application state, preferences, catalog/pack management, and navigation helpers.
 import type { LanguagePack, ReadingAid, ReadingAidMode } from "../../src/lang/types";
-import { hydrateCatalogWorks, PACK_SCHEMA_VERSION, type CatalogCollection, type CatalogReader, type PackCatalog, type PackedSiteMeta } from "../../src/lib/pack-codec";
+import { CATALOG_SCHEMA_VERSION, hydrateCatalogWorks, type CatalogCollection, type CatalogReader, type PackCatalog, type PackedSiteMeta } from "../../src/lib/pack-codec";
 import { READERS, type ReaderId } from "../../src/sites/registry";
 import { authorsFor, type Person } from "./authors";
 import { db, PackMissingError } from "./db.client";
@@ -276,7 +276,7 @@ export function isCatalogSchemaIncompatible(catalog: PackCatalog | null = appSta
   return Boolean(
     catalog
     && typeof catalog.schemaVersion === "number"
-    && catalog.schemaVersion > PACK_SCHEMA_VERSION,
+    && catalog.schemaVersion > CATALOG_SCHEMA_VERSION,
   );
 }
 

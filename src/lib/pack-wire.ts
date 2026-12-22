@@ -27,17 +27,18 @@ import {
 import type { Paradigm } from "./paradigm";
 
 const textEncoder = new TextEncoder();
-const textDecoder = new TextDecoder();
+/** A leading U+FEFF is part of a wire string, not a mark to drop: token offsets count it. */
+const textDecoder = new TextDecoder("utf-8", { ignoreBOM: true });
 
 /** 4-byte ASCII magic header ("CRPK") for columnar wire packs. */
 export const WIRE_MAGIC = new Uint8Array([0x43, 0x52, 0x50, 0x4b]);
 export const WIRE_KIND_CORPUS = 1;
 export const WIRE_KIND_LANG = 2;
 /**
- * Container version per kind. Corpus v3 dropped `row_lens` (terminated text streams, self-delimiting
- * token streams) and predicts token analyses from their surface form; language packs are unchanged at v2.
+ * Container version per kind. Corpus v4 writes token positions against the words of the text, token analyses as
+ * places in per-form lists, and lemmas, analyses and paradigms as columns. Language v3 codes paradigm forms as strings.
  */
-const WIRE_VERSION_BY_KIND: Readonly<Record<number, number>> = { [WIRE_KIND_CORPUS]: 3, [WIRE_KIND_LANG]: 2 };
+const WIRE_VERSION_BY_KIND: Readonly<Record<number, number>> = { [WIRE_KIND_CORPUS]: 4, [WIRE_KIND_LANG]: 3 };
 
 const SRC_TO_CODE: Readonly<Record<Analysis[2], number>> = { e: 0, a: 1, w: 2, n: 3 };
 const CODE_TO_SRC: readonly Analysis[2][] = ["e", "a", "w", "n"];
@@ -144,6 +145,11 @@ function concatBytes(chunks: readonly Uint8Array[]): Uint8Array {
 // ---------------------------------------------------------------------------------------------------------------
 // Compact lossless paradigm codec (cell-key interning + stem front-coding)
 
+/**
+ * A form coded against the one before it, the first against the lemma: the form itself, or one string of the number of
+ * characters to drop from the end of that one (a single digit) and what to append. So a form beginning with a digit is
+ * never written by itself. `[prefixLen, suffix]` is how it is written then, and what installed databases also hold.
+ */
 export type CompactForm = string | [prefixLen: number, suffix: string];
 
 /** Compact lossless tuple encoding of `Paradigm`: [lemma, kind, source, cellsFlat, attestedFlat, label?, note?]. */
@@ -162,11 +168,13 @@ export interface CompactParadigmTable {
   entries: [fold: string, paradigms: CompactParadigm[]][];
 }
 
+/** UTF-16 length of the prefix `a` and `b` share, ending between code points so that either rest is valid text. */
 function commonPrefixLen(a: string, b: string): number {
   const lim = Math.min(a.length, b.length);
   let i = 0;
   while (i < lim && a.charCodeAt(i) === b.charCodeAt(i)) i++;
-  return i;
+  // A high surrogate stays with its low one.
+  return i > 0 && (a.charCodeAt(i - 1) & 0xfc00) === 0xd800 ? i - 1 : i;
 }
 
 /** Encodes a sorted map of `fold -> Paradigm[]` using frequency-ordered cell-key IDs and stem front-coding. */
@@ -191,10 +199,11 @@ export function encodeCompactParadigms(records: Iterable<readonly [string, Parad
       let prev = p.lemma;
       for (const [ck, forms] of Object.entries(p.cells)) {
         const encForms: CompactForm[] = forms.map((form) => {
-          const pfx = commonPrefixLen(prev, form);
-          const out: CompactForm = pfx >= 2 ? [pfx, form.slice(pfx)] : form;
+          const shared = commonPrefixLen(prev, form);
+          const drop = prev.length - shared;
           prev = form;
-          return out;
+          if (shared >= 2 && drop <= 9) return `${drop}${form.slice(shared)}`;
+          return /^[0-9]/.test(form) ? [0, form] : form;
         });
         cellsFlat.push(keyId.get(ck)!, encForms.length === 1 ? encForms[0]! : encForms);
       }
@@ -226,9 +235,13 @@ export function decodeCompactParadigmList(
       const ck = cellKeys[cellsFlat[i] as number]!;
       const rawVal = cellsFlat[i + 1] as CompactForm | CompactForm[];
       const decodeOne = (item: CompactForm): string => {
-        const form = typeof item === "string" ? item : prev.slice(0, item[0]) + item[1];
-        prev = form;
-        return form;
+        if (typeof item !== "string") {
+          prev = prev.slice(0, item[0]) + item[1];
+        } else {
+          const drop = item.charCodeAt(0) - 48;
+          prev = drop >= 0 && drop <= 9 ? prev.slice(0, prev.length - drop) + item.slice(1) : item;
+        }
+        return prev;
       };
       if (typeof rawVal === "string") {
         cells[ck] = [decodeOne(rawVal)];
@@ -364,120 +377,14 @@ export interface CorpusWireInput {
   corpusDict?: ReadonlyMap<string, DictHit>;
   /** Corpus-local paradigm attestations & edition-only paradigms, keyed by `fold(lemma)`. */
   corpusPara?: ReadonlyMap<string, Paradigm[]>;
+  /** The language's fold. A `corpusPara` key it gives is not written, so hydration must be given the same one. */
+  fold: HydrationSpelling["fold"];
 }
 
 /** Terminates each cite / source / translation in its stream; 0xFF never occurs in UTF-8. */
 const TEXT_END = 0xff;
 /** Stands in for a null translation in `tr_text` (0xFE never occurs in UTF-8 either). */
 const TEXT_NULL = 0xfe;
-/** Wire token tag meaning "the analyses predicted for this surface form, flags 0". */
-const TAG_PREDICTED = 0;
-
-/** A form's analysis list joins the prediction table once it occurs this often (of 2, 3 and 5, 3 packed smallest). */
-const MIN_PREDICTION_COUNT = 3;
-
-/**
- * Picks each surface form's most frequent analysis list (flags 0), for forms where that list occurs at least
- * `MIN_PREDICTION_COUNT` times. Forms are sorted by code point so the table compresses well and encodes deterministically.
- */
-function buildTokenPredictions(rows: readonly CorpusWireRow[]): [form: string, analyses: readonly number[]][] {
-  const listCounts = new Map<string, Map<string, { analyses: readonly number[]; count: number }>>();
-  for (const r of rows) {
-    for (const tok of r.tokens) {
-      if (tok.flags !== 0 || tok.length === 0) continue;
-      const form = r.srcText.slice(tok.start, tok.start + tok.length);
-      if (form.includes("\n")) continue;
-      let lists = listCounts.get(form);
-      if (!lists) listCounts.set(form, lists = new Map());
-      const key = tok.analyses.join(",");
-      const hit = lists.get(key);
-      if (hit) hit.count++;
-      else lists.set(key, { analyses: tok.analyses, count: 1 });
-    }
-  }
-  const out: [string, readonly number[]][] = [];
-  for (const [form, lists] of listCounts) {
-    let best: { analyses: readonly number[]; count: number } | undefined;
-    for (const l of lists.values()) if (!best || l.count > best.count) best = l;
-    if (best!.count >= MIN_PREDICTION_COUNT) out.push([form, best!.analyses]);
-  }
-  return out.sort(([a], [b]) => compareCodePoints(a, b));
-}
-
-function sameIds(a: readonly number[], b: readonly number[]): boolean {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
-  return true;
-}
-
-/**
- * Wire token stream for one row (self-delimiting): count, then per token deltaStart, length, tag.
- * tag 0 = predicted analyses of the surface form; otherwise identical to `encodeTokenStream`'s tags.
- */
-function pushWireTokens(
-  out: number[],
-  srcText: string,
-  tokens: readonly TokenSpan[],
-  predicted: ReadonlyMap<string, readonly number[]>,
-): void {
-  pushVarint(out, tokens.length);
-  let prevEnd = 0;
-  for (const tok of tokens) {
-    if (tok.start < prevEnd) throw new RangeError(`overlapping token at ${tok.start} < ${prevEnd}`);
-    pushVarint(out, tok.start - prevEnd);
-    pushVarint(out, tok.length);
-    const guess = tok.flags === 0 ? predicted.get(srcText.slice(tok.start, tok.start + tok.length)) : undefined;
-    if (guess && sameIds(guess, tok.analyses)) {
-      out.push(TAG_PREDICTED);
-    } else if (tok.flags === 0 && tok.analyses.length === 1) {
-      pushVarint(out, tok.analyses[0]! * 2);
-    } else {
-      pushVarint(out, tok.flags * 2 + 1);
-      pushVarint(out, tok.analyses.length);
-      for (const id of tok.analyses) pushVarint(out, id);
-    }
-    prevEnd = tok.start + tok.length;
-  }
-}
-
-function readWireTokens(
-  buf: Uint8Array,
-  pos: number,
-  srcText: string,
-  predicted: ReadonlyMap<string, readonly number[]>,
-): [tokens: TokenSpan[], next: number] {
-  let count: number;
-  [count, pos] = readVarint(buf, pos);
-  const tokens: TokenSpan[] = new Array(count);
-  let prevEnd = 0;
-  for (let i = 0; i < count; i++) {
-    let delta: number;
-    let length: number;
-    let tag: number;
-    [delta, pos] = readVarint(buf, pos);
-    [length, pos] = readVarint(buf, pos);
-    [tag, pos] = readVarint(buf, pos);
-    const start = prevEnd + delta;
-    let flags = 0;
-    let analyses: number[];
-    if (tag === TAG_PREDICTED) {
-      const guess = predicted.get(srcText.slice(start, start + length));
-      if (!guess) throw new Error(`No predicted analyses for token at ${start}`);
-      analyses = guess.slice();
-    } else if (tag % 2 === 0) {
-      analyses = [tag / 2];
-    } else {
-      flags = (tag - 1) / 2;
-      let k: number;
-      [k, pos] = readVarint(buf, pos);
-      analyses = new Array(k);
-      for (let j = 0; j < k; j++) [analyses[j], pos] = readVarint(buf, pos);
-    }
-    tokens[i] = { start, length, analyses, flags };
-    prevEnd = start + length;
-  }
-  return [tokens, pos];
-}
 
 function pushTerminated(chunks: Uint8Array[], text: string): void {
   chunks.push(textEncoder.encode(text), TERMINATOR);
@@ -491,42 +398,300 @@ function readTerminated(buf: Uint8Array, pos: number): [text: string, next: numb
   return [textDecoder.decode(buf.subarray(pos, end)), end + 1];
 }
 
-/** Encodes a corpus's irreducible data as a columnar `CRPK` v3 wire payload (ready for outer `zstd`). */
+// ---------------------------------------------------------------------------------------------------------------
+// Columns: varints, and strings each ended by a NUL
+
+function varintBytes(values: readonly number[]): Uint8Array {
+  const out: number[] = [];
+  for (const v of values) pushVarint(out, v);
+  return Uint8Array.from(out);
+}
+
+/** Reads a column of varints, one per call. */
+function varintColumn(buf: Uint8Array): () => number {
+  let pos = 0;
+  return () => {
+    const byte = buf[pos];
+    if (byte !== undefined && byte < 0x80) {
+      pos++;
+      return byte;
+    }
+    const [value, next] = readVarint(buf, pos);
+    pos = next;
+    return value;
+  };
+}
+
+function stringBytes(values: readonly string[]): Uint8Array {
+  for (const v of values) {
+    if (v.includes("\0")) throw new Error(`Wire strings cannot hold a NUL: ${JSON.stringify(v)}`);
+  }
+  return textEncoder.encode(values.length ? `${values.join("\0")}\0` : "");
+}
+
+function readStrings(buf: Uint8Array): string[] {
+  const out = textDecoder.decode(buf).split("\0");
+  out.pop();
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Corpus token columns
+//
+// Where a token is follows from the text: `tok_gap` and `tok_len` hold only how far its start and length are from
+// those of the next word (`nextWord`). What it reads as follows from its surface form: each form has a list of the
+// readings (flags and analysis ids) it has had, most recently used first, which encoder and decoder build alike.
+// `tok_tag` is 1 + the reading's place in that list, or 0 for a reading new to the form, spelled out in `tok_extra`:
+// flags * 2 (+ 1 and the number of analyses, unless there is one), then the ids, 0 for the lowest id not yet seen.
+
+// The character ranges are explicit, never `\p{…}`: the builder and the browser may ship different Unicode versions,
+// and a guess they disagreed on would shift every later token.
+const HAN = String.raw`\u3400-\u9FFF\uF900-\uFAFF\u{20000}-\u{3FFFF}`;
+/** Spaces and punctuation marks, among them the maqaf and the dandas, but not the joiners (U+200C, U+200D). */
+const BREAKS = String.raw`\x00-\x2F\x3A-\x40\x5B-\x60\x7B-\xBF\u037E\u0387\u0589\u058A\u05BE\u05C0\u05C3\u060C\u061B\u061F`
+  + String.raw`\u06D4\u0964\u0965\u2000-\u200B\u200E-\u206F\u2E00-\u2E7F\u3000-\u303F\uFF00-\uFF0F\uFF1A-\uFF20`;
+/** A word as the encoder guesses it: one Han character, or a run up to the next break with the apostrophe closing it. */
+const NEXT_WORD = new RegExp(`[${HAN}]|[^${BREAKS}${HAN}]+['’]?`, "uy");
+const BETWEEN_WORDS = new RegExp(`[${BREAKS}]*`, "uy");
+
+/** Start and length of the next word at or after `from`; `[from, 0]` when none follows. */
+function nextWord(text: string, from: number): [start: number, length: number] {
+  BETWEEN_WORDS.lastIndex = from;
+  BETWEEN_WORDS.test(text);
+  const start = BETWEEN_WORDS.lastIndex;
+  NEXT_WORD.lastIndex = start;
+  return NEXT_WORD.test(text) ? [start, NEXT_WORD.lastIndex - start] : [from, 0];
+}
+
+const zigzag = (n: number) => (n >= 0 ? n * 2 : -n * 2 - 1);
+const unzigzag = (n: number) => (n % 2 ? -(n + 1) / 2 : n / 2);
+
+/** One reading a surface form has had. */
+interface Reading {
+  flags: number;
+  analyses: readonly number[];
+}
+
+/** Moves `list[i]` to the front, where naming it again costs least, and returns it. */
+function moveToFront<T>(list: T[], i: number): T {
+  const item = list[i]!;
+  for (; i > 0; i--) list[i] = list[i - 1]!;
+  list[0] = item;
+  return item;
+}
+
+function sameIds(a: readonly number[], b: readonly number[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+function tokenSections(rows: readonly CorpusWireRow[]): WireSection[] {
+  const counts: number[] = [];
+  const gaps: number[] = [];
+  const lengths: number[] = [];
+  const tags: number[] = [];
+  const extras: number[] = [];
+  const readings = new Map<string, Reading[]>();
+  let nextAnalysis = 1;
+  for (const { srcText, tokens } of rows) {
+    pushVarint(counts, tokens.length);
+    let prevEnd = 0;
+    for (const tok of tokens) {
+      if (tok.start < prevEnd) throw new RangeError(`overlapping token at ${tok.start} < ${prevEnd}`);
+      const [start, length] = nextWord(srcText, prevEnd);
+      pushVarint(gaps, zigzag(tok.start - start));
+      pushVarint(lengths, zigzag(tok.length - length));
+      prevEnd = tok.start + tok.length;
+
+      const form = srcText.slice(tok.start, prevEnd);
+      let list = readings.get(form);
+      if (!list) readings.set(form, list = []);
+      const seen = list.findIndex((r) => r.flags === tok.flags && sameIds(r.analyses, tok.analyses));
+      pushVarint(tags, seen + 1);
+      if (seen >= 0) {
+        moveToFront(list, seen);
+        continue;
+      }
+      list.unshift({ flags: tok.flags, analyses: tok.analyses });
+      pushVarint(extras, tok.flags * 2 + (tok.analyses.length === 1 ? 0 : 1));
+      if (tok.analyses.length !== 1) pushVarint(extras, tok.analyses.length);
+      for (const id of tok.analyses) {
+        if (id === nextAnalysis) {
+          pushVarint(extras, 0);
+          nextAnalysis++;
+        } else {
+          pushVarint(extras, id);
+        }
+      }
+    }
+  }
+  return [
+    { name: "tok_count", body: Uint8Array.from(counts) },
+    { name: "tok_gap", body: Uint8Array.from(gaps) },
+    { name: "tok_len", body: Uint8Array.from(lengths) },
+    { name: "tok_tag", body: Uint8Array.from(tags) },
+    { name: "tok_extra", body: Uint8Array.from(extras) },
+  ];
+}
+
+interface TokenColumns {
+  count: Uint8Array;
+  gap: Uint8Array;
+  length: Uint8Array;
+  tag: Uint8Array;
+  extra: Uint8Array;
+}
+
+/** Reads the token columns back: each call takes the next row's source text, in wire order. */
+function tokenReader(columns: TokenColumns): (srcText: string) => TokenSpan[] {
+  const count = varintColumn(columns.count);
+  const gap = varintColumn(columns.gap);
+  const length = varintColumn(columns.length);
+  const tag = varintColumn(columns.tag);
+  const extra = varintColumn(columns.extra);
+  const readings = new Map<string, Reading[]>();
+  let nextAnalysis = 1;
+  return (srcText) => {
+    const tokens: TokenSpan[] = new Array(count());
+    let prevEnd = 0;
+    for (let i = 0; i < tokens.length; i++) {
+      const [wordStart, wordLength] = nextWord(srcText, prevEnd);
+      const start = wordStart + unzigzag(gap());
+      const tokLength = wordLength + unzigzag(length());
+      prevEnd = start + tokLength;
+
+      const form = srcText.slice(start, prevEnd);
+      let list = readings.get(form);
+      if (!list) readings.set(form, list = []);
+      const seen = tag() - 1;
+      let reading: Reading;
+      if (seen >= 0) {
+        if (seen >= list.length) throw new RangeError(`"${form}" has no reading ${seen}`);
+        reading = moveToFront(list, seen);
+      } else {
+        const head = extra();
+        const analyses: number[] = new Array(head % 2 ? extra() : 1);
+        for (let j = 0; j < analyses.length; j++) analyses[j] = extra() || nextAnalysis++;
+        reading = { flags: head >> 1, analyses };
+        list.unshift(reading);
+      }
+      tokens[i] = { start, length: tokLength, analyses: reading.analyses.slice(), flags: reading.flags };
+    }
+    return tokens;
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Corpus paradigm columns
+//
+// A `CompactParadigmTable` taken apart. `para_entries` lists, per fold key, how many paradigms it has, with the key
+// only where the fold of the first one's lemma is not it. `para_lemmas`, `para_kinds`, `para_rest` (source, cells and
+// what follows them) and `para_cells` (how many cells are attested) have one value per paradigm; `para_cell_ids` and
+// `para_form_counts` one per attested cell; the last three one per attested form, each front-coded against the form
+// before it, the first against the lemma.
+
+type ParadigmRest = [source: CompactParadigm[2], cells: CompactParadigm[3], label?: string | null, note?: string | null];
+
+function paradigmSections(
+  paradigms: ReadonlyMap<string, Paradigm[]>,
+  fold: HydrationSpelling["fold"],
+): WireSection[] {
+  const { cellKeys, entries } = encodeCompactParadigms(paradigms.entries());
+  const heads: (number | [fold: string, count: number])[] = [];
+  const lemmas: string[] = [];
+  const kinds: string[] = [];
+  const rest: ParadigmRest[] = [];
+  const cellCounts: number[] = [];
+  const cellIds: number[] = [];
+  const formCounts: number[] = [];
+  const prefixes: number[] = [];
+  const suffixes: string[] = [];
+  const counts: number[] = [];
+  for (const [key, list] of entries) {
+    heads.push(fold(list[0]![0]) === key ? list.length : [key, list.length]);
+    for (const [lemma, kind, source, cells, attested, ...tail] of list) {
+      lemmas.push(lemma);
+      kinds.push(kind);
+      rest.push([source, cells, ...tail]);
+      cellCounts.push(attested.length / 2);
+      let prev = lemma;
+      for (let i = 0; i < attested.length; i += 2) {
+        const forms = Object.entries(attested[i + 1] as Record<string, number>);
+        cellIds.push(attested[i] as number);
+        formCounts.push(forms.length);
+        for (const [form, count] of forms) {
+          const shared = commonPrefixLen(prev, form);
+          prefixes.push(shared);
+          suffixes.push(form.slice(shared));
+          counts.push(count);
+          prev = form;
+        }
+      }
+    }
+  }
+  return [
+    { name: "para_keys", body: textEncoder.encode(JSON.stringify(cellKeys)) },
+    { name: "para_entries", body: textEncoder.encode(JSON.stringify(heads)) },
+    { name: "para_lemmas", body: stringBytes(lemmas) },
+    { name: "para_kinds", body: stringBytes(kinds) },
+    { name: "para_rest", body: textEncoder.encode(JSON.stringify(rest)) },
+    { name: "para_cells", body: varintBytes(cellCounts) },
+    { name: "para_cell_ids", body: varintBytes(cellIds) },
+    { name: "para_form_counts", body: varintBytes(formCounts) },
+    { name: "para_prefixes", body: varintBytes(prefixes) },
+    { name: "para_suffixes", body: stringBytes(suffixes) },
+    { name: "para_counts", body: varintBytes(counts) },
+  ];
+}
+
+function readParadigmSections(
+  section: (name: string) => Uint8Array,
+  fold: HydrationSpelling["fold"],
+): [fold: string, paradigms: CompactParadigm[]][] {
+  const heads = JSON.parse(textDecoder.decode(section("para_entries"))) as (number | [string, number])[];
+  const lemmas = readStrings(section("para_lemmas"));
+  const kinds = readStrings(section("para_kinds"));
+  const rest = JSON.parse(textDecoder.decode(section("para_rest"))) as ParadigmRest[];
+  const cellCount = varintColumn(section("para_cells"));
+  const cellId = varintColumn(section("para_cell_ids"));
+  const formCount = varintColumn(section("para_form_counts"));
+  const prefix = varintColumn(section("para_prefixes"));
+  const suffixes = readStrings(section("para_suffixes"));
+  const count = varintColumn(section("para_counts"));
+  let p = 0;
+  let f = 0;
+  return heads.map((head) => {
+    const size = typeof head === "number" ? head : head[1];
+    const list: CompactParadigm[] = new Array(size);
+    for (let i = 0; i < size; i++, p++) {
+      const lemma = lemmas[p]!;
+      const attested: CompactParadigm[4] = [];
+      let prev = lemma;
+      for (let c = cellCount(); c > 0; c--) {
+        const forms: Record<string, number> = {};
+        attested.push(cellId(), forms);
+        for (let n = formCount(); n > 0; n--) {
+          prev = prev.slice(0, prefix()) + suffixes[f++]!;
+          forms[prev] = count();
+        }
+      }
+      const [source, cells, ...tail] = rest[p]!;
+      list[i] = [lemma, kinds[p]!, source, cells, attested, ...tail];
+    }
+    return [typeof head === "number" ? fold(list[0]![0]) : head[0], list];
+  });
+}
+
+/** Encodes a corpus's irreducible data as a columnar `CRPK` v4 wire payload (ready for outer `zstd`). */
 export function encodeCorpusWirePack(input: CorpusWireInput): Uint8Array {
-  const { meta, works, morphs, lemmas, analyses, rows, notes, corpusDict, corpusPara } = input;
+  const { meta, works, morphs, lemmas, analyses, rows, notes, corpusDict, corpusPara, fold } = input;
 
-  // Binary-encode analyses: count, then (lemmaId, morphId, srcCode, segByteLen, segUtf8)
-  const analysisHeader: number[] = [];
-  pushVarint(analysisHeader, analyses.length);
-  const analysisChunks: Uint8Array[] = [Uint8Array.from(analysisHeader)];
-  for (const a of analyses) {
-    const segBytes = a.seg ? textEncoder.encode(a.seg) : null;
-    const rec: number[] = [];
-    pushVarint(rec, a.lemmaId);
-    pushVarint(rec, a.morphId);
-    rec.push(SRC_TO_CODE[a.src]);
-    pushVarint(rec, segBytes ? segBytes.byteLength : 0);
-    analysisChunks.push(Uint8Array.from(rec));
-    if (segBytes) analysisChunks.push(segBytes);
-  }
-  const analysesBuf = concatBytes(analysisChunks);
-
-  // Columnar row streams: UTF-8 text terminated by 0xFF (null translations as a lone 0xFE), and
-  // self-delimiting token streams whose analyses are predicted from the surface form where possible.
-  const predictions = buildTokenPredictions(rows);
-  const predicted = new Map(predictions);
-  const predictionBytes: number[] = [];
-  pushVarint(predictionBytes, predictions.length);
-  for (const [, ids] of predictions) {
-    pushVarint(predictionBytes, ids.length);
-    for (const id of ids) pushVarint(predictionBytes, id);
-  }
-
+  // Row text streams: UTF-8 terminated by 0xFF, null translations as a lone 0xFE.
   const workRowCounts = new Array<number>(works.length).fill(0);
   const citeChunks: Uint8Array[] = [];
   const srcChunks: Uint8Array[] = [];
   const trChunks: Uint8Array[] = [];
-  const tokBytes: number[] = [];
   const contBits = new Uint8Array(Math.ceil(rows.length / 8));
   const sparseLayouts: [delta: number, json: string][] = [];
   const sparseTrLayouts: [delta: number, json: string][] = [];
@@ -540,7 +705,6 @@ export function encodeCorpusWirePack(input: CorpusWireInput): Uint8Array {
     pushTerminated(srcChunks, r.srcText);
     if (r.trText === null) trChunks.push(NULL_MARK);
     else pushTerminated(trChunks, r.trText);
-    pushWireTokens(tokBytes, r.srcText, r.tokens, predicted);
     if (r.continues) contBits[i >> 3]! |= 1 << (i & 7);
     if (r.layoutJson !== null) {
       sparseLayouts.push([i - prevLayoutIdx, r.layoutJson]);
@@ -556,8 +720,15 @@ export function encodeCorpusWirePack(input: CorpusWireInput): Uint8Array {
     { name: "meta", body: textEncoder.encode(JSON.stringify(meta)) },
     { name: "works", body: textEncoder.encode(JSON.stringify(works)) },
     { name: "morphs", body: textEncoder.encode(morphs.join("\n")) },
-    { name: "lemmas", body: textEncoder.encode(JSON.stringify(lemmas)) },
-    { name: "analyses", body: analysesBuf },
+    { name: "lemmas", body: stringBytes(lemmas.map((l) => l[0])) },
+    { name: "lemma_homographs", body: stringBytes(lemmas.map((l) => l[1])) },
+    { name: "lemma_classes", body: stringBytes(lemmas.map((l) => l[2])) },
+    { name: "lemma_morphs", body: varintBytes(lemmas.map((l) => l[3])) },
+    { name: "lemma_glosses", body: stringBytes(lemmas.map((l) => l[4])) },
+    { name: "analysis_lemmas", body: varintBytes(analyses.map((a) => a.lemmaId)) },
+    { name: "analysis_morphs", body: varintBytes(analyses.map((a) => a.morphId)) },
+    { name: "analysis_srcs", body: Uint8Array.from(analyses, (a) => SRC_TO_CODE[a.src]) },
+    { name: "analysis_segs", body: stringBytes(analyses.map((a) => a.seg ?? "")) },
     {
       name: "rows_meta",
       body: textEncoder.encode(JSON.stringify({
@@ -570,9 +741,7 @@ export function encodeCorpusWirePack(input: CorpusWireInput): Uint8Array {
     { name: "cites", body: concatBytes(citeChunks) },
     { name: "src_text", body: concatBytes(srcChunks) },
     { name: "tr_text", body: concatBytes(trChunks) },
-    { name: "tok_forms", body: textEncoder.encode(predictions.map(([form]) => form).join("\n")) },
-    { name: "tok_predictions", body: Uint8Array.from(predictionBytes) },
-    { name: "tok_blobs", body: Uint8Array.from(tokBytes) },
+    ...tokenSections(rows),
   ];
 
   if (notes.length) {
@@ -582,11 +751,7 @@ export function encodeCorpusWirePack(input: CorpusWireInput): Uint8Array {
     const sorted = [...corpusDict.entries()].sort(([a], [b]) => compareCodePoints(a, b));
     sections.push({ name: "corpus_dict", body: textEncoder.encode(JSON.stringify(sorted)) });
   }
-  if (corpusPara?.size) {
-    const compact = encodeCompactParadigms(corpusPara.entries());
-    sections.push({ name: "para_keys", body: textEncoder.encode(JSON.stringify(compact.cellKeys)) });
-    sections.push({ name: "para", body: textEncoder.encode(JSON.stringify(compact.entries)) });
-  }
+  if (corpusPara?.size) sections.push(...paradigmSections(corpusPara, fold));
 
   return encodeWireContainer(WIRE_KIND_CORPUS, sections);
 }
@@ -654,17 +819,16 @@ interface DecodedCorpusWire {
   aSrc: string[];
   aSeg: (string | null)[];
   rowCount: number;
-  predicted: Map<string, number[]>;
+  tokColumns: TokenColumns;
   contBits: Uint8Array;
   citesBuf: Uint8Array;
   srcBuf: Uint8Array;
   trBuf: Uint8Array;
-  tokBuf: Uint8Array;
   layoutMap: Map<number, string>;
   trLayoutMap: Map<number, string>;
 }
 
-function decodeCorpusWire(wireBytes: Uint8Array): DecodedCorpusWire {
+function decodeCorpusWire(wireBytes: Uint8Array, fold: HydrationSpelling["fold"]): DecodedCorpusWire {
   const container = decodeWireContainer(wireBytes);
   if (container.kind !== WIRE_KIND_CORPUS) {
     throw new Error(`Expected corpus wire pack (kind=${WIRE_KIND_CORPUS}), got ${container.kind}`);
@@ -679,38 +843,36 @@ function decodeCorpusWire(wireBytes: Uint8Array): DecodedCorpusWire {
   const works = JSON.parse(textDecoder.decode(req("works"))) as PackedWorkMeta[];
   const morphsRaw = textDecoder.decode(req("morphs"));
   const morphs = morphsRaw ? morphsRaw.split("\n") : [];
-  const lemmaTuples = JSON.parse(textDecoder.decode(req("lemmas"))) as CorpusWireLemmaTuple[];
+  const homographs = readStrings(req("lemma_homographs"));
+  const classes = readStrings(req("lemma_classes"));
+  const lemmaMorph = varintColumn(req("lemma_morphs"));
+  const glosses = readStrings(req("lemma_glosses"));
+  const lemmaTuples = readStrings(req("lemmas")).map(
+    (lemma, i): CorpusWireLemmaTuple => [lemma, homographs[i]!, classes[i]!, lemmaMorph(), glosses[i]!],
+  );
   const rowsMeta = JSON.parse(textDecoder.decode(req("rows_meta"))) as DecodedCorpusWire["rowsMeta"];
   const notesBuf = container.sections.get("notes");
   const notes = notesBuf ? (JSON.parse(textDecoder.decode(notesBuf)) as [number, string, string][]) : [];
   const dictBuf = container.sections.get("corpus_dict");
   const corpusDictEntries = dictBuf ? (JSON.parse(textDecoder.decode(dictBuf)) as [string, DictHit][]) : [];
   const paraKeysBuf = container.sections.get("para_keys");
-  const paraBuf = container.sections.get("para");
   const paraKeysJson = paraKeysBuf ? textDecoder.decode(paraKeysBuf) : null;
-  const sortedPara = paraBuf ? (JSON.parse(textDecoder.decode(paraBuf)) as [string, CompactParadigm[]][]) : [];
+  const sortedPara = paraKeysBuf ? readParadigmSections(req, fold) : [];
 
-  const analysesBuf = req("analyses");
-  let [analysisCount, aPos] = readVarint(analysesBuf, 0);
+  const srcCodes = req("analysis_srcs");
+  const segs = readStrings(req("analysis_segs"));
+  const lemmaOf = varintColumn(req("analysis_lemmas"));
+  const morphOf = varintColumn(req("analysis_morphs"));
+  const analysisCount = srcCodes.length;
   const aLemmaId = new Int32Array(analysisCount + 1);
   const aMorphId = new Int32Array(analysisCount + 1);
   const aSrc: string[] = new Array(analysisCount + 1);
   const aSeg: (string | null)[] = new Array(analysisCount + 1);
   for (let id = 1; id <= analysisCount; id++) {
-    let lid: number;
-    let mid: number;
-    let segLen: number;
-    [lid, aPos] = readVarint(analysesBuf, aPos);
-    [mid, aPos] = readVarint(analysesBuf, aPos);
-    if (aPos >= analysesBuf.length) throw new RangeError("Truncated analyses section");
-    const srcCode = analysesBuf[aPos++]!;
-    [segLen, aPos] = readVarint(analysesBuf, aPos);
-    if (segLen > analysesBuf.length - aPos) throw new RangeError("Truncated analysis segment");
-    aLemmaId[id] = lid;
-    aMorphId[id] = mid;
-    aSrc[id] = CODE_TO_SRC[srcCode]!;
-    aSeg[id] = segLen > 0 ? textDecoder.decode(analysesBuf.subarray(aPos, aPos + segLen)) : null;
-    aPos += segLen;
+    aLemmaId[id] = lemmaOf();
+    aMorphId[id] = morphOf();
+    aSrc[id] = CODE_TO_SRC[srcCodes[id - 1]!]!;
+    aSeg[id] = segs[id - 1] || null;
   }
 
   const layoutMap = new Map<number, string>();
@@ -724,19 +886,6 @@ function decodeCorpusWire(wireBytes: Uint8Array): DecodedCorpusWire {
   for (const [delta, json] of rowsMeta.trLayouts) {
     accIdx += delta;
     trLayoutMap.set(accIdx, json);
-  }
-
-  const predBuf = req("tok_predictions");
-  let [predCount, pPos] = readVarint(predBuf, 0);
-  const forms = predCount ? textDecoder.decode(req("tok_forms")).split("\n") : [];
-  if (forms.length !== predCount) throw new Error(`tok_forms has ${forms.length} forms, expected ${predCount}`);
-  const predicted = new Map<string, number[]>();
-  for (const form of forms) {
-    let k: number;
-    [k, pPos] = readVarint(predBuf, pPos);
-    const ids: number[] = new Array(k);
-    for (let j = 0; j < k; j++) [ids[j], pPos] = readVarint(predBuf, pPos);
-    predicted.set(form, ids);
   }
 
   let rowCount = 0;
@@ -757,12 +906,17 @@ function decodeCorpusWire(wireBytes: Uint8Array): DecodedCorpusWire {
     aSrc,
     aSeg,
     rowCount,
-    predicted,
+    tokColumns: {
+      count: req("tok_count"),
+      gap: req("tok_gap"),
+      length: req("tok_len"),
+      tag: req("tok_tag"),
+      extra: req("tok_extra"),
+    },
     contBits: req("continues"),
     citesBuf: req("cites"),
     srcBuf: req("src_text"),
     trBuf: req("tr_text"),
-    tokBuf: req("tok_blobs"),
     layoutMap,
     trLayoutMap,
   };
@@ -818,11 +972,11 @@ function streamRowsIntoDb(
   resolveConcordanceLemmaId: (lemma: string, localMatchingAids: readonly number[]) => number,
   onLemmaHit: (globalLemmaId: number) => void,
 ): { totalTokens: number; totalPostings: number; postingsByKey: Map<string, { lemmaId: number; workId: number; list: Posting[] }> } {
-  const { rowCount, predicted, contBits, citesBuf, srcBuf, trBuf, tokBuf, rowsMeta, layoutMap, trLayoutMap, aLemmaId, aSrc, aSeg } = wire;
+  const { rowCount, tokColumns, contBits, citesBuf, srcBuf, trBuf, rowsMeta, layoutMap, trLayoutMap, aLemmaId, aSrc, aSeg } = wire;
+  const readTokens = tokenReader(tokColumns);
   let citePos = 0;
   let srcPos = 0;
   let trPos = 0;
-  let tokPos = 0;
   let workIdx = 0;
   let ordInWork = 0;
   while (workIdx < rowsMeta.workRowCounts.length && rowsMeta.workRowCounts[workIdx] === 0) workIdx++;
@@ -839,8 +993,7 @@ function streamRowsIntoDb(
     [srcText, srcPos] = readTerminated(srcBuf, srcPos);
     if (trBuf[trPos] === TEXT_NULL) trPos++;
     else [trText, trPos] = readTerminated(trBuf, trPos);
-    let tokens: TokenSpan[];
-    [tokens, tokPos] = readWireTokens(tokBuf, tokPos, srcText, predicted);
+    const tokens = readTokens(srcText);
 
     const rowId = rowIdOffset + i + 1;
     const workId = workIdOffset + workIdx + 1;
@@ -1008,7 +1161,7 @@ function mergeCompactCorpusParas(
 }
 
 /**
- * Hydrates a local SQLite corpus DB from an uncompressed `CRPK` v3 wire payload, rebuilding
+ * Hydrates a local SQLite corpus DB from an uncompressed `CRPK` v4 wire payload, rebuilding
  * `lemmas.count`, `lemmas.fold`, `lemmas.search_key`, `rows.lemmas_blob`, `lemma_postings`,
  * `rows_fts` (`columnsize=0`), `dict_blocks`, `para_blocks`, and indexes locally.
  */
@@ -1020,7 +1173,7 @@ export async function hydrateCorpusPack(
   options: HydrateCorpusOptions = {},
 ): Promise<HydrateCorpusStats> {
   const { includeFts = true, targetBlockBytes = 65_536, collectionSha256 } = options;
-  const wire = decodeCorpusWire(wireBytes);
+  const wire = decodeCorpusWire(wireBytes, spelling.fold);
   const { meta, works, morphs, lemmaTuples, notes, corpusDictEntries, paraKeysJson, sortedPara, analysisCount, aLemmaId, aMorphId, aSrc, aSeg, rowCount } = wire;
 
   const morphUpos: string[] = new Array(morphs.length + 1);
@@ -1314,7 +1467,7 @@ function readInstalledCollections(db: PackSqlQueryTarget): Record<string, string
 }
 
 /**
- * Ingests (installs or replaces) a single collection `CRPK` v3 wire pack inside a reader's local
+ * Ingests (installs or replaces) a single collection `CRPK` v4 wire pack inside a reader's local
  * SQLite DB (`corpus-<reader>.db`). If the DB is empty, hydrates it fresh; otherwise atomically
  * replaces any prior copy of that collection and merges morphs, lemmas, analyses, rows, FTS5,
  * postings, notes, and `dict_blocks`/`para_blocks`.
@@ -1340,7 +1493,7 @@ export async function ingestCorpusCollection(
   }
 
   const { targetBlockBytes = 65_536 } = options;
-  const wire = decodeCorpusWire(wireBytes);
+  const wire = decodeCorpusWire(wireBytes, spelling.fold);
   const { meta, works, morphs, lemmaTuples, notes, corpusDictEntries, paraKeysJson, sortedPara, analysisCount, aLemmaId, aMorphId, aSrc, aSeg, rowCount } = wire;
   const collectionId = meta.collectionId ?? works[0]?.collection;
   if (!collectionId) throw new Error("Collection wire pack is missing collectionId");
@@ -1739,8 +1892,8 @@ export interface LangWireInput {
 }
 
 /**
- * Encodes a language's dictionaries and compact lossless paradigms into a single-stream `CRPK` v2 wire payload
- * (no inner deflate blocks, so outer `zstd -19` deduplicates across all entries).
+ * Encodes a language's dictionaries and compact lossless paradigms into a single-stream `CRPK` v3 wire payload
+ * (no inner deflate blocks, so the outer `zstd` deduplicates across all entries).
  */
 export function encodeLangWirePack(input: LangWireInput): Uint8Array {
   const { meta, dictRecords, paradigms } = input;
@@ -1775,7 +1928,7 @@ export interface HydrateLangStats {
 }
 
 /**
- * Hydrates a local SQLite language DB from an uncompressed `CRPK` v2 wire payload into compact,
+ * Hydrates a local SQLite language DB from an uncompressed `CRPK` v3 wire payload into compact,
  * rowid-table 256 KB deflated blocks (with compact interned paradigm blocks decoded lazily on lookup).
  */
 export async function hydrateLangPack(

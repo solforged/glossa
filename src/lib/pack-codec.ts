@@ -4,7 +4,13 @@ import type { Analysis, Piece, Row, SourceUnit, TextUnit, UnitKind } from "../..
 import type { CitationLevel, CollectionInfo, ReaderSite, SideSpec, WorkInfo } from "../sites/types";
 import type { CiteSpan } from "./cite";
 
+/** `meta.schema_version` of the local pack databases. Raising it makes every installed text unusable. */
 export const PACK_SCHEMA_VERSION = 2;
+/**
+ * `catalog.schemaVersion`: an app shell that knows only a lower one asks for a reload before it downloads. Raise it with
+ * a wire version, which older shells cannot read.
+ */
+export const CATALOG_SCHEMA_VERSION = 3;
 
 /**
  * Checks a pack DB's `meta.schema_version` against `PACK_SCHEMA_VERSION`, throwing an actionable
@@ -1264,27 +1270,33 @@ export function chunkSortedBlocks<T>(
 ): RawBlockChunk[] {
   const blocks: RawBlockChunk[] = [];
   let firstFold = "";
-  let chunk: Record<string, T> = Object.create(null) as Record<string, T>;
-  let entryCount = 0;
+  /** The block's `"key":value` members, each encoded once. */
+  let members: Uint8Array[] = [];
   let approxBytes = 2; // "{}"
 
   const flush = () => {
-    if (!entryCount) return;
-    const raw = textEncoder.encode(JSON.stringify(chunk));
-    blocks.push({ firstFold, raw, entryCount });
-    firstFold = "";
-    chunk = Object.create(null) as Record<string, T>;
-    entryCount = 0;
+    if (!members.length) return;
+    // "{", then every member followed by "," or "}".
+    const raw = new Uint8Array(approxBytes - 1);
+    raw[0] = 0x7b;
+    let pos = 1;
+    for (const member of members) {
+      raw.set(member, pos);
+      pos += member.length;
+      raw[pos++] = 0x2c;
+    }
+    raw[pos - 1] = 0x7d;
+    blocks.push({ firstFold, raw, entryCount: members.length });
+    members = [];
     approxBytes = 2;
   };
 
   for (const [key, value] of sorted) {
-    const entrySize = textEncoder.encode(JSON.stringify(key)).length + textEncoder.encode(JSON.stringify(value)).length + 2;
-    if (entryCount > 0 && approxBytes + entrySize > targetRawBytes) flush();
-    if (entryCount === 0) firstFold = key;
-    chunk[key] = value;
-    entryCount++;
-    approxBytes += entrySize;
+    const member = textEncoder.encode(`${JSON.stringify(key)}:${JSON.stringify(value)}`);
+    if (members.length > 0 && approxBytes + member.length + 1 > targetRawBytes) flush();
+    if (members.length === 0) firstFold = key;
+    members.push(member);
+    approxBytes += member.length + 1;
   }
   flush();
   return blocks;

@@ -3,13 +3,14 @@
 //   lang-<pack>.pack.zst   single-stream dictionaries & compact paradigms hydrated into local OPFS `lang-<pack>.db`
 //   catalog.json           manifest of every language and corpus pack (hashes, sizes, works and citation abbreviations)
 //
-// Inside a corpus pack, rows/tokens/postings use compact local integer IDs (ordered by frequency for 1-byte varints);
-// across packs, joins use stable natural keys (`fold` for dictionaries, `(lang, lemma, homograph)` for user state)
-// so rebuilding or adding a reader never renumbers another pack or invalidates user data.
+// Inside a corpus pack, rows/tokens/postings use compact local integer IDs (lemmas by frequency, which also orders ties in
+// queries; analyses by first use in the text); across packs, joins use stable natural keys (`fold` for dictionaries,
+// `(lang, lemma, homograph)` for user state) so rebuilding or adding a reader never renumbers another pack or
+// invalidates user data.
 import { Database } from "bun:sqlite";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, rename, rm } from "node:fs/promises";
-import { basename, dirname, join } from "node:path";
+import { dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import type { LanguagePack } from "../../src/lang/types";
@@ -43,7 +44,9 @@ import {
   encodeLangWirePack,
   hydrateCorpusPack,
   hydrateLangPack,
+  WIRE_KIND_LANG,
   type CorpusWireAnalysis,
+  type CorpusWireInput,
   type CorpusWireLemmaTuple,
   type CorpusWireRow,
   type PackSqlQueryTarget,
@@ -717,9 +720,11 @@ export function citeHoldings(work: Work, info: WorkInfo, sourceSideId: string, t
   };
 }
 
-/** Builds a lossless columnar `CRPK` v3 wire payload for one corpus, verifying posting counts against `lexicon.json`. */
+/** Builds a lossless columnar `CRPK` v4 wire payload for one corpus, verifying posting counts against `lexicon.json`. */
 export function buildCorpusWirePack(input: CorpusWireBuildInput): {
   wireBytes: Uint8Array;
+  /** What `wireBytes` encodes. */
+  wireInput: CorpusWireInput;
   /** The packed works as `catalog.json` lists them. */
   catalogWorks: CatalogWork[];
   stats: Omit<CorpusPackStats, "dictBlocks" | "bytes"> & { wireBytes: number };
@@ -805,13 +810,8 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
     return [...matched][0]!;
   };
 
-  // 3. Pass 1: count corpus-wide analysis frequencies so top analyses get 1-byte varint IDs.
-  interface UniqueAnalysis {
-    lemmaId: number;
-    morphId: number;
-    src: Analysis[2];
-    seg: string | null;
-    freq: number;
+  // 3. Intern analyses. Ids go by first use in the token stream (pass 2), which the wire writes in the least space.
+  interface UniqueAnalysis extends CorpusWireAnalysis {
     id: number;
   }
   const analysisByKey = new Map<string, UniqueAnalysis>();
@@ -827,33 +827,17 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
       const key = analysisKey(lemmaEntry.id, morphId, a[2], seg);
       let rec = analysisByKey.get(key);
       if (!rec) {
-        rec = { lemmaId: lemmaEntry.id, morphId, src: a[2], seg, freq: 0, id: 0 };
+        rec = { lemmaId: lemmaEntry.id, morphId, src: a[2], seg, id: 0 };
         analysisByKey.set(key, rec);
       }
       return rec;
     });
     workAnalysisLookup.set(work.slug, mapped);
-    for (const row of work.rows) {
-      for (const unit of sourceUnits(row, sourceSideId)) {
-        for (const line of unit.lines) {
-          for (const piece of line) {
-            if (typeof piece === "string") continue;
-            for (const localId of piece[1]) mapped[localId]!.freq++;
-          }
-        }
-      }
-    }
   }
 
-  const sortedAnalyses = [...analysisByKey.values()].sort(
-    (a, b) =>
-      b.freq - a.freq
-      || a.lemmaId - b.lemmaId
-      || a.morphId - b.morphId
-      || (a.src < b.src ? -1 : a.src > b.src ? 1 : 0)
-      || ((a.seg ?? "") < (b.seg ?? "") ? -1 : (a.seg ?? "") > (b.seg ?? "") ? 1 : 0),
-  );
-  sortedAnalyses.forEach((a, i) => { a.id = i + 1; });
+  /** In id order: `wireAnalyses[id - 1]`. */
+  const wireAnalyses: CorpusWireAnalysis[] = [];
+  const analysisId = (a: UniqueAnalysis): number => (a.id ||= wireAnalyses.push(a));
 
   // 4. Pass 2: encode rows, precompute per-work outlines & activeSideIds, and verify lexicon counts.
   const wireRows: CorpusWireRow[] = [];
@@ -890,7 +874,7 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
         ...unit,
         lines: unit.lines.map((line) => line.map((p) => typeof p === "string" ? p.replace(/\s*\.\.\.\s*/g, "\u2003") : p)),
       } : unit);
-      const encodedSrc = encodeRowSource(srcUnits, (localId) => mapped[localId]!.id);
+      const encodedSrc = encodeRowSource(srcUnits, (localId) => analysisId(mapped[localId]!));
       const trSides = translationSideIds.map((sideId) => textUnits(row, sideId));
       const encodedTr = encodeRowTranslations(trSides);
 
@@ -1036,14 +1020,10 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
     l.morphId,
     l.gloss,
   ]);
-  const wireAnalyses: CorpusWireAnalysis[] = sortedAnalyses.map((a) => ({
-    lemmaId: a.lemmaId,
-    morphId: a.morphId,
-    src: a.src,
-    seg: a.seg,
-  }));
+  // Readings no token uses still ship, after the used ones.
+  for (const a of analysisByKey.values()) analysisId(a);
 
-  const wireBytes = encodeCorpusWirePack({
+  const wireInput: CorpusWireInput = {
     meta: {
       readerId: site.id,
       packId,
@@ -1061,10 +1041,13 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
     notes,
     corpusDict,
     corpusPara,
-  });
+    fold: pack.fold,
+  };
+  const wireBytes = encodeCorpusWirePack(wireInput);
 
   return {
     wireBytes,
+    wireInput,
     catalogWorks,
     stats: {
       works: works.length,
@@ -1072,7 +1055,7 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
       tokens: totalTokens,
       morphs: morphList.length,
       lemmas: lemmas.length,
-      analyses: sortedAnalyses.length,
+      analyses: wireAnalyses.length,
       postings: totalPostings,
       wireBytes: wireBytes.byteLength,
     },
@@ -1147,7 +1130,7 @@ export interface LangPackStats {
   bytes: number;
 }
 
-/** Builds a single-stream `CRPK` v2 wire payload for a shared language pack. */
+/** Builds a single-stream `CRPK` v3 wire payload for a shared language pack. */
 export function buildLangWirePack(input: LangWireBuildInput): {
   wireBytes: Uint8Array;
   stats: { dictEntries: number; paradigmKeys: number; wireBytes: number };
@@ -1183,7 +1166,7 @@ export function buildLangWirePack(input: LangWireBuildInput): {
   };
 }
 
-/** Builds a local `lang-<pack>.db` SQLite pack by encoding Wire v2 and hydrating it locally. */
+/** Builds a local `lang-<pack>.db` SQLite pack by encoding its wire pack and hydrating it locally. */
 export async function buildLangPack(input: LangPackInput): Promise<LangPackStats> {
   const { outPath, targetBlockBytes } = input;
   const { wireBytes } = buildLangWirePack(input);
@@ -1204,21 +1187,27 @@ const sha256Hex = (data: Uint8Array): string => {
 };
 
 /**
- * Writes `<stem>.<hash12>.pack.zst` (or `<stem>.pack.zst` when `contentAddressed` is false) at zstd level 19
- * from an uncompressed `CRPK` wire payload and returns exact sizes & digests.
+ * The zstd level a wire pack ships at: 22, but 19 for a language pack under 16 MiB, which 22 shrinks by under 1%.
+ * Installed packs go stale by the raw wire's sha256, so changing a level alone makes nobody download again.
+ */
+export function wireZstdLevel(wireBytes: Uint8Array): number {
+  return decodeWireContainer(wireBytes).kind === WIRE_KIND_LANG && wireBytes.byteLength < 16 * 1024 * 1024 ? 19 : 22;
+}
+
+/**
+ * Writes `<stem>.<hash12>.pack.zst` (or `<stem>.pack.zst` when `contentAddressed` is false) from an uncompressed `CRPK`
+ * wire payload and returns exact sizes & digests.
  */
 export async function writeWirePackFile(
   wireBytes: Uint8Array,
   dbFileName: string,
   outDir: string,
-  options: { level?: number; wireStem?: string; contentAddressed?: boolean } | number = 19,
+  options: { wireStem?: string; contentAddressed?: boolean } = {},
 ): Promise<CompressedPackInfo> {
-  const opts = typeof options === "number" ? { level: options } : options;
-  const level = opts.level ?? 19;
-  const stem = opts.wireStem ?? dbFileName.replace(/\.db$/, "");
-  const contentAddressed = opts.contentAddressed ?? true;
+  const stem = options.wireStem ?? dbFileName.replace(/\.db$/, "");
+  const contentAddressed = options.contentAddressed ?? true;
   await mkdir(outDir, { recursive: true });
-  const compressed = new Uint8Array(await Bun.zstdCompress(wireBytes, { level }));
+  const compressed = new Uint8Array(await Bun.zstdCompress(wireBytes, { level: wireZstdLevel(wireBytes) }));
   const zstSha256 = sha256Hex(compressed);
   const zstFile = contentAddressed ? `${stem}.${zstSha256.slice(0, 12)}.pack.zst` : `${stem}.pack.zst`;
   const targetPath = join(outDir, zstFile);
@@ -1232,22 +1221,6 @@ export async function writeWirePackFile(
     zstBytes: compressed.byteLength,
     sha256: sha256Hex(wireBytes),
     zstSha256,
-  };
-}
-
-/** Writes `<dbPath>.zst` (level 19) alongside `<dbPath>` and returns exact byte sizes and SHA-256 digests. */
-export async function compressPackFile(dbPath: string, level = 19): Promise<CompressedPackInfo> {
-  const raw = new Uint8Array(await Bun.file(dbPath).arrayBuffer());
-  const compressed = new Uint8Array(await Bun.zstdCompress(raw, { level }));
-  const zstPath = `${dbPath}.zst`;
-  await writeFileAtomic(zstPath, compressed);
-  return {
-    file: basename(dbPath),
-    zstFile: basename(zstPath),
-    bytes: raw.byteLength,
-    zstBytes: compressed.byteLength,
-    sha256: sha256Hex(raw),
-    zstSha256: sha256Hex(compressed),
   };
 }
 

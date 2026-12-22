@@ -8,14 +8,17 @@ import { pack as ita } from "../../packs/ita";
 import type { DictHit } from "./dict";
 import {
   assertPackSchemaVersion,
+  decodeTokenStream,
   ensureUserDbSchema,
   PACK_SCHEMA_VERSION,
   pushVarint,
   readVarint,
   type PackedSiteMeta,
   type PackedWorkMeta,
+  type TokenSpan,
 } from "./pack-codec";
 import {
+  decodeCompactParadigmList,
   decodeWireContainer,
   encodeCorpusWirePack,
   encodeLangWirePack,
@@ -25,6 +28,8 @@ import {
   ingestCorpusCollection,
   mergeParadigmLists,
   WIRE_KIND_CORPUS,
+  type CompactParadigm,
+  type CorpusWireInput,
   type PackSqlQueryTarget,
 } from "./pack-wire";
 import type { Paradigm } from "./paradigm";
@@ -114,12 +119,12 @@ describe("varint bounds and wire container bounds", () => {
   });
 
   test("decodeWireContainer rejects truncated section names and bodies", () => {
-    // Valid CRPK header (version 3, kind 1), section count 1, nameLen 50, only 3 bytes left.
-    const badName = Uint8Array.from([0x43, 0x52, 0x50, 0x4b, 3, WIRE_KIND_CORPUS, 1, 50, 0x61, 0x62, 0x63]);
+    // Valid CRPK header (version 4, kind 1), section count 1, nameLen 50, only 3 bytes left.
+    const badName = Uint8Array.from([0x43, 0x52, 0x50, 0x4b, 4, WIRE_KIND_CORPUS, 1, 50, 0x61, 0x62, 0x63]);
     expect(() => decodeWireContainer(badName)).toThrow(/Truncated wire section name/);
 
     // Crafted huge nameLen near MAX_SAFE_INTEGER does not overflow pos + nameLen.
-    const hugeName: number[] = [0x43, 0x52, 0x50, 0x4b, 3, WIRE_KIND_CORPUS, 1];
+    const hugeName: number[] = [0x43, 0x52, 0x50, 0x4b, 4, WIRE_KIND_CORPUS, 1];
     pushVarint(hugeName, Number.MAX_SAFE_INTEGER);
     expect(() => decodeWireContainer(Uint8Array.from(hugeName))).toThrow(/Truncated wire section name/);
 
@@ -200,6 +205,7 @@ describe("pack hydration durability and incremental collection merge", () => {
     const corpusWire = encodeCorpusWirePack({
       meta: { readerId: "test-reader", packId: "ita", collectionId: "c1", langCode: "it", langName: "Italian", site: MINI_SITE },
       works: [makeWork("w1", "c1")],
+      fold: ita.fold,
       morphs: ["NOUN"],
       lemmas: [["amore", "", "", 1, "love"]],
       analyses: [{ lemmaId: 1, morphId: 1, src: "e", seg: null }],
@@ -255,6 +261,7 @@ describe("pack hydration durability and incremental collection merge", () => {
     const wire1 = encodeCorpusWirePack({
       meta: { readerId: "test-reader", packId: "ita", collectionId: "c1", langCode: "it", langName: "Italian", site: MINI_SITE },
       works: [makeWork("w1", "c1")],
+      fold: ita.fold,
       morphs: ["NOUN", "VERB"],
       lemmas: [
         ["vero", "", "NOUN", 1, "truth"],
@@ -277,6 +284,7 @@ describe("pack hydration durability and incremental collection merge", () => {
     const wire2 = encodeCorpusWirePack({
       meta: { readerId: "test-reader", packId: "ita", collectionId: "c2", langCode: "it", langName: "Italian", site: MINI_SITE },
       works: [makeWork("w2", "c2")],
+      fold: ita.fold,
       morphs: ["ADJ"],
       lemmas: [["vero", "", "NOUN,ADJ", 1, "true"]],
       analyses: [{ lemmaId: 1, morphId: 1, src: "e", seg: null }],
@@ -291,6 +299,7 @@ describe("pack hydration durability and incremental collection merge", () => {
     const wire1WithoutExtras = encodeCorpusWirePack({
       meta: { readerId: "test-reader", packId: "ita", collectionId: "c1", langCode: "it", langName: "Italian", site: MINI_SITE },
       works: [makeWork("w1", "c1")],
+      fold: ita.fold,
       morphs: ["NOUN", "VERB"],
       lemmas: [
         ["vero", "", "NOUN", 1, "truth"],
@@ -336,6 +345,7 @@ describe("pack hydration durability and incremental collection merge", () => {
     const wire = (morph: string, veroGloss: string, amoreGloss: string) => encodeCorpusWirePack({
       meta: { readerId: "test-reader", packId: "ita", collectionId: "c1", langCode: "it", langName: "Italian", site: MINI_SITE },
       works: [makeWork("w1", "c1")],
+      fold: ita.fold,
       morphs: [morph],
       lemmas: [
         ["vero", "", "", 1, veroGloss],
@@ -388,5 +398,190 @@ describe("pack hydration durability and incremental collection merge", () => {
     const merged = mergeParadigmLists([langPara], [corpusPara]);
     const counts = merged[0]!.attested["Nom.Sing"]!;
     expect(Object.entries(counts)).toEqual([["constructor", 2], ["toString", 1]]);
+  });
+});
+
+/** A token for each word, at its next occurrence in `text` after the one before. */
+function spans(text: string, words: [word: string, analyses?: number[], flags?: number][]): TokenSpan[] {
+  let from = 0;
+  return words.map(([word, analyses = [1], flags = 0]) => {
+    const start = text.indexOf(word, from);
+    expect(start).toBeGreaterThanOrEqual(0);
+    from = start + word.length;
+    return { start, length: word.length, analyses, flags };
+  });
+}
+
+/** The decoded records of a hydrated database's `dict_blocks` or `para_blocks`. */
+function blockRecords<T>(db: Database, table: "dict_blocks" | "para_blocks"): Map<string, T> {
+  const out = new Map<string, T>();
+  for (const { body } of db.query<{ body: Uint8Array }, []>(`SELECT body FROM ${table}`).all()) {
+    const block = JSON.parse(new TextDecoder().decode(inflateRawSync(body))) as Record<string, T>;
+    for (const [key, value] of Object.entries(block)) out.set(key, value);
+  }
+  return out;
+}
+
+function hydratedParadigms(db: Database): Map<string, Paradigm[]> {
+  const cellKeys = JSON.parse(
+    db.query<{ v: string }, []>("SELECT v FROM meta WHERE k = 'para_cell_keys'").get()!.v,
+  ) as string[];
+  return new Map(
+    [...blockRecords<CompactParadigm[]>(db, "para_blocks")].map(
+      ([fold, list]) => [fold, decodeCompactParadigmList(list, cellKeys)],
+    ),
+  );
+}
+
+describe("corpus and language wire round trips", () => {
+  const compress = (raw: Uint8Array) => deflateRawSync(raw, { level: 6 });
+  const spelling = { fold: ita.fold, searchKey: ita.searchKey };
+
+  const texts: [text: string, words: [word: string, analyses?: number[], flags?: number][]][] = [
+    // Elided words close with an apostrophe (’ or ᾽).
+    ["ἀλλ’ ἐγὼ δ᾽ οὐ", [["ἀλλ’"], ["ἐγὼ"], ["δ᾽"], ["οὐ"]]],
+    // Sanskrit sandhi: one written word holds several adjacent tokens.
+    ["tathāpi caiva na", [["tathā"], ["pi"], ["c", [2]], ["aiva", [3]], ["na"]]],
+    // Han text has no spaces, and a token may hold several characters.
+    ["子曰、學而時習之。", [["子"], ["曰"], ["學"], ["而"], ["時習"], ["之"]]],
+    // Hebrew: the maqaf and prefixes put several tokens inside one written word.
+    ["לֹא־כֵן וּבַתּוֹרָה", [["לֹא"], ["כֵן"], ["וּ"], ["בַ"], ["תּוֹרָה"]]],
+    // Tokens that are no word of the text: a dash, the inside of a word, points after the last word.
+    ["amo — XIIv . .", [["amo"], ["—"], ["Iv"], [".", [2]], [".", [3]]]],
+    // Astral characters: a Han ideograph beyond the BMP, Gothic, Fraktur.
+    ["𠀋人 𐌰𐍄𐍄𐌰 𝔘𝔫𝔡", [["𠀋"], ["人"], ["𐌰𐍄𐍄𐌰"], ["𝔘𝔫𝔡"]]],
+    ["— * —", []],
+    ["", []],
+    // One form with several analysis lists and flags, each returned to.
+    [
+      "est est est est est est est est",
+      [["est", [1]], ["est", [2]], ["est", [1, 2]], ["est", [1]], ["est", [2], 1], ["est", []], ["est", [1, 2]], ["est", [2]]],
+    ],
+    // A zero-length token, and ids far above the next unseen one.
+    ["ab", [["", [200]], ["ab", [150, 4]]]],
+  ];
+
+  const paradigms = new Map<string, Paradigm[]>([
+    // Keyed by the fold of the lemma, which the wire leaves out.
+    [ita.fold("Città"), [{
+      lemma: "Città",
+      kind: "noun",
+      cells: {},
+      attested: { "|s": { città: 2 }, "|p": { cittadi: 1, Città: 1 } },
+      source: "attested",
+    }]],
+    // These Gothic letters share their high surrogate, which front coding must not split; the key is not the fold.
+    ["gabaurgs", [
+      {
+        lemma: "𐌰𐌱",
+        kind: "noun",
+        label: "irregular",
+        note: "from the notes",
+        cells: { "Nom.Sing": ["𐌰𐌲"] },
+        attested: { "Nom.Sing": { "𐌰𐌳": 1, "𐌰𐌱": 3 } },
+        source: "edition",
+      },
+      { lemma: "x", kind: "verb", cells: {}, attested: {}, source: "another" },
+    ]],
+  ]);
+
+  const input: CorpusWireInput = {
+    meta: { readerId: "test-reader", packId: "ita", langCode: "it", langName: "Italian", site: MINI_SITE },
+    // The middle work has no rows.
+    works: [makeWork("w1", "c1"), makeWork("empty", "c1"), makeWork("w3", "c1")],
+    morphs: ["VERB", "NOUN"],
+    lemmas: [["sum", "", "", 1, "be, “exist”\n<i>x</i>"], ["λόγος", "2", "NOUN,VERB", 2, ""]],
+    analyses: Array.from({ length: 200 }, (_, i) => ({
+      lemmaId: (i % 2) + 1,
+      morphId: (i % 2) + 1,
+      src: (["e", "a", "w", "n"] as const)[i % 4]!,
+      seg: i === 0 ? "tathā api" : null,
+    })),
+    rows: texts.map(([srcText, words], i) => ({
+      workId: i < 5 ? 1 : 3,
+      cite: `${i + 1}`,
+      continues: i === 1 ? 1 : 0,
+      srcText,
+      trText: i === 0 ? "But I…" : i === 1 ? "" : null,
+      layoutJson: i === 2 ? "[[0,1]]" : null,
+      trLayoutJson: i === 0 ? "[1]" : null,
+      tokens: spans(srcText, words),
+    })),
+    notes: [[3, "n1", "<p>note</p>"]],
+    corpusDict: new Map([["selva", { entries: { toynbee: [{ head: "Selva", sections: [{ senses: [{ gloss: "wood" }] }] }] } }]]),
+    corpusPara: paradigms,
+    fold: ita.fold,
+  };
+
+  test("hydrates rows, tokens, lemmas, analyses, notes, dictionary and paradigms as they were encoded", async () => {
+    const db = new Database(":memory:");
+    await hydrateCorpusPack(sqliteTarget(db), encodeCorpusWirePack(input), spelling, compress);
+
+    const rows = db.query<{
+      work_id: number; cite: string; continues: number; src_text: string; tr_text: string | null;
+      layout_json: string | null; tr_layout_json: string | null; tok_blob: Uint8Array;
+    }, []>("SELECT * FROM rows ORDER BY id").all();
+    expect(rows.map((r) => ({
+      workId: r.work_id,
+      cite: r.cite,
+      continues: r.continues,
+      srcText: r.src_text,
+      trText: r.tr_text,
+      layoutJson: r.layout_json,
+      trLayoutJson: r.tr_layout_json,
+      tokens: decodeTokenStream(r.tok_blob),
+    }))).toEqual<unknown>(input.rows);
+    expect(db.query("SELECT lemma, homograph, classes, morph_id, gloss FROM lemmas ORDER BY id").values())
+      .toEqual<unknown>(input.lemmas);
+    expect(db.query("SELECT lemma_id, morph_id, src, seg FROM analyses ORDER BY id").values())
+      .toEqual(input.analyses.map((a) => [a.lemmaId, a.morphId, a.src, a.seg]));
+    expect(db.query("SELECT work_id, key, html FROM notes").values()).toEqual<unknown>(input.notes);
+    expect(blockRecords<DictHit>(db, "dict_blocks")).toEqual(new Map(input.corpusDict));
+    expect(hydratedParadigms(db)).toEqual(paradigms);
+    db.close();
+  });
+
+  test("refuses overlapping tokens and strings holding a NUL", () => {
+    const row = input.rows[0]!;
+    const overlapping = [{ start: 0, length: 4, analyses: [1], flags: 0 }, { start: 3, length: 2, analyses: [1], flags: 0 }];
+    expect(() => encodeCorpusWirePack({ ...input, rows: [{ ...row, tokens: overlapping }] })).toThrow(/overlapping token/);
+    expect(() => encodeCorpusWirePack({ ...input, lemmas: [["a\0b", "", "", 1, ""]] })).toThrow(/NUL/);
+  });
+
+  test("language paradigm forms that begin with a digit are not read as drop counts", async () => {
+    const para: Paradigm = {
+      lemma: "amare",
+      kind: "verb",
+      cells: {
+        // Written whole, after a form sharing nothing with them.
+        a: ["amo", "2amus", "1st", "12"],
+        // Coded against the one before, with a suffix that begins with a digit.
+        b: ["ab1", "ab2", "ab23", "ab"],
+        // More characters to drop than one digit can say, and a shared high surrogate.
+        c: ["antidisestablishmentarianism", "antic", "𐌰𐌱", "𐌰𐌲", "𐌰𐌲𐌰"],
+      },
+      attested: {},
+      source: "wiktionary",
+    };
+    const db = new Database(":memory:");
+    const wire = encodeLangWirePack({
+      meta: { packId: "ita", code: "it", name: "Italian", dictionaries: [], dictEntries: 0, paradigmKeys: 1 },
+      dictRecords: new Map(),
+      paradigms: new Map([["amare", [para]]]),
+    });
+    await hydrateLangPack(sqliteTarget(db), wire, compress);
+    expect(hydratedParadigms(db).get("amare")).toEqual([para]);
+    db.close();
+  });
+
+  test("decodes the array forms that installed databases hold", () => {
+    const installed: CompactParadigm = ["amare", "verb", 0, [0, [[2, "o"], [2, "as"], "amor"], 1, [3, "r"]], []];
+    expect(decodeCompactParadigmList([installed], ["a", "b"])).toEqual([{
+      lemma: "amare",
+      kind: "verb",
+      cells: { a: ["amo", "amas", "amor"], b: ["amor"] },
+      attested: {},
+      source: "wiktionary",
+    }]);
   });
 });

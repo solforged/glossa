@@ -1,12 +1,12 @@
-// Repeatable pack size, hydration-speed, and lossless-parity benchmark harness.
-// Measures wire `.pack.zst` download size (MB & B/tok), hydrated local SQLite size (OPFS),
-// hydration latency (ms), and lossless equivalence against any existing v1 `.db` / `.db.zst` baseline.
+// Repeatable pack size, hydration-speed and lossless-parity benchmark harness.
+// Measures wire `.pack.zst` download size (MB & B/tok), hydrated local SQLite size (OPFS) and hydration latency (ms),
+// and checks that every hydrated pack holds exactly what its wire pack was encoded from.
 //
 // Usage:
 //   bun scripts/bench-packs.ts                     benchmark representative set (greek, vulgate, tanakh, latin, arabic)
 //   bun scripts/bench-packs.ts --all               benchmark every reader built under generated/
 //   bun scripts/bench-packs.ts greek italian       benchmark named readers
-//   bun scripts/bench-packs.ts --level 22          test another zstd compression level (default: 19)
+//   bun scripts/bench-packs.ts --level 19          test another zstd compression level (default: the shipped one)
 import { Database } from "bun:sqlite";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -16,7 +16,7 @@ import { isDeepStrictEqual } from "node:util";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import type { LanguagePack } from "../src/lang/types";
 import type { DictHit } from "../src/lib/dict";
-import { decodePostings, decodeRowSource, decodeRowTranslations } from "../src/lib/pack-codec";
+import { decodeTokenStream } from "../src/lib/pack-codec";
 import {
   decodeCompactParadigmList,
   hydrateCorpusPack,
@@ -24,6 +24,8 @@ import {
   ingestCorpusCollection,
   mergeParadigmLists,
   type CompactParadigm,
+  type CorpusWireInput,
+  type HydrationSpelling,
 } from "../src/lib/pack-wire";
 import type { Paradigm } from "../src/lib/paradigm";
 import { READERS, type ReaderId } from "../src/sites/registry";
@@ -34,19 +36,21 @@ import {
   buildLangWirePack,
   bunSqlTarget,
   corpusDictionaryIds,
+  inflateBlock,
   mergeDictRecords,
   mergeParadigmRecords,
   readShardDir,
   sliceCollectionData,
   splitDictRecords,
   splitParadigmRecords,
+  wireZstdLevel,
 } from "./core/pack";
 import type { LemmaStat, Work } from "./core/types";
 
 const args = process.argv.slice(2);
 const allFlag = args.includes("--all");
 const levelIdx = args.indexOf("--level");
-const zstdLevel = levelIdx >= 0 && args[levelIdx + 1] ? Number(args[levelIdx + 1]) : 19;
+const levelOverride = levelIdx >= 0 && args[levelIdx + 1] ? Number(args[levelIdx + 1]) : undefined;
 const requested = args.filter((a, i) => !a.startsWith("--") && (levelIdx < 0 || i !== levelIdx + 1));
 
 const DEFAULT_SAMPLE: ReaderId[] = ["greek", "vulgate", "tanakh", "latin", "arabic"];
@@ -65,12 +69,72 @@ if (!targets.length) {
 }
 
 const fmtMB = (b: number) => `${(b / 1e6).toFixed(2).padStart(6)}M`;
-const fmtPct = (before: number, after: number) =>
-  before > 0 ? `${(((after - before) / before) * 100).toFixed(1).padStart(6)}%` : "   n/a ";
+const levelName = levelOverride === undefined ? "as shipped" : `level ${levelOverride}`;
 
 const deflateFast = (raw: Uint8Array) => deflateRawSync(raw, { level: 6 });
+const zstSize = async (wire: Uint8Array) =>
+  (await Bun.zstdCompress(wire, { level: levelOverride ?? wireZstdLevel(wire) })).byteLength;
+
+/** Every record of a hydrated DB's `dict_blocks` or `para_blocks`. */
+function blockRecords<T>(db: Database, table: "dict_blocks" | "para_blocks"): Map<string, T> {
+  const out = new Map<string, T>();
+  for (const { body } of db.query<{ body: Uint8Array }, []>(`SELECT body FROM ${table}`).all()) {
+    for (const [key, value] of Object.entries(inflateBlock<T>(body))) out.set(key, value);
+  }
+  return out;
+}
+
+function hydratedParadigms(db: Database): Map<string, Paradigm[]> {
+  const keys = db.query<{ v: string }, []>("SELECT v FROM meta WHERE k = 'para_cell_keys'").get();
+  const cellKeys = keys ? (JSON.parse(keys.v) as string[]) : [];
+  return new Map(
+    [...blockRecords<CompactParadigm[]>(db, "para_blocks")].map(
+      ([fold, list]) => [fold, decodeCompactParadigmList(list, cellKeys)],
+    ),
+  );
+}
+
+/** Throws unless `db`, hydrated from one corpus wire pack, holds what the pack was encoded from. */
+function verifyCorpusDb(db: Database, input: CorpusWireInput): void {
+  const check = (what: string, got: unknown, want: unknown) => {
+    if (!isDeepStrictEqual(got, want)) {
+      throw new Error(`${input.meta.readerId}: ${what} differ from the encoder's input`);
+    }
+  };
+  const rows = db.query<{
+    work_id: number; cite: string; continues: number; src_text: string; tr_text: string | null;
+    layout_json: string | null; tr_layout_json: string | null; tok_blob: Uint8Array;
+  }, []>(
+    "SELECT work_id, cite, continues, src_text, tr_text, layout_json, tr_layout_json, tok_blob FROM rows ORDER BY id",
+  ).all();
+  check("row counts", rows.length, input.rows.length);
+  rows.forEach((r, i) => check(`row ${i + 1} and its tokens`, {
+    workId: r.work_id,
+    cite: r.cite,
+    continues: r.continues,
+    srcText: r.src_text,
+    trText: r.tr_text,
+    layoutJson: r.layout_json,
+    trLayoutJson: r.tr_layout_json,
+    tokens: decodeTokenStream(r.tok_blob),
+  }, input.rows[i]));
+  check(
+    "analyses",
+    db.query("SELECT lemma_id, morph_id, src, seg FROM analyses ORDER BY id").values(),
+    input.analyses.map((a) => [a.lemmaId, a.morphId, a.src, a.seg || null]),
+  );
+  check("lemmas", db.query("SELECT lemma, homograph, classes, morph_id, gloss FROM lemmas ORDER BY id").values(), input.lemmas);
+  check("morphs", db.query("SELECT ud FROM morphs ORDER BY id").values().map(([ud]) => ud), input.morphs);
+  check(
+    "notes",
+    new Map(db.query("SELECT work_id || ' ' || key, html FROM notes").values() as [string, string][]),
+    new Map(input.notes.map(([workId, key, html]) => [`${workId} ${key}`, html])),
+  );
+  check("dictionary records", blockRecords<DictHit>(db, "dict_blocks"), new Map(input.corpusDict));
+  check("paradigms", hydratedParadigms(db), new Map(input.corpusPara));
+}
+
 const tmpDir = await mkdtemp(join(tmpdir(), "classics-bench-packs-"));
-const packsDir = join(ROOT, "dist", "packs");
 
 try {
   const langBundles = new Map<string, {
@@ -79,16 +143,12 @@ try {
     paradigms: Map<string, Paradigm[]>;
   }>();
 
-  console.log(`\n=== CORPUS PACK BENCHMARK (zstd level ${zstdLevel}) ===`);
-  console.log(
-    `${"reader".padEnd(13)} ${"tokens".padStart(9)} | ${"v1 zst".padStart(7)} ${"v2 zst".padStart(7)} ${"wire Δ".padStart(7)} ${"v2 B/t".padStart(6)} | ${"v1 db".padStart(7)} ${"v2 db".padStart(7)} ${"db Δ".padStart(7)} | ${"hydr".padStart(6)}  parity`,
-  );
-  console.log("-".repeat(108));
+  console.log(`\n=== CORPUS PACK BENCHMARK (zstd ${levelName}) ===`);
+  console.log(`${"reader".padEnd(13)} ${"tokens".padStart(9)} | ${"zst".padStart(7)} ${"B/tok".padStart(6)} | ${"db".padStart(7)} | ${"hydr".padStart(6)}  parity`);
+  console.log("-".repeat(72));
 
-  let sumV1CorpusZst = 0;
-  let sumV2CorpusZst = 0;
-  let sumV1CorpusDb = 0;
-  let sumV2CorpusDb = 0;
+  let sumCorpusZst = 0;
+  let sumCorpusDb = 0;
   let sumTokens = 0;
 
   for (const id of targets) {
@@ -126,12 +186,12 @@ try {
 
     const dbPath = join(tmpDir, `corpus-${id}.db`);
     const db = new Database(dbPath, { create: true });
-    let v2Zst = 0;
+    let zst = 0;
     let hydrMs = 0;
     let totalTokens = 0;
     let totalRows = 0;
     let totalPostings = 0;
-    const spelling = { fold: pack.fold, searchKey: pack.searchKey, searchContext: pack.searchContext };
+    const spelling: HydrationSpelling = { fold: pack.fold, searchKey: pack.searchKey, searchContext: pack.searchContext };
 
     if (populatedCols.length > 1) {
       for (const { col, works: colWorks } of populatedCols) {
@@ -146,7 +206,7 @@ try {
           corpusDict: sliced.corpusDict,
           corpusPara: sliced.corpusPara,
         });
-        v2Zst += (await Bun.zstdCompress(built.wireBytes, { level: zstdLevel })).byteLength;
+        zst += await zstSize(built.wireBytes);
         totalTokens += built.stats.tokens;
         totalRows += built.stats.rows;
         totalPostings += built.stats.postings;
@@ -161,6 +221,12 @@ try {
           { includeFts: true },
         );
         hydrMs += performance.now() - t0;
+
+        // Merging renumbers, so the pack is checked in a database of its own.
+        const own = new Database(":memory:");
+        await hydrateCorpusPack(bunSqlTarget(own), built.wireBytes, spelling, deflateFast, { includeFts: false });
+        verifyCorpusDb(own, built.wireInput);
+        own.close();
       }
     } else {
       const activeLex = works.length === site.works.length
@@ -175,25 +241,20 @@ try {
         corpusDict: corpusRecords,
         corpusPara,
       });
-      v2Zst = (await Bun.zstdCompress(built.wireBytes, { level: zstdLevel })).byteLength;
+      zst = await zstSize(built.wireBytes);
       totalTokens = built.stats.tokens;
       totalRows = built.stats.rows;
       totalPostings = built.stats.postings;
       const t0 = performance.now();
       await hydrateCorpusPack(bunSqlTarget(db), built.wireBytes, spelling, deflateFast, { includeFts: true });
       hydrMs = performance.now() - t0;
+      verifyCorpusDb(db, built.wireInput);
     }
-    const v2Db = Bun.file(dbPath).size;
+    const dbBytes = Bun.file(dbPath).size;
 
     // Verify lossless paradigm reconstruction (lang canonical + corpus attested == original allPara)
     if (allPara.size > 0) {
-      const keysRow = db.query("SELECT v FROM meta WHERE k = 'para_cell_keys'").get() as { v: string } | null;
-      const cKeys = keysRow ? (JSON.parse(keysRow.v) as string[]) : [];
-      const corpusParaDecoded = new Map<string, Paradigm[]>();
-      for (const row of db.query("SELECT body FROM para_blocks").all() as { body: Uint8Array }[]) {
-        const map = JSON.parse(new TextDecoder().decode(inflateRawSync(row.body))) as Record<string, CompactParadigm[]>;
-        for (const [k, v] of Object.entries(map)) corpusParaDecoded.set(k, decodeCompactParadigmList(v, cKeys));
-      }
+      const corpusParaDecoded = hydratedParadigms(db);
       for (const [foldKey, expectedList] of allPara) {
         const merged = mergeParadigmLists(langPara.get(foldKey) ?? [], corpusParaDecoded.get(foldKey) ?? []);
         if (merged.length !== expectedList.length) {
@@ -208,74 +269,36 @@ try {
       }
     }
 
-    // Parity verification against existing v1 DB if present in dist/packs/
-    const v1DbPath = join(packsDir, `corpus-${id}.db`);
-    const v1ZstPath = join(packsDir, `corpus-${id}.db.zst`);
-    const hasV1 = existsSync(v1DbPath) && existsSync(v1ZstPath);
-    const v1Db = hasV1 ? Bun.file(v1DbPath).size : 0;
-    const v1Zst = hasV1 ? Bun.file(v1ZstPath).size : 0;
-
-    let parity = populatedCols.length > 1 ? `cols(${populatedCols.length})` : "checked";
-    const rowCnt = (db.query("SELECT count(*) n FROM rows").get() as { n: number }).n;
-    const postSum = (db.query("SELECT sum(count) n FROM lemma_postings").get() as { n: number }).n;
-    const lemSum = (db.query("SELECT sum(count) n FROM lemmas").get() as { n: number }).n;
+    const sum = (sql: string) => db.query<{ n: number }, []>(sql).get()!.n;
+    const rowCnt = sum("SELECT count(*) n FROM rows");
+    const postSum = sum("SELECT sum(count) n FROM lemma_postings");
+    const lemSum = sum("SELECT sum(count) n FROM lemmas");
     if (rowCnt !== totalRows || postSum !== totalPostings || lemSum !== totalPostings) {
       throw new Error(`${id}: internal parity mismatch (rows=${rowCnt}/${totalRows}, post=${postSum}/${totalPostings}, lem=${lemSum})`);
-    }
-    if (hasV1) {
-      const oldDb = new Database(v1DbPath, { readonly: true });
-      const oldRows = (oldDb.query("SELECT count(*) n FROM rows").get() as { n: number }).n;
-      const oldPost = (oldDb.query("SELECT sum(count) n FROM lemma_postings").get() as { n: number }).n;
-      if (oldRows === rowCnt && oldPost === postSum) {
-        const trSides = site.sides.filter((s) => s.role === "translation").length;
-        for (const rid of [1, Math.max(1, Math.floor(rowCnt / 2)), rowCnt]) {
-          const r1 = oldDb.query("SELECT cite, src_text, tr_text, layout_json, tr_layout_json, tok_blob FROM rows WHERE id = ?").get(rid) as any;
-          const r2 = db.query("SELECT cite, src_text, tr_text, layout_json, tr_layout_json, tok_blob FROM rows WHERE id = ?").get(rid) as any;
-          if (
-            r1.cite !== r2.cite
-            || !isDeepStrictEqual(decodeRowTranslations(r1.tr_text, r1.tr_layout_json, trSides), decodeRowTranslations(r2.tr_text, r2.tr_layout_json, trSides))
-            || (populatedCols.length <= 1 && !isDeepStrictEqual(decodeRowSource(r1.src_text, r1.tok_blob, r1.layout_json), decodeRowSource(r2.src_text, r2.tok_blob, r2.layout_json)))
-          ) {
-            throw new Error(`${id}: row #${rid} mismatch vs v1 DB`);
-          }
-        }
-        const f1 = (oldDb.query("SELECT count(*) n FROM rows_fts WHERE tr MATCH 'the'").get() as { n: number }).n;
-        const f2 = (db.query("SELECT count(*) n FROM rows_fts WHERE tr MATCH 'the'").get() as { n: number }).n;
-        if (f1 !== f2) throw new Error(`${id}: FTS mismatch on tr:'the' (${f1} vs ${f2})`);
-        parity = populatedCols.length > 1 ? `cols(${populatedCols.length})=v1` : "exact=v1";
-      } else {
-        parity = populatedCols.length > 1 ? `cols(${populatedCols.length})` : "rebuilt";
-      }
-      oldDb.close();
     }
     db.close();
     await rm(dbPath, { force: true });
 
     sumTokens += totalTokens;
-    sumV1CorpusZst += v1Zst;
-    sumV2CorpusZst += v2Zst;
-    sumV1CorpusDb += v1Db;
-    sumV2CorpusDb += v2Db;
+    sumCorpusZst += zst;
+    sumCorpusDb += dbBytes;
 
+    const parity = populatedCols.length > 1 ? `exact, cols(${populatedCols.length})` : "exact";
     console.log(
-      `${id.padEnd(13)} ${totalTokens.toLocaleString().padStart(9)} | ${hasV1 ? fmtMB(v1Zst) : "    n/a"} ${fmtMB(v2Zst)} ${fmtPct(v1Zst, v2Zst)} ${(v2Zst / totalTokens).toFixed(2).padStart(6)} | ${hasV1 ? fmtMB(v1Db) : "    n/a"} ${fmtMB(v2Db)} ${fmtPct(v1Db, v2Db)} | ${`${hydrMs.toFixed(0)}ms`.padStart(6)}  ${parity}`,
+      `${id.padEnd(13)} ${totalTokens.toLocaleString().padStart(9)} | ${fmtMB(zst)} ${(zst / totalTokens).toFixed(2).padStart(6)} | ${fmtMB(dbBytes)} | ${`${hydrMs.toFixed(0)}ms`.padStart(6)}  ${parity}`,
     );
   }
-  console.log("-".repeat(108));
+  console.log("-".repeat(72));
   console.log(
-    `${"CORPUS TOTAL".padEnd(13)} ${sumTokens.toLocaleString().padStart(9)} | ${sumV1CorpusZst ? fmtMB(sumV1CorpusZst) : "    n/a"} ${fmtMB(sumV2CorpusZst)} ${fmtPct(sumV1CorpusZst, sumV2CorpusZst)} ${(sumV2CorpusZst / sumTokens).toFixed(2).padStart(6)} | ${sumV1CorpusDb ? fmtMB(sumV1CorpusDb) : "    n/a"} ${fmtMB(sumV2CorpusDb)} ${fmtPct(sumV1CorpusDb, sumV2CorpusDb)} |`,
+    `${"CORPUS TOTAL".padEnd(13)} ${sumTokens.toLocaleString().padStart(9)} | ${fmtMB(sumCorpusZst)} ${(sumCorpusZst / sumTokens).toFixed(2).padStart(6)} | ${fmtMB(sumCorpusDb)} |`,
   );
 
-  console.log(`\n=== LANGUAGE PACK BENCHMARK (zstd level ${zstdLevel}) ===`);
-  console.log(
-    `${"lang".padEnd(13)} ${"keys".padStart(9)} | ${"v1 zst".padStart(7)} ${"v2 zst".padStart(7)} ${"wire Δ".padStart(7)}        | ${"v1 db".padStart(7)} ${"v2 db".padStart(7)} ${"db Δ".padStart(7)} | ${"hydr".padStart(6)}  parity`,
-  );
-  console.log("-".repeat(108));
+  console.log(`\n=== LANGUAGE PACK BENCHMARK (zstd ${levelName}) ===`);
+  console.log(`${"lang".padEnd(13)} ${"keys".padStart(9)} | ${"zst".padStart(7)} | ${"db".padStart(7)} | ${"hydr".padStart(6)}  parity`);
+  console.log("-".repeat(64));
 
-  let sumV1LangZst = 0;
-  let sumV2LangZst = 0;
-  let sumV1LangDb = 0;
-  let sumV2LangDb = 0;
+  let sumLangZst = 0;
+  let sumLangDb = 0;
 
   for (const [packId, bundle] of langBundles) {
     const built = buildLangWirePack({
@@ -284,72 +307,34 @@ try {
       dictRecords: bundle.dict,
       paradigms: bundle.paradigms,
     });
-    const v2Zst = (await Bun.zstdCompress(built.wireBytes, { level: zstdLevel })).byteLength;
+    const zst = await zstSize(built.wireBytes);
 
     const dbPath = join(tmpDir, `lang-${packId}.db`);
     const db = new Database(dbPath, { create: true });
     const t0 = performance.now();
     await hydrateLangPack(bunSqlTarget(db), built.wireBytes, deflateFast);
     const hydrMs = performance.now() - t0;
-    const v2Db = Bun.file(dbPath).size;
+    const dbBytes = Bun.file(dbPath).size;
 
     // Exact round-trip verification of EVERY dictionary entry and EVERY compact paradigm!
-    let decodedDict = 0;
-    for (const row of db.query("SELECT body FROM dict_blocks").all() as { body: Uint8Array }[]) {
-      const map = JSON.parse(new TextDecoder().decode(inflateRawSync(row.body))) as Record<string, DictHit>;
-      for (const [k, v] of Object.entries(map)) {
-        if (!isDeepStrictEqual(v, bundle.dict.get(k))) throw new Error(`lang-${packId}: dict mismatch for "${k}"`);
-        decodedDict++;
-      }
-    }
-    if (decodedDict !== bundle.dict.size) throw new Error(`lang-${packId}: dict count ${decodedDict} != ${bundle.dict.size}`);
-
-    const keysRow = db.query("SELECT v FROM meta WHERE k = 'para_cell_keys'").get() as { v: string } | null;
-    const cellKeys = keysRow ? (JSON.parse(keysRow.v) as string[]) : [];
-    let decodedPara = 0;
-    for (const row of db.query("SELECT body FROM para_blocks").all() as { body: Uint8Array }[]) {
-      const map = JSON.parse(new TextDecoder().decode(inflateRawSync(row.body))) as Record<string, CompactParadigm[]>;
-      for (const [k, v] of Object.entries(map)) {
-        const expanded = decodeCompactParadigmList(v, cellKeys);
-        if (!isDeepStrictEqual(expanded, bundle.paradigms.get(k))) {
-          throw new Error(`lang-${packId}: paradigm mismatch for "${k}"`);
-        }
-        decodedPara++;
-      }
-    }
-    if (decodedPara !== bundle.paradigms.size) {
-      throw new Error(`lang-${packId}: para count ${decodedPara} != ${bundle.paradigms.size}`);
+    for (const [what, got, want] of [
+      ["dictionary records", blockRecords<DictHit>(db, "dict_blocks"), bundle.dict],
+      ["paradigms", hydratedParadigms(db), bundle.paradigms],
+    ] as const) {
+      if (!isDeepStrictEqual(got, want)) throw new Error(`lang-${packId}: ${what} differ from the encoder's input`);
     }
     db.close();
     await rm(dbPath, { force: true });
 
-    const v1DbPath = join(packsDir, `lang-${packId}.db`);
-    const v1ZstPath = join(packsDir, `lang-${packId}.db.zst`);
-    const hasV1 = existsSync(v1DbPath) && existsSync(v1ZstPath);
-    const v1Db = hasV1 ? Bun.file(v1DbPath).size : 0;
-    const v1Zst = hasV1 ? Bun.file(v1ZstPath).size : 0;
-    sumV1LangZst += v1Zst;
-    sumV2LangZst += v2Zst;
-    sumV1LangDb += v1Db;
-    sumV2LangDb += v2Db;
-
+    sumLangZst += zst;
+    sumLangDb += dbBytes;
     console.log(
-      `${packId.padEnd(13)} ${(bundle.dict.size + bundle.paradigms.size).toLocaleString().padStart(9)} | ${hasV1 ? fmtMB(v1Zst) : "    n/a"} ${fmtMB(v2Zst)} ${fmtPct(v1Zst, v2Zst)}        | ${hasV1 ? fmtMB(v1Db) : "    n/a"} ${fmtMB(v2Db)} ${fmtPct(v1Db, v2Db)} | ${`${hydrMs.toFixed(0)}ms`.padStart(6)}  100% exact`,
+      `${packId.padEnd(13)} ${(bundle.dict.size + bundle.paradigms.size).toLocaleString().padStart(9)} | ${fmtMB(zst)} | ${fmtMB(dbBytes)} | ${`${hydrMs.toFixed(0)}ms`.padStart(6)}  exact`,
     );
   }
-  console.log("-".repeat(108));
-  console.log(
-    `${"LANG TOTAL".padEnd(13)} ${"".padStart(9)} | ${sumV1LangZst ? fmtMB(sumV1LangZst) : "    n/a"} ${fmtMB(sumV2LangZst)} ${fmtPct(sumV1LangZst, sumV2LangZst)}        | ${sumV1LangDb ? fmtMB(sumV1LangDb) : "    n/a"} ${fmtMB(sumV2LangDb)} ${fmtPct(sumV1LangDb, sumV2LangDb)} |`,
-  );
-  if (sumV1CorpusZst + sumV1LangZst > 0) {
-    const totV1Z = sumV1CorpusZst + sumV1LangZst;
-    const totV2Z = sumV2CorpusZst + sumV2LangZst;
-    const totV1D = sumV1CorpusDb + sumV1LangDb;
-    const totV2D = sumV2CorpusDb + sumV2LangDb;
-    console.log(
-      `\nCOMBINED: wire ${fmtMB(totV1Z)} -> ${fmtMB(totV2Z)} (${fmtPct(totV1Z, totV2Z)})  |  OPFS DB ${fmtMB(totV1D)} -> ${fmtMB(totV2D)} (${fmtPct(totV1D, totV2D)})\n`,
-    );
-  }
+  console.log("-".repeat(64));
+  console.log(`${"LANG TOTAL".padEnd(13)} ${"".padStart(9)} | ${fmtMB(sumLangZst)} | ${fmtMB(sumLangDb)} |`);
+  console.log(`\nCOMBINED: wire ${fmtMB(sumCorpusZst + sumLangZst)}  |  OPFS DB ${fmtMB(sumCorpusDb + sumLangDb)}\n`);
 } finally {
   await rm(tmpDir, { recursive: true, force: true });
 }

@@ -18,7 +18,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type { LanguagePack } from "../src/lang/types";
 import type { DictHit } from "../src/lib/dict";
-import { hydrateCatalogWorks, type PackCatalog } from "../src/lib/pack-codec";
+import { CATALOG_SCHEMA_VERSION, hydrateCatalogWorks, type PackCatalog } from "../src/lib/pack-codec";
 import type { Paradigm } from "../src/lib/paradigm";
 import { READERS, SECTIONS, type ReaderId, type ShelfId } from "../src/sites/registry";
 import type { ReaderSite } from "../src/sites/types";
@@ -32,7 +32,6 @@ import {
   corpusDictionaryIds,
   mergeDictRecords,
   mergeParadigmRecords,
-  PACK_SCHEMA_VERSION,
   readRowHashes,
   readShardDir,
   rowChanges,
@@ -439,10 +438,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
 
     langJobs.push(
       limitCompress(async () => {
-        // Ultra level 22 trims grc and lat 3–4% but the smaller packs under 0.5%; keeping those at 19 keeps their
-        // content-addressed names, so installed copies aren't re-downloaded for nothing.
-        const level = built.wireBytes.byteLength >= 32 * 1024 * 1024 ? 22 : 19;
-        const wire = await writeWirePackFile(built.wireBytes, `lang-${packId}.db`, outDir, { level });
+        const wire = await writeWirePackFile(built.wireBytes, `lang-${packId}.db`, outDir);
         console.log(
           `lang-${packId.padEnd(15)} ${fmtMB(wire.bytes)} raw  ${fmtMB(wire.zstBytes)} zst`
           + `${dbBytes !== undefined ? `  ${fmtMB(dbBytes)} db` : ""}`
@@ -494,7 +490,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
     .filter((s) => s.shelves.length > 0);
 
   const catalogPath = await writePackCatalog(outDir, {
-    schemaVersion: PACK_SCHEMA_VERSION,
+    schemaVersion: CATALOG_SCHEMA_VERSION,
     sections: catalogSections,
     languages: catalogLanguages,
     readers: catalogReaders,

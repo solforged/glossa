@@ -65,7 +65,6 @@ import {
   buildLangPack,
   buildLangWirePack,
   bunSqlTarget,
-  compressPackFile,
   corpusDictionaryIds,
   inflateBlock,
   mergeDictRecords,
@@ -577,13 +576,11 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
     const langStats = await buildLangPack({
       packId: "non", pack: non, dictRecords: langRecords, outPath: langPath,
     });
-    const wire = await compressPackFile(corpusPath);
 
     expect(corpusStats.works).toBe(2);
     expect(corpusStats.rows).toBe(421);
     expect(corpusStats.dictBlocks).toBe(1);
     expect(langStats.dictBlocks).toBe(1);
-    expect(wire.zstBytes).toBeLessThan(wire.bytes);
 
     // Open user.db and ATTACH both packs — verify every query works seamlessly!
     const userDb = new Database(":memory:");
@@ -1171,16 +1168,16 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
     langDb.close();
   });
 
-  test("corpus wire rows round-trip exactly through predicted analyses and terminated text streams", async () => {
+  test("corpus wire rows round-trip exactly through per-form readings and terminated text streams", async () => {
     const tok = (start: number, length: number, analyses: number[], flags = 0): TokenSpan => ({ start, length, analyses, flags });
     const rows: { workId: number; cite: string; srcText: string; trText: string | null; tokens: TokenSpan[] }[] = [
       { workId: 1, cite: "1.1", srcText: "amat amat amat", trText: "Loves.", tokens: [tok(0, 4, [1]), tok(5, 4, [1]), tok(10, 4, [1])] },
-      // Same surface with a different analysis than the predicted one, and a multi-analysis token.
+      // Same surface with another analysis than before, and a multi-analysis token.
       { workId: 1, cite: "1.2", srcText: "amat puer", trText: "", tokens: [tok(0, 4, [2]), tok(5, 4, [3, 4])] },
-      // Flagged token on a predicted surface must keep its flags; repeated multi-analysis list is predicted.
+      // A flagged token on a seen surface must keep its flags, and a multi-analysis reading recurs.
       { workId: 1, cite: "§3", srcText: "puer puer amat", trText: null, tokens: [tok(0, 4, [3, 4]), tok(5, 4, [3, 4]), tok(10, 4, [1], 1)] },
       { workId: 2, cite: "", srcText: "", trText: null, tokens: [] },
-      // Unanalysed tokens predicted as an empty list; zero-length token never predicted.
+      // Unanalysed tokens share an empty reading; a zero-length token.
       {
         workId: 2, cite: "4", srcText: "x x x\x1ey", trText: "ἀγαθός\x1dsecond",
         tokens: [tok(0, 1, []), tok(2, 1, []), tok(4, 1, []), tok(6, 0, [2]), tok(6, 1, [200])],
@@ -1205,9 +1202,8 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
       analyses: Array.from({ length: 200 }, (_, i) => ({ lemmaId: (i % 2) + 1, morphId: (i % 2) + 1, src: "e" as const, seg: null })),
       rows: rows.map((r) => ({ ...r, continues: 0, layoutJson: null, trLayoutJson: null })),
       notes: [],
+      fold: lat.fold,
     });
-    const forms = decodeWireContainer(wire).sections.get("tok_forms")!;
-    expect(new TextDecoder().decode(forms)).toBe("amat\npuer\nx");
 
     const db = new Database(":memory:");
     await hydrateCorpusPack(bunSqlTarget(db), wire, { fold: lat.fold, searchKey: lat.searchKey }, (raw) => deflateRawSync(raw));
