@@ -9,12 +9,15 @@ import { lookUpLemmas } from "../../../packs/grc/build/lookup";
 import { lxxHeadwords } from "../../../packs/grc/build/lxxmorph";
 import { ParadigmBuilder } from "../../../packs/grc/build/paradigms";
 import { LSJ_PARTS, lsjFile } from "../../../packs/grc/build/sources";
+import { identification, nameArticles } from "../../../scripts/core/names";
+import { parseMorph } from "../../../src/lib/morph";
 import { parseExtract, readWiktionary } from "../../../packs/grc/build/wiktionary";
 import type { GreekParadigm } from "../../../packs/grc/paradigm";
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
 import { sourceUnits, type Work } from "../../../scripts/core/types";
 import { COLLECTIONS } from "./collections";
 import { cached, labelled } from "./common";
+import { NAMES } from "./names";
 import { site } from "./site";
 
 /**
@@ -22,6 +25,8 @@ import { site } from "./site";
  * and cities are in no dictionary.
  */
 const MIN_COVERAGE = 0.99;
+/** Every name used this often has a line in names.ts. */
+const MIN_NAME_TOKENS = 15;
 
 const works: Work[] = [];
 const lemmaTokens = new Map<string, number>();
@@ -47,6 +52,11 @@ const { records, glosses, summary: lookupSummary } = await lookUpLemmas({
     : [],
   files: { autenrieth: "autenrieth.xml", liddell: "middle-liddell.xml", lsj: lsjFile, lsjParts: LSJ_PARTS },
 });
+for (const [key, articles] of nameArticles(NAMES, works, "grc", greek.fold, MIN_NAME_TOKENS)) {
+  const hit = records.get(key) ?? { entries: {} };
+  hit.entries.names = articles;
+  records.set(key, hit);
+}
 
 const concordance = new Concordance(site.sides);
 const outputs = new Outputs(site.id);
@@ -74,7 +84,8 @@ const tableCount = (source: GreekParadigm["source"]) => [...tables.values()].fla
 
 await outputs.writeShards("lex", records);
 await outputs.writeShards("para", tables);
-await concordance.write(outputs, (lemma) => glosses.get(lemma) ?? "");
+await concordance.write(outputs, (lemma, morph) =>
+  (parseMorph(morph).upos === "PROPN" && Object.hasOwn(NAMES, lemma) ? identification(NAMES[lemma]!) : "") || glosses.get(lemma) || "");
 for (const line of summaries) console.log(line);
 console.log(`inflection tables: ${tableCount("wiktionary")} from Wiktionary, ${tableCount("edition")} of attested forms only`);
 console.log(`labelled morphologies: ${labelled.size}; concordance lemmas: ${concordance.size}`);

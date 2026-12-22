@@ -81,6 +81,7 @@ export const ANNOTATION: ProseAnnotation = {
   },
   LEMMA_FIXES: {
     "ἰόω": "ἰάομαι", // μὴ τῷ κακῷ τὸ κακὸν ἰῶ (3.53.4)
+    "Ἀριστεύς": "Ἀριστέας", // Ἀριστέω, the poet of Proconnesus (4.15)
     "σταθμάομαι": "σταθμάω",
     "εἰσσώζω": "ἑσσόομαι", // μάχῃ ἐσσωθέντας, defeated (7.154.3)
     // GLAUx's lemmas that are not a dictionary's headword: an Ionic or Attic spelling the dictionaries list otherwise

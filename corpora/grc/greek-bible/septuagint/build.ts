@@ -5,8 +5,8 @@
 // lxx-morph numbers it, in Rahlfs's order (alignment.ts). The English is Brenton's, verse by verse (lib/brenton.ts):
 // by number, and by the words where his numbers part from Rahlfs's. Each lemma's dictionary record holds its entries
 // in the Middle Liddell and the LSJ (packs/grc/build/lookup.ts). Rahlfs prints the Hebrew names without accents: a
-// name the New Testament or Dodson's lexicon has is listed under their spelling, with Dodson's entry, and any other is
-// glossed with Brenton's form of it (lib/names.ts).
+// name the New Testament or Dodson's lexicon has is listed under their spelling, with Dodson's entry, and any other that
+// the reader's names.ts does not describe is glossed with Brenton's form of it (lib/names.ts).
 import { join } from "node:path";
 import type { Article } from "../../../../src/lib/dict";
 import { pack as greek } from "../../../../packs/grc";
@@ -18,6 +18,7 @@ import { AnalysisTable } from "../../../../scripts/core/analyses";
 import { esc } from "../../../../scripts/core/html";
 import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../../scripts/core/types";
 import { type BibleState, cached, type CollectionBuild, type Names } from "../common";
+import { NAMES } from "../names";
 import { CHAPTERS, DIFFERENCES, ENGLISH_ORDER, ENGLISH_ZONES, MOVES, ODES_ORDER, REPAIRS, UNPRINTED } from "./alignment";
 import { FIXES, fixWord, LEMMAS, NO_ENTRY } from "./annotation";
 import { BOOKS, type Book } from "./books";
@@ -311,7 +312,8 @@ export async function build(state: BibleState, names: Names): Promise<Collection
   // Names may have no entry, and so may the Hebrew words the Septuagint transliterates, which Rahlfs prints without
   // accents (χερουβιν, αλληλουια).
   const isName = (lemma: string) => /^\p{Lu}/u.test(lemma) || !/[\u0300\u0301\u0342]/u.test(lemma.normalize("NFD"));
-  // Dodson's entries for the names the New Testament does not have, and Brenton's forms of the names Dodson lacks too.
+  // Dodson's entries for the names the New Testament does not have, and Brenton's forms of the names that neither Dodson
+  // nor names.ts has.
   const own = new Map<string, { entries: Record<string, Article[]>; gloss: string }>();
   for (const lemma of lemmaTokens.keys()) {
     const name = names.get(letters(lemma));
@@ -319,7 +321,7 @@ export async function build(state: BibleState, names: Names): Promise<Collection
   }
   let fromBrenton = 0;
   for (const [lemma, english] of brentonNames(namedVerses)) {
-    if (names.has(letters(lemma)) || Object.hasOwn(NO_ENTRY, lemma)) continue;
+    if (names.has(letters(lemma)) || Object.hasOwn(NO_ENTRY, lemma) || Object.hasOwn(NAMES, lemma)) continue;
     const gloss = `<i>${esc(english)}</i>, as Brenton’s English writes the name`;
     own.set(lemma, { entries: { editorial: [{ head: lemma, sections: [{ senses: [{ gloss }] }] }] }, gloss: english });
     fromBrenton++;

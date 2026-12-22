@@ -1,7 +1,8 @@
 import type { Dictionary } from "../../src/lang/types";
 
-/** Corpus-specific lexica first (Autenrieth for Homer, Dodson for NT), then shared Middle Liddell and collapsed LSJ. */
+/** Names first; then corpus-specific lexica (Autenrieth for Homer, Dodson for NT), shared Middle Liddell and collapsed LSJ. */
 export const DICTIONARIES: readonly Dictionary[] = [
+  { id: "names", title: "Name", fullTitle: "Names in the texts", style: "names" },
   {
     id: "glossary",
     title: "In these texts",
