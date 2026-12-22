@@ -466,7 +466,9 @@ export function dictionaryHtmlFor(pack: LanguagePack, hit: DictHit | undefined, 
     const noteText = hit.notes?.[dict.id];
     const note = noteText ? `<p class="dict-via">${esc(noteText)}</p>` : "";
     // For a proper noun, entries for the common word that shares its spelling go into a closed section.
-    const own = proper ? all.filter(capitalized) : all;
+    // The headword's own spelling first: dīcō "say" before dicō "dedicate", which the dictionary's key does not tell apart.
+    const own = (proper ? all.filter(capitalized) : all)
+      .toSorted((a, b) => Number(b.head === options.lemma) - Number(a.head === options.lemma));
     const others = proper && !primary?.length ? all.filter((article) => !capitalized(article)) : [];
     if (own.length) defines = true;
     for (const [articles, target] of [[own, blocks], [others, common]] as const) {
