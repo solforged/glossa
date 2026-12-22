@@ -40,7 +40,7 @@ import { site } from "./site";
 import { CONLLU_SHA, DERIVED, TEXT_IDS, WIKTIONARY_SHA, type TextId } from "./sources";
 
 /**
- * Share of each work's words, names, foreign words and numerals in digits apart, whose lemma must have an entry in Lane
+ * Share of each work's words, names and foreign words apart, whose lemma must have an entry in Lane
  * or Wiktionary. A floor under the figure the pack's author measured on CAMeL's unpatched lemmas for the whole text (97.4%
  * of tokens): it fails a build whose Wiktionary extract or Lane directory was made for other lemmas (a stale cache or a
  * replaced CoNLL-U), and the figures printed below show where the real value stands.

@@ -5,6 +5,7 @@ import { esc } from "../../../../scripts/core/html";
 import type { GlossaryItem } from "../../../../scripts/core/glossary";
 import type { WikisourceCollection } from "../../../../scripts/core/wikisource-reader";
 import { READER } from "../common";
+import { LEMMA_ALIASES } from "../lemmas";
 import { tkachev } from "./site";
 import { CONLLU_SHA, SOURCES } from "./sources";
 
@@ -131,18 +132,6 @@ export const GLOSSARY: readonly GlossaryItem[] = [
     gloss: "crossroads; на перепутье, at the parting of the ways",
   },
 ];
-
-/** UDPipe SynTagRus lemma → the lemma meant. */
-const LEMMA_ALIASES: Readonly<Record<string, string>> = {
-  предержаща: "предержащий",
-  уничтожьть: "уничтожить",
-  борющтя: "бороться",
-  возвышеннейший: "возвышенный",
-  благороднейший: "благородный",
-  онуч: "онуча",
-  кичаться: "кичиться",
-  "групп“а": "группа",
-};
 
 export const TKACHEV: WikisourceCollection = {
   site: { id: READER, works: tkachev.works },

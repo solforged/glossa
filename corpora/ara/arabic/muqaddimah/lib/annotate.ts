@@ -19,7 +19,7 @@ export interface Tally {
   multiword: number;
   names: number;
   foreign: number;
-  /** Words that are neither names nor foreign nor numerals in digits, and those among them whose lemma has an entry. */
+  /** Words that are neither names nor foreign, and those among them whose lemma has an entry. */
   common: number;
   commonWithEntry: number;
   lemmas: Set<string>;
@@ -75,10 +75,9 @@ export class Annotator {
     }
     occurrence.count++;
     tally.words++;
-    const digits = word.feats.split("|").includes("NumForm=Digit");
     if (word.upos === "PROPN") tally.names++;
     else if (word.upos === "X") tally.foreign++;
-    else if (!digits) {
+    else {
       tally.common++;
       tally.lemmas.add(word.lemma);
       if (occurrence.lookup) {
@@ -100,7 +99,8 @@ export class Annotator {
       if (sentenceIndex) pushText(" ");
       sentence.surfaces.forEach((surface, index) => {
         if (index && sentence.surfaces[index - 1]!.spaceAfter) pushText(" ");
-        if (!surface.words.length) {
+        // Figures (a sura's and a verse's numbers, a footnote's mark) are no words to click.
+        if (!surface.words.length || surface.words.every((word) => /^\p{Nd}+$/u.test(word.form))) {
           pushText(surface.form);
           return;
         }

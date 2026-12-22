@@ -115,3 +115,1075 @@
 {"head": "إِيّا", "pos": "particle", "gloss": "(carries an object pronoun)", "classes": ["PART"]}
 {"head": "جُمْلَة", "pos": "noun", "gloss": "whole, total; group", "classes": ["NOUN"]}
 {"head": "لِ", "pos": "particle", "gloss": "let (before a command)", "classes": ["PART"]}
+{"head": "خَمْسُمِئَة", "pos": "numeral", "gloss": "five hundred", "classes": ["NUM"]}
+{"head": "قَيْسارِيَّة", "pos": "noun", "gloss": "Caesarea, town on the coast of Palestine", "classes": ["NOUN"]}
+{"head": "دالّ", "pos": "adjective", "gloss": "indicating, proving, significant", "classes": ["ADJ"]}
+{"head": "خَزَر", "pos": "noun", "gloss": "the Khazars, Turkic people north of the Caucasus", "classes": ["NOUN"]}
+{"head": "سِتُّمِئَة", "pos": "numeral", "gloss": "six hundred", "classes": ["NUM"]}
+{"head": "أَرْبَعُمِئَة", "pos": "numeral", "gloss": "four hundred", "classes": ["NUM"]}
+{"head": "زايِرَجَة", "pos": "noun", "gloss": "zāʾiraja, a circular chart of letters used for divination", "classes": ["NOUN"]}
+{"head": "سِيَّما", "pos": "adverb", "gloss": "especially, above all", "classes": ["ADV"]}
+{"head": "قُوص", "pos": "name", "gloss": "Qūṣ, town of Upper Egypt", "classes": ["PROPN"]}
+{"head": "سُوَيْقَة", "pos": "noun", "gloss": "Suwayqa, “little market”; Suwayqat Ibn Mashkūra, a place on the coast", "classes": ["NOUN"]}
+{"head": "حَرُورِيّ", "pos": "noun", "gloss": "Ḥarūrite, a Kharijite (from Ḥarūrāʾ near Kufa)", "classes": ["NOUN"]}
+{"head": "غِلَظ", "pos": "noun", "gloss": "coarseness, thickness", "classes": ["NOUN"]}
+{"head": "وازِع", "pos": "noun", "gloss": "restrainer, one who holds others in check", "classes": ["NOUN"]}
+{"head": "بَلْهِيب", "pos": "name", "gloss": "Balhīb, village of the western Nile Delta", "classes": ["PROPN"]}
+{"head": "بَيْنَا", "pos": "conjunction", "gloss": "while, just as", "classes": ["SCONJ"]}
+{"head": "بِرْبا", "pos": "noun", "gloss": "barbā, ancient Egyptian temple", "classes": ["NOUN"]}
+{"head": "سَكاسِك", "pos": "name", "gloss": "the Sakāsik, a South Arabian tribe (Kinda)", "classes": ["PROPN"]}
+{"head": "غِفار", "pos": "name", "gloss": "Ghifār, an Arab tribe of the Hijaz", "classes": ["PROPN"]}
+{"head": "قادِسِيَّة", "pos": "name", "gloss": "al-Qādisiyya, site in Iraq of the Arab victory over Persia", "classes": ["PROPN"]}
+{"head": "مُنْتِن", "pos": "adjective", "gloss": "stinking, foul-smelling", "classes": ["ADJ"]}
+{"head": "يَبْس", "pos": "noun", "gloss": "dryness", "classes": ["NOUN"]}
+{"head": "أَعْرابِيّ", "pos": "noun", "gloss": "Bedouin, desert Arab", "classes": ["NOUN"]}
+{"head": "اِرْتَحَل", "pos": "verb", "gloss": "to set out, depart", "classes": ["VERB"]}
+{"head": "زِنْباع", "pos": "name", "gloss": "Zinbāʿ, Zinbāʿ al-Judhāmī, a man of Judhām", "classes": ["PROPN"]}
+{"head": "طَرابِيَة", "pos": "name", "gloss": "Ṭarābiya, district of the eastern Delta", "classes": ["PROPN"]}
+{"head": "قَرْمُوس", "pos": "noun", "gloss": "qarmūs, a pit or hut of a lowly trade", "classes": ["NOUN"]}
+{"head": "كُتامَة", "pos": "name", "gloss": "the Kutāma, a Berber people of the eastern Maghrib", "classes": ["PROPN"]}
+{"head": "لَثًى", "pos": "noun", "gloss": "gum, resin that oozes from a plant", "classes": ["NOUN"]}
+{"head": "مَذْمُوم", "pos": "noun", "gloss": "blameworthy", "classes": ["NOUN"]}
+{"head": "مُوبَذان", "pos": "noun", "gloss": "mobedan, chief Zoroastrian priest", "classes": ["NOUN"]}
+{"head": "ايقش", "pos": "word", "gloss": "ayqsh, a code word made of letters of equal rank", "classes": ["X"]}
+{"head": "بَسْطَة", "pos": "name", "gloss": "Baza, town of eastern Granada", "classes": ["PROPN"]}
+{"head": "تَصَيَّد", "pos": "verb", "gloss": "to hunt, catch", "classes": ["VERB"]}
+{"head": "حِيرَة", "pos": "name", "gloss": "al-Ḥīra, capital of the Lakhmid Arab kings near Kufa", "classes": ["PROPN"]}
+{"head": "خَيْبَر", "pos": "name", "gloss": "Khaybar, oasis north of Medina", "classes": ["PROPN"]}
+{"head": "عائِذ", "pos": "name", "gloss": "ʿĀʾidh, a man’s name", "classes": ["PROPN"]}
+{"head": "عَسَر", "pos": "verb", "gloss": "to be hard, difficult", "classes": ["VERB"]}
+{"head": "غَنْث", "pos": "name", "gloss": "Ghanth, a clan of Azd", "classes": ["PROPN"]}
+{"head": "قَرْمُوسِيّ", "pos": "noun", "gloss": "keeper or digger of a qarmūs", "classes": ["NOUN"]}
+{"head": "كَرْيُون", "pos": "name", "gloss": "al-Karyūn, town near Alexandria", "classes": ["PROPN"]}
+{"head": "كُوهِسْتان", "pos": "name", "gloss": "Kūhistān, hill province of eastern Iran", "classes": ["PROPN"]}
+{"head": "لَمْتُونَة", "pos": "name", "gloss": "the Lamtūna, a Berber people of the western Sahara", "classes": ["PROPN"]}
+{"head": "مَعَرَّة", "pos": "name", "gloss": "Maʿarra, Maʿarrat al-Nuʿmān in northern Syria", "classes": ["PROPN"]}
+{"head": "مَقْس", "pos": "name", "gloss": "al-Maqs, port suburb on the Nile by Old Cairo", "classes": ["PROPN"]}
+{"head": "مُطَيْر", "pos": "name", "gloss": "Muṭayr, Muṭayr ibn Yazīd al-Tujībī, a man at the conquest of Egypt", "classes": ["PROPN"]}
+{"head": "مُنُوف", "pos": "name", "gloss": "Munūf, town of the Nile Delta", "classes": ["PROPN"]}
+{"head": "نِيدَة", "pos": "noun", "gloss": "nīda, a sweet made from sprouted wheat", "classes": ["NOUN"]}
+{"head": "آمِد", "pos": "name", "gloss": "Āmid, city on the upper Tigris (Diyarbakır)", "classes": ["PROPN"]}
+{"head": "أَسَدِيّ", "pos": "name", "gloss": "al-Asadī, of the tribe of Asad", "classes": ["PROPN"]}
+{"head": "أَقاقِيا", "pos": "noun", "gloss": "acacia juice (aqāqiya)", "classes": ["NOUN"]}
+{"head": "أَهْناس", "pos": "name", "gloss": "Ahnās, town of Middle Egypt (Heracleopolis)", "classes": ["PROPN"]}
+{"head": "أُبُلَّة", "pos": "name", "gloss": "al-Ubulla, port near Basra", "classes": ["PROPN"]}
+{"head": "إِشْبِيلِيَّة", "pos": "name", "gloss": "Seville", "classes": ["PROPN"]}
+{"head": "باذاهَنْج", "pos": "noun", "gloss": "wind-catcher, ventilation shaft of a house", "classes": ["NOUN"]}
+{"head": "بكر", "pos": "word", "gloss": "bkr, a code word made of letters of equal rank", "classes": ["X"]}
+{"head": "بَرامِكَة", "pos": "name", "gloss": "the Barmakids, the family of viziers destroyed by Hārūn al-Rashīd", "classes": ["PROPN"]}
+{"head": "بَرْغَشْت", "pos": "name", "gloss": "Burgos, city of Castile", "classes": ["PROPN"]}
+{"head": "بَنْبَلُونَة", "pos": "name", "gloss": "Pamplona, city of Navarre", "classes": ["PROPN"]}
+{"head": "بُخارِيّ", "pos": "name", "gloss": "vaporous, of the vital vapour (bukhār)", "classes": ["PROPN"]}
+{"head": "بُنانَة", "pos": "name", "gloss": "Bunāna, the name of a woman and clan at Fusṭāṭ", "classes": ["PROPN"]}
+{"head": "تَحَيَّل", "pos": "verb", "gloss": "to contrive, seek a way", "classes": ["VERB"]}
+{"head": "تَكْرُور", "pos": "name", "gloss": "Takrūr, town and kingdom on the Senegal river", "classes": ["PROPN"]}
+{"head": "جلس", "pos": "word", "gloss": "jls, a code word made of letters of equal rank", "classes": ["X"]}
+{"head": "جُهَيْنَة", "pos": "name", "gloss": "Juhayna, an Arab tribe; proverbially the bearer of sure news", "classes": ["PROPN"]}
+{"head": "جُوزَجان", "pos": "name", "gloss": "al-Jūzjān, district of northern Khurāsān", "classes": ["PROPN"]}
+{"head": "خَرِيدَة", "pos": "name", "gloss": "Kharīda, a town of Gascony", "classes": ["PROPN"]}
+{"head": "خَزْلَجِيَّة", "pos": "name", "gloss": "al-Khazlajiyya, the Kharlukh, a Turkic people", "classes": ["PROPN"]}
+{"head": "رَقَّة", "pos": "name", "gloss": "al-Raqqa, city on the Euphrates", "classes": ["PROPN"]}
+{"head": "رَمْلَة", "pos": "name", "gloss": "Ramla, daughter of the caliph Muʿāwiya", "classes": ["PROPN"]}
+{"head": "رَواحَة", "pos": "name", "gloss": "Rawāḥa, an Arab tribe in North Africa", "classes": ["PROPN"]}
+{"head": "رُعَيْن", "pos": "name", "gloss": "Ruʿayn, a South Arabian tribe", "classes": ["PROPN"]}
+{"head": "رُوَيْد", "pos": "adverb", "gloss": "gently!, go slowly", "classes": ["ADV"]}
+{"head": "زَبّان", "pos": "name", "gloss": "Zabbān, Zabbān ibn ʿAbd al-ʿAzīz, an Umayyad", "classes": ["PROPN"]}
+{"head": "سَخا", "pos": "name", "gloss": "Sakhā, town of the Nile Delta", "classes": ["PROPN"]}
+{"head": "سَرْدانِيَة", "pos": "name", "gloss": "Sardinia", "classes": ["PROPN"]}
+{"head": "شَطُونِيَة", "pos": "name", "gloss": "Shaṭūniya, Saxony, a land of Europe in al-Idrīsī’s geography", "classes": ["PROPN"]}
+{"head": "صَفْوان", "pos": "name", "gloss": "Ṣafwān, Ṣafwān ibn al-Muʿaṭṭal, a Companion of the Prophet", "classes": ["PROPN"]}
+{"head": "طَسّ", "pos": "noun", "gloss": "basin, shallow bowl", "classes": ["NOUN"]}
+{"head": "عَكّ", "pos": "name", "gloss": "ʿAkk, a South Arabian tribe", "classes": ["PROPN"]}
+{"head": "عَيْذاب", "pos": "name", "gloss": "ʿAydhāb, Egyptian port on the Red Sea", "classes": ["PROPN"]}
+{"head": "عُبَيْدِيّ", "pos": "noun", "gloss": "ʿUbaydid, of the Fatimid line (from ʿUbayd Allāh al-Mahdī)", "classes": ["NOUN"]}
+{"head": "غُزّ", "pos": "noun", "gloss": "the Ghuzz, Oghuz Turks", "classes": ["NOUN"]}
+{"head": "فُوهَة", "pos": "noun", "gloss": "mouth, opening (of a strait or river)", "classes": ["NOUN"]}
+{"head": "فِدَى", "pos": "noun", "gloss": "ransom; “may I be your ransom”", "classes": ["NOUN"]}
+{"head": "قَاشَان", "pos": "name", "gloss": "Qāshān, a town of Khurāsān", "classes": ["PROPN"]}
+{"head": "قَرْبِيط", "pos": "name", "gloss": "Qarbīṭ, district of the eastern Delta", "classes": ["PROPN"]}
+{"head": "كَيانِيّ", "pos": "adjective", "gloss": "Kayanid, of the legendary Persian dynasty", "classes": ["ADJ"]}
+{"head": "مَدْفُون", "pos": "adjective", "gloss": "buried", "classes": ["ADJ"]}
+{"head": "مَرَدّ", "pos": "noun", "gloss": "return, reference back (all knowledge returns to God)", "classes": ["NOUN"]}
+{"head": "مَصِّيصَة", "pos": "name", "gloss": "al-Maṣṣīṣa, Mopsuestia, frontier town of Cilicia", "classes": ["PROPN"]}
+{"head": "مَقْصُورَة", "pos": "noun", "gloss": "compartment, closet; enclosure in a mosque", "classes": ["NOUN"]}
+{"head": "مَكْران", "pos": "name", "gloss": "Makrān, coastal region of Baluchistan", "classes": ["PROPN"]}
+{"head": "مُحاوَرَة", "pos": "noun", "gloss": "conversation, talking over", "classes": ["NOUN"]}
+{"head": "مُحْتاج", "pos": "adjective", "gloss": "needing, in need", "classes": ["ADJ"]}
+{"head": "مُعْتَضِد", "pos": "name", "gloss": "al-Muʿtaḍid, Abbasid caliph (892–902)", "classes": ["PROPN"]}
+{"head": "مُفْتَرَض", "pos": "adjective", "gloss": "obligatory, imposed", "classes": ["ADJ"]}
+{"head": "مُفْتَرِس", "pos": "adjective", "gloss": "predatory, ravenous", "classes": ["ADJ"]}
+{"head": "نَفْسانِيّ", "pos": "adjective", "gloss": "of the soul, inner", "classes": ["ADJ"]}
+{"head": "هُبَيْب", "pos": "name", "gloss": "Hubayb, Hubayb ibn Mughaffal, a Companion of the Prophet", "classes": ["PROPN"]}
+{"head": "يَبَس", "pos": "noun", "gloss": "dryness, aridity", "classes": ["NOUN"]}
+{"head": "يُبْس", "pos": "noun", "gloss": "dryness (one of the four qualities)", "classes": ["NOUN"]}
+{"head": "آمُل", "pos": "name", "gloss": "Āmul, town on the Oxus", "classes": ["PROPN"]}
+{"head": "أَحْوَص", "pos": "name", "gloss": "al-Aḥwaṣ, a man’s name (Abū l-Aḥwaṣ, a transmitter of ḥadīth)", "classes": ["PROPN"]}
+{"head": "أَذْعار", "pos": "name", "gloss": "Dhū l-Adhʿār, “lord of terrors”, a legendary king of Yemen", "classes": ["PROPN"]}
+{"head": "أَرْبُونَة", "pos": "name", "gloss": "Narbonne", "classes": ["PROPN"]}
+{"head": "أَرْوَى", "pos": "verb", "gloss": "to be watered, irrigated", "classes": ["VERB"]}
+{"head": "أَصْمَعِيّ", "pos": "name", "gloss": "al-Aṣmaʿī (d. 828), Arab philologist", "classes": ["PROPN"]}
+{"head": "أَغاذِيمُون", "pos": "name", "gloss": "Agathodaemon, legendary sage of the Hermetic tradition", "classes": ["PROPN"]}
+{"head": "أَفَن", "pos": "noun", "gloss": "folly, weak judgement", "classes": ["NOUN"]}
+{"head": "أَفْرِيقِش", "pos": "name", "gloss": "Ifrīqish, legendary king of Yemen said to have named Africa", "classes": ["PROPN"]}
+{"head": "أَلْيُون", "pos": "name", "gloss": "al-Yūn (Bāb al-Yūn, the fortress of Babylon in Egypt)", "classes": ["PROPN"]}
+{"head": "أَنُوشِرْوان", "pos": "name", "gloss": "Anūshirwān, Khusrau I, Sasanian king of Persia", "classes": ["PROPN"]}
+{"head": "أَنْبار", "pos": "noun", "gloss": "al-Anbār, town on the Euphrates", "classes": ["NOUN"]}
+{"head": "أَنْصِنا", "pos": "name", "gloss": "Anṣinā, town of Middle Egypt (Antinoë)", "classes": ["PROPN"]}
+{"head": "أَنْطابُلُس", "pos": "name", "gloss": "Anṭābulus, Pentapolis, the cities of Cyrenaica", "classes": ["PROPN"]}
+{"head": "أَهْواز", "pos": "name", "gloss": "al-Ahwāz, chief town of Khūzistān", "classes": ["PROPN"]}
+{"head": "أُعَيْرِج", "pos": "name", "gloss": "al-Aʿyraj, Roman commander of the fortress of Babylon", "classes": ["PROPN"]}
+{"head": "إِخْمِيم", "pos": "name", "gloss": "Akhmīm, town of Upper Egypt", "classes": ["PROPN"]}
+{"head": "إِخْنا", "pos": "name", "gloss": "Ikhnā, town of the northern Delta", "classes": ["PROPN"]}
+{"head": "إِدْرِيسِيّ", "pos": "noun", "gloss": "al-Idrīsī (d. c. 1165), geographer at the court of Roger II of Sicily", "classes": ["NOUN"]}
+{"head": "إِسْكُرَّجَة", "pos": "noun", "gloss": "bowl, saucer; “Pharaoh’s Bowl”, a place name", "classes": ["NOUN"]}
+{"head": "الأَرْحَبِيّ", "pos": "name", "gloss": "al-Arḥabī, of Arḥab, a clan of Hamdān", "classes": ["PROPN"]}
+{"head": "السَّبِيعِيّ", "pos": "name", "gloss": "al-Sabīʿī, of the Sabīʿ clan of Hamdān", "classes": ["PROPN"]}
+{"head": "السَّلُولِيّ", "pos": "name", "gloss": "al-Salūlī, of the tribe of Salūl", "classes": ["PROPN"]}
+{"head": "الكَدِن", "pos": "name", "gloss": "al-Kadin, a man’s name", "classes": ["PROPN"]}
+{"head": "الم", "pos": "word", "gloss": "Alif Lām Mīm, letters opening some suras of the Qurʾān", "classes": ["X"]}
+{"head": "المُسَيَّب", "pos": "name", "gloss": "al-Musayyab, al-Musayyab ibn Najaba, a Shīʿite leader of Kufa", "classes": ["PROPN"]}
+{"head": "الهَمْدانِيّ", "pos": "name", "gloss": "al-Hamdānī, of the South Arabian tribe of Hamdān", "classes": ["PROPN"]}
+{"head": "اِحْتَزّ", "pos": "verb", "gloss": "to cut off (a head)", "classes": ["VERB"]}
+{"head": "اِسْتَرَط", "pos": "verb", "gloss": "to swallow easily", "classes": ["VERB"]}
+{"head": "اِسْتَيْقَن", "pos": "verb", "gloss": "to be certain, know for sure", "classes": ["VERB"]}
+{"head": "اِفْتَتَن", "pos": "verb", "gloss": "to be led astray, be seduced from faith", "classes": ["VERB"]}
+{"head": "اِنْهِماك", "pos": "noun", "gloss": "absorption, deep indulgence", "classes": ["NOUN"]}
+{"head": "بَجَة", "pos": "name", "gloss": "the Beja, people between the Nile and the Red Sea", "classes": ["PROPN"]}
+{"head": "بَجِيلَة", "pos": "name", "gloss": "Bajīla, an Arab tribe", "classes": ["PROPN"]}
+{"head": "بَرَمْهات", "pos": "name", "gloss": "Baramhat, the seventh Coptic month (March–April)", "classes": ["PROPN"]}
+{"head": "بَرْبا", "pos": "noun", "gloss": "barbā, ancient Egyptian temple", "classes": ["NOUN"]}
+{"head": "بَرْمُودَة", "pos": "name", "gloss": "Baramūda, the eighth Coptic month (April–May)", "classes": ["PROPN"]}
+{"head": "بَطِيحَة", "pos": "noun", "gloss": "marsh, swampy lake", "classes": ["NOUN"]}
+{"head": "بَلَاق", "pos": "name", "gloss": "Bilāq (Philae), in Nubia", "classes": ["PROPN"]}
+{"head": "بَلُونِس", "pos": "name", "gloss": "Balūnis, the Peloponnese", "classes": ["PROPN"]}
+{"head": "بَلْهَرا", "pos": "name", "gloss": "Balhara, the Rashtrakuta king of western India and his land", "classes": ["PROPN"]}
+{"head": "بَلْهِيبِيّ", "pos": "name", "gloss": "man of the village of Balhīb", "classes": ["PROPN"]}
+{"head": "بَلْواط", "pos": "name", "gloss": "Balwāṭ, a mountain of Europe in al-Idrīsī’s geography", "classes": ["PROPN"]}
+{"head": "بَنْها", "pos": "name", "gloss": "Banhā, town of the Delta famed for honey", "classes": ["PROPN"]}
+{"head": "بَهْرام", "pos": "name", "gloss": "Bahrām, name of Persian kings and priests", "classes": ["PROPN"]}
+{"head": "بَيْتان", "pos": "name", "gloss": "Baytān, a man’s name (Shuyaym ibn Baytān, a transmitter)", "classes": ["PROPN"]}
+{"head": "بُحَيْر", "pos": "name", "gloss": "Buḥayr, a man’s name", "classes": ["PROPN"]}
+{"head": "بُخْتِيّ", "pos": "noun", "gloss": "Bactrian (camel)", "classes": ["NOUN"]}
+{"head": "بُرُلُّس", "pos": "name", "gloss": "al-Burullus, town and lake of the northern Delta", "classes": ["PROPN"]}
+{"head": "بُرْدَة", "pos": "name", "gloss": "Burda, a man’s name (Ibn Abī Burda)", "classes": ["PROPN"]}
+{"head": "بُرْطاس", "pos": "name", "gloss": "the Burṭās, a people of the middle Volga", "classes": ["PROPN"]}
+{"head": "بُرْغُونِيَة", "pos": "name", "gloss": "Burgundy", "classes": ["PROPN"]}
+{"head": "بُنانِيّ", "pos": "name", "gloss": "al-Bunānī, of the clan of Bunāna", "classes": ["PROPN"]}
+{"head": "بُودِس", "pos": "name", "gloss": "Būdis, a legendary king of Egypt", "classes": ["PROPN"]}
+{"head": "تَبُوك", "pos": "name", "gloss": "Tabūk, oasis in northern Arabia", "classes": ["PROPN"]}
+{"head": "تَرْخان", "pos": "name", "gloss": "Tarkhān, a land north of the Black Sea", "classes": ["PROPN"]}
+{"head": "تَرْنُوط", "pos": "name", "gloss": "Tarnūṭ, town on the western branch of the Nile", "classes": ["PROPN"]}
+{"head": "تَطامُن", "pos": "noun", "gloss": "hollowing, sunkenness", "classes": ["NOUN"]}
+{"head": "تَغُرْغُر", "pos": "name", "gloss": "the Toquz Oghuz, a Turkic people (al-Tagharghur)", "classes": ["PROPN"]}
+{"head": "تَمامِيّ", "pos": "adjective", "gloss": "final, complete (the final cause)", "classes": ["ADJ"]}
+{"head": "تَمَى", "pos": "name", "gloss": "Tamā, a district of Egypt", "classes": ["PROPN"]}
+{"head": "تَناتَج", "pos": "verb", "gloss": "to breed, multiply", "classes": ["VERB"]}
+{"head": "تَنُوخِيّ", "pos": "name", "gloss": "al-Tanūkhī, of the tribe of Tanūkh", "classes": ["PROPN"]}
+{"head": "تَنْهَمَت", "pos": "name", "gloss": "Tanhamit, village of the Fayyum", "classes": ["PROPN"]}
+{"head": "تَيْمِيّ", "pos": "name", "gloss": "al-Taymī, of the clan of Taym", "classes": ["PROPN"]}
+{"head": "تِنِّيس", "pos": "name", "gloss": "Tinnīs, island city of the eastern Delta", "classes": ["PROPN"]}
+{"head": "جَثُولِيَة", "pos": "name", "gloss": "Jathūliya, a land of northern Europe", "classes": ["PROPN"]}
+{"head": "جَنُوَة", "pos": "name", "gloss": "Genoa", "classes": ["PROPN"]}
+{"head": "جُذَيْمَة", "pos": "name", "gloss": "Judhayma, a man’s and clan name", "classes": ["PROPN"]}
+{"head": "جُرْجانِيَّة", "pos": "name", "gloss": "al-Jurjāniyya (Urgench), capital of Khwārazm", "classes": ["PROPN"]}
+{"head": "جُمَح", "pos": "name", "gloss": "Jumaḥ, a clan of Quraysh", "classes": ["PROPN"]}
+{"head": "حاتِم", "pos": "name", "gloss": "Ḥātim, a man’s name", "classes": ["PROPN"]}
+{"head": "حَبْرُون", "pos": "name", "gloss": "Hebron", "classes": ["PROPN"]}
+{"head": "حَذْران", "pos": "name", "gloss": "Ḥadhrān, a clan of Ghāfiq", "classes": ["PROPN"]}
+{"head": "حَطّان", "pos": "name", "gloss": "Ḥaṭṭān, a man’s name", "classes": ["PROPN"]}
+{"head": "حُبُلِيّ", "pos": "name", "gloss": "al-Ḥubulī, a man’s nisba (Abū ʿAbd al-Raḥmān, a transmitter)", "classes": ["PROPN"]}
+{"head": "حُدَيْبِيَة", "pos": "name", "gloss": "al-Ḥudaybiya, near Mecca, where the truce of 628 was made", "classes": ["PROPN"]}
+{"head": "حُرَيْث", "pos": "name", "gloss": "Ḥurayth, a man’s name", "classes": ["PROPN"]}
+{"head": "حُناطَة", "pos": "name", "gloss": "Ḥunāṭa, a man’s name", "classes": ["PROPN"]}
+{"head": "حُوَيْرِث", "pos": "name", "gloss": "al-Ḥuwayrith, a man’s name (Abū l-Ḥuwayrith)", "classes": ["PROPN"]}
+{"head": "خَرُّوبا", "pos": "name", "gloss": "Kharūbā, a legendary queen of Egypt", "classes": ["PROPN"]}
+{"head": "خَزْرَج", "pos": "name", "gloss": "Khazraj, one of the two Arab tribes of Medina", "classes": ["PROPN"]}
+{"head": "خَضِر", "pos": "name", "gloss": "al-Khiḍr, the undying servant of God who guides Moses", "classes": ["PROPN"]}
+{"head": "خَلّاد", "pos": "name", "gloss": "Khallād, a man’s name", "classes": ["PROPN"]}
+{"head": "خُثَيْم", "pos": "name", "gloss": "Khuthaym, a man’s name", "classes": ["PROPN"]}
+{"head": "خُجَنْدَة", "pos": "name", "gloss": "Khujand, city on the Syr Darya", "classes": ["PROPN"]}
+{"head": "خُرْداذْبَه", "pos": "name", "gloss": "Ibn Khurradādhbih (d. c. 912), Persian geographer", "classes": ["PROPN"]}
+{"head": "خُشْكَنان", "pos": "noun", "gloss": "khushkunān, a filled pastry", "classes": ["NOUN"]}
+{"head": "خِرْخِير", "pos": "name", "gloss": "the Kyrgyz (Khirkhīz), a Turkic people", "classes": ["PROPN"]}
+{"head": "خِفْشاخ", "pos": "name", "gloss": "Khafshākh, the Kipchaks", "classes": ["PROPN"]}
+{"head": "دانِيال", "pos": "name", "gloss": "Daniel, the prophet", "classes": ["PROPN"]}
+{"head": "دَرْداء", "pos": "name", "gloss": "al-Dardāʾ (Abū l-Dardāʾ, a Companion of the Prophet)", "classes": ["PROPN"]}
+{"head": "دَسْبَنْدَس", "pos": "name", "gloss": "Dasbandas, village of the Delta", "classes": ["PROPN"]}
+{"head": "دَلاص", "pos": "name", "gloss": "Dalāṣ, town at the mouth of the Fayyum", "classes": ["PROPN"]}
+{"head": "دَلِينِس", "pos": "noun", "gloss": "dalīnis, a kind of shellfish", "classes": ["NOUN"]}
+{"head": "دَهْنَة", "pos": "name", "gloss": "Dahna, a clan of Azd", "classes": ["PROPN"]}
+{"head": "دُحَيْم", "pos": "name", "gloss": "Duḥaym (d. 859), Syrian transmitter of ḥadīth", "classes": ["PROPN"]}
+{"head": "ذاخِر", "pos": "name", "gloss": "Dhākhir, a man’s name", "classes": ["PROPN"]}
+{"head": "رائِم", "pos": "noun", "gloss": "Rāʾim, a man’s name", "classes": ["NOUN"]}
+{"head": "رازِيّ", "pos": "name", "gloss": "al-Rāzī, man of Rayy", "classes": ["PROPN"]}
+{"head": "رافِقَة", "pos": "name", "gloss": "al-Rāfiqa, the garrison city beside al-Raqqa", "classes": ["PROPN"]}
+{"head": "رَدّاد", "pos": "name", "gloss": "al-Raddād; Ibn Abī l-Raddād, keeper of the Nilometer", "classes": ["PROPN"]}
+{"head": "رَشْم", "pos": "noun", "gloss": "sign, figure; rushūm al-zimām, the accountants’ numeral signs", "classes": ["NOUN"]}
+{"head": "رَعْدَة", "pos": "noun", "gloss": "trembling, shudder", "classes": ["NOUN"]}
+{"head": "رَفَح", "pos": "name", "gloss": "Rafaḥ, town on the road from Palestine to Egypt", "classes": ["PROPN"]}
+{"head": "رَوّاغ", "pos": "name", "gloss": "al-Rawwāgh, a man’s name", "classes": ["PROPN"]}
+{"head": "رَوْزَنَة", "pos": "noun", "gloss": "vent, small window, skylight", "classes": ["NOUN"]}
+{"head": "زَبِيد", "pos": "name", "gloss": "Zabīd, town of the Yemen lowland", "classes": ["PROPN"]}
+{"head": "زَغاوَة", "pos": "name", "gloss": "Zaghāwa, a people of the central Sudan", "classes": ["PROPN"]}
+{"head": "زَناتَة", "pos": "name", "gloss": "Zanāta, a great Berber confederation", "classes": ["PROPN"]}
+{"head": "زَوْفِيّ", "pos": "name", "gloss": "al-Zawfī, of the clan of Zawf (of Murād)", "classes": ["PROPN"]}
+{"head": "زُبَيْد", "pos": "name", "gloss": "Zubayd, a man’s name", "classes": ["PROPN"]}
+{"head": "زُرْعَة", "pos": "name", "gloss": "Zurʿa, a man’s name", "classes": ["PROPN"]}
+{"head": "زُهَيْر", "pos": "name", "gloss": "Zuhayr, a man’s name", "classes": ["PROPN"]}
+{"head": "سَبْتَة", "pos": "name", "gloss": "Ceuta", "classes": ["PROPN"]}
+{"head": "سَبْرَة", "pos": "name", "gloss": "Sabra, a man’s name", "classes": ["PROPN"]}
+{"head": "سَبْعُمِئَة", "pos": "numeral", "gloss": "seven hundred", "classes": ["NUM"]}
+{"head": "سَرُوج", "pos": "name", "gloss": "Sarūj, town of upper Mesopotamia", "classes": ["PROPN"]}
+{"head": "سَطِيح", "pos": "name", "gloss": "Saṭīḥ, a soothsayer of pre-Islamic Arabia", "classes": ["PROPN"]}
+{"head": "سَلَمَنْكَة", "pos": "name", "gloss": "Salamanca", "classes": ["PROPN"]}
+{"head": "سَلُوقِيَّة", "pos": "name", "gloss": "Seleucia, port of northern Syria", "classes": ["PROPN"]}
+{"head": "سَلّام", "pos": "name", "gloss": "Sallām, the interpreter sent to view the wall of Gog and Magog", "classes": ["PROPN"]}
+{"head": "سَوادَة", "pos": "name", "gloss": "Sawāda, a man’s name", "classes": ["PROPN"]}
+{"head": "سَيْبان", "pos": "name", "gloss": "Saybān, a South Arabian clan", "classes": ["PROPN"]}
+{"head": "سُمَيْساط", "pos": "name", "gloss": "Sumaysāṭ (Samosata), town on the upper Euphrates", "classes": ["PROPN"]}
+{"head": "سِعايَة", "pos": "noun", "gloss": "slander, denunciation", "classes": ["NOUN"]}
+{"head": "سِيلان", "pos": "name", "gloss": "Sīlān, Ceylon", "classes": ["PROPN"]}
+{"head": "شارَة", "pos": "noun", "gloss": "appearance, bearing; mark of rank", "classes": ["NOUN"]}
+{"head": "شامِل", "pos": "adjective", "gloss": "general, comprehensive", "classes": ["ADJ"]}
+{"head": "شاهَجان", "pos": "name", "gloss": "al-Shāhjān (Marw al-Shāhjān, the great city of Merv)", "classes": ["PROPN"]}
+{"head": "شَراحِيل", "pos": "name", "gloss": "Sharāḥīl, a man’s name", "classes": ["PROPN"]}
+{"head": "شَقُورَة", "pos": "name", "gloss": "Segura, district of south-eastern Spain", "classes": ["PROPN"]}
+{"head": "شَمّاخ", "pos": "name", "gloss": "al-Shammākh, agent who poisoned Idrīs I", "classes": ["PROPN"]}
+{"head": "شَهْرَزُور", "pos": "name", "gloss": "Shahrazūr, district of Iraqi Kurdistan", "classes": ["PROPN"]}
+{"head": "صَبِيغ", "pos": "name", "gloss": "Ṣabīgh, a man’s name", "classes": ["PROPN"]}
+{"head": "صَبّاح", "pos": "name", "gloss": "al-Ṣabbāḥ, a man’s name", "classes": ["PROPN"]}
+{"head": "صَلْصَلَة", "pos": "noun", "gloss": "ringing, clanging", "classes": ["NOUN"]}
+{"head": "صَنِيعَة", "pos": "noun", "gloss": "protégé, creature of a patron", "classes": ["NOUN"]}
+{"head": "صَهَر", "pos": "name", "gloss": "Yaṣhar (Izhar), grandfather of Moses", "classes": ["PROPN"]}
+{"head": "صُهُوبَة", "pos": "noun", "gloss": "reddishness (of hair)", "classes": ["NOUN"]}
+{"head": "صُول", "pos": "name", "gloss": "Ṣūl, a place of Upper Egypt", "classes": ["PROPN"]}
+{"head": "صِفِّين", "pos": "name", "gloss": "Ṣiffīn, site on the Euphrates of the battle between ʿAlī and Muʿāwiya", "classes": ["PROPN"]}
+{"head": "صِمّان", "pos": "name", "gloss": "al-Ṣammān, stony plateau of eastern Arabia", "classes": ["PROPN"]}
+{"head": "طارِف", "pos": "adjective", "gloss": "newly acquired, recent", "classes": ["ADJ"]}
+{"head": "طضغ", "pos": "word", "gloss": "ṭḍgh, a code word made of letters of equal rank", "classes": ["X"]}
+{"head": "طَرَسُوس", "pos": "name", "gloss": "Tarsus, frontier city of Cilicia", "classes": ["PROPN"]}
+{"head": "عَبْدَلِيّ", "pos": "adjective", "gloss": "ʿAbdalī, a kind of Egyptian melon", "classes": ["ADJ"]}
+{"head": "عَرابَة", "pos": "name", "gloss": "ʿArāba, a man’s name (Abū ʿArāba)", "classes": ["PROPN"]}
+{"head": "عَرْفَجَة", "pos": "name", "gloss": "ʿArfaja, ʿArfaja ibn Harthama, a chief of Bajīla", "classes": ["PROPN"]}
+{"head": "عَلْقَمَة", "pos": "name", "gloss": "ʿAlqama, a man’s name", "classes": ["PROPN"]}
+{"head": "عَيْثَم", "pos": "name", "gloss": "al-ʿAytham, a man’s name (of a mosque)", "classes": ["PROPN"]}
+{"head": "عُوج", "pos": "name", "gloss": "Og, the giant king of Bashan", "classes": ["PROPN"]}
+{"head": "عِبادِيّ", "pos": "name", "gloss": "al-ʿIbādī, one of the ʿIbād, the Christian Arabs of al-Ḥīra", "classes": ["PROPN"]}
+{"head": "غُفْرَة", "pos": "name", "gloss": "Ghufra, a woman’s name (ʿUmar, freedman of Ghufra)", "classes": ["PROPN"]}
+{"head": "فَارَان", "pos": "name", "gloss": "Fārān (Paran), place at the head of the Red Sea", "classes": ["PROPN"]}
+{"head": "فَرْقَد", "pos": "name", "gloss": "al-Farqad, a famous stallion", "classes": ["PROPN"]}
+{"head": "فَلُونِيَة", "pos": "name", "gloss": "Poland", "classes": ["PROPN"]}
+{"head": "فَهْمِيّ", "pos": "name", "gloss": "al-Fahmī, of the tribe of Fahm", "classes": ["PROPN"]}
+{"head": "فِنْو", "pos": "noun", "gloss": "afnāʾ al-qabāʾil: men of mixed or unknown tribes", "classes": ["NOUN"]}
+{"head": "فِهْر", "pos": "name", "gloss": "Fihr, ancestor of Quraysh", "classes": ["PROPN"]}
+{"head": "قانِت", "pos": "adjective", "gloss": "devoutly obedient", "classes": ["ADJ"]}
+{"head": "قَحْزَمِيّ", "pos": "name", "gloss": "al-Qaḥzamī, a man’s nisba", "classes": ["PROPN"]}
+{"head": "قَراسِيَة", "pos": "noun", "gloss": "cherry", "classes": ["NOUN"]}
+{"head": "قَرْقَشُونَة", "pos": "name", "gloss": "Carcassonne", "classes": ["PROPN"]}
+{"head": "قَرْقِيسِياء", "pos": "name", "gloss": "Qarqīsiyāʾ (Circesium), town on the Euphrates", "classes": ["PROPN"]}
+{"head": "قَسْتالِيَة", "pos": "name", "gloss": "Castile", "classes": ["PROPN"]}
+{"head": "قَهّار", "pos": "adjective", "gloss": "all-subduing (a name of God)", "classes": ["ADJ"]}
+{"head": "قَواصِر", "pos": "name", "gloss": "al-Qawāṣir, a place on the eastern edge of the Delta", "classes": ["PROPN"]}
+{"head": "قَيْل", "pos": "noun", "gloss": "word, saying", "classes": ["NOUN"]}
+{"head": "قِفْجاق", "pos": "name", "gloss": "the Kipchaks, a Turkic people", "classes": ["PROPN"]}
+{"head": "قِلابَة", "pos": "name", "gloss": "Qilāba, a man’s name", "classes": ["PROPN"]}
+{"head": "قِنَّسْرِين", "pos": "name", "gloss": "Qinnasrīn, town of northern Syria", "classes": ["PROPN"]}
+{"head": "كاتِم", "pos": "name", "gloss": "Kānem, kingdom east of Lake Chad", "classes": ["PROPN"]}
+{"head": "كَسَف", "pos": "verb", "gloss": "to be eclipsed; to eclipse", "classes": ["VERB"]}
+{"head": "كَلاع", "pos": "name", "gloss": "al-Kalāʿ, a Ḥimyarite tribe", "classes": ["PROPN"]}
+{"head": "كَلّاسَة", "pos": "name", "gloss": "al-Kallāsa, a college beside the Great Mosque of Damascus", "classes": ["PROPN"]}
+{"head": "لانِيَة", "pos": "name", "gloss": "al-Lāniya, the land of the Alans", "classes": ["PROPN"]}
+{"head": "لَان", "pos": "noun", "gloss": "the Alans, a people of the Caucasus", "classes": ["NOUN"]}
+{"head": "لَبْلَة", "pos": "name", "gloss": "Niebla, town of south-western Spain", "classes": ["PROPN"]}
+{"head": "مازِن", "pos": "name", "gloss": "Māzin, a man’s and clan name", "classes": ["PROPN"]}
+{"head": "ماقَة", "pos": "name", "gloss": "Māqa, an old name of Memphis", "classes": ["PROPN"]}
+{"head": "مالُوس", "pos": "name", "gloss": "Mālūs, a legendary king of Egypt", "classes": ["PROPN"]}
+{"head": "مَرْغار", "pos": "name", "gloss": "Murghār, a snow mountain of Central Asia", "classes": ["PROPN"]}
+{"head": "مَشْكُورَة", "pos": "name", "gloss": "Mashkūra, a Berber tribe", "classes": ["PROPN"]}
+{"head": "مَصِيل", "pos": "name", "gloss": "Maṣīl, village of the western Delta", "classes": ["PROPN"]}
+{"head": "مَصْيات", "pos": "name", "gloss": "Maṣyāf, Ismaili fortress in Syria", "classes": ["PROPN"]}
+{"head": "مَلَطِيَة", "pos": "name", "gloss": "Malaṭya, town of eastern Anatolia", "classes": ["PROPN"]}
+{"head": "مَنْبِج", "pos": "name", "gloss": "Manbij, town of northern Syria", "classes": ["PROPN"]}
+{"head": "مَوْهِب", "pos": "name", "gloss": "Mawhib, a clan of Maʿāfir", "classes": ["PROPN"]}
+{"head": "مَيّافارِقِين", "pos": "name", "gloss": "Mayyāfāriqīn, town of upper Mesopotamia", "classes": ["PROPN"]}
+{"head": "مُتَدافِع", "pos": "adjective", "gloss": "pushing, surging", "classes": ["ADJ"]}
+{"head": "مُدْلِج", "pos": "name", "gloss": "Mudlij, an Arab tribe of Kināna", "classes": ["PROPN"]}
+{"head": "مُضَرِّب", "pos": "name", "gloss": "Muḍarrib, a man’s name", "classes": ["PROPN"]}
+{"head": "مُطاوِل", "pos": "adjective", "gloss": "elongated", "classes": ["ADJ"]}
+{"head": "مُطَأْطِئ", "pos": "adjective", "gloss": "lowering, bending down", "classes": ["ADJ"]}
+{"head": "مُطَّلِب", "pos": "name", "gloss": "al-Muṭṭalib, a man’s name", "classes": ["PROPN"]}
+{"head": "مُظاهِر", "pos": "name", "gloss": "Muẓāhir, a man’s name (Ḥabīb ibn Muẓāhir)", "classes": ["PROPN"]}
+{"head": "مُعانِد", "pos": "adjective", "gloss": "obstinate opponent", "classes": ["ADJ"]}
+{"head": "مُعَيْط", "pos": "name", "gloss": "Muʿayṭ, a clan of Quraysh", "classes": ["PROPN"]}
+{"head": "مُغَنِّي", "pos": "noun", "gloss": "singer", "classes": ["NOUN"]}
+{"head": "مُغْتَصّ", "pos": "adjective", "gloss": "crowded, thronged", "classes": ["ADJ"]}
+{"head": "مُفْضٍ", "pos": "adjective", "gloss": "leading to", "classes": ["ADJ"]}
+{"head": "مُلُوخِيا", "pos": "noun", "gloss": "mulūkhiyā, Jew’s mallow", "classes": ["NOUN"]}
+{"head": "نَسْتَر", "pos": "name", "gloss": "Nastar, a desert of the western Sahara", "classes": ["PROPN"]}
+{"head": "نَضْرَة", "pos": "name", "gloss": "Naḍra, a man’s name (Abū Naḍra)", "classes": ["PROPN"]}
+{"head": "نَوْف", "pos": "name", "gloss": "Nawf, a man’s name (Nawf al-Bikālī, a transmitter)", "classes": ["PROPN"]}
+{"head": "نَيْسابُور", "pos": "name", "gloss": "Nishapur, city of Khurāsān", "classes": ["PROPN"]}
+{"head": "نُعَيْم", "pos": "name", "gloss": "Nuʿaym, a man’s name", "classes": ["PROPN"]}
+{"head": "نُوشَرِيّ", "pos": "name", "gloss": "al-Nūsharī, man of Nūshar", "classes": ["PROPN"]}
+{"head": "نِزار", "pos": "name", "gloss": "Nizār, ancestor of the northern Arabs", "classes": ["PROPN"]}
+{"head": "نِيم", "pos": "name", "gloss": "half; ḥisāb al-nīm, a method of divination by letter values", "classes": ["PROPN"]}
+{"head": "هَمْدانِيّ", "pos": "name", "gloss": "al-Hamdānī, of the tribe of Hamdān", "classes": ["PROPN"]}
+{"head": "هَيْب", "pos": "name", "gloss": "Hayb, an Arab tribe in North Africa", "classes": ["PROPN"]}
+{"head": "هُرْمُزان", "pos": "name", "gloss": "al-Hurmuzān, Persian commander of al-Ahwāz", "classes": ["PROPN"]}
+{"head": "هِرْمِيس", "pos": "name", "gloss": "Hermes", "classes": ["PROPN"]}
+{"head": "هِقْل", "pos": "name", "gloss": "al-Hiql, al-Hiql ibn Ziyād, a transmitter", "classes": ["PROPN"]}
+{"head": "وَاقِدِيّ", "pos": "name", "gloss": "al-Wāqidī (d. 823), historian of the early conquests", "classes": ["PROPN"]}
+{"head": "وَكِيع", "pos": "name", "gloss": "Wakīʿ (d. 812), Kufan transmitter of ḥadīth", "classes": ["PROPN"]}
+{"head": "وَلِيدَة", "pos": "noun", "gloss": "slave girl", "classes": ["NOUN"]}
+{"head": "وَنْغارَة", "pos": "name", "gloss": "Wangāra, gold-bearing land of the western Sudan", "classes": ["PROPN"]}
+{"head": "يالِيل", "pos": "name", "gloss": "Yālīl, a man’s name (ʿAbd Yālīl)", "classes": ["PROPN"]}
+{"head": "يَتُوع", "pos": "noun", "gloss": "spurge, plant with a caustic milk", "classes": ["NOUN"]}
+{"head": "يَحْصُبِيّ", "pos": "name", "gloss": "al-Yaḥṣubī, of the Ḥimyarite clan of Yaḥṣub", "classes": ["PROPN"]}
+{"head": "يَحْطُون", "pos": "name", "gloss": "Joktan (Yaqṭān), here called a son of Noah", "classes": ["PROPN"]}
+{"head": "يَحْمُوم", "pos": "name", "gloss": "al-Yaḥmūm, a hill near Cairo", "classes": ["PROPN"]}
+{"head": "يَخْناك", "pos": "name", "gloss": "Yakhnāk, a Turkic people", "classes": ["PROPN"]}
+{"head": "يَرْفَأ", "pos": "name", "gloss": "Yarfaʾ, a man’s name", "classes": ["PROPN"]}
+{"head": "يَسْتَأْسَف", "pos": "name", "gloss": "Yastāsif (Vishtāspa), Kayanid king of Persia", "classes": ["PROPN"]}
+{"head": "آجَر", "pos": "name", "gloss": "Hagar (Ājar), mother of Ishmael", "classes": ["PROPN"]}
+{"head": "آشِر", "pos": "name", "gloss": "Āshir (Asher), son of Jacob", "classes": ["PROPN"]}
+{"head": "أسڣست", "pos": "word", "gloss": "aspast, lucerne (Persian)", "classes": ["X"]}
+{"head": "أن", "pos": "word", "gloss": "(part of a formula in an unknown language)", "classes": ["X"]}
+{"head": "أَبِيوَرْدِيّ", "pos": "name", "gloss": "al-Abīwardī, man of Abīward", "classes": ["PROPN"]}
+{"head": "أَبْكِيرْدَة", "pos": "name", "gloss": "Lombardy (Ankabarda), here in southern Italy", "classes": ["PROPN"]}
+{"head": "أَثِل", "pos": "name", "gloss": "the Itil, the river Volga", "classes": ["PROPN"]}
+{"head": "أَثْأَب", "pos": "noun", "gloss": "athʾab, a kind of large fig tree", "classes": ["NOUN"]}
+{"head": "أَجْدابِيَة", "pos": "name", "gloss": "Ajdābiya, town of Cyrenaica", "classes": ["PROPN"]}
+{"head": "أَجْدُوم", "pos": "name", "gloss": "al-Ajdūm, a clan", "classes": ["PROPN"]}
+{"head": "أَحْساء", "pos": "name", "gloss": "al-Aḥsāʾ, oasis region of eastern Arabia", "classes": ["PROPN"]}
+{"head": "أَخْطَب", "pos": "name", "gloss": "Akhṭab, a place in Arabia", "classes": ["PROPN"]}
+{"head": "أَدَم", "pos": "noun", "gloss": "hides, leather", "classes": ["NOUN"]}
+{"head": "أَذْرِعات", "pos": "name", "gloss": "Adhriʿāt, town of the Ḥawrān (Derʿa)", "classes": ["PROPN"]}
+{"head": "أَرَّجان", "pos": "name", "gloss": "Arrajān, town between Fārs and Khūzistān", "classes": ["PROPN"]}
+{"head": "أَرْدَبِيل", "pos": "name", "gloss": "Ardabīl, city of Azerbaijan", "classes": ["PROPN"]}
+{"head": "أَرْطَأَة", "pos": "name", "gloss": "Arṭāt, a man’s name", "classes": ["PROPN"]}
+{"head": "أَرْكَس", "pos": "name", "gloss": "Arkas, a Turkic people", "classes": ["PROPN"]}
+{"head": "أَرْمَنْت", "pos": "name", "gloss": "Armant, town of Upper Egypt", "classes": ["PROPN"]}
+{"head": "أَرْمَنْدِيَة", "pos": "name", "gloss": "Normandy", "classes": ["PROPN"]}
+{"head": "أَرْمَى", "pos": "name", "gloss": "Bārimmā, a mountain range of Mesopotamia", "classes": ["PROPN"]}
+{"head": "أَزْكار", "pos": "name", "gloss": "Azkār, a Berber people of the Sahara", "classes": ["PROPN"]}
+{"head": "أَسِن", "pos": "verb", "gloss": "to become stagnant and foul", "classes": ["VERB"]}
+{"head": "أَسْفَراين", "pos": "name", "gloss": "Asfarāyīn, town of Khurāsān", "classes": ["PROPN"]}
+{"head": "أَسْفَرايِنِيّ", "pos": "name", "gloss": "al-Isfarāyīnī, man of Isfarāyīn", "classes": ["PROPN"]}
+{"head": "أَسْفِي", "pos": "name", "gloss": "Asfī (Safi), port of Morocco", "classes": ["PROPN"]}
+{"head": "أَسْنا", "pos": "name", "gloss": "Isnā, town of Upper Egypt", "classes": ["PROPN"]}
+{"head": "أَشَجّ", "pos": "name", "gloss": "al-Ashajj, “the man with the scarred brow”, a man’s name", "classes": ["PROPN"]}
+{"head": "أَشِير", "pos": "name", "gloss": "Ashīr, hill town of central Algeria", "classes": ["PROPN"]}
+{"head": "أَشْتَر", "pos": "name", "gloss": "al-Ashtar, a man’s name", "classes": ["PROPN"]}
+{"head": "أَشْعَب", "pos": "name", "gloss": "Ashʿab, a proverbially greedy singer of Medina", "classes": ["PROPN"]}
+{"head": "أَشْعَرِيَّة", "pos": "name", "gloss": "the Ashʿarites, followers of the theologian al-Ashʿarī", "classes": ["PROPN"]}
+{"head": "أَصِيلا", "pos": "name", "gloss": "Aṣīlā, town on the Atlantic coast of Morocco", "classes": ["PROPN"]}
+{"head": "أَصْبَحِيّ", "pos": "name", "gloss": "al-Aṣbaḥī, of the Ḥimyarite clan of Aṣbaḥ", "classes": ["PROPN"]}
+{"head": "أَصْبَهانِيّ", "pos": "name", "gloss": "al-Iṣbahānī, man of Isfahan", "classes": ["PROPN"]}
+{"head": "أَطْرابَزِيدَة", "pos": "name", "gloss": "Trebizond", "classes": ["PROPN"]}
+{"head": "أَعْدُوش", "pos": "name", "gloss": "Aʿdūsh, Gozo, island beside Malta", "classes": ["PROPN"]}
+{"head": "أَعْيَن", "pos": "name", "gloss": "al-Aʿyan, a man’s name", "classes": ["PROPN"]}
+{"head": "أَغْمات", "pos": "name", "gloss": "Aghmāt, town south of Marrakesh", "classes": ["PROPN"]}
+{"head": "أَفْرُوذِيسِيّ", "pos": "name", "gloss": "of Aphrodisias (Alexander of Aphrodisias)", "classes": ["PROPN"]}
+{"head": "أَفْرِيرَة", "pos": "name", "gloss": "Afrīra, Frisia, a land of northern Europe", "classes": ["PROPN"]}
+{"head": "أَفْلادِش", "pos": "name", "gloss": "Flanders", "classes": ["PROPN"]}
+{"head": "أَقْحَل", "pos": "adjective", "gloss": "drier, more parched", "classes": ["ADJ"]}
+{"head": "أَقْرَنْصِيصَة", "pos": "name", "gloss": "Aqranṣīṣa, a land north of Rome", "classes": ["PROPN"]}
+{"head": "أَكْسَب", "pos": "verb", "gloss": "to give, make acquire", "classes": ["VERB"]}
+{"head": "أَكْفانِيّ", "pos": "name", "gloss": "al-Akfānī, “dealer in shrouds”, a man’s name", "classes": ["PROPN"]}
+{"head": "أَكْنُوع", "pos": "name", "gloss": "al-Aknūʿ, a clan of the Ashʿarīs", "classes": ["PROPN"]}
+{"head": "أَلِيشَع", "pos": "name", "gloss": "Alīshaʿ, lord of Sijilmāsa", "classes": ["PROPN"]}
+{"head": "أَمْشِير", "pos": "name", "gloss": "Amshīr, the sixth Coptic month (February–March)", "classes": ["PROPN"]}
+{"head": "أَنْكَبَرْدَة", "pos": "name", "gloss": "Lombardy (Ankabarda), here in southern Italy", "classes": ["PROPN"]}
+{"head": "أَنْكَلايَة", "pos": "name", "gloss": "England", "classes": ["PROPN"]}
+{"head": "أَنْكُوِيَة", "pos": "name", "gloss": "Hungary", "classes": ["PROPN"]}
+{"head": "أَنْمار", "pos": "name", "gloss": "Anmār, ancestor of an Arab tribe", "classes": ["PROPN"]}
+{"head": "أَوْغَل", "pos": "verb", "gloss": "to go deep, penetrate far", "classes": ["VERB"]}
+{"head": "أَيْدَعِيّ", "pos": "name", "gloss": "al-Aydaʿī, of the clan of Aydaʿān", "classes": ["PROPN"]}
+{"head": "أَيْفَع", "pos": "name", "gloss": "Ayfaʿ, a man’s name", "classes": ["PROPN"]}
+{"head": "أَيْلِيّ", "pos": "name", "gloss": "al-Aylī, man of Ayla", "classes": ["PROPN"]}
+{"head": "أَيْنَع", "pos": "verb", "gloss": "to ripen", "classes": ["VERB"]}
+{"head": "أُبْلُمَة", "pos": "noun", "gloss": "leaf of the doum palm (split “like a palm leaf”, half and half)", "classes": ["NOUN"]}
+{"head": "أُحْدُوثَة", "pos": "noun", "gloss": "tale, anecdote", "classes": ["NOUN"]}
+{"head": "أُسَيْد", "pos": "name", "gloss": "Usayd, a man’s name", "classes": ["PROPN"]}
+{"head": "أُشْمُونَيْن", "pos": "name", "gloss": "al-Ashmūnayn, town of Middle Egypt (Hermopolis)", "classes": ["PROPN"]}
+{"head": "أُمَيْمَة", "pos": "name", "gloss": "Umayma, a woman’s name", "classes": ["PROPN"]}
+{"head": "أُوبُس", "pos": "name", "gloss": "al-Awbas, a place of eastern Algeria", "classes": ["PROPN"]}
+{"head": "أُولِيك", "pos": "name", "gloss": "Awlīk, an island at the mouth of the Senegal", "classes": ["PROPN"]}
+{"head": "إِبْلِيل", "pos": "name", "gloss": "Iblīl, district of the eastern Delta", "classes": ["PROPN"]}
+{"head": "إِخْشِيدِيّ", "pos": "name", "gloss": "Ikhshīdid, of the dynasty of al-Ikhshīd in Egypt", "classes": ["PROPN"]}
+{"head": "إِسْبِيجاب", "pos": "name", "gloss": "Isbījāb, town north of Tashkent", "classes": ["PROPN"]}
+{"head": "إِسْتِمارُس", "pos": "name", "gloss": "Istimārus, a legendary king of Egypt", "classes": ["PROPN"]}
+{"head": "إِسْفَرايِينِيّ", "pos": "name", "gloss": "al-Isfarāyīnī, man of Isfarāyīn", "classes": ["PROPN"]}
+{"head": "إِسْفَنْجَة", "pos": "noun", "gloss": "sponge", "classes": ["NOUN"]}
+{"head": "إِسْكَنْدَرُونَة", "pos": "name", "gloss": "Alexandretta (Iskandarūna), port of northern Syria", "classes": ["PROPN"]}
+{"head": "إِسْنا", "pos": "name", "gloss": "Isnā, town of Upper Egypt", "classes": ["PROPN"]}
+{"head": "إِصْطَخْر", "pos": "name", "gloss": "Iṣṭakhr (Persepolis), town of Fārs", "classes": ["PROPN"]}
+{"head": "إِطْفِيح", "pos": "name", "gloss": "Iṭfīḥ, town of Middle Egypt", "classes": ["PROPN"]}
+{"head": "إِفْرَنْسِيَة", "pos": "name", "gloss": "France", "classes": ["PROPN"]}
+{"head": "ارب", "pos": "word", "gloss": "arb, a code word used in casting out nines", "classes": ["X"]}
+{"head": "الأَبْطَح", "pos": "name", "gloss": "al-Abṭaḥ, the valley bed at Mecca", "classes": ["PROPN"]}
+{"head": "البَصْرِيّ", "pos": "name", "gloss": "al-Baṣrī, the man from Basra", "classes": ["PROPN"]}
+{"head": "التَّمِيمِيّ", "pos": "name", "gloss": "al-Tamīmī, of the tribe of Tamīm", "classes": ["PROPN"]}
+{"head": "الدُّهْنِيّ", "pos": "name", "gloss": "al-Duhnī, of the clan of Duhn (ʿAmmār al-Duhnī, a transmitter)", "classes": ["PROPN"]}
+{"head": "الرّاسِبِيّ", "pos": "name", "gloss": "al-Rāsibī, of the tribe of Rāsib", "classes": ["PROPN"]}
+{"head": "الرَّباب", "pos": "name", "gloss": "al-Rabāb, wife of al-Ḥusayn", "classes": ["PROPN"]}
+{"head": "الزُّبَيْدِيّ", "pos": "name", "gloss": "al-Zubaydī, of the tribe of Zubayd", "classes": ["PROPN"]}
+{"head": "الشّاكِرِيّ", "pos": "name", "gloss": "al-Shākirī, of the Shākir clan of Hamdān", "classes": ["PROPN"]}
+{"head": "الفَقْعَسِيّ", "pos": "name", "gloss": "al-Faqʿasī, of the Faqʿas clan of Asad", "classes": ["PROPN"]}
+{"head": "الكِنْدِيّ", "pos": "name", "gloss": "al-Kindī (d. c. 870), “the philosopher of the Arabs”", "classes": ["PROPN"]}
+{"head": "المُخارِق", "pos": "name", "gloss": "al-Mukhāriq, a man’s name (Abū l-Mukhāriq)", "classes": ["PROPN"]}
+{"head": "اِرْتِضاء", "pos": "noun", "gloss": "approval, contentment", "classes": ["NOUN"]}
+{"head": "اِسْتَسْرَج", "pos": "verb", "gloss": "to be lit (of a lamp); to light a lamp", "classes": ["VERB"]}
+{"head": "اِسْتَقْرَى", "pos": "verb", "gloss": "to search through, examine one by one", "classes": ["VERB"]}
+{"head": "اِمْتَلَخ", "pos": "verb", "gloss": "to draw (a sword) swiftly", "classes": ["VERB"]}
+{"head": "اِنْخَسَف", "pos": "verb", "gloss": "to cave in, give way", "classes": ["VERB"]}
+{"head": "اِنْخَنَس", "pos": "verb", "gloss": "to withdraw, shrink back", "classes": ["VERB"]}
+{"head": "اِنْكِساف", "pos": "noun", "gloss": "dimming, eclipse (of colour)", "classes": ["NOUN"]}
+{"head": "اِهْتَبَل", "pos": "verb", "gloss": "to seize (an opportunity)", "classes": ["VERB"]}
+{"head": "بائِيّ", "pos": "adjective", "gloss": "aphrodisiac, of sexual potency", "classes": ["ADJ"]}
+{"head": "بابَة", "pos": "name", "gloss": "Bāba (Paopi), the second Coptic month", "classes": ["PROPN"]}
+{"head": "باجَوِيّ", "pos": "name", "gloss": "of the Beja (people)", "classes": ["PROPN"]}
+{"head": "بادِيس", "pos": "name", "gloss": "Bādīs, port of northern Morocco", "classes": ["PROPN"]}
+{"head": "بارِيا", "pos": "name", "gloss": "Bāriyā (Bārimmā), mountain range of Mesopotamia", "classes": ["PROPN"]}
+{"head": "بارِين", "pos": "name", "gloss": "Bārīn, fortress of central Syria", "classes": ["PROPN"]}
+{"head": "باعِز", "pos": "name", "gloss": "Boaz, ancestor of David", "classes": ["PROPN"]}
+{"head": "باقِلّانِيّ", "pos": "name", "gloss": "al-Bāqillānī (d. 1013), Ashʿarite theologian", "classes": ["PROPN"]}
+{"head": "باقِلَّاة", "pos": "noun", "gloss": "bean", "classes": ["NOUN"]}
+{"head": "باكَر", "pos": "verb", "gloss": "to go early to", "classes": ["VERB"]}
+{"head": "بانْياس", "pos": "name", "gloss": "Bāniyās, town at the source of the Jordan", "classes": ["PROPN"]}
+{"head": "بعد", "pos": "word", "gloss": "(part of a formula in an unknown language)", "classes": ["X"]}
+{"head": "بَارِس", "pos": "name", "gloss": "Perez, son of Judah", "classes": ["PROPN"]}
+{"head": "بَبْرِس", "pos": "name", "gloss": "Perez (Bibras), son of Judah", "classes": ["PROPN"]}
+{"head": "بَذَخْشان", "pos": "name", "gloss": "Badakhshān, mountain province of the upper Oxus", "classes": ["PROPN"]}
+{"head": "بَذْرَق", "pos": "verb", "gloss": "to escort as a guard", "classes": ["VERB"]}
+{"head": "بَرْدِيَّة", "pos": "noun", "gloss": "papyrus plant", "classes": ["NOUN"]}
+{"head": "بَرْعاقِبَة", "pos": "name", "gloss": "Barʿāqiba, Britain or a northern island in al-Idrīsī’s geography", "classes": ["PROPN"]}
+{"head": "بَرْقِيق", "pos": "name", "gloss": "Barqīq, a desert of North Africa", "classes": ["PROPN"]}
+{"head": "بَرْمَك", "pos": "name", "gloss": "Barmak; the Barmak family", "classes": ["PROPN"]}
+{"head": "بَزِيدَة", "pos": "name", "gloss": "Bazīda, coast town of the Black Sea (with Trebizond)", "classes": ["PROPN"]}
+{"head": "بَزْجالَة", "pos": "name", "gloss": "Bazjāla, town of western Andalus", "classes": ["PROPN"]}
+{"head": "بَساسِيرِيّ", "pos": "name", "gloss": "al-Basāsīrī (d. 1060), Turkish commander who held Baghdad for the Fatimids", "classes": ["PROPN"]}
+{"head": "بَسِّيّ", "pos": "name", "gloss": "al-Bassī, a man’s nisba", "classes": ["PROPN"]}
+{"head": "بَشَنْس", "pos": "name", "gloss": "Bashans, the ninth Coptic month (May–June)", "classes": ["PROPN"]}
+{"head": "بَطْحاء", "pos": "noun", "gloss": "broad valley bed, lowland", "classes": ["NOUN"]}
+{"head": "بَطْحاوِيّ", "pos": "name", "gloss": "al-Baṭḥāwī, a man’s nisba", "classes": ["PROPN"]}
+{"head": "بَكْرِيّ", "pos": "name", "gloss": "al-Bakrī (d. 1094), geographer of al-Andalus", "classes": ["PROPN"]}
+{"head": "بَلَرْم", "pos": "name", "gloss": "Palermo", "classes": ["PROPN"]}
+{"head": "بَلُونِيَة", "pos": "name", "gloss": "Poland", "classes": ["PROPN"]}
+{"head": "بَنا", "pos": "name", "gloss": "Banā, village of the Delta", "classes": ["PROPN"]}
+{"head": "بَنْطُس", "pos": "name", "gloss": "al-Banṭus, a place by the city", "classes": ["PROPN"]}
+{"head": "بَهْنَسا", "pos": "name", "gloss": "al-Bahnasā (Oxyrhynchus), town of Middle Egypt", "classes": ["PROPN"]}
+{"head": "بَيْدَقان", "pos": "name", "gloss": "al-Baylaqān, town of Arrān in the Caucasus", "classes": ["PROPN"]}
+{"head": "بَيْرُحاء", "pos": "name", "gloss": "Bayruḥāʾ, a palm garden at Medina", "classes": ["PROPN"]}
+{"head": "بَيْلِيّ", "pos": "name", "gloss": "al-Bīlī, a genealogist’s nisba", "classes": ["PROPN"]}
+{"head": "بُتَّم", "pos": "name", "gloss": "al-Buttam, mountain region of Transoxiana", "classes": ["PROPN"]}
+{"head": "بُرَيْر", "pos": "name", "gloss": "Burayr, a man’s name", "classes": ["PROPN"]}
+{"head": "بُرْجان", "pos": "name", "gloss": "the Burjān, the Danube Bulgars", "classes": ["PROPN"]}
+{"head": "بُرْغُونَة", "pos": "name", "gloss": "Burgundy", "classes": ["PROPN"]}
+{"head": "بُزُرْجُمِهْر", "pos": "name", "gloss": "Buzurjmihr, wise vizier of Persian legend", "classes": ["PROPN"]}
+{"head": "بُسْت", "pos": "name", "gloss": "Bust, town of Sīstān", "classes": ["PROPN"]}
+{"head": "بُغا", "pos": "name", "gloss": "Bughā, a Turkish general at Samarra", "classes": ["PROPN"]}
+{"head": "بُقْراط", "pos": "name", "gloss": "Hippocrates", "classes": ["PROPN"]}
+{"head": "بُلادَة", "pos": "name", "gloss": "Bulāda, a man’s name (Ibn Bulāda)", "classes": ["PROPN"]}
+{"head": "بُلُكِّين", "pos": "name", "gloss": "Buluggīn, a Berber name", "classes": ["PROPN"]}
+{"head": "بُلْجَر", "pos": "name", "gloss": "Baljar, the land of the (Volga) Bulgars", "classes": ["PROPN"]}
+{"head": "بُوران", "pos": "name", "gloss": "Būrān, wife of the caliph al-Maʾmūn", "classes": ["PROPN"]}
+{"head": "بُوشَنْج", "pos": "name", "gloss": "Būshanj, town near Herat", "classes": ["PROPN"]}
+{"head": "بُوعَز", "pos": "name", "gloss": "Boaz, ancestor of David", "classes": ["PROPN"]}
+{"head": "بُوقاعَة", "pos": "name", "gloss": "Būqāʿa, a northern island (manuscript variant)", "classes": ["PROPN"]}
+{"head": "بُوقِير", "pos": "name", "gloss": "Būqīr (Abū Qīr), on the coast east of Alexandria", "classes": ["PROPN"]}
+{"head": "بُونَة", "pos": "name", "gloss": "Būna (Bône, Annaba), port of Algeria", "classes": ["PROPN"]}
+{"head": "بِبا", "pos": "name", "gloss": "Bibā, town of Middle Egypt", "classes": ["PROPN"]}
+{"head": "بِجايَة", "pos": "name", "gloss": "Bougie (Bijāya), port of Algeria", "classes": ["PROPN"]}
+{"head": "بِسْطام", "pos": "name", "gloss": "Basṭām, town near Jurjān", "classes": ["PROPN"]}
+{"head": "بِلْبِيس", "pos": "name", "gloss": "Bilbays, town of the eastern Delta", "classes": ["PROPN"]}
+{"head": "تاجِرَة", "pos": "name", "gloss": "Tājuwa, a people of the eastern Sudan", "classes": ["PROPN"]}
+{"head": "تادَلا", "pos": "name", "gloss": "Tādlā, district of central Morocco", "classes": ["PROPN"]}
+{"head": "تالِد", "pos": "adjective", "gloss": "inherited, long-possessed", "classes": ["ADJ"]}
+{"head": "تحذن", "pos": "word", "gloss": "tḥdhn, a code word used in casting out nines", "classes": ["X"]}
+{"head": "تماغس", "pos": "word", "gloss": "(part of a formula in an unknown language)", "classes": ["X"]}
+{"head": "تَازَا", "pos": "name", "gloss": "Taza, town of Morocco", "classes": ["PROPN"]}
+{"head": "تَبالَة", "pos": "name", "gloss": "Tabāla, town of south-western Arabia", "classes": ["PROPN"]}
+{"head": "تَبَسَّة", "pos": "name", "gloss": "Tébessa (Tabassa), town of eastern Algeria", "classes": ["PROPN"]}
+{"head": "تَبَّل", "pos": "verb", "gloss": "to season, spice", "classes": ["VERB"]}
+{"head": "تَتا", "pos": "name", "gloss": "Tatā, village of the Delta", "classes": ["PROPN"]}
+{"head": "تَتارِيَّة", "pos": "name", "gloss": "the Tatars", "classes": ["PROPN"]}
+{"head": "تَجاوَل", "pos": "verb", "gloss": "to wheel about each other (in combat)", "classes": ["VERB"]}
+{"head": "تَخَيَّر", "pos": "verb", "gloss": "to choose carefully", "classes": ["VERB"]}
+{"head": "تَدَرَّب", "pos": "verb", "gloss": "to become practised", "classes": ["VERB"]}
+{"head": "تَدُورَة", "pos": "name", "gloss": "Tadūra, a legendary sorceress of Egypt", "classes": ["PROPN"]}
+{"head": "تَسارَع", "pos": "verb", "gloss": "to come quickly", "classes": ["VERB"]}
+{"head": "تَسَخَّط", "pos": "verb", "gloss": "to be displeased, angered", "classes": ["VERB"]}
+{"head": "تَعْلَى", "pos": "name", "gloss": "Taʿlā, a man’s name (ʿUbayd ibn Taʿlā)", "classes": ["PROPN"]}
+{"head": "تَغْلِبِيّ", "pos": "name", "gloss": "al-Taghlibī, of the tribe of Taghlib", "classes": ["PROPN"]}
+{"head": "تَقَدَّى", "pos": "verb", "gloss": "to go straight along (the road)", "classes": ["VERB"]}
+{"head": "تَقَلْقَل", "pos": "verb", "gloss": "to rattle about, move loosely", "classes": ["VERB"]}
+{"head": "تَقَيَّل", "pos": "verb", "gloss": "to take after, imitate", "classes": ["VERB"]}
+{"head": "تَكاثُف", "pos": "noun", "gloss": "condensation, thickening", "classes": ["NOUN"]}
+{"head": "تَكارَى", "pos": "verb", "gloss": "to rent, hire", "classes": ["VERB"]}
+{"head": "تَلَجْلَج", "pos": "verb", "gloss": "to waver, hesitate", "classes": ["VERB"]}
+{"head": "تَلِيد", "pos": "name", "gloss": "Talīd, a man’s name", "classes": ["PROPN"]}
+{"head": "تَنَجَّز", "pos": "verb", "gloss": "to ask for fulfilment (of a promise)", "classes": ["VERB"]}
+{"head": "تَوْزَر", "pos": "name", "gloss": "Tozeur, oasis town of southern Tunisia", "classes": ["PROPN"]}
+{"head": "تَيْماء", "pos": "name", "gloss": "Taymāʾ, oasis of northern Arabia", "classes": ["PROPN"]}
+{"head": "تُوات", "pos": "name", "gloss": "Tuwāt, oasis group of the Algerian Sahara", "classes": ["PROPN"]}
+{"head": "تِبْنِين", "pos": "name", "gloss": "Tibnīn, town of southern Lebanon", "classes": ["PROPN"]}
+{"head": "تِبْيان", "pos": "noun", "gloss": "clear exposition", "classes": ["NOUN"]}
+{"head": "تِرْمِذِيّ", "pos": "name", "gloss": "al-Tirmidhī (d. 892), compiler of ḥadīth", "classes": ["PROPN"]}
+{"head": "تِسْعُمِئَة", "pos": "numeral", "gloss": "nine hundred", "classes": ["NUM"]}
+{"head": "تِكْدَرَارِين", "pos": "name", "gloss": "Tikdarārīn (Gourara), Saharan oases", "classes": ["PROPN"]}
+{"head": "تِكْرِيت", "pos": "name", "gloss": "Takrīt, town on the Tigris", "classes": ["PROPN"]}
+{"head": "ثضظ", "pos": "word", "gloss": "thḍẓ, a code word used in casting out nines", "classes": ["X"]}
+{"head": "ثَأْط", "pos": "noun", "gloss": "black mud, slime", "classes": ["NOUN"]}
+{"head": "ثَعالِبِيّ", "pos": "name", "gloss": "al-Thaʿlabī (d. 1035), Qurʾān commentator", "classes": ["PROPN"]}
+{"head": "ثَقَفِيّ", "pos": "name", "gloss": "al-Thaqafī, of the tribe of Thaqīf", "classes": ["PROPN"]}
+{"head": "ثَمانِمِئَة", "pos": "numeral", "gloss": "eight hundred", "classes": ["NUM"]}
+{"head": "ثُراد", "pos": "name", "gloss": "Thurād, a man’s or clan name", "classes": ["PROPN"]}
+{"head": "ثُنْدُوَة", "pos": "noun", "gloss": "breast (of a man), nipple region", "classes": ["NOUN"]}
+{"head": "ثِيمَة", "pos": "name", "gloss": "Wathīma (d. 851), historian", "classes": ["PROPN"]}
+{"head": "جارِيّ", "pos": "name", "gloss": "al-Jārī, of al-Jār, the port of Medina", "classes": ["PROPN"]}
+{"head": "جاسِي", "pos": "adjective", "gloss": "hard, tough", "classes": ["ADJ"]}
+{"head": "جالِيَة", "pos": "noun", "gloss": "immigrant settlers, community of strangers", "classes": ["NOUN"]}
+{"head": "جامِعَيْن", "pos": "name", "gloss": "al-Jāmiʿayn, town near Kufa (later al-Ḥilla)", "classes": ["PROPN"]}
+{"head": "جزلط", "pos": "word", "gloss": "jzlṭ, a code word used in casting out nines", "classes": ["X"]}
+{"head": "جَبَلَة", "pos": "name", "gloss": "Jabala, port of the Syrian coast", "classes": ["PROPN"]}
+{"head": "جَبْراغُون", "pos": "name", "gloss": "Jabrāghūn, a mountain range of Central Asia", "classes": ["PROPN"]}
+{"head": "جَرْجَرايا", "pos": "name", "gloss": "Jarjarāyā, town on the Tigris", "classes": ["PROPN"]}
+{"head": "جَزِيلَة", "pos": "name", "gloss": "Jazīla, a man’s and clan name", "classes": ["PROPN"]}
+{"head": "جَلُولاء", "pos": "name", "gloss": "Jalūlāʾ, town of Iraq, site of a victory over the Persians", "classes": ["PROPN"]}
+{"head": "جَوَّل", "pos": "verb", "gloss": "to go about, roam", "classes": ["VERB"]}
+{"head": "جَوْزاء", "pos": "name", "gloss": "Gemini or Orion (al-Jawzāʾ)", "classes": ["PROPN"]}
+{"head": "جَيّان", "pos": "name", "gloss": "Jaén, town of al-Andalus", "classes": ["PROPN"]}
+{"head": "جَيْرُون", "pos": "name", "gloss": "Jayrūn, the eastern gate of the Great Mosque of Damascus", "classes": ["PROPN"]}
+{"head": "جُرَش", "pos": "name", "gloss": "Jurash, town of south-western Arabia", "classes": ["PROPN"]}
+{"head": "جُرَيْبَة", "pos": "name", "gloss": "Jurayba, a man’s name", "classes": ["PROPN"]}
+{"head": "جُرَيْج", "pos": "name", "gloss": "Ibn Jurayj (d. 767), Meccan transmitter", "classes": ["PROPN"]}
+{"head": "جُرَيْرِيّ", "pos": "name", "gloss": "al-Jurayrī, a transmitter’s nisba", "classes": ["PROPN"]}
+{"head": "جُرَيْعَة", "pos": "noun", "gloss": "last breath; “barely escaping with one’s life”", "classes": ["NOUN"]}
+{"head": "جُرْجانِيّ", "pos": "name", "gloss": "al-Jurjānī, man of Jurjān", "classes": ["PROPN"]}
+{"head": "جُلَنْدَى", "pos": "name", "gloss": "al-Julandā, ruling family of Oman", "classes": ["PROPN"]}
+{"head": "جُلُودِيّ", "pos": "name", "gloss": "al-Julūdī, a man’s nisba", "classes": ["PROPN"]}
+{"head": "جُمَحِيّ", "pos": "name", "gloss": "al-Jumaḥī, of the clan of Jumaḥ", "classes": ["PROPN"]}
+{"head": "جُنْدَيْ", "pos": "name", "gloss": "Jundīshāpūr, city of Khūzistān famed for medicine", "classes": ["PROPN"]}
+{"head": "جُوجُو", "pos": "name", "gloss": "Jūjū, a man’s name", "classes": ["PROPN"]}
+{"head": "جُوزَخان", "pos": "name", "gloss": "al-Jūzakhān (al-Jūzjān), district of Khurāsān", "classes": ["PROPN"]}
+{"head": "جُولَخ", "pos": "name", "gloss": "al-Jūlakh, a Turkic people", "classes": ["PROPN"]}
+{"head": "جِذاذ", "pos": "noun", "gloss": "cutting, harvesting (of dates)", "classes": ["NOUN"]}
+{"head": "جِذْل", "pos": "name", "gloss": "al-Jidhl; Ibn Jidhl al-Ṭiʿān, a poet of Kināna", "classes": ["PROPN"]}
+{"head": "جِرْمانِيَة", "pos": "name", "gloss": "Germany", "classes": ["PROPN"]}
+{"head": "جِلِّيقِيَة", "pos": "name", "gloss": "Galicia", "classes": ["PROPN"]}
+{"head": "جِلِّيقِيّ", "pos": "noun", "gloss": "Galician", "classes": ["NOUN"]}
+{"head": "جِيرُفْت", "pos": "name", "gloss": "Jīraft, town of Kirmān", "classes": ["PROPN"]}
+{"head": "حاطِبِيّ", "pos": "name", "gloss": "al-Ḥāṭibī, a descendant of Ḥāṭib", "classes": ["PROPN"]}
+{"head": "حفظ", "pos": "word", "gloss": "ḥfẓ, a code word made of letters of equal rank", "classes": ["X"]}
+{"head": "حَجْرِيّ", "pos": "name", "gloss": "al-Ḥajrī, of Ḥajr of Ḥimyar", "classes": ["PROPN"]}
+{"head": "حَذاقَة", "pos": "noun", "gloss": "skill, expertness", "classes": ["NOUN"]}
+{"head": "حَرَّة", "pos": "name", "gloss": "the Ḥarra, lava field by Medina, scene of the battle of 683", "classes": ["PROPN"]}
+{"head": "حَرْمَد", "pos": "adjective", "gloss": "black mud", "classes": ["ADJ"]}
+{"head": "حَرْوايا", "pos": "name", "gloss": "Ḥarwāya, Croatia or a neighbouring land of Europe", "classes": ["PROPN"]}
+{"head": "حَسْرُون", "pos": "name", "gloss": "Hezron, ancestor of David", "classes": ["PROPN"]}
+{"head": "حَسْو", "pos": "noun", "gloss": "gruel, thin broth", "classes": ["NOUN"]}
+{"head": "حَصْرُون", "pos": "name", "gloss": "Hezron, ancestor of David", "classes": ["PROPN"]}
+{"head": "حَفاء", "pos": "noun", "gloss": "going barefoot; soreness of the hoof", "classes": ["NOUN"]}
+{"head": "حَفْن", "pos": "name", "gloss": "Ḥafn, village of the district of Anṣinā", "classes": ["PROPN"]}
+{"head": "حَلّال", "pos": "name", "gloss": "al-Ḥalāl, a mountain of northern Sinai", "classes": ["PROPN"]}
+{"head": "حَمِينَاذَاب", "pos": "name", "gloss": "Amminadab, ancestor of David", "classes": ["PROPN"]}
+{"head": "حَمّادَة", "pos": "name", "gloss": "Ḥammāda, a woman’s name", "classes": ["PROPN"]}
+{"head": "حَمّاط", "pos": "noun", "gloss": "wild fig (ḥamāṭ), a tree", "classes": ["NOUN"]}
+{"head": "حَمُّودِيّ", "pos": "noun", "gloss": "Ḥammudid, of the line of Ḥammūd", "classes": ["NOUN"]}
+{"head": "حَمْدِيّ", "pos": "name", "gloss": "al-Ḥamdī, a man’s nisba", "classes": ["PROPN"]}
+{"head": "حَنَّة", "pos": "name", "gloss": "Ḥanna, sister of Māriya the Copt", "classes": ["PROPN"]}
+{"head": "حَوانِي", "pos": "name", "gloss": "al-Ḥawānī (al-Khawābī), an Ismaili fortress of Syria", "classes": ["PROPN"]}
+{"head": "حَوْشَب", "pos": "name", "gloss": "Ḥawshab, a man’s name", "classes": ["PROPN"]}
+{"head": "حَوْقَلِيّ", "pos": "name", "gloss": "Ibn Ḥawqal, Arab geographer of the tenth century", "classes": ["PROPN"]}
+{"head": "حَوْكِيَّة", "pos": "name", "gloss": "yogis of India (jūkiyya)", "classes": ["PROPN"]}
+{"head": "حَياوِيَّة", "pos": "name", "gloss": "al-Ḥayāwiyya, a clan", "classes": ["PROPN"]}
+{"head": "حَيَّهَلا", "pos": "interjection", "gloss": "come quickly!", "classes": ["INTJ"]}
+{"head": "حُبَيِّب", "pos": "name", "gloss": "Ḥubayyib, a man’s name", "classes": ["PROPN"]}
+{"head": "حُجَيَّة", "pos": "name", "gloss": "Ḥujayya, a man’s name", "classes": ["PROPN"]}
+{"head": "حُدَيْلَة", "pos": "name", "gloss": "Ḥudayla, a clan of the Anṣār", "classes": ["PROPN"]}
+{"head": "حُذَيْفَة", "pos": "name", "gloss": "Ḥudhayfa, a man’s name", "classes": ["PROPN"]}
+{"head": "حُصَيْن", "pos": "name", "gloss": "al-Ḥuṣayn, a man’s name", "classes": ["PROPN"]}
+{"head": "حُمَيْل", "pos": "name", "gloss": "Ḥumayl, a man’s name", "classes": ["PROPN"]}
+{"head": "حُنَيْف", "pos": "name", "gloss": "Ḥunayf, a man’s name", "classes": ["PROPN"]}
+{"head": "حُوطِيّ", "pos": "name", "gloss": "al-Ḥawṭī, a man’s nisba", "classes": ["PROPN"]}
+{"head": "حُوَيْت", "pos": "name", "gloss": "Ḥuwayt, a man’s name", "classes": ["PROPN"]}
+{"head": "حِبّان", "pos": "name", "gloss": "Ḥibbān, a man’s name", "classes": ["PROPN"]}
+{"head": "حِراء", "pos": "name", "gloss": "Ḥirāʾ, the mountain near Mecca of the first revelation", "classes": ["PROPN"]}
+{"head": "خازَرُون", "pos": "name", "gloss": "Khāzarūn, a place of Khurāsān", "classes": ["PROPN"]}
+{"head": "خانْكُو", "pos": "name", "gloss": "Khānfū (Canton), great port of China", "classes": ["PROPN"]}
+{"head": "خع", "pos": "word", "gloss": "khgh, a code word used in casting out nines", "classes": ["X"]}
+{"head": "خَرْناب", "pos": "name", "gloss": "Kharnāb, a river of Central Asia", "classes": ["PROPN"]}
+{"head": "خَزَرِيَّة", "pos": "name", "gloss": "the land of the Khazars", "classes": ["PROPN"]}
+{"head": "خَشْخاشِيَّة", "pos": "noun", "gloss": "poppy-seed dish", "classes": ["NOUN"]}
+{"head": "خَلاوِيّ", "pos": "name", "gloss": "al-Khalāwī, a man’s nisba", "classes": ["PROPN"]}
+{"head": "خَلَج", "pos": "name", "gloss": "the Khalaj, a Turkic people", "classes": ["PROPN"]}
+{"head": "خَلِيجَة", "pos": "name", "gloss": "al-Khalīja, land of a Turkic people", "classes": ["PROPN"]}
+{"head": "خَلْدُون", "pos": "name", "gloss": "Ibn Khaldūn (1332–1406), the author", "classes": ["PROPN"]}
+{"head": "خَيالَة", "pos": "noun", "gloss": "horsemen, cavalry", "classes": ["NOUN"]}
+{"head": "خَيْس", "pos": "name", "gloss": "al-Khays, village of the western Delta", "classes": ["PROPN"]}
+{"head": "خَيْسِيّ", "pos": "adjective", "gloss": "of Khays, a fine Egyptian breed of cattle", "classes": ["ADJ"]}
+{"head": "خُدْرِيّ", "pos": "name", "gloss": "al-Khudrī, of the clan of Khudra", "classes": ["PROPN"]}
+{"head": "خُراسانِيّ", "pos": "adjective", "gloss": "Khurāsānian, of Khurāsān", "classes": ["ADJ"]}
+{"head": "خُزاعَة", "pos": "name", "gloss": "Khuzāʿa, an Arab tribe", "classes": ["PROPN"]}
+{"head": "خُزاعِيّ", "pos": "name", "gloss": "al-Khuzāʿī, of the tribe of Khuzāʿa", "classes": ["PROPN"]}
+{"head": "خُشَيْن", "pos": "name", "gloss": "Khushayn, an Arab clan", "classes": ["PROPN"]}
+{"head": "خُونَجان", "pos": "name", "gloss": "Khūnajān, a town of the Iranian plateau", "classes": ["PROPN"]}
+{"head": "خِرِّيت", "pos": "name", "gloss": "al-Khirrīt, a man’s name", "classes": ["PROPN"]}
+{"head": "دارَبْجِرْد", "pos": "name", "gloss": "Dārabjird, town of Fārs", "classes": ["PROPN"]}
+{"head": "دارِم", "pos": "name", "gloss": "Dārim, a legendary king of Egypt", "classes": ["PROPN"]}
+{"head": "دارِما", "pos": "name", "gloss": "Dārim, a legendary king of Egypt", "classes": ["PROPN"]}
+{"head": "دانِيَة", "pos": "name", "gloss": "Denia, port of eastern Spain", "classes": ["PROPN"]}
+{"head": "دمت", "pos": "word", "gloss": "dmt, a code word made of letters of equal rank", "classes": ["X"]}
+{"head": "دَبَرَة", "pos": "noun", "gloss": "gall, sore on a beast’s back", "classes": ["NOUN"]}
+{"head": "دَرانَة", "pos": "noun", "gloss": "filth, foulness", "classes": ["NOUN"]}
+{"head": "دَرْعَة", "pos": "name", "gloss": "Darʿa (Draa), valley of southern Morocco", "classes": ["PROPN"]}
+{"head": "دَمُوه", "pos": "name", "gloss": "Damūh, village near Giza with a synagogue", "classes": ["PROPN"]}
+{"head": "دَمِيرَة", "pos": "name", "gloss": "Damīra, village of the Delta", "classes": ["PROPN"]}
+{"head": "دَمَّر", "pos": "name", "gloss": "Dammar, a mountain of Tripolitania", "classes": ["PROPN"]}
+{"head": "دَهْلَك", "pos": "name", "gloss": "Dahlak, islands of the Red Sea", "classes": ["PROPN"]}
+{"head": "دَوْسِيّ", "pos": "name", "gloss": "al-Dawsī, of the tribe of Daws", "classes": ["PROPN"]}
+{"head": "دُجانَة", "pos": "name", "gloss": "Dujāna, a man’s name (Abū Dujāna)", "classes": ["PROPN"]}
+{"head": "دُمَيْرِيّ", "pos": "adjective", "gloss": "of Damīra (melon)", "classes": ["ADJ"]}
+{"head": "دُنْقُلَة", "pos": "name", "gloss": "Dongola, capital of Nubia", "classes": ["PROPN"]}
+{"head": "دُومَع", "pos": "name", "gloss": "Dūmagh, a legendary king of Egypt", "classes": ["PROPN"]}
+{"head": "دُومَغ", "pos": "name", "gloss": "Dūmagh, a legendary king of Egypt", "classes": ["PROPN"]}
+{"head": "دِيسْقُورِيذِس", "pos": "name", "gloss": "Dioscorides, Greek writer on medicinal plants", "classes": ["PROPN"]}
+{"head": "دِينَوَر", "pos": "name", "gloss": "Dīnawar, town of western Iran", "classes": ["PROPN"]}
+{"head": "ذارِيات", "pos": "name", "gloss": "al-Dhāriyāt, “the Scatterers”, sura 51", "classes": ["PROPN"]}
+{"head": "ذُبْحان", "pos": "name", "gloss": "Dhubḥān, a clan of Ḥimyar", "classes": ["PROPN"]}
+{"head": "ذُعْلُوق", "pos": "name", "gloss": "al-Dhuʿlūq, name of a horse", "classes": ["PROPN"]}
+{"head": "ذُهْل", "pos": "name", "gloss": "Dhuhl, a man’s name", "classes": ["PROPN"]}
+{"head": "ذِمِّيّ", "pos": "noun", "gloss": "dhimmi, protected non-Muslim subject", "classes": ["NOUN"]}
+{"head": "رائِطَة", "pos": "name", "gloss": "Rāʾiṭa, wife of ʿAmr ibn al-ʿĀṣ", "classes": ["PROPN"]}
+{"head": "رامَهُرْمُز", "pos": "name", "gloss": "Rāmhurmuz, town of Khūzistān", "classes": ["PROPN"]}
+{"head": "رَزّام", "pos": "name", "gloss": "al-Razzām, a man’s name", "classes": ["PROPN"]}
+{"head": "رَسْلان", "pos": "name", "gloss": "Raslān, land of a Turkic people", "classes": ["PROPN"]}
+{"head": "رَسْلانْدَة", "pos": "name", "gloss": "Raslānda, a northern island (Ireland or Iceland)", "classes": ["PROPN"]}
+{"head": "رَضْوَى", "pos": "name", "gloss": "Raḍwā, a mountain near Yanbuʿ", "classes": ["PROPN"]}
+{"head": "رَكُوبَة", "pos": "noun", "gloss": "riding camel, mount", "classes": ["NOUN"]}
+{"head": "رَم", "pos": "name", "gloss": "Ram, ancestor of David", "classes": ["PROPN"]}
+{"head": "رَوّاس", "pos": "noun", "gloss": "seller of animals’ heads", "classes": ["NOUN"]}
+{"head": "رُتَيْلا", "pos": "noun", "gloss": "venomous spider", "classes": ["NOUN"]}
+{"head": "رُخامَة", "pos": "name", "gloss": "flagstone, marble; “al-Janad of the flagstone”, a place", "classes": ["PROPN"]}
+{"head": "رُسْتُم", "pos": "name", "gloss": "Rustam, Persian general at al-Qādisiyya", "classes": ["PROPN"]}
+{"head": "رُنْدَة", "pos": "name", "gloss": "Ronda, town of southern Spain", "classes": ["PROPN"]}
+{"head": "رُها", "pos": "name", "gloss": "al-Ruhā, Edessa", "classes": ["PROPN"]}
+{"head": "رُهْم", "pos": "name", "gloss": "Ruhm, a man’s name (Abū Ruhm)", "classes": ["PROPN"]}
+{"head": "رُوبِيل", "pos": "name", "gloss": "Rūbīl, a clan name", "classes": ["PROPN"]}
+{"head": "رُودان", "pos": "name", "gloss": "al-Rūdhān, town of Kirmān", "classes": ["PROPN"]}
+{"head": "رُوَيْم", "pos": "name", "gloss": "Ruwaym, a man’s name", "classes": ["PROPN"]}
+{"head": "رِبْعِيّ", "pos": "name", "gloss": "Ribʿī, a man’s name", "classes": ["PROPN"]}
+{"head": "رِيدَة", "pos": "name", "gloss": "Rīda, a district of al-Andalus", "classes": ["PROPN"]}
+{"head": "زالَفا", "pos": "name", "gloss": "Zālifā, a legendary queen of Egypt", "classes": ["PROPN"]}
+{"head": "زعد", "pos": "word", "gloss": "zʿdh, a code word made of letters of equal rank", "classes": ["X"]}
+{"head": "زَبَش", "pos": "noun", "gloss": "watermelon (Syrian word)", "classes": ["NOUN"]}
+{"head": "زَمامِرَة", "pos": "name", "gloss": "the Zamāmira, a clan of pipers", "classes": ["PROPN"]}
+{"head": "زَمَخْشَرِيّ", "pos": "name", "gloss": "al-Zamakhsharī (d. 1144), Qurʾān commentator", "classes": ["PROPN"]}
+{"head": "زَمْعَة", "pos": "name", "gloss": "Zamʿa, a man’s name (Abū Zamʿa)", "classes": ["PROPN"]}
+{"head": "زَنْجَبِيلِيَّة", "pos": "noun", "gloss": "ginger sweet", "classes": ["NOUN"]}
+{"head": "زَوِيلَة", "pos": "name", "gloss": "Zawīla, town of the Fezzan", "classes": ["PROPN"]}
+{"head": "زَيْلَع", "pos": "name", "gloss": "Zaylaʿ, port of Somalia", "classes": ["PROPN"]}
+{"head": "زُنَيْم", "pos": "name", "gloss": "Zunaym, a man’s name", "classes": ["PROPN"]}
+{"head": "زُنَيْن", "pos": "name", "gloss": "Zunayn, a man’s name", "classes": ["PROPN"]}
+{"head": "زِئْبِر", "pos": "noun", "gloss": "down, fuzz (on fruit)", "classes": ["NOUN"]}
+{"head": "زِعَة", "pos": "noun", "gloss": "restraining, keeping in order", "classes": ["NOUN"]}
+{"head": "زِفْتَى", "pos": "name", "gloss": "Zifta, town of the Delta", "classes": ["PROPN"]}
+{"head": "زِنْجَرَة", "pos": "noun", "gloss": "verdigris", "classes": ["NOUN"]}
+{"head": "سامِرِيّ", "pos": "noun", "gloss": "Samaritan", "classes": ["NOUN"]}
+{"head": "سَبائِيّ", "pos": "name", "gloss": "al-Sabāʾī, of Sabaʾ", "classes": ["PROPN"]}
+{"head": "سَجْف", "pos": "noun", "gloss": "curtain, veil", "classes": ["NOUN"]}
+{"head": "سَحْرَب", "pos": "name", "gloss": "Saḥrab, land of a Turkic people", "classes": ["PROPN"]}
+{"head": "سَرَقُوسَة", "pos": "name", "gloss": "Syracuse", "classes": ["PROPN"]}
+{"head": "سَرْحِيّ", "pos": "name", "gloss": "al-Sarḥī, a man’s nisba", "classes": ["PROPN"]}
+{"head": "سَرْدار", "pos": "name", "gloss": "Surdār, place near Samarkand", "classes": ["PROPN"]}
+{"head": "سَرْدارا", "pos": "name", "gloss": "Surdārā, town of Transoxiana (Usrūshana)", "classes": ["PROPN"]}
+{"head": "سَعْيُور", "pos": "name", "gloss": "Saʿyūr, place on the coast of western al-Andalus", "classes": ["PROPN"]}
+{"head": "سَفْسَفَة", "pos": "noun", "gloss": "pettiness, meanness", "classes": ["NOUN"]}
+{"head": "سَكُون", "pos": "name", "gloss": "al-Sakūn, a tribe of Kinda", "classes": ["PROPN"]}
+{"head": "سَكْسَكِيّ", "pos": "name", "gloss": "al-Saksakī, of the tribe of al-Sakāsik", "classes": ["PROPN"]}
+{"head": "سَلامِيّ", "pos": "name", "gloss": "al-Salāmī, a man’s nisba", "classes": ["PROPN"]}
+{"head": "سَلَمِيّ", "pos": "name", "gloss": "al-Salamī, of the clan of Salima", "classes": ["PROPN"]}
+{"head": "سَلَمِيَّة", "pos": "name", "gloss": "Salamiyya, town of central Syria", "classes": ["PROPN"]}
+{"head": "سَلْطِيسِيّ", "pos": "noun", "gloss": "woman or man of Salṭīs", "classes": ["NOUN"]}
+{"head": "سَماعَة", "pos": "name", "gloss": "Samāʿa, a man’s name", "classes": ["PROPN"]}
+{"head": "سَمُّورَة", "pos": "name", "gloss": "Zamora", "classes": ["PROPN"]}
+{"head": "سَنْتَرِيَّة", "pos": "name", "gloss": "Santariyya, the oasis of Siwa", "classes": ["PROPN"]}
+{"head": "سَهْدا", "pos": "name", "gloss": "Sahdā, a man’s name", "classes": ["PROPN"]}
+{"head": "سُبَيْطِلَة", "pos": "name", "gloss": "Sbeitla (Sufetula), town of central Tunisia", "classes": ["PROPN"]}
+{"head": "سُحام", "pos": "name", "gloss": "Suḥām, a proper name (variant reading)", "classes": ["PROPN"]}
+{"head": "سُدِّيّ", "pos": "name", "gloss": "al-Suddī (d. 745), Qurʾān commentator", "classes": ["PROPN"]}
+{"head": "سُكَيْنَة", "pos": "name", "gloss": "Sukayna, daughter of al-Ḥusayn", "classes": ["PROPN"]}
+{"head": "سُلَمِيّ", "pos": "name", "gloss": "al-Sulamī, of the tribe of Sulaym", "classes": ["PROPN"]}
+{"head": "سُلَيْك", "pos": "name", "gloss": "Sulayk, a man’s name", "classes": ["PROPN"]}
+{"head": "سُلْطانِيّ", "pos": "adjective", "gloss": "sovereign, of the ruler", "classes": ["ADJ"]}
+{"head": "سُوتْلِي", "pos": "name", "gloss": "Sūtlī, capital of the Alans", "classes": ["PROPN"]}
+{"head": "سُوسِيّ", "pos": "name", "gloss": "al-Sūsī, man of Sūs", "classes": ["PROPN"]}
+{"head": "سُوَيْد", "pos": "name", "gloss": "Suwayd, a man’s name", "classes": ["PROPN"]}
+{"head": "سِلَفِيّ", "pos": "name", "gloss": "al-Silafī (d. 1180), scholar of Alexandria", "classes": ["PROPN"]}
+{"head": "سِنْدِيّ", "pos": "adjective", "gloss": "Sindī, of Sind", "classes": ["ADJ"]}
+{"head": "سِنْسِنَة", "pos": "noun", "gloss": "spinous process of a vertebra, bony ridge", "classes": ["NOUN"]}
+{"head": "سِياكُوه", "pos": "name", "gloss": "Siyāh Kūh, “Black Mountain”, range by the Caspian", "classes": ["PROPN"]}
+{"head": "سِيراف", "pos": "name", "gloss": "Sīrāf, port of the Persian Gulf", "classes": ["PROPN"]}
+{"head": "سِينا", "pos": "name", "gloss": "Ibn Sīnā (Avicenna, d. 1037), physician and philosopher", "classes": ["PROPN"]}
+{"head": "شاجِي", "pos": "name", "gloss": "Shājī, a man’s name", "classes": ["PROPN"]}
+{"head": "شاطِبَة", "pos": "name", "gloss": "Játiva, town near Valencia", "classes": ["PROPN"]}
+{"head": "شافِع", "pos": "name", "gloss": "Shāfiʿ, a man’s name (Ibn Shāfiʿ)", "classes": ["PROPN"]}
+{"head": "شانَة", "pos": "name", "gloss": "Shāna, village of the Fayyum", "classes": ["PROPN"]}
+{"head": "شَارَات", "pos": "name", "gloss": "al-Shārāt, the sierras of central Spain", "classes": ["PROPN"]}
+{"head": "شَبِيب", "pos": "name", "gloss": "Shabīb, a man’s name", "classes": ["PROPN"]}
+{"head": "شَبّارَة", "pos": "noun", "gloss": "shabbāra, a kind of river boat", "classes": ["NOUN"]}
+{"head": "شَحْرَب", "pos": "name", "gloss": "Shaḥrab, land of a Turkic people", "classes": ["PROPN"]}
+{"head": "شَطَنُّوف", "pos": "name", "gloss": "Shaṭanūf, village at the head of the Delta", "classes": ["PROPN"]}
+{"head": "شَطْلِيَة", "pos": "name", "gloss": "Shaṭliya, town of eastern al-Andalus (Játiva or Tudela region)", "classes": ["PROPN"]}
+{"head": "شَقُونِيَة", "pos": "name", "gloss": "Segovia", "classes": ["PROPN"]}
+{"head": "شَنَنْيَاقُو", "pos": "name", "gloss": "Santiago (de Compostela)", "classes": ["PROPN"]}
+{"head": "شَنَّة", "pos": "name", "gloss": "Shanna, place in Transoxiana", "classes": ["PROPN"]}
+{"head": "شَنْت", "pos": "name", "gloss": "Shant (“Saint”), in Spanish place names (Santa Maria)", "classes": ["PROPN"]}
+{"head": "شَنْتَرِين", "pos": "name", "gloss": "Santarém, town on the Tagus", "classes": ["PROPN"]}
+{"head": "شُوشَنْدِيبا", "pos": "noun", "gloss": "shūshandībā, a mallow-like pot herb (Iraqi name)", "classes": ["NOUN"]}
+{"head": "شِلَنْق", "pos": "noun", "gloss": "shilinq, an Iraqi kind of squash", "classes": ["NOUN"]}
+{"head": "شِلْب", "pos": "name", "gloss": "Silves, town of southern Portugal", "classes": ["PROPN"]}
+{"head": "شِنْظِير", "pos": "name", "gloss": "Shinẓīr, a man’s name", "classes": ["PROPN"]}
+{"head": "شِيرَجان", "pos": "name", "gloss": "al-Shīrajān (Sīrjān), town of Kirmān", "classes": ["PROPN"]}
+{"head": "شِيرِيشُوع", "pos": "name", "gloss": "Shīrīshūʿ, a physician’s name", "classes": ["PROPN"]}
+{"head": "شِيغُون", "pos": "name", "gloss": "Shayghūn, city of China", "classes": ["PROPN"]}
+{"head": "صافِيثا", "pos": "name", "gloss": "Ṣāfītā, town and castle of Syria", "classes": ["PROPN"]}
+{"head": "صاقَس", "pos": "name", "gloss": "Ṣāqis, a northern land in al-Idrīsī’s geography", "classes": ["PROPN"]}
+{"head": "صان", "pos": "name", "gloss": "Ṣān (Tanis), town of the eastern Delta", "classes": ["PROPN"]}
+{"head": "صَمْل", "pos": "name", "gloss": "Ṣaml, a man’s name", "classes": ["PROPN"]}
+{"head": "صَنْهاكَة", "pos": "name", "gloss": "Ṣanhāka, Berber name of the Ṣanhāja", "classes": ["PROPN"]}
+{"head": "صَيْمَرَة", "pos": "name", "gloss": "Ṣaymara, town of western Iran", "classes": ["PROPN"]}
+{"head": "صَيْمَرِيّ", "pos": "name", "gloss": "al-Ṣaymarī, man of Ṣaymara, a jurist", "classes": ["PROPN"]}
+{"head": "صِمَّة", "pos": "name", "gloss": "al-Ṣimma, a man’s name", "classes": ["PROPN"]}
+{"head": "ضَحّاك", "pos": "name", "gloss": "al-Ḍaḥḥāk, a man’s name", "classes": ["PROPN"]}
+{"head": "ضَمْرَة", "pos": "name", "gloss": "Ḍamra, an Arab tribe", "classes": ["PROPN"]}
+{"head": "ضِرار", "pos": "name", "gloss": "Ḍirār, a man’s name", "classes": ["PROPN"]}
+{"head": "طائِيّ", "pos": "name", "gloss": "al-Ṭāʾī, of the tribe of Ṭayyiʾ", "classes": ["PROPN"]}
+{"head": "طالَقان", "pos": "name", "gloss": "al-Ṭāliqān, town of Khurāsān", "classes": ["PROPN"]}
+{"head": "طَحا", "pos": "name", "gloss": "Ṭaḥā, a place near the Red Sea", "classes": ["PROPN"]}
+{"head": "طَحاوِيّ", "pos": "name", "gloss": "al-Ṭaḥāwī, man of Ṭaḥā", "classes": ["PROPN"]}
+{"head": "طَرابَغَة", "pos": "name", "gloss": "Trapani (Ṭarābgha), port of Sicily", "classes": ["PROPN"]}
+{"head": "طَرَكُونَة", "pos": "name", "gloss": "Tarragona", "classes": ["PROPN"]}
+{"head": "طَرْطُوشِيّ", "pos": "name", "gloss": "al-Ṭurṭūshī (d. 1126), jurist of Tortosa, author of Sirāj al-mulūk", "classes": ["PROPN"]}
+{"head": "طَرْمَى", "pos": "name", "gloss": "Ṭarmā, a lake of Central Asia", "classes": ["PROPN"]}
+{"head": "طَسْت", "pos": "name", "gloss": "Ṭast, land of a Turkic people", "classes": ["PROPN"]}
+{"head": "طَلَبِيرَة", "pos": "name", "gloss": "Talavera", "classes": ["PROPN"]}
+{"head": "طَلْحا", "pos": "name", "gloss": "Ṭalḥā, village of the Delta", "classes": ["PROPN"]}
+{"head": "طَلْمَسَة", "pos": "name", "gloss": "Ṭalmaytha (Ptolemais), port of Cyrenaica", "classes": ["PROPN"]}
+{"head": "طَيَّن", "pos": "verb", "gloss": "to plaster with clay", "classes": ["VERB"]}
+{"head": "طَيِّئ", "pos": "name", "gloss": "Ṭayyiʾ, a great Arab tribe", "classes": ["PROPN"]}
+{"head": "طُرَا", "pos": "name", "gloss": "Ṭurā, village and quarries south of Cairo", "classes": ["PROPN"]}
+{"head": "طُغُرْغُر", "pos": "noun", "gloss": "the Toquz Oghuz, a Turkic people (al-Ṭughurghur)", "classes": ["NOUN"]}
+{"head": "طُلَيْحَة", "pos": "name", "gloss": "Ṭulayḥa al-Asadī, who claimed prophecy in the wars of apostasy", "classes": ["PROPN"]}
+{"head": "طُلُوشَة", "pos": "name", "gloss": "Toulouse", "classes": ["PROPN"]}
+{"head": "طُوبْران", "pos": "name", "gloss": "Ṭūrān, region of Baluchistan", "classes": ["PROPN"]}
+{"head": "طُولُون", "pos": "name", "gloss": "Ibn Ṭūlūn, ruler of Egypt (868–884), and his mosque", "classes": ["PROPN"]}
+{"head": "طُولُونِيّ", "pos": "name", "gloss": "Ṭūlūnid, of the dynasty of Ibn Ṭūlūn", "classes": ["PROPN"]}
+{"head": "طِعان", "pos": "name", "gloss": "al-Ṭiʿān, “the lancing”, a byname", "classes": ["PROPN"]}
+{"head": "ظاهِرِيَّة", "pos": "name", "gloss": "al-Ẓāhiriyya, town on the Oxus", "classes": ["PROPN"]}
+{"head": "ظَفار", "pos": "name", "gloss": "Ẓafār, ancient city of Yemen", "classes": ["PROPN"]}
+{"head": "عش", "pos": "word", "gloss": "ʿsh, a code word used in casting out nines", "classes": ["X"]}
+{"head": "عَبْدَلاوِيّ", "pos": "name", "gloss": "ʿAbdalāwī, a kind of Egyptian melon", "classes": ["PROPN"]}
+{"head": "عَدَنِيّ", "pos": "name", "gloss": "al-ʿAdanī, man of Aden", "classes": ["PROPN"]}
+{"head": "عَرايِش", "pos": "name", "gloss": "al-ʿArāʾish (Larache), port of Morocco", "classes": ["PROPN"]}
+{"head": "عَرْقَة", "pos": "name", "gloss": "ʿArqa, town near Tripoli in Lebanon", "classes": ["PROPN"]}
+{"head": "عَزْرَة", "pos": "name", "gloss": "ʿAzra, a man’s name", "classes": ["PROPN"]}
+{"head": "عَسْكَل", "pos": "name", "gloss": "ʿAskal, a man’s name", "classes": ["PROPN"]}
+{"head": "عَطّاف", "pos": "name", "gloss": "al-ʿAṭṭāf, a man’s name", "classes": ["PROPN"]}
+{"head": "عَكّا", "pos": "name", "gloss": "Acre, port of Palestine", "classes": ["PROPN"]}
+{"head": "عَكَّة", "pos": "name", "gloss": "Acre, port of Palestine", "classes": ["PROPN"]}
+{"head": "عَكِّيّ", "pos": "name", "gloss": "al-ʿAkkī, of the tribe of ʿAkk", "classes": ["PROPN"]}
+{"head": "عَلاقِيّ", "pos": "name", "gloss": "al-ʿAllāqī, a valley of the Eastern Desert with gold mines", "classes": ["PROPN"]}
+{"head": "عَلايا", "pos": "name", "gloss": "Alanya, port of southern Anatolia", "classes": ["PROPN"]}
+{"head": "عَلْوَة", "pos": "name", "gloss": "ʿAlwa (Alodia), Christian kingdom of Nubia", "classes": ["PROPN"]}
+{"head": "عَمِينُوذَب", "pos": "name", "gloss": "Amminadab, ancestor of David", "classes": ["PROPN"]}
+{"head": "عَنَزَة", "pos": "name", "gloss": "ʿAnaza, an Arab tribe of Rabīʿa", "classes": ["PROPN"]}
+{"head": "عَنَّف", "pos": "verb", "gloss": "to rebuke harshly", "classes": ["VERB"]}
+{"head": "عَنْقَرَة", "pos": "noun", "gloss": "stock, central shoot (of a plant)", "classes": ["NOUN"]}
+{"head": "عَوْص", "pos": "name", "gloss": "Uz (ʿAwṣ), son of Aram", "classes": ["PROPN"]}
+{"head": "عُتَقِيّ", "pos": "name", "gloss": "al-ʿUtaqī, a man’s nisba", "classes": ["PROPN"]}
+{"head": "عُرَنِيّ", "pos": "name", "gloss": "al-ʿUranī, of the clan of ʿUrayna", "classes": ["PROPN"]}
+{"head": "عُرُوبِيَّة", "pos": "noun", "gloss": "Arabness, Arab manner", "classes": ["NOUN"]}
+{"head": "عُسْرَة", "pos": "noun", "gloss": "hardship, straitened means", "classes": ["NOUN"]}
+{"head": "عُشَيْرِيّ", "pos": "name", "gloss": "ʿushārī, a Nile boat", "classes": ["PROPN"]}
+{"head": "عُشّانَة", "pos": "name", "gloss": "ʿUshshāna, a man’s name (Abū ʿUshshāna)", "classes": ["PROPN"]}
+{"head": "عُكاظ", "pos": "name", "gloss": "ʿUkāẓ, the great fair of pre-Islamic Arabia", "classes": ["PROPN"]}
+{"head": "عُمَرِيّ", "pos": "name", "gloss": "al-ʿUmarī, a descendant of ʿUmar", "classes": ["PROPN"]}
+{"head": "عُوفَذ", "pos": "name", "gloss": "Obed, grandfather of David (ʿŪfidh)", "classes": ["PROPN"]}
+{"head": "عُوفِيذ", "pos": "name", "gloss": "Obed, grandfather of David", "classes": ["PROPN"]}
+{"head": "عِلْيَة", "pos": "noun", "gloss": "the highest rank, the elite", "classes": ["NOUN"]}
+{"head": "عِمْلِيق", "pos": "name", "gloss": "ʿImlīq (Amalek), ancestor of the Amalekites", "classes": ["PROPN"]}
+{"head": "غادس", "pos": "word", "gloss": "(part of a formula in an unknown language)", "classes": ["X"]}
+{"head": "غَزْنَة", "pos": "name", "gloss": "Ghazna, capital of the Ghaznavid sultans", "classes": ["PROPN"]}
+{"head": "غَسّان", "pos": "name", "gloss": "Ghassān, the Arab dynasty of Syria; a man’s name", "classes": ["PROPN"]}
+{"head": "غَسّانِيّ", "pos": "name", "gloss": "al-Ghassānī, of the line of Ghassān", "classes": ["PROPN"]}
+{"head": "غَنْج", "pos": "name", "gloss": "Ghanj, a man’s name", "classes": ["PROPN"]}
+{"head": "غَوْص", "pos": "noun", "gloss": "diving; deep probing", "classes": ["NOUN"]}
+{"head": "غُمارَة", "pos": "name", "gloss": "the Ghumāra, a Berber people of northern Morocco", "classes": ["PROPN"]}
+{"head": "غِيَرَة", "pos": "name", "gloss": "Ghiyara, a man’s name", "classes": ["PROPN"]}
+{"head": "فَارَاب", "pos": "name", "gloss": "Fārāb, district on the Syr Darya", "classes": ["PROPN"]}
+{"head": "فَرْقَدِيّ", "pos": "adjective", "gloss": "Farqadī, of the stallion al-Farqad’s breed", "classes": ["ADJ"]}
+{"head": "فُتْيا", "pos": "noun", "gloss": "legal opinion (fatwa)", "classes": ["NOUN"]}
+{"head": "فُضَيْل", "pos": "name", "gloss": "al-Fuḍayl ibn ʿIyāḍ (d. 803), early ascetic", "classes": ["PROPN"]}
+{"head": "فُلَيْح", "pos": "name", "gloss": "Fulayḥ, a man’s name", "classes": ["PROPN"]}
+{"head": "فُورْنَة", "pos": "name", "gloss": "Fūrna, a town or mountain of central Spain", "classes": ["PROPN"]}
+{"head": "فُوط", "pos": "name", "gloss": "Put (Fūṭ), son of Ham", "classes": ["PROPN"]}
+{"head": "فِداوِيَّة", "pos": "name", "gloss": "the Fidāwiyya, the Ismaili Assassins", "classes": ["PROPN"]}
+{"head": "قاصِرَة", "pos": "name", "gloss": "al-Qāṣira, a place on the edge of Egypt", "classes": ["PROPN"]}
+{"head": "قالُوس", "pos": "name", "gloss": "al-Qālūs, a place at Alexandria", "classes": ["PROPN"]}
+{"head": "قون", "pos": "word", "gloss": "your food, provisions", "classes": ["X"]}
+{"head": "قَاهَت", "pos": "name", "gloss": "Kohath (Qāhat), grandfather of Moses", "classes": ["PROPN"]}
+{"head": "قَحْزَم", "pos": "name", "gloss": "Qaḥzam, a man’s name", "classes": ["PROPN"]}
+{"head": "قَحْطَبَة", "pos": "name", "gloss": "Qaḥṭaba; the Banū Qaḥṭaba, a family of Abbasid generals", "classes": ["PROPN"]}
+{"head": "قَراجا", "pos": "name", "gloss": "Qarājā, a governor of Alexandria", "classes": ["PROPN"]}
+{"head": "قَرافَة", "pos": "name", "gloss": "al-Qarāfa, the great cemetery of Cairo", "classes": ["PROPN"]}
+{"head": "قَراقُوش", "pos": "name", "gloss": "Qarāqūsh (d. 1201), Saladin’s builder", "classes": ["PROPN"]}
+{"head": "قَرّاط", "pos": "name", "gloss": "al-Qarrāṭ, “seller of fodder”, a man’s byname", "classes": ["PROPN"]}
+{"head": "قَرْبِيُون", "pos": "noun", "gloss": "euphorbium, resin of a spurge", "classes": ["NOUN"]}
+{"head": "قَرْطاجَنَّة", "pos": "name", "gloss": "Cartagena", "classes": ["PROPN"]}
+{"head": "قَرْطَسا", "pos": "name", "gloss": "Qarṭasā, village of the western Delta", "classes": ["PROPN"]}
+{"head": "قَرْقُورَة", "pos": "name", "gloss": "Qarqūra, a legendary king of Egypt", "classes": ["PROPN"]}
+{"head": "قَرْمَط", "pos": "name", "gloss": "Qarmaṭ, a place in the Delta", "classes": ["PROPN"]}
+{"head": "قَشّاش", "pos": "name", "gloss": "Qashshāsh, a man’s byname (Abū Qashshāsh)", "classes": ["PROPN"]}
+{"head": "قَطاوُن", "pos": "name", "gloss": "Tetouan (Tiṭāwun), town of northern Morocco", "classes": ["PROPN"]}
+{"head": "قَعْنَبِيّ", "pos": "name", "gloss": "al-Qaʿnabī (d. 836), transmitter of ḥadīth", "classes": ["PROPN"]}
+{"head": "قَلْبَطْرَة", "pos": "name", "gloss": "Cleopatra", "classes": ["PROPN"]}
+{"head": "قَلْهات", "pos": "name", "gloss": "Qalhāt, port of Oman", "classes": ["PROPN"]}
+{"head": "قَنُورِيَّة", "pos": "name", "gloss": "Qanūriya, the land of the Kanuri or a district of the western Sudan", "classes": ["PROPN"]}
+{"head": "قَنُّوج", "pos": "name", "gloss": "Kanauj, city of northern India", "classes": ["PROPN"]}
+{"head": "قُبْرُس", "pos": "name", "gloss": "Cyprus", "classes": ["PROPN"]}
+{"head": "قُدامَة", "pos": "name", "gloss": "Qudāma, a man’s name (Abū Qudāma)", "classes": ["PROPN"]}
+{"head": "قُدَيْد", "pos": "name", "gloss": "Qudayd, a man’s name", "classes": ["PROPN"]}
+{"head": "قُدُورِيّ", "pos": "name", "gloss": "al-Qudūrī (d. 1037), Hanafi jurist", "classes": ["PROPN"]}
+{"head": "قُرَظِيّ", "pos": "name", "gloss": "al-Quraẓī, of the Jewish tribe of Qurayẓa", "classes": ["PROPN"]}
+{"head": "قُرَيْظَة", "pos": "name", "gloss": "Qurayẓa, Jewish tribe of Medina", "classes": ["PROPN"]}
+{"head": "قُزْمان", "pos": "name", "gloss": "Qazmān (Cosmas), lord of Rosetta", "classes": ["PROPN"]}
+{"head": "قُسْطَنْطَنِيَّة", "pos": "name", "gloss": "Constantinople", "classes": ["PROPN"]}
+{"head": "قُسْطَنْطِينَة", "pos": "name", "gloss": "Constantinople", "classes": ["PROPN"]}
+{"head": "قُمّ", "pos": "name", "gloss": "Qum, city of Iran", "classes": ["PROPN"]}
+{"head": "قُوهِسْتان", "pos": "name", "gloss": "Quhistān, the hill country of eastern Iran", "classes": ["PROPN"]}
+{"head": "قِيمازَك", "pos": "name", "gloss": "Qaymāzak (Kimäk), land of a Turkic people", "classes": ["PROPN"]}
+{"head": "كَبا", "pos": "verb", "gloss": "to stumble", "classes": ["VERB"]}
+{"head": "كَدْمِيوَة", "pos": "name", "gloss": "Kadmīwa, a Berber tribe", "classes": ["PROPN"]}
+{"head": "كَرْو", "pos": "noun", "gloss": "chance, haphazard stroke", "classes": ["NOUN"]}
+{"head": "كَزُولَة", "pos": "name", "gloss": "the Gazūla, a Berber people", "classes": ["PROPN"]}
+{"head": "كَعْبِيّ", "pos": "name", "gloss": "al-Kaʿbī, of the clan of Kaʿb", "classes": ["PROPN"]}
+{"head": "كَلْكَل", "pos": "noun", "gloss": "chest, breast (of a beast)", "classes": ["NOUN"]}
+{"head": "كَلْكَن", "pos": "name", "gloss": "Kalkan, a legendary king of Egypt", "classes": ["PROPN"]}
+{"head": "كَنِيف", "pos": "noun", "gloss": "cesspit, privy", "classes": ["NOUN"]}
+{"head": "كَنْباص", "pos": "noun", "gloss": "compass chart, mariners’ chart", "classes": ["NOUN"]}
+{"head": "كَيْكاوُس", "pos": "name", "gloss": "Kay Kāvus, Kayanid king of Persia", "classes": ["PROPN"]}
+{"head": "كُبْرِيّ", "pos": "name", "gloss": "al-Bakrī, a geographer (variant reading)", "classes": ["PROPN"]}
+{"head": "كُتامِيّ", "pos": "noun", "gloss": "of the Kutāma Berbers", "classes": ["NOUN"]}
+{"head": "كُشْيَة", "pos": "noun", "gloss": "fat of the belly of a lizard", "classes": ["NOUN"]}
+{"head": "كُفُرَّى", "pos": "noun", "gloss": "spathe, the sheath of the date blossom", "classes": ["NOUN"]}
+{"head": "كُلال", "pos": "name", "gloss": "Kulāl, a man’s name (ʿAbd Kulāl)", "classes": ["PROPN"]}
+{"head": "كُلْثُوم", "pos": "name", "gloss": "Kulthūm, a name (Umm Kulthūm)", "classes": ["PROPN"]}
+{"head": "كُوش", "pos": "name", "gloss": "Cush, son of Ham", "classes": ["PROPN"]}
+{"head": "لاذِقِيَّة", "pos": "name", "gloss": "Latakia, port of Syria", "classes": ["PROPN"]}
+{"head": "لارِدَة", "pos": "name", "gloss": "Lérida", "classes": ["PROPN"]}
+{"head": "لاوِذ", "pos": "name", "gloss": "Lud (Lāwudh), son of Shem", "classes": ["PROPN"]}
+{"head": "لَبْلايَه", "pos": "name", "gloss": "Lablāya, a name of the Encircling Ocean", "classes": ["PROPN"]}
+{"head": "لَجاج", "pos": "noun", "gloss": "obstinacy", "classes": ["NOUN"]}
+{"head": "لَسْع", "pos": "noun", "gloss": "sting", "classes": ["NOUN"]}
+{"head": "لَمْتُونِيّ", "pos": "adjective", "gloss": "Lamtūnī, of the Almoravid (Lamtūna) dynasty", "classes": ["ADJ"]}
+{"head": "لَمْطَة", "pos": "name", "gloss": "the Lamṭa, a Berber people", "classes": ["PROPN"]}
+{"head": "لَمْلَم", "pos": "name", "gloss": "Lamlam, a people of the western Sudan", "classes": ["PROPN"]}
+{"head": "لَهْوِيكَة", "pos": "name", "gloss": "Lahwīka (Lorraine), a land of Europe", "classes": ["PROPN"]}
+{"head": "لَيّ", "pos": "noun", "gloss": "Balī, an Arab tribe", "classes": ["NOUN"]}
+{"head": "لُبابَة", "pos": "name", "gloss": "Lubāba, a name (Abū Lubāba)", "classes": ["PROPN"]}
+{"head": "لُوبِيَة", "pos": "name", "gloss": "Lūbiya (Libya), district west of Egypt", "classes": ["PROPN"]}
+{"head": "لِيُورْقَة", "pos": "name", "gloss": "Lorca", "classes": ["PROPN"]}
+{"head": "لِيُون", "pos": "name", "gloss": "León", "classes": ["PROPN"]}
+{"head": "ماتِع", "pos": "name", "gloss": "Mātiʿ, a man’s name", "classes": ["PROPN"]}
+{"head": "ماجِن", "pos": "noun", "gloss": "libertine, shameless jester", "classes": ["NOUN"]}
+{"head": "ماح", "pos": "name", "gloss": "Māḥ, a legendary son of Bayṣar", "classes": ["PROPN"]}
+{"head": "مارِدَة", "pos": "name", "gloss": "Mérida", "classes": ["PROPN"]}
+{"head": "مازَر", "pos": "name", "gloss": "Mazara, town of Sicily", "classes": ["PROPN"]}
+{"head": "ماسَّة", "pos": "name", "gloss": "Māssa, town and ribāṭ on the coast of southern Morocco", "classes": ["PROPN"]}
+{"head": "مالْطَة", "pos": "name", "gloss": "Malta", "classes": ["PROPN"]}
+{"head": "مامُوم", "pos": "name", "gloss": "Māmūm, a man’s name", "classes": ["PROPN"]}
+{"head": "مايُرْقَة", "pos": "name", "gloss": "Majorca", "classes": ["PROPN"]}
+{"head": "مدوص", "pos": "word", "gloss": "mdwṣ, a code word used in casting out nines", "classes": ["X"]}
+{"head": "مَأْثَم", "pos": "noun", "gloss": "sin, crime", "classes": ["NOUN"]}
+{"head": "مَأْخُوذ", "pos": "adjective", "gloss": "taken", "classes": ["ADJ"]}
+{"head": "مَبْخُوت", "pos": "adjective", "gloss": "fortunate, lucky", "classes": ["ADJ"]}
+{"head": "مَبْقَلَة", "pos": "noun", "gloss": "vegetable bed", "classes": ["NOUN"]}
+{"head": "مَحْرُور", "pos": "noun", "gloss": "one of hot temperament", "classes": ["NOUN"]}
+{"head": "مَدِيلَة", "pos": "name", "gloss": "Madīla, a town of al-Andalus", "classes": ["PROPN"]}
+{"head": "مَدْهُوش", "pos": "adjective", "gloss": "astounded, dazed", "classes": ["ADJ"]}
+{"head": "مَذْحِجِيّ", "pos": "name", "gloss": "al-Madhḥijī, of the tribe of Madhḥij", "classes": ["PROPN"]}
+{"head": "مَراتِيَة", "pos": "name", "gloss": "Marātiya, Moravia, a land of Europe", "classes": ["PROPN"]}
+{"head": "مَرِيسِيّ", "pos": "name", "gloss": "the Marīsī, the cold south wind of Egypt (from al-Marīs, Upper Egypt)", "classes": ["PROPN"]}
+{"head": "مَرِين", "pos": "name", "gloss": "the Marīnids (Banū Marīn), rulers of Morocco", "classes": ["PROPN"]}
+{"head": "مَرْحَب", "pos": "name", "gloss": "Rehoboam, son of Solomon", "classes": ["PROPN"]}
+{"head": "مَرْزَبا", "pos": "name", "gloss": "Marzubā, a man’s name", "classes": ["PROPN"]}
+{"head": "مَرْوَالرُّوذ", "pos": "name", "gloss": "Marw al-Rūdh, town of Khurāsān", "classes": ["PROPN"]}
+{"head": "مَسِيخ", "pos": "adjective", "gloss": "tasteless, insipid", "classes": ["ADJ"]}
+{"head": "مَسِيلَة", "pos": "name", "gloss": "M’sila, town of central Algeria", "classes": ["PROPN"]}
+{"head": "مَسِيناه", "pos": "name", "gloss": "Messina", "classes": ["PROPN"]}
+{"head": "مَسِينِي", "pos": "name", "gloss": "Messina", "classes": ["PROPN"]}
+{"head": "مَسْراتَة", "pos": "name", "gloss": "the Misrāta, a Berber people", "classes": ["PROPN"]}
+{"head": "مَصْعُوق", "pos": "noun", "gloss": "one struck by lightning", "classes": ["NOUN"]}
+{"head": "مَصْمُودَة", "pos": "name", "gloss": "the Maṣmūda, a great Berber people of Morocco", "classes": ["PROPN"]}
+{"head": "مَصْمُودِيَّة", "pos": "noun", "gloss": "of the Maṣmūda Berbers", "classes": ["NOUN"]}
+{"head": "مَضْوِيّ", "pos": "adjective", "gloss": "lean, weak (land)", "classes": ["ADJ"]}
+{"head": "مَعْدِي", "pos": "name", "gloss": "Maʿdī (Maʿdī Karib), a man’s name", "classes": ["PROPN"]}
+{"head": "مَعْلاة", "pos": "noun", "gloss": "height, eminence", "classes": ["NOUN"]}
+{"head": "مَعْنِيّ", "pos": "adjective", "gloss": "cared for, tended", "classes": ["ADJ"]}
+{"head": "مَغَط", "pos": "verb", "gloss": "to draw (a bow) fully", "classes": ["VERB"]}
+{"head": "مَقْدَشُو", "pos": "name", "gloss": "Mogadishu", "classes": ["PROPN"]}
+{"head": "مَقْدُونِيَة", "pos": "name", "gloss": "Macedonia", "classes": ["PROPN"]}
+{"head": "مَكْحُول", "pos": "name", "gloss": "Makḥūl (d. c. 730), Syrian jurist and transmitter", "classes": ["PROPN"]}
+{"head": "مَلْوِيَّة", "pos": "name", "gloss": "the Moulouya, river of eastern Morocco", "classes": ["PROPN"]}
+{"head": "مَنَة", "pos": "name", "gloss": "Minah, one of the old quarters of Alexandria", "classes": ["PROPN"]}
+{"head": "مَنُرْقَة", "pos": "name", "gloss": "Minorca", "classes": ["PROPN"]}
+{"head": "مَنِيبار", "pos": "name", "gloss": "Malabar, coast of south-western India", "classes": ["PROPN"]}
+{"head": "مَنْجالَة", "pos": "name", "gloss": "Manjāla, a district of al-Andalus", "classes": ["PROPN"]}
+{"head": "مَنْسِك", "pos": "name", "gloss": "Mansik, a legendary people of the far East", "classes": ["PROPN"]}
+{"head": "مَهْجَم", "pos": "name", "gloss": "al-Mahjam, town of the Yemen lowland", "classes": ["PROPN"]}
+{"head": "مَهْدِيَّة", "pos": "name", "gloss": "Mahdia, port of Tunisia and Fatimid capital", "classes": ["PROPN"]}
+{"head": "مَوْفُور", "pos": "adjective", "gloss": "abundant, numerous", "classes": ["ADJ"]}
+{"head": "مُبادِر", "pos": "adjective", "gloss": "hastening, in haste", "classes": ["ADJ"]}
+{"head": "مُبَذْرِقَة", "pos": "noun", "gloss": "escort, guard", "classes": ["NOUN"]}
+{"head": "مُبَرِّح", "pos": "name", "gloss": "Mubarriḥ, a man’s name", "classes": ["PROPN"]}
+{"head": "مُبْتَدَع", "pos": "adjective", "gloss": "newly invented, original", "classes": ["ADJ"]}
+{"head": "مُبْتَهِج", "pos": "adjective", "gloss": "rejoicing, delighted", "classes": ["ADJ"]}
+{"head": "مُتَطَبِّب", "pos": "adjective", "gloss": "physician, practitioner of medicine", "classes": ["ADJ"]}
+{"head": "مُتَعَيِّن", "pos": "adjective", "gloss": "obligatory, incumbent", "classes": ["ADJ"]}
+{"head": "مُتَفَلْسِف", "pos": "noun", "gloss": "one who practises philosophy", "classes": ["NOUN"]}
+{"head": "مُتَهَلِّل", "pos": "name", "gloss": "al-Mutahallil, a man’s name", "classes": ["PROPN"]}
+{"head": "مُتَوَحِّش", "pos": "adjective", "gloss": "wild, savage", "classes": ["ADJ"]}
+{"head": "مُتِيح", "pos": "adjective", "gloss": "granting, providing", "classes": ["ADJ"]}
+{"head": "مُحَدْرَج", "pos": "adjective", "gloss": "rolled tight", "classes": ["ADJ"]}
+{"head": "مُحَمِّض", "pos": "noun", "gloss": "sour fruit, acid food", "classes": ["NOUN"]}
+{"head": "مُحْرِم", "pos": "adjective", "gloss": "in the state of iḥrām, under pilgrim’s restrictions", "classes": ["ADJ"]}
+{"head": "مُخَمَّص", "pos": "name", "gloss": "al-Mukhammaṣ, a valley near Mecca", "classes": ["PROPN"]}
+{"head": "مُخَيِّل", "pos": "adjective", "gloss": "imaginative (faculty)", "classes": ["ADJ"]}
+{"head": "مُخْتَطّ", "pos": "noun", "gloss": "founder who marks out a city", "classes": ["NOUN"]}
+{"head": "مُذَيْلِفَة", "pos": "name", "gloss": "Mudhaylifa, a man’s name (Ibn Mudhaylifa)", "classes": ["PROPN"]}
+{"head": "مُرَحْرَح", "pos": "adjective", "gloss": "broad and shallow (vessel)", "classes": ["ADJ"]}
+{"head": "مُرْتَبَع", "pos": "noun", "gloss": "spring pasture, spring quarters", "classes": ["NOUN"]}
+{"head": "مُرْسِيَة", "pos": "name", "gloss": "Murcia", "classes": ["PROPN"]}
+{"head": "مُزَنِيّ", "pos": "name", "gloss": "al-Muzanī (d. 878), pupil of al-Shāfiʿī", "classes": ["PROPN"]}
+{"head": "مُسَدِّد", "pos": "adjective", "gloss": "guiding aright", "classes": ["ADJ"]}
+{"head": "مُسَمَّن", "pos": "adjective", "gloss": "fattening", "classes": ["ADJ"]}
+{"head": "مُسَيَّب", "pos": "name", "gloss": "al-Musayyab; Saʿīd ibn al-Musayyab, jurist of Medina", "classes": ["PROPN"]}
+{"head": "مُسَيْلِمَة", "pos": "name", "gloss": "Musaylima, the false prophet of al-Yamāma", "classes": ["PROPN"]}
+{"head": "مُسْتَأْنَف", "pos": "adjective", "gloss": "new, begun afresh", "classes": ["ADJ"]}
+{"head": "مُسْتَقْتِل", "pos": "adjective", "gloss": "seeking death, fighting desperately", "classes": ["ADJ"]}
+{"head": "مُسْتَكْرَه", "pos": "adjective", "gloss": "disliked, repugnant", "classes": ["ADJ"]}
+{"head": "مُسْتَنْكَر", "pos": "adjective", "gloss": "objectionable, found strange", "classes": ["ADJ"]}
+{"head": "مُسْتَه", "pos": "adjective", "gloss": "broad-buttocked (as an insult)", "classes": ["ADJ"]}
+{"head": "مُسْتَهَلّ", "pos": "noun", "gloss": "first night of a month, new moon", "classes": ["NOUN"]}
+{"head": "مُشَجَّج", "pos": "adjective", "gloss": "with a split head", "classes": ["ADJ"]}
+{"head": "مُشَمِّر", "pos": "adjective", "gloss": "with garments tucked up, ready for work", "classes": ["ADJ"]}
+{"head": "مُضَيِّع", "pos": "adjective", "gloss": "negligent, one who lets things go to ruin", "classes": ["ADJ"]}
+{"head": "مُطَّلِبِيّ", "pos": "name", "gloss": "al-Muṭṭalibī, of the clan of al-Muṭṭalib", "classes": ["PROPN"]}
+{"head": "مُعِزّ", "pos": "name", "gloss": "al-Muʿizz (953–975), Fatimid caliph who founded Cairo", "classes": ["PROPN"]}
+{"head": "مُعْتَزّ", "pos": "name", "gloss": "al-Muʿtazz, Abbasid caliph (866–869)", "classes": ["PROPN"]}
+{"head": "مُعْتَقَد", "pos": "noun", "gloss": "belief, conviction", "classes": ["NOUN"]}
+{"head": "مُعْدِم", "pos": "noun", "gloss": "destitute person", "classes": ["NOUN"]}
+{"head": "مُفْظِع", "pos": "adjective", "gloss": "horrifying, shocking", "classes": ["ADJ"]}
+{"head": "مُقَفَّع", "pos": "name", "gloss": "Ibn al-Muqaffaʿ (d. c. 757), translator and prose writer", "classes": ["PROPN"]}
+{"head": "مُقْتَبَس", "pos": "adjective", "gloss": "derived, borrowed", "classes": ["ADJ"]}
+{"head": "مُكَيِّس", "pos": "name", "gloss": "Mukayyis, a man’s byname", "classes": ["PROPN"]}
+{"head": "مُلاءَمَة", "pos": "noun", "gloss": "suitability, agreeing with one", "classes": ["NOUN"]}
+{"head": "مُلَيْل", "pos": "name", "gloss": "Mulayl, a man’s name", "classes": ["PROPN"]}
+{"head": "مُلْتان", "pos": "name", "gloss": "Multan, city of the Punjab", "classes": ["PROPN"]}
+{"head": "مُلْجَم", "pos": "name", "gloss": "Ibn Muljam, the killer of ʿAlī", "classes": ["PROPN"]}
+{"head": "مُمَسَّك", "pos": "adjective", "gloss": "scented with musk", "classes": ["ADJ"]}
+{"head": "مُنَكَّب", "pos": "name", "gloss": "al-Munakkab (Almuñécar), port of southern Spain", "classes": ["PROPN"]}
+{"head": "مُنَمَّق", "pos": "adjective", "gloss": "adorned, embellished", "classes": ["ADJ"]}
+{"head": "مُنَيْن", "pos": "name", "gloss": "Munayn, a man’s name", "classes": ["PROPN"]}
+{"head": "مُنْتَشِي", "pos": "noun", "gloss": "intoxicated, elated", "classes": ["NOUN"]}
+{"head": "مُنْطَوِي", "pos": "adjective", "gloss": "contained, included", "classes": ["ADJ"]}
+{"head": "مُنْقِذ", "pos": "name", "gloss": "Munqidh, a man’s name", "classes": ["PROPN"]}
+{"head": "مُهَلَّب", "pos": "name", "gloss": "al-Muhallab; the Muhallabids, a family of governors", "classes": ["PROPN"]}
+{"head": "مُهَنْدَم", "pos": "adjective", "gloss": "well fitted, cut to size", "classes": ["ADJ"]}
+{"head": "مُواتِي", "pos": "adjective", "gloss": "favourable, compliant", "classes": ["ADJ"]}
+{"head": "مُوزِيَة", "pos": "name", "gloss": "Mūziya, a town on the Tagus", "classes": ["PROPN"]}
+{"head": "مِقْسَم", "pos": "name", "gloss": "Miqsam, a man’s name", "classes": ["PROPN"]}
+{"head": "مِقْلاص", "pos": "name", "gloss": "Miqlāṣ, a man’s name (Ibn Miqlāṣ)", "classes": ["PROPN"]}
+{"head": "مِكْناسَة", "pos": "name", "gloss": "Meknes", "classes": ["PROPN"]}
+{"head": "مِهْران", "pos": "name", "gloss": "Mihrān, a man’s name", "classes": ["PROPN"]}
+{"head": "نابِغَة", "pos": "name", "gloss": "al-Nābigha, mother of ʿAmr ibn al-ʿĀṣ", "classes": ["PROPN"]}
+{"head": "ناجِزَة", "pos": "name", "gloss": "Nájera, town of northern Spain", "classes": ["PROPN"]}
+{"head": "ناشِب", "pos": "name", "gloss": "Nāshib, a man’s name", "classes": ["PROPN"]}
+{"head": "نوفنا", "pos": "word", "gloss": "(part of a formula in an unknown language)", "classes": ["X"]}
+{"head": "نَاسَان", "pos": "name", "gloss": "al-Nāsān, a district of Khurāsān", "classes": ["PROPN"]}
+{"head": "نَجَبَة", "pos": "name", "gloss": "Najaba, a man’s name", "classes": ["PROPN"]}
+{"head": "نَجِيرَم", "pos": "name", "gloss": "Najīram, port of the Persian Gulf", "classes": ["PROPN"]}
+{"head": "نَحْشُون", "pos": "name", "gloss": "Nahshon, ancestor of David", "classes": ["PROPN"]}
+{"head": "نَزِيز", "pos": "noun", "gloss": "seepage, oozing of water", "classes": ["NOUN"]}
+{"head": "نَزّال", "pos": "name", "gloss": "al-Nazzāl, a man’s name", "classes": ["PROPN"]}
+{"head": "نَسَم", "pos": "noun", "gloss": "living soul, breath of life", "classes": ["NOUN"]}
+{"head": "نَشِم", "pos": "verb", "gloss": "to begin (in an evil thing)", "classes": ["VERB"]}
+{"head": "نَفْزاوَة", "pos": "name", "gloss": "Nafzāwa, district of southern Tunisia", "classes": ["PROPN"]}
+{"head": "نَهْدِيّ", "pos": "name", "gloss": "al-Nahdī, of the tribe of Nahd", "classes": ["PROPN"]}
+{"head": "نَهْرَوان", "pos": "name", "gloss": "al-Nahrawān, district east of Baghdad", "classes": ["PROPN"]}
+{"head": "نَهْنَه", "pos": "verb", "gloss": "to restrain, hold back", "classes": ["VERB"]}
+{"head": "نَوْبَخْت", "pos": "name", "gloss": "Nawbakht; the Banū Nawbakht, a learned Persian family of Baghdad", "classes": ["PROPN"]}
+{"head": "نُبَيْط", "pos": "name", "gloss": "Nubayṭ, a man’s name", "classes": ["PROPN"]}
+{"head": "نُفَيْل", "pos": "name", "gloss": "Nufayl, a man’s name (al-Khaṭṭāb ibn Nufayl)", "classes": ["PROPN"]}
+{"head": "نُقَيْطَة", "pos": "name", "gloss": "Naqīṭa, one of the old quarters of Alexandria", "classes": ["PROPN"]}
+{"head": "نُمَيْرِيّ", "pos": "name", "gloss": "al-Numayrī, of the tribe of Numayr", "classes": ["PROPN"]}
+{"head": "نُوك", "pos": "noun", "gloss": "stupidity, folly", "classes": ["NOUN"]}
+{"head": "نُول", "pos": "name", "gloss": "Nūl, district of southern Morocco", "classes": ["PROPN"]}
+{"head": "نُوّاس", "pos": "name", "gloss": "Nuwās; Abū Nuwās (d. c. 814), poet of wine and love", "classes": ["PROPN"]}
+{"head": "نِيت", "pos": "name", "gloss": "Nīt, in Mount Nīt Jūn (Montjoux, the Great St Bernard)", "classes": ["PROPN"]}
+{"head": "نِيش", "pos": "name", "gloss": "Nīsh, a town or headland west of Rome", "classes": ["PROPN"]}
+{"head": "نِيطُواليس", "pos": "name", "gloss": "Nicolaus, author of a book on animals", "classes": ["PROPN"]}
+{"head": "نِيمْرِشْت", "pos": "noun", "gloss": "soft-boiled (egg)", "classes": ["NOUN"]}
+{"head": "نِيُونَة", "pos": "name", "gloss": "Niyūna (Bayonne), town near the Pyrenees", "classes": ["PROPN"]}
+{"head": "هف", "pos": "word", "gloss": "hf, a code word used in casting out nines", "classes": ["X"]}
+{"head": "هنث", "pos": "word", "gloss": "hnth, a code word made of letters of equal rank", "classes": ["X"]}
+{"head": "هَرْغَة", "pos": "name", "gloss": "the Hargha, the Mahdī Ibn Tūmart’s Berber tribe", "classes": ["PROPN"]}
+{"head": "هَرْغِيَّة", "pos": "noun", "gloss": "of the Hargha tribe", "classes": ["NOUN"]}
+{"head": "هَلّا", "pos": "particle", "gloss": "why not…?", "classes": ["PART"]}
+{"head": "هَمَذان", "pos": "name", "gloss": "Hamadan, city of western Iran", "classes": ["PROPN"]}
+{"head": "هَنْتاتَة", "pos": "name", "gloss": "the Hintāta, a Berber tribe of the Atlas", "classes": ["PROPN"]}
+{"head": "هَوّارَة", "pos": "name", "gloss": "the Hawwāra, a Berber people", "classes": ["PROPN"]}
+{"head": "هُنَيْن", "pos": "name", "gloss": "Hunayn (Honaine), port near Tlemcen", "classes": ["PROPN"]}
+{"head": "هِرَقْلَة", "pos": "name", "gloss": "Heraclea (Ereğli), town of Asia Minor", "classes": ["PROPN"]}
+{"head": "هِرَقْلِيَة", "pos": "name", "gloss": "Heraclea, town on the Black Sea", "classes": ["PROPN"]}
+{"head": "هِرْمِس", "pos": "name", "gloss": "Hermes", "classes": ["PROPN"]}
+{"head": "هِلالِيَّة", "pos": "name", "gloss": "al-Hilāliyya, a quarter of Cairo", "classes": ["PROPN"]}
+{"head": "هِيت", "pos": "name", "gloss": "Hīt, town on the Euphrates", "classes": ["PROPN"]}
+{"head": "واجِز", "pos": "adjective", "gloss": "concise, brief", "classes": ["ADJ"]}
+{"head": "وادِياش", "pos": "name", "gloss": "Guadix, town of eastern Granada", "classes": ["PROPN"]}
+{"head": "واهِب", "pos": "name", "gloss": "Wāhib, a man’s name", "classes": ["PROPN"]}
+{"head": "وصخ", "pos": "word", "gloss": "wṣkh, a code word made of letters of equal rank", "classes": ["X"]}
+{"head": "وغداس", "pos": "word", "gloss": "(part of a formula in an unknown language)", "classes": ["X"]}
+{"head": "وَجار", "pos": "name", "gloss": "Wajār, Wakhān, land of the upper Oxus", "classes": ["PROPN"]}
+{"head": "وَحاوِحَة", "pos": "name", "gloss": "the Waḥāwiḥa, a clan of Balī", "classes": ["PROPN"]}
+{"head": "وَداعَة", "pos": "name", "gloss": "Wadāʿa, a man’s name", "classes": ["PROPN"]}
+{"head": "وَرِيكَة", "pos": "name", "gloss": "the Warīka, a Berber people", "classes": ["PROPN"]}
+{"head": "وَرْدانِيّ", "pos": "name", "gloss": "Wardānī, a descendant of Wardān", "classes": ["PROPN"]}
+{"head": "وَرْكَلَان", "pos": "name", "gloss": "Wargalān (Ouargla), oasis of the Algerian Sahara", "classes": ["PROPN"]}
+{"head": "وَسَن", "pos": "noun", "gloss": "drowsiness, slumber", "classes": ["NOUN"]}
+{"head": "وَسْلات", "pos": "name", "gloss": "Waslāt, a mountain of central Tunisia", "classes": ["PROPN"]}
+{"head": "وَسْمِيّ", "pos": "noun", "gloss": "first rain of spring", "classes": ["NOUN"]}
+{"head": "وَشْقَة", "pos": "name", "gloss": "Huesca", "classes": ["PROPN"]}
+{"head": "وَعْلِيَّة", "pos": "name", "gloss": "the Waʿlīs, family of Ibn Waʿla", "classes": ["PROPN"]}
+{"head": "يابُرَة", "pos": "name", "gloss": "Évora (Yābura), town of southern Portugal", "classes": ["PROPN"]}
+{"head": "ياح", "pos": "name", "gloss": "Yāḥ, a legendary son of Bayṣar", "classes": ["PROPN"]}
+{"head": "يازُورِيّ", "pos": "name", "gloss": "al-Yāzūrī (d. 1058), Fatimid vizier", "classes": ["PROPN"]}
+{"head": "ياسَمُون", "pos": "noun", "gloss": "jasmine", "classes": ["NOUN"]}
+{"head": "ياق", "pos": "name", "gloss": "Yāq, the village of Hagar in Egypt", "classes": ["PROPN"]}
+{"head": "يستمك", "pos": "word", "gloss": "ysqk, a code word used in casting out nines", "classes": ["X"]}
+{"head": "يسواد", "pos": "word", "gloss": "(part of a formula in an unknown language)", "classes": ["X"]}
+{"head": "يَبُولَة", "pos": "name", "gloss": "Yabūla, a man’s name (Ibn Yabūla)", "classes": ["PROPN"]}
+{"head": "يَبْصَر", "pos": "name", "gloss": "Bayṣar, son of Ham, father of Miṣr", "classes": ["PROPN"]}
+{"head": "يَدْقُون", "pos": "name", "gloss": "al-Yadqūn, a district of Egypt", "classes": ["PROPN"]}
+{"head": "يَزْدَشِير", "pos": "name", "gloss": "Yazdshīr (Bardasīr), town of Kirmān", "classes": ["PROPN"]}
+{"head": "يَساف", "pos": "name", "gloss": "Yasāf, a man’s name", "classes": ["PROPN"]}
+{"head": "يَشَا", "pos": "name", "gloss": "Jesse, father of David", "classes": ["PROPN"]}
+{"head": "يَعْفُور", "pos": "name", "gloss": "Yaʿfūr, the Prophet’s donkey", "classes": ["PROPN"]}
+{"head": "يَقَق", "pos": "adjective", "gloss": "gleaming white", "classes": ["ADJ"]}
+{"head": "يَكْسُوم", "pos": "name", "gloss": "Yaksūm, a man’s name", "classes": ["PROPN"]}
+{"head": "يَلَمْلَم", "pos": "name", "gloss": "Yalamlam, mountain south of Mecca, station of the pilgrims", "classes": ["PROPN"]}
+{"head": "يَمانِيّ", "pos": "adjective", "gloss": "Yemeni, of Yemen", "classes": ["ADJ"]}
+{"head": "يَنّاق", "pos": "name", "gloss": "Yannāq, a Roman patrician", "classes": ["PROPN"]}
+{"head": "يَهْمُوت", "pos": "name", "gloss": "Behemoth, the fish that bears the earth", "classes": ["PROPN"]}

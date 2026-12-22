@@ -524,7 +524,7 @@ const NOT_NAMES: Readonly<Record<string, readonly Place[]>> = {
     ["觀[燕]處", V.manner, "at ease", "yàn"],
   ],
   dejing: [
-    ["退[夷道]", N.land, "the level way"],
+    ["退[夷]道", V.quality, "level"],
     ["若[纇]上", V.quality, "rough, knotted", "lèi"],
     ["纇[上德]", N.quality, "the highest virtue"],
     ["德[若谷]", V.manner, "be like a valley"],
@@ -535,7 +535,6 @@ const NOT_NAMES: Readonly<Record<string, readonly Place[]>> = {
     ["知[和]曰", N.quality, "harmony"],
     ["民[淳淳]", V.manner, "simple and honest"],
     ["烹[小鮮]", N.food, "small fish"],
-    ["於[幾成]", V.act, "be nearly done"],
     ["張[弓]與", N.thing],
     ["猶[張]弓", V.act, "draw (a bow)"],
     ["強[梁]者", V.quality, "violent"],
@@ -560,7 +559,8 @@ const NOT_NAMES: Readonly<Record<string, readonly Place[]>> = {
   dechongfu: [
     ["冬[夏]青青", N.time, "summer", "xià"],
     ["子[齊]執政", V.quality, "be the equal of"],
-    ["[子无]乃稱", NEGATIVE, "you, do not"],
+    ["[子]无乃稱", N.kin, "you, sir"],
+    ["子[无]乃稱", NEGATIVE, "do not"],
     ["乎[四域]", N.land, "the four frontiers"],
     ["[靈]府", V.quality, "numinous"],
     ["於[兌]使", N.quality, "openness, cheer"],
@@ -569,9 +569,6 @@ const NOT_NAMES: Readonly<Record<string, readonly Place[]>> = {
     ["且[蘄]以", V.act, "seek", "qí"],
   ],
   qiwulun: [
-    ["鼻[似口]", V.likeness, "be like a mouth"],
-    ["耳[似枅]", V.likeness, "be like a beam socket"],
-    ["圈[似臼]", V.likeness, "be like a mortar"],
     ["言[炎炎]", V.manner, "blazing"],
     ["言[詹詹]", V.manner, "chattering", "zhān"],
     ["慹[姚]佚", V.manner, "frivolous", "yáo"],
@@ -647,7 +644,7 @@ const NOT_NAMES: Readonly<Record<string, readonly Place[]>> = {
     ["[狂]接輿", V.manner, "mad", "kuáng"],
     ["夫[莽]眇", V.quality, "vast and hazy", "mǎng"],
     ["彊[梁]物", V.quality, "vigorous"],
-    ["與[世亢]", V.act, "contend with the world"],
+    ["與世[亢]", V.act, "contend"],
     ["其[杜]權", V.act, "block"],
     ["杜[權]矣", N.made, "the balance of life"],
     ["曰[子之]先生不", "PRON n,代名詞,人称,起格", "your"],
@@ -763,6 +760,29 @@ const NOT_NAMES: Readonly<Record<string, readonly Place[]>> = {
 
 /** Names Stanza cuts in two, which would show the entry of another name. */
 const CUT_NAMES: Readonly<Record<string, readonly string[]>> = { dazongshi: ["孟子反"] };
+
+const word = (form: string, upos: string, xpos: string): StanzaToken => ({ form, lemma: form, upos, xpos, feats: {} });
+const LIKE = word("似", "VERB", "v,動詞,行為,分類");
+
+/** Words Stanza makes of two, apart. */
+const GLUED: Readonly<Record<string, readonly StanzaToken[]>> = {
+  "似口": [LIKE, word("口", "NOUN", "n,名詞,不可譲,身体")],
+  "似耳": [LIKE, word("耳", "NOUN", "n,名詞,不可譲,身体")],
+  "似枅": [LIKE, word("枅", "NOUN", "n,名詞,可搬,道具")],
+  "似臼": [LIKE, word("臼", "NOUN", "n,名詞,可搬,道具")],
+  "子无": [word("子", "NOUN", "n,名詞,人,関係"), word("无", "VERB", "v,動詞,行為,動作")],
+  "世亢": [word("世", "NOUN", "n,名詞,時,*"), word("亢", "VERB", "v,動詞,行為,動作")],
+  "夷道": [word("夷", "ADJ", "v,動詞,描写,形質"), word("道", "NOUN", "n,名詞,制度,儀礼")],
+  "幾成": [word("幾", "ADV", "v,副詞,判断,推定"), word("成", "VERB", "v,動詞,行為,生産")],
+};
+
+/** Cuts apart the words of GLUED, in a sentence's words. */
+export function cutWords(tokens: StanzaToken[]): void {
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const parts = GLUED[tokens[i]!.form];
+    if (parts) tokens.splice(i, 1, ...parts.map((part) => ({ ...part, feats: { ...part.feats } })));
+  }
+}
 
 /** Joins the parts of the names that were cut apart, in a sentence's words. */
 export function joinNames(work: string, tokens: StanzaToken[]): void {

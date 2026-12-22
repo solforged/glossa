@@ -23,4 +23,10 @@ export const GLOSSES: Readonly<Record<string, string>> = {
   "邪 PART": "question particle",
   "介 NOUN": "attendant, go-between; armor",
   "象 NOUN": "elephant; image, figure",
+  "單微 NOUN": "the humblest and most solitary",
+  "文麗 NOUN": "ornate elegance, flowery style",
+  "希失 VERB": "seldom fail",
+  "臧獲 NOUN": "slaves, bondservants",
+  "谿子 NOUN": "Xizi, a make of strong crossbow",
+  "枅 NOUN": "bracket block on top of a pillar",
 };

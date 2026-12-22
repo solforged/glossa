@@ -322,4 +322,20 @@ export const NAMES: Readonly<Record<string, string>> = {
   "武陽": "Wuyang, in Qin Wuyang, a bold youth of Yan who goes with Jing Ke (ZGC 20.8).",
   "嘉": "Jia (嘉), in Meng Jia, a favorite of the king of Qin (ZGC 20.9).",
   "無且": "Wuju, in Xia Wuju, the king of Qin’s physician, who hurls his medicine bag at Jing Ke (ZGC 20.11).",
+
+  // Names met once
+  "仲良": "Zhongliang, founder of one of the schools of Confucians after Confucius (HFZ 50).",
+  "伯昏": "Bohun, in Bohun Wuren, the master under whom Shentu Jia and Zichan studied (ZZ 5).",
+  "勾踐": "Goujian, king of Yue (496–465 BC), who conquered Wu.",
+  "召陵": "Shaoling, a town of Chu in what is now Henan.",
+  "太山": "Mount Tai, the great sacred mountain of the east, in Shandong.",
+  "孟子反": "Meng Zifan, a friend of Zisang Hu and Ziqin Zhang in the Zhuangzi (ZZ 6).",
+  "曲轅": "Quyuan, ‘crooked shaft’, the place of the great shrine oak (ZZ 4).",
+  "有扈": "Youhu, a state that Yu attacked and destroyed.",
+  "殷陽": "Yinyang, the sunny side of Mount Yin, where Tian Gen wanders (ZZ 7).",
+  "申生": "Shensheng, heir of Duke Xian of Jin, driven to death by the intrigues of Lady Li.",
+  "瞿鵲": "Qu Que, in Ququezi, who questions Changwuzi about the sage (ZZ 2).",
+  "長平": "Changping, where in 260 BC Qin destroyed the army of Zhao.",
+  "長梧": "Changwu, ‘tall paulownia’, in the name of Master Changwu (ZZ 2).",
+  "長梧子": "Changwuzi, Master Changwu, who answers Ququezi (ZZ 2).",
 };

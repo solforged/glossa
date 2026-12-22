@@ -8,12 +8,13 @@ import type { GlossaryItem } from "../../../scripts/core/glossary";
 import type { Work } from "../../../scripts/core/types";
 import { conlluKeys, type Words } from "../../../scripts/core/udpipe-reader";
 import { checkWikisource, wikisourceKeys, wikisourceWorks } from "../../../scripts/core/wikisource-reader";
-import { LEMMA_ALIASES as BOGDANOV_ALIASES, works as bogdanovWorks } from "./bogdanov/build";
+import { works as bogdanovWorks } from "./bogdanov/build";
 import { READER } from "./common";
+import { LEMMA_ALIASES } from "./lemmas";
 import { GLOSSARY as BOGDANOV_GLOSSARY } from "./bogdanov/lib/glossary";
 import { CONLLU_SHA as BOGDANOV_CONLLU, DATA as BOGDANOV_DATA, MIRRORS as BOGDANOV_MIRRORS, SOURCES as BOGDANOV_SOURCES, TEKTOLOGY_CONLLU_SHA } from "./bogdanov/sources";
 import { TEKTOLOGY_DATA } from "./bogdanov/tektology";
-import { LEMMA_ALIASES as MIKHAILOVSKY_ALIASES, works as mikhailovskyWorks } from "./mikhailovsky/build";
+import { works as mikhailovskyWorks } from "./mikhailovsky/build";
 import { GLOSSARY as MIKHAILOVSKY_GLOSSARY } from "./mikhailovsky/lib/glossary";
 import { CONLLU_SHA as MIKHAILOVSKY_CONLLU, DATA as MIKHAILOVSKY_DATA, SOURCES as MIKHAILOVSKY_SOURCES } from "./mikhailovsky/sources";
 import { GLOSSARY as TKACHEV_GLOSSARY, TKACHEV } from "./tkachev/corpus";
@@ -42,10 +43,10 @@ type Unit = readonly [unit: string, path: string, sha: string];
 const unitsIn = (dir: string, shas: Readonly<Record<string, string>>): Unit[] =>
   Object.entries(shas).map(([unit, sha]) => [unit, join(dir, "conllu", `${unit}.conllu`), sha]);
 
-async function unitKeys(units: readonly Unit[], aliases: Readonly<Record<string, string>>): Promise<Set<string>> {
+async function unitKeys(units: readonly Unit[]): Promise<Set<string>> {
   const { fold } = RUSSIAN.pack;
   const keys = await conlluKeys(RUSSIAN, units, (w) => [fold(w.lemma)]);
-  for (const lemma of Object.values(aliases)) keys.add(fold(lemma));
+  for (const lemma of Object.values(LEMMA_ALIASES)) keys.add(fold(lemma));
   return keys;
 }
 
@@ -66,7 +67,7 @@ export const COLLECTIONS: readonly CollectionSource[] = [
     sources: MIKHAILOVSKY_SOURCES,
     glossary: MIKHAILOVSKY_GLOSSARY,
     check: (force) => fetchR2Conllu(`${READER}/mikhailovsky`, join(MIKHAILOVSKY_DATA, "conllu"), MIKHAILOVSKY_CONLLU, force),
-    keys: () => unitKeys(mikhailovskyUnits, MIKHAILOVSKY_ALIASES),
+    keys: () => unitKeys(mikhailovskyUnits),
     works: mikhailovskyWorks,
   },
   {
@@ -78,7 +79,7 @@ export const COLLECTIONS: readonly CollectionSource[] = [
       await fetchR2Conllu(`${READER}/bogdanov`, join(BOGDANOV_DATA, "conllu"), BOGDANOV_CONLLU, force);
       await fetchR2Conllu(`${READER}/bogdanov/tektology`, join(TEKTOLOGY_DATA, "conllu"), TEKTOLOGY_CONLLU_SHA, force);
     },
-    keys: () => unitKeys(bogdanovUnits, BOGDANOV_ALIASES),
+    keys: () => unitKeys(bogdanovUnits),
     works: bogdanovWorks,
   },
 ];

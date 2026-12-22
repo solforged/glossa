@@ -51,3 +51,66 @@
 {"head": "کجا", "pos": "conjunction", "gloss": "where; which (in verse)", "classes": ["SCONJ"]}
 {"head": "رضی", "pos": "Arabic word", "gloss": "may (God) be pleased (Arabic)", "classes": ["X"]}
 {"head": "رو", "pos": "noun", "gloss": "face", "classes": ["NOUN"]}
+{"head": "مثله", "pos": "noun", "gloss": "mutilation of a dead body", "classes": ["NOUN"]}
+{"head": "مولی", "pos": "noun", "gloss": "client, one attached to a lord as patron", "classes": ["NOUN"]}
+{"head": "ابن‌انباری", "pos": "name", "gloss": "Ibn al-Anbari, poet, author of an elegy on the vizier Ibn Baqiyya", "classes": ["PROPN"]}
+{"head": "ابواسحاق", "pos": "name", "gloss": "Abu Ishaq al-Sabi, secretary who wrote a history of the Buyids", "classes": ["PROPN"]}
+{"head": "ابوطالب", "pos": "name", "gloss": "Abu Talib, uncle of the Prophet and father of Ali", "classes": ["PROPN"]}
+{"head": "القادرباللّه", "pos": "name", "gloss": "al-Qadir bi-llah, Abbasid caliph, 991-1031", "classes": ["PROPN"]}
+{"head": "امرء", "pos": "noun", "gloss": "man, person", "classes": ["X"]}
+{"head": "بوالعباس", "pos": "name", "gloss": "Abu al-Abbas al-Saffah, first Abbasid caliph", "classes": ["PROPN"]}
+{"head": "بوالوزیر", "pos": "name", "gloss": "Bu al-Wazir, secretary in charge of a caliph's office of alms and expenses", "classes": ["PROPN"]}
+{"head": "جمادی‌الاولی", "pos": "name", "gloss": "Jumada I, fifth month of the Muslim year", "classes": ["PROPN"]}
+{"head": "خیره‌خیر", "pos": "adverb", "gloss": "rashly, foolishly, for nothing", "classes": ["ADV"]}
+{"head": "داروگیر", "pos": "noun", "gloss": "command and combat, the clash of battle", "classes": ["NOUN"]}
+{"head": "دیبه", "pos": "noun", "gloss": "brocade, fine silk", "classes": ["NOUN"]}
+{"head": "دیوسپید", "pos": "name", "gloss": "the White Div, demon of Mazandaran whom Rostam slew", "classes": ["PROPN"]}
+{"head": "ذی‌الحجه", "pos": "name", "gloss": "Dhu al-Hijja, last month of the Muslim year, the month of pilgrimage", "classes": ["PROPN"]}
+{"head": "عبدالرزاق", "pos": "name", "gloss": "Abd al-Razzaq, an official at the Ghaznavid court", "classes": ["PROPN"]}
+{"head": "عبیداللّه", "pos": "name", "gloss": "Ubayd Allah son of Ziyad, Umayyad governor in Iraq", "classes": ["PROPN"]}
+{"head": "عزّالدوله", "pos": "name", "gloss": "Izz al-Dawla Bakhtiyar, Buyid ruler of Iraq", "classes": ["PROPN"]}
+{"head": "فناخسرو", "pos": "name", "gloss": "Fanna Khusraw, the Buyid ruler Adud al-Dawla", "classes": ["PROPN"]}
+{"head": "مروان", "pos": "name", "gloss": "Marwan, father of the Umayyad caliph Abd al-Malik", "classes": ["PROPN"]}
+{"head": "مشکان", "pos": "name", "gloss": "Mushkan, father of Bu Nasr, head of the royal chancery", "classes": ["PROPN"]}
+{"head": "نظاره", "pos": "noun", "gloss": "looking on, watching; onlookers", "classes": ["NOUN"]}
+{"head": "وادی‌القری", "pos": "name", "gloss": "Wadi al-Qura, a valley of towns north of Medina", "classes": ["PROPN"]}
+{"head": "کشوادگان", "pos": "name", "gloss": "son of Keshvad, said of the hero Gudarz", "classes": ["PROPN"]}
+{"head": "آذرگشسپ", "pos": "name", "gloss": "Azar Goshasp, a sacred fire; a figure for lightning speed", "classes": ["PROPN"]}
+{"head": "ابوجعفر", "pos": "name", "gloss": "Abu Jafar, the name of honour of Muhammad son of Doshmanziyar, ruler of Isfahan", "classes": ["PROPN"]}
+{"head": "اذ", "pos": "particle", "gloss": "when", "classes": ["X"]}
+{"head": "ارتثاث", "pos": "noun", "gloss": "being carried wounded from the battlefield", "classes": ["X"]}
+{"head": "اصاره", "pos": "verb", "gloss": "to make (one thing) into (another)", "classes": ["X"]}
+{"head": "اغضا", "pos": "noun", "gloss": "shutting one's eyes to, overlooking", "classes": ["NOUN"]}
+{"head": "الحسین", "pos": "name", "gloss": "al-Husayn, son of Ali and grandson of the Prophet", "classes": ["PROPN"]}
+{"head": "الرشید", "pos": "name", "gloss": "al-Rashid, the title of the Abbasid caliph Harun", "classes": ["PROPN"]}
+{"head": "امیرالمؤمنین", "pos": "noun", "gloss": "Commander of the Faithful, title of the caliph", "classes": ["NOUN"]}
+{"head": "برفروزیدن", "pos": "verb", "gloss": "to kindle, set ablaze", "classes": ["VERB"]}
+{"head": "بنوجمح", "pos": "name", "gloss": "Banu Jumah, a clan of Quraysh; a gate of the Meccan sanctuary bore its name", "classes": ["PROPN"]}
+{"head": "بنوسهم", "pos": "name", "gloss": "Banu Sahm, a clan of Quraysh; a gate of the Meccan sanctuary bore its name", "classes": ["PROPN"]}
+{"head": "بنوشیبه", "pos": "name", "gloss": "Banu Shayba, keepers of the Kaaba; a gate of the sanctuary bore their name", "classes": ["PROPN"]}
+{"head": "تاجی", "pos": "name", "gloss": "the Taji (\"Book of the Crown\"), al-Sabi's history of the Buyids", "classes": ["PROPN"]}
+{"head": "تاج‌الامة", "pos": "name", "gloss": "Taj al-Umma, \"Crown of the Nation\", a title of honour", "classes": ["PROPN"]}
+{"head": "تیره‌روان", "pos": "adjective", "gloss": "dark of soul, gloomy in spirit", "classes": ["ADJ"]}
+{"head": "ثأر", "pos": "noun", "gloss": "vengeance, blood revenge", "classes": ["X"]}
+{"head": "جزو", "pos": "noun", "gloss": "part, portion", "classes": ["NOUN"]}
+{"head": "حربلی", "pos": "name", "gloss": "Bu al-Hasan Harbali, one of Bayhaqi's informants", "classes": ["PROPN"]}
+{"head": "حمدوی", "pos": "name", "gloss": "Bu Sahl Hamdawi, a senior official under Mahmud and Masud", "classes": ["PROPN"]}
+{"head": "خسبیدن", "pos": "verb", "gloss": "to sleep, go to bed", "classes": ["VERB"]}
+{"head": "دشمنزیار", "pos": "name", "gloss": "Doshmanziyar, father of the ruler of Isfahan who was Avicenna's patron", "classes": ["PROPN"]}
+{"head": "رائح", "pos": "adjective", "gloss": "coming or going in the evening", "classes": ["X"]}
+{"head": "رعیل", "pos": "noun", "gloss": "foremost troop, front rank", "classes": ["X"]}
+{"head": "سیّئه", "pos": "noun", "gloss": "evil deed, sin", "classes": ["X"]}
+{"head": "عضدالدین", "pos": "name", "gloss": "Adud al-Din, \"Arm of the Faith\", a title of honour", "classes": ["PROPN"]}
+{"head": "علاءالدوله", "pos": "name", "gloss": "Ala al-Dawla, ruler of Isfahan, Avicenna's patron", "classes": ["PROPN"]}
+{"head": "غادی", "pos": "adjective", "gloss": "coming in the morning", "classes": ["X"]}
+{"head": "غزنین", "pos": "name", "gloss": "Ghazni, capital of the Ghaznavid sultans, in eastern Afghanistan", "classes": ["PROPN"]}
+{"head": "فخرالملة", "pos": "name", "gloss": "Fakhr al-Milla, \"Pride of the Community\", a title of honour", "classes": ["PROPN"]}
+{"head": "فرمودنی", "pos": "adjective", "gloss": "fit to be ordered, what is to be commanded", "classes": ["ADJ"]}
+{"head": "مبتاع", "pos": "noun", "gloss": "buyer, purchaser", "classes": ["X"]}
+{"head": "محدثی", "pos": "noun", "gloss": "having come into being, createdness", "classes": ["NOUN"]}
+{"head": "میکائیلی", "pos": "adjective", "gloss": "of Mikaili make, said of a kind of boot", "classes": ["ADJ"]}
+{"head": "نادره", "pos": "noun", "gloss": "rare thing, remarkable tale", "classes": ["NOUN"]}
+{"head": "نوذر", "pos": "name", "gloss": "Nowzar, king of Iran, father of the hero Tus", "classes": ["PROPN"]}
+{"head": "نگرستن", "pos": "verb", "gloss": "to look, watch", "classes": ["VERB"]}
+{"head": "گساریدن", "pos": "verb", "gloss": "to drink (wine)", "classes": ["VERB"]}
+{"head": "گودرزی", "pos": "name", "gloss": "of the house of Gudarz", "classes": ["PROPN"]}

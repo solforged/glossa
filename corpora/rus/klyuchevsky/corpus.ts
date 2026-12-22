@@ -1,5 +1,7 @@
 // The Klyuchevsky reader's works, pinned data and glossary, for fetch.ts, tools/tag.ts and build.ts
 // (scripts/core/wikisource-reader.ts).
+import { join } from "node:path";
+import { readGlossaryJsonl } from "../../../scripts/core/glossary";
 import { RUSSIAN } from "../../../packs/rus/build/reader";
 import type { GlossaryItem } from "../../../scripts/core/glossary";
 import type { WikisourceReader } from "../../../scripts/core/wikisource-reader";
@@ -134,6 +136,17 @@ const LEMMA_ALIASES: Readonly<Record<string, string>> = {
   неотделенный: "неотделённый",
   суглинк: "суглинок",
   борющтя: "бороться",
+  бориться: "бороться",
+  понямь: "понять",
+  озавьётся: "отозваться",
+  чернозёе: "чернозём",
+  разроться: "разрастись",
+  насизить: "насиженный",
+  сужден: "суждено",
+  ловать: "Ловать",
+  "де-куланжа": "Куланж",
+  приходо: "приход",
+  императорско: "императорский",
 };
 
 export const KLYUCHEVSKY: WikisourceReader = {
@@ -147,7 +160,7 @@ export const KLYUCHEVSKY: WikisourceReader = {
   ],
   sources: SOURCES,
   conllu: CONLLU_SHA,
-  glossary: GLOSSARY,
+  glossary: [...GLOSSARY, ...readGlossaryJsonl(join(import.meta.dir, "data", "glossary.jsonl"))],
   lemmaAliases: LEMMA_ALIASES,
   minCoverage: 0.94,
 };

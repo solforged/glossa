@@ -18,6 +18,7 @@ import { identification } from "../../../scripts/core/names";
 import { parseTranslation } from "../../../scripts/core/translation";
 import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../scripts/core/types";
 import { briefGlossFor } from "../../../src/lib/entry-html";
+import { addGlossary } from "../../wisdom/glossary";
 import { type CollectionBuild, countRows, type LemmaRows, lookUp, readDictionaries } from "./common";
 import { NAMES } from "./names";
 import { build as buildGita } from "./gita/build";
@@ -290,6 +291,7 @@ const order = new Map(site.works.map((work, i) => [work.slug, i]));
 const all = builds.flatMap((build) => build.works).sort((a, b) => (order.get(a.slug) ?? Infinity) - (order.get(b.slug) ?? Infinity));
 if (site.works.map((work) => work.slug).join() !== all.map((work) => work.slug).join()) throw new Error("The site lists other works than those built");
 const { records, counts: found } = lookUp(dictionaries, builds);
+const checked = addGlossary(join(import.meta.dir, "glossary.jsonl"), records, sanskrit.fold, all.flatMap((work) => work.analyses));
 
 const outputs = new Outputs(site.id);
 await outputs.reset();
@@ -300,11 +302,11 @@ for (const work of all) {
   stats.push(statsLine(work.slug, work.rows.length, concordance.addWork(work.slug, work.rows, work.analyses)));
 }
 await outputs.writeShards("lex", records);
-// A name in names.ts is identified by it; any other lemma has the word panel's own gloss of its commonest word class, so
-// the two cannot disagree.
+// A name in names.ts is identified by it; any other lemma has its gloss in glossary.jsonl, else the word panel's own gloss
+// of its commonest word class, so the two cannot disagree.
 await concordance.write(outputs, (lemma, morph) => Object.hasOwn(NAMES, lemma)
   ? identification(NAMES[lemma]!)
-  : briefGlossFor(sanskrit, records.get(sanskrit.fold(lemma)), { lemma, morph }));
+  : checked(lemma, morph) || briefGlossFor(sanskrit, records.get(sanskrit.fold(lemma)), { lemma, morph }));
 for (const [id, build] of [["rigveda", builds[0]!], ["upanishads", builds[1]!], ["gita", builds[2]!], ["classical", classical]] as const) {
   for (const line of build.summary) console.log(`${id}: ${line}`);
 }

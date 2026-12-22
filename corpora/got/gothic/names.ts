@@ -82,4 +82,13 @@ export const NAMES: Readonly<Record<string, string>> = {
   "Twkeikus": "Tychicus, Paul’s messenger (Got. Eph 6.21; Got. Col 4.7).",
   "Aipafras": "Epaphras, the preacher who brought the gospel to Colossae (Got. Col 1.7; Got. Col 4.12).",
   "Laudeikaia": "Laodicea, a city near Colossae (Got. Col 4.15; Got. Col 4.16).",
+  "*Rūmoneis": "Romans, the Christians of Rome to whom Paul writes.",
+  "Damaskon": "Damascus, the city in Syria where Paul escaped his pursuers (Got. 2 Cor 11.32).",
+  "Filippai": "Philippi, a city of Macedonia where Paul founded a church.",
+  "Þaissaloneikaie": "Thessalonians, the Christians of Thessalonica in Macedonia to whom Paul writes.",
+  "*Kananeites": "the Canaanite, the byname of Simon, one of the twelve (Got. Mk 3.18).",
+  "Agar": "Hagar, Abraham’s slave-wife, whom Paul makes a figure of the old covenant (Got. Gal 4.24).",
+  "Ituraia": "Ituraea, a district north-east of Galilee ruled by Philip (Got. Lk 3.1).",
+  "Sabaoþ": "Sabaoth, “hosts”, in the title Lord of Hosts (Got. Rom 9.29).",
+  "Trakauneitidaus": "Trachonitis, a rugged district south of Damascus ruled by Philip (Got. Lk 3.1).",
 };
