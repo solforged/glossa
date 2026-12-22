@@ -12,7 +12,7 @@ import { parseMorph } from "../../src/lib/morph";
 import type { ReaderSite } from "../../src/sites/types";
 import { AnalysisTable } from "./analyses";
 import { parseConlluUnit, type Paragraph, type Sentence, type Surface, type Token, type UdpipeModel } from "./conllu";
-import { buildGlossary, type GlossaryItem } from "./glossary";
+import { buildGlossary, glossFor, type GlossaryItem } from "./glossary";
 import { esc } from "./html";
 import { Concordance, Outputs, statsLine } from "./outputs";
 import { readPinned, readText } from "./pins";
@@ -220,7 +220,8 @@ export async function buildUdpipeReader(reader: UdpipeReader): Promise<void> {
     const { upos, feats } = parseMorph(morph);
     const name = upos === "PROPN";
     const native = !name && !isForeign(lemma, upos, feats, letters);
-    return glossary.get(key)?.gloss
+    const glossHit = glossary.get(key);
+    return (glossHit && glossFor(glossHit, upos))
       || lookupKeys(key, native).map((k) => wikt.gloss(k, name, upos) || wiktFallback.gloss(k, name, upos)).find(Boolean)
       || "";
   });
