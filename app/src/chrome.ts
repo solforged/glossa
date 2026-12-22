@@ -480,7 +480,7 @@ export function renderTopbar(options: TopbarOptions): string {
   let readingAidSec = "";
   const aid = reading && !reading.unvocalized && pack?.readingAid?.modes.length ? pack.readingAid : undefined;
   if (aid && pack) {
-    curAid = getReadingAid(pack.code, aid.modes.map((m) => m.id));
+    curAid = getReadingAid(pack.code, aid);
     const hasNotes = aid.modes.some((m) => Boolean(m.note));
     const curNote = aid.modes.find((m) => m.id === curAid)?.note ?? "";
     const segCls = aid.modes.length >= 4 ? "tb-seg-4" : aid.modes.length === 3 ? "tb-seg-3" : "tb-seg-2";
@@ -926,7 +926,7 @@ export function wireTopbar(options: {
     document.querySelectorAll<HTMLButtonElement>("[data-reading-aid]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const mode = btn.dataset.readingAid as ReadingAidMode;
-        if (!allowed.includes(mode) || getReadingAid(packCode, allowed) === mode) return;
+        if (!allowed.includes(mode) || getReadingAid(packCode, aid) === mode) return;
         setReadingAid(packCode, mode);
         document.querySelectorAll<HTMLButtonElement>("[data-reading-aid]").forEach((b) => {
           b.setAttribute("aria-pressed", String(b.dataset.readingAid === mode));

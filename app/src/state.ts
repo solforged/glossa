@@ -1,5 +1,5 @@
 // Shared application state, preferences, catalog/pack management, and navigation helpers.
-import type { LanguagePack, ReadingAidMode } from "../../src/lang/types";
+import type { LanguagePack, ReadingAid, ReadingAidMode } from "../../src/lang/types";
 import { hydrateCatalogWorks, PACK_SCHEMA_VERSION, type CatalogCollection, type CatalogReader, type PackCatalog, type PackedSiteMeta } from "../../src/lib/pack-codec";
 import { READERS, type ReaderId } from "../../src/sites/registry";
 import { authorsFor, type Person } from "./authors";
@@ -748,15 +748,12 @@ export function setHighlightsVisible(on: boolean): void {
   writeStorage("cr-highlights", on ? "1" : "0");
 }
 
-/** Sync-independent per-language inline reading-aid mode (`aid-${langCode}`), clamped to `allowed` when given. */
-export function getReadingAid(langCode: string, allowed?: readonly ReadingAidMode[]): ReadingAidMode {
+/** Sync-independent per-language inline reading-aid mode (`aid-${langCode}`): the saved one, else the pack's default. */
+export function getReadingAid(langCode: string, { modes, defaultMode = "off" }: ReadingAid): ReadingAidMode {
   const saved = readStorage(`aid-${langCode}`);
-  const mode: ReadingAidMode = saved === "vowels" || saved === "translit" ? saved : "off";
-  return allowed && !allowed.includes(mode) ? "off" : mode;
+  return modes.find((m) => m.id === saved)?.id ?? defaultMode;
 }
 
 export function setReadingAid(langCode: string, mode: ReadingAidMode): void {
-  const key = `aid-${langCode}`;
-  if (mode === "off") removeStorage(key);
-  else writeStorage(key, mode);
+  writeStorage(`aid-${langCode}`, mode);
 }

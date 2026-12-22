@@ -728,6 +728,22 @@ export function resolveTokenAid(
   return reading ? { base: surface, ruby: reading } : { base: surface };
 }
 
+/** Fills an interlinear reading, setting apart a sign code in braces (an Egyptian sign Unicode lacks). */
+function fillRuby(rt: HTMLElement, text: string): void {
+  if (!text.includes("{")) {
+    rt.textContent = text;
+    return;
+  }
+  // The split puts the codes at the odd places.
+  rt.replaceChildren(...text.split(/\{([^{}]*)\}/u).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const code = document.createElement("span");
+    code.className = "rt-code";
+    code.textContent = part;
+    return code;
+  }));
+}
+
 const tokenOriginals = new WeakMap<Element, string>();
 
 /** Returns the original surface text of a `.w` element prior to `applyReadingAid` (excluding `<rt>`). */
@@ -823,7 +839,7 @@ export function applyReadingAid(
             existing?.tagName === "RUBY"
             && el.childNodes.length === 1
             && existing.firstElementChild?.textContent === base
-            && existing.lastElementChild?.textContent === rubyText
+            && existing.lastElementChild?.textContent === rubyText.replace(/[{}]/gu, "")
           )
         ) {
           const ruby = document.createElement("ruby");
@@ -832,7 +848,7 @@ export function applyReadingAid(
           const rt = document.createElement("rt");
           rt.dir = "ltr";
           rt.setAttribute("aria-hidden", "true");
-          rt.textContent = rubyText;
+          fillRuby(rt, rubyText);
           ruby.append(rb, rt);
           el.replaceChildren(ruby);
         }

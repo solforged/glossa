@@ -7,6 +7,7 @@ import { fold as foldAng, searchKey as searchKeyAng } from "../../packs/ang/spel
 import { fold as foldAra, searchKey as searchKeyAra } from "../../packs/ara/spelling";
 import { fold as foldChu, searchKey as searchKeyChu } from "../../packs/chu/spelling";
 import { fold as foldDeu, searchKey as searchKeyDeu } from "../../packs/deu/spelling";
+import { fold as foldEgy, searchKey as searchKeyEgy } from "../../packs/egy/spelling";
 import { fold as foldFas, searchKey as searchKeyFas } from "../../packs/fas/spelling";
 import { fold as foldFra, searchKey as searchKeyFra } from "../../packs/fra/spelling";
 import { fold as foldFro, searchKey as searchKeyFro } from "../../packs/fro/spelling";
@@ -256,6 +257,7 @@ const SPELLING_BY_PACK: Readonly<Record<PackId, HydrationSpelling>> = {
   ara: { fold: foldAra, searchKey: searchKeyAra },
   chu: { fold: foldChu, searchKey: searchKeyChu },
   deu: { fold: foldDeu, searchKey: searchKeyDeu },
+  egy: { fold: foldEgy, searchKey: searchKeyEgy },
   fas: { fold: foldFas, searchKey: searchKeyFas },
   fra: { fold: foldFra, searchKey: searchKeyFra },
   fro: { fold: foldFro, searchKey: searchKeyFro },
@@ -2352,8 +2354,9 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
           seg: a.seg,
           count: a.count,
         };
-        // A reading the occurrence's morphology gives (說 yuè) wins over the lemma's.
-        const reading = parseMorph(a.morph).feats.Pinyin?.[0] ?? glossReadingFor(meta.lang_code, a.gloss);
+        // A reading the occurrence's morphology gives (說 yuè; an Egyptian word's hieroglyphs) wins over the lemma's.
+        const { Pinyin, Writing } = parseMorph(a.morph).feats;
+        const reading = Pinyin?.[0] ?? Writing?.[0] ?? glossReadingFor(meta.lang_code, a.gloss);
         if (reading) summary.reading = reading;
         analyses[a.id] = summary;
       }

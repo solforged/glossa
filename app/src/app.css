@@ -2429,6 +2429,44 @@ body.mode-source .source-notes { display: flex; }
 .col.source:lang(lzh) .w > ruby > rt {
   padding-inline: 0.12em;
 }
+/* Hieroglyphs above the transliteration: annotations they are, but the writing itself, so larger and in the text's
+   colour, which their fine outlines need. A ruby box cannot break, and a compound title's signs are wider than the
+   column, so each word is stacked in a column of its own, its signs wrapping. */
+.col.source:lang(egy-Latn) .w > ruby {
+  display: inline-flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  max-width: 100%;
+  /* The words without signs, and the line numbers, stand level with the transliteration. */
+  baseline-source: last;
+}
+.col.source:lang(egy-Latn) .w > ruby > rt {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-family: "Glossa Fallback";
+  font-size: 1.1em;
+  line-height: 1.25;
+  padding-inline: 0.1em;
+  color: var(--fg);
+}
+/* The lemma's usual writing beside it in the word panel. */
+.lemma:lang(egy-Latn) + .reading {
+  font-size: 1.2em;
+  color: var(--fg);
+}
+/* A sign Unicode lacks, by its Gardiner code. */
+.rt-code {
+  font-family: var(--ui);
+  font-size: 0.55em;
+  padding-inline: 0.15em;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+.text[data-reading-aid="translit"] .col.source:lang(egy-Latn) {
+  line-height: calc(var(--reader-leading) * 1.8 / 1.66);
+}
 .text[data-reading-aid="translit"] .col.source:is([lang="ar"], [lang="fa"]) {
   line-height: calc(var(--reader-leading) * 2.95 / 1.66);
 }
@@ -4149,7 +4187,7 @@ abbr[title] { text-decoration: underline dotted var(--faint); text-underline-off
   }
   .crumb-back { color: var(--muted); }
   /* A number is what a phone's bar must show whole, so the title gives way to it, but not to a heading's words. */
-  .topbar-left { min-width: 7.25rem; }
+  .topbar-left { min-width: 7.25rem; flex-shrink: 100; }
   .topbar-right { flex: 0 1 auto; min-width: 0; }
   .topbar .run-cite {
     flex: 0 1 auto;

@@ -41,19 +41,36 @@ export const foldTranslation: SearchFold = (text) => text.normalize("NFKD").repl
 /** A word as the full-text index splits one: a Han character alone, else a run of letters, marks and digits. */
 const WORD = /\p{Script=Han}|(?:(?!\p{Script=Han})[\p{L}\p{M}\p{N}\u200D])+/gu;
 const COMBINING_MARK = /\p{M}/u;
+const HAN = /\p{Script=Han}/u;
 const GREEK = /\p{Script=Greek}/u;
 const DEVANAGARI = /\p{Script=Devanagari}/u;
 /** Letters a folding opens into two, so that accents typed after one still stand on the same letter. */
 const OPENED: Readonly<Record<string, string>> = { ß: "ss", æ: "ae", œ: "oe", þ: "th", ƕ: "hw" };
 
-/** The words of `text` keyed by `fold`. */
+/**
+ * The words of `text` keyed by `fold`. The index folds a line before it splits it, so punctuation the folding drops
+ * joins the letters around it (Egyptian wr.t, Gothic ga-saiƕan).
+ */
 export function textWords(text: string, fold: SearchFold): TextWord[] {
-  const words: TextWord[] = [];
+  const spans: [start: number, end: number][] = [];
   for (const { 0: word, index } of text.matchAll(WORD)) {
+    const last = spans.at(-1);
+    if (last && index > last[1] && joins(text, last[1], index, fold)) last[1] = index + word.length;
+    else spans.push([index, index + word.length]);
+  }
+  const words: TextWord[] = [];
+  for (const [start, end] of spans) {
+    const word = text.slice(start, end);
     const key = fold(word);
-    if (key) words.push({ key, text: word, start: index, end: index + word.length });
+    if (key) words.push({ key, text: word, start, end });
   }
   return words;
+}
+
+/** Whether what stands between two words leaves them one to the index. A Han character is always its own word. */
+function joins(text: string, from: number, to: number, fold: SearchFold): boolean {
+  const between = text.slice(from, to);
+  return !/\s/.test(between) && !HAN.test(text[from - 1]!) && !HAN.test(text[to]!) && !fold(between);
 }
 
 /** A word's letters with the marks on each. A Greek grave is the acute it stands for in running text. */

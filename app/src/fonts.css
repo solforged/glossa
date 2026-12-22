@@ -85,6 +85,44 @@
   unicode-range: U+0000-036F, U+0370-03FF, U+1E00-1EFF, U+1F00-1FFF, U+2000-206F, U+A720-A7FF;
 }
 
+/* Egyptian (packs/egy). The transliteration is set whole in a subset of Gentium Plus 6 (SIL International, OFL with
+   the Reserved Font Names "Gentium" and "SIL": src/fonts/Gentium-OFL.txt), renamed "Glossa Egyptological" as a modified
+   font may not carry them: Alegreya lacks ꜣ ꜥ, the edition's half and angle brackets and the raised line numbers. The
+   same file gives ꜣ and ꜥ to text and interface elsewhere. */
+@font-face {
+  font-family: "Glossa Egyptological";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../../src/fonts/Egyptological-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Glossa Text";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../../src/fonts/Egyptological-Regular.woff2") format("woff2");
+  unicode-range: U+A722-A725;
+}
+@font-face {
+  font-family: "Glossa UI";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../../src/fonts/Egyptological-Regular.woff2") format("woff2");
+  unicode-range: U+A722-A725;
+}
+/* Hieroglyphs: the basic block of Noto Sans Egyptian Hieroglyphs (OFL: src/fonts/NotoSansEgyptianHieroglyphs-OFL.txt),
+   without hinting; the texts write signs one after another, so its stacking controls are unused. */
+@font-face {
+  font-family: "Glossa Fallback";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../../src/fonts/NotoSansEgyptianHieroglyphs.woff2") format("woff2");
+  unicode-range: U+13000-1342F;
+}
+
 /* Devanagari for Sanskrit (packs/san). Tiro Devanagari Sanskrit (designed for the Murty Classical Library of India)
    covers classical conjuncts, Devanagari Extended, and Vedic accents; unicode-range keeps it lazy-loaded on demand. */
 @font-face {

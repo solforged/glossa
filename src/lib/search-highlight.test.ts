@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { pack as gothic } from "../../packs/got";
+import { pack as egyptian } from "../../packs/egy";
 import { pack as chinese } from "../../packs/lzh";
 import { queryTerm, renderHighlightedSnippet, type SearchFold } from "./search-highlight";
 
@@ -70,4 +71,10 @@ describe("renderHighlightedSnippet", () => {
     expect(gothHit).toContain("<mark>𐌲𐌿𐌸</mark>");
     expect(hasLoneSurrogate(gothHit)).toBe(false);
   });
+});
+
+test("a word the index keys whole is marked whole", () => {
+  // The index folds a line first, so the dots and brackets Egyptian folding drops join the letters around them.
+  expect(snippet("⸢šms.w⸣ Zꜣ-nh.t ḏd=f", "smsu", egyptian.searchKey)).toBe("⸢<mark>šms.w</mark>⸣ Zꜣ-nh.t ḏd=f");
+  expect(snippet("⸢šms.w⸣ Zꜣ-nh.t ḏd=f", "f", egyptian.searchKey)).toBe("⸢šms.w⸣ Zꜣ-nh.t ḏd=<mark>f</mark>");
 });

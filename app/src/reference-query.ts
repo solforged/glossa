@@ -138,12 +138,13 @@ function passageHit(ed: ReferenceEdition, row: SearchRow, side: SearchArgs["side
   if (side !== "tr") {
     const { printed, segmented } = sourceWords(ed, row);
     const split = segmented();
+    const fold = searchFold(ed.spelling);
     // A word found only as segmented does not read as typed, so the view is told its printed form.
     for (const term of src) {
       for (let at = findTerm(split, term); at >= 0; at = findTerm(split, term, at + term.words.length)) {
         for (const { tok } of split.slice(at, at + term.words.length)) {
           const surface = row.src_text.slice(tok.start, tok.start + tok.length);
-          for (const word of textWords(surface, foldTranslation)) marks.add(word.text);
+          for (const word of textWords(surface, fold)) marks.add(word.text);
         }
       }
     }

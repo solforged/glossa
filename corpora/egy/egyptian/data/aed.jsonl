@@ -1,0 +1,998 @@
+{"id":"3","head":"ꜣ","de":"[Negationspartikel]","en":"[negative particle]","pos":"particle","ref":"EAG § 820"}
+{"id":"5","head":"ꜣ.t","de":"Zeitpunkt; Augenblick; Zeit (allg.)","en":"moment; instant; time (gen.)","pos":"substantive: substantive_fem","ref":"Wb 1, 1.12-2.2; Ogdon, GM 164, 1998, 79 ff."}
+{"id":"14","head":"ꜣyt","de":"blass sein (des Gesichtes)","en":"to blanch","pos":"verb","ref":"Blackman, JEA 16, 1930, 65 (6); Wb 1, 2.9"}
+{"id":"31","head":"ꜣw","de":"Länge","en":"length","pos":"substantive: substantive_masc","ref":"Wb 1, 4.10-14"}
+{"id":"46","head":"ꜣw.t-ꜥ","de":"Geschenk; Opfergabe","en":"gift(s)","pos":"substantive","ref":"Wb 1, 5.7"}
+{"id":"72","head":"ꜣb","de":"aufhören; (sich) trennen; meiden; verweilen","en":"to cease; to avoid; to tarry","pos":"verb: verb_2-lit","ref":"Wb 1, 6.2-8; FCD 2; vgl. ONB 90"}
+{"id":"79","head":"ꜣb.w","de":"das Aufhören (zu tun)","en":"cessation","pos":"substantive: substantive_masc","ref":"Wb 1, 6.9-17; FCD 2"}
+{"id":"80","head":"ꜣbw","de":"Elefant","en":"elephant","pos":"substantive: substantive_masc","ref":"Wb 1, 7.15"}
+{"id":"81","head":"Ꜣbw","de":"Elephantine","en":"Elephantine","pos":"entity_name: place_name","ref":"Wb 1, 7.18-20; GDG I, 3; vgl. LÄ I, 1217 ff."}
+{"id":"89","head":"ꜣbḫ","de":"(sich) vermischen; verbinden","en":"to mix; to join; to be merged with","pos":"verb: verb_3-lit","ref":"Wb 1, 8.8-20; FCD 2"}
+{"id":"93","head":"ꜣbd","de":"Monat; Monatsdienst","en":"month","pos":"substantive: substantive_masc","ref":"Wb 1, 8.22; 65.5-9"}
+{"id":"107","head":"ꜣpd","de":"Vogel (allg.); Geflügel (koll.)","en":"bird (gen.); fowl","pos":"substantive: substantive_masc","ref":"Wb 1, 9.5-8"}
+{"id":"128","head":"ꜣm","de":"brennen; verbrennen; vernichten","en":"to burn; to burn up","pos":"verb: verb_2-lit","ref":"Wb 1, 10.1-3"}
+{"id":"144","head":"ꜣmm","de":"ergreifen","en":"to seize; to grasp","pos":"verb: verb_2-gem","ref":"Wb 1, 10.17-21"}
+{"id":"181","head":"ꜣhd","de":"schwach sein; erschöpft sein","en":"to be weak; to be exhausted","pos":"verb: verb_3-lit","ref":"Wb 1, 12.9"}
+{"id":"191","head":"ꜣḥ.t","de":"Acker; Ackererde","en":"field; arable land","pos":"substantive: substantive_fem","ref":"Wb 1, 12.17-18"}
+{"id":"200","head":"ꜣḫ","de":"wirkungsmächtig sein; verklärt sein; herrlich sein","en":"to be glorious; to be beneficial; to be useful","pos":"verb: verb_2-lit","ref":"Wb 1, 13.7-14.25"}
+{"id":"216","head":"ꜣḫ.t","de":"Achet-Jahreszeit (Überschwemmungszeit)","en":"akhet-season (inundation)","pos":"substantive: substantive_fem","ref":"Wb 1, 13.2"}
+{"id":"227","head":"ꜣḫ.t","de":"Horizont; Lichtland","en":"horizon","pos":"substantive: substantive_fem","ref":"Wb 1, 17.12-23"}
+{"id":"266","head":"ꜣs","de":"eilen; fließen; (jmdn.) eilen lassen","en":"to rush; to make rush","pos":"verb: verb_2-lit","ref":"Wb 1, 20.1-6"}
+{"id":"288","head":"ꜣšr","de":"Gegrilltes","en":"roast meat","pos":"substantive: substantive_masc","ref":"Wb 1, 21.8-9"}
+{"id":"340","head":"ꜣṯp","de":"(ein Schiff) beladen","en":"to load (a ship)","pos":"verb: verb_3-lit","ref":"Wb 1, 23.15-24.3; FCD 6"}
+{"id":"351","head":"ꜣd","de":"matt werden (des Herzens)","en":"to fail (of the heart)","pos":"verb","ref":"Wb 1, 25.2-3; MedWb 15"}
+{"id":"10010","head":"=wj","de":"[Admirativendung]; [Admirativpartikel]","en":"","pos":"particle","ref":"Wb 1, 270; EAG § 834; GEG § 49; Schenkel, Einf., 104"}
+{"id":"10030","head":"=j","de":"[Suffix Pron. sg.1.c.]","en":"I; me; my, mine (suffix pron., 1st per. sing.)","pos":"pronoun: personal_pronoun","ref":"Wb 1, 25; EAG § 159; Schenkel, Einf., 105; ENG §§ 59-64; JWSpG § 216"}
+{"id":"10050","head":"=f","de":"[Suffix Pron. sg.3.m.]","en":"he; him; his (suffix pron., 3rd. per. masc. sing.)","pos":"pronoun: personal_pronoun","ref":"Wb 1, 572.1; EAG § 159; Schenkel, Einf., 105; ENG § 69; Junge, Näg. Gr., 53"}
+{"id":"10060","head":"=fj","de":"[Suffix Pron. sg.3.m. nach Dual]","en":"his; its (suffix pron., 3rd per. masc. sing. after dual nouns)","pos":"pronoun: personal_pronoun","ref":"Wb 1, 572.2; EAG § 165b; Schenkel, Einf., 105"}
+{"id":"10070","head":"=n","de":"[Suffix Pron. pl.1.c.]","en":"we; us; our (suffix pron., 1st per. pl.)","pos":"pronoun: personal_pronoun","ref":"Wb 2, 194; EAG § 159; Schenkel, Einf., 105; ENG § 75; Junge, Näg. Gr., 53"}
+{"id":"10090","head":"=s","de":"[Suffix Pron.sg.3.f.]","en":"she; her; hers (suffix pron. 3rd per. fem. sing.)","pos":"pronoun: personal_pronoun","ref":"Wb 4, 1.4; EAG § 159; Schenkel, Einf., 105; ENG §§ 70-74; Junge, Näg. Gr., 53"}
+{"id":"10100","head":"=sn","de":"[Suffix Pron. pl.3.c.]","en":"they; them; their (suffix pron., 3rd per. pl.)","pos":"pronoun: personal_pronoun","ref":"Wb 4, 147.11; EAG § 159; Schenkel, Einf., 105; Junge, Näg. Gr., 53; ENG §§ 77-81"}
+{"id":"10110","head":"=k","de":"[Suffix Pron. sg.2.m.]","en":"you; your; yours (suffix pron., 2nd per. masc. sing.)","pos":"pronoun: personal_pronoun","ref":"Wb 5, 83.2-3; EAG § 159; Schenkel, Einf., 105; ENG §§ 65-67; Junge, Näg. Gr., 53"}
+{"id":"10120","head":"=ṯ","de":"[Suffix Pron. sg.2.f.]","en":"","pos":"pronoun: personal_pronoun","ref":"Wb 5, 337.4; EAG § 159; Schenkel, Einf., 105; ENG § 68; Junge, Näg. Gr., 53"}
+{"id":"20090","head":"jꜣ.t","de":"Rückgrat; Rücken (als Körperteil)","en":"spine; back (of a human being, of an animal)","pos":"substantive: substantive_fem","ref":"Wb 1, 26.3-6; MedWb 16 f.; Walker, Anatom. Term., 265"}
+{"id":"20490","head":"jꜣw","de":"das Alter","en":"old age","pos":"substantive: substantive_masc","ref":"Wb 1, 28.11-12"}
+{"id":"20550","head":"jꜣb.t","de":"Osten","en":"east","pos":"substantive: substantive_fem","ref":"Wb 1, 30.15"}
+{"id":"20670","head":"jꜣb.tjw","de":"die Ostbewohner","en":"easterners","pos":"substantive","ref":"Wb 1, 31.4"}
+{"id":"20830","head":"jꜣrr.wt","de":"Weinstock; Weintrauben; Rosinen","en":"grape vine; grapes; raisins","pos":"substantive: substantive_fem","ref":"Wb 1, 32.12-14"}
+{"id":"20990","head":"jꜣq.t","de":"Lauch, Porree; Gemüse (allg.)","en":"leeks; vegetables (gen.)","pos":"substantive: substantive_fem","ref":"Wb 1, 34.1-2; vgl. DrogWb 12; vgl. KoptHWb 47"}
+{"id":"21220","head":"jꜣd.w","de":"Pest","en":"plague","pos":"substantive: substantive_masc","ref":"Meeks, AL 78.0171, FCD 9"}
+{"id":"21550","head":"jꜥi̯","de":"waschen","en":"to wash","pos":"verb: verb_3-inf","ref":"Wb 1, 39.2-17"}
+{"id":"21770","head":"jꜥr","de":"aufsteigen; berühren","en":"to mount up; to touch; to bring up","pos":"verb: verb_3-lit","ref":"Wb 1, 41.14-25; vgl. EAG § 428 bb"}
+{"id":"21881","head":"jw","de":"[aux.]","en":"[auxiliary]","pos":"particle","ref":"Wb 1, 42.12-43.10; EAG §§ 880 ff.; GEG 551 (Index); CGG 603 (Index); Junge, Näg. Gr., 384 (Index)"}
+{"id":"21930","head":"jwi̯","de":"kommen","en":"to come; to return","pos":"verb: verb_irr","ref":"Wb 1, 44.1-45.6; EAG § 456; FCD 11"}
+{"id":"21940","head":"jw","de":"Insel; Inselfeld","en":"island","pos":"substantive: substantive_masc","ref":"Wb 1, 47.4-11"}
+{"id":"22420","head":"jwꜥ.wt","de":"das Erbe","en":"inheritance","pos":"substantive: substantive_fem","ref":"Wb 1, 51.1-7"}
+{"id":"22520","head":"jwf","de":"Fleisch; Körper","en":"flesh; meat","pos":"substantive: substantive_masc","ref":"Wb 1, 51.14-52.5"}
+{"id":"22550","head":"jwms","de":"Unwahrheit","en":"untruth","pos":"substantive: substantive_masc","ref":"Wb 1, 52.7-9"}
+{"id":"22610","head":"jwn","de":"Pfeiler; Säule","en":"pillar; column","pos":"substantive: substantive_masc","ref":"Wb 1, 53.10-18"}
+{"id":"23220","head":"jwd","de":"(sich) trennen; scheiden; zuteilen; beladen (mit)","en":"to separate; to lie between; charged to","pos":"verb: verb_3-lit","ref":"Wb 1, 58.11-59.6; FCD 14; Lesko, Dictionary I, 26"}
+{"id":"23250","head":"jwdnb","de":"[ein Räucherwerk]","en":"[a kind of incense]","pos":"substantive","ref":"Wb 1, 59.9"}
+{"id":"23290","head":"jb","de":"Herz; Verstand; Charakter; Wunsch","en":"heart; mind; wish; character","pos":"substantive: substantive_masc","ref":"Wb 1, 59.10-60.11"}
+{"id":"23370","head":"jb","de":"denken; vermuten; wünschen (zu tun)","en":"to wish; to suppose","pos":"verb: verb_2-lit","ref":"Wb 1, 60.12-13; 61.15; FCD 15; GEG § 292"}
+{"id":"23430","head":"jb.t","de":"Durst","en":"thirst","pos":"substantive: substantive_fem","ref":"Wb 1, 61.12-14"}
+{"id":"23640","head":"jbi̯","de":"dürsten","en":"to be thirsty","pos":"verb: verb_3-inf","ref":"Wb 1, 61.8-10"}
+{"id":"23780","head":"jbr","de":"[ein Öl (Ladanum?)]","en":"[an unguent]","pos":"substantive: substantive_masc","ref":"Wb 1, 63.10-14; Koura, Öle, 204 ff."}
+{"id":"24640","head":"jm","de":"da; dort; davon; dadurch; damit","en":"there","pos":"adverb: prepositional_adverb","ref":"Wb 1, 72.4-8; EAG § 751b; GEG § 205.1; ENG § 592; CGG 130 f."}
+{"id":"24900","head":"jꜣm.t","de":"Liebenswürdigkeit","en":"graciousness; charm","pos":"substantive: substantive_fem","ref":"Wb 1, 80.1-6"}
+{"id":"25010","head":"jꜣm.w","de":"Zelt; Zeltlager","en":"tent; camp","pos":"substantive","ref":"Wb 1, 81.1-7; vgl. Lesko, Dictionary I, 33"}
+{"id":"25060","head":"jmꜣḫ","de":"Versorgung; Würde","en":"provision; dignity","pos":"substantive","ref":"Wb 1, 81.16-24"}
+{"id":"25120","head":"jm.j","de":"Inneres; Inhalt; Bewohner; Innenseite","en":"what is within; who is within","pos":"substantive: substantive_masc","ref":"Wb 1, 72.13-15"}
+{"id":"25130","head":"jm.j","de":"befindlich in (lokal); befindlich in (temporal); darunter (soziativ); seiend als","en":"being in","pos":"adjective: nisbe_adjective_preposition","ref":"Wb 1, 72.16-17"}
+{"id":"25160","head":"jm.y","de":"gehörig zu (in der Verbindung n=...-jm.y)","en":"belonging to","pos":"adjective: nisbe_adjective_preposition","ref":"Wb 1, 76.9; GEG § 113 (3)"}
+{"id":"25400","head":"jm.wtj","de":"inmitten; zwischen","en":"in the midst of; between","pos":"preposition","ref":"Wb 1, 76.3-8; EAG § 759; GEG § 177"}
+{"id":"25980","head":"jm.w","de":"Klage; Wehgeschrei","en":"lamentation; wailing","pos":"substantive: substantive_masc","ref":"Wb 1, 77.14-15"}
+{"id":"26060","head":"Jmn","de":"Amun","en":"Amun","pos":"entity_name: gods_name","ref":"Wb 1, 84.15-85; LGG I, 305 ff."}
+{"id":"26150","head":"jmn.tj","de":"westlich","en":"western","pos":"adjective: nisbe_adjective_substantive","ref":"Wb 1, 86.15-16"}
+{"id":"26160","head":"jmn.tj","de":"Westwind","en":"west wind","pos":"substantive: substantive_masc","ref":"Wb 1, 86.23"}
+{"id":"26180","head":"jmn.tjt","de":"Westen","en":"west","pos":"substantive: substantive_fem","ref":"Wb 1, 87.1-13"}
+{"id":"26660","head":"jn","de":"durch; seitens (jmds.)","en":"by (of agent)","pos":"preposition","ref":"Wb 1, 89.1-5; EAG 614 (Index), GEG 553 (Index); CGG 103"}
+{"id":"26870","head":"jni̯","de":"bringen; holen","en":"to bring; to bring away; to buy","pos":"verb: verb_3-inf","ref":"Wb 1, 90.2-91.10"}
+{"id":"27040","head":"jn.w","de":"Abgaben; Gaben; Lieferungen","en":"gifts; produce; tribute","pos":"substantive: substantive_masc","ref":"Wb 1, 91.12-18"}
+{"id":"27180","head":"jnb","de":"Mauer; Zaun","en":"wall; fence; enclosure","pos":"substantive: substantive_masc","ref":"Wb 1, 94.15-95.9"}
+{"id":"27230","head":"jnb.t","de":"Sperre; Festung; Zaun","en":"fortification; fence","pos":"substantive: substantive_fem","ref":"Wb 1, 95.10; FCD 23"}
+{"id":"27410","head":"jn-m","de":"wer?","en":"who? (interrog. pron.)","pos":"pronoun: interrogative_pronoun","ref":"Wb 1, 96.11-13; GEG §§ 227.3, 496; ENG § 743; JWSpG § 247"}
+{"id":"27420","head":"jnm","de":"Haut (von Mensch und Tier); Färbung","en":"skin (of a man); hide (of an animal); skin color","pos":"substantive: substantive_masc","ref":"Wb 1, 96.14-20"}
+{"id":"27560","head":"jnr","de":"Stein (Material); Steinblock","en":"stone; (block of) stone (gen.)","pos":"substantive: substantive_masc","ref":"Wb 1, 97.12-98.6"}
+{"id":"27640","head":"jnr-ḥḏ","de":"weißer Stein (Kalkstein; Sandstein)","en":"white stone (sandstone, limestone)","pos":"substantive","ref":"Wb 1, 97.12-13; Harris, Minerals, 69-72"}
+{"id":"27700","head":"jnḥ","de":"Augenbraue","en":"eyebrow","pos":"substantive: substantive_masc","ref":"Wb 1, 99.1-2"}
+{"id":"27940","head":"jnk","de":"ich [Selbst. Pron. sg.1.c]","en":"I [indepen. pron., 1st per. sing.]","pos":"pronoun: personal_pronoun","ref":"Wb 1, 101.13; EAG § 172; GEG § 64; Schenkel, Einf., 109; ENG § 99; Junge, Näg. Gr., 175"}
+{"id":"28170","head":"jr","de":"[Partikel (nachgestellt zur Betonung)]","en":"[emphatic enclitic part.]","pos":"particle: particle_enclitic","ref":"Wb 1, 103.6-9; EAG § 821; GEG § 152"}
+{"id":"28250","head":"jr.t","de":"Auge","en":"eye","pos":"substantive: substantive_fem","ref":"Wb 1, 106.6-107.20"}
+{"id":"28590","head":"jr.yt","de":"Tat; Zeremonie","en":"act; ceremony","pos":"substantive: substantive_fem","ref":"Wb 1, 113.6-7; ONB 82, Anm. 398"}
+{"id":"29740","head":"jrp","de":"Wein (Getränk)","en":"wine","pos":"substantive: substantive_masc","ref":"Wb 1, 115.5-8"}
+{"id":"30410","head":"jḥ","de":"Rind","en":"ox; cattle","pos":"substantive: substantive_masc","ref":"Wb 1, 119.15-120.4"}
+{"id":"30730","head":"jḫ","de":"ach! (Interjektion); damit doch; dass; [Partikel]","en":"[interjection]","pos":"particle: particle_nonenclitic","ref":"Wb 1, 123.5-11; EAG § 863; FCD 29; GEG §§ 40.3, 228,"}
+{"id":"30750","head":"jḫ.t","de":"Sache; Besitz; Speisen; Opfer; Reliquie","en":"thing; goods; offerings","pos":"substantive: substantive_fem","ref":"Wb 1, 124.2-125.7; Wilson, Ptol. Lexikon, 105 f.; Osing/Rosati, Papiri, 132 f., Anm. 18"}
+{"id":"30960","head":"jḫḫ.w","de":"Dämmerung; Dunkelheit","en":"twilight (morning and evening); darkness","pos":"substantive: substantive_masc","ref":"Wb 1, 126.2-3; FCD 29"}
+{"id":"31010","head":"jz","de":"Grab","en":"tomb","pos":"substantive: substantive_masc","ref":"Wb 1, 126.18-24"}
+{"id":"31080","head":"jz.t","de":"Truppe; Mannschaft","en":"crew; gang (of workmen)","pos":"substantive: substantive_fem","ref":"Wb 1, 127.11-19"}
+{"id":"31130","head":"js","de":"[Partikel]","en":"[encliltic part.]","pos":"particle","ref":"Wb 1, 130.9-13; EAG §§ 822 ff., 858; GEG § 247; ENG § 676; CGG 151; vgl. KoptHWb 52"}
+{"id":"32000","head":"jšnn","de":"Kriegsgeschrei","en":"war cry","pos":"substantive: substantive_masc","ref":"Wb 1. 135.4; FCD 31"}
+{"id":"32240","head":"jqr","de":"trefflich sein; fähig sein","en":"to be excellent; to be (trust)worthy","pos":"verb: verb_3-lit","ref":"Wb 1, 137.16"}
+{"id":"32550","head":"jkm","de":"Schild (Schutzwaffe); Schutz (bildl. )","en":"shield; protection","pos":"substantive: substantive_masc","ref":"Wb 1, 139.13-15; FCD 32; Lesko, Dictionary I, 58"}
+{"id":"32820","head":"jtj","de":"Vater; Großvater","en":"father","pos":"substantive: substantive_masc","ref":"Wb 1, 141.10-19"}
+{"id":"32830","head":"jt","de":"Gerste; Korn (allg.)","en":"barley; grain (gen.)","pos":"substantive: substantive_masc","ref":"Wb 1, 142.10-20"}
+{"id":"32930","head":"jty","de":"König; Herrscher; Patron; Herr","en":"sovereign; ruler; lord","pos":"substantive: substantive_masc","ref":"Wb 1, 143.3-14"}
+{"id":"33040","head":"Jtm.w","de":"Atum","en":"Atum","pos":"entity_name: gods_name","ref":"Wb 1, 144.5; LGG VII, 411 ff."}
+{"id":"33050","head":"jtm.w","de":"Atemnot","en":"breathlessness","pos":"substantive: substantive_masc","ref":"Wb 1, 144.9-10; FCD 33"}
+{"id":"33080","head":"jtn","de":"Sonnenscheibe; Mondscheibe","en":"disk (of the sun, of the moon)","pos":"substantive: substantive_masc","ref":"Wb 1, 145.1-8"}
+{"id":"33130","head":"jtn","de":"sich widersetzen","en":"to oppose","pos":"verb: verb_3-lit","ref":"Wb 1, 145.15-16; FCD 33; ONB 79"}
+{"id":"33370","head":"jtr.w","de":"Fluss; Kanal; Nil","en":"river; the Nile; canal","pos":"substantive: substantive_masc","ref":"Wb 1, 146.10-147.1; FCD 33"}
+{"id":"33410","head":"jtḥ","de":"ziehen","en":"to tow","pos":"verb: verb_3-lit","ref":"Wb 1, 148.12-23"}
+{"id":"33560","head":"jṯi̯","de":"nehmen; ergreifen; erobern","en":"to take; to seize","pos":"verb: verb_3-inf","ref":"Wb 1, 149.3-150.7"}
+{"id":"34150","head":"jdr","de":"Herde","en":"herd","pos":"substantive: substantive_masc","ref":"Wb 1, 154.12-14"}
+{"id":"34220","head":"jdḥ.y","de":"der Deltabewohner","en":"man of the Delta","pos":"substantive: substantive_masc","ref":"Wb 1. 155.9"}
+{"id":"34360","head":"ꜥ","de":"Portion; Stück","en":"portion; piece","pos":"substantive: substantive_masc","ref":"Wb 1, 158.5-12"}
+{"id":"34750","head":"ꜥꜣi̯","de":"groß sein; groß werden; viel sein; reich sein","en":"to be great; to become great; to be rich; to grow up","pos":"verb: verb_3-inf","ref":"Wb 1, 162.13-17; ONB 911 (Index)"}
+{"id":"34770","head":"ꜥꜣ","de":"das Große; die Größe","en":"greatness","pos":"substantive: substantive_masc","ref":"Wb 1, 163.9-10"}
+{"id":"34790","head":"ꜥꜣ","de":"hier; hierher; von hier","en":"here; there; yonder","pos":"adverb","ref":"Wb 1, 164.7-9; EAG § 753; GEG § 205; ENG § 594"}
+{"id":"35400","head":"ꜥꜣm","de":"Asiat","en":"Asiatic","pos":"substantive: substantive_masc","ref":"Wb 1, 167.19-21"}
+{"id":"35710","head":"ꜥꜥj","de":"[von angsterfüllten Menschen (jammern?)]","en":"to be fearful","pos":"verb","ref":"Wb 1, 169.5; FCD 38"}
+{"id":"35870","head":"ꜥw.t","de":"Kleinvieh; Herde","en":"herds (gen.); flocks","pos":"substantive: substantive_fem","ref":"Wb 1, 170.7-171.1; vgl. ONB 293"}
+{"id":"36310","head":"ꜥb","de":"rein sein; reinigen","en":"to purify; to be pure","pos":"verb: verb_2-lit","ref":"Wb 1, 175.4-10; vgl. ONB 97"}
+{"id":"36530","head":"ꜥbꜣ","de":"Opferstein; Altar","en":"offering table; altar","pos":"substantive: substantive_masc","ref":"Wb 1, 177.7-9"}
+{"id":"37310","head":"ꜥfꜣ.y","de":"Lagerplatz (der Beduinen)","en":"encampment","pos":"substantive: substantive_masc","ref":"Wb 1, 182.9; FCD 42; Wilson, Ptol. Lexikon, 152"}
+{"id":"38040","head":"ꜥnn","de":"(sich) umwenden; (etwas) umwenden; zuwenden","en":"to return; to turn back","pos":"verb: verb_2-gem","ref":"Wb 1, 188.13-189.7; Allen, Inflection, 549; FCD 43; Lesko, Dictionary I, 77"}
+{"id":"38530","head":"ꜥnḫ","de":"leben","en":"to live; to be alive","pos":"verb: verb_3-lit","ref":"Wb 1, 193.8-198.10"}
+{"id":"38540","head":"ꜥnḫ","de":"Leben","en":"life","pos":"substantive: substantive_masc","ref":"Wb 1, 198.11-200.8"}
+{"id":"39010","head":"ꜥnt.w","de":"Myrrhenharz (für Salböl und Weihrauch)","en":"myrrh","pos":"substantive: substantive_masc","ref":"Wb 1, 206.7-207.3; Germer, Flora, 106 f.; Koura, Öle, 214 f."}
+{"id":"39850","head":"ꜥḥ","de":"Palast","en":"palace","pos":"substantive: substantive_masc","ref":"Wb 1, 214.10-21"}
+{"id":"39890","head":"ꜥḥ.t","de":"Palast","en":"palace","pos":"substantive: substantive_masc","ref":"Wb 1, 214.22; Lesko Dictionary I, 84; Wilson, Ptol. Lexikon, 169"}
+{"id":"39920","head":"ꜥḥꜣ","de":"kämpfen; bekämpfen","en":"to fight","pos":"verb: verb_3-lit","ref":"Wb 1, 215.1-19"}
+{"id":"39930","head":"ꜥḥꜣ","de":"Kampf","en":"fighting; battle","pos":"substantive: substantive_masc","ref":"Wb 1, 215.20-216.1"}
+{"id":"40050","head":"ꜥḥꜣ.w","de":"Waffen (allg.); Pfeile","en":"weapons (gen.)","pos":"substantive: substantive_masc","ref":"Wb 1, 216.12-15"}
+{"id":"40111","head":"ꜥḥꜥ.n","de":"[aux.]","en":"[auxiliary]","pos":"particle","ref":"Wb 1, 219.21-26; GEG §§ 476-82; CGG 452"}
+{"id":"40210","head":"ꜥḥꜥ","de":"Schiff (allg.)","en":"boat (gen.)","pos":"substantive: substantive_masc","ref":"Wb 1, 222.4-8"}
+{"id":"40280","head":"ꜥḥꜥ.w","de":"Haufen; Fülle; Reichtum; Größe (math.)","en":"heap(s); quantity (math.)","pos":"substantive: substantive_masc","ref":"Wb 1, 220.15-221.1"}
+{"id":"40410","head":"ꜥḥꜥ.w","de":"Standort; Stellung; Stillstand","en":"station; position","pos":"substantive: substantive_masc","ref":"Wb 1, 220.7-9; FCD 47"}
+{"id":"40760","head":"ꜥẖi̯","de":"fliegen; wegfliegen","en":"to fly (away)","pos":"verb: verb_3-inf","ref":"Wb 1, 225.7-11"}
+{"id":"40780","head":"ꜥẖm","de":"Falkenbild; Götterbild (allg.)","en":"(cult) image of a falcon; (cult) image (gen.)","pos":"substantive: substantive_masc","ref":"Wb 1, 225.15-226.5; Wilson, Ptol. Lexikon, 178"}
+{"id":"40890","head":"ꜥš","de":"rufen","en":"to summon","pos":"verb: verb_2-lit","ref":"Wb 1, 227.4-13; FCD 48; KoptHWb 140"}
+{"id":"41010","head":"ꜥšꜣ","de":"viel sein; zahlreich sein; reich sein","en":"to be numerous; to be rich","pos":"verb: verb_3-lit","ref":"Wb 1, 228.8-13; Lesko, Dictionary I, 91; KoptHWb 15 f."}
+{"id":"41011","head":"ꜥšꜣ","de":"viel; zahlreich; gewöhnlich","en":"numerous; common","pos":"adjective","ref":"Wb 1, 228.14-24; FCD 49"}
+{"id":"41050","head":"ꜥšꜣ.wt","de":"Menge; Masse; Volk","en":"multitude; the many (people)","pos":"substantive: substantive_fem","ref":"Wb 1, 229.6-8; ONB 586, Anm. 509"}
+{"id":"41180","head":"ꜥq","de":"eintreten; betreten; (etwas) hineinführen; untergehen (von den Gestirnen)","en":"to enter; to have entrée; to usher (someone) in; to set (of sun)","pos":"verb: verb_2-lit","ref":"Wb 1, 230.3-232.9; FCD 49 f."}
+{"id":"41470","head":"ꜥq.w","de":"Einkünfte; Brot","en":"loaves (of bread); income","pos":"substantive: substantive_masc","ref":"Wb 1, 232.16-233.1-2"}
+{"id":"41820","head":"ꜥtḫ","de":"durchseihen; auspressen","en":"to sieve; to press","pos":"verb: verb_3-lit","ref":"Wb 1, 236.13-237.3"}
+{"id":"41890","head":"ꜥḏ","de":"wohlbehalten sein","en":"to be whole; to be safe","pos":"verb: verb_2-lit","ref":"Wb 1, 237.11-238.12"}
+{"id":"41960","head":"ꜥḏ","de":"Randzone; bewässertes Land (am Wüstenrand)","en":"edge; margin (of cultivated land, of the desert)","pos":"substantive: substantive_masc","ref":"Wb 1, 239.6; FCD 51; KoptHWb 41; ONB 791"}
+{"id":"42420","head":"wꜣ","de":"grübeln; (Böses) planen; konspirieren","en":"to conspire; to brood","pos":"verb: verb_2-lit","ref":"Wb 1, 244.10-13; vgl. KoptHWb, 265; Wilson, Ptol. Lexikon, 191"}
+{"id":"42490","head":"wꜣ.t","de":"Weg; Seite","en":"road; way; path; side","pos":"substantive: substantive_fem","ref":"Wb 1, 246.17-248.13"}
+{"id":"42550","head":"wꜣi̯","de":"fern sein; sich entfernen","en":"to be far (away from); to remove oneself","pos":"verb: verb_3-inf","ref":"Wb 1, 245.3-13; KoptHWb 266"}
+{"id":"42640","head":"wꜣ.w","de":"seit langem; von fern (in der Ferne)","en":"long ago; far away","pos":"adverb","ref":"Wb 1, 245.14-246.4; GEG 559 (Index); ENG § 595"}
+{"id":"42650","head":"wꜣ.w","de":"Brandung; Flutwasser","en":"wave (of the sea); flood water","pos":"substantive","ref":"Wb 1, 249.3-5; Wilson, Ptol. Lexikon, 192"}
+{"id":"42750","head":"Wꜣwꜣ.t","de":"Wawat (nubisches Grenzland)","en":"Wawat (in Nubia)","pos":"entity_name: place_name","ref":"Wb 1, 250.7"}
+{"id":"43010","head":"wꜣḥ","de":"legen; dauern; opfern; zurücklassen","en":"to lay down; to offer; to endure","pos":"verb: verb_3-lit","ref":"Wb 1, 253.1-257.6"}
+{"id":"43270","head":"wꜣḫy","de":"Säulenhalle","en":"pillared hall; columned forecourt","pos":"substantive: substantive_masc","ref":"Wb 1, 259.12-13; FCD 54"}
+{"id":"43300","head":"wꜣs","de":"Herrschaft; Wohlergehen","en":"dominion; power","pos":"substantive: substantive_masc","ref":"Wb 1, 260.6"}
+{"id":"43760","head":"Wꜣḏ.t","de":"Wadjet (Schlange von U.Äg.)","en":"Wadjet (cobra goddess of Lower Egypt)","pos":"entity_name: gods_name","ref":"Wb 1, 268.17; LGG II, 269 ff.; LÄ VI, 906 ff."}
+{"id":"43820","head":"wꜣḏ-wr","de":"großes Grünes (Meer (allg.), Gewässer)","en":"sea (lit. great green); Fayyum Lake","pos":"substantive","ref":"Wb 1, 269.12-16; 18; FCD 56; vgl. LÄ VII, 456"}
+{"id":"44000","head":"wj","de":"ich; mich [Enkl. Pron. sg.1.c]","en":"I; me (depen. pron., 1st per. sing.)","pos":"pronoun: personal_pronoun","ref":"Wb 1, 270.12-271.6; EAG § 166; GEG § 43; Schenkel, Einf., 107; Junge, Näg. Gr., 80; ENG § 87"}
+{"id":"44010","head":"wj","de":"Mumienhülle","en":"mummy case","pos":"substantive: substantive_masc","ref":"Wb 1, 271.7; FCD 56"}
+{"id":"44150","head":"wꜥ","de":"eins (Zahl); einzig","en":"one; sole","pos":"adjective","ref":"Wb 1, 273.3-276.9; GEG § 260"}
+{"id":"44310","head":"wꜥꜣ","de":"schmähen","en":"to curse (someone)","pos":"verb: verb_3-lit","ref":"Wb 1, 279.14-17; FCD 57; ONB 524 f., Anm. 313; Lesko, Dictionary I, 106; KoptHWb 265"}
+{"id":"44350","head":"wꜥi̯","de":"allein sein; einzig sein","en":"to be alone; to be (the only) one","pos":"verb: verb_3-inf","ref":"Wb 1, 277.1-14; Allen, Inflection, 568; ONB 180, 203"}
+{"id":"44640","head":"wꜥf","de":"(etwas) niederbeugen; niederwerfen; krumm sein; zurechtbiegen","en":"to be bent; to bend down (something)","pos":"verb: verb_3-lit","ref":"Wb 1, 285.1-14; FCD 57; Wilson, Ptol. Lexikon, 215; Budde/Kurth, in: Edfu: Studien zu Vokabular, 9"}
+{"id":"44680","head":"wꜥr","de":"fliehen; eilen","en":"to flee; to move quickly","pos":"verb: verb_3-lit","ref":"Wb 1, 286.8-20"}
+{"id":"44690","head":"wꜥr","de":"Flüchtling","en":"fugitive","pos":"substantive: substantive_masc","ref":"Wb 1, 286.21"}
+{"id":"44730","head":"wꜥr.t","de":"Flucht","en":"flight","pos":"substantive: substantive_fem","ref":"Wb 1, 287.1-2"}
+{"id":"45530","head":"wp.t","de":"Gehörn; Scheitel","en":"horns; brow; top (of the head)","pos":"substantive: substantive_fem","ref":"Wb 1, 297.10-298.5"}
+{"id":"45640","head":"wpi̯","de":"trennen; richterlich trennen; öffnen; entscheiden","en":"to divide; to open; to judge","pos":"verb: verb_3-inf","ref":"Wb 1, 298.7-301.12"}
+{"id":"45750","head":"wpw.t","de":"Botschaft; Auftrag; Angelegenheit (allg.)","en":"message; task","pos":"substantive: substantive_fem","ref":"Wb 1, 303.8-304.5"}
+{"id":"45760","head":"wpw.tj","de":"Bote","en":"messenger","pos":"substantive: substantive_masc","ref":"Wb 1, 304.6-11"}
+{"id":"45870","head":"wfꜣ","de":"beistimmen; diskutieren","en":"to discuss; to support","pos":"verb: verb_3-lit","ref":"Wb 1, 306.4; FCD 60"}
+{"id":"45920","head":"wmt","de":"dick sein","en":"to be thick; to become thick","pos":"verb: verb_3-lit","ref":"Wb 1, 306.9-14"}
+{"id":"45950","head":"wmt","de":"Mauerdicke; Laibung; Torweg","en":"thickness (of a wall); reveal (of a doorway); gateway","pos":"substantive: substantive_masc","ref":"Wb 1, 307.1-2"}
+{"id":"46050","head":"wnn","de":"existieren; sein","en":"to exist; to become","pos":"verb: verb_2-gem","ref":"Wb 1, 308.1-309.11"}
+{"id":"46060","head":"wn","de":"öffnen; sich öffnen","en":"to open","pos":"verb: verb_2-lit","ref":"Wb 1, 311.2-312.11"}
+{"id":"46740","head":"wnm.t","de":"Nahrung; Futter","en":"food; fodder","pos":"substantive: substantive_fem","ref":"Wb 1, 321.15-18; FCD 62"}
+{"id":"47270","head":"wrr","de":"groß sein","en":"to be great; to be large","pos":"verb: verb_2-gem","ref":"Wb 1, 326; 328.13"}
+{"id":"47271","head":"wr","de":"groß; viel; reich; bedeutend","en":"great","pos":"adjective","ref":"Wb 1, 327.1-328.12"}
+{"id":"47320","head":"wr","de":"großes Stück; Quantum","en":"large amount of; quantity of","pos":"substantive: substantive_masc","ref":"Wb 1, 331.7-9"}
+{"id":"47450","head":"Wr.t","de":"Die Große (Uräusschlange)","en":"Great-one (uraeus)","pos":"substantive: substantive_fem","ref":"Wb 1, 332.1-2; LGG II, 478 ff."}
+{"id":"48030","head":"wrḥ","de":"aufstreichen; salben","en":"to annoint; to smear","pos":"verb: verb_3-lit","ref":"Wb 1, 334.8-335.3"}
+{"id":"48130","head":"wršu̯","de":"den Tag zubringen; wachen; verweilen","en":"to spend the day; to be awake","pos":"verb: verb_4-inf","ref":"Wb 1, 335.10-18; ONB 493, Anm. 170; vgl. KoptHWb 170"}
+{"id":"48200","head":"wrš.y","de":"Wachender; Bewacher","en":"keeper of the daily watch","pos":"substantive: substantive_masc","ref":"Wb 1, 336.7-12"}
+{"id":"48260","head":"wrḏ","de":"müde sein; ermatten; niedersinken","en":"to be weary; to grow weary","pos":"verb: verb_3-lit","ref":"Wb 1, 337.1-338.7; KoptHWb 552; Meeks, Mythes, 100, Anm. 279"}
+{"id":"48440","head":"wḥm","de":"wiederholen (allg.)","en":"to repeat","pos":"verb: verb_3-lit","ref":"Wb 1, 340-343.15; 351.11"}
+{"id":"48530","head":"wḥm.yt","de":"Wiederholung","en":"repetition","pos":"substantive: substantive_fem","ref":"Wb 1, 344.5; FCD 67"}
+{"id":"48540","head":"wḥm.w","de":"Sprecher; Übermittler","en":"herald; transmitter (of orders) (?)","pos":"substantive: substantive_masc","ref":"Wb 1, 344.7-13"}
+{"id":"48730","head":"wḥ.yt","de":"Familie; Stamm","en":"kin; tribe","pos":"substantive: substantive_fem","ref":"Wb 1. 346.9-11; FCD 66; vgl. AEO II, *205"}
+{"id":"48800","head":"wḥꜥ","de":"fischen und Vögel fangen","en":"to fish and fowl","pos":"verb: verb_3-lit","ref":"Wb 1, 350.7"}
+{"id":"49150","head":"wḫꜣ","de":"Törichter","en":"fool","pos":"substantive: substantive_masc","ref":"Wb 1, 354.11-12; FCD 68"}
+{"id":"49800","head":"wsḫ","de":"weit sein; breit sein; ausdehnen","en":"to be wide; to be broad","pos":"verb: verb_3-lit","ref":"Wb 1, 364.11-365.3; KoptHWb 282"}
+{"id":"49860","head":"wsḫ.t","de":"Transportschiff; Götterbarke","en":"barge; sacred bark","pos":"substantive: substantive_fem","ref":"Wb 1, 366.3-4; Jones, Naut. Titles, 135 (24); vgl. ders. 244 (30)"}
+{"id":"50030","head":"wsṯn","de":"ungehindert schreiten","en":"to stride unhindered","pos":"verb: verb_4-lit","ref":"Wb 1, 367.9-368.4; FCD 69"}
+{"id":"50340","head":"wšb","de":"antworten; (sich) einsetzen für; rächen","en":"to answer; to answer for","pos":"verb: verb_3-lit","ref":"Wb 1, 371.6-372.1; FCD 70; Wilson, Ptol. Lexikon, 267"}
+{"id":"50350","head":"wšb","de":"Antwort","en":"answer","pos":"substantive: substantive_masc","ref":"Wb 1, 372.4-10"}
+{"id":"50620","head":"wšn","de":"(Vögeln den Hals) umdrehen; opfern","en":"to wring (the necks of birds); to offer","pos":"verb: verb_3-lit","ref":"Wb 1, 374.6-7"}
+{"id":"50700","head":"wšd","de":"anreden; befragen; begrüßen","en":"to address (someone); to question; to greet","pos":"verb: verb_3-lit","ref":"Wb 1, 375.7-15; FCD 71"}
+{"id":"50940","head":"wgg","de":"Mangel; Hungersnot (?); Schwäche","en":"weakness; misery; famine (?)","pos":"substantive: substantive_masc","ref":"Wb 1, 377.18; FCD 71; MedWb 226"}
+{"id":"50990","head":"wt","de":"Mumienbinde; Verband","en":"(mummy) bandages; bandages (med.)","pos":"substantive: substantive_masc","ref":"Wb 1, 379.4-6; MedWb 230"}
+{"id":"51620","head":"wdfi̯","de":"zögern (u. Ä.)","en":"to delay","pos":"verb: verb_4-inf","ref":"Wb 1, 388.12-389.5; FCD 73; Allen, Inflection, 580"}
+{"id":"51970","head":"wḏ","de":"befehlen; zuweisen","en":"to command; to commit","pos":"verb: verb_2-lit","ref":"Wb 1, 394.10-395.22"}
+{"id":"51980","head":"wḏ.w","de":"Befehl; Erlass","en":"command; decree","pos":"substantive: substantive_masc","ref":"Wb 1, 396.11-23"}
+{"id":"52070","head":"wḏ.t-mdw","de":"Befehl","en":"command","pos":"substantive: substantive_fem","ref":"Wb 1, 396.9-10"}
+{"id":"52090","head":"wḏꜣ","de":"unversehrt sein","en":"to be whole; to be intact","pos":"verb: verb_3-lit","ref":"Wb 1, 399.14-401.2"}
+{"id":"52130","head":"wḏꜣ","de":"gehen; dahingehen (sterben); (sich) fortbewegen; (in der Prozession) schreiten","en":"to proceed; to go in procession","pos":"verb: verb_3-lit","ref":"Wb 1, 403.2-19; FCD 75"}
+{"id":"52300","head":"wḏi̯","de":"aussenden; abreisen","en":"to send; to depart","pos":"verb: verb_3-inf","ref":"Wb 1, 397.11-398.4; Lesko Dictionary I, 137"}
+{"id":"52360","head":"wḏꜥ","de":"(ab)trennen; richten; zuweisen","en":"to separate; to judge; to appoint","pos":"verb: verb_3-lit","ref":"Wb 1, 404.3-406.12"}
+{"id":"52620","head":"wḏb","de":"umwenden; zuwenden","en":"to turn back; to fold over; to revert","pos":"verb: verb_3-lit","ref":"Wb 1, 408.3-15; KoptHWb 280"}
+{"id":"52840","head":"bꜣ","de":"Ba (Seelenkraft als Teil der Persönlichkeit)","en":"ba(-soul); manifestation; might","pos":"substantive: substantive_masc","ref":"Wb 1, 411.6-412.10; vgl. LGG II, 658 (Kol. c. B.)"}
+{"id":"52960","head":"bꜣ.t","de":"Busch; Gebüsch","en":"bush; shrub","pos":"substantive: substantive_fem","ref":"Wb 1, 416.5-10; KoptHWb 634; Lesko, Dictionary I, 145"}
+{"id":"53140","head":"bꜣꜣ.wt","de":"Manneskraft","en":"virility","pos":"substantive","ref":"Wb 1, 417.6; vgl. Ward, Roots, § 238 ff."}
+{"id":"53300","head":"bꜣ.w","de":"Ruhm; Ba-Macht","en":"might; ba-power (of a god made manifest)","pos":"substantive: substantive_masc","ref":"Wb 1, 413.12-414.7; Wilson, Ptol. Lexikon, 300"}
+{"id":"53700","head":"bꜣq","de":"Moringa-Baum (?); Olivenbaum (?)","en":"moringa tree","pos":"substantive: substantive_masc","ref":"Wb 1, 423.9-15; Germer, Flora, 58; Germer, Handbuch, 56 ff.; Quack, in: Fs Spalinger, 275 ff."}
+{"id":"53800","head":"bꜣk","de":"arbeiten; bearbeiten; (Abgaben) leisten; (Dienst) leisten","en":"to work; to render (services)","pos":"verb: verb_3-lit","ref":"Wb 1, 426.3-427.11"}
+{"id":"53830","head":"bꜣk","de":"Diener; Untergebener","en":"servant; underling","pos":"substantive: substantive_masc","ref":"Wb 1, 429.6-430.3"}
+{"id":"54020","head":"bꜣgs.w","de":"Dolch","en":"dagger","pos":"substantive: substantive_masc","ref":"Wb 1, 432.4-5"}
+{"id":"54210","head":"bj.t","de":"Honig","en":"honey","pos":"substantive: substantive_fem","ref":"Wb 1, 434.6-12"}
+{"id":"54510","head":"bjꜣ.w","de":"Bergwerk","en":"mine; mining region","pos":"substantive","ref":"Wb 1, 438.12-13"}
+{"id":"54680","head":"bjk","de":"Falke","en":"falcon","pos":"substantive: substantive_masc","ref":"Wb 1, 444.13-445.8"}
+{"id":"55110","head":"bw","de":"Ort; Stelle","en":"place","pos":"substantive: substantive_masc","ref":"Wb 1, 450.8-452.4"}
+{"id":"55190","head":"bw-wr","de":"große Menge; Brot","en":"a great amount (of offerings); bread","pos":"substantive","ref":"Wb 1, 452.5; Wilson, Ptol. Lexikon, 313"}
+{"id":"55220","head":"bw-nfr","de":"Gutes (abstr.)","en":"good","pos":"substantive","ref":"Wb 2, 254.25-32"}
+{"id":"56000","head":"bnj.t","de":"Süßigkeiten","en":"sweets","pos":"substantive: substantive_fem","ref":"Wb 1, 463.13-15"}
+{"id":"56050","head":"bnj.t","de":"Beliebtheit","en":"sweetness; charm (metaph.)","pos":"substantive: substantive_fem","ref":"Wb 1, 463.11-12; vgl. FCD 83"}
+{"id":"56700","head":"bhꜣ","de":"kehrt machen; fliehen","en":"to flee; to make turn back","pos":"verb: verb_3-lit","ref":"Wb 1, 467.8; Wilson, Ptol. Lexikon, 322"}
+{"id":"56720","head":"bhꜣ.w","de":"Flüchtling","en":"fugitive","pos":"substantive","ref":"Wb 1, 467.9; FCD 83"}
+{"id":"58430","head":"bd.t","de":"Emmer","en":"emmer","pos":"substantive: substantive_fem","ref":"Wb 1, 486.14-487.7; LÄ II, 586-588; VI, 1209 f."}
+{"id":"58710","head":"p.t","de":"Himmel","en":"heaven(s)","pos":"substantive: substantive_fem","ref":"Wb 1, 490.10-492.1"}
+{"id":"58790","head":"pꜣu̯","de":"(etwas) getan haben (mit Infinitiv); [aux./Vergangenheit]; urzeitlich sein","en":"to have done (something in the past)","pos":"verb: verb_3-inf","ref":"Wb 1, 494.18-495.2; EAG § 903; GEG § 484; pBremner-Rhind 28.21"}
+{"id":"59330","head":"pꜣq.t","de":"feiner Leinenstoff","en":"fine linen","pos":"substantive: substantive_fem","ref":"Wb 1, 499.11-15; KoptHWb 146"}
+{"id":"59610","head":"pꜥ.t","de":"Menschheit; Volk; (soziale) Oberschicht","en":"(the) people; humankind; patricians","pos":"substantive: substantive_fem","ref":"Wb 1, 503.2-11; KoptHWb 144"}
+{"id":"59790","head":"Pwn.t","de":"Punt","en":"Punt","pos":"entity_name: place_name","ref":"Wb 1, 506.15-16; GDG II, 45 f.; LÄ IV, 1198 ff."}
+{"id":"59880","head":"pf","de":"jener [Dem.Pron. sg.m]","en":"that (demons. pron., masc. sing.)","pos":"pronoun: demonstrative_pronoun","ref":"Wb 1, 507.4-8; EAG § 182; GEG §§ 110, 112; Schenkel, Einf., 111"}
+{"id":"59920","head":"pn","de":"dieser [Dem.Pron. sg.m.]","en":"this (demons. pron., masc. sing.)","pos":"pronoun: demonstrative_pronoun","ref":"Wb 1, 507.10-508.3; EAG § 182; GEG § 110; Schenkel, Einf., 111; ENG § 114; CGG 40; JWSpG § 230"}
+{"id":"60081","head":"n.j-sw","de":"jmdm. gehören (sg.m.) (invariabel)","en":"belonging to someone","pos":"adjective: nisbe_adjective_preposition","ref":"Wb 2, 197.4; CGG 24-27; vgl. EDG 227"}
+{"id":"60220","head":"pr","de":"Haus; Palast; Tempel; Grab; Verwaltung","en":"house (gen.); temple; tomb; container","pos":"substantive: substantive_masc","ref":"Wb 1, 511.7-516.1; vgl. ONB 261"}
+{"id":"60780","head":"pr-ḥḏ","de":"Schatzhaus","en":"treasury","pos":"substantive","ref":"Wb 1, 518.3-5"}
+{"id":"60890","head":"pr-dwꜣ.t","de":"Haus des Morgens (für Reinigungs-u. Ankleidungszeremonien)","en":"house of the morning","pos":"substantive","ref":"Wb 5, 425.10-14; FCD 90; Wilson, Ptol. Lexikon, 355 f."}
+{"id":"60920","head":"pri̯","de":"herauskommen; herausgehen","en":"to go forth; to come forth","pos":"verb: verb_3-inf","ref":"Wb 1, 518-525.3"}
+{"id":"60940","head":"pr.y","de":"Einzelkämpfer (\"der Heraustretende\")","en":"hero","pos":"substantive: substantive_masc","ref":"Wb 1, 526.1; FCD 91"}
+{"id":"61370","head":"pḥ","de":"erreichen; angreifen","en":"to reach; to attack","pos":"verb: verb_2-lit","ref":"Wb 1, 533.12-535.12; KoptHWb 157"}
+{"id":"61490","head":"pḥ.wj","de":"Hinterteil; Ende","en":"end; back","pos":"substantive: substantive_masc","ref":"Wb 1, 535.14-537.1"}
+{"id":"61940","head":"pẖr.t","de":"Grenzwache","en":"frontier patrol","pos":"substantive: substantive_fem","ref":"Wb 1, 548.17; FCD 94"}
+{"id":"62170","head":"ps.t","de":"das Kochen; Gekochtes","en":"cooking","pos":"substantive: substantive_fem","ref":"Wb 1, 552.6-7; FCD 94; Verhoeven, Grillen, 86 ff."}
+{"id":"62180","head":"psi̯","de":"kochen; backen; erhitzen","en":"to cook; to bake; to heat","pos":"verb: verb_3-inf","ref":"Wb 1, 551.5-552.5; Verhoeven, Grillen, 86-89"}
+{"id":"62240","head":"pzḫ","de":"verwirrt sein; verwirren","en":"to be in disarray; to be distraught","pos":"verb: verb_3-lit","ref":"Wb 1, 550.16-18; vgl. FCD 94; GEG 566 (Index); KoptHWb 156"}
+{"id":"62280","head":"psš","de":"teilen","en":"to divide; to share","pos":"verb: verb_3-lit","ref":"Wb 1, 553.6-554.1; FCD 94; KoptHWb 155"}
+{"id":"62340","head":"psg","de":"speien; anspucken","en":"to spit on; to spit at","pos":"verb: verb_3-lit","ref":"Wb 1, 555.4-14; FCD 95; MedWb 298; vgl. KoptHWb 159"}
+{"id":"62500","head":"Psḏ.t","de":"Götterneunheit","en":"(divine) ennead","pos":"entity_name: gods_name","ref":"Wb 1, 559.2-15; LGG III, 133 f."}
+{"id":"62890","head":"ptpt","de":"betreten; niedertreten","en":"to tread; to trample","pos":"verb: verb_4-lit","ref":"Wb 1, 563.9-16; FCD 96"}
+{"id":"62920","head":"ptr","de":"wer?; was?","en":"who? what?","pos":"pronoun: interrogative_pronoun","ref":"Wb 1, 565; 506.8; GEG §§ 256, 497"}
+{"id":"63170","head":"pḏ","de":"ausspannen; (sich) ausstrecken","en":"to stretch out; to spread out","pos":"verb: verb_2-lit","ref":"Wb 1, 567.8-568.13"}
+{"id":"63270","head":"pḏ.t","de":"Bogen","en":"bow","pos":"substantive: substantive_fem","ref":"Wb 1, 569.7-18; KoptHWb 154"}
+{"id":"63280","head":"pḏ.t","de":"Barbarenstamm (\"Bogenvolk\")","en":"bow-people","pos":"substantive: substantive_fem","ref":"Wb 1, 570.1-3"}
+{"id":"63300","head":"pḏ.tj","de":"Barbar (\"Bogenmann\")","en":"barbarian","pos":"substantive: substantive_masc","ref":"Wb 1, 570.4"}
+{"id":"63460","head":"fꜣi̯","de":"hochheben; tragen; (sich) erheben","en":"to lift; to carry","pos":"verb: verb_3-inf","ref":"Wb 1, 572.6-573.14"}
+{"id":"63880","head":"Fnḫ.w","de":"Fenchu (syrische-palästinensisches Volk)","en":"Phoenicians","pos":"substantive","ref":"Wb 1, 577.3-4; FCD 98; LÄ IV, 1039"}
+{"id":"63920","head":"fnḏ","de":"Nase","en":"nose","pos":"substantive: substantive_masc","ref":"Wb 1, 577.10-15; MedWb 304 f.; Walker, Anatom. Term., 269"}
+{"id":"63970","head":"fḫ","de":"(sich) lösen; fortbewegen; zerstören; aufhören (zu tun)","en":"to loosen; to leave","pos":"verb: verb_2-lit","ref":"Wb 1, 578.6-15; FCD 98; Lesko, Dictionary I, 191; KoptHWb 339 f."}
+{"id":"64360","head":"m","de":"[Präposition]","en":"[preposition]","pos":"preposition","ref":"Wb 2, 1.2-2.6; EAG § 758; GEG § 162; ENG § 603 ff.; CGG 92 ff."}
+{"id":"64371","head":"m-m","de":"unter (einer Anzahl von); mit, [modal]; als, wie","en":"among (a number of)","pos":"preposition","ref":"Wb 2, 2.9-16; EAG § 761; GEG § 178"}
+{"id":"64410","head":"m","de":"nicht (Imperativ des Negativverbs jmi̯)","en":"[imperative of the negative verb]","pos":"verb","ref":"Wb 2, 3.3-8; GEG § 340"}
+{"id":"64440","head":"m","de":"siehe!; [Partikel]","en":"behold!","pos":"particle: particle_nonenclitic","ref":"Wb 2, 4-5.19; EAG 609 f. (Index); GEG § 234; CGG 147"}
+{"id":"64750","head":"m-bꜣḥ","de":"vor (lokal); in Gegenwart von; vor (temporal)","en":"in the presence of; in front of","pos":"preposition","ref":"Wb 1, 420.1-17; EAG § 781; GEG § 178; ENG § 641; CGG 115"}
+{"id":"64840","head":"m-mjn","de":"heute","en":"today","pos":"adverb","ref":"Wb 2, 43.6; GEG § 205.3"}
+{"id":"65060","head":"m-hꜣ.w","de":"in der Nähe von (lokal); zur Zeit von (temporal)","en":"in the vicinity of; at the time of","pos":"preposition","ref":"Wb 2, 477.4-7, 478.7-9; GEG § 178"}
+{"id":"65190","head":"m-ḥr.j-jb","de":"in der Mitte von (lokal); in der Mitte von (temporal)","en":"in the middle of (spatial, temp.)","pos":"preposition","ref":"Wb 3, 136-137.18; EAG § 794; GEG § 178; ENG § 635; CGG 117"}
+{"id":"65200","head":"m-ḥr.yt","de":"oberhalb von","en":"above; in advance of","pos":"preposition","ref":"Wb 3, 143.11; FCD 175; vgl. GEG §§ 79, 205"}
+{"id":"65300","head":"m-ḫt","de":"[Präposition]","en":"[preposition]","pos":"preposition","ref":"Wb 3, 345.1-21; EAG § 797; GEG 586 (Index), § 178; ENG § 650"}
+{"id":"65310","head":"m-ḫt","de":"danach; dahinter","en":"afterwards","pos":"adverb","ref":"Wb 3, 346.6-9; FCD 198; GEG § 205.2; ENG §§ 593, 650"}
+{"id":"65350","head":"m-ḫd","de":"stromab; nordwärts","en":"downstream; northwards","pos":"adverb","ref":"Wb 3, 355.2-6"}
+{"id":"65370","head":"m-ẖnw","de":"im Inneren; innerhalb; in; aus (lokal)","en":"in the interior of; within; out of (spatial)","pos":"preposition","ref":"Wb 3, 370.16-371.24; EAG § 800; GEG § 178; ENG § 652; CGG 117"}
+{"id":"65770","head":"m-qꜣb","de":"innerhalb von","en":"in the midst of","pos":"preposition","ref":"Wb 5, 10.3-15; GEG § 178"}
+{"id":"66270","head":"mꜣꜣ","de":"sehen; erblicken","en":"to see; to look","pos":"verb: verb_2-gem","ref":"Wb 2, 7.1-10.7"}
+{"id":"66370","head":"mꜣj","de":"Löwe","en":"lion","pos":"substantive: substantive_masc","ref":"Wb 2, 11.14-19; LÄ III, 1080"}
+{"id":"66460","head":"mꜣꜥ","de":"gerecht; richtig; wahr","en":"just; correct; true","pos":"adjective","ref":"Wb 2, 12-14.7,16-19; 22.1-4"}
+{"id":"66670","head":"Mꜣꜥ.tj","de":"Maati (ein Kanal beim Giza-Plateau)","en":"Maaty (canal at the Giza plateau)","pos":"entity_name: place_name","ref":"Wb 2, 25.7-10; vgl. Gomaà, Besiedlung II, 56 f."}
+{"id":"66730","head":"mꜣꜥ-ḫrw","de":"gerechtfertigt sein; triumphieren","en":"to be justified; to be triumphant","pos":"verb","ref":"Wb 2, 15.1-21"}
+{"id":"67280","head":"mꜣẖ","de":"verbrennen; brennen (vom Herzen, bildl. \"Angst haben\")","en":"to burn up","pos":"verb: verb_3-lit","ref":"Wb 2, 31.8-11; FCD 103; KoptHWb 111"}
+{"id":"67940","head":"mj.tj","de":"Abschrift","en":"copy","pos":"substantive: substantive_masc","ref":"Wb 2, 39.10-11"}
+{"id":"67960","head":"mj.tjt","de":"Gleiches","en":"the like; the same","pos":"substantive: substantive_fem","ref":"Wb 2, 40.4-41.7"}
+{"id":"67961","head":"r-mj.tjt-jr.j","de":"ebenso","en":"likewise","pos":"adverb","ref":"Wb 2, 41.7; vgl. CGG 139"}
+{"id":"68220","head":"mj.tw","de":"Gleicher (wie)","en":"the same as","pos":"substantive","ref":"Wb 2, 40.1-3; FCD 104"}
+{"id":"68330","head":"mjn","de":"heute","en":"today","pos":"adverb","ref":"Wb 2, 43.1-5; vgl. EAG § 753.b; GEG § 205.1"}
+{"id":"68360","head":"mjn.t","de":"tägliche Kost; täglicher Trank","en":"daily fare","pos":"substantive: substantive_fem","ref":"Wb 2, 43.11; FCD 104"}
+{"id":"68460","head":"mjnb","de":"Beil (Werkzeug und Waffe)","en":"ax (tool, weapon)","pos":"substantive: substantive_masc","ref":"Wb 2, 44.7-8; FCD 105"}
+{"id":"69000","head":"mw","de":"Wasser","en":"water","pos":"substantive: substantive_masc","ref":"Wb 2, 50.7-53.1"}
+{"id":"69300","head":"mwt","de":"sterben; tot sein; vergehen","en":"to die; to be dead","pos":"verb: verb_3-lit","ref":"Wb 2, 165.8-166.9; KoptHWb 87"}
+{"id":"69310","head":"mwt","de":"Tod","en":"death; dying","pos":"substantive: substantive_masc","ref":"Wb 2, 166.10-17"}
+{"id":"69540","head":"mmj","de":"Giraffe","en":"giraffe","pos":"substantive: substantive_masc","ref":"Wb 2, 58.14; FCD 106; LÄ II, 600 f."}
+{"id":"69590","head":"mn","de":"bleiben; fortdauern; gefestigt sein; unbeweglich sein","en":"to remain; to endure; to be established","pos":"verb: verb_2-lit","ref":"Wb 2, 60.6-62.26"}
+{"id":"70011","head":"zp-2","de":"zweimal (Betonung vor allem beim Imperativ); sehr, wirklich (Betonung beim Adjektiv etc.)","en":"twice","pos":"substantive","ref":"Wb 3, 437.1-8"}
+{"id":"70140","head":"mjn.t","de":"Landepflock (mobiler Landungspfahl); Pfahl","en":"mooring post; post","pos":"substantive: substantive_fem","ref":"Wb 2, 72.12-73.11"}
+{"id":"70170","head":"mnj.t","de":"Menat-Halskette","en":"menat-necklace","pos":"substantive: substantive_fem","ref":"Wb 2, 75.18-76.3; FCD 108"}
+{"id":"70710","head":"mnmn","de":"sich bewegen; schwanken","en":"to move about; to shift","pos":"verb: verb_4-lit","ref":"Wb 2, 80-81.15; FCD 109"}
+{"id":"70730","head":"mnmn.t","de":"Herde; Vieh","en":"herd; cattle","pos":"substantive: substantive_fem","ref":"Wb 2, 81.17-23; FCD 109"}
+{"id":"71660","head":"Mnṯ.w","de":"Month","en":"Montu","pos":"entity_name: gods_name","ref":"Wb 2, 92.2; LGG III, 319 ff."}
+{"id":"71780","head":"mr","de":"Pyramide","en":"pyramid","pos":"substantive: substantive_masc","ref":"Wb 2, 94.14-16"}
+{"id":"71790","head":"mr","de":"schmerzen; krank sein; leiden","en":"to be ill; to suffer","pos":"verb: verb_2-lit","ref":"Wb 2, 95.1-15; MedWb 376-378"}
+{"id":"71860","head":"mr.w","de":"Angehörige; Haushaltsangehörige; die Weber; Parteien","en":"servants; underlings","pos":"substantive: substantive_masc","ref":"Wb 2, 98.2-6; FCD 111"}
+{"id":"72040","head":"mr.wt","de":"Hörige; Untertanen (Koll.); Weber","en":"meret-serfs; underlings","pos":"substantive: substantive_fem","ref":"Wb 2, 106.11-20; FCD 111"}
+{"id":"72470","head":"mri̯","de":"lieben; wünschen","en":"to love; to wish","pos":"verb: verb_3-inf","ref":"Wb 2, 98.12-100.11"}
+{"id":"72540","head":"mr.yt","de":"Damm; Hafen; Kai","en":"bank; shore; quay","pos":"substantive: substantive_fem","ref":"Wb 2, 109.12-110.3; FCD 112; Laisney, Aménémopé, 60, Anm. 316"}
+{"id":"72650","head":"mrw.t","de":"Liebe; Beliebtheit; Wunsch","en":"love; belovedness","pos":"substantive: substantive_fem","ref":"Wb 2, 102.1-103.10; FCD 111"}
+{"id":"72770","head":"mrr.yt","de":"Klumpen (von Weihrauch)","en":"lumps (of incense)","pos":"substantive: substantive_fem","ref":"Wb 2, 110.14; FCD 112"}
+{"id":"73330","head":"mḥ","de":"Elle (Längenmaß); Ellenstab","en":"cubit; cubit rod","pos":"substantive: substantive_masc","ref":"Wb 2, 120.2-7; Walker, Anatom. Term., 269; vgl. LÄ III, 1209 ff."}
+{"id":"73360","head":"mḥi̯","de":"sich sorgen um","en":"to care for; to be concerned about","pos":"verb: verb_3-inf","ref":"Wb 2, 120.13-16; FCD 113"}
+{"id":"73560","head":"mḥ.tj","de":"nördlich","en":"northern","pos":"adjective: nisbe_adjective_substantive","ref":"Wb 2, 125.10-12"}
+{"id":"73860","head":"mḥ.yt","de":"Nordwind","en":"north wind","pos":"substantive: substantive_fem","ref":"Wb 2, 125.6-8; FCD 114"}
+{"id":"73990","head":"mḥ.w-sj","de":"Sie gehört Unterägypten (Bez. der Krone von U. Äg.)","en":"Belonging-to-Lower-Egypt (Red Crown)","pos":"substantive: substantive_masc","ref":"Wb 2, 125.1-2; vgl. ONB 872; LÄ III, 812"}
+{"id":"74000","head":"mḥ.wj","de":"unterägyptisch; nördlich","en":"Lower Egyptian; northern","pos":"adjective: nisbe_adjective_substantive","ref":"Wb 2, 124.1-7"}
+{"id":"74280","head":"mḫꜣ","de":"in Gleichgewicht bringen; anpassen; gleich sein","en":"to make level; to match; to be like","pos":"verb: verb_3-lit","ref":"Wb 2, 130.14-131.5"}
+{"id":"74700","head":"mz","de":"herbeibringen; herantreten; gehen; sich begeben","en":"to bring; to betake (oneself)","pos":"verb: verb_2-lit","ref":"Wb 2, 135.7-21; Allen, Inflection, 545; Lesko, Dictionary I, 258; Wilson, Ptol. Lexikon, 458 f."}
+{"id":"74750","head":"ms","de":"Kind","en":"child","pos":"substantive: substantive_masc","ref":"Wb 2, 139.1-140.6"}
+{"id":"74950","head":"msi̯","de":"gebären; erzeugen; schaffen","en":"to give birth; to fashion; to create","pos":"verb: verb_3-inf","ref":"Wb 2, 137.4-138.17"}
+{"id":"75090","head":"ms.wt","de":"Abendbrot","en":"supper","pos":"substantive: substantive_fem","ref":"Wb 2, 142.11-16"}
+{"id":"75140","head":"ms.w-nswt","de":"Königskinder (hohe Beamte, kgl. Escorte?); Königsgebährerinnen (?)","en":"royal children (?); those who bear the royal children (?)","pos":"substantive","ref":"Wb 2, 139.7; Baud, Famille royale, 89 ff., 347 f.; vgl. Kaiser, MDAIK, 39, 1983, 270 ff."}
+{"id":"76120","head":"msṯp.t","de":"Sargschlitten; tragbarer Schrein","en":"sled (for transporting coffin or shrine); portable shrine","pos":"substantive: substantive_fem","ref":"Wb 2, 152.9-11; FCD 118; LÄ V, 657"}
+{"id":"76190","head":"msdm.t","de":"schwarze Augenschminke (Bleiglanz)","en":"black eye paint (galena)","pos":"substantive: substantive_fem","ref":"Wb 2, 153.8-15; Harris, Minerals, 174 ff."}
+{"id":"76300","head":"mšꜥ","de":"Truppe; Heer","en":"army; workforce","pos":"substantive: substantive_masc","ref":"Wb 2, 155.2-19"}
+{"id":"76320","head":"mšꜥ","de":"Expedition; Feldzug","en":"expedition","pos":"substantive: substantive_masc","ref":"Wb 2, 156.3; FCD 119"}
+{"id":"77560","head":"mtn","de":"beschenken; versehen (mit etwas); entlohnen","en":"to reward; to recompense","pos":"verb: verb_3-lit","ref":"Wb 2, 170.11-12; FCD 121; Wilson, Ptol. Lexikon, 475 f."}
+{"id":"77640","head":"mtr","de":"zugegen sein; bezeugen; unterweisen","en":"to be present; to witness; to instruct","pos":"verb: verb_3-lit","ref":"Wb 2, 171.9-20; FCD 121; Wilson, Ptol. Lexikon, 476; KoptHWb 103, 521"}
+{"id":"77770","head":"mtr.w","de":"Zeugnis","en":"testimony","pos":"substantive: substantive_masc","ref":"Wb 2, 172.18; vgl. FCD 121"}
+{"id":"77860","head":"mṯꜣ","de":"herausfordern","en":"to challenge","pos":"verb: verb_3-lit","ref":"Wb 2, 175.8; FCD 121"}
+{"id":"77970","head":"mṯn","de":"Führer (auf dem Weg)","en":"guide","pos":"substantive: substantive_masc","ref":"Wb 2, 176.9-10; FCD 122"}
+{"id":"78140","head":"mdwi̯","de":"sprechen; reden; (über etwas) schlecht reden; fordern","en":"to speak; to claim","pos":"verb: verb_4-inf","ref":"Wb 2, 179.2-28, 180.2; Allen, Inflection, 582; FCD 122; KoptHWb 104"}
+{"id":"78150","head":"mdw","de":"Wort; Rede; Angelegenheit","en":"word; speech","pos":"substantive: substantive_masc","ref":"Wb 2, 180.4-12"}
+{"id":"78870","head":"n","de":"[Präposition]","en":"[preposition]","pos":"preposition","ref":"Wb 2, 193.3-194.7; EAG § 757; GEG § 164; ENG §§ 599 ff.; CGG 97 ff."}
+{"id":"79090","head":"nn-wn","de":"es existiert nicht (Negation)","en":"there is (are) not","pos":"particle","ref":"Wb 1, 308.8-9; Schenkel, Einf., 86; ENG § 756; JWSpG § 337"}
+{"id":"79250","head":"n-n.tjt","de":"denn; weil (Konjunktion)","en":"because","pos":"particle","ref":"Wb 2, 194.6; 354.18; GEG § 223; Schenkel, Einf., 289"}
+{"id":"79450","head":"n-zp","de":"niemals; [Negationswort]","en":"never; [negative word]","pos":"particle","ref":"Wb 2, 195.11; 3, 438.14; EAG 616 (Index); GEG § 456; Satzinger, Neg. Konstruktionen, §§ 22-23"}
+{"id":"80016","head":"n","de":"wir; uns [Enkl. Pron. pl.1.c]","en":"we (depen. pron., 1st per. pl.)","pos":"pronoun: personal_pronoun","ref":"Wb 2, 194-195.4; EAG § 166; GEG § 43; Schenkel, Einf., 107; ENG § 89; Junge, Näg. Gr., 80"}
+{"id":"80210","head":"njs","de":"rufen; berechnen (math.)","en":"to call upon; to reckon (math.)","pos":"verb: verb_3-lit","ref":"Wb 2, 204.1-19"}
+{"id":"80310","head":"njtjt","de":"zögern; hindern (zu tun)","en":"to hesitate; to hinder","pos":"verb: verb_5-lit","ref":"Wb 2, 205.18-19; FCD 126"}
+{"id":"80760","head":"nw","de":"schwach sein (der Arme)","en":"to be weak","pos":"verb: verb_2-lit","ref":"Wb 2, 217.13"}
+{"id":"80890","head":"nʾ.t","de":"Dorf; Stadt","en":"town; city","pos":"substantive: substantive_fem","ref":"Wb 2, 210.6-212.4"}
+{"id":"80940","head":"Nw.t","de":"Nut","en":"Nut","pos":"entity_name: gods_name","ref":"Wb 2, 214.3-14; LGG III, 535 ff."}
+{"id":"81240","head":"nw.y","de":"Wasser (allg.); Gewässer; Flut","en":"water (gen.); (flood) water(s)","pos":"substantive: substantive_masc","ref":"Wb 2, 221.3-13; FCD 127; Lesko, Dictionary II, 11; Wilson, Ptol. Lexikon, 496"}
+{"id":"81260","head":"nw.yt","de":"Wasser; Flut; Welle","en":"water; flood; wave","pos":"substantive: substantive_fem","ref":"Wb 2, 221.14-19; FCD 127"}
+{"id":"81650","head":"nb","de":"Herr; Besitzer (von etwas)","en":"lord; master; possessor (owner)","pos":"substantive: substantive_masc","ref":"Wb 2, 227.5-230.14"}
+{"id":"81660","head":"nb","de":"jeder; alle; irgendein","en":"every; all","pos":"adjective","ref":"Wb 2, 234.3-236.5; EAG § 349; GEG § 48; Schenkel, Einf., 94; Junge, Näg. Gr., 370; JWSpG § 150"}
+{"id":"81680","head":"nbw","de":"Gold","en":"gold","pos":"substantive: substantive_masc","ref":"Wb 2, 237.6-239.13; Harris, Minerals, 32 ff."}
+{"id":"81690","head":"nbw","de":"das Gold (Tjenenet u.a. )","en":"Gold (Hathor)","pos":"epitheton_title: epith_god","ref":"Wb 2, 239.3-6; LGG IV, 178 f."}
+{"id":"82080","head":"nb.t-p.t","de":"Herrin des Himmels (Hathor, Isis u.a.)","en":"mistress of heaven (Hathor)","pos":"epitheton_title: epith_god","ref":"Wb 1, 491.1-3; LGG IV, 49"}
+{"id":"82230","head":"nb.t-r-ḏr","de":"Allherrin","en":"mistress of all","pos":"epitheton_title: epith_god","ref":"Wb 2, 232-233.5; FCD 129; LGG IV, 170"}
+{"id":"83280","head":"nf","de":"Böses; Unrecht","en":"wrong; wrong-doing","pos":"substantive: substantive_masc","ref":"Wb 2, 252.1-2"}
+{"id":"83400","head":"nfꜥ","de":"vertreiben; (sich) davonmachen","en":"to take out; to remove","pos":"verb: verb_3-lit","ref":"Wb 2, 252.4-6"}
+{"id":"83510","head":"nfr","de":"Gutes","en":"good","pos":"substantive: substantive_masc","ref":"Wb 2, 258.11-17"}
+{"id":"83680","head":"nfr.t","de":"Gutes; gute Sache","en":"what is good","pos":"substantive: substantive_fem","ref":"Wb 2, 259.3-9"}
+{"id":"83950","head":"nft","de":"lösen; lockern","en":"to slacken; to loosen","pos":"verb: verb_3-lit","ref":"Wb 2, 263.3; MedWb 461; FCD 132"}
+{"id":"83960","head":"nftft","de":"wegrennen; wegspringen","en":"to leap (away)","pos":"verb: verb_5-lit","ref":"Wb 2, 263.4"}
+{"id":"84130","head":"nmj","de":"durchfahren; fahren","en":"to traverse; to travel","pos":"verb: verb_3-lit","ref":"Wb 2, 265.5-13; FCD 133"}
+{"id":"84140","head":"nmj","de":"brüllen","en":"to shout","pos":"verb: verb_3-lit","ref":"Wb 2, 265.16-17; FCD 133"}
+{"id":"84190","head":"nmj.w-šꜥ","de":"Nomaden (\"Sandläufer\")","en":"nomads (lit. sandfarers)","pos":"substantive","ref":"Wb 2, 265.15; FCD 133"}
+{"id":"84510","head":"nmt.t","de":"das Schreiten; Gang","en":"stride; course","pos":"substantive: substantive_fem","ref":"Wb 2, 271.1-18; FCD 133"}
+{"id":"84900","head":"nn.yw","de":"die Müden (Bez. für die Toten)","en":"inert ones (the dead)","pos":"substantive: substantive_masc","ref":"Wb 2, 275.15; FCD 134"}
+{"id":"84930","head":"nw","de":"Wasser (allg.); Ozean, Nil","en":"water","pos":"substantive: substantive_masc","ref":"Wb 2, 215.7-12"}
+{"id":"85420","head":"nh.w","de":"Verlust; Verminderung","en":"loss; lack","pos":"substantive: substantive_masc","ref":"Wb 2, 281.1-4; FCD 135"}
+{"id":"85580","head":"nhm","de":"jauchzen; jubeln","en":"to rejoice","pos":"verb: verb_3-lit","ref":"Wb 2, 285.7-18"}
+{"id":"85880","head":"nḥ","de":"Bitte","en":"request; prayer","pos":"substantive: substantive_masc","ref":"Wb 2, 289.11; FCD 136"}
+{"id":"86210","head":"nḥb.t","de":"Nacken; Hals","en":"neck; nape of the neck","pos":"substantive: substantive_fem","ref":"Wb 2, 292.9-16; Walker, Anatom. Term., 271"}
+{"id":"86430","head":"nḥm","de":"fortnehmen; retten","en":"to take away; to rescue","pos":"verb: verb_3-lit","ref":"Wb 2, 295.12-297.4"}
+{"id":"86570","head":"nḥḥ","de":"Ewigkeit","en":"eternity","pos":"substantive: substantive_masc","ref":"Wb 2, 299.2-302.9"}
+{"id":"86750","head":"nḥḏ.t","de":"Zahn","en":"fang(s); tooth (teeth)","pos":"substantive: substantive_fem","ref":"Wb 2, 304.5-8; Walker, Anatom. Term., 271"}
+{"id":"87560","head":"nḫt","de":"stark sein; stärken; schützen","en":"to be strong; to strengthen","pos":"verb: verb_3-lit","ref":"Wb 2, 314.6-315.4"}
+{"id":"87580","head":"nḫt","de":"Starker","en":"strong one","pos":"substantive: substantive_masc","ref":"Wb 2, 318.1-6"}
+{"id":"88030","head":"ns.wt","de":"[ein Speer]","en":"javelin","pos":"substantive: substantive_fem","ref":"Wb 2, 324.17; FCD 139"}
+{"id":"88040","head":"nswt","de":"König von Oberägypten; König; König (Thronname der Königstitulatur)","en":"king; king of Upper Egypt","pos":"substantive","ref":"Wb 2, 325.1-329.10"}
+{"id":"88060","head":"nswt-bj.tj","de":"König von Ober- und Unterägypten; König von OÄg. u. UÄg. (Thronname der Königstitulatur)","en":"king of Upper and Lower Egypt","pos":"substantive","ref":"Wb 2, 330.5-332.7; Beckerath, Königsnamen, 1 ff."}
+{"id":"88090","head":"nsw.yt","de":"Königsherrschaft","en":"kingship","pos":"substantive: substantive_fem","ref":"Wb 2, 332.13-333.21"}
+{"id":"88790","head":"nšn.j","de":"Wut; Unwetter","en":"storm; rage","pos":"substantive: substantive_masc","ref":"Wb 2, 341.1-16"}
+{"id":"89040","head":"nqꜥ.wt","de":"geritze (reife) Sykomorenfrüchte","en":"notched sycamore fig","pos":"substantive: substantive_fem","ref":"Wb 2, 343.8-12; DrogWb 317 f."}
+{"id":"89590","head":"ngꜣ.w","de":"Langhornrind","en":"long-horned cattle","pos":"substantive: substantive_masc","ref":"Wb 2, 349.1-5; FCD 141"}
+{"id":"89760","head":"n.tjt","de":"Das, was ist; Seiendes","en":"that which is (exists)","pos":"substantive: substantive_fem","ref":"Wb 2, 354.1-11; EAG §§ 1056, 1063; JWSpG § 244 (b); OMG § 148"}
+{"id":"89780","head":"n.t-pw","de":"es ist der Fall, dass; es stimmt (in Rechnungen)","en":"it is the case that; exactly (math.)","pos":"substantive","ref":"Wb 2, 351.1-2"}
+{"id":"89850","head":"n.tj","de":"der welcher (Relativpronomen)","en":"the one who; which (relative pron.)","pos":"pronoun: relative_pronoun","ref":"Wb 2, 351.8-352.22; EAG §§ 1053-1063; GEG § 199; Schenkel; Einf., 284; JWSpG § 243"}
+{"id":"89890","head":"n.tjw","de":"Die welche sind; die Seienden; die Habenden","en":"those who are (exist)","pos":"substantive: substantive_masc","ref":"Wb 2, 355.7-10; JWSpG § 244 (b)"}
+{"id":"90020","head":"jntf","de":"er [Selbst.Pron. sg.3.m.]","en":"he (indepen. pron., 3rd per. masc. sing.)","pos":"pronoun: personal_pronoun","ref":"Wb 2, 356.3-5; EAG § 172; GEG § 64; Schenkel, Einf., 109; ENG § 99; Junge, Näg. Gr., 175"}
+{"id":"90120","head":"jntk","de":"du [Selbst.Pron. sg.2.m.]","en":"you (indepen. pron., 2nd per. masc. sing.)","pos":"pronoun: personal_pronoun","ref":"Wb 2, 357.2-3; EAG § 172; GEG § 64; Schenkel, Einf., 109"}
+{"id":"90260","head":"nṯr","de":"Gott","en":"god","pos":"substantive: substantive_masc","ref":"Wb 2, 358.1-360.14"}
+{"id":"90360","head":"nṯr-ꜥꜣ","de":"der große Gott (Gott); der große Gott (König)","en":"great god","pos":"epitheton_title: epith_god","ref":"Wb 2, 361.1-7; LGG IV, 395 ff."}
+{"id":"90390","head":"nṯr-nfr","de":"der vollkommene Gott (König); der vollkommene Gott (Gott)","en":"perfect god (kings); perfect god (divinity)","pos":"epitheton_title: epith_king","ref":"Wb 2, 361.10-362.3; LGG IV, 428 f."}
+{"id":"90910","head":"nḏ","de":"fragen; beraten","en":"to ask for (advice); to consult","pos":"verb: verb_2-lit","ref":"Wb 2, 370-371.14; Allen, Inflection, 546; FCD 143"}
+{"id":"91230","head":"nḏꜣ","de":"verdursten (?); ersticken (?)","en":"to parch (with thirst)","pos":"verb: verb_3-lit","ref":"Wb 2, 377.5; FCD 144; KoptHWb 441"}
+{"id":"91600","head":"nḏnḏ","de":"fragen; beraten","en":"to consult (with someone); to ask (for advice)","pos":"verb: verb_4-lit","ref":"Wb 2, 382.1-9; FCD 144"}
+{"id":"91770","head":"nḏs","de":"Kleiner, Geringer; der Jüngere; Kleiner (Apposition bei Personennamen)","en":"junior; commoner","pos":"substantive: substantive_masc","ref":"Wb 2, 385.5-13"}
+{"id":"91900","head":"r","de":"[Präposition]","en":"[preposition]","pos":"preposition","ref":"Wb 2, 386.6-388.4; EAG § 760; GEG § 163; ENG § 610; CGG 95 ff."}
+{"id":"91930","head":"r-ꜣw","de":"ganz, insgesamt","en":"entire","pos":"preposition","ref":"Wb 1, 4.12-13; GEG § 100.3"}
+{"id":"92280","head":"r-ḫnt","de":"heraus; vorwärts","en":"outward; forward","pos":"adverb","ref":"Wb 3, 303.6-7; GEG § 205.3"}
+{"id":"92500","head":"r-ḏr","de":"ganz; gesamt","en":"all; entire","pos":"preposition","ref":"Wb 5, 589.6-591.8; GEG § 100"}
+{"id":"92560","head":"rʾ","de":"Mund","en":"mouth","pos":"substantive: substantive_masc","ref":"Wb 2, 389.1-390.9"}
+{"id":"92830","head":"rʾ-wꜣ.t","de":"Wegmündung; Weg; Nähe; Nachbarschaft","en":"opening of a road, way, path, neighbourhood","pos":"substantive","ref":"Wb 2, 396.6-11; FCD 146; Wilson, Ptol. Lexikon, 572 f."}
+{"id":"92880","head":"rʾ-pḏ.t","de":"Bogenkämpfer (?); Bogenkampf (?)","en":"foreigner (?); archery (?); conflict (?)","pos":"substantive","ref":"Wb 2, 397.9; FCD 146; vgl. Wilson, Ptol. Lexikon, 573"}
+{"id":"92900","head":"rʾ-n-km.t","de":"ägyptische Sprache","en":"language of Egypt","pos":"substantive","ref":"Wb 5, 127.15"}
+{"id":"93150","head":"rʾ-ḏꜣ.w","de":"Kampf; Kampfplatz","en":"mellay; battlefield","pos":"substantive","ref":"Wb 2, 399.7; FCD 147; vgl. Wilson, Ptol. Lexikon, 573"}
+{"id":"93540","head":"rwi̯","de":"fortgehen; verlassen; vertreiben","en":"to go away; to expel; to drive off","pos":"verb: verb_3-inf","ref":"Wb 2, 406.2-407.4"}
+{"id":"93780","head":"rwḏ","de":"fest sein; dauern; tüchtig sein","en":"to be firm; to prosper; to succeed","pos":"verb: verb_3-lit","ref":"Wb 2, 410.13-412.9; FCD 148"}
+{"id":"93790","head":"rwḏ","de":"Festigkeit; Tüchtigkeit","en":"firmness; strength","pos":"substantive: substantive_masc","ref":"Wb 2, 412.10-12; FCD 148"}
+{"id":"93800","head":"rwḏ","de":"Grabschacht","en":"stairway; tomb shaft","pos":"substantive","ref":"Wb 2, 413.3; FCD 148"}
+{"id":"94060","head":"jr.j-pꜥ.t","de":"Iri-pat (Rangtitel); Nobler","en":"hereditary prince; nobleman","pos":"epitheton_title: title","ref":"Wb 2, 415.15-416.6; Jones, Titles OK, no. 1157"}
+{"id":"94070","head":"jr.jt-pꜥ.t","de":"Fürstin","en":"hereditary princess","pos":"epitheton_title: title","ref":"Wb 2, 416.7-9; Jones, Titles OK, no. 1247"}
+{"id":"94160","head":"rm","de":"Fisch (allg.)","en":"fish (gen.)","pos":"substantive: substantive_masc","ref":"Wb 2, 416.12-17"}
+{"id":"94530","head":"rmṯ","de":"Mensch; Mann","en":"human being; man","pos":"substantive: substantive_masc","ref":"Wb 2, 421.9-424.14"}
+{"id":"94580","head":"rmṯ.w-nb","de":"alle Leute","en":"all people","pos":"substantive","ref":"Wb 2, 424.13-14"}
+{"id":"94700","head":"rn","de":"Name","en":"name","pos":"substantive: substantive_masc","ref":"Wb 2, 425.1-428.19"}
+{"id":"94920","head":"rnp.t","de":"Jahr","en":"year","pos":"substantive: substantive_fem","ref":"Wb 2, 429-432.5"}
+{"id":"95000","head":"rnpi̯","de":"jung sein; jung werden; verjüngen","en":"to be young; to become young (again)","pos":"verb: verb_4-inf","ref":"Wb 2, 432.11-434.8; vgl. Allen, Inflection, 583; FCD 150"}
+{"id":"95220","head":"rnn.wt","de":"Jubel","en":"joy; exultation","pos":"substantive: substantive_fem","ref":"Wb 2, 435.11; FCD 150"}
+{"id":"95620","head":"rḫ","de":"wissen; kennen; erkennen; wissen dass (mit Verbform)","en":"to know; to learn","pos":"verb: verb_2-lit","ref":"Wb 2, 442.7-445.7"}
+{"id":"95740","head":"jr.j-jḫ.t-nswt","de":"Verwalter des Königsvermögens","en":"custodian of the king's property","pos":"epitheton_title: title","ref":"Wb 2, 446.9-447.3; Jones, Titles OK, no. 1206"}
+{"id":"95820","head":"rḫ.yt","de":"Volk; Untertanen; Menschen","en":"common folk; humankind; subjects (of the king)","pos":"substantive: substantive_fem","ref":"Wb 2, 447.9-448.2; AEO I, 98* ff."}
+{"id":"96010","head":"rs.j","de":"südlich","en":"southern","pos":"adjective: nisbe_adjective_substantive","ref":"Wb 2, 452.7-16"}
+{"id":"96030","head":"rsj","de":"sehr; durchaus","en":"entirely; quite; at all","pos":"adverb","ref":"Wb 2, 453.16-18; GEG § 205.1; ENG § 595"}
+{"id":"96130","head":"rs.wt","de":"Traum (\"Wachen (im Schlaf)\")","en":"awakening; dream","pos":"substantive: substantive_fem","ref":"Wb 2, 452.1-4; FCD 152"}
+{"id":"96210","head":"ršu̯","de":"sich freuen","en":"to rejoice","pos":"verb: verb_3-inf","ref":"Wb 2, 454.1-12; vgl. FCD 153; Lesko, Dictionary II, 71"}
+{"id":"96590","head":"Rṯn.w","de":"Retjenu (Syrien-Palästina)","en":"Retjenu (Syria-Palestine)","pos":"entity_name: place_name","ref":"Wb 2, 460.10-15"}
+{"id":"96600","head":"rd","de":"Fuß; (unteres) Bein; Fußspur","en":"foot; footprint","pos":"substantive: substantive_masc","ref":"Wb 2, 461.1-462.15; Walker, Anatom. Term., 271"}
+{"id":"97350","head":"hꜣi̯","de":"herabsteigen; fallen; zu Fall kommen","en":"to descend; to fall; to strike","pos":"verb: verb_3-inf","ref":"Wb 2, 472.3-474.25"}
+{"id":"97580","head":"hꜣb","de":"aussenden","en":"to send","pos":"verb: verb_3-lit","ref":"Wb 2, 479.13-481.1"}
+{"id":"97780","head":"hy","de":"Jauchzen; Jubel","en":"joy; gladness","pos":"substantive: substantive_masc","ref":"Wb 2, 483.1-13; FCD 157"}
+{"id":"97940","head":"hwhw","de":"davonlaufen","en":"to scurry away","pos":"verb: verb_4-lit","ref":"Wb 2, 485.1; FCD 158"}
+{"id":"99060","head":"hrw","de":"Tag","en":"day","pos":"substantive: substantive_masc","ref":"Wb 2, 498-500.24"}
+{"id":"99620","head":"hd","de":"Angriff","en":"assault","pos":"substantive: substantive_masc","ref":"Wb 2, 505.13-14; FCD 160; Lesko, Dictionary II, 89"}
+{"id":"99790","head":"ḥw.t","de":"größeres Haus; Gut; Tempel; Grab","en":"(larger) house; estate (administrative unit); temple (\"mansion\")","pos":"substantive: substantive_fem","ref":"Wb 3, 1.4-3.5"}
+{"id":"99960","head":"Ḥw.t-Ḥr.w","de":"Hathor","en":"Hathor","pos":"entity_name: gods_name","ref":"Wb 3, 5.11; LGG V, 75 ff."}
+{"id":"100310","head":"ḥꜣ.t","de":"Vorderseite; Anfang; Bestes; Spitze","en":"forepart; beginning; foremost; best","pos":"substantive: substantive_fem","ref":"Wb 3, 19.2-22.3"}
+{"id":"100400","head":"ḥꜣ.tj","de":"Herz","en":"heart","pos":"substantive","ref":"Wb 3, 26-27.19"}
+{"id":"100450","head":"ḥꜣ.tjt","de":"vorderes Tau","en":"prow rope","pos":"substantive: substantive_fem","ref":"Wb 3, 28.5-7; Jones, Naut. Titles, 174 (98)"}
+{"id":"100520","head":"ḥꜣ.tj-ꜥ","de":"Hatia (Rangtitel); Bürgermeister","en":"count; nomarch; mayor","pos":"epitheton_title: title","ref":"Wb 3, 25.7-26.2; Jones, Titles OK, no. 1858"}
+{"id":"100790","head":"ḥꜣ.yt","de":"Nacktheit","en":"nakedness","pos":"substantive: substantive_fem","ref":"Wb 3, 14.6; FCD 161"}
+{"id":"101000","head":"ḥꜣꜥ.yt","de":"Aufruhr","en":"turmoil","pos":"substantive: substantive_fem","ref":"Wb 3, 30.1-2; FCD 162; Wilson, Ptol. Lexikon, 614"}
+{"id":"101060","head":"ḥꜣ.w","de":"Zuwachs; Vermehrung; Übermaß","en":"increase; surplus","pos":"substantive: substantive_masc","ref":"Wb 3, 16.7-18.4"}
+{"id":"101520","head":"ḥꜣq","de":"erbeuten; erobern","en":"to plunder; to capture","pos":"verb: verb_3-lit","ref":"Wb 3, 32.14-33.5; FCD 163"}
+{"id":"101930","head":"ḥjḥj","de":"suchen","en":"to seek","pos":"verb: verb_4-lit","ref":"Wb 3, 151.3-152.4; Allen, Inflection, 578; vgl. GEG § 285"}
+{"id":"101990","head":"ḥꜥw","de":"Flotte; Lastschiffe","en":"fleet; cargo boat","pos":"substantive: substantive_masc","ref":"Wb 3, 39.14; FCD 164; Jones, Naut. Titles, 141 (50)"}
+{"id":"102060","head":"ḥꜥi̯","de":"jubeln; erfreuen","en":"to rejoice; to be happy","pos":"verb: verb_3-inf","ref":"Wb 3, 40.2-41.2"}
+{"id":"102450","head":"ḥw.w","de":"[eine Rinderart (Stiere)]; Vieh (allg.)","en":"(class of) bulls; cattle (gen.)","pos":"substantive: substantive_masc","ref":"Wb 3, 45.2; FCD 165"}
+{"id":"103270","head":"ḥwtf","de":"berauben; rauben","en":"to rob; to plunder","pos":"verb: verb_4-lit","ref":"Wb 3, 56.17-57.3; FCD 166"}
+{"id":"103320","head":"ḥꜣbi̯","de":"trauern (um)","en":"to mourn","pos":"verb: verb_4-inf","ref":"Wb 3, 61.14; FCD 167; vgl. ONB 570, Anm. 456"}
+{"id":"103740","head":"ḥbs","de":"bekleiden; verhüllen","en":"to clothe; to cover","pos":"verb: verb_3-lit","ref":"Wb 3, 64.3-65.17"}
+{"id":"103750","head":"ḥbs","de":"Kleid; Hülle; Tuch","en":"garment; clothing","pos":"substantive: substantive_masc","ref":"Wb 3, 65.18-66.12"}
+{"id":"104220","head":"ḥpt","de":"Umarmung; Arm voll","en":"embrace; armful","pos":"substantive: substantive_masc","ref":"Wb 3, 71.14-15; FCD 168"}
+{"id":"104230","head":"ḥpt","de":"umarmen; umfassen","en":"to embrace; to enclose","pos":"verb: verb_3-lit","ref":"Wb 3, 71.16-72.8"}
+{"id":"104390","head":"ḥfꜣ.w","de":"Schlange (allg.)","en":"snake (gen.)","pos":"substantive: substantive_masc","ref":"Wb 3, 72.14-20"}
+{"id":"104600","head":"ḥm","de":"aber; wahrlich; [enkl.Partikel]","en":"","pos":"particle: particle_enclitic","ref":"Wb 3, 78.16-19; EAG §§ 839 f.; GEG § 253"}
+{"id":"104690","head":"ḥm","de":"Majestät","en":"majesty (of the king, of a god)","pos":"substantive: substantive_masc","ref":"Wb 3, 91.1-92.11"}
+{"id":"104730","head":"ḥm.t","de":"Frau; Ehefrau","en":"woman; wife","pos":"substantive: substantive_fem","ref":"Wb 3, 76.16-77.19"}
+{"id":"105020","head":"ḥm.t-ṯꜣy","de":"verheiratete Frau (\"bemannte Frau\")","en":"married woman; concubine","pos":"substantive","ref":"Wb 3, 77.16"}
+{"id":"105300","head":"ḥmw","de":"Steuerruder","en":"steering oar","pos":"substantive: substantive_masc","ref":"Wb 3, 80.16-81.10; KoptHWb 377, 566"}
+{"id":"105480","head":"ḥmw.w","de":"Kunstfertiger; Handwerker; Schreiner","en":"craftsman; carpenter","pos":"substantive: substantive_masc","ref":"Wb 3, 83.5-84.8; FCD 170; ONB 100, Anm. 477; KoptHWb 641"}
+{"id":"105780","head":"ḥmsi̯","de":"sitzen; sich setzen; besetzen; wohnen","en":"to sit; to sit down; to occupy","pos":"verb: verb_4-inf","ref":"Wb 3, 96.13-98.22"}
+{"id":"106120","head":"ḥn.tj","de":"Bereich; Frist; Ende (des Himmels); Ewigkeit","en":"ends; limits","pos":"substantive: substantive_masc","ref":"Wb 3, 105.10-106.16; FCD 171"}
+{"id":"106240","head":"ḥnꜥ","de":"dabei; damit","en":"therewith","pos":"adverb","ref":"Wb 3, 111.5; EAG § 751; ENG § 592"}
+{"id":"107240","head":"ḥnk.yt","de":"Bett; Bettauflage","en":"bed; bed linens (?)","pos":"substantive: substantive_fem","ref":"Wb 3, 119.14-120.2"}
+{"id":"107500","head":"Ḥr.w","de":"Horus","en":"Horus","pos":"entity_name: gods_name","ref":"Wb 3, 122-123.13; LGG V, 231 ff."}
+{"id":"107510","head":"ḥr","de":"Gesicht; Ansicht; Aufmerksamkeit; Vorderseite","en":"face; sight","pos":"substantive: substantive_masc","ref":"Wb 3, 125.6-127.14"}
+{"id":"107520","head":"ḥr","de":"[Präposition]","en":"[preposition]","pos":"preposition","ref":"Wb 3, 131.1-132.23; EAG § 765; GEG § 165; CGG 99 ff."}
+{"id":"107640","head":"ḥr.t","de":"Grabanlage; Nekropole","en":"tomb; necropolis","pos":"substantive: substantive_fem","ref":"Wb 3, 143.13-19; FCD 175"}
+{"id":"108180","head":"ḥr-zj-jšst","de":"warum?","en":"why?","pos":"pronoun","ref":"Wb 3, 425.5; 1, 135.12; GEG § 500.4"}
+{"id":"108310","head":"ḥr.j","de":"Oberster; Vorgesetzter","en":"supervisor; chieftain","pos":"substantive: substantive_masc","ref":"Wb 3, 141.14-142.2"}
+{"id":"108390","head":"ḥr.yt","de":"Schrecken","en":"fear; dread","pos":"substantive: substantive_fem","ref":"Wb 3, 147.14-148.12; FCD 176"}
+{"id":"108540","head":"ḥr.j-jb","de":"in der Mitte befindliche(r); mittlerer (attributiv)","en":"being in the middle","pos":"adjective: nisbe_adjective_preposition","ref":"Wb 3, 137.19-138.6"}
+{"id":"109620","head":"ḥzi̯","de":"loben; begünstigen","en":"to praise; to favor","pos":"verb: verb_3-inf","ref":"Wb 3, 154.2-155.25"}
+{"id":"109640","head":"ḥzi̯","de":"sich begeben; (jmdn.) heranbringen; entgegentreten (feindlich)","en":"to turn back; to turn away (the evil-doer)","pos":"verb: verb_3-inf","ref":"Wb 3, 159.4-14; FCD 177"}
+{"id":"109800","head":"ḥzw.t","de":"Gunst; Belohnung","en":"favor; praise","pos":"substantive: substantive_fem","ref":"Wb 3, 157.8-158.12"}
+{"id":"110340","head":"ḥqꜣ","de":"herrschen; beherrschen","en":"to rule; to govern","pos":"verb: verb_3-lit","ref":"Wb 3, 170.5-21"}
+{"id":"110360","head":"ḥqꜣ","de":"Herrscher; Oberhaupt; Patron","en":"ruler; chief","pos":"substantive: substantive_masc","ref":"Wb 3, 170.23-173.2; vgl. Jones, Titles OK, no. 2426"}
+{"id":"110560","head":"ḥqr","de":"Hunger","en":"hunger","pos":"substantive: substantive_masc","ref":"Wb 3, 175.4-5"}
+{"id":"110860","head":"ḥkn.w","de":"Lobpreis","en":"praise","pos":"substantive: substantive_masc","ref":"Wb 3, 179.6-19"}
+{"id":"110870","head":"ḥkn.w","de":"[eines der sieben heiligen Öle]","en":"[a sacred oil]","pos":"substantive: substantive_masc","ref":"Wb 3, 180.5-7; Koura, Öle, 40f., 173 ff."}
+{"id":"111230","head":"ḥtp","de":"zufrieden sein; ruhen; untergehen; zufriedenstellen; sich sättigen","en":"to be pleased; to be content; to make content; to set (of the sun)","pos":"verb: verb_3-lit","ref":"Wb 3, 188.2-192.10"}
+{"id":"111250","head":"ḥtp","de":"Gnade","en":"mercy","pos":"substantive: substantive_masc","ref":"Wb 3, 194.7-9"}
+{"id":"112200","head":"ḥdb","de":"niederwerfen; daliegen; anhalten","en":"to overthrow; to prostrate; to halt (at)","pos":"verb: verb_3-lit","ref":"Wb 3, 205.8-17; FCD 181"}
+{"id":"112301","head":"ḥḏ","de":"weiß sein; hell sein","en":"to be white; to be bright","pos":"verb: verb_2-lit","ref":"Wb 3, 207.17-208.6"}
+{"id":"112420","head":"ḥḏ.t","de":"Weißes (Stoff, Kleidung)","en":"white cloth; white clothing","pos":"substantive: substantive_fem","ref":"Wb 3, 210.16-18, FCD 181"}
+{"id":"113020","head":"ḫ.t","de":"Feuer; Flamme","en":"fire; flame","pos":"substantive: substantive_fem","ref":"Wb 3, 217.10-218.13"}
+{"id":"113070","head":"ḫw","de":"Einzigartigkeit; besonderer Charakter","en":"oneness; uniqueness","pos":"substantive: substantive_masc","ref":"Wb 3, 216.3-13; FCD 186; vgl. Wilson, Ptol. Lexikon, 710"}
+{"id":"113750","head":"ḫꜣwj","de":"Abend; Nacht","en":"night; evening","pos":"substantive: substantive_masc","ref":"Wb 3, 225.17-226.5"}
+{"id":"114010","head":"ḫꜣm","de":"beugen; sich verbeugen","en":"to bend (the arm); to bow down","pos":"verb: verb_3-lit","ref":"Wb 3, 231.2-12; FCD 184"}
+{"id":"114170","head":"ḫꜣḫ","de":"schnell sein; schnell gehen","en":"to come in haste; to be fast","pos":"verb: verb_3-lit","ref":"Wb 3, 232.18-233.15; FCD 185"}
+{"id":"114300","head":"ḫꜣs.t","de":"Bergland; Fremdland; Wüste","en":"hill-country; foreign land; desert","pos":"substantive: substantive_fem","ref":"Wb 3, 234.7-235.21"}
+{"id":"114680","head":"ḫꜥ.w","de":"Geräte (allg.); Waffen; Grabausstattung","en":"equipment (weapons, tackle, for the tomb); implements (gen.)","pos":"substantive: substantive_masc","ref":"Wb 3, 243.3-15; FCD 186"}
+{"id":"115270","head":"ḫwzi̯","de":"stampfen; aufbauen","en":"to pound; to build","pos":"verb: verb_4-inf","ref":"Wb 3, 248.4-249.5; FCD 186"}
+{"id":"115920","head":"ḫbz.wt","de":"Bart (der Götter)","en":"divine beard","pos":"substantive: substantive_fem","ref":"Wb 3, 255.13-14; FCD 187"}
+{"id":"116050","head":"ḫpi̯","de":"gehen; wandeln; treffen","en":"to travel; to encounter (someone)","pos":"verb: verb_3-inf","ref":"Wb 3, 258.3-16"}
+{"id":"116270","head":"ḫpr.t","de":"Ereignis; Werdendes; Gewordenes","en":"event (lit. that which happens); that which comes into being","pos":"substantive: substantive_fem","ref":"Wb 3, 263.2; vgl. FCD 188; vgl. ONB 196"}
+{"id":"116430","head":"ḫpš","de":"Vorderschenkel; Schenkel (allg.); Arm","en":"foreleg; thigh","pos":"substantive: substantive_masc","ref":"Wb 3, 268.4-8"}
+{"id":"116761","head":"ḫft","de":"[Präposition]","en":"[preposition]","pos":"preposition","ref":"Wb 3, 274.3-4,15-16,21; EAG § 766; GEG § 169; CGG 103"}
+{"id":"116790","head":"ḫft-ḥr","de":"vor; gegenüber von (lok.)","en":"in front of; opposite (spatial)","pos":"preposition","ref":"Wb 3, 275.13-16; EAG § 793; GEG § 178"}
+{"id":"116860","head":"ḫm","de":"staubtrocken sein","en":"to be dry (as dust)","pos":"verb: verb_2-lit","ref":"Wb 3, 277.12-13; FCD 190; MedWb 656"}
+{"id":"116910","head":"ḫm","de":"nicht wissen; negieren","en":"to not know; to be ignorant of","pos":"verb: verb_2-lit","ref":"Wb 3, 278.5-280.5; Allen, Inflection, 546; ONB 196"}
+{"id":"117340","head":"ḫmt","de":"bedenken; planen","en":"to plan; to intend","pos":"verb: verb_3-lit","ref":"Wb 3, 285.5-11; FCD 191"}
+{"id":"117680","head":"ḫni̯","de":"niederschweben; sich niederlassen; Halt machen","en":"to alight; to stop; to rest","pos":"verb: verb_3-inf","ref":"Wb 3, 287.3-288.3"}
+{"id":"117690","head":"ḫni̯","de":"tanzen; musizieren","en":"to make music","pos":"verb: verb_3-inf","ref":"Wb 3, 288.7; FCD 192; Van der Molen, Dictionary of Coffin Texts, 391"}
+{"id":"118260","head":"ḫnms","de":"Freund","en":"friend","pos":"substantive: substantive_masc","ref":"Wb 3, 294.17-295.7"}
+{"id":"119060","head":"ḫnt.j","de":"Anfang; Süden (eines Landes)","en":"forepart; south","pos":"substantive: substantive_masc","ref":"Wb 3, 306.6-14"}
+{"id":"119140","head":"ḫnti̯","de":"stromauf fahren; südwärts fahren; sich nähern","en":"to sail upstream; to travel southwards","pos":"verb: verb_4-inf","ref":"Wb 3, 309.3-22; vgl. KoptHWb 380"}
+{"id":"119350","head":"ḫnt.w","de":"zuvor; früher; davor","en":"earlier; previously","pos":"adverb","ref":"Wb 3, 304.6-9; GEG § 205.1"}
+{"id":"119600","head":"ḫr","de":"also; aber; denn; und danach (Konjunktion); [Partikel]","en":"","pos":"particle: particle_nonenclitic","ref":"Wb 3, 316.12-317.10; EAG § 849; GEG § 239; ENG §§ 666 ff.; CGG 142 ff."}
+{"id":"119610","head":"ḫr","de":"fallen; fällen","en":"to fall; to fell","pos":"verb: verb_2-lit","ref":"Wb 3, 319-321.5"}
+{"id":"119710","head":"ḫr.t-jb","de":"Herzenssache; Wunsch","en":"wish; desire","pos":"substantive","ref":"Wb 3, 319.11; FCD 195"}
+{"id":"119740","head":"ḫr-m-ḫt","de":"nachdem","en":"after","pos":"adverb","ref":"Wb 3, 346.2; vgl. ENG § 593"}
+{"id":"120010","head":"ḫrw","de":"Stimme; Geräusch; Zank; Krach","en":"voice; sound; quarrel","pos":"substantive","ref":"Wb 3, 324.7-325.11; FCD 196"}
+{"id":"120070","head":"ḫrw.y","de":"Lärmmacher; Feind","en":"enemy","pos":"substantive: substantive_masc","ref":"Wb 3, 325.17-21; FCD 196"}
+{"id":"120150","head":"ḫrp","de":"leiten; beaufsichtigen","en":"to govern; to control; to administer","pos":"verb: verb_3-lit","ref":"Wb 3, 326.8-327.5"}
+{"id":"120250","head":"ḫrp.w","de":"hölzerner Schlägel","en":"mallet","pos":"substantive: substantive_masc","ref":"Wb 3, 326.7; FCD 197; Van der Molen, Dictionary of Coffin Texts, 407"}
+{"id":"120510","head":"ḫḫ","de":"Hals; Kehle","en":"neck; throat","pos":"substantive","ref":"Wb 3, 331.3-10; Walker, Anatom. Term., 274"}
+{"id":"120700","head":"ḫsbḏ","de":"Lapislazuli; Lapislazuli-Ersatz (Fayence, Glas)","en":"lapis lazuli; substitutes for lapis lazuli (faience, glass)","pos":"substantive: substantive_masc","ref":"Wb 3, 334.1-13; Harris, Minerals, 124 ff."}
+{"id":"120900","head":"ḫsf.w","de":"Nahen; Begegnung","en":"approach","pos":"substantive: substantive_masc","ref":"Wb 3, 337.5-10"}
+{"id":"121200","head":"ḫt","de":"Holz (allg.); Baum; Stock","en":"wood (gen.); tree; stick","pos":"substantive","ref":"Wb 3, 339.10-341.11"}
+{"id":"121230","head":"ḫt","de":"durch (ein Land); überall in","en":"through; throughout","pos":"preposition","ref":"Wb 3, 343.9-22; vgl. EAG § 769; GEG §§ 175, 178"}
+{"id":"121520","head":"ḫti̯","de":"einritzen; gravieren","en":"to carve; to inscribe","pos":"verb: verb_3-inf","ref":"Wb 3, 347.16-348.12; FCD 198"}
+{"id":"121710","head":"ḫtm","de":"siegeln; verschließen; umschließen","en":"to seal; to put a seal on","pos":"verb: verb_3-lit","ref":"Wb 3, 350-352.3"}
+{"id":"122000","head":"ḫdi̯","de":"stromab fahren; nordwärts reisen","en":"to travel downstream; to travel northwards","pos":"verb: verb_3-inf","ref":"Wb 3, 354.9-355.1"}
+{"id":"122080","head":"ẖ.t","de":"Leib; Bauch; Art; Weise","en":"body; belly; womb","pos":"substantive: substantive_fem","ref":"Wb 3, 356.3-357.17; EDG 375; KoptHWb 349"}
+{"id":"122220","head":"ẖꜣ.t","de":"Leichnam","en":"corpse","pos":"substantive: substantive_fem","ref":"Wb 3, 359.9-20"}
+{"id":"122270","head":"ẖꜣ.t","de":"Sumpfgewässer; Lagune (des Deltas)","en":"marshes; lagoon","pos":"substantive: substantive_fem","ref":"Wb 3, 360.7-9; FCD 200"}
+{"id":"122360","head":"ẖꜣ.yt","de":"Leichenhaufen","en":"heap of corpses","pos":"substantive: substantive_fem","ref":"Wb 3, 360.1-3; FCD 200"}
+{"id":"122780","head":"ẖꜥm","de":"herantreten; erreichen","en":"to approach; to reach","pos":"verb: verb_3-lit","ref":"Wb 3, 364.10-16; FCD 201"}
+{"id":"123110","head":"ẖn","de":"herantreten","en":"to approach","pos":"verb: verb_2-lit","ref":"Wb 3, 373.9-18; FCD 201"}
+{"id":"123420","head":"ẖnm","de":"(sich) vereinigen","en":"to join; to unite with","pos":"verb: verb_3-lit","ref":"Wb 3, 377.4-381.4"}
+{"id":"123550","head":"ẖnm.t","de":"Brunnen; Wasserstelle","en":"well; watering place","pos":"substantive: substantive_fem","ref":"Wb 3, 382.10-15; FCD 202"}
+{"id":"123930","head":"ẖr.jw","de":"Angehörige (eines Hausverbandes)","en":"relatives; underlings (of a household)","pos":"substantive: substantive_masc","ref":"Wb 3, 392.4-7; FCD 203"}
+{"id":"123940","head":"ẖr.t","de":"Bedarf; Anteil; Pflicht; Verlauf","en":"belongings; share; requirements","pos":"substantive: substantive_fem","ref":"Wb 3, 390.5-391.20"}
+{"id":"124080","head":"ẖr.tj-nṯr","de":"Nekropolenarbeiter; Steinmetz","en":"stonemason (of the necropolis); quarryman","pos":"substantive: substantive_masc","ref":"Wb 3, 394.14-395.3"}
+{"id":"124590","head":"ẖsꜣ.yt","de":"[ein Balsam]; [ein Harz]","en":"[a balsam]; [a resin]","pos":"substantive: substantive_fem","ref":"Wb 3, 400.3-6; FCD 205; DrogWb 417 f., vgl. Koura, Öle, 234"}
+{"id":"124850","head":"ẖkr.yt","de":"Schmuck (meist Menit-Halskette)","en":"insignia","pos":"substantive: substantive_fem","ref":"Wb 3, 402.5-7; FCD 205"}
+{"id":"124950","head":"ẖdb","de":"töten","en":"to kill","pos":"verb: verb_3-lit","ref":"Wb 3, 403.3-13; FCD 205"}
+{"id":"125010","head":"z","de":"Mann; Person; Wesen","en":"man","pos":"substantive: substantive_masc","ref":"Wb 3, 404.6-406.10"}
+{"id":"125140","head":"s.t","de":"[zur Bildung von Abstrakta]","en":"","pos":"substantive: substantive_fem","ref":"Firchow, ZÄS 79, 1954, 91-94"}
+{"id":"125180","head":"s.t-wr.t","de":"großer Thron (Königs-/Götterthron)","en":"great seat (throne)","pos":"substantive","ref":"Wb 4, 7.4-7"}
+{"id":"125290","head":"z-nb","de":"jedermann","en":"anyone; someone","pos":"substantive","ref":"Wb 3, 404.14; FCD 205"}
+{"id":"125510","head":"zꜣ","de":"Sohn; Enkel","en":"son","pos":"substantive: substantive_masc","ref":"Wb 3, 408.1-409.14; Franke, Verwandschaftsbezeichnungen, 49"}
+{"id":"125630","head":"zꜣ.t","de":"Tochter","en":"daughter","pos":"substantive: substantive_fem","ref":"Wb 3, 411.9-412.7"}
+{"id":"125670","head":"sꜣ","de":"Rücken; Rückseite","en":"back; back (of something)","pos":"substantive: substantive_masc","ref":"Wb 4, 8.14-10.3"}
+{"id":"126020","head":"zꜣ-Rꜥw","de":"Sohn des Re (Eigenname der Königstitulatur)","en":"son of Re","pos":"epitheton_title: epith_king","ref":"Wb 3, 410.7-14; Beckerath, Königsnamen, 1 ff."}
+{"id":"126320","head":"zꜣi̯","de":"langsam gehen; schleichen; warten auf (jmdn./etwas)","en":"to linger; to creep","pos":"verb: verb_3-inf","ref":"Wb 3, 418.15-419.3; Van der Molen, Dictionary of Coffin Texts, 438 f.; vgl. KoptHWb 174"}
+{"id":"126520","head":"sꜣwi̯","de":"verlängern","en":"to lengthen; to gladden","pos":"verb: verb_caus_3-inf","ref":"Wb 4, 17.2-7"}
+{"id":"126630","head":"sꜣb","de":"(jmdn.) verweilen lassen","en":"to make tarry","pos":"verb: verb_caus_2-lit","ref":"Wb 4, 17.11; FCD 209"}
+{"id":"126980","head":"sꜣḥ","de":"herankommen; erreichen","en":"to reach; to arrive (at a place)","pos":"verb: verb_3-lit","ref":"Wb 4, 20.6-21.6"}
+{"id":"127000","head":"sꜣḥ","de":"belehnen; stiften","en":"to endow","pos":"verb: verb_3-lit","ref":"Wb 4, 21.15-20; FCD 210"}
+{"id":"127250","head":"sꜣsꜣ","de":"angreifen; umstürzen; zurückdrängen","en":"to drive back; to repel","pos":"verb: verb_4-lit","ref":"Wb 4, 25.1-2; FCD 211; KoptHWb 197"}
+{"id":"127330","head":"sꜣq","de":"zusammenfügen; sich zusammennehmen","en":"to pull together; to be wary of","pos":"verb: verb_3-lit","ref":"Wb 4, 25.6-26.5; KoptHWb 180 f."}
+{"id":"127650","head":"zꜣṯ.w","de":"Erdboden; Fußboden; Erde","en":"ground; floor; earth","pos":"substantive: substantive_masc","ref":"Wb 3, 423.7-424.12; FCD 211"}
+{"id":"127770","head":"sj","de":"sie [Enkl. Pron. sg.3.f.]","en":"she; her; it (depen. pron., 3rd per. fem. sing.)","pos":"pronoun: personal_pronoun","ref":"Wb 4, 28.5-12; EAG § 166; GEG § 43; Schenkel, Einf., 107"}
+{"id":"127780","head":"=sj","de":"[Suffix Pron. sg.3.f. nach Dual]","en":"","pos":"pronoun: personal_pronoun","ref":"Wb 4, 28.13; EAG § 159; Schenkel, Einf., 105"}
+{"id":"127840","head":"sjꜣ","de":"erkennen","en":"to recognize; to perceive","pos":"verb: verb_3-lit","ref":"Wb 4, 30.1-21"}
+{"id":"128360","head":"sjni̯","de":"warten","en":"to wait","pos":"verb: verb_caus_3-inf","ref":"Wb 4, 38.4-8; FCD 213; Gardiner, ZÄS 49, 1911, 100 ff."}
+{"id":"129260","head":"sꜥšꜣ","de":"zahlreich machen; vermehren","en":"to make numerous; to multiply","pos":"verb: verb_caus_3-lit","ref":"Wb 4, 54.13-55.10"}
+{"id":"129490","head":"sw","de":"er [Enkl. Pron. sg.3.m.]; sich [Enkl. Pron. sg.3.m.]; ihn [Enkl. Pron. sg.3.m.]","en":"he; him; it (depen. pron., 3rd per. masc. sing.)","pos":"pronoun: personal_pronoun","ref":"Wb 4, 59.3-13; EAG §§ 166-7; GEG § 43; Schenkel, Einf., 107"}
+{"id":"129740","head":"swꜣi̯","de":"vorbeigehen; passieren","en":"to pass","pos":"verb: verb_4-inf","ref":"Wb 4, 60.8-61.20; vgl. FCD 216; Allen, Inflection, 584"}
+{"id":"130360","head":"zwr","de":"trinken","en":"to drink","pos":"verb: verb_3-lit","ref":"Wb 3, 428.5-17"}
+{"id":"130520","head":"swrḏ","de":"müde machen","en":"to make (someone) weary","pos":"verb: verb_caus_3-lit","ref":"Wb 4, 71.4; FCD 217"}
+{"id":"130630","head":"swḥ.t","de":"Ei","en":"egg","pos":"substantive: substantive_fem","ref":"Wb 4, 73.1-74.1"}
+{"id":"130740","head":"swsḫ","de":"weit machen; ausdehnen","en":"to widen; to extend","pos":"verb: verb_caus_3-lit","ref":"Wb 4, 74-75.15"}
+{"id":"130840","head":"swt","de":"[enkl. Partikel]","en":"","pos":"particle: particle_enclitic","ref":"Wb 4, 77.1-7; EAG § 841; GEG § 254; ENG § 685"}
+{"id":"130850","head":"swt","de":"Windstoß","en":"gust of wind","pos":"substantive: substantive_masc","ref":"Wb 4, 77.8"}
+{"id":"130950","head":"swḏ","de":"überweisen; vererben","en":"to hand over; to bequeath","pos":"verb: verb_caus_2-lit","ref":"Wb 4, 78.6-17"}
+{"id":"131030","head":"zb.t","de":"Transport; Fracht","en":"(ship's) cargo; transport","pos":"substantive: substantive_fem","ref":"Wb 3, 432.5-6"}
+{"id":"131040","head":"zb.t","de":"Verdorbenes; Ungeziefer","en":"wrong; evil","pos":"substantive: substantive_fem","ref":"Wb 3, 432.14-16; FCD 219; KoptHWb 176; vgl. MedWb 735"}
+{"id":"131180","head":"sbꜣ","de":"Stern","en":"star","pos":"substantive: substantive_masc","ref":"Wb 4, 82.7-83.4"}
+{"id":"131460","head":"zbi̯","de":"(weg)gehen; führen; aussenden; durchlaufen; verbrennen","en":"to go; to conduct; to send; to attain","pos":"verb: verb_3-inf","ref":"Wb 3, 429.10-431.28; Allen, Inflection, 572"}
+{"id":"131900","head":"sbḥ","de":"schreien","en":"to cry out","pos":"verb: verb_3-lit","ref":"Wb 4, 90.11-18"}
+{"id":"131910","head":"sbḥ","de":"Schreien; Geschrei","en":"cry; shriek","pos":"substantive: substantive_masc","ref":"Wb 4, 91.1-7"}
+{"id":"132270","head":"zbṯ","de":"lachen","en":"to laugh","pos":"verb: verb_3-lit","ref":"Wb 3, 434.5-11"}
+{"id":"132560","head":"zp-nfr","de":"Gutes","en":"good deed","pos":"substantive","ref":"Wb 3, 435.10"}
+{"id":"132710","head":"zpi̯","de":"übrig bleiben; übrig lassen","en":"to remain over; to be left (abandoned); to be left out (excluded)","pos":"verb: verb_3-inf","ref":"Wb 3, 439.7-15"}
+{"id":"132730","head":"zp.yt","de":"Rest","en":"remainder; remnant","pos":"substantive: substantive_fem","ref":"Wb 3, 440.8-15; FCD 222"}
+{"id":"132830","head":"spr","de":"gelangen nach; kommen zu; erreichen","en":"to arrive at; to reach","pos":"verb: verb_3-lit","ref":"Wb 4, 102.1-103.12"}
+{"id":"133340","head":"Spd.w","de":"Sopdu","en":"Sopdu","pos":"entity_name: gods_name","ref":"Wb 4, 111.1-3; LGG VI, 289 ff."}
+{"id":"133650","head":"sfn","de":"Ärger bereiten","en":"to afflict","pos":"verb: verb_caus_2-lit","ref":"Wb 4, 115.2-3; FCD 224"}
+{"id":"133780","head":"sfḫ","de":"lösen; ablösen","en":"to loosen; to release","pos":"verb: verb_caus_2-lit","ref":"Wb 4, 116.2-117.5"}
+{"id":"133940","head":"zfṯ","de":"schlachten; abschneiden","en":"to slaughter; to make a sacrifice","pos":"verb: verb_3-lit","ref":"Wb 3, 443.15-24; MedWb 747"}
+{"id":"133990","head":"sfṯ","de":"[eines der sieben heiligen Öle]","en":"[one of the seven sacred oils]","pos":"substantive: substantive_masc","ref":"Wb 4, 118.11-16; Koura, Öle, 40 f., 177 ff."}
+{"id":"134140","head":"sm.w","de":"Kraut; Futterkraut; Gemüse","en":"plants; vegetables; pasture","pos":"substantive: substantive_masc","ref":"Wb 4, 119.11-120.3; DrogWb 440 f."}
+{"id":"134180","head":"zmꜣ","de":"(sich) vereinigen; vereinigen","en":"to unite; to join","pos":"verb: verb_3-lit","ref":"Wb 3, 446.3-447.13"}
+{"id":"134370","head":"smꜣ","de":"schlachten; töten","en":"to slay","pos":"verb: verb_3-lit","ref":"Wb 4. 122.7-123.11"}
+{"id":"134580","head":"zmꜣ.y","de":"Genosse","en":"companion","pos":"substantive: substantive_masc","ref":"Wb 3, 449.17-450.3; vgl. FCD 226"}
+{"id":"134820","head":"smj","de":"berichten; melden; verklagen","en":"to report; to complain","pos":"verb: verb_3-lit","ref":"Wb 4, 127.7-128.13; FCD 227; vgl. ONB 572, Anm. 459"}
+{"id":"134830","head":"smj","de":"Meldung; Antwort; Anklage","en":"report; acknowledgment; accusation","pos":"substantive: substantive_masc","ref":"Wb 4, 128.14-129.12; FCD 227; vgl. ONB 572, Anm. 459"}
+{"id":"135040","head":"smwn","de":"gewiss; vielleicht; [Partikel]","en":"probably; surely","pos":"particle","ref":"Wb 4, 131.12-14; GEG § 241"}
+{"id":"135360","head":"smnḫ","de":"vortrefflich machen; verschönen; stiften","en":"to make distinguished; to make effective; to embellish; to endow","pos":"verb: verb_caus_3-lit","ref":"Wb 4, 136.7-137.25"}
+{"id":"135720","head":"sms.w","de":"ältester; älterer","en":"oldest; older","pos":"adjective: nisbe_adjective_substantive","ref":"Wb 4, 142.8-11"}
+{"id":"135800","head":"Smsr.w","de":"Semseru (Ersatzname des Sopdu)","en":"Semseru (identified with Sopdu)","pos":"entity_name: gods_name","ref":"Wb 4, 143.12; LGG VI, 358"}
+{"id":"136240","head":"sn","de":"riechen; küssen; verehren","en":"to smell; to kiss","pos":"verb: verb_2-lit","ref":"Wb 4, 153.8-154.7"}
+{"id":"136310","head":"sn.w","de":"Brüder; Geschwister","en":"siblings","pos":"substantive: substantive_masc","ref":"Wb 4, 151.1-3"}
+{"id":"136900","head":"znb","de":"umstürzen; vernichten; erklimmen (?)","en":"to overthrow; to destroy","pos":"verb: verb_3-lit","ref":"Wb 3, 458.8-9; vgl. Allen, Inflection, 561"}
+{"id":"138670","head":"snṯr","de":"Weihrauch","en":"incense","pos":"substantive: substantive_masc","ref":"Wb 4, 180.18-181.17"}
+{"id":"138730","head":"snḏ","de":"fürchten","en":"to fear; to be afraid","pos":"verb: verb_3-lit","ref":"Wb 4, 182.2-183.3"}
+{"id":"138740","head":"snḏ","de":"Furcht; Furchtbarkeit","en":"fear; dreadfulness","pos":"substantive: substantive_masc","ref":"Wb 4, 183.4-22"}
+{"id":"138790","head":"snḏ.w","de":"Furchtsamer","en":"frightened one; timid one","pos":"substantive: substantive_masc","ref":"Wb 4, 184.15-185.4"}
+{"id":"138880","head":"zr","de":"Widder","en":"ram","pos":"substantive: substantive_masc","ref":"Wb 3, 462.7-13"}
+{"id":"138920","head":"sr","de":"Vornehmer; hoher Beamter; Magistrat","en":"nobleman; official","pos":"substantive: substantive_masc","ref":"Wb 4, 188.3-189.9"}
+{"id":"138950","head":"sr","de":"vorhersagen; verkünden","en":"to foretell; to make known","pos":"verb: verb_2-lit","ref":"Wb 4, 189.15-190.17"}
+{"id":"139920","head":"srd","de":"wachsen lassen; pflanzen","en":"to make grow; to plant","pos":"verb: verb_caus_2-lit","ref":"Wb 4, 205.1-12"}
+{"id":"140260","head":"zḥ","de":"Ratsversammlung; Ratschlag","en":"council; counsel","pos":"substantive: substantive_masc","ref":"Wb 3, 465.18-466.6; FCD 237"}
+{"id":"140540","head":"sḥwi̯","de":"zusammenfassen; sammeln","en":"to collect; to assemble","pos":"verb: verb_caus_3-inf","ref":"Wb 4, 211.13-212.5; FCD 238"}
+{"id":"140980","head":"sḥri̯","de":"(sich) fernhalten; entfernen; vertreiben","en":"to drive away; to exorcise (evil); to make distant","pos":"verb: verb_caus_3-inf","ref":"Wb 4, 219.9-220.12; Allen, Inflection, 595"}
+{"id":"141120","head":"sḥtp","de":"zufriedenstellen; erfreuen; zur Ruhe betten","en":"to propitiate; to please; to satisfy","pos":"verb: verb_caus_3-lit","ref":"Wb 4, 221.10-222.20; Wilson, Ptol. Lexikon, 894"}
+{"id":"141480","head":"sḫ.t","de":"Feld; Weide; Marschland","en":"marshland; country","pos":"substantive: substantive_fem","ref":"Wb 4, 229.8-231.7"}
+{"id":"141540","head":"sḫ.w","de":"Breite","en":"breadth","pos":"substantive: substantive_masc","ref":"Wb 4, 228.14-18; FCD 240; vgl. ONB 99"}
+{"id":"141620","head":"sḫꜣ","de":"sich erinnern; (etwas) erinnern; gedenken","en":"to call to mind; to remember","pos":"verb: verb_caus_2-lit","ref":"Wb 4, 232.12-233.26; Allen, Inflection, 591"}
+{"id":"141690","head":"sḫꜣ.w","de":"Erinnerung; Andenken","en":"remembrance; memory; memorial","pos":"substantive: substantive_masc","ref":"Wb 4, 233-234.17; FCD 240"}
+{"id":"142050","head":"sḫpr","de":"entstehen lassen; schaffen","en":"to create; to bring into being; to rear (a child)","pos":"verb: verb_caus_3-lit","ref":"Wb 4, 240.11-242.17"}
+{"id":"142190","head":"sḫm","de":"Sistrum","en":"sistrum","pos":"substantive: substantive_masc","ref":"Wb 4, 251.18-252.7; FCD 241"}
+{"id":"142250","head":"Sḫm.t","de":"Sachmet","en":"Sakhmet","pos":"entity_name: gods_name","ref":"Wb 4, 250.7; LGG VI, 566 ff."}
+{"id":"142780","head":"sḫr","de":"fällen; niederwerfen","en":"to overthrow; to cast down","pos":"verb: verb_caus_2-lit","ref":"Wb 4, 257.3-258.5"}
+{"id":"142800","head":"sḫr","de":"Gedanke; Plan; Angelegenheit; Zustand","en":"plan; condition; nature; conduct","pos":"substantive: substantive_masc","ref":"Wb 4, 258.10-260.16"}
+{"id":"142990","head":"zḫz","de":"eilig durchlaufen; eilen","en":"to run; to hurry; to flee","pos":"verb: verb_3-lit","ref":"Wb 3, 472.10-473.9"}
+{"id":"143700","head":"sẖkr","de":"schmücken","en":"to decorate; to adorn; to burnish","pos":"verb: verb_caus_3-lit","ref":"Wb 4, 271.10-272.17"}
+{"id":"143800","head":"ssꜣi̯","de":"sättigen","en":"to satisfy","pos":"verb: verb_caus_3-inf","ref":"Wb 4, 275.1-6"}
+{"id":"144010","head":"ssf","de":"Asche","en":"ashes","pos":"substantive: substantive_masc","ref":"Wb 4, 276.5-12; Wilson, Ptol. Lexikon, 920; vgl. Lesko, Dictionary III, 94"}
+{"id":"144270","head":"zš","de":"Schrift; Schriftstück","en":"writing; writings","pos":"substantive: substantive_masc","ref":"Wb 3, 476.16-479.9"}
+{"id":"144320","head":"zš","de":"ausbreiten; ausstreuen","en":"to spread; to strew","pos":"verb: verb_2-lit","ref":"Wb 3, 482.16-483.1; FCD 246"}
+{"id":"144920","head":"sšp.t","de":"Chate (eine Melone); Gurke (?)","en":"[a melon]; cucumber (?)","pos":"substantive: substantive_fem","ref":"Wb 4, 284.11; vgl. LÄ II, 521; vgl. KoptHWb 322"}
+{"id":"144990","head":"sšm","de":"Leitung; Anweisung; Verhalten","en":"guidance; state of affairs; conduct","pos":"substantive: substantive_masc","ref":"Wb 4, 289.10-290.4; FCD 247"}
+{"id":"145550","head":"sšsꜣ","de":"weise machen","en":"to make wise","pos":"verb: verb_caus_3-lit","ref":"Meeks, AL 78.3852; FCD 248"}
+{"id":"145620","head":"zšš.t","de":"Sistrum","en":"sistrum","pos":"substantive: substantive_fem","ref":"Wb 3, 486.19-487.6; FCD 248"}
+{"id":"146080","head":"sqbb.wj","de":"kühler Raum (für Speisen); Baderaum","en":"cool room (for food); bathroom","pos":"substantive: substantive_masc","ref":"Wb 4, 305.12; FCD 249; KoptHWb 537"}
+{"id":"146240","head":"sqr-ꜥnḫ","de":"Kriegsgefangener","en":"captive; prisoner","pos":"substantive","ref":"Wb 1, 196.1; 4, 307.12-19"}
+{"id":"146280","head":"sqd","de":"Schiffer","en":"oarsman","pos":"substantive","ref":"Wb 4, 309.16-18; Jones, Titles OK, no. 3620"}
+{"id":"146580","head":"sk.w","de":"Kampfgewühl; Kampftruppe","en":"fray; battle","pos":"substantive: substantive_masc","ref":"Wb 4, 313.17-314.11; FCD 251; Lesko, Dictionary III, 105 f."}
+{"id":"147220","head":"sgnn","de":"weich machen; erschlaffen lassen","en":"to make weak; to enfeeble","pos":"verb: verb_caus_2-gem","ref":"Wb 4, 321-322.8; FCD 252"}
+{"id":"147270","head":"sgr","de":"Stille; Schweigen","en":"silence; stillness","pos":"substantive: substantive_masc","ref":"Wb 4, 323.12-324.5"}
+{"id":"147350","head":"st","de":"es [Enkl. Pron. sg.3.c.]","en":"it (depen. pron., 3rd per. sing.)","pos":"pronoun: personal_pronoun","ref":"Wb 4, 325.1-10; ENG § 95; Junge, Näg. Gr., 80"}
+{"id":"148170","head":"stp.w","de":"Auserlesenes","en":"pick; choice(st)","pos":"substantive: substantive_masc","ref":"Wb 4, 338-339.14"}
+{"id":"148220","head":"stp-zꜣ","de":"Palast (Gebäude); Hofstaat","en":"palace; court","pos":"substantive","ref":"Wb 4, 340.11-341.11"}
+{"id":"149130","head":"sṯ.tjw","de":"Asiaten","en":"Asiatics","pos":"substantive: substantive_masc","ref":"Wb 4, 328; 348.6; Van der Molen, Dictionary of Coffin Texts, 580"}
+{"id":"149520","head":"sd","de":"Schwanz","en":"tail","pos":"substantive: substantive_masc","ref":"Wb 4, 363.4-364.2"}
+{"id":"149540","head":"sd","de":"gekleidet sein; geschmückt sein","en":"to be clothed","pos":"verb: verb_2-lit","ref":"Wb 4, 365.1-6"}
+{"id":"149670","head":"sdꜣ.w","de":"das Zittern","en":"trembling","pos":"substantive: substantive_masc","ref":"Wb 4, 366.13-20"}
+{"id":"150560","head":"sḏm","de":"hören","en":"to hear; to listen","pos":"verb: verb_3-lit","ref":"Wb 4, 384.4-387.14"}
+{"id":"150740","head":"sḏr","de":"schlafen; liegen; die Nacht zubringen (ohne e. Tun)","en":"to lie; to sleep; spend the night","pos":"verb: verb_3-lit","ref":"Wb 4, 390.9-392.6"}
+{"id":"150940","head":"sḏd","de":"erzählen; sprechen","en":"to recount; to talk","pos":"verb: verb_caus_2-lit","ref":"Wb 4, 394-395.12; FCD 260; KoptHWb 341"}
+{"id":"151220","head":"šꜣ","de":"bestimmen; anordnen","en":"to command; to ordain","pos":"verb: verb_2-lit","ref":"Wb 4, 402.8-403.5; FCD 260; KoptHWb 334"}
+{"id":"151300","head":"šꜣ.w","de":"Schicksal; Bestimmung","en":"destiny; good fortune","pos":"substantive","ref":"Wb 4, 403.11-404.11; vgl. FCD 260; Lesko, Dictionary III, 131"}
+{"id":"151690","head":"šꜣb.w","de":"Mahlzeit","en":"meals; food","pos":"substantive: substantive_masc","ref":"Wb 4, 410.2-3; FCD 261"}
+{"id":"152280","head":"šꜥy","de":"Sand","en":"sand","pos":"substantive: substantive_masc","ref":"Wb 4, 419.23-420.9"}
+{"id":"152670","head":"šwi̯","de":"leer sein","en":"to be empty; to be devoid of","pos":"verb: verb_3-inf","ref":"Wb 4, 426.6-427.19; Allen, Inflection, 573; ONB 916"}
+{"id":"152880","head":"šw.t","de":"Schatten","en":"shadow","pos":"substantive: substantive_fem","ref":"Wb 4, 432.6-433.10"}
+{"id":"153020","head":"šwꜣ.w","de":"Armer","en":"poor man","pos":"substantive: substantive_masc","ref":"Wb 4, 435.3-7; FCD 263; Lesko, Dictionary III, 142"}
+{"id":"153430","head":"šbb","de":"zusammenmischen; maischen","en":"to mix; to mash","pos":"verb: verb_2-gem","ref":"Wb 4, 439.5-7; MedWb 842; vgl. FCD 264"}
+{"id":"153940","head":"špss","de":"Herrliches; Kostbarkeiten","en":"riches; wealth; precious things","pos":"substantive: substantive_masc","ref":"Wb 4, 453.1-8; FCD 265"}
+{"id":"154340","head":"šmi̯","de":"gehen; durchziehen","en":"to go; to traverse","pos":"verb: verb_3-inf","ref":"Wb 4, 462.7-465.18; ONB 715, Anm 836"}
+{"id":"154400","head":"šm.t","de":"Schritt; Gang; Geschäft","en":"walking; gait; business","pos":"substantive: substantive_fem","ref":"Wb 4, 466.1-9; Van der Molen, Dictionary of Coffin Texts, 617 f."}
+{"id":"154770","head":"šmꜥ.w","de":"Musikant; Sänger","en":"musician; singer; chantress","pos":"substantive: substantive_masc","ref":"Wb 4, 478.12-479.6; FCD 266; Ward, Titles, no. 1514"}
+{"id":"154780","head":"šmꜥ.w-sj","de":"Sie gehört Oberägypten (Bez. der Krone von O. Äg.)","en":"She-belongs-to-Upper-Egypt (White Crown)","pos":"substantive: substantive_masc","ref":"Wb 4, 476.3-7; vgl. ONB 872; LÄ III, 811 f."}
+{"id":"155000","head":"šms","de":"folgen; geleiten; herbeibringen","en":"to follow; to accompany; to bring","pos":"verb: verb_3-lit","ref":"Wb 4, 482-484.18"}
+{"id":"155030","head":"šms.w","de":"Gefolgsmann","en":"retainer","pos":"substantive: substantive_masc","ref":"Wb 4, 485.6-486.15"}
+{"id":"155040","head":"šms.w","de":"Gefolge","en":"following; suite","pos":"substantive: substantive_masc","ref":"Wb 4, 487.2-12"}
+{"id":"155090","head":"šms-wḏꜣ","de":"Begräbnisprozession","en":"funeral procession","pos":"substantive","ref":"Wb 4, 485.2; FCD 267"}
+{"id":"155510","head":"šnj","de":"Haar (allg.); Tierhaar (Wolle); Pflanzenhaar","en":"hair","pos":"substantive: substantive_masc","ref":"Wb 4, 499.9-501.3"}
+{"id":"155980","head":"šnw.t","de":"Umgebung; Hofstaat; Umkreis","en":"court; entourage (of the king, of a god)","pos":"substantive: substantive_fem","ref":"Wb 4, 511.1-512.7; FCD 268; Van der Molen, Dictionary of Coffin Texts, 623 f."}
+{"id":"156060","head":"šnb.t","de":"Brust; vorderer Rumpf; Kehle","en":"(front of) chest; throat","pos":"substantive: substantive_fem","ref":"Wb 4, 512.10-513.17; FCD 269; Walker, Anatom. Term., 276"}
+{"id":"156190","head":"šnn.t-Jtn","de":"Das, was die Sonne umkreist (die Welt)","en":"what the sun encircles (the world)","pos":"substantive","ref":"Wb 4, 490.7"}
+{"id":"156540","head":"šnḏ.wt","de":"Schurz (allg.); Königsschurz; Maßeinheit (für Stoff)","en":"king's kilt; kilt (gen.)","pos":"substantive: substantive_fem","ref":"Wb 4, 522.2-7; Scheele, Stofflisten, 68 f."}
+{"id":"156570","head":"šrr","de":"klein sein","en":"to be little; to be meagre","pos":"verb: verb_2-gem","ref":"Wb 4, 524-525.10; FCD 270"}
+{"id":"157030","head":"šsꜣ","de":"erfahren sein","en":"to be wise; to be skilled; to be conversant with","pos":"verb: verb_3-lit","ref":"Wb 4, 543.7-544.7"}
+{"id":"157090","head":"šsꜣ.w","de":"Erfahrung; Geschicklichkeit","en":"wisdom; skill","pos":"substantive: substantive_masc","ref":"Wb 4, 544.8; FCD 271"}
+{"id":"157160","head":"šzp","de":"empfangen; ergreifen","en":"to receive; to take possession of","pos":"verb: verb_3-lit","ref":"Wb 4, 530.1-533.18"}
+{"id":"157210","head":"šzp","de":"Abbild; Statue; Sphinx","en":"image; likeness; sphinx","pos":"substantive: substantive_masc","ref":"Wb 4, 536.1-11; FCD 272"}
+{"id":"157560","head":"šsr","de":"Pfeil","en":"arrow","pos":"substantive: substantive_masc","ref":"Wb 4, 546.7-17"}
+{"id":"158360","head":"štm","de":"Rebellion; Feindseligkeit","en":"rebellion; hostility","pos":"substantive: substantive_masc","ref":"Wb 4, 558.1; FCD 273; Lesko, Dictionary III, 170"}
+{"id":"158990","head":"qꜣ","de":"hoch; lang; laut","en":"tall; high; loud","pos":"adjective","ref":"Wb 5, 2.15-3.15; FCD 275"}
+{"id":"159110","head":"qꜣi̯","de":"hoch sein; lang sein; laut sein; erhaben sein","en":"to be tall; to be high; to be loud","pos":"verb: verb_3-inf","ref":"Wb 5, 1.2-3.17"}
+{"id":"159470","head":"qꜣs","de":"binden; fesseln","en":"to bind (a victim); to string (a bow)","pos":"verb: verb_3-lit","ref":"Wb 5, 13.1-7; FCD 276"}
+{"id":"160590","head":"qmꜣ","de":"Wesen; Gestalt","en":"form; appearance; nature","pos":"substantive: substantive_masc","ref":"Wb 5, 36.9-15; FCD 278"}
+{"id":"160860","head":"qmd","de":"denken an; sich kümmern","en":"to devise; to invent","pos":"verb: verb_3-lit","ref":"Wb 5, 40.6; FCD 279; Van der Molen, Dictionary of Coffin Texts, 653"}
+{"id":"161170","head":"qnj","de":"umarmen","en":"to embrace","pos":"verb: verb_3-lit","ref":"Wb 5, 50.7-12; FCD 280; vgl. ONB 501, 564"}
+{"id":"161180","head":"qnj","de":"Umarmung; Schoß; Brust","en":"embrace","pos":"substantive: substantive_masc","ref":"Wb 5, 50.13-51.7; FCD 280; KoptHWb 65; Walker, Anatom. Term., 277"}
+{"id":"161350","head":"qnb.t","de":"Gerichtshof; Gerichtskollegium","en":"court (of magistrates)","pos":"substantive: substantive_fem","ref":"Wb 5, 53.9-54.11; FCD 280; Lesko, Dictionary IV, 16"}
+{"id":"161770","head":"qrr","de":"Wolke; Gewitterwolke","en":"storm; storm cloud","pos":"substantive: substantive_masc","ref":"Wb 5, 61; AEO 5*; Van der Molen, Dictionary of Coffin Texts, 655"}
+{"id":"161940","head":"qrs","de":"bestatten","en":"to bury","pos":"verb: verb_3-lit","ref":"Wb 5, 63.11-64.4"}
+{"id":"162420","head":"qd","de":"formen; bauen; schaffen","en":"to form; to fashion; to build","pos":"verb: verb_2-lit","ref":"Wb 5, 72.8-73.24"}
+{"id":"162430","head":"qd","de":"Wesen; Gestalt; Charakter","en":"nature; form; character","pos":"substantive: substantive_masc","ref":"Wb 5, 75.3-77.1; FCD 282"}
+{"id":"162870","head":"kꜣ","de":"Ka; Lebenskraft","en":"ka; spirit; essence","pos":"substantive: substantive_masc","ref":"Wb 5, 86.10-89.11"}
+{"id":"162930","head":"kꜣ","de":"Stier","en":"bull","pos":"substantive: substantive_masc","ref":"Wb 5, 94.7-96.8, 97.1-98.2"}
+{"id":"163060","head":"kꜣ.w","de":"(ungeritze unreife) Sykomorenfeigen","en":"(unripe) sycamore figs","pos":"substantive: substantive_masc","ref":"Wb 5, 96.14-16; FCD 283; MedWb 894; Germer, Arzneimittelpflanzen, 115 f."}
+{"id":"163130","head":"kꜣ-n-jdr","de":"[Rinderart]","en":"[a kind of cattle]","pos":"substantive: substantive_masc","ref":"Wb 1, 154.14; 5, 98.1"}
+{"id":"163220","head":"kꜣi̯","de":"denken; beabsichtigen","en":"to think about; to plan","pos":"verb: verb_3-inf","ref":"Wb 5, 83.5-84.1; Wilson, Ptol. Lexikon, 1079"}
+{"id":"163330","head":"kꜣp","de":"Schutzdach","en":"shelter","pos":"substantive: substantive_masc","ref":"Wb 5, 104.4-5; FCD 284"}
+{"id":"163760","head":"ky","de":"anderer","en":"another","pos":"adjective","ref":"Wb 5, 110.7-112.6"}
+{"id":"163830","head":"ky","de":"[ein Affe]","en":"[a monkey]","pos":"substantive: substantive_masc","ref":"Wb 5, 110.4; FCD 285"}
+{"id":"163970","head":"Kbnj","de":"Byblos","en":"Byblos","pos":"entity_name: place_name","ref":"Wb 5, 118.2; FCD 285; AEO I, 150*; GDG V, 197"}
+{"id":"164200","head":"kfi̯","de":"entblößen; entfernen","en":"to uncover; to remove","pos":"verb: verb_3-inf","ref":"Wb 5, 119.4-19"}
+{"id":"164370","head":"km","de":"vollständig machen","en":"to complete","pos":"verb: verb_2-lit","ref":"Wb 5, 128.3-130.2; FCD 286"}
+{"id":"164430","head":"Km.t","de":"Das Schwarze Land (Ägypten)","en":"Black-land (Egypt)","pos":"entity_name: place_name","ref":"Wb 5, 127.4-127.17"}
+{"id":"164510","head":"Km-wr","de":"Großer Schwarzer (Timsah-See am Wadi Tumilat); [Pehu-Gebiet im 5. o.äg. Gau]; Großer Schwarzer (10. u.äg. Gau und dessen Haupstadt, Athribis); [Gewässer im Fayum]","en":"Big-black (region of the Bitter Lakes)","pos":"entity_name: place_name","ref":"Wb 5, 126.3-6; GDG I, 46, V, 202; Gomaà, Besiedlung II, 131; Wb 5, 125.12; GDG V, 200 f.; Gomaà, Besiedlung II, 148 ff.; GDG V, 203"}
+{"id":"165450","head":"ks.w","de":"Verneigung; Kauern","en":"bowing(s); obeissance","pos":"substantive: substantive_masc","ref":"Wb 5, 140.1-11"}
+{"id":"165730","head":"ktt","de":"klein","en":"small; trifling","pos":"adjective","ref":"Wb 5, 147.2-12; vgl. FCD 287"}
+{"id":"166220","head":"gꜣ.w","de":"Mangel; Not","en":"lack; want","pos":"substantive: substantive_fem","ref":"Wb 5, 152.8-13; FCD 288"}
+{"id":"166670","head":"gjf","de":"kleiner Affe (Meerkatze)","en":"vervet (long-tailed monkey)","pos":"substantive: substantive_masc","ref":"Wb 5, 158.12-16; vgl. FCD 288 f."}
+{"id":"167180","head":"gm.w","de":"Schwäche; Benommenheit","en":"weakness; daze","pos":"substantive: substantive_masc","ref":"Wb 5, 169.14-16; FCD 289; MedWB 919"}
+{"id":"167210","head":"gmi̯","de":"finden; entdecken; vorfinden; in der Lage sein","en":"to find; to discover","pos":"verb: verb_3-inf","ref":"Wb 5, 166.6-169.8"}
+{"id":"167270","head":"gmḥ","de":"erblicken; sehen","en":"to catch sight of; to look","pos":"verb: verb_3-lit","ref":"Wb 5, 170.8-171.11; FCD 289"}
+{"id":"167370","head":"gmgm","de":"zerbrechen; zerknicken","en":"to smash; to break; to tear","pos":"verb: verb_4-lit","ref":"Wb 5, 172.8-11"}
+{"id":"167730","head":"gr","de":"auch; ferner (enkl. Part.)","en":"also; furthermore","pos":"particle: particle_enclitic","ref":"Wb 5, 177-178.5; EAG § 830; GEG §§ 205, 255; ENG § 682; CGG 134"}
+{"id":"167790","head":"gr.t","de":"auch; ferner; [enkl.Partikel]","en":"furthermore (enclitic particle)","pos":"particle: particle_enclitic","ref":"Wb 5, 178.6-179.2; FCD 290; GEG § 255; CGG 134"}
+{"id":"168280","head":"gs","de":"salben","en":"to annoint","pos":"verb: verb_2-lit","ref":"Wb 5, 201.12-202.13; FCD 291"}
+{"id":"168320","head":"gs.y","de":"Nachbar","en":"neighbor","pos":"substantive: substantive_masc","ref":"Wb 5, 195.26-29"}
+{"id":"168360","head":"gs.w-pr.w","de":"Tempel; Heiligtümer","en":"temple","pos":"substantive","ref":"Wb 5, 199.1-6; Wilson, Ptol. Lexikon, 1108 f."}
+{"id":"168810","head":"tʾ","de":"Brot (allg.)","en":"bread (gen.)","pos":"substantive: substantive_masc","ref":"Wb 5, 209.4-211.4"}
+{"id":"169110","head":"Tꜣ-mrj","de":"Ägypten","en":"Beloved-land (Egypt)","pos":"entity_name: place_name","ref":"Wb 5, 223.1-224.9"}
+{"id":"169280","head":"Tꜣ-Ztj","de":"Nubien; Ta-Seti (1. o.äg. Gau)","en":"Nubia; Ta-seti (1st nome of Upper Egypt)","pos":"entity_name: place_name","ref":"Wb 3, 488.8-10; 5, 226; vgl. LÄ VII, 299"}
+{"id":"169440","head":"Tꜣj.t","de":"Tait","en":"Tait","pos":"entity_name: gods_name","ref":"Wb 5, 231-232.11; LÄ VI, 185 f.; LGG VII, 359 ff."}
+{"id":"169650","head":"tꜣš","de":"Grenze; Gebiet","en":"boundary; border; region","pos":"substantive: substantive_masc","ref":"Wb 5, 234.15-236.14"}
+{"id":"169720","head":"tj","de":"[Partikel zur Einl. von Sätzen]","en":"[particle introducing a sentence]","pos":"particle","ref":"Wb 5, 237.14-238.3; EAG § 858e; GEG § 243; ENG § 681"}
+{"id":"169810","head":"tj-šps","de":"[Baum (mit wohlriechender Rinde, Kampfer?), seine Teile und Produkte]","en":"[a tree with pleasant-smelling bark]","pos":"substantive","ref":"Wb 5, 243.5-14; Lüchtrath, GM 101, 1988, 43 ff.; vgl. Germer, Flora, 14"}
+{"id":"170080","head":"tjtj","de":"niedertreten","en":"to trample","pos":"verb: verb_4-lit","ref":"Wb 5, 244.1-7; FCD 294"}
+{"id":"170100","head":"=tw","de":"[Suffix Pron. sg.3.c.]","en":"one; one's (suffix pron., 3rd per. sing.)","pos":"pronoun: personal_pronoun","ref":"Wb 5, 245.3-11; EAG §§ 159, 462; Schenkel, Einf., 105 (5)"}
+{"id":"170120","head":"twꜣ","de":"Armer; Bittender; Feind","en":"man of low station; inferior","pos":"substantive: substantive_masc","ref":"Wb 5, 248.1-3; Wilson, Ptol. Lexikon, 1128"}
+{"id":"170470","head":"twt","de":"Statue; Abbild","en":"statue; likeness; image","pos":"substantive: substantive_masc","ref":"Wb 5, 255.8-256.20"}
+{"id":"170480","head":"twt","de":"gleich sein; adäquat sein; vollkommen sein","en":"to be like; to be sufficient; to be complete","pos":"verb: verb_3-lit","ref":"Wb 5, 256-257.18; FCD 295 ff."}
+{"id":"170960","head":"tp.jt","de":"das Erste (feines Salböl)","en":"first (fine oil)","pos":"substantive: substantive_fem","ref":"Wb 5, 293.13-294.5; Koura, Öle, 141 ff."}
+{"id":"171020","head":"tp.jt-ꜥ","de":"früherer Zustand","en":"former state","pos":"substantive: substantive_fem","ref":"Wb 5, 285.1-2; FCD 297"}
+{"id":"171060","head":"tp-mꜣꜥ","de":"an der Seite (von); neben","en":"accompanying; at the side of","pos":"preposition","ref":"Wb 2, 24.15-16; 5, 285.4; GEG § 178"}
+{"id":"171450","head":"tp.j","de":"befindlich auf; an der Spitze","en":"being upon; having authority over","pos":"adjective: nisbe_adjective_substantive","ref":"Wb 5, 276.10-277.9"}
+{"id":"171460","head":"tp.j","de":"erster","en":"principal; first","pos":"adjective: nisbe_adjective_substantive","ref":"Wb 5, 277.10-279.3; FCD 296"}
+{"id":"171730","head":"tf","de":"jene, [Dem.Pron. sg.f.]","en":"that (demons. pron., fem. sing.)","pos":"pronoun: demonstrative_pronoun","ref":"Wb 5, 297.1-3; EAG § 182; GEG §§ 110, 112; Schenkel, Einf., 111"}
+{"id":"172360","head":"tn","de":"diese [Dem.Pron. sg.f.]","en":"this (demons. pron., fem. sing.)","pos":"pronoun: demonstrative_pronoun","ref":"Wb 5, 309.11-14; EAG § 182; GEG § 110; Schenkel, Einf., 111; ENG § 114; CGG 40; JWSpG § 230"}
+{"id":"172420","head":"tnj","de":"alt werden; alt sein","en":"to grow old; to be old","pos":"verb: verb_3-lit","ref":"Wb 5, 310.4-11; FCD 299"}
+{"id":"172530","head":"tnm","de":"abwenden; irregehen","en":"to turn aside; to go astray; to be confused","pos":"verb: verb_3-lit","ref":"Wb 5, 311.13-312.6"}
+{"id":"172700","head":"tr","de":"Zeit; Zeitpunkt; Jahreszeit","en":"time; season","pos":"substantive: substantive_masc","ref":"Wb 5, 313.12-316.11"}
+{"id":"172720","head":"tr","de":"[enkl. Partikel]","en":"[enclitic particle]","pos":"particle: particle_enclitic","ref":"Wb 5, 316-317.9; EAG § 842; GEG § 256"}
+{"id":"172920","head":"thi̯","de":"übertreten; freveln; schädigen; irreführen; angreifen","en":"to go astray; to transgress; to damage","pos":"verb: verb_3-inf","ref":"Wb 5, 319.3-320.23; Wilson, Ptol. Lexikon, 1148"}
+{"id":"173680","head":"tkn","de":"nahe sein; (sich) nähern; zu Nahe treten (feindlich)","en":"to be near; to draw near","pos":"verb: verb_3-lit","ref":"Wb 5, 333.10-335.12; FCD 302"}
+{"id":"174240","head":"ṯꜣ.y","de":"Mann","en":"man; male","pos":"substantive: substantive_masc","ref":"Wb 5, 344.12-345.13"}
+{"id":"174260","head":"ṯꜣi̯","de":"nehmen; fortnehmen; (Kleidung) tragen; eingravieren, einritzen","en":"to take; to sieze; to don (clothing)","pos":"verb: verb_3-inf","ref":"Wb 5, 346.1-347.20; FCD 302"}
+{"id":"174480","head":"ṯꜣw","de":"Luft; Wind; Atem; Segel","en":"air; wind; breath","pos":"substantive: substantive_masc","ref":"Wb 5, 350.12-352.29"}
+{"id":"174590","head":"ṯꜣm","de":"(sich) verhüllen; (sich) überziehen (mit Haut) (Wundheilung)","en":"to cloak; to close (of a wound)","pos":"verb: verb_3-lit","ref":"Wb 5, 354.12-14; FCD 303; MedWb 965"}
+{"id":"174900","head":"ṯw","de":"du; dich [Enkl. Pron. sg.2.m.]","en":"you (depen. pron., 2nd per. masc. sing.)","pos":"pronoun: personal_pronoun","ref":"Wb 5, 357.11-358.10; EAG § 166; GEG § 43; Schenkel, Einf., 107"}
+{"id":"175490","head":"ṯmḥ","de":"Libyer","en":"Libyan","pos":"substantive","ref":"Wb 5, 368.11-13"}
+{"id":"175650","head":"ṯn","de":"ihr; euch [Enkl. Pron. pl.2.c.]","en":"you (depen. pron., 2nd per. pl.)","pos":"pronoun: personal_pronoun","ref":"Wb 5, 371.6-13; EAG § 166; GEG § 43; Schenkel, Einf., 107; ENG § 89; Junge, Näg. Gr., 80"}
+{"id":"176700","head":"ṯḥnw.yw","de":"die Libyer","en":"Libyans","pos":"substantive","ref":"Wb 5, 394.10"}
+{"id":"176800","head":"ṯꜣz","de":"knoten; verknüpfen; anfügen; erzeugen","en":"to tie; to join to","pos":"verb: verb_3-lit","ref":"Wb 5, 396.12-399.3; EÄG § 29; Wilson, Ptol. Lexikon, 1172 f."}
+{"id":"176860","head":"ṯꜣz","de":"Spruch; Ausspruch; Rede","en":"saying; utterance; phrase","pos":"substantive: substantive_masc","ref":"Wb 5, 403.10-21"}
+{"id":"177110","head":"ṯꜣz.w","de":"Befehlshaber","en":"commander","pos":"substantive: substantive_masc","ref":"Wb 5, 402.9-19; ONB 167; Ward, Titles, no. 1595"}
+{"id":"177180","head":"ṯꜣz-ḥwr.w","de":"üble Rede; Vorwurf","en":"slander; reproach","pos":"substantive","ref":"FCD 308"}
+{"id":"177210","head":"ṯzi̯","de":"tadeln; (etwas) aussetzen (an jmnd.)","en":"to be angry with; to bear a grudge against","pos":"verb: verb_3-inf","ref":"Wb 5, 408.4-7; FCD 308"}
+{"id":"177290","head":"ṯzm","de":"Windhund","en":"hound","pos":"substantive: substantive_masc","ref":"Wb 5, 409.13-22; FCD 308"}
+{"id":"177710","head":"dꜣb","de":"Feige; Feigenbaum","en":"fig; fig tree","pos":"substantive: substantive_masc","ref":"Wb 5, 417.9-15; Germer, Arzneimittelpflanzen, 109, 373"}
+{"id":"177740","head":"dꜣr","de":"beherrschen; unterdrücken","en":"to control; to suppress","pos":"verb: verb_3-lit","ref":"Wb 5, 418.3-12; FCD 309"}
+{"id":"178160","head":"dwn","de":"ausstrecken; sich erstrecken; beschenken","en":"to stretch out; to be stretched out (taut)","pos":"verb: verb_3-lit","ref":"Wb 5, 431.1-432.13; FCD 311; Lesko, Dictionary IV, 126"}
+{"id":"178850","head":"dbḥ.t-ḥtp","de":"Speisenbedarf; Opferbedarf","en":"recessaries for the offering; funerary meal","pos":"substantive","ref":"Wb 5, 440-441.7"}
+{"id":"178970","head":"dp","de":"schmecken; kosten; spüren","en":"to taste; to bite into","pos":"verb: verb_2-lit","ref":"Wb 5, 443.7-444.15; vgl. Allen; Inflection, 575"}
+{"id":"179020","head":"dp.t","de":"Geschmack","en":"taste","pos":"substantive: substantive_fem","ref":"Wb 5, 444.16-445.9"}
+{"id":"179040","head":"dp.t","de":"Schiff (allg.)","en":"boat (gen.)","pos":"substantive: substantive_fem","ref":"Wb 5, 446.1-16; Jones, Naut. Titles, 150 (87)"}
+{"id":"179190","head":"dm","de":"aussprechen; nennen","en":"to pronounce (a name); to mention (by name)","pos":"verb: verb_2-lit","ref":"Wb 5, 449.8-450.6"}
+{"id":"179320","head":"dmj","de":"berühren; anfügen; haften (an)","en":"to touch; to be joined to; to cleave to","pos":"verb: verb_3-lit","ref":"Wb 5, 453.6-455.3; ONB 754; vgl. KoptHWb 232"}
+{"id":"179330","head":"dmj","de":"Ort; Stadt; Landestelle; Hafen","en":"town; quarter of a town; landing place; wharf","pos":"substantive: substantive_masc","ref":"Wb 5, 455.5-456.7"}
+{"id":"179860","head":"dnj.wt","de":"Geschrei; Gebrüll","en":"cry; shriek","pos":"substantive: substantive_fem","ref":"Wb 5, 466.10-467; vgl. FCD 309"}
+{"id":"179910","head":"dns","de":"schwer sein; lasten","en":"to be weighty; to be heavy; to be irksome; to be burdensome","pos":"verb: verb_3-lit","ref":"Wb 5, 468.3-469.8; FCD 314"}
+{"id":"180130","head":"dr","de":"entfernen; vertreiben; vertilgen","en":"to drive away; to repel; to remove","pos":"verb: verb_2-lit","ref":"Wb 5, 473.1-474.12"}
+{"id":"180950","head":"dqr","de":"Frucht (allg.)","en":"fruit (gen.)","pos":"substantive: substantive_masc","ref":"Wb 5, 495.8-496.1; FCD 316; KoptHWb 262"}
+{"id":"181130","head":"dgi̯","de":"sich verstecken; verborgen sein","en":"to hide; to be hidden","pos":"verb: verb_3-inf","ref":"Wb 5, 496.8-14; FCD 316"}
+{"id":"181140","head":"dgi̯","de":"sehen; blicken","en":"to behold; to see","pos":"verb: verb_3-inf","ref":"Wb 5, 497.4-498.24"}
+{"id":"181400","head":"ḏ.t","de":"Ewigkeit","en":"eternity","pos":"substantive: substantive_fem","ref":"Wb 5, 507.4-508.13; vgl. LÄ II, 47-54"}
+{"id":"181401","head":"ḏ.t","de":"ewig, ewiglich","en":"eternal","pos":"adverb","ref":"Wb 5, 508.14-510.1; GEG § 205.6"}
+{"id":"181430","head":"ḏ.t","de":"die Hörigen","en":"serf","pos":"substantive: substantive_fem","ref":"Wb 5, 510.10-13; FCD 318"}
+{"id":"181460","head":"ḏw.wt","de":"Papyrus (die \"Aufgerichtete\")","en":"papyrus plant","pos":"substantive: substantive_fem","ref":"Wb 5, 511.6-9; FCD 318; Van der Molen, Dictionary of Coffin Texts, 822; Wilson, Ptol. Lexikon, 1224"}
+{"id":"181490","head":"ḏꜣ","de":"Feuerbohrer","en":"fire drill","pos":"substantive: substantive_masc","ref":"Wb 5, 511.10; FCD 318"}
+{"id":"181780","head":"ḏꜣi̯","de":"überqueren; durchziehen; (jmdn.) übersetzen (über/nach)","en":"to cross (a body of water); to ferry","pos":"verb: verb_3-inf","ref":"Wb 5, 511-513.14"}
+{"id":"181990","head":"ḏꜣjs","de":"verhandeln; beraten","en":"to parley; to counsel","pos":"verb: verb_4-lit","ref":"Wb 5, 521.4-6; FCD 319"}
+{"id":"182390","head":"ḏꜣḏꜣ.t","de":"Behörde; Kollegium; (Toten-)Gericht","en":"assembly; council; magistrates (at the judgement of the dead)","pos":"substantive: substantive_fem","ref":"Wb 5, 528.1-529.20"}
+{"id":"182480","head":"ḏꜥ","de":"Sturm; Wind; Blähung","en":"storm; wind","pos":"substantive: substantive_masc","ref":"Wb 5, 533.11-534.6; MedWb 997"}
+{"id":"182710","head":"ḏꜥm","de":"Weißgold; Elektrum; Feingold","en":"fine gold; white gold; electrum","pos":"substantive: substantive_masc","ref":"Wb 5, 537.13-539.3; Harris, Minerals, 44 ff."}
+{"id":"182890","head":"ḏw.t","de":"Berg","en":"mountain","pos":"substantive: substantive_fem","ref":"Wb 5, 545.2-5"}
+{"id":"182900","head":"ḏw.t","de":"Schlechtes; Böses","en":"evil; dirt","pos":"substantive: substantive_fem","ref":"Wb 5, 547.11-548.17"}
+{"id":"183430","head":"ḏbꜥ","de":"Finger","en":"finger","pos":"substantive: substantive_masc","ref":"Wb 5, 562.11-565.9"}
+{"id":"184410","head":"ḏnd","de":"Zorn; Wüten","en":"wrath","pos":"substantive","ref":"Wb 5, 579.1-5; FCD 323"}
+{"id":"184610","head":"ḏr","de":"[primitives Grab in der Fremde]","en":"[a grave in a foreign land]","pos":"substantive: substantive_masc","ref":"Wb 5, 598.12; FCD 323"}
+{"id":"184630","head":"ḏr.t","de":"Hand; Handvoll (als Maß)","en":"hand; handful (as a measure of volume)","pos":"substantive: substantive_fem","ref":"Wb 5, 580.3-585.10"}
+{"id":"184990","head":"ḏr.w","de":"Ende; Grenze; Bereich","en":"end; limit; boundary","pos":"substantive: substantive_masc","ref":"Wb 5, 585-589.5; KoptHWb 241 f."}
+{"id":"185160","head":"ḏrḏr","de":"fremd","en":"strange; foreign","pos":"adjective","ref":"Wb 5, 604.8-10; FCD 324"}
+{"id":"185810","head":"ḏd","de":"sagen; mitteilen","en":"to say; to tell","pos":"verb: verb_2-lit","ref":"Wb 5, 618.9-625.2"}
+{"id":"186160","head":"ḏdb","de":"sammeln; versammeln","en":"to collect; to assemble","pos":"verb: verb_3-lit","ref":"Wb 5, 632.13; vgl. KoptHWb 437"}
+{"id":"186240","head":"ḏdf","de":"sich sträuben (Haar); schaudern","en":"to stand on end (hair); to creep (of the flesh)","pos":"verb: verb_3-lit","ref":"Wb 5, 634.4-6; FCD 326"}
+{"id":"400001","head":"Snm.t","de":"Bigga (Insel am 1. Katarakt)","en":"Biga (the island)","pos":"entity_name: place_name","ref":"GDG V, 40; LÄ I, 792 f."}
+{"id":"400002","head":"Jmny","de":"Imeny","en":"Imeny","pos":"entity_name: person_name","ref":"RPN I 31.13"}
+{"id":"400003","head":"Jmn-ꜥꜣ","de":"Amun-aa","en":"Amun-aa","pos":"entity_name: person_name","ref":"RPN I 26.26"}
+{"id":"400004","head":"ꜥnḫ-wḏꜣ-snb","de":"lebend, heil, gesund (Abkürzung: l.h.g.)","en":"living, prosperous, healthy (abbrev. lph)","pos":"adjective","ref":"Wb 1, 196.10-17"}
+{"id":"400015","head":"Rꜥw","de":"Re","en":"Re","pos":"entity_name: gods_name","ref":"Wb 2, 401.7-8; LGG IV, 612"}
+{"id":"400021","head":"Ḫpr-kꜣ-Rꜥw","de":"[Thronname Sesostris' I.]; [Thronname Nektanebis']","en":"Kheperkare (throne name of Senwosret I, e.g.)","pos":"entity_name: kings_name","ref":"Beckerath, Königsnamen, XII 2; XXX 1"}
+{"id":"400031","head":"nḫt","de":"stark; siegreich","en":"strong; victorious","pos":"adjective","ref":"Wb 2, 315.5-316.3"}
+{"id":"400034","head":"Ḥr.w","de":"Horus (Horusname der Königstitulatur)","en":"Horus (as the first element of the king's titulary)","pos":"epitheton_title: epith_king","ref":"Wb 3, 124.7-9; Beckerath, Königsnamen, 1 ff."}
+{"id":"400035","head":"Ꜥnḫ-msw.t","de":"[Horus-, Nebti- und Goldname Sesostris' I.]","en":"[Horus-, Nebty- and Gold Horus-name of Senwosret I]","pos":"entity_name: kings_name","ref":"Beckerath, Königsnamen, XII 2"}
+{"id":"400038","head":"nb-Tꜣ.wj","de":"Herr der Beiden Länder (Könige)","en":"lord of the two lands","pos":"epitheton_title: epith_king","ref":"Wb 2, 227.11-12"}
+{"id":"400048","head":"ẖr.t-hrw","de":"Tagesbedarf","en":"daily requirements","pos":"substantive: substantive_fem","ref":"Wb 3, 391.11-16"}
+{"id":"400051","head":"Z-n-wsr.t","de":"Sesostris","en":"Senwosret (personal name of four Middle-Kingdom kings)","pos":"entity_name: kings_name","ref":"Beckerath, Königsnamen, XII 2, 4, 5; XIII"}
+{"id":"400065","head":"nb.tj","de":"die beiden Herrinnen (Nebtiname der Königstitulatur)","en":"the two ladies (king's title \"Nebty\")","pos":"epitheton_title: epith_king","ref":"Wb 2, 233.11; Beckerath, Königsnamen, 1 ff."}
+{"id":"400069","head":"Ḥr.w-nbw","de":"Goldhorus (Goldname der Königstitulatur)","en":"Gold Horus-name (third element of a king's titulary)","pos":"epitheton_title: epith_king","ref":"Wb 2, 240.1-3; Beckerath, Königsnamen, 1 ff."}
+{"id":"400076","head":"jqr","de":"trefflich; nützlich","en":"excellent; useful","pos":"adjective","ref":"Wb 1, 137.1-15"}
+{"id":"400078","head":"dwꜣ.w","de":"morgens","en":"in the morning; tomorrow","pos":"adverb","ref":"Wb 5, 422.1-3; vgl. CGG 137"}
+{"id":"400083","head":"mj","de":"doch (enkl., nach Imperativ)","en":"[enclitic particle]","pos":"particle: particle_enclitic","ref":"Wb 2, 36.6; EAG §§ 615, 837; GEG § 250; CGG 351"}
+{"id":"400101","head":"wꜥ","de":"Einer; Einziger","en":"one; sole one","pos":"substantive: substantive_masc","ref":"Wb 1, 275.10-17"}
+{"id":"400110","head":"mnḫ","de":"trefflich; vorzüglich","en":"effective; splendid","pos":"adjective","ref":"Wb 2, 85.1-86.2; vgl. ONB 661 f., Anm. 708"}
+{"id":"400118","head":"wḥm-ꜥ","de":"wiederholen","en":"to repeat","pos":"verb","ref":"Wb 1, 341.13; FCD 67; Junge, Näg. Gr., 347 (Index)"}
+{"id":"400135","head":"wsḫ","de":"weit; stolz; berühmt","en":"broad; proud; famous","pos":"adjective","ref":"Wb 1, 364.11-365.2"}
+{"id":"400142","head":"smr-wꜥ.tj","de":"einziger Freund (des Königs)","en":"sole companion (of the king)","pos":"epitheton_title: title","ref":"Wb 1, 278.11-12; 4, 138.11; Jones, Titles OK, no. 3268"}
+{"id":"400161","head":"Jmn-m-ḥꜣ.t","de":"Amenemhet","en":"Amenemhat (personal name of several kings)","pos":"entity_name: kings_name","ref":"Beckerath, Königsnamen, XII, 1, 3, 6, 7; XIII, 4, 7, 15"}
+{"id":"400170","head":"nb.t-jmꜣḫ","de":"Ehrwürdige","en":"possessor of reverence","pos":"epitheton_title: title","ref":"Wb 1, 81.19; vgl. Jones, Titles OK, no. 1778, nos. 1798 ff"}
+{"id":"400193","head":"ḫtm.tj-bj.tj","de":"Siegler des Königs von Unterägypten","en":"sealer of the king of Lower Egypt","pos":"epitheton_title: title","ref":"Wb 5, 638.12-14; Jones, Titles OK, no. 2775; vgl. Fischer; Varia Nova, 50"}
+{"id":"400334","head":"ḥm.t-nswt","de":"Königsgemahlin","en":"king's wife","pos":"substantive","ref":"Wb 3, 77-78.13"}
+{"id":"400419","head":"pr-nswt","de":"Königshaus; Königspalast; königliche Verwaltung","en":"king's house; palace; royal administration","pos":"substantive","ref":"Wb 1, 513.3-5; FCD 89; Lesko, Dictionary, 174; Wilson, Ptol. Lexikon, 353"}
+{"id":"400447","head":"zꜣ.t-nswt","de":"Königstochter","en":"king's daughter","pos":"substantive: substantive_masc","ref":"Wb 3, 412.7; vgl. LÄ III, 659 ff.; Jones, Titles OK, no. 2988"}
+{"id":"400449","head":"Sḥtp-jb-Rꜥw","de":"[Thronname Amenemhets I.]; [Thronname Sehetepibres]; [Thronname Petubastis III.]","en":"Sehetepibre (throne name of Amenemhat I, of other kings)","pos":"entity_name: kings_name","ref":"Beckerath, Königsnamen; XII 1; XIII 5; XXVA a"}
+{"id":"400451","head":"Ḥr.w-wr-Rꜥw","de":"Hor-wer-Re","en":"Hor-wer-Re","pos":"entity_name: person_name","ref":"RPN I 246.20"}
+{"id":"400546","head":"šps.j","de":"erhaben; herrlich","en":"splendid; noble","pos":"adjective: nisbe_adjective_substantive","ref":"Wb 4, 445.8-447.23; EAG § 341; FCD 264; vgl. ONB 150"}
+{"id":"400647","head":"n.tj","de":"Der welcher ist; Seiender","en":"the one who is (exists)","pos":"substantive: substantive_masc","ref":"Wb 2, 353.1-15; JWSpG § 244"}
+{"id":"400652","head":"wꜣḥ-jb","de":"der Freundliche","en":"kind one; patient one","pos":"substantive","ref":"Wb 1, 256.18; Doxey, Epithets, 281"}
+{"id":"400676","head":"Nfr.w","de":"Neferu (Tochter Sesostris' I, Frau Amenemhets II.)","en":"Neferu","pos":"entity_name: person_name","ref":"Troy, Queenship, 12.11"}
+{"id":"400814","head":"šꜣꜥzḫ","de":"[etwas Wohlriechendes aus Punt (Pflanze?)]","en":"[a spice (?), from Punt]","pos":"substantive","ref":"Wb 4, 409.12"}
+{"id":"400960","head":"st","de":"sie [Enkl. Pron. pl.3.c.]; sich [Enkl. Pron. pl.3.c.]","en":"they; them (depen. pron., 3rd per. pl.)","pos":"pronoun: personal_pronoun","ref":"Wb 4, 325.4-10; ENG § 95; Junge, Näg. Gr., 80"}
+{"id":"400984","head":"n= ...-jm.y","de":"gehörend; [Possessivadj.]","en":"belonging","pos":"adjective","ref":"GEG § 113.3; JWSpG § 379; Satzinger, ZÄS 113, 1986, 150"}
+{"id":"400993","head":"bnj","de":"süß","en":"sweet","pos":"adjective","ref":"Wb 1, 462.7-463.6"}
+{"id":"401042","head":"Sbk-Rꜥw","de":"Sobek-Re","en":"Sobek-Re","pos":"entity_name: gods_name","ref":"LÄ VII, 325"}
+{"id":"401119","head":"Ptn","de":"Peten (Gebiet am Ausgang des Wadi Tumilat)","en":"Peten","pos":"entity_name: place_name","ref":"GDG II, 155; Gomaà, Besiedlung II, 130"}
+{"id":"401123","head":"Jꜣꜣ","de":"Iaa (in Syrien/Palästina)","en":"Iaa (in Syria-Palestine)","pos":"entity_name: place_name","ref":"GDG I, 15"}
+{"id":"401124","head":"rq.t-jb","de":"Widerwille","en":"ill-will","pos":"substantive","ref":"Gardiner, Sinuhe, pl. 4"}
+{"id":"401125","head":"zꜣꜣ.y","de":"Schleichender","en":"creeper","pos":"substantive: substantive_masc","ref":"Gardiner, Sinuhe, pl. 10"}
+{"id":"401127","head":"zmꜣ-tꜣ","de":"Begräbnis (\"das Landen\")","en":"burial; interment","pos":"substantive","ref":"Wb 3, 449.6-11"}
+{"id":"401128","head":"nfr-bꜣ.w","de":"der vollkommen an Bas ist (Sopdu)","en":"Neferbau","pos":"epitheton_title: epith_god","ref":"LGG IV, 210"}
+{"id":"401129","head":"Ḥr.w-jꜣb.tj","de":"Östlicher Horus","en":"Horus-of-the-east","pos":"entity_name: gods_name","ref":"LÄ II, 957; LGG V, 241 f."}
+{"id":"401130","head":"Mnw-Ḥr.w","de":"Min-Horus","en":"Min-Horus","pos":"entity_name: gods_name","ref":"LGG III, 293 f.; LÄ VII, 318; LGG III, 293 f."}
+{"id":"401134","head":"Wꜣ.t-Ḥr.w","de":"Horusweg (Befestigungsanlage und -ort an Nordostgrenze Ägyptens)","en":"Way-of-Horus","pos":"entity_name: artifact_name","ref":"Wb 1, 248.3-4; GDG I, 174 f.; Gomaà, Besiedlung II, 224 f.; LÄ III, 62 f."}
+{"id":"401135","head":"jm.j-rʾ-sḫ.tjw-n-pr-nswt","de":"Vorsteher der Feldarbeiter des Palastes","en":"overseer of field-workers of the palace","pos":"epitheton_title: title","ref":"Ward, Titles, no. 348"}
+{"id":"401136","head":"Jṯ-Tꜣ.wj","de":"Itji-tawi (Hauptstadt Amenemhets I.)","en":"Itjtawy (Middle Kingdom capital, from the time of Amenemhat I)","pos":"entity_name: place_name","ref":"Wb 1, 150.6; LÄ III, 211"}
+{"id":"401138","head":"ḫbb","de":"Tanz","en":"dance","pos":"substantive: substantive_masc","ref":"FCD 187"}
+{"id":"401140","head":"nb.t-Jm.t","de":"Herrin von Imet/Buto (meist Wadjet, Hathor)","en":"Nebet-Imet (Wadjet)","pos":"epitheton_title: epith_god","ref":"LGG IV, 14 f.; vgl. LÄ III, 140"}
+{"id":"401141","head":"Gꜣw","de":"Gu (Hafen? Siedlung? gegenüber von Altkairo am Westufer des Nils)","en":"Gu (harbor? settlement?)","pos":"entity_name: place_name","ref":"Gardiner, Sinuhe, pl. 5; Gomàa, Besiedlung, 59 f."}
+{"id":"450097","head":"zẖꜣ.w","de":"Schrift; Schriftstück","en":"writing; record; depiction","pos":"substantive: substantive_masc","ref":"Wb 3, 476.16-479.9"}
+{"id":"450155","head":"ꜥšꜣ","de":"sehr; oft; vielfach","en":"very; often","pos":"adverb","ref":"Wb 1, 228.25-26; FCD 49; GEG § 205.4"}
+{"id":"450158","head":"ꜥꜣ","de":"groß; viel; lang; alt; erhaben","en":"great; large; rich; senior","pos":"adjective","ref":"Wb 1, 161.3-162.12; ONB 143"}
+{"id":"450161","head":"wr.t","de":"sehr","en":"very","pos":"adverb","ref":"Wb 1, 331.1-3; EAG § 750.3a; GEG § 205.4"}
+{"id":"450541","head":"wr.t-ḥzw.t","de":"die groß an Gunst ist (Königin)","en":"great of praise (the queen)","pos":"epitheton_title: title","ref":"Wb 3, 158.8-11; LÄ III, 473"}
+{"id":"500022","head":"zp-n-jw.tjt","de":"restlos; nutzlos","en":"","pos":"adverb","ref":"Wb 3, 439.18; FCD 14"}
+{"id":"500034","head":"ẖr-ḥꜣ.t","de":"zuerst; vorher; vordem","en":"before; formerly","pos":"adverb","ref":"Wb 3, 23.16-20; EAG § 752; GEG § 205.2; ENG § 593"}
+{"id":"500047","head":"ẖr-ḥꜣ.t","de":"vor (jmdm./etwas)","en":"before (someone, something)","pos":"preposition","ref":"Wb 3, 23.25-24.8; 388.7; EAG § 791; GEG § 178"}
+{"id":"500371","head":"m-ḥtp","de":"in Frieden (Präd. i. NS); Willkommen!","en":"in peace; welcome!","pos":"adverb","ref":"Wb 3, 193.26-194.4"}
+{"id":"500577","head":"r-rʾ","de":"neben; zur Seite von","en":"","pos":"preposition","ref":"Wb 2, 391.10-12"}
+{"id":"550018","head":"n.tjt","de":"dass; das, was (Obj.satz)","en":"that (conj.)","pos":"particle","ref":"Wb 2, 354.13-15; EAG § 1018; GEG §§ 187, 237; Schenkel, Einf., 283"}
+{"id":"550024","head":"bꜣk-jm","de":"der Diener da (Selbstbezeichnung des Sprechers)","en":"the servant there (speaker's reference to himself)","pos":"substantive","ref":"Wb 1, 72.10; 429.8"}
+{"id":"550032","head":"jn-jw","de":"[Partikel zur Einleitung der Frage]","en":"[interrogative part.]","pos":"particle","ref":"Wb 1, 89.14; EAG 614 (Index); GEG § 492; Silverman, Interrog. Constructions, passim"}
+{"id":"550034","head":"nfr","de":"gut; schön; vollkommen","en":"good; beautiful; perfect; finished","pos":"adjective","ref":"Wb 2, 253.1-256.15"}
+{"id":"550055","head":"zẖꜣ.w","de":"Schreiber","en":"scribe","pos":"epitheton_title: title","ref":"Wb 3, 479.14-481.4; Jones, Titles OK, no. 3040"}
+{"id":"550129","head":"wn","de":"[aux.]","en":"[auxiliary]","pos":"particle","ref":"Wb 1, 309.7-11; EAG §§ 894-98; GEG 561 (Index); Schenkel, Einf., 367 (Index); CGG 166; Junge, Näg. Gr., 169 ff."}
+{"id":"550310","head":"jp.t-nswt","de":"Frauenhaus des Königs","en":"quarters for women associated with the king","pos":"substantive","ref":"Wb 1, 67.14; Lesko, Dictionary I, 30"}
+{"id":"550311","head":"Qꜣi̯-nfr.w-Sḥtp-jb-Rꜥw","de":"Hoch ist die Vollkommenheit des Sehetebibre (Pyramide Amenemhets I. in Lischt)","en":"Exalted-are-the-beauties-of-Sehetepibre (pyramid of Amenemhat I)","pos":"entity_name: org_name","ref":"Gardiner, Sinuhe, pl. 1; vgl. LÄ V, 6-8"}
+{"id":"550359","head":"sn.nw","de":"Zweiter; Gefährte","en":"second (companion, fellow); replica","pos":"substantive: substantive_masc","ref":"Wb 4, 149.1-15; Van der Molen, Dictionary of Coffin Texts, 504 f."}
+{"id":"550395","head":"špss","de":"erhaben; herrlich","en":"noble; splendid","pos":"adjective","ref":"Wb 4, 451.15-452.3; EAG § 341"}
+{"id":"600041","head":"wꜥ","de":"einer (von mehreren); etwas (von e. Material)","en":"one (of many); sole","pos":"adjective","ref":"Wb 1, 273.10-274.16; ENG § 242; CGG 69"}
+{"id":"600316","head":"m-ḫm.t","de":"ohne; ohne Wissen, dass","en":"in ignorance of; without knowing that","pos":"preposition","ref":"Wb 3, 279.14-280.3; GEG § 178; ENG § 649"}
+{"id":"600337","head":"ḥr.w-r","de":"neben; abgesehen von","en":"beside; apart from","pos":"preposition","ref":"Wb 3, 146.7; GEG § 179; ENG § 648"}
+{"id":"600375","head":"zẖꜣ","de":"schreiben; malen","en":"to write; to paint; to work as a scribe","pos":"verb: verb_3-lit","ref":"Wb 3, 475.6-476.15"}
+{"id":"600407","head":"mj.tjt-jr.j","de":"Gleichartiges","en":"the like thereof","pos":"substantive","ref":"Wb 1, 104.22; 2, 40.12"}
+{"id":"650006","head":"ḥꜣ.w-ḥr","de":"über ... hinaus; mehr als","en":"more than","pos":"preposition","ref":"Wb 3, 17.3-10; vgl. FCD 161; vgl. EAG § 817"}
+{"id":"650007","head":"wn.jn","de":"[aux.]","en":"[auxiliary]","pos":"particle","ref":"Wb 1, 309.10; GEG §§ 470 ff.; ENG § 513; Junge, Näg. Gr., 294 ff."}
+{"id":"650030","head":"nḥm.n","de":"schließlich (am Satzanfang); [Partikel]","en":"surely; assuredly","pos":"particle: particle_nonenclitic","ref":"Wb 2, 297.9; GEG § 236"}
+{"id":"705989","head":"Zꜣ-nh.t","de":"Za-nehet (Sinuhe)","en":"Za-nehet","pos":"entity_name: person_name","ref":"RPN I 283.2"}
+{"id":"712483","head":"Ꜥ-m-mw-nn-š-j","de":"Ammu-nansi (Amurritischer Name)","en":"Ammu-nansi","pos":"entity_name: person_name","ref":"RPN II 270.2; Koch, Sinuhe, 23; vgl. Hoch, Sem. Words, 491"}
+{"id":"850289","head":"jqr","de":"Vortrefflicher","en":"trustworthy man","pos":"substantive: substantive_masc","ref":"FCD 32"}
+{"id":"850364","head":"ꜥ-ẖn.wtj","de":"Kabinett; Audienzhalle","en":"inner appartments (of the palace)","pos":"substantive","ref":"Wb 1, 226.16-227.2; AEO I, 44* ff."}
+{"id":"850573","head":"mꜥkꜣ","de":"kühn sein","en":"to be brave","pos":"verb: verb_4-lit","ref":"Wb 2, 50.6; FCD 105, 119"}
+{"id":"850575","head":"zꜣb-ꜥḏ-mr-spꜣ.wt-jty-m-tꜣ.w-sṯ.tjw","de":"Generalprovinzgouverneur des Herrschers in den Ländern der Beduinen (Ehrentitel)","en":"governor of the domains of the sovereign in the lands of the Asiatics","pos":"epitheton_title: title","ref":"Gardiner, Sinuhe, pl. 1; Koch, Sinuhe, 1"}
+{"id":"850576","head":"tp-ḥr-mꜣs.t","de":"Kopf auf dem Knie (Trauergestus)","en":"head upon knee (attitude of mourning)","pos":"substantive","ref":"Gardiner, Sinuhe, pl. 1; Koch, Sinuhe, 6"}
+{"id":"850581","head":"rnp.t-zp","de":"Regierungsjahr","en":"regnal year","pos":"substantive","ref":"Wb 2, 429; 3, 26.6-13; LÄ III, 238"}
+{"id":"850597","head":"ḫtm.t","de":"Schatz; versiegelte Kostbarkeiten; Versiegeltes","en":"treasure (lit. what is sealed)","pos":"substantive: substantive_fem","ref":"Wb 5, 636.9-638.1"}
+{"id":"850632","head":"Jw-Snfrw","de":"Insel des Snofru (Gezira in Nilnähe beim alten Giza)","en":"","pos":"entity_name: place_name","ref":"Gomaà, Besiedlung II, 58 f."}
+{"id":"850633","head":"Nh.t","de":"Die Sykomore (Ort mit/oder Heiligtum der Hathor beim Giza Plateau)","en":"Sycamore (place and/or sanctuary of Hathor at Giza)","pos":"entity_name: place_name","ref":"Gomaà, Besiedlung II, 57 f."}
+{"id":"850635","head":"m-ḫnt.yt","de":"stromauf; südwärts","en":"upstream; southwards","pos":"adverb","ref":"Wb 3, 309.15.18"}
+{"id":"850642","head":"Jnb.w-ḥqꜣ","de":"Die Mauern des Herrschers (Befestigungsanlage im Wadi Tumilat)","en":"","pos":"entity_name: artifact_name","ref":"Gardiner, Sinuhe, pl. 2, 5; Koch, Sinuhe, 17; Gomaà, Besiedlung II, 129 f."}
+{"id":"850644","head":"Jꜣkw","de":"Iaku (Ort oder Gebiet? südwestlich vom Gebel el-Ahmar)","en":"Iaku (place? region? southwest of Gebel el-Ahmar)","pos":"entity_name: place_name","ref":"Gardiner, Sinuhe, pl. 2, 5; Koch, Sinuhe, 16; Gomaà, Besiedlung II, 204 ff."}
+{"id":"850646","head":"Nb.t-Ḏw-dšr","de":"Herrin des Roten Berges (Hathorheiligtum)","en":"mistress of Red-mountain (Gebel el-Ahmar)","pos":"entity_name: org_name","ref":"Gardiner, Sinuhe, pl. 2, 5; Koch, Sinuhe, 16; vgl. Gomaà, Besiedlung II, 204"}
+{"id":"850736","head":"Rṯn.w-ḥr.jt","de":"Ober-Retjenu (Bergland von Syrien-Plästina)","en":"Upper-Retjenu (hill country of Syria-Palestine)","pos":"entity_name: place_name","ref":"Wb 2, 460.13; GDG III, 141"}
+{"id":"850777","head":"nb-Wꜣs.t","de":"Herr von Theben (Month, u.a.)","en":"lord of Thebes (Montu, e.g.)","pos":"epitheton_title: epith_god","ref":"LGG III, 606; vgl. Wb 2, 228; DZA 24803610-24805320"}
+{"id":"850780","head":"sꜣ.t","de":"Weisheit; Verständnis","en":"prudence; wisdom","pos":"substantive: substantive_fem","ref":"FCD 208; Van der Molen, Dictionary of Coffin Texts, 439; vgl. Wb 4, 16.1"}
+{"id":"850783","head":"ḏḏ-n=f-sꜣ","de":"der ihm den Rücken zuwendet","en":"","pos":"substantive: substantive_masc","ref":"Gardiner, Sinuhe, pl. 3; Koch, Sinuhe, 34"}
+{"id":"850787","head":"n.j","de":"gehörig zu","en":"belonging to","pos":"adjective: nisbe_adjective_preposition","ref":"Wb 2, 196.3-197.8; 200"}
+{"id":"850794","head":"ẖr","de":"unter; infolge von","en":"under","pos":"preposition","ref":"Wb 3, 386.1-388.15; EAG § 770; GEG § 166; ENG § 630; CGG 102"}
+{"id":"850796","head":"mj","de":"[Präposition]","en":"[preposition]","pos":"preposition","ref":"Wb 2, 36.9-38.12; EAG § 762; GEG § 170; ENG § 621; CGG 104"}
+{"id":"850800","head":"ḥnꜥ","de":"[Präposition]","en":"[proposition]","pos":"preposition","ref":"Wb 3, 110.12-111.18; EAG § 764; GEG § 171; ENG § 627; CGG 104"}
+{"id":"850801","head":"tp","de":"[Präposition]","en":"[preposition]","pos":"preposition","ref":"Wb 5, 273.1-276.9; EAG § 771; GEG § 173"}
+{"id":"850803","head":"ḏr","de":"[Präposition]","en":"[preposition]","pos":"preposition","ref":"Wb 5, 592.1-593.14; EAG § 772; GEG § 176; ENG § 631"}
+{"id":"850806","head":"n","de":"[Negationspartikel]","en":"[particle of negation]","pos":"particle","ref":"Wb 2, 195.7-8"}
+{"id":"850814","head":"1...n","de":"[Kardinalzahl (ganze Zahlen und Brüche) in Ziffernschreibung]","en":"[cardinal number in writing whole numbers and fractions]","pos":"numeral: cardinal","ref":"-"}
+{"id":"850878","head":"qnn","de":"Überlegenheit","en":"","pos":"substantive: substantive_masc","ref":"FCD, 279; vgl. Gardiner, Sinuhe, pl. 8; Koch, Sinuhe, 45"}
+{"id":"850903","head":"wḏ.w-nswt","de":"Königsbefehl","en":"","pos":"substantive","ref":"Wb 1, 396.19-21; Blumenthal, ZÄS 100, 1973, 72 ff."}
+{"id":"850913","head":"tp-ḥr.j","de":"Oberhaupt","en":"","pos":"substantive: substantive_masc","ref":"FCD 297"}
+{"id":"850921","head":"zn","de":"Schneide (des Schwertes)(?); Schärfung (?)","en":"","pos":"substantive: substantive_masc","ref":"Davies, JEA 61, 1975, 46"}
+{"id":"850928","head":"mj-m-sꜣ","de":"komm zu Hilfe! (Ausruf)","en":"","pos":"verb","ref":"Gardiner, Sinuhe, pl. 10"}
+{"id":"850943","head":"ḥn.wt-tꜣ","de":"die Landesherrin","en":"","pos":"substantive","ref":"Gardiner, Sinuhe, pl. 10"}
+{"id":"850944","head":"nʾ.t-n.t-nḥḥ","de":"Stätte der Ewigkeit (Nekropole)","en":"","pos":"substantive","ref":"Wb 2, 211.15-17"}
+{"id":"850945","head":"ḫr-nswt","de":"vom König Gewährtes (Vermögen; Gaben)","en":"","pos":"substantive","ref":"Wb 3, 315.11-12; vgl. GEG § 158"}
+{"id":"850966","head":"sšm-rs.wt","de":"Traumzustand","en":"","pos":"substantive","ref":"Koch, Sinuhe, 29, 67"}
+{"id":"850968","head":"mkj","de":"[semitischer Herrschertitel]","en":"","pos":"substantive: substantive_masc","ref":"Schneider, Ägypten und Levante 12, 2002, 269; Allen, BASOR 352, 2008, 33, Taf. 3"}
+{"id":"850969","head":"ḫntwjꜥwš","de":"Hantawattis (luwisch, Herrscher aus Kawizza)","en":"","pos":"substantive: substantive_masc","ref":"Schneider, Ägypten und Levante 12, 2002, 269"}
+{"id":"850970","head":"jmnnws","de":"Amummines (hurritischer Souverän in Fenchu)","en":"","pos":"substantive: substantive_masc","ref":"Schneider, Ägypten und Levante 12, 2002, 269"}
+{"id":"850973","head":"nb-ns.t-Tꜣ.wj","de":"Herr des Throns der beiden Länder","en":"","pos":"epitheton_title: epith_god","ref":"Sinuhe, Gardiner, pl. 12; vgl. LGG III, 671"}
+{"id":"850974","head":"Wrr.t-nb.t-Pwn.t","de":"Die Große, Herrin von Punt (Name von Hathor?)","en":"","pos":"entity_name: gods_name","ref":"Gardiner, Sinuhe, 80, pl. 12"}
+{"id":"850979","head":"Kšw","de":"Kawizza (kawäisches Land)","en":"","pos":"entity_name: place_name","ref":"Vgl. Schneider, Ägypten und Levante 12, 2002, 265 f."}
+{"id":"850983","head":"ꜥb","de":"Bogen (aus Horn)","en":"","pos":"substantive: substantive_masc","ref":"FCD 40"}
+{"id":"850984","head":"ḫnm.w","de":"freundlich, froh","en":"","pos":"adverb","ref":"GEG § 205.4"}
+{"id":"850985","head":"nb.t-sbꜣ.w","de":"Herrin der Sterne (Hathor)","en":"","pos":"epitheton_title: epith_god","ref":"LGG IV, 126"}
+{"id":"850991","head":"dmꜣ","de":"ausstrecken","en":"","pos":"verb: verb_3-lit","ref":"Wb 5, 452.4; FCD 312"}
+{"id":"850993","head":"sšr.w-nswt","de":"Königsleinen","en":"royal linen","pos":"substantive","ref":"Wb 4, 540.2; 542.3"}
+{"id":"850994","head":"tp.jt-nswt","de":"feinstes Königsöl","en":"","pos":"substantive: substantive_fem","ref":"Gardiner, Sinuhe, Tf. 15; vgl. Koura, Öle, 122"}
+{"id":"850995","head":"mrḥ.t-n-ḫt","de":"Salböl des Baumes; Harz (?)","en":"","pos":"substantive","ref":"Koura, Öle, 122; Harris, Minerals, 174"}
+{"id":"850996","head":"jm.j-rʾ-zẖꜣ.ww-qdw.t","de":"Vorsteher der Umrisszeichner","en":"","pos":"substantive: substantive_masc","ref":"Ward, Titles, no. 359a"}
+{"id":"850997","head":"ḫnt.j-š","de":"[bebaubares Ackerland]","en":"","pos":"substantive","ref":"Urk I, 140.10"}
+{"id":"850999","head":"nb-š","de":"Herr des Landgutes (einer Schi-Anlage)","en":"","pos":"substantive: substantive_masc","ref":"Gardiner, Sinuhe, Tf. 15"}
+{"id":"851000","head":"š-ḥr.t","de":"Gut der Nekropole (Schi-Anlage)","en":"","pos":"substantive","ref":"Gardiner, Sinuhe, Tf. 15"}
+{"id":"851222","head":"mr","de":"krank; leidvoll; schmerzlich","en":"","pos":"adjective","ref":"FCD 110"}
+{"id":"851426","head":"jn","de":"[Partikel (zur Hervorhebung)]","en":"","pos":"particle","ref":"EAG §§ 843 ff., vgl. 614 (Index); GEG § 227; Schenkel, Einf., 276; Junge, Näg. Gr., 385 (Index)"}
+{"id":"851427","head":"jr","de":"[satzeinleitende Form der Präp. r]","en":"","pos":"preposition","ref":"Wb 1, 103.1-5, 11-17; EAG §§ 847 ff.; GEG §§ 149 ff.; ENG §§ 813 f.; CGG 561 f."}
+{"id":"851428","head":"jr.j","de":"zugehörig [Adjektiv zur Präp. jr/r]","en":"","pos":"adjective: nisbe_adjective_preposition","ref":"Wb 1, 103-105.4; GEG §§ 79, 113"}
+{"id":"851440","head":"jsṯ","de":"[Partikel]","en":"","pos":"particle","ref":"Wb 1.134.1-5; EAG §§ 829, 852 ff.; GEG §§ 231, 248"}
+{"id":"851443","head":"wpw-ḥr","de":"[Präposition]","en":"","pos":"preposition","ref":"Wb 1, 301.15-18; EAG § 816; GEG § 179; ENG § 640; CGG 122"}
+{"id":"851449","head":"m-ꜥ","de":"in der Hand von","en":"","pos":"preposition","ref":"EAG § 773a; GEG § 178; ENG §§ 622-23; Junge, Näg. Gr., 351 (Index)"}
+{"id":"851451","head":"tp-ꜥ","de":"[Präposition]","en":"","pos":"preposition","ref":"EAG §§ 752, 776"}
+{"id":"851453","head":"r-sꜣ","de":"[Präposition]","en":"","pos":"preposition","ref":"EAG § 801; GEG § 178"}
+{"id":"851454","head":"m-sꜣ","de":"[Präposition]","en":"","pos":"preposition","ref":"EAG § 802; GEG § 178; ENG §§ 650, 654; CGG 118"}
+{"id":"851517","head":"pw","de":"[Dem Pron. sg.m.]","en":"","pos":"pronoun: demonstrative_pronoun","ref":"Wb 1, 505.2-7"}
+{"id":"851523","head":"nn","de":"[Dem.Pron.]","en":"","pos":"pronoun: demonstrative_pronoun","ref":"Wb 2, 272.10-274.4"}
+{"id":"851524","head":"nf","de":"[Dem.Pron.]","en":"","pos":"pronoun: demonstrative_pronoun","ref":"Wb 2, 251.9-14; GEG § 110"}
+{"id":"851526","head":"r-gs","de":"[Präposition]","en":"","pos":"preposition","ref":"Wb 5, 194.11-195.4-6"}
+{"id":"851621","head":"wn.t","de":"[Partikel]","en":"","pos":"particle","ref":"EAG §§ 836, 924, 1018; GEG §§ 187, 233; Schenkel, Einf., 283, 289"}
+{"id":"851623","head":"nꜣ","de":"[Dem.Pron. pl.c.]","en":"","pos":"pronoun: demonstrative_pronoun","ref":"Wb 2, 199.1-3; GEG § 110; ENG § 118"}
+{"id":"851658","head":"ḥꜣ","de":"[Präposition]","en":"","pos":"preposition","ref":"Wb 3, 8.12-9.23"}
+{"id":"851676","head":"snb","de":"gesund sein; gesund machen","en":"","pos":"verb: verb_3-lit","ref":"Wb 4, 158.2-159.11"}
+{"id":"851677","head":"smn","de":"bleiben; bleiben lassen","en":"","pos":"verb: verb_caus_2-lit","ref":"Wb 4, 131-134.22"}
+{"id":"851678","head":"snḏm","de":"angenehm machen; ruhen","en":"","pos":"verb: verb_caus_3-lit","ref":"Wb 4, 185.10-187.26"}
+{"id":"851685","head":"šꜣꜥ","de":"(etwas) beginnen, (etwas) anfangen","en":"","pos":"verb: verb_3-lit","ref":"WB 4, 406.10-407.3,6"}
+{"id":"851706","head":"jmi̯","de":"gib!; gebt!; veranlasse (dass)!","en":"","pos":"verb: verb_3-inf","ref":"Wb 1, 76.14-77.8"}
+{"id":"851711","head":"rḏi̯","de":"geben; veranlassen","en":"","pos":"verb: verb_irr","ref":"Wb, 2, 464.1-468.15"}
+{"id":"851741","head":"nb-sjꜣ","de":"Herr der Einsicht (Re)","en":"","pos":"epitheton_title: epith_god","ref":"LGG III, 726"}
+{"id":"851807","head":"r-jḫ.t","de":"betreffs","en":"","pos":"preposition","ref":"Koch, Sinuhe, 64; Davies, JEA 61, 1975, 47 f."}
+{"id":"851809","head":"jri̯","de":"machen","en":"","pos":"verb: verb_3-inf","ref":"Wb 1, 108.5-112.11"}
+{"id":"851811","head":"jꜥb.t-ẖꜣ.t-m-tꜣ","de":"Bestattung (\"Vereinigen des Leichnams mit der Erde\")","en":"","pos":"substantive: substantive_fem","ref":"Gardiner, Sinuhe, pl. 10; Koch, Sinuhe, 55"}
+{"id":"851887","head":"ꜥḥꜥ","de":"aufstehen","en":"to stand; to get ready to do (something)","pos":"verb: verb_3-lit","ref":"Wb 1, 218.3-219.20"}
+{"id":"851961","head":"nn","de":"[Negationspartikel]","en":"","pos":"particle","ref":"Wb 2, 195.6-11"}
+{"id":"852379","head":"zb-n-sḏ.t","de":"Brandopfer","en":"","pos":"substantive","ref":"Wb 3, 430.19; 4, 376.14"}
+{"id":"852755","head":"nṯb","de":"ausdörren","en":"","pos":"verb: verb_3-lit","ref":"Pyr, 396c; Van der Molen, Dictionary of Coffin Texts, 256; Osing, Pap. Ox., 88, Anm. 646"}
+{"id":"854491","head":"jrṯ.t","de":"Milch (der Mutter, der Tiere, der Sykomore)","en":"","pos":"substantive: substantive_fem","ref":"Wb 1, 117.1-6"}
+{"id":"854495","head":"ꜥ.t","de":"Teil (von etwas)","en":"","pos":"substantive: substantive_fem","ref":"Wb 1, 160.1-161.1; Meeks, AL 77.0557; 79.0411"}
+{"id":"854497","head":"ꜥwꜣi̯","de":"erledigen (o. Ä.); beseitigen (o. Ä.)","en":"","pos":"verb: verb_4-inf","ref":"Wb 1, 171.3-12; 171.18-172.1"}
+{"id":"854499","head":"ꜥrq","de":"umbinden; biegen","en":"","pos":"verb: verb_3-lit","ref":"Wb 1, 211.16-17, 211.19-23"}
+{"id":"854500","head":"wbn","de":"aufgehen; überquellen","en":"","pos":"verb: verb_3-lit","ref":"Wb 1, 292.9-294.3; 294.13"}
+{"id":"854503","head":"wdi̯","de":"legen; setzen; stoßen; werfen","en":"","pos":"verb: verb_irr","ref":"Wb 1, 384.15-387.25"}
+{"id":"854509","head":"bzi̯","de":"(jmdn.) einführen; eintreten; hervorquellen; hervorquellen lassen; hervorkommen","en":"","pos":"verb: verb_3-inf","ref":"Wb 1, 473.1-18; 474.5-18"}
+{"id":"854510","head":"bṯ","de":"laufen; (jmdn.) verlassen","en":"","pos":"verb: verb_2-lit","ref":"Wb 1, 484.15; 485.6-10"}
+{"id":"854513","head":"mjni̯","de":"anpflocken","en":"","pos":"verb: verb_4-inf","ref":"Wb 2, 73.13-74.10; 74.15-16; 75.11-13"}
+{"id":"854514","head":"mḥ","de":"voll sein; füllen; fassen; packen; auslegen (mit Steinen)","en":"","pos":"verb: verb_2-lit","ref":"Wb 2, 116.6-118.10; 119.5-23"}
+{"id":"854517","head":"mḏḥ","de":"rundum zurichten","en":"","pos":"verb: verb_3-lit","ref":"Wb 2, 190.2-7"}
+{"id":"854518","head":"nꜥi̯","de":"fahren; befahren; winden; sich winden","en":"","pos":"verb: verb_3-inf","ref":"Wb 2, 206.7-207.1"}
+{"id":"854519","head":"nfr","de":"gut sein; schön sein; vollkommen sein; vollendet sein; schön machen","en":"","pos":"verb: verb_3-lit","ref":"Wb 2, 253.1-256.15; 257.7"}
+{"id":"854526","head":"hꜣw","de":"Nähe; Umgebung; Zeit; Angelegenheit; Besitz","en":"","pos":"substantive: substantive_masc","ref":"Wb 2, 477.1-478.18"}
+{"id":"854527","head":"hd","de":"entgegentreten; (erfolgreich) angreifen; (Steine) brechen; (Ackergrenzen) verletzen; (Kühe zum Futter) treiben","en":"","pos":"verb: verb_2-lit","ref":"Wb 2, 504.14-505.12"}
+{"id":"854529","head":"ḥꜥ.w","de":"Körper; Leib; Fleisch; Selbst","en":"","pos":"substantive: substantive_masc","ref":"Wb 3, 37.5-39.13"}
+{"id":"854530","head":"ḥwi̯","de":"schlagen; stoßen; betreten; fließen; bewässern; regnen; weihen","en":"","pos":"verb: verb_3-inf","ref":"Wb 3, 46.1-48.23"}
+{"id":"854533","head":"ḫnm","de":"riechen; einatmen; erfreuen; froh sein; genießen","en":"","pos":"verb: verb_3-lit","ref":"Wb 3, 292.4-14"}
+{"id":"854534","head":"ḫr.t","de":"Angelegenheit; Bedarf; Besitz; Wesen; Wunsch","en":"","pos":"substantive: substantive_fem","ref":"Wb 3, 318.10-319.14"}
+{"id":"854535","head":"ḫsf","de":"abwehren; abweisen; entgegentreten (vor Gericht); (jmdm.) entgegen gehen; sich nähern; antworten; sich umwenden; strafen","en":"","pos":"verb: verb_3-lit","ref":"Wb 3, 335.6-337.4"}
+{"id":"854537","head":"ẖnw","de":"Inneres; Wohnort; Residenz","en":"","pos":"substantive: substantive_masc","ref":"Wb 3, 368.17-370.14"}
+{"id":"854539","head":"ẖrd","de":"Kind; Junges","en":"","pos":"substantive: substantive_masc","ref":"Wb 3, 396-398.9"}
+{"id":"854540","head":"s.t","de":"Sitz; Stelle; Stellung; Thron; Wohnsitz","en":"","pos":"substantive: substantive_fem","ref":"Wb 4, 1-6.20"}
+{"id":"854542","head":"sw","de":"Zeit; Zeitpunkt; Termin; Monatstag","en":"","pos":"substantive: substantive_masc","ref":"Wb 4, 57.8-58.4"}
+{"id":"854543","head":"zp","de":"Fall; Angelegenheit; Wesen; Mal; Heilmittel, Mittel","en":"","pos":"substantive: substantive_masc","ref":"Wb 3, 435.1-438.12; 438.17-439.5"}
+{"id":"854546","head":"zni̯","de":"herankommen an; übertreffen; vorbeigehen; passieren; (sich) trennen (von); abschneiden; (sich) abtrennen; ähnlich sein","en":"","pos":"verb: verb_3-inf","ref":"Wb 3, 454.14-456.13; 456.15-457.2; 457.16-21"}
+{"id":"854550","head":"sšr","de":"streichen; bestreichen; melken","en":"","pos":"verb: verb_3-lit","ref":"Wb 4, 294.8-295.5"}
+{"id":"854551","head":"sqr","de":"schlagen; aufschlagen; wegschlagen; auftreten; darreichen","en":"","pos":"verb: verb_3-lit","ref":"Wb 4, 306.10-307.11; 308.2-3"}
+{"id":"854552","head":"ski̯","de":"untergehen; zu Grunde gehen; vernichten; beseitigen","en":"","pos":"verb: verb_3-inf","ref":"Wb 4, 311.9-313.10"}
+{"id":"854553","head":"sti̯","de":"schießen; aussenden; (Gesicht) hinwenden; erblicken; (Strahlen) fallen (auf); strahlen; bestrahlen; anzünden; brennen; leuchten; knüpfen; spritzen; Samen ergießen; ausgießen; schütten; werfen","en":"","pos":"verb: verb_3-inf","ref":"Wb 4, 326.1-327.14; 328.3-329.19; 330.2-331.1; 332.4-6"}
+{"id":"854554","head":"stp","de":"(Fleischstücke) auslösen; (Schlachttier) zerlegen; auswählen; wählen","en":"","pos":"verb: verb_3-lit","ref":"Wb 4, 336.3-13; 337.5-338.7"}
+{"id":"854555","head":"sṯꜣ","de":"ziehen; herbeiführen; dahinziehen; fließen; sich begeben (zu); spinnen","en":"","pos":"verb: verb_3-lit","ref":"Wb 4, 351.7-354.4; 355.4-5"}
+{"id":"854559","head":"šni̯","de":"fragen; untersuchen; durchsehen; prüfen; rezitieren; besprechen; beschwören","en":"","pos":"verb: verb_3-inf","ref":"Wb 4, 485.8-17; 496.2-6"}
+{"id":"854561","head":"šdi̯","de":"nehmen; herausnehmen; entfernen; (Gaben) darbringen; graben; aushöhlen; retten; (etwas) lesen; rezitieren; säugen; aufziehen","en":"","pos":"verb: verb_3-inf","ref":"Wb 4, 560.8-563.9; 563-565.15"}
+{"id":"854565","head":"qni̯","de":"stark sein; tüchtig sein; tapfer sein; stärken; besiegen","en":"","pos":"verb: verb_3-inf","ref":"Wb 5, 41.5-44.2"}
+{"id":"854571","head":"grg","de":"jagen; (Fallen) einstellen; gründen; einrichten; bereit sein","en":"","pos":"verb: verb_3-lit","ref":"Wb 5, 185.13-186.1; 186.4-188.8"}
+{"id":"854572","head":"gs","de":"Seite; Hälfte","en":"","pos":"substantive: substantive_masc","ref":"Wb 5, 191.11-194.10; 196.1-197.7"}
+{"id":"854573","head":"tꜣ","de":"Erde; Land (als Element des Kosmos); Land (geogr.-polit.); Ägypten; Erdreich (stofflich); Ackerboden; bebaubares Land; [ein Flächenmaß]","en":"","pos":"substantive: substantive_masc","ref":"Wb 5, 212.6-216.7"}
+{"id":"854576","head":"twr","de":"zurückweisen; (jmdn.) abweisen; achtungsvoll behandeln; respektieren; sich fernhalten (von etwas); sich halten an (etwas); reinigen; rein sein","en":"","pos":"verb: verb_3-lit","ref":"Wb 5, 252.10-254.16"}
+{"id":"854577","head":"tp","de":"Kopf; Beginn (eines Gebietes); Spitze; Dach; Gipfel; Person; Anfang (eines Zeitabschnittes); Bestes (von); Oberhaupt; Prinzip (etwas zu tun); Rechnungsart (adm.); Kapital; selbst","en":"","pos":"substantive: substantive_masc","ref":"Wb 5, 263.3-267.16"}
+{"id":"854578","head":"tm","de":"zu Ende sein","en":"","pos":"verb: verb_2-lit","ref":"Wb 5, 301.4-302.3; 303.12-305.2"}
+{"id":"854581","head":"ṯzi̯","de":"aufrichten; hochheben; hinaufsteigen","en":"","pos":"verb: verb_3-inf","ref":"Wb 5, 405.1-407.15"}
+{"id":"854584","head":"dwꜣ","de":"früh auf sein; preisen; anbeten","en":"","pos":"verb: verb_3-lit","ref":"Wb 5, 426.1-428.7"}
+{"id":"854585","head":"dbn","de":"rund sein; (um einen Ort) herumgehen; umrunden; (etwas) umgeben","en":"","pos":"verb: verb_3-lit","ref":"Wb 5, 436.12-437.11"}
+{"id":"854587","head":"dhn","de":"verbeugen; (den Boden mit der Stirn) berühren; (jmdn.) einsetzen; ernennen","en":"","pos":"verb: verb_3-lit","ref":"Wb 5, 478-479.21"}
+{"id":"854588","head":"dqr","de":"anheften; verbannen (o. Ä.)","en":"","pos":"verb: verb_3-lit","ref":"Wb 5, 496.4-6"}
+{"id":"854591","head":"ḏs","de":"Selbst; Person","en":"","pos":"substantive: substantive_masc","ref":"Wb 5, 607.4-608.15"}
+{"id":"854633","head":"tšꜣ","de":"zerquetschen (Korn für Bier); spalten","en":"","pos":"verb: verb_3-lit","ref":"Wb 5, 329.17-20"}
+{"id":"854941","head":"Qdnꜣ","de":"Qatna","en":"Qatna","pos":"entity_name: place_name","ref":"GDG V, 181; RITANC I, 31; LÄ V, 46 f."}
+{"id":"855519","head":"wdp.w","de":"Aufwärter","en":"","pos":"substantive: substantive_masc","ref":"Wb 1, 388.2-10; Van der Molen, Dictionary of Coffin Texts, 107"}
+{"id":"855678","head":"jm.j-rʾ-qs.tj","de":"Vorsteher der Bildhauer","en":"","pos":"substantive: substantive_masc","ref":"Jones, Titles OK, no. 958"}
+{"id":"855679","head":"jm.j-rʾ-kꜣ.t","de":"Vorsteher der Arbeit","en":"","pos":"substantive: substantive_masc","ref":"Jones, Titles OK, no. 944"}
+{"id":"855730","head":"ḥm-kꜣ","de":"Totenpriester","en":"","pos":"substantive: substantive_masc","ref":"Wb 3, 90.12-17"}
+{"id":"855950","head":"zꜣ-nswt","de":"Königssohn","en":"","pos":"substantive: substantive_masc","ref":"Jones, Titles OK, no. 2911; vgl. Wb 2, 326"}
+{"id":"856044","head":"smr","de":"Freund; Höfling","en":"","pos":"substantive: substantive_masc","ref":"Wb 4, 138.5-139.5"}
+{"id":"856136","head":"šms.w","de":"Gefolgsmann","en":"","pos":"epitheton_title: title","ref":"Wb 4, 485.6-486.15"}
+{"id":"857318","head":"m-ẖnw-n","de":"in","en":"","pos":"preposition","ref":"CT I, 209f"}
+{"id":"858001","head":"ṯꜣ.t","de":"Jüngchen","en":"","pos":"substantive: substantive_fem","ref":"CT II, 32f"}
+{"id":"858535","head":"ḫpr (m-sꜣ)","de":"jmd. verfolgen","en":"","pos":"verb","ref":"EDG 355; CDD x, 57"}
+{"id":"859134","head":"r-ḏd","de":"mit den Worten; [Einleitung der direkten Rede]; dass; damit; denn (Konjunktion, Anknüpfung indirekter Rede)","en":"","pos":"particle","ref":"Wb 5, 624.1-6; FCD 325; GEG § 224"}
+{"id":"862797","head":"m-qꜣb-n","de":"innerhalb von","en":"in the midst of","pos":"preposition","ref":"GEG § 178"}
+{"id":"863636","head":"gs","de":"Hälfte (mathematische Größe)","en":"","pos":"numeral: cardinal","ref":"Wb 5, 196.11; Wb 5, 196.14; Wb 5, 197.1-7"}

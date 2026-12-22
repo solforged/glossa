@@ -378,7 +378,7 @@ export async function renderWorkView(
 
   let readingMode: ReadingMode = hasTranslation ? getReadingMode() : "source";
   let readingAid: ReadingAidMode = !meta.work.unvocalized && pack.readingAid?.modes.length
-    ? getReadingAid(pack.code, pack.readingAid.modes.map((m) => m.id))
+    ? getReadingAid(pack.code, pack.readingAid)
     : "off";
   let marksOn = getMarksEnabled();
   let highlightsOn = getHighlightsVisible();

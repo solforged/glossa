@@ -150,6 +150,8 @@ export interface ReadingAid {
   label: string;
   /** Ordered options for the segmented control, beginning with `"off"`. */
   modes: readonly ReadingAidOption[];
+  /** The mode shown to a reader who has not chosen one; absent: `"off"`. */
+  defaultMode?: ReadingAidMode;
   /** Reconstructs a vocalized surface form from a token's morphological segments, when available. */
   vocalize?(surface: string, segs: readonly string[]): string;
   /** Transliterates vocalized source-script text to Latin, or returns "" when unvocalized. */

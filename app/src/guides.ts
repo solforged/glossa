@@ -114,6 +114,7 @@ export const startingPoints: Readonly<Record<string, readonly { reader: string; 
   ],
   chu: [{ reader: "slavonic", slug: "mark", why: "The shortest Gospel, and a story you may already know." }],
   deu: [{ reader: "german", slug: "faust-1", why: "A play, in short lines of dialogue." }],
+  egy: [{ reader: "egyptian", slug: "shipwrecked-sailor", why: "A short tale in short sentences that repeat their words." }],
   fas: [{ reader: "persian", slug: "section-2", why: "The story proper begins here, with Rostam’s hunt and the theft of his horse." }],
   fra: [{ reader: "french-scholarship", slug: "introduction", why: "Clear, orderly prose in a short opening chapter." }],
   fro: [{ reader: "oldfrench", slug: "roland", why: "Verse of short, plain clauses, in a story told one step at a time." }],
