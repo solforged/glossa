@@ -22,7 +22,8 @@
 // canto must exist and the line must be in it; a line (or a neighbour) with a word of the headword confirms it.
 // References to the prose works keep what the OCR gives, without the superscript line numbers, which it loses.
 //
-// The tables FIXES and NOT_START are the OCR strings the rules above do not explain. The build throws on a table
+// The OCR also misreads some things the same way wherever they stand (repairMisreadings). The tables FIXES and
+// NOT_START are the OCR strings the rules above do not explain. The build throws on a table
 // entry that nothing uses, and on a running head that no entry explains.
 
 import { esc } from "../../../scripts/core/html";
@@ -67,7 +68,8 @@ const CANTICA_NAME: Readonly<Record<Cantica, string>> = { inferno: "Inf.", purga
 
 /**
  * Strings of the OCR corrected before anything is read, each within one line: the printed text on the right. The OCR
- * damage here is to a headword (the entry would be lost or misfiled) or to a citation no rule can read.
+ * damage here is to a headword (the entry would be lost or misfiled), to a citation no rule can read, or to words of
+ * an entry.
  */
 export const FIXES: readonly (readonly [string, string])[] = [
   // headwords misread
@@ -118,6 +120,13 @@ export const FIXES: readonly (readonly [string, string])[] = [
   ["larba, larbas, son of Jupiter", "Iarba, Iarbas, son of Jupiter"],
   ["lole, daughter of Eurytus, King", "Iole, daughter of Eurytus, King"],
   ["Regina^'Puxg, vii.", "Regina, Purg. vii."],
+  // entries the poem links to
+  [",Cain9 * ...* * *' .. ^o^", ""],
+  ["• F*ocaceia» 'del 3Caflicfe4Keri''", "Focaccia de' Cancellieri"],
+  ["itsprincipal", "its principal"],
+  ["Conv. iv. 13I29 ; U Po", "Conv. iv. 13; il Po"],
+  ["£^1.", "Ecl."],
+  ["Virgirs", "Virgil's"],
 ];
 
 /** Lines that look like a running head and are the text of a table (the angelic hierarchies, under Gerarchia). */
@@ -668,9 +677,27 @@ function repairBrackets(text: string): string {
     .replace(/\[[^\][]*\]/gu, (group) => group.replace(/\s?[\^*]+/gu, ""));
 }
 
-/** Raised line numbers of the prose-work references, which the OCR sets as ^ and quotes after a digit. */
+/**
+ * What the OCR makes of parentheses (braces, which the book has none of), of the "v." and "vv." before line numbers,
+ * of a raised e and of the A of "Aen.", of a space before a capitalized word, and of the apostrophe of "'s" and of an
+ * elided Italian article or preposition.
+ */
+const repairMisreadings = (text: string): string =>
+  text
+    .replace(/\{/gu, "(")
+    .replace(/\}/gu, ")")
+    .replace(/(?<![\p{L}])[•«■]?['’]?(?:yv|yu|w)\.(?= ?\d)/gu, "vv.")
+    .replace(/(?<![\p{L}])[•«■]?['’]?[yu]\.(?= ?\d)/gu, "v.")
+    .replace(/\bth\^/gu, "the")
+    .replace(/(?<![\p{L}])y?\^en\./gu, "Aen.")
+    .replace(/\b(the|of|in|on|and|to)(?=\p{Lu}\p{Ll})/gu, "$1 ")
+    .replace(/(?<=[\p{L}.])\*(?=s\b)/gu, "'")
+    .replace(/(?<=(?<!\p{L})(?:[dlnsDL]|ch))\^(?=[aeiouàè])/gu, "'");
+
+/** Raised line numbers of the prose-work references, which the OCR sets as ^ and quotes after a digit, and the other
+ * marks it sets as ^. */
 const dropSuperscripts = (text: string): string =>
-  text.replace(/(?<=\d)['’"]?\^[^\s;,)\]]*/gu, (run) => (run.endsWith(".") ? "." : ""));
+  text.replace(/(?<=\d)['’"]?\^[^\s;,)\]]*/gu, (run) => (run.endsWith(".") ? "." : "")).replace(/\^/gu, "");
 
 /** Words of the headword and the form that follows it, which a line of the poem should show. */
 function nameWords(head: string, text: string): string[] {
@@ -842,7 +869,7 @@ export function readToynbee(ocr: string, poem: Commedia): { entries: ToynbeeEntr
       .map((p) => joinLines(p, inside))
       .filter((t) => t.trim() !== "")
       .map((t) => {
-        let text = repairBrackets(joinDigits(t));
+        let text = repairBrackets(repairMisreadings(joinDigits(t)));
         if (raw.stub && (text.match(/\[/gu)?.length ?? 0) > (text.match(/\]/gu)?.length ?? 0)) text += "]";
         text = readVerses(readCitations(text, ctx), ctx);
         return dropSuperscripts(text).replace(/\s+/gu, " ").trim();
