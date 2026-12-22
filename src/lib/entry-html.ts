@@ -78,7 +78,7 @@ function applicableNames(
   const applicable = dict.anyPos ? all.filter((article) => {
     const classes = article.sections[0]?.classes;
     return !classes || ((!lemma || article.head === lemma)
-      && (!upos || classes.includes(upos)) && (!work || article.works?.includes(work)));
+      && (!upos || classes.includes(upos)) && (!work || !article.works || article.works.includes(work)));
   }) : [...all];
   if (!applicable.length) return [];
   const inWork = work ? applicable.filter((article) => article.works?.includes(work)) : [];

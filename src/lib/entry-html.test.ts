@@ -445,6 +445,17 @@ test("briefGlossFor never offers a page number or a dictionary's own abbreviatio
   expect(briefGlossFor(hebrew, thousand, { morph: "NOUN" })).toBe("");
 });
 
+test("a checked gloss that names no works holds in every work, for its own class only", () => {
+  const hit: DictHit = { entries: {
+    glossary: [{ head: "ὅς", sections: [{ classes: ["PRON"], senses: [{ gloss: "who, which" }] }] }],
+    "middle-liddell": [{ head: "ὅς", sections: [{ senses: [{ gloss: "<i>his</i>" }] }] }],
+  } };
+  expect(briefGlossFor(greek, hit, { lemma: "ὅς", morph: "PRON", work: "iliad-1" })).toBe("who, which");
+  expect(briefGlossFor(greek, hit, { lemma: "ὅς", morph: "DET", work: "iliad-1" })).toBe("his");
+  hit.entries.glossary![0]!.works = ["odyssey-1"];
+  expect(briefGlossFor(greek, hit, { lemma: "ὅς", morph: "PRON", work: "iliad-1" })).toBe("his");
+});
+
 test("briefGlossFor and dictionaryHtmlFor rank Persian glossary, Wiktionary, POS fits, and alef-madda", () => {
   // Reading glossary leads when present, followed by Wiktionary, then Steingass (matching Arabic).
   expect(briefGlossFor(persian, {
