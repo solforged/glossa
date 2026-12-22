@@ -51,7 +51,7 @@ export async function build(annotator: LatinAnnotator): Promise<CollectionBuild>
         pieces.push([surface, ids]);
       });
       if (end < la.length) pieces.push(la.slice(end));
-      return { id, sides: { la: la ? [{ key: id, kind, lines: [pieces] }] : [], en: en ? [{ key: id, kind, lines: [en] }] : [] } };
+      return { id, sides: { la: la ? [{ key: id, kind, lines: [pieces] }] : [], en: en ? [{ key: id, kind, lines: kind === "head" ? en.split("\n") : [en] }] : [] } };
     });
     const percent = (n: number) => (n * 100 / total).toFixed(1) + "%";
     const coverage = scg ? `${percent(aligned)} aligned to ITTB, ${percent(covered)} with an analysis` :

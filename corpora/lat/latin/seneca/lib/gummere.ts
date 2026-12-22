@@ -174,6 +174,11 @@ interface ApiAnswer {
   query: { pages: { title: string; revisions: { slots: { main: { content: string } } }[] }[] };
 }
 
+/** Wikisource's misreadings of Gummere's print, by letter: what the transcription has and what it should. */
+const MISPRINTS: Readonly<Record<number, readonly (readonly [string, string])[]>> = {
+  41: [["hune, inquit", "hunc, inquit"], ["speciem quantem", "speciem quantam"], ["Quintillian", "Quintilian"]],
+};
+
 /** The sections of letter `letter` from the API's answer for its pages; throws on what it does not expect. */
 export function parseGummere(json: string, letter: number): EnglishSection[] {
   const what = `Gummere, letter ${letter}`;
@@ -187,7 +192,7 @@ export function parseGummere(json: string, letter: number): EnglishSection[] {
   const first = all.findIndex((page) => begin.test(page.text));
   if (first < 0) throw new Error(`${what}: no page opens section ${section}`);
   const pages = all.slice(first);
-  const text = pages.map(({ n, text: page }, p) => {
+  let text = pages.map(({ n, text: page }, p) => {
     let body = page.replace(/<noinclude>[^]*?<\/noinclude>/gu, "");
     if (p === 0) {
       const opened = begin.exec(body);
@@ -201,6 +206,10 @@ export function parseGummere(json: string, letter: number): EnglishSection[] {
     }
     return body.replace(/<section (?:begin|end)="?\w+"?\s*\/>/gu, "").trim();
   }).reduce((joined, page) => (/\{\{(?:upe|peh\|[^}]*)\}\}$/u.test(joined) ? joined + page : `${joined} ${page}`));
+  for (const [printed, meant] of MISPRINTS[letter] ?? []) {
+    if (!text.includes(printed)) throw new Error(`${what}: misprint fix not used: ${printed}`);
+    text = text.replace(printed, meant);
+  }
 
   // Footnotes out, each a mark in the text; a named note used again repeats it.
   const notes: string[] = [];

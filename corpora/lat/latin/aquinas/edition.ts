@@ -52,7 +52,10 @@ export function theologyQuestion(html: string, code: string, question: number): 
     const heading = table.prevUntil(broken ? "table" : `a[name=${anchor}]`, "h3").first().get(0);
     const fallback = index === 0 ? `Quaestio ${question}` : `Articulus ${article}`;
     const inTable = table.find("tr").first().find("h3").length;
-    const [laTitle, enTitle] = inTable ? pairs.shift()! : [fallback, heading ? text(heading) : ""];
+    // A treatise's heading and the question's are one <h3> with line breaks between them, kept as lines; the mirror
+    // also prints its own code for the part ("FIRST PART (FP: Questions 1-119)").
+    const [laTitle, enTitle] = inTable ? pairs.shift()! : [fallback, heading ? inline(heading)
+      .replace(/ \((?:FP|FS|SS|TP): [^)]*\)/u, "").replace(/\n{2,}/gu, "\n") : ""];
     result.push(head(`${id}.0`, laTitle || fallback, enTitle || `Question ${question}`));
     // These English answers (and one reply) span two cells opposite a single Latin paragraph.
     const splitAnswer = code === "FP" && ["19.8", "34.1", "35.2", "37.1"].includes(id);

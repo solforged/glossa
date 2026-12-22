@@ -25,7 +25,7 @@ export const propertius: Collection = {
       "beyond death, Hylas and the nymphs, and the dead of the Perusine war.",
     collection: "propertius",
     group: GROUPS[0],
-    levels: [{ name: "Poem", list: true }, { name: "Line" }],
+    levels: [{ name: "Book" }, { name: "Poem", list: true }, { name: "Line" }],
     sources: {
       la: "Mueller (1898); annotation LASLA (CC BY-NC-SA 4.0)",
       en: "The reader’s own draft (AI-assisted, 2026)",
