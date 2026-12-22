@@ -163,7 +163,7 @@ export async function renderForms(host: ViewHost, readerId: string, params: URLS
     resultsEl.innerHTML = `<p class="lang-heading">${res.total.toLocaleString("en")} ${res.total === 1 ? "occurrence" : "occurrences"}</p>
       <ul class="conc-list">${res.hits.map((h) => {
         const cite = formatCite({ slug: h.workSlug, abbr: h.workAbbr, levels: h.workLevels }, h.excerpt.cite);
-        const href = `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.rowCite)}&w=${encodeURIComponent(h.excerpt.match)}`;
+        const href = `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.excerpt.cite)}&w=${encodeURIComponent(h.excerpt.match)}`;
         const d = pack.describeMorph(h.morph);
         return `<li class="conc-item">
           <a class="conc-cite" href="${href}">${esc(cite)}</a>

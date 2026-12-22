@@ -2,7 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { corpusDir } from "../../scripts/core/outputs";
 import { READERS, type ReaderId } from "../sites/registry";
 import type { ReaderSite } from "../sites/types";
-import { citeKey, formatCite, formatSectionCite, isBareCite, resolveCite as resolveWork, type CiteWork } from "./cite";
+import {
+  citeKey, citeSpan, formatCite, formatSectionCite, isBareCite, lookupCite, resolveCite as resolveWork, type CiteWork,
+} from "./cite";
 
 const stanza = [{ name: "Stanza" }];
 const works: CiteWork[] = [
@@ -33,6 +35,10 @@ describe("formatCite", () => {
   });
   test("does not repeat the division the abbreviation names", () => {
     expect(formatCite(work("aeneid-1"), "1.742")).toBe("Aen. 1.742");
+  });
+  test("continues a lettered section with a dot", () => {
+    const mencius = { slug: "mencius-1a", abbr: "Men. 1A", levels: [{ name: "Chapter" }, { name: "Paragraph" }] };
+    expect(formatCite(mencius, "7.1")).toBe("Men. 1A.7.1");
   });
 });
 
@@ -140,6 +146,86 @@ describe("a title in place of the abbreviation", () => {
     expect(resolveCite("Xue er 3", titled)).toBeUndefined();
     expect(resolveCite("Iliad 2.1", titled)).toBeUndefined();
     expect(resolveCite("Inferno 5.1", titled)).toBeUndefined();
+  });
+});
+
+describe("works that carry what they hold", () => {
+  const chapterVerse = [{ name: "Chapter" }, { name: "Verse" }];
+  const bookLine = [{ name: "Book" }, { name: "Line" }];
+  const page = [{ name: "Page" }, { name: "Part" }];
+  const held: CiteWork[] = [
+    { slug: "amt", abbr: "StR I³", levels: page, span: ["1.1", "11.2"] },
+    { slug: "magistratus", abbr: "StR I³", levels: page, span: ["12.1", "27.2"] },
+    {
+      slug: "mandala-1", abbr: "RV 1", levels: [{ name: "Hymn", belowAbbr: true }, { name: "Stanza" }],
+      span: ["1.1", "191.16"],
+    },
+    { slug: "aeneid-1", abbr: "Aen. 1", levels: bookLine, span: ["1.1", "1.756"] },
+    { slug: "aeneid-2", abbr: "Aen. 2", levels: bookLine, span: ["2.1", "2.804"] },
+    { slug: "politics-1", abbr: "Arist. Pol. 1", levels: [{ name: "Book" }, { name: "Bekker page" }], span: ["1.1252a", "1.1260b"] },
+    { slug: "politics-2", abbr: "Arist. Pol. 2", levels: [{ name: "Book" }, { name: "Bekker page" }], span: ["2.1260b", "2.1274b"] },
+    { slug: "genesis", abbr: "Gen", levels: chapterVerse, span: ["1.1", "3.24", "1:31 25 24"] },
+    { slug: "lxx-genesis", abbr: "LXX Gen", levels: chapterVerse, span: ["1.1", "3.24", "1:31 25 24"] },
+    { slug: "psalms", abbr: "Ps", levels: chapterVerse, span: ["1.1", "150.6"] },
+    { slug: "lxx-psalms", abbr: "LXX Ps", levels: chapterVerse, span: ["1.1", "151.7"] },
+    { slug: "vulg-psalms", abbr: "Vulg. Ps", levels: chapterVerse, span: ["1.1", "150.6"] },
+    { slug: "mark", abbr: "Mark", levels: chapterVerse, span: ["1.1", "4.41", "1:45 28 35 41"] },
+    { slug: "got-mark", abbr: "Got. Mk", levels: chapterVerse, span: ["1.1", "4.41", "1:45 28 35 4:1-10,20-41"] },
+  ];
+  const targets = (input: string, current?: string) =>
+    lookupCite(input, held, [], held.find((w) => w.slug === current)).targets.map((t) => `${t.work.slug} ${t.cite}`);
+
+  test("picks the work sharing an abbreviation by the number", () => {
+    expect(targets("StR I³ 12.1")).toEqual(["magistratus 12.1"]);
+    expect(targets("StR I³ 5")).toEqual(["amt 5"]);
+  });
+  test("reads a number the rows leave out as the hymn, and prints it back", () => {
+    expect(targets("RV 1.32")).toEqual(["mandala-1 32"]);
+    expect(targets("RV 1.1.5")).toEqual(["mandala-1 1.5"]);
+    expect(formatCite(held[2]!, "1.5")).toBe("RV 1.1.5");
+  });
+  test("offers no passage a work lacks", () => {
+    expect(targets("Mark 4:99")).toEqual([]);
+    expect(targets("Mark 17")).toEqual([]);
+    expect(targets("Got. Mk 4:15")).toEqual([]);
+    expect(targets("Mark 4:15")).toEqual(["mark 4.15"]);
+    expect(lookupCite("Aen. 14.1", held).missing?.slug).toBe("aeneid-1");
+    expect(targets("StR I³ 30.1")).toEqual([]);
+  });
+  test("lists every version that numbers the passage alike", () => {
+    expect(targets("Mk 4:35-41")).toEqual(["mark 4.35", "got-mark 4.35"]);
+    expect(targets("Gen 2:3")).toEqual(["genesis 2.3", "lxx-genesis 2.3"]);
+    expect(targets("Psalm 23")).toEqual(["psalms 23"]);
+    expect(targets("LXX Ps 23")).toEqual(["lxx-psalms 23", "vulg-psalms 23"]);
+  });
+  test("reads other writings of a citation", () => {
+    expect(targets("Vergil Aeneid IV 305")).toEqual([]);
+    expect(targets("Verg. Aen. II 305")).toEqual(["aeneid-2 2.305"]);
+    expect(targets("Aristotle, Pol. 1253a10")).toEqual(["politics-1 1.1253a"]);
+    expect(targets("Ps23")).toEqual(["psalms 23"]);
+    expect(targets("תהלים 23")).toEqual(["psalms 23"]);
+  });
+  test("leaves out the number only where the series runs on", () => {
+    expect(targets("Pol. 1252a")).toEqual(["politics-1 1.1252a"]);
+    expect(targets("Aen. 157")).toEqual([]);
+  });
+  test("reads bare numbers in the current work, then in the works beside it", () => {
+    expect(targets("157", "aeneid-1")).toEqual(["aeneid-1 1.157"]);
+    expect(targets("2.157", "aeneid-1")).toEqual(["aeneid-2 2.157"]);
+    expect(targets("۲٫۱۵۷", "aeneid-1")).toEqual(["aeneid-2 2.157"]);
+    expect(targets("32", "mandala-1")).toEqual(["mandala-1 32"]);
+  });
+});
+
+describe("citeSpan", () => {
+  test("lists each chapter's verses, with gaps, only for works of several chapters", () => {
+    expect(citeSpan(["h-1", "1.1", "1.2", "2.1", "2.3", "5.2"], "Verse")).toEqual(["1.1", "5.2", "1:2 1-1,3-3 5:2-2"]);
+    expect(citeSpan(["1.1", "1.2"], "Verse")).toEqual(["1.1", "1.2"]);
+    expect(citeSpan(["1", "h2", "49"], "Paragraph")).toEqual(["1", "49"]);
+  });
+  test("ignores sections of chapters each printed as one row", () => {
+    expect(citeSpan(["1.1", "2.1"], "Section")).toEqual(["1.1", "2.1"]);
+    expect(citeSpan(["1.1", "1.4", "2.0"], "Section")).toEqual(["1.1", "2.0", "1:4 0"]);
   });
 });
 

@@ -1,6 +1,6 @@
 // Shared top bar, unified command/jump palette, and offline storage modal.
 import type { LanguagePack } from "../../src/lang/types";
-import { formatCite, isBareCite, resolveCite } from "../../src/lib/cite";
+import { formatCite, lookupCite } from "../../src/lib/cite";
 import type { CatalogWork } from "../../src/lib/pack-codec";
 import { PACK_CODES, READERS, type ReaderId } from "../../src/sites/registry";
 import {
@@ -1042,6 +1042,8 @@ interface PaletteSection {
   label: string;
   items: PaletteAction[];
   picker?: WorkSeries;
+  /** A line that answers the query without offering anything to choose. */
+  note?: string;
 }
 
 /** Lowercase without accents, so "voluspa" finds Völuspá. */
@@ -1133,44 +1135,25 @@ export function openCommandPalette(): void {
     // Resolve citations against individual works, never a series or a synthetic book number.
     if (q) {
       const jumps: PaletteAction[] = [];
-      const here = ctx.works?.find((w) => w.slug === ctx.workSlug);
-      if (here && ctx.onJumpWorkCite && isBareCite(q)) {
-        const normCite = q.replace(/[\s.,:]+/g, ".");
-        jumps.push({
-          title: `Go to ${here.title} ${normCite}`,
-          titleHtml: `Go to <bdi${langAttrFor(here.title, ctxLang)}>${esc(here.title)}</bdi> ${esc(normCite)}`,
-          hint: "Passage",
-          run: () => ctx.onJumpWorkCite?.(normCite),
-        });
-      }
-
-      const local = ctx.readerId ? resolveCite(q, hereWorks) : undefined;
-      if (local) {
-        const { work, cite } = local;
+      const here = ctx.readerId ? hereWorks : [];
+      const { targets, missing } = lookupCite(q, here, otherWorks ??= others.flatMap(r => r.works), here.find((w) => w.slug === ctx.workSlug));
+      const targeted = new Set<object>();
+      for (const { work, cite } of targets) {
+        targeted.add(work);
+        const owner = here.includes(work) ? undefined : others.find(r => r.works.includes(work))!;
+        const readerId = owner?.id ?? ctx.readerId!;
         const label = cite ? formatCite(work, cite) : work.title;
         jumps.push({
           title: `Go to ${label}`,
-          titleHtml: `Go to <bdi${langAttrFor(label, ctxLang)}>${esc(label)}</bdi>`,
-          hint: cite ? work.title : "Citation",
+          titleHtml: `Go to <bdi${langAttrFor(label, readerLangCode(readerId))}>${esc(label)}</bdi>`,
+          hint: !owner ? cite ? work.title : "Citation" : cite ? `${owner.shortName} · ${work.title}` : owner.shortName,
           run: () => {
-            if (work.slug === ctx.workSlug && cite && ctx.onJumpWorkCite) ctx.onJumpWorkCite(cite);
-            else go(workHash(ctx.readerId!, work.slug, cite));
+            if (!owner && work.slug === ctx.workSlug && cite && ctx.onJumpWorkCite) ctx.onJumpWorkCite(cite);
+            else go(workHash(readerId, work.slug, cite));
           },
         });
       }
-
-      const remote = resolveCite(q, otherWorks ??= others.flatMap(r => r.works));
-      if (remote) {
-        const { work, cite } = remote;
-        const owner = others.find(r => r.works.includes(work))!;
-        const label = cite ? formatCite(work, cite) : work.title;
-        jumps.push({
-          title: `Go to ${label}`,
-          titleHtml: `Go to <bdi${langAttrFor(label, readerLangCode(owner.id))}>${esc(label)}</bdi>`,
-          hint: cite ? `${owner.shortName} · ${work.title}` : owner.shortName,
-          run: () => go(workHash(owner.id, work.slug, cite)),
-        });
-      }
+      if (missing) out.push({ label: "Jump to", items: [], note: `“${q}” is not a passage in this library.` });
 
       if (!index) {
         const current = reader ?? (ctx.readerId ? { id: ctx.readerId, shortName: ctx.readerId, works: hereWorks } : undefined);
@@ -1178,7 +1161,7 @@ export function openCommandPalette(): void {
       }
       const found = searchWorks(index, q);
       for (const { reader, work, label } of found.direct) {
-        if (work === local?.work || work === remote?.work) continue;
+        if (targeted.has(work)) continue;
         jumps.push({
           title: `Go to ${label}`,
           titleHtml: `Go to <bdi${langAttrFor(label, readerLangCode(reader.id))}>${esc(label)}</bdi>`,
@@ -1204,7 +1187,8 @@ export function openCommandPalette(): void {
           })),
         });
       }
-      add("Jump to", jumps, 3, false);
+      // A Bible verse has a version in up to six readers.
+      add("Jump to", jumps, 8, false);
       for (const series of found.groups) {
         if (workResults.length >= 8) break;
         if (series === picker) continue;
@@ -1213,7 +1197,7 @@ export function openCommandPalette(): void {
       }
       for (const { reader, work } of found.rows) {
         if (workResults.length >= 8) break;
-        if (work === local?.work || work === remote?.work) continue;
+        if (targeted.has(work)) continue;
         workResults.push({
           title: work.title,
           hint: `${reader.id === ctx.readerId ? "" : `${reader.shortName} · `}${work.english || work.abbr}`,
@@ -1394,7 +1378,7 @@ export function openCommandPalette(): void {
     const sections = buildSections(input.value);
     actions = sections.flatMap(s => s.items);
     let idx = 0;
-    listEl.innerHTML = actions.length
+    listEl.innerHTML = sections.length
       ? sections.map((s, si) => `<li class="palette-group" role="presentation">
           <div id="cr-palette-g${si}">
             <div class="palette-group-label">${esc(s.label)}</div>
@@ -1402,6 +1386,7 @@ export function openCommandPalette(): void {
               <span dir="auto"${langAttrFor(s.picker.title, readerLangCode(s.picker.reader.id))}>${esc(s.picker.title)}</span>
               <span>${s.items.length} ${esc(s.picker.unit)}${s.items.length === 1 ? "" : "s"}</span>
             </div>` : ""}
+            ${s.note ? `<p class="palette-item muted">${esc(s.note)}</p>` : ""}
           </div>
           <ul role="group" aria-labelledby="cr-palette-g${si}"${s.picker ? ' class="palette-parts"' : ""}>
             ${s.items.map(a => {

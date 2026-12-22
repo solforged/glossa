@@ -70,10 +70,13 @@ import {
   inflateBlock,
   mergeDictRecords,
   mergeParadigmRecords,
+  readRowHashes,
+  rowChanges,
   sliceCollectionData,
   splitDictRecords,
   splitParadigmRecords,
   USER_DB_SCHEMA,
+  type RowHashes,
   writePackCatalog,
   writeWirePackFile,
 } from "./pack";
@@ -1491,6 +1494,45 @@ describe("buildCorpusPack, buildLangPack, and ATTACH queries", () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  test("lists what each work holds for citations, and reports rows a repack moved or changed", () => {
+    const site: ReaderSite = {
+      id: "cites", name: "Cites", shortName: "Cites",
+      eyebrow: "", lede: "", credits: "", corpus: "", searchHint: "", searchPlaceholder: "", countNote: "",
+      sides: [{ id: "it", role: "source", label: "Italian" }, { id: "en", role: "translation", label: "English", lang: "en" }],
+      collections: [{ id: "c", title: "C" }], groups: ["G"],
+      works: [
+        { slug: "mk", abbr: "Mk", title: "Mark", english: "Mark", summary: "", collection: "c", group: "G", levels: [{ name: "Chapter" }, { name: "Verse" }], sources: {} },
+        { slug: "rv", abbr: "RV 1", title: "Maṇḍala I", english: "I", summary: "", collection: "c", group: "G", levels: [{ name: "Hymn" }, { name: "Line" }], sources: {} },
+      ],
+      sourceNotes: {},
+    };
+    const row = (id: string, text: string, verses: number[] = [], firstLine?: number): Row => ({
+      id,
+      sides: {
+        it: [{ key: id, kind: "stanza", lines: [[text]], ...(firstLine ? { firstLine } : {}) }],
+        en: verses.map((v) => ({ key: `x-2-${v}`, kind: "prose" as const, lines: ["…"] })),
+      },
+    });
+    const mark: Work = { slug: "mk", rows: [row("1.1", "a"), row("2.1", "b", [1, 2]), row("2.3", "c", [3])], analyses: [], notes: {} };
+    const rigveda: Work = { slug: "rv", rows: [row("1.1", "d", [], 1), row("2.1", "e", [], 7)], analyses: [], notes: {} };
+    const build = (works: Work[]) => buildCorpusWirePack({ site, pack: ita, works, lexicon: [] });
+    const built = build([mark, rigveda]);
+
+    // 2.2 has no row of its own: its English stands in 2.1's.
+    expect(built.catalogWorks[0]!.span).toEqual(["1.1", "2.3", "1:1 3"]);
+    expect(built.catalogWorks[1]!.span).toEqual(["1.1", "2.7", "1:1 7"]);
+    expect(built.catalogWorks[1]!.levels[0]).toHaveProperty("belowAbbr", true);
+    const packed = decodeWireContainer(built.wireBytes).sections.get("works")!;
+    expect((JSON.parse(new TextDecoder().decode(packed)) as PackedWorkMeta[])[0]!.joined).toEqual({ "2.2": "2.1" });
+
+    const recut: Work = { ...mark, rows: [row("1.1", "a"), row("2.1", "b changed"), row("2.4", "c")] };
+    const before: RowHashes = new Map();
+    const after: RowHashes = new Map();
+    readRowHashes(built.wireBytes, before);
+    readRowHashes(build([recut, rigveda]).wireBytes, after);
+    expect(rowChanges(before, after)).toEqual(["mk: 1 gone (2.3); 1 added (2.4); 1 with changed text (2.1)"]);
   });
 
   test("Concordance.write and sliceCollectionData sort homographs deterministically regardless of work order", async () => {

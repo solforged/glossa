@@ -2372,51 +2372,76 @@ const handlers: { [K in WorkerMethodName]: (args: Parameters<WorkerMethods[K]>[0
   findRowOrd({ readerId, slug, cite }): { ord: number; cite: string; line?: number } | null {
     const corpusFile = `corpus-${readerId}.db`;
     const corpusDb = getPackDb(corpusFile);
-    const workRow = getCorpusCache(corpusFile).worksBySlug.get(slug);
-    if (!workRow) return null;
-
-    // 1. Exact row citation.
-    const exact = queryOne<{ ord: number; cite: string }>(
+    const work = getCorpusCache(corpusFile).worksBySlug.get(slug);
+    if (!work) return null;
+    const firstRow = (condition: string, value: string) => queryOne<{ ord: number; cite: string }>(
       corpusDb,
-      "SELECT ord, cite FROM rows WHERE work_id = ? AND cite = ?",
-      [workRow.id, cite],
+      `SELECT ord, cite FROM rows WHERE work_id = ? AND ${condition} ORDER BY ord LIMIT 1`,
+      [work.id, value],
     );
+
+    // 1. Exact row citation, or the row holding a verse numbered inside it.
+    const exact = firstRow("cite = ?", work.meta.joined?.[cite] ?? cite);
     if (exact) return exact;
 
-    // 2. Prefix match for outer divisions (e.g. "3" -> "3.1", "1.11" -> "1.11.1"); escape LIKE wildcards.
-    const escapedCite = cite.replace(/[\\_%]/g, "\\$&");
-    const prefix = queryOne<{ ord: number; cite: string }>(
-      corpusDb,
-      "SELECT ord, cite FROM rows WHERE work_id = ? AND cite LIKE ? ESCAPE '\\' ORDER BY ord LIMIT 1",
-      [workRow.id, `${escapedCite}.%`],
-    );
+    // 2. Prefix match for outer divisions (e.g. "3" -> "3.1", "1.11" -> "1.11.1"); escape GLOB wildcards.
+    const escaped = cite.replace(/[*?[]/g, "[$&]");
+    const prefix = firstRow("cite GLOB ?", `${escaped}.*`);
     if (prefix) return prefix;
 
-    // 3 & 4. Single scan over non-default layout rows for numbered stichic lines (1.23) or stanza/chapter labels.
-    const parts = cite.split(".");
-    const lineNum = Number(parts.pop());
-    const validLine = Number.isInteger(lineNum) && lineNum > 0;
-    const bookPrefix = parts.length ? `${parts.join(".")}.` : "";
+    const book = cite.slice(0, cite.lastIndexOf(".") + 1);
+    // A work printed a chapter to a row, every row its chapter's section 1, keeps the later sections there too.
+    if (book && work.meta.levels.at(-1)!.name === "Section" && !firstRow("cite NOT GLOB ?", "*.1")) {
+      const chapter = firstRow("cite = ?", `${book}1`);
+      if (chapter) return chapter;
+    }
+
+    // 3. Numbered stichic lines (1.23); the same scan finds stanza and chapter labels.
+    const lineNum = Number(cite.slice(book.length));
+    const numbered = Number.isInteger(lineNum) && lineNum > 0;
     const candidates = queryRows<{ ord: number; cite: string; layout_json: string }>(
       corpusDb,
       "SELECT ord, cite, layout_json FROM rows WHERE work_id = ? AND layout_json IS NOT NULL ORDER BY ord",
-      [workRow.id],
+      [work.id],
     );
+    type LineHit = { ord: number; cite: string; line: number };
     let labelHit: { ord: number; cite: string } | null = null;
+    let lineHit: LineHit | undefined;
+    // The nearest numbered lines on either side, for a number the text skips where it runs two lines into one.
+    let before: LineHit | undefined;
+    let after: LineHit | undefined;
+    // A number without its book is a line only in a work of one book.
+    let onlyBook: string | undefined;
+    let severalBooks = false;
     for (const row of candidates) {
       const layouts = JSON.parse(row.layout_json) as [number, number, string?, number?][];
-      if (validLine && (!bookPrefix || row.cite.startsWith(bookPrefix))) {
-        for (const [, lineCount, , firstLine] of layouts) {
-          if (firstLine != null && lineNum >= firstLine && lineNum < firstLine + lineCount) {
-            return { ord: row.ord, cite: row.cite, line: lineNum };
-          }
-        }
-      }
       if (!labelHit && layouts.some((u) => u[2] === cite)) {
         labelHit = { ord: row.ord, cite: row.cite };
       }
+      const rowBook = row.cite.slice(0, row.cite.lastIndexOf(".") + 1);
+      if (!numbered || (book && rowBook !== book)) continue;
+      for (const [, lineCount, , firstLine] of layouts) {
+        if (firstLine == null) continue;
+        if (!book) severalBooks ||= rowBook !== (onlyBook ??= rowBook);
+        const last = firstLine + lineCount - 1;
+        if (lineNum >= firstLine && lineNum <= last) lineHit ??= { ord: row.ord, cite: row.cite, line: lineNum };
+        else if (firstLine > lineNum) {
+          if (!after || firstLine < after.line) after = { ord: row.ord, cite: row.cite, line: firstLine };
+        } else if (!before || last > before.line) before = { ord: row.ord, cite: row.cite, line: last };
+      }
     }
-    return labelHit;
+    if (!severalBooks) {
+      if (lineHit) return lineHit;
+      // "Antigone 332" stands in the line numbered 333; other skipped numbers in the line before.
+      if (before && after) {
+        if (after.line === lineNum + 1) return after;
+        if (lineNum - before.line <= 3) return before;
+      }
+    }
+
+    // 4. A page or poem divided by letters: Stephanus "614" begins at 614a, Propertius "1.8" at 1.8a.
+    const lettered = /\d$/.test(cite) ? firstRow("cite GLOB ?", `${escaped}[a-z]*`) : undefined;
+    return lettered ?? labelHit;
   },
 
   async lookupWord({ readerId, packId, workSlug, cite, tokIdx, analysisIds, recordLookup, learnOnRepeat }): Promise<WordLookupResult> {

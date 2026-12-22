@@ -32,7 +32,9 @@ import {
   mergeDictRecords,
   mergeParadigmRecords,
   PACK_SCHEMA_VERSION,
+  readRowHashes,
   readShardDir,
+  rowChanges,
   sliceCollectionData,
   splitDictRecords,
   splitParadigmRecords,
@@ -42,6 +44,7 @@ import {
   type CatalogCollection,
   type CatalogLanguage,
   type CatalogReader,
+  type RowHashes,
 } from "./core/pack";
 import type { LemmaStat, Work } from "./core/types";
 
@@ -130,6 +133,36 @@ export async function loadBuiltWorks(
   return { works, activeSite };
 }
 
+/**
+ * Prints what a repack did to the citations of a reader's installed pack: saved places, links and notes point at them.
+ * Reads the previous pack named by `outDir`'s catalog, before this run prunes it.
+ */
+async function reportRowChanges(
+  id: string,
+  previous: CatalogReader | undefined,
+  outDir: string,
+  wires: readonly Uint8Array[],
+): Promise<void> {
+  if (!previous) return;
+  const files = previous.collections?.length ? previous.collections.map((c) => c.zstFile) : [previous.zstFile];
+  const before: RowHashes = new Map();
+  try {
+    for (const file of files) {
+      readRowHashes(await Bun.zstdDecompress(await Bun.file(join(outDir, file)).bytes()), before);
+    }
+  } catch (error) {
+    // A missing file or an older wire format: the pack is still built, only unchecked.
+    console.warn(`warning: ${id}: citations not compared with the previous pack: ${(error as Error).message}`);
+    return;
+  }
+  const after: RowHashes = new Map();
+  for (const wire of wires) readRowHashes(wire, after);
+  const changes = rowChanges(before, after);
+  console.log(changes.length
+    ? `${id}: citations changed since the previous pack, in ${changes.length} works:\n  ${changes.join("\n  ")}`
+    : `${id}: same citations and source texts as the previous pack`);
+}
+
 /** A reader's shelf and the section holding it. */
 function shelfFields(id: ReaderId): { section: string; shelf: ShelfId } {
   const shelf = READERS[id].shelf;
@@ -159,6 +192,10 @@ async function runPack(argv: readonly string[]): Promise<void> {
   }
 
   await mkdir(outDir, { recursive: true });
+  const previousPath = join(outDir, "catalog.json");
+  const previous = existsSync(previousPath)
+    ? hydrateCatalogWorks((await Bun.file(previousPath).json()) as PackCatalog)
+    : undefined;
 
   const langBundles = new Map<string, {
     pack: LanguagePack;
@@ -204,13 +241,13 @@ async function runPack(argv: readonly string[]): Promise<void> {
     const populatedCols = activeSite.collections
       .map((col) => ({
         col,
-        workInfos: activeSite.works.filter((w) => w.collection === col.id),
         works: works.filter((w) => workColBySlug.get(w.slug) === col.id),
       }))
       .filter((g) => g.works.length > 0);
+    const wires: Uint8Array[] = [];
 
     if (populatedCols.length > 1) {
-      const colJobs = populatedCols.map(({ col, workInfos, works: colWorks }) => {
+      const colJobs = populatedCols.map(({ col, works: colWorks }) => {
         const sliced = sliceCollectionData(activeSite, pack, colWorks, lexicon, corpusRecords, allPara);
         const built = buildCorpusWirePack({
           site: activeSite,
@@ -222,6 +259,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
           corpusDict: sliced.corpusDict,
           corpusPara: sliced.corpusPara,
         });
+        wires.push(built.wireBytes);
         return limitCompress(async (): Promise<CatalogCollection> => {
           const wire = await writeWirePackFile(built.wireBytes, `corpus-${id}.db`, outDir, {
             wireStem: `corpus-${id}-${col.id}`,
@@ -239,7 +277,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
             rows: built.stats.rows,
             tokens: built.stats.tokens,
             lemmas: built.stats.lemmas,
-            works: workInfos.map(({ slug, abbr, title, english, levels, group }) => ({ slug, abbr, title, english, levels, group })),
+            works: built.catalogWorks,
             ...wire,
           };
         });
@@ -312,6 +350,7 @@ async function runPack(argv: readonly string[]): Promise<void> {
         corpusDict: corpusRecords,
         corpusPara,
       });
+      wires.push(built.wireBytes);
       let dbBytes: number | undefined;
       if (writeDb) {
         const dbStats = await buildCorpusPack({
@@ -349,13 +388,15 @@ async function runPack(argv: readonly string[]): Promise<void> {
             rows: built.stats.rows,
             tokens: built.stats.tokens,
             lemmas: built.stats.lemmas,
-            works: activeSite.works.map(({ slug, abbr, title, english, levels }) => ({ slug, abbr, title, english, levels })),
+            works: built.catalogWorks,
             ...wire,
             ...(dbBytes !== undefined ? { bytes: dbBytes } : {}),
           };
         }),
       );
     }
+
+    await reportRowChanges(id, previous?.readers.find((r) => r.id === id), outDir, wires);
   }
 
   // When packing a subset of readers, still merge lex/para shards from every other built reader sharing the same

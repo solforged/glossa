@@ -16,6 +16,7 @@ import type { LanguagePack } from "../../src/lang/types";
 import type { Article, DictHit } from "../../src/lib/dict";
 import { parseMorph } from "../../src/lib/morph";
 import { buildWorkOutline } from "../../src/lib/outline";
+import { abbrNumber, citeSpan, rowsRepeat, type CiteLevel, type CiteSpan } from "../../src/lib/cite";
 import {
   compareCodePoints,
   CORPUS_DB_SCHEMA,
@@ -37,6 +38,7 @@ import {
   type PackedWorkMeta,
 } from "../../src/lib/pack-codec";
 import {
+  decodeWireContainer,
   encodeCorpusWirePack,
   encodeLangWirePack,
   hydrateCorpusPack,
@@ -47,7 +49,7 @@ import {
   type PackSqlQueryTarget,
 } from "../../src/lib/pack-wire";
 import type { Paradigm } from "../../src/lib/paradigm";
-import type { ReaderSite } from "../../src/sites/types";
+import type { ReaderSite, WorkInfo } from "../../src/sites/types";
 import { writeFileAtomic } from "./outputs";
 import { sourceUnits, textUnits, type Analysis, type LemmaStat, type Work } from "./types";
 
@@ -614,9 +616,102 @@ interface LemmaEntry {
   count: number;
 }
 
+/** A hash of each row's source text, by work slug and citation. */
+export type RowHashes = Map<string, Map<string, number | bigint>>;
+
+/** Adds the rows of a corpus wire pack to `into`, hashing their texts in place. */
+export function readRowHashes(wireBytes: Uint8Array, into: RowHashes): void {
+  const { sections } = decodeWireContainer(wireBytes);
+  const decoder = new TextDecoder();
+  const works = JSON.parse(decoder.decode(sections.get("works")!)) as { slug: string }[];
+  const { workRowCounts } = JSON.parse(decoder.decode(sections.get("rows_meta")!)) as { workRowCounts: number[] };
+  const cites = sections.get("cites")!;
+  const texts = sections.get("src_text")!;
+  let cite = 0;
+  let text = 0;
+  for (const [i, { slug }] of works.entries()) {
+    const rows = new Map<string, number | bigint>();
+    for (let n = workRowCounts[i]!; n > 0; n--) {
+      // Each cite and text in these streams ends with a 0xFF byte.
+      const citeEnd = cites.indexOf(0xff, cite);
+      const textEnd = texts.indexOf(0xff, text);
+      rows.set(decoder.decode(cites.subarray(cite, citeEnd)), Bun.hash(texts.subarray(text, textEnd)));
+      cite = citeEnd + 1;
+      text = textEnd + 1;
+    }
+    into.set(slug, rows);
+  }
+}
+
+/** One line per work whose citations or texts differ: how many are gone, added or changed, and the first of each. */
+export function rowChanges(before: RowHashes, after: RowHashes): string[] {
+  const out: string[] = [];
+  for (const slug of new Set([...before.keys(), ...after.keys()])) {
+    const old = before.get(slug);
+    const now = after.get(slug);
+    const gone: string[] = [];
+    const changed: string[] = [];
+    const added: string[] = [];
+    for (const [cite, hash] of old ?? []) {
+      const next = now?.get(cite);
+      if (next === undefined) gone.push(cite);
+      else if (next !== hash) changed.push(cite);
+    }
+    for (const cite of now?.keys() ?? []) if (!old?.has(cite)) added.push(cite);
+    const found = [["gone", gone], ["added", added], ["with changed text", changed]] as const;
+    const summary = found.filter(([, list]) => list.length > 0).map(([what, list]) =>
+      `${list.length} ${what} (${list.slice(0, 5).join(", ")}${list.length > 5 ? ", …" : ""})`);
+    if (summary.length > 0) out.push(`${slug}: ${summary.join("; ")}`);
+  }
+  return out;
+}
+
+/**
+ * What a work holds, for citations: its span, the verses that stand in another verse's row (a translation unit keyed by
+ * a verse no row is numbered), and its levels, marked when its rows do not begin with the abbreviation's number.
+ */
+function citeHoldings(work: Work, info: WorkInfo, sourceSideId: string, translationSideIds: readonly string[]): {
+  levels: readonly CiteLevel[];
+  span?: CiteSpan;
+  joined?: Record<string, string>;
+} {
+  const byVerse = info.levels.at(-1)!.name === "Verse";
+  const rowIds = new Set(byVerse ? work.rows.map((row) => row.id) : []);
+  const cites: string[] = [];
+  let joined: Record<string, string> | undefined;
+  for (const row of work.rows) {
+    cites.push(row.id);
+    let lastLine = 0;
+    for (const unit of sourceUnits(row, sourceSideId)) {
+      if (unit.firstLine !== undefined) lastLine = Math.max(lastLine, unit.firstLine + unit.lines.length - 1);
+    }
+    if (lastLine) cites.push(`${row.id.slice(0, row.id.lastIndexOf(".") + 1)}${lastLine}`);
+    if (!byVerse || info.levels.length !== 2) continue;
+    for (const side of translationSideIds) {
+      for (const unit of textUnits(row, side)) {
+        const key = /-(\d+)-(\d+)$/.exec(unit.key);
+        const verse = key && `${key[1]}.${key[2]}`;
+        if (!verse || rowIds.has(verse)) continue;
+        (joined ??= {})[verse] = row.id;
+        cites.push(verse);
+      }
+    }
+  }
+  const span = citeSpan(cites, info.levels.at(-1)!.name);
+  const number = abbrNumber(info.abbr);
+  const below = span && number !== undefined && info.levels.length > 1 && !rowsRepeat(number, span);
+  return {
+    levels: below ? [{ ...info.levels[0]!, belowAbbr: true }, ...info.levels.slice(1)] : info.levels,
+    span,
+    joined,
+  };
+}
+
 /** Builds a lossless columnar `CRPK` v3 wire payload for one corpus, verifying posting counts against `lexicon.json`. */
 export function buildCorpusWirePack(input: CorpusWireBuildInput): {
   wireBytes: Uint8Array;
+  /** The packed works as `catalog.json` lists them. */
+  catalogWorks: CatalogWork[];
   stats: Omit<CorpusPackStats, "dictBlocks" | "bytes"> & { wireBytes: number };
 } {
   const { site, pack, packId = pack.code, collectionId, works, lexicon, corpusDict, corpusPara } = input;
@@ -753,6 +848,7 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
   // 4. Pass 2: encode rows, precompute per-work outlines & activeSideIds, and verify lexicon counts.
   const wireRows: CorpusWireRow[] = [];
   const packedWorks: PackedWorkMeta[] = [];
+  const catalogWorks: CatalogWork[] = [];
   const notes: [number, string, string][] = [];
   let totalTokens = 0;
   let totalPostings = 0;
@@ -868,11 +964,24 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
       text: e.text,
     }));
 
+    const { levels, span, joined } = citeHoldings(work, info, sourceSideId, translationSideIds);
     packedWorks.push({
       ...info,
+      levels,
+      ...(joined ? { joined } : {}),
       ...(work.intro?.length ? { intro: work.intro } : {}),
       outline,
       activeSideIds,
+    });
+    catalogWorks.push({
+      slug: info.slug,
+      abbr: info.abbr,
+      title: info.title,
+      english: info.english,
+      levels,
+      // A collection's page groups its works before it is downloaded.
+      ...(collectionId ? { group: info.group } : {}),
+      ...(span ? { span } : {}),
     });
   }
 
@@ -944,6 +1053,7 @@ export function buildCorpusWirePack(input: CorpusWireBuildInput): {
 
   return {
     wireBytes,
+    catalogWorks,
     stats: {
       works: works.length,
       rows: wireRows.length,

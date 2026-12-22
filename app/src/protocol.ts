@@ -698,6 +698,10 @@ export interface WorkerMethods {
   getReaderHome: (args: { readerId: string; packId: string }) => ReaderHomeData;
   getWorkMeta: (args: { readerId: string; packId: string; slug: string }) => WorkMetaData;
   getWorkRows: (args: { readerId: string; slug: string; startOrd: number; limit: number }) => WorkRowsChunk;
+  /**
+   * The row a citation names, and the numbered line when it names one: a row id, a verse inside another's row, an outer
+   * division, a line, a lettered page or poem, or a unit's label. Null when the work does not hold it.
+   */
   findRowOrd: (args: { readerId: string; slug: string; cite: string }) => { ord: number; cite: string; line?: number } | null;
   /** Words of the rows with `fromOrd <= ord < toOrd`. */
   getSectionVocab: (args: { readerId: string; slug: string; fromOrd: number; toOrd: number }) => SectionVocab;
