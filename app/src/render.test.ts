@@ -476,6 +476,42 @@ describe("word panel Form card and reactive grammar links", () => {
   });
 });
 
+describe("word panel clicked reading", () => {
+  it("highlights only the cells holding the written form when the analysis leaves a value open", () => {
+    const current = (word: string, lemma: string, morph: string, kind: string, cells: Record<string, string[]>) => {
+      const html = renderWordPanelBody({
+        readerId: "greek-bible",
+        collectionId: "septuagint",
+        workSlug: "genesis",
+        cite: "1.1",
+        tokIdx: 0,
+        word,
+        site: BASE_SITE,
+        pack: grcPack,
+        analyses: [analysis({ id: 1, lemma, morph })],
+        dicts: {},
+        partDicts: {},
+        paradigms: { [lemma]: [{ lemma, kind, cells, attested: {}, source: "wiktionary" }] },
+        vocab: {},
+        cards: [],
+        grammar: {},
+      });
+      return [...new Set([...html.matchAll(/class="para-cell is-current[^"]*" data-cell="([^"]*)"/g)].map((m) => m[1]))];
+    };
+
+    expect(current("αὐτῆς", "αὐτός", "PRON Case=Gen|Number=Sing|PronType=Prs", "adj", {
+      "pos|gsm": ["αὐτοῦ"],
+      "pos|gsf": ["αὐτῆς"],
+      "pos|gsn": ["αὐτοῦ"],
+    })).toEqual(["pos|gsf"]);
+    // The article a noun table prints does not hide the nominative.
+    expect(current("κάμηλοι", "κάμηλος", "NOUN Case=Nom,Voc|Gender=Fem|Number=Plur", "noun", {
+      "|np": ["αἱ κάμηλοι"],
+      "|vp": ["κάμηλοι"],
+    })).toEqual(["|np", "|vp"]);
+  });
+});
+
 describe("formatDueDate", () => {
   const now = new Date(2026, 11, 21, 9).getTime();
   it("names the weekday, day and month, with the year only when it is not the current one", () => {

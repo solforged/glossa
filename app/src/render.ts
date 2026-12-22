@@ -840,7 +840,19 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
       : [...new Set(morphs.flatMap((m) => m.props))];
 
     const writtenForm = enclitic ? undefined : (words.length === 1 ? words[0]! : word);
-    const highlightCells = tables ? readings.flatMap((r) => tables.cells(r.morph, r.lemma)) : [];
+    // An analysis that leaves a value open (αὐτῆς without a gender) occupies every such cell; only those whose listed
+    // form is the written one are the clicked reading.
+    const highlightCells = tables
+      ? readings.flatMap((r) => {
+          const cells = tables.cells(r.morph, r.lemma);
+          const disambiguate = tables.attestation?.disambiguate;
+          if (!disambiguate || !paradigm || !writtenForm || cells.length < 2) return cells;
+          // A table may print the article before a noun (αἱ κάμηλοι), which would leave only the vocative matching.
+          const words = Object.entries(paradigm.cells)
+            .map(([cell, forms]) => [cell, forms.map((form) => form.slice(form.lastIndexOf(" ") + 1))] as const);
+          return disambiguate(cells, writtenForm, { ...paradigm, cells: Object.fromEntries(words) });
+        })
+      : [];
     const explanation = pack.explainForm?.(first.morph, first.lemma, { paradigm, form: writtenForm, dialect }) ?? null;
     const sliceHtml = tables?.sliceHtml && paradigm
       ? tables.sliceHtml(paradigm, { id: `word-slice-${i}`, highlight: highlightCells, form: writtenForm, dialect })
