@@ -7,6 +7,7 @@ import {
   citedCopy, formatSpanCite, normalizeTags, notesMarkdown, type HighlightReviewState,
 } from "../highlights";
 import type { LanguagePack } from "../../../src/lang/types";
+import type { CatalogWork } from "../../../src/lib/pack-codec";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
 import type { NoteEntry } from "../protocol";
 import { textMatcher } from "../reference-query";
@@ -132,11 +133,12 @@ export async function renderNotes(host: ViewHost, params: URLSearchParams): Prom
   const csvBtn = document.getElementById("nt-export-csv")!;
 
   const inLanguage = () => lang ? entries.filter((e) => packIdOf(e) === lang) : entries;
-  /** The work's title, from the catalog when its edition is off the device. */
-  const titleOf = (e: NoteEntry) => e.workLevels.length ? e.workTitle
-    : findCatalogReader(e.readerId)?.works.find((w) => w.slug === e.workSlug)?.title ?? e.workTitle;
-  const citeOf = (e: NoteEntry) =>
-    formatSpanCite({ slug: e.workSlug, abbr: e.workAbbr, levels: e.workLevels }, e.cite, e.endCite);
+  /** The entry's work, from the catalog when its edition is off the device. */
+  const citedWork = (e: NoteEntry): Pick<CatalogWork, "slug" | "title" | "abbr" | "levels"> =>
+    (e.workLevels.length ? undefined : findCatalogReader(e.readerId)?.works.find((w) => w.slug === e.workSlug))
+      ?? { slug: e.workSlug, title: e.workTitle, abbr: e.workAbbr, levels: e.workLevels };
+  const titleOf = (e: NoteEntry) => citedWork(e).title;
+  const citeOf = (e: NoteEntry) => formatSpanCite(citedWork(e), e.cite, e.endCite);
   const hrefOf = (e: NoteEntry): string => {
     if (e.kind === "highlight") return `${workHash(e.readerId, e.workSlug, e.highlight.startCite)}&hl=${encodeURIComponent(e.highlightId)}`;
     const at = workHash(e.readerId, e.workSlug, e.cite);
