@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.57: the reader's own English (AI-assisted, December 2026).
 Each "## 3.57.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Damayantī sees that Nala cannot be stopped. She sends their two children to her father with Nala’s charioteer Vārṣṇeya, who then takes service with King Ṛtuparṇa of Ayodhyā.
 
 ## 3.57.1

@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.54: the reader's own English (AI-assisted, December 2026).
 Each "## 3.54.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 At the svayaṃvara Damayantī finds five men who look like Nala. She calls on the gods by the truth of her own faithfulness, knows Nala by the signs of a mortal, and takes him. The gods give him eight boons.
 
 ## 3.54.1

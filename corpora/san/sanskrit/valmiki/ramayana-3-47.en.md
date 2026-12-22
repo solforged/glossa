@@ -2,8 +2,6 @@
 <!-- Rāmāyaṇa 3.47: the reader's own English (AI-assisted, December 2026).
 Each "## 3.47.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps Vālmīki’s epithets and repetitions.
-
 Rāvaṇa throws off his disguise, seizes Sītā by the hair and lifts her into his chariot. As she is borne through the sky she calls on Lakṣmaṇa, on Rāma, on the forest, the river and all living things to tell what has happened.
 
 ## 3.47.1

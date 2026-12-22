@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.66: the reader's own English (AI-assisted, December 2026).
 Each "## 3.66.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 The queen mother learns from a mole between Damayantī’s brows that she is her own sister’s daughter. Damayantī goes home to Vidarbha.
 
 ## 3.66.1

@@ -2,8 +2,6 @@
 <!-- Mahābhārata 2.60: the reader's own English (AI-assisted, December 2026).
 Each "## 2.60.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 A servant is sent for Draupadī; she sends back the question whether Yudhiṣṭhira had lost himself before he staked her. Duḥśāsana drags her into the hall by the hair. Bhīṣma cannot resolve the question.
 
 ## 2.60.1

@@ -2,8 +2,6 @@
 <!-- Rāmāyaṇa 3.41: the reader's own English (AI-assisted, December 2026).
 Each "## 3.41.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps Vālmīki’s epithets and repetitions.
-
 Sītā calls Rāma and Lakṣmaṇa to look. Lakṣmaṇa warns that the deer is Mārīca, but Sītā longs to have it, alive or for its skin, and Rāma, himself caught by its beauty, leaves her in his brother’s charge and goes after it.
 
 ## 3.41.1

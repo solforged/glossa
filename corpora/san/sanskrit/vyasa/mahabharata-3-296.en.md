@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.296: the reader's own English (AI-assisted, December 2026).
 Each "## 3.296.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Yudhiṣṭhira sends his brothers one by one for water. Each is warned by a voice not to drink before answering, each drinks, and each falls dead. At last the king goes himself.
 
 ## 3.296.1

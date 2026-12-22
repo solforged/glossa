@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.298: the reader's own English (AI-assisted, December 2026).
 Each "## 3.298.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 The yakṣa shows himself to be Dharma, Yudhiṣṭhira’s own father. He grants boons: the fire-sticks go back to the brahmin, and in the thirteenth year the brothers will not be recognized.
 
 ## 3.298.1

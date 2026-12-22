@@ -2,8 +2,6 @@
 <!-- Mahābhārata 5.140: the reader's own English (AI-assisted, December 2026).
 Each "## 5.140.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Kṛṣṇa tells Karṇa that the Pāṇḍavas’ victory is certain, and that when Arjuna, Yudhiṣṭhira and Bhīma are seen in battle no age of the world will be left. He sends word to the Kurus to begin the war at the new moon.
 
 ## 5.140.1

@@ -2,8 +2,6 @@
 <!-- Rāmāyaṇa 3.49: the reader's own English (AI-assisted, December 2026).
 Each "## 3.49.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps Vālmīki’s epithets and repetitions.
-
 Jaṭāyu fights Rāvaṇa, breaks his bow and chariot and tears him with beak and talons. But the old bird tires; Rāvaṇa cuts off his wings and feet, and Sītā weeps over him as over one of her own kin.
 
 ## 3.49.1

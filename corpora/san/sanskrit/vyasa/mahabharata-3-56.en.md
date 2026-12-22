@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.56: the reader's own English (AI-assisted, December 2026).
 Each "## 3.56.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 After twelve years Kali finds a flaw in Nala’s purity and enters him. Nala’s brother Puṣkara challenges him to dice, and Nala, possessed, cannot stop.
 
 ## 3.56.1

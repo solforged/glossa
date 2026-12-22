@@ -2,8 +2,6 @@
 <!-- Rāmāyaṇa 3.40: the reader's own English (AI-assisted, December 2026).
 Each "## 3.40.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps Vālmīki’s epithets and repetitions.
-
 Threatened by Rāvaṇa, the demon Mārīca agrees against his will. The two drive to Rāma’s hermitage, where Mārīca takes the shape of a golden deer and grazes before the door until Sītā, gathering flowers, sees it.
 
 ## 3.40.1

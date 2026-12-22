@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.55: the reader's own English (AI-assisted, December 2026).
 Each "## 3.55.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 On their way home the gods meet Kali and Dvāpara, the spirits of the two worst ages and of the two worst throws of the dice. Kali, too late for the svayaṃvara, resolves to ruin Nala.
 
 ## 3.55.1

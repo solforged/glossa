@@ -2,8 +2,6 @@
 <!-- Mahābhārata 2.57: the reader's own English (AI-assisted, December 2026).
 Each "## 2.57.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Duryodhana turns on Vidura as an ungrateful partisan of the other side and tells him to go where he likes. Vidura answers that a counsellor who says unwelcome but wholesome things is rare.
 
 ## 2.57.1

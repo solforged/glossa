@@ -2,8 +2,6 @@
 <!-- Rāmāyaṇa 3.46: the reader's own English (AI-assisted, December 2026).
 Each "## 3.46.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps Vālmīki’s epithets and repetitions.
-
 Rāvaṇa boasts of his conquests and of Laṅkā and scorns Rāma as a banished man. Sītā warns him that no one who lays hands on Rāma’s wife can live.
 
 ## 3.46.1

@@ -2,8 +2,6 @@
 <!-- Rāmāyaṇa 3.54: the reader's own English (AI-assisted, December 2026).
 Each "## 3.54.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps Vālmīki’s epithets and repetitions.
-
 Sītā, with a blade of grass set between them, answers that Rāma will destroy him. Rāvaṇa gives her twelve months to yield and has her taken to the grove of aśoka trees, to be guarded by demon women.
 
 ## 3.54.1

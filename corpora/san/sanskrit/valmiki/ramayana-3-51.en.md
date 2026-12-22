@@ -2,8 +2,6 @@
 <!-- Rāmāyaṇa 3.51: the reader's own English (AI-assisted, December 2026).
 Each "## 3.51.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps Vālmīki’s epithets and repetitions.
-
 In the air Sītā reviles Rāvaṇa as a thief and a coward and foretells his death at Rāma’s hands.
 
 ## 3.51.1

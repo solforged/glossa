@@ -2,8 +2,6 @@
 <!-- Rāmāyaṇa 3.52: the reader's own English (AI-assisted, December 2026).
 Each "## 3.52.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps Vālmīki’s epithets and repetitions.
-
 Sītā drops her shawl and ornaments among five monkeys on a mountain. Rāvaṇa crosses to Laṅkā, shuts her in his inner apartments and sends eight demons to watch Janasthāna.
 
 ## 3.52.1

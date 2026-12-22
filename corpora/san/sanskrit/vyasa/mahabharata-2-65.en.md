@@ -2,8 +2,6 @@
 <!-- Mahābhārata 2.65: the reader's own English (AI-assisted, December 2026).
 Each "## 2.65.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Dhṛtarāṣṭra gives the Pāṇḍavas back all they have lost, asks them to bear no grudge and sends them home to Indraprastha.
 
 ## 2.65.1

@@ -2,8 +2,6 @@
 <!-- Mahābhārata 2.62: the reader's own English (AI-assisted, December 2026).
 Each "## 2.62.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Draupadī asks her question again. Bhīṣma leaves it to Yudhiṣṭhira; Duryodhana offers to free her if the brothers disown him. Bhīma says that only reverence for his eldest brother holds him back.
 
 ## 2.62.1

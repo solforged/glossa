@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.70: the reader's own English (AI-assisted, December 2026).
 Each "## 3.70.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 On the road Ṛtuparṇa shows that he can count at a glance the leaves and nuts of a tree, the secret of the dice. He trades it to Bāhuka for the secret of horses, and Kali leaves Nala.
 
 ## 3.70.1

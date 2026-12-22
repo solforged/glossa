@@ -2,8 +2,6 @@
 <!-- Rāmāyaṇa 3.48: the reader's own English (AI-assisted, December 2026).
 Each "## 3.48.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps Vālmīki’s epithets and repetitions.
-
 The old vulture Jaṭāyu wakes, sees Rāvaṇa with Sītā and reasons with him; then he challenges him to fight.
 
 ## 3.48.1

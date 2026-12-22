@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.75: the reader's own English (AI-assisted, December 2026).
 Each "## 3.75.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Damayantī swears that the second svayaṃvara was a stratagem to bring him. The Wind, the sun and the moon are her witnesses. Nala puts on the serpent’s garment and is himself again.
 
 ## 3.75.1

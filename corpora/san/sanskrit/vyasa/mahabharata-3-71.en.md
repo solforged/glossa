@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.71: the reader's own English (AI-assisted, December 2026).
 Each "## 3.71.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Ṛtuparṇa reaches Kuṇḍina and finds no svayaṃvara. Damayantī hears the thunder of the chariot and knows it for Nala’s driving, yet cannot see him.
 
 ## 3.71.1

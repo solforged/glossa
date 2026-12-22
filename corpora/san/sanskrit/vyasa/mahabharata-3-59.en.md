@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.59: the reader's own English (AI-assisted, December 2026).
 Each "## 3.59.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Nala will not go to Vidarbha in his ruin. At night in a wayside hall he cuts Damayantī’s garment in half, covers himself with one piece and, dragged this way and that by Kali, at last leaves her asleep.
 
 ## 3.59.1

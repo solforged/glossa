@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.61: the reader's own English (AI-assisted, December 2026).
 Each "## 3.61.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Damayantī searches the forest for Nala. She questions the tiger and the mountain, meets ascetics who foretell her reunion and then vanish, speaks to the aśoka tree, and at last comes upon a great caravan.
 
 ## 3.61.1

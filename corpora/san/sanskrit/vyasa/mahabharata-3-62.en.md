@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.62: the reader's own English (AI-assisted, December 2026).
 Each "## 3.62.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Wild elephants trample the caravan in the night. Damayantī reaches the city of the Cedis, where the queen mother takes her in as a chambermaid, under conditions that keep her safe.
 
 ## 3.62.1

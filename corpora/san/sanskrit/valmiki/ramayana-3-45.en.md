@@ -2,8 +2,6 @@
 <!-- Rāmāyaṇa 3.45: the reader's own English (AI-assisted, December 2026).
 Each "## 3.45.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps Vālmīki’s epithets and repetitions.
-
 Sītā tells the supposed brahmin who she is and how Rāma came to be exiled. He declares that he is Rāvaṇa and asks her to be his chief queen in Laṅkā. She rejects him with scorn.
 
 ## 3.45.1

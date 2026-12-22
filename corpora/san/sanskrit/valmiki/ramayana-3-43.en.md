@@ -2,8 +2,6 @@
 <!-- Rāmāyaṇa 3.43: the reader's own English (AI-assisted, December 2026).
 Each "## 3.43.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps Vālmīki’s epithets and repetitions.
-
 Sītā hears the cry and orders Lakṣmaṇa to go to his brother. He will not leave her, and she turns on him with bitter accusations until, stung, he commends her to the gods of the forest and goes.
 
 ## 3.43.1

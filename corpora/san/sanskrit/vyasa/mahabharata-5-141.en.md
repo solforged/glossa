@@ -2,8 +2,6 @@
 <!-- Mahābhārata 5.141: the reader's own English (AI-assisted, December 2026).
 Each "## 5.141.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Karṇa answers that he too sees what is coming: the omens, and dreams in which Yudhiṣṭhira and his brothers are in white and triumph, and the Kuru side goes south to death. He embraces Kṛṣṇa and takes his leave.
 
 ## 5.141.1

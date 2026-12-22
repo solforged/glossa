@@ -2,8 +2,6 @@
 <!-- Mahābhārata 3.53: the reader's own English (AI-assisted, December 2026).
 Each "## 3.53.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Damayantī tells Nala that she has chosen him, and finds a way to take him without offending the gods: all five shall come to the svayaṃvara, and there she will choose.
 
 ## 3.53.1

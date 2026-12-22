@@ -2,8 +2,6 @@
 <!-- Mahābhārata 2.59: the reader's own English (AI-assisted, December 2026).
 Each "## 2.59.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Duryodhana orders Vidura to fetch Draupadī as a slave. Vidura refuses: a king who had already lost himself could not stake her, and this insult will destroy the Kurus.
 
 ## 2.59.1

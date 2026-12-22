@@ -2,8 +2,6 @@
 <!-- Mahābhārata 2.63: the reader's own English (AI-assisted, December 2026).
 Each "## 2.63.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
-
 Karṇa calls Draupadī a slave’s wife. Duryodhana bares his thigh to her, and Bhīma vows to break it. After evil omens Dhṛtarāṣṭra offers her boons: she asks the freedom of Yudhiṣṭhira and then of his brothers.
 
 ## 2.63.1
