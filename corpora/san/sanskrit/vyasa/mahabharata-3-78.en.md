@@ -16,7 +16,7 @@ And her father, Bhīma of terrible prowess, slayer of enemy heroes, of measurele
 
 ## 3.78.3
 
-When the princess of Vidarbha had arrived with her son, King Nala lived in joy, like the king of the gods in Nandana.
+When the princess of Vidarbha had arrived with her children, King Nala lived in joy, like the king of the gods in Nandana.
 
 > Nandana is Indra’s pleasure grove.
 
@@ -80,7 +80,7 @@ Vaiśaṃpāyana said: Then the king, glad at heart, said to Bṛhadaśva: “Bl
 
 ## 3.78.17
 
-Then he gave the secret of the dice to the great-souled son of Pāṇḍu; and having given it, and the secret of horses, the sage of great austerity went to bathe.
+Then he gave the secret of the dice to the great-souled son of Pāṇḍu; and having given it, the sage of great austerity went to Aśvaśiras, “the Horse’s Head”, to bathe.
 
 ## 3.78.18
 
@@ -104,7 +104,7 @@ He heard it from brahmin ascetics arriving from here and there, gathered from ho
 
 ## 3.78.22
 
-Hearing that he was so engaged in austerity in the great forest, the son of Pāṇḍu, O king, grieved for his dear brother Jaya, the son of Kuntī.
+Hearing that he was so engaged in austerity in the great forest, the Pāṇḍava, the son of Kuntī, O king, grieved for his dear brother Jaya.
 
 ## 3.78.23
 

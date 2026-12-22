@@ -8,7 +8,7 @@ Kṛṣṇa tells Karṇa that the Pāṇḍavas’ victory is certain, and that
 
 ## 5.140.1
 
-Saṃjaya said: Hearing Karṇa’s words, Keśava, slayer of enemy heroes, laughed, and with a smile first, then spoke these words.
+Saṃjaya said: Hearing Karṇa’s words, Keśava, slayer of enemy heroes, laughed, and then, smiling as he began, spoke these words.
 
 ## 5.140.2
 

@@ -32,7 +32,7 @@ Vaiśaṃpāyana said: Hearing this, Bhīmasena, utterly unable to bear it, sigh
 
 ## 2.63.7
 
-Bhīma said: “I am not angry, king, at the charioteer’s son; truly the law of slaves has come upon us. Could our enemies speak so to me today, if you had not played with her as a stake, lord of men?”
+Bhīma said: “I am not angry, king, at the charioteer’s son; truly the law of slaves has come upon us. Could our enemies hold me down like this today, if you had not played with her as a stake, lord of men?”
 
 ## 2.63.8
 
@@ -110,7 +110,7 @@ Then Gāndhārī and the wise Vidura, seeing that dreadful portent, told the kin
 
 ## 2.63.26
 
-So saying, the thoughtful Dhṛtarāṣṭra, seeking the good of his kin, turned away from their ruin; reflecting in his wisdom, with insight into the truth, he said to Kṛṣṇā of Pāñcāla, soothing her:
+So saying, the thoughtful Dhṛtarāṣṭra, wishing to save his kin from ruin, reflected in his wisdom and, with insight into the truth, said to Kṛṣṇā of Pāñcāla, soothing her:
 
 ## 2.63.27
 

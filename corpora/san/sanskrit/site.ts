@@ -139,7 +139,7 @@ const vyasa: Collection = {
       "Duryodhana turns on Vidura as an ungrateful partisan of the other side and tells him to go where he likes. " +
       "Vidura answers that a counsellor who says unwelcome but wholesome things is rare."),
     mahabharata(2, 58, "Draupadī in the Assembly Hall", "The stakes",
-      "The stakes. Yudhiṣṭhira loses his wealth, his cattle, his city, his brothers one by one, himself, and at last " +
+      "Yudhiṣṭhira loses his wealth, his cattle, his city, his brothers one by one, himself, and at last " +
       "Draupadī."),
     mahabharata(2, 59, "Draupadī in the Assembly Hall", "Vidura refuses to fetch Draupadī",
       "Duryodhana orders Vidura to fetch Draupadī as a slave. Vidura refuses: a king who had already lost himself " +
@@ -200,7 +200,7 @@ const vyasa: Collection = {
       "hunter would force himself on her, her curse kills him."),
     mahabharata(3, 61, "Nala and Damayantī", "Alone in the forest",
       "Damayantī searches the forest for Nala. She questions the tiger and the mountain, meets ascetics who foretell " +
-      "her reunion and then vanish, speaks to the ashoka tree, and at last comes upon a great caravan."),
+      "her reunion and then vanish, speaks to the aśoka tree, and at last comes upon a great caravan."),
     mahabharata(3, 62, "Nala and Damayantī", "The caravan and the city of the Cedis",
       "Wild elephants trample the caravan in the night. Damayantī reaches the city of the Cedis, where the queen " +
       "mother takes her in as a chambermaid, under conditions that keep her safe."),
@@ -280,7 +280,7 @@ const vyasa: Collection = {
       "Yudhiṣṭhira sends his brothers one by one for water. Each is warned by a voice not to drink before answering, " +
       "each drinks, and each falls dead. At last the king goes himself."),
     mahabharata(3, 297, "The Yakṣa’s Questions", "The Yakṣa’s questions",
-      "The Yakṣa’s questions. Yudhiṣṭhira finds his brothers dead by the lake, answers the voice that guards it, and " +
+      "Yudhiṣṭhira finds his brothers dead by the lake, answers the voice that guards it, and " +
       "is given one brother back. He chooses Nakula, Mādrī’s son, and all four are restored."),
     mahabharata(3, 298, "The Yakṣa’s Questions", "Dharma’s boons",
       "The yakṣa shows himself to be Dharma, Yudhiṣṭhira’s own father. He grants boons: the fire-sticks go back to " +
@@ -289,7 +289,7 @@ const vyasa: Collection = {
       "After his embassy to the Kurus has failed, Kṛṣṇa takes Karṇa up into his chariot. He tells him he is Kuntī’s " +
       "son, the eldest of the Pāṇḍavas, and offers him the kingship."),
     mahabharata(5, 139, "Kṛṣṇa and Karṇa", "Karṇa’s answer",
-      "Karṇa’s answer. He knows that what Kṛṣṇa says is true, but will not leave Duryodhana or the parents who " +
+      "He knows that what Kṛṣṇa says is true, but will not leave Duryodhana or the parents who " +
       "brought him up. He asks that the secret be kept, and foresees the war as a great sacrifice."),
     mahabharata(5, 140, "Kṛṣṇa and Karṇa", "Kṛṣṇa’s reply",
       "Kṛṣṇa tells Karṇa that the Pāṇḍavas’ victory is certain, and that when Arjuna, Yudhiṣṭhira and Bhīma are seen " +

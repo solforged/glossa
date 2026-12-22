@@ -78,7 +78,7 @@ Vaiśaṃpāyana said: The blessed one answered, “I grant it,” and further c
 
 ## 3.298.18
 
-“And this thirteenth year, by my grace, chief of the Kurus, you will pass hidden and unknown in the city of Virāṭa.
+“And this thirteenth year, by my grace, chiefs of the Kurus, you will pass hidden and unknown in the city of Virāṭa.
 
 ## 3.298.19
 
@@ -102,7 +102,7 @@ Yudhiṣṭhira said: “I have seen you face to face, the eternal god of gods. 
 
 ## 3.298.24
 
-Dharma said: “By your own nature you are endowed with all virtues, son of Pāṇḍu. You are Dharma; and yet it shall be again as you have said.”
+Dharma said: “By your own nature you are endowed with all virtues, son of Pāṇḍu. You are Dharma himself besides, and it shall be as you have said.”
 
 ## 3.298.25
 

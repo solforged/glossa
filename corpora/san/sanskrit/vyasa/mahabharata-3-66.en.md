@@ -48,7 +48,7 @@ With the dirt drawn off, Damayantī’s mole shone out like the moon in a cloudl
 
 ## 3.66.11
 
-Seeing the mole, Sunandā and the queen mother, O Bhārata, wept and embraced her and stood so for a while; then, wiping away her tears, the queen mother said slowly:
+Seeing the mole, Sunandā and the queen mother, O Bhārata, wept and embraced her and stood so for a while; then, letting her tears fall, the queen mother said softly:
 
 ## 3.66.12
 

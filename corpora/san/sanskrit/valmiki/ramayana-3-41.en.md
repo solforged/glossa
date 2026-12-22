@@ -36,7 +36,7 @@ Lakṣmaṇa, suspicious at the sight of it, said to Rāma: “I think this deer
 
 ## 3.41.8
 
-As Kākutstha’s brother was speaking so, Sītā of the bright smile checked him and said in her delight, her senses carried off by the deceit:
+As Lakṣmaṇa the Kākutstha was speaking so, Sītā of the bright smile checked him and said in her delight, her senses carried off by the deceit:
 
 > Kākutstha, “descendant of Kakutstha”, is a name of the line of Rāma and his brothers.
 
@@ -74,7 +74,7 @@ As Kākutstha’s brother was speaking so, Sītā of the bright smile checked hi
 
 ## 3.41.17
 
-“This heavenly shape of a deer, my lord, will cause wonder to Bharata, my noble husband, my mothers-in-law and me.
+“This heavenly shape of a deer, my lord, will cause wonder to Bharata, to my noble husband, to my mothers-in-law and to me.
 
 ## 3.41.18
 

@@ -8,7 +8,7 @@ Sītā tells the supposed brahmin who she is and how Rāma came to be exiled. He
 
 ## 3.45.1
 
-Asked then by Rāvaṇa, who meant to carry her off in the form of a mendicant, the princess of Videha herself told him about herself.
+Asked then by Rāvaṇa, who in the form of a mendicant meant to carry her off, the princess of Videha herself told him about herself.
 
 ## 3.45.2
 
@@ -30,7 +30,7 @@ Asked then by Rāvaṇa, who meant to carry her off in the form of a mendicant, 
 
 ## 3.45.6
 
-“While the preparations for Rāghava’s consecration were going forward, a noble lady of the house, Kaikeyī by name, asked a boon of her husband.
+“While the preparations for Rāghava’s consecration were going forward, my noble mother-in-law, Kaikeyī by name, asked a boon of her husband.
 
 ## 3.45.7
 

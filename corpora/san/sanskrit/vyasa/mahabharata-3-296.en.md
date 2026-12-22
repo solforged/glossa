@@ -108,7 +108,7 @@ He saw no creature at all in that great forest. Then, being weary, the left-hand
 
 ## 3.296.25
 
-As he ran he heard a voice from the sky: “Why do you go? You cannot take this water by force.
+As he ran he heard a voice from the sky: “Why are you coming to the water? You cannot take it by force.
 
 ## 3.296.26
 

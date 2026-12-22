@@ -44,7 +44,7 @@ Then, coming to Puṣkara, Nala son of Vīrasena said: “Let us play again. I h
 
 ## 3.77.10
 
-“Make up your mind to one of the two today, Puṣkara: either to play dishonestly at dice, or to bend the bow in battle.”
+“Make up your mind to one of the two today, Puṣkara: either to set a stake at the game of dice, or to bend the bow in battle.”
 
 ## 3.77.11
 

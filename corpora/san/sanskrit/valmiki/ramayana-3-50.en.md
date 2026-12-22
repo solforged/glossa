@@ -164,11 +164,11 @@ So all beings lamented in their companies. The young deer, frightened, with pite
 
 ## 3.50.39
 
-raising their eyes to look again and again, their sight dim with falling tears; and the deities of the forest trembled in all their limbs.
+raising their eyes to look again and again, their sight dim with falling tears; and the deities of the forest trembled in all their limbs,
 
 ## 3.50.40
 
-Seeing Sītā crying out so loudly, fallen into such grief, and calling “Lakṣmaṇa! Rāma!” in her sweet voice,
+seeing Sītā crying out so loudly, fallen into such grief. And as she called “Lakṣmaṇa! Rāma!” in her sweet voice,
 
 ## 3.50.41
 

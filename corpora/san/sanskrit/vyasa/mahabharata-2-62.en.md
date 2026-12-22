@@ -8,7 +8,7 @@ Draupadī asks her question again. Bhīṣma leaves it to Yudhiṣṭhira; Duryo
 
 ## 2.62.1
 
-Draupadī said: “What I should have done first, the next duty, I have not done, for I was distraught as this strong man dragged me by force.
+Draupadī said: “What I should have done first, the higher duty, I have not done, for I was distraught as this strong man dragged me by force.
 
 ## 2.62.2
 
@@ -118,7 +118,7 @@ And seeing those sons and grandsons of kings fallen silent, the son of Dhṛtar�
 
 ## 2.62.28
 
-Then all the members of the king of the Kurus’ court praised those words aloud, and waved their garments, shouting; and there was also a cry of “Alas!”. All the kings were pleased and paid honour to the righteous best of the Kurus.
+Then all the members of the court praised aloud those words of the king of the Kurus, and waved their garments, shouting; and there was also a cry of “Alas!”. All the kings were pleased and paid honour to the righteous best of the Kurus.
 
 ## 2.62.29
 

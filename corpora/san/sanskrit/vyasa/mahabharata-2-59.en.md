@@ -12,7 +12,7 @@ Duryodhana said: “Come, steward, bring Draupadī here, the dear and honoured w
 
 ## 2.59.2
 
-Vidura said: “A thing hard even to imagine is spoken by such a man as you. Fool, you do not understand that you are bound with the noose. You hang over a precipice and do not know it; a deer, out of utter childishness you anger tigers.
+Vidura said: “Such a man as you finds this hard to grasp. Fool, you do not understand that you are bound with the noose. You hang over a precipice and do not know it; a deer, out of utter childishness you anger tigers.
 
 ## 2.59.3
 

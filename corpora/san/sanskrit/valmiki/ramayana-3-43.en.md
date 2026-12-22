@@ -96,7 +96,7 @@ So addressed by Lakṣmaṇa, she was enraged, her eyes red, and spoke harsh wor
 
 ## 3.43.22
 
-“Utterly wicked, you follow Rāma into the forest, one man after one man, secretly, for my sake, or else set on by Bharata.
+“Utterly wicked, you follow Rāma into the forest, you alone after him alone, secretly, for my sake, or else set on by Bharata.
 
 ## 3.43.23
 

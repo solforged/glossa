@@ -46,7 +46,7 @@ Seeing it, the king said in haste to Bāhuka: “Charioteer, see my own supreme 
 
 ## 3.70.10
 
-“There are fifty million leaves on its two branches. Gather its two branches and the twigs besides: on the two there are two thousand fruit less five, and a hundred.”
+“There are fifty million leaves on its two branches. Gather its two branches and the twigs besides: on the two there are two thousand fruit and a hundred less five.”
 
 ## 3.70.11
 

@@ -86,7 +86,7 @@ King Nala, shining as before, embraced Bhīma’s daughter and greeted his two c
 
 ## 3.75.20
 
-Then she of the lovely face, the long-eyed woman, laid her face on his breast and, filled with that sorrow, sighed.
+Then she of the lovely face, the long-eyed woman, laid his face upon her breast and, filled with that sorrow, sighed.
 
 ## 3.75.21
 

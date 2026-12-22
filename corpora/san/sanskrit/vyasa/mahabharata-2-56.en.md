@@ -30,7 +30,7 @@ Vidura said: “Gambling is the root of strife; it leads to division among kin, 
 
 ## 2.56.6
 
-“This drawing of the dice, ill contrived, bears no good fruit; it is a counsel set deep in the heart. Let your bond with Yudhiṣṭhira bear fruit.
+“This drawing of the dice, ill contrived, bears no good fruit; it is a counsel set deep in the heart. Let there be fruitful friendship with Yudhiṣṭhira, by way of peace.
 
 > The verse is obscure in its wording; its drift is that the game is a plot that will bring no good, and that friendship with Yudhiṣṭhira would.
 

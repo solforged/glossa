@@ -20,7 +20,7 @@ Then all the officers of state arrived from the Śālvas, O king, and reported t
 
 ## 3.283.4
 
-Hearing that he had been killed by the minister with his helpers and kinsmen, they reported truly that the enemy’s army had fled,
+They reported truly that on hearing that he had been killed by the minister, along with his helpers and kinsmen, the enemy’s army had fled,
 
 ## 3.283.5
 
@@ -56,7 +56,7 @@ And after a long time there was born to Sāvitrī that hundred of sons who incre
 
 ## 3.283.13
 
-And there were likewise a hundred mighty full brothers of hers, born to Aśvapati, lord of Madra, of the Malava princess.
+And there were likewise a hundred mighty full brothers of hers, born to Aśvapati, lord of Madra, of the Mālava princess.
 
 ## 3.283.14
 

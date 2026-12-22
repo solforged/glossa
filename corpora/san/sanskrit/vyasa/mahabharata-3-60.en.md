@@ -112,7 +112,7 @@ Seeing the long-eyed woman so seized by the serpent, the hunter ran up in haste 
 
 ## 3.60.27
 
-and with a sharp weapon he cut the snake down from its mouth; and having killed it, motionless now, the man who lived by hunting
+and with a sharp weapon he split the snake open from the mouth down; and having killed it, motionless now, the man who lived by hunting
 
 ## 3.60.28
 
@@ -148,7 +148,7 @@ But the mean and evil-minded man, eager to force her, thought of her, unassailab
 
 ## 3.60.36
 
-Then Damayantī, stricken with sorrow, bereft of husband and kingdom, at a time beyond all words, cursed him in her anger:
+Then Damayantī, stricken with sorrow, bereft of husband and kingdom, when the time for words was past, cursed him in her anger:
 
 ## 3.60.37
 

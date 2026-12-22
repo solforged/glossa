@@ -82,7 +82,7 @@ Then the charioteer, obedient to him, yet afraid of the anger of Drupada’s dau
 
 ## 2.60.18
 
-Duryodhana said: “Duḥśāsana, this charioteer’s son is of little wit and afraid of Wolf-belly. Seize Yājñasenī yourself and bring her: what can our rivals do to you, who are helpless?”
+Duryodhana said: “Duḥśāsana, this charioteer’s son is of little wit and afraid of Wolf-belly. Seize Yājñasenī yourself and bring her: what can our rivals, helpless as they are, do to you?”
 
 ## 2.60.19
 
@@ -140,7 +140,7 @@ Her hair dishevelled, half her garment fallen, shaken by Duḥśāsana, ashamed 
 
 ## 2.60.32
 
-“But this is an ignoble thing, that you drag me in my course into the midst of the Kuru heroes; and no one here honours what is right. Surely they have assented to this purpose of yours.
+“But this is an ignoble thing, that you drag me in my course into the midst of the Kuru heroes; and no one here shows me any respect. Surely they have assented to this purpose of yours.
 
 ## 2.60.33
 
@@ -148,7 +148,7 @@ Her hair dishevelled, half her garment fallen, shaken by Duḥśāsana, ashamed 
 
 ## 2.60.34
 
-“Droṇa and Bhīṣma have no courage left, nor surely has this great-souled one, nor the king; for the chiefs among the Kuru elders do not mark this fierce wrong.”
+“Droṇa and Bhīṣma have no courage left, nor surely has this great-souled one; for the chiefs among the Kuru elders do not mark this fierce wrong of the king.”
 
 ## 2.60.35
 
@@ -180,7 +180,7 @@ Bhīṣma said: “Because of the subtlety of the law, good lady, I cannot prope
 
 ## 2.60.42
 
-“Śakuni has no second among men at dice, and the son of Kuntī gave him free play; the great-souled one does not regard it as trickery. Therefore I cannot answer this question of yours.”
+“Śakuni has no second among men at dice, and the son of Kuntī played with him of his own free will; the great-souled one does not regard it as trickery. Therefore I cannot answer this question of yours.”
 
 ## 2.60.43
 

@@ -4,7 +4,7 @@ Each "## 3.297.<verse>" heading opens a row beside that verse of the DCS text; "
 
 This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
 
-The Yakṣa’s questions. Yudhiṣṭhira finds his brothers dead by the lake, answers the voice that guards it, and is given one brother back. He chooses Nakula, Mādrī’s son, and all four are restored.
+Yudhiṣṭhira finds his brothers dead by the lake, answers the voice that guards it, and is given one brother back. He chooses Nakula, Mādrī’s son, and all four are restored.
 
 ## 3.297.1
 
@@ -60,7 +60,7 @@ Yudhiṣṭhira said: “Are you chief among the Rudras, or the Vasus, or the Ma
 
 ## 3.297.14
 
-“The Himalaya, the Pāriyātra, the Vindhya and the Malaya: by whose splendour have these four mountains been thrown to the ground?
+“The Himālaya, the Pāriyātra, the Vindhya and the Malaya: by whose splendour have these four mountains been thrown to the ground?
 
 > The four brothers, likened to four mountains.
 
@@ -175,8 +175,6 @@ The yakṣa said: “What is weightier than the earth? What is higher than the s
 ## 3.297.42
 
 Yudhiṣṭhira said: “A mother is weightier than the earth; a father is higher than the sky; the mind is swifter than the wind; cares are more numerous than men.”
-
-> Or “than the cares men have”; the comparison with things that are many is in every version of the riddle.
 
 ## 3.297.43
 

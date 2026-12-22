@@ -2,7 +2,7 @@
 <!-- Mahābhārata 5.139: the reader's own English (AI-assisted, December 2026).
 Each "## 5.139.<verse>" heading opens a row beside that verse of the DCS text; "> " paragraphs are notes. -->
 
-Karṇa’s answer. He knows that what Kṛṣṇa says is true, but will not leave Duryodhana or the parents who brought him up. He asks that the secret be kept, and foresees the war as a great sacrifice.
+He knows that what Kṛṣṇa says is true, but will not leave Duryodhana or the parents who brought him up. He asks that the secret be kept, and foresees the war as a great sacrifice.
 
 ## 5.139.1
 
@@ -18,7 +18,7 @@ Karṇa said: “Without doubt you speak to me out of goodwill and affection, Ke
 
 ## 5.139.4
 
-“So born, Kṛṣṇa, I am by law Pāṇḍu’s son; but Kuntī threw me away as one for whom there was to be no welfare.
+“So born, Kṛṣṇa, I am by law Pāṇḍu’s son; but Kuntī threw me away with no care for how it might go with me.
 
 ## 5.139.5
 
@@ -26,7 +26,7 @@ Karṇa said: “Without doubt you speak to me out of goodwill and affection, Ke
 
 ## 5.139.6
 
-“Out of love for me Rādhā’s milk came down at once, and she took up my urine and my dirt, Mādhava.
+“Out of love for me Rādhā’s milk came down at once, and she cleaned away my urine and filth, Mādhava.
 
 ## 5.139.7
 

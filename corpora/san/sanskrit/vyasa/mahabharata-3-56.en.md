@@ -30,7 +30,7 @@ Having entered Nala, he went to Puṣkara and said to him: “Come, play at dice
 
 ## 3.56.6
 
-So spoken to by Kali, Puṣkara went to Nala; and Kali, becoming the Bull of the dice, went with Puṣkara.
+So spoken to by Kali, Puṣkara went to Nala; and Kali, becoming the Bull of the dice, came to Puṣkara.
 
 > “The Bull” is the winning die; Kali has taken its shape.
 
@@ -40,7 +40,7 @@ Coming up to the hero Nala, his brother Puṣkara, slayer of enemy heroes, said 
 
 ## 3.56.8
 
-Then the proud king could not bear the challenge; with the princess of Vidarbha looking on, he thought it the time for the stake.
+Then the high-minded king could not bear the challenge; with the princess of Vidarbha looking on, he thought it the time for the stake.
 
 ## 3.56.9
 

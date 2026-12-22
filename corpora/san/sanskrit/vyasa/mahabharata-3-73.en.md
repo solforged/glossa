@@ -20,7 +20,7 @@ Bṛhadaśva said: When Damayantī heard this, she was given up wholly to grief,
 
 ## 3.73.4
 
-“Do not give him even fire, even if he is hindered for want of it; if he asks for water, do not give it, not even slowly.
+“Do not give him so much as fire, however much he presses for it; and if he asks for water, do not hurry to give it.
 
 ## 3.73.5
 

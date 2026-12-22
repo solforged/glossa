@@ -56,7 +56,7 @@ Then, clad in ochre, her hair matted, caked with mud and dirt, Damayantī, great
 
 ## 3.74.13
 
-“Before the sacred fire he took my hand; he stood by the words of the swans; he truly promised, ‘I will support you.’ Where has that gone?”
+“Before the sacred fire he took my hand, when I had trusted the words of the swans; he truly promised, ‘I will support you.’ Where has that gone?”
 
 ## 3.74.14
 

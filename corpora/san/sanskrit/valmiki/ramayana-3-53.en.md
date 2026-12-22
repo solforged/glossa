@@ -64,7 +64,7 @@ When he had shown the princess of Videha the whole of that splendid palace, the 
 
 ## 3.53.15
 
-“Of all these of dreadful deeds, Sītā, I am lord; a thousand go before each one of mine to do his work.
+“Of all these of dreadful deeds, Sītā, I am lord; a thousand go before me alone to do my work.
 
 ## 3.53.16
 

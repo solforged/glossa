@@ -116,7 +116,7 @@ Then Damayantī, worn with grief, spoke piteous words to the Naiṣadha in a voi
 
 ## 3.58.28
 
-Nala said: “It is as you say, slender-waisted Damayantī. There is no friend like a wife, no medicine for a man in distress.
+Nala said: “It is as you say, slender-waisted Damayantī. For a man in distress there is no friend and no medicine like a wife.
 
 ## 3.58.29
 
@@ -136,7 +136,7 @@ Damayantī said: “If you do not wish to abandon me here, great king, why do yo
 
 ## 3.58.33
 
-“And if it is your purpose that one of us should go there, O king, let us both go together to Vidarbha, if you think well.
+“And if it is your purpose that I should go there, O king, let us both go together to Vidarbha, if you think well.
 
 ## 3.58.34
 

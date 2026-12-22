@@ -34,7 +34,7 @@ Vāsudeva said: “Son of Rādhā, you have waited on brahmins who have mastered
 
 ## 5.138.8
 
-“A son born to an unmarried girl, whether born of a maiden or brought by her as a bride, belongs as son to the man who marries her: so say those who know the law books.
+“A son born to a girl before her marriage, and one she carries in her womb when she is married: the man who marries her is his father, so say those who know the law books.
 
 > Kānīna is a son born to an unmarried girl, sahoḍha one already in the womb of the bride at her marriage.
 

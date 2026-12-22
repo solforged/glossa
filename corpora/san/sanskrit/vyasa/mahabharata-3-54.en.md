@@ -136,7 +136,7 @@ Yama gave him the flavour of food and a supreme steadfastness in the law; the lo
 
 ## 3.54.32
 
-And all gave him garlands of the finest fragrance, and a pair of children. Having thus given him boons, the gods went to heaven.
+He gave a garland of the finest fragrance too. So each of them gave him two boons; and having given him these, the gods went to heaven.
 
 ## 3.54.33
 

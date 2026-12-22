@@ -4,7 +4,7 @@ Each "## 2.58.<verse>" heading opens a row beside that verse of the DCS text; ">
 
 This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
 
-The stakes. Yudhiṣṭhira loses his wealth, his cattle, his city, his brothers one by one, himself, and at last Draupadī.
+Yudhiṣṭhira loses his wealth, his cattle, his city, his brothers one by one, himself, and at last Draupadī.
 
 ## 2.58.1
 
@@ -114,7 +114,7 @@ Vaiśaṃpāyana said: Hearing this, Śakuni, resolved and relying on trickery, 
 
 ## 2.58.27
 
-Yudhiṣṭhira said: “I myself am the most distinguished of all my brothers, and beloved by them. If I am won, I will do your work, when ruin has come upon my own self.”
+Yudhiṣṭhira said: “I myself am the most distinguished of all my brothers, and beloved by them. If we are won, we will do your work ourselves, when ruin has come upon our own persons.”
 
 ## 2.58.28
 

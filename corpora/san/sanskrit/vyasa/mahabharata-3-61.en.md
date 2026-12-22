@@ -4,7 +4,7 @@ Each "## 3.61.<verse>" heading opens a row beside that verse of the DCS text; ">
 
 This translation was made for this reader from the text of the Digital Corpus of Sanskrit, verse by verse, in plain prose that keeps the epic’s epithets and repetitions.
 
-Damayantī searches the forest for Nala. She questions the tiger and the mountain, meets ascetics who foretell her reunion and then vanish, speaks to the ashoka tree, and at last comes upon a great caravan.
+Damayantī searches the forest for Nala. She questions the tiger and the mountain, meets ascetics who foretell her reunion and then vanish, speaks to the aśoka tree, and at last comes upon a great caravan.
 
 ## 3.61.1
 
@@ -16,7 +16,7 @@ haunted by lions, tigers, boars, bears, ruru deer and leopards, full of flocks o
 
 ## 3.61.3
 
-thick with sal, bamboo, dhava, ashvattha, tinduka, ingudi and kimshuka, with arjuna and arishta, sandal and silk-cotton trees,
+thick with sal, bamboo, dhava, aśvattha, tinduka, ingudi and kiṃśuka, with arjuna and arishta, sandal and silk-cotton trees,
 
 ## 3.61.4
 
@@ -104,11 +104,11 @@ Damayantī said: “Lion-chested, strong-armed lord of the people of the Niṣad
 
 ## 3.61.25
 
-“Noble of birth and conduct, lovely in every limb, I do not see you today on this mountain, best of men, or in this most terrible forest haunted by lions and tigers.
+“Noble of birth and conduct, lovely in every limb, I do not see you today on this mountain, best of men, or in this most terrible forest haunted by lions and tigers,
 
 ## 3.61.26
 
-“Are you lying down, or sitting, or standing, or gone on your way, lord of Niṣadha, best of men, you who make my grief grow?
+“whether lying down, or sitting, or standing, or gone on your way, lord of Niṣadha, best of men, you who make my grief grow.
 
 ## 3.61.27
 
@@ -156,7 +156,7 @@ Damayantī said: “Lion-chested, strong-armed lord of the people of the Niṣad
 
 ## 3.61.38
 
-“beautiful with kimshuka, ashoka, bakula and punnaga trees, with streams full of birds and with crags. This king of mountains I will ask about the king.
+“beautiful with kiṃśuka, aśoka, bakula and punnaga trees, with streams full of birds and with crags. This king of mountains I will ask about the king.
 
 ## 3.61.39
 
@@ -388,11 +388,11 @@ Having pondered long, Bhīma’s daughter Damayantī of the bright smile, given 
 
 ## 3.61.96
 
-Then, going to another part of the land, with eyes full of tears and voice choked with weeping, she lamented when she saw an ashoka tree.
+Then, going to another part of the land, with eyes full of tears and voice choked with weeping, she lamented when she saw an aśoka tree.
 
 ## 3.61.97
 
-Going up to that best of trees, the ashoka in flower, laden with shoots, delightful, ringing with birds, she said:
+Going up to that best of trees, the aśoka in flower, laden with shoots, delightful, ringing with birds, she said:
 
 ## 3.61.98
 
@@ -402,7 +402,7 @@ Going up to that best of trees, the ashoka in flower, laden with shoots, delight
 
 ## 3.61.99
 
-“Make me free of sorrow quickly, ashoka, so fair to see. Have you perhaps seen a king free of grief, fear and trouble,
+“Make me free of sorrow quickly, aśoka, so fair to see. Have you perhaps seen a king free of grief, fear and trouble,
 
 ## 3.61.100
 
@@ -410,17 +410,17 @@ Going up to that best of trees, the ashoka in flower, laden with shoots, delight
 
 ## 3.61.101
 
-“wrapped in half of a single garment, with skin of a delicate body, a hero racked by misfortune, who has come into this wilderness?
+“wrapped in half of a single garment, with delicate skin, a hero racked by misfortune, who has come into this wilderness?
 
 ## 3.61.102
 
-“Make it so that I may go from you free of sorrow, ashoka tree; be true to your name, ashoka, by destroying my grief.”
+“Make it so that I may go from you free of sorrow, aśoka tree; be true to your name, aśoka, by destroying my grief.”
 
 > *A-śoka* means “without sorrow”.
 
 ## 3.61.103
 
-So, in her distress, she walked three times around the ashoka tree and went on, Bhīma’s daughter, the finest of women, into a still more terrible region.
+So, in her distress, she walked three times around the aśoka tree and went on, Bhīma’s daughter, the finest of women, into a still more terrible region.
 
 ## 3.61.104
 

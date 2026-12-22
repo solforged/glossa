@@ -64,7 +64,7 @@ Addressed so, the princess of Videha, fearless though wasted by grief, set a bla
 
 ## 3.54.14
 
-“For my husband of great splendour, united with fate, fearless, relying on his own valour, lives in the lonely Daṇḍaka.
+“For my husband of great splendour, with the gods on his side, fearless, relying on his own valour, lives in the lonely Daṇḍaka.
 
 ## 3.54.15
 

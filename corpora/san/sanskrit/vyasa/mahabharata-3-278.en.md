@@ -102,8 +102,6 @@ Aśvapati said: “You tell me, blessed one, that he has every virtue. Tell me a
 
 Nārada said: “He has one fault and no other: from this day, within a year, Satyavān, whose life is short, will lay down his body.”
 
-> DCS’s verse 22 gives only the first line of this; verse 24 tells the rest.
-
 ## 3.278.23
 
 The king said: “Come, Sāvitrī, go, fair one, and choose another. One great fault of his stands over all his virtues,

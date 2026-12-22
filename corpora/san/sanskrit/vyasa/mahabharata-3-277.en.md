@@ -100,7 +100,7 @@ When some time had passed, the king, firm in his vow, got with child his eldest 
 
 ## 3.277.22
 
-The child in the womb of the princess of Malava grew, O bull of the Bharatas, like the lord of the stars in the sky of the bright fortnight.
+The child in the womb of the princess of Mālava grew, O bull of the Bharatas, like the lord of the stars in the sky of the bright fortnight.
 
 ## 3.277.23
 

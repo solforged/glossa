@@ -12,7 +12,7 @@ Duryodhana said: “You always praise the glory of others, secretly reviling the
 
 ## 2.57.2
 
-“A man whose affection lies elsewhere is easy to know, for so he deals out blame and praise. His tongue lays bare his mind and heart, and contrariness of mind shows itself clearly.
+“A man whose affection lies elsewhere is easy to know, for so he deals out blame and praise. Your tongue lays bare your mind and heart, and speaks an ill will even greater than the one in your mind.
 
 ## 2.57.3
 
@@ -32,7 +32,7 @@ Duryodhana said: “You always praise the glory of others, secretly reviling the
 
 ## 2.57.7
 
-“Do not think, Vidura, ‘I am the one who acts,’ and do not be for ever saying harsh things to us here. I do not ask you, Vidura, what is good for me. Fare well, steward; do not wear out those who bear with you.
+“Do not slight us, Vidura, thinking ‘It is I who act,’ and do not be for ever saying harsh things to us here. I do not ask you, Vidura, what is good for me. Fare well, steward; do not wear out those who bear with you.
 
 ## 2.57.8
 
@@ -48,7 +48,7 @@ Duryodhana said: “You always praise the glory of others, secretly reviling the
 
 ## 2.57.11
 
-“He who kindles a blazing fire and does not quickly run from it beforehand will find no remnant of it anywhere, not even ash, O Bhārata.
+“He who kindles a blazing fire and does not hurry to meet it in time will find nothing left anywhere, not even ash, O Bhārata.
 
 ## 2.57.12
 
@@ -60,7 +60,7 @@ Vidura said: “Say, O king, that the friendship of those who cast off a man for
 
 ## 2.57.14
 
-“You think yourself no child, king’s son, and me a child, dull of wit. The child is he who first makes a man his friend and afterwards finds fault with him.
+“King’s son, very dull of wit, you think that you are no child and that I am one. The child is he who first makes a man his friend and afterwards finds fault with him.
 
 ## 2.57.15
 

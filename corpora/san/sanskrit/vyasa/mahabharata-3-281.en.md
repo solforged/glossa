@@ -102,7 +102,7 @@ Sāvitrī said: “Wherever my husband is led, or goes of himself, there I too m
 
 ## 3.281.24
 
-“By the law of one, approved by the good, we have all come to tread that path. Let us not wish for a second or a third; therefore the good say the law is foremost.”
+“By the law of one, approved by the good, we have all come to tread that path. I would not wish for a second or a third; therefore the good say the law is foremost.”
 
 ## 3.281.25
 
@@ -122,7 +122,7 @@ Sāvitrī said: “How can I be weary near my husband? Where my husband goes, th
 
 ## 3.281.29
 
-“A single meeting with the good is the highest thing one can wish; after that it is called friendship. A meeting with a good man is never fruitless; so one should live in the company of the good.”
+“A single meeting with the good is a thing greatly to be wished; friendship with them, they say, is higher still. A meeting with a good man is never fruitless; so one should live in the company of the good.”
 
 ## 3.281.30
 
@@ -210,7 +210,7 @@ Yama said: “The more you speak, in words joined to the law, pleasing to the mi
 
 ## 3.281.51
 
-Sāvitrī said: “This boon, giver of honour, cannot be completed without a good deed done, as your other boons were. I choose that this Satyavān live; for without my husband I am as one dead.
+Sāvitrī said: “Unlike your other boons, giver of honour, this one cannot be fulfilled without the lawful union of husband and wife. I choose that this Satyavān live; for without my husband I am as one dead.
 
 ## 3.281.52
 
@@ -238,7 +238,7 @@ Mārkaṇḍeya said: “So be it,” said Vaivasvata Yama, and loosed the noose
 
 ## 3.281.58
 
-“And your father will have a hundred sons by your mother, the Malava princess: they will be called Mālavas, lasting, with sons and grandsons, your brothers, warriors like the gods.”
+“And your father will have a hundred sons by your mother, the Mālava princess: they will be called Mālavas, lasting, with sons and grandsons, your brothers, warriors like the gods.”
 
 ## 3.281.59
 

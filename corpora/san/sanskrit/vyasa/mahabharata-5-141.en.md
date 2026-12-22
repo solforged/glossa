@@ -126,7 +126,7 @@ Saṃjaya said: Hearing those words of Keśava, wholesome and good, Karṇa paid
 
 ## 5.141.29
 
-“And in a dream that concerned you too, Kṛṣṇa, I saw the earth stained with blood and wrapped round with entrails, Janārdana.
+“And in a dream, Kṛṣṇa, I saw the earth stained with blood, and wrapped round with entrails by you, Janārdana.
 
 ## 5.141.30
 

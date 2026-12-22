@@ -32,7 +32,7 @@ Then at midnight, when all was silent and still and the weary caravan slept, a h
 
 ## 3.62.7
 
-Blocking the way, they suddenly crushed the splendid caravan sleeping by the lotus pool, as it lay writhing on the ground.
+The splendid caravan lay asleep across the path to the lotus pool, and they suddenly crushed it as it writhed on the ground.
 
 ## 3.62.8
 
