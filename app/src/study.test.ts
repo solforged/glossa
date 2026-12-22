@@ -431,9 +431,9 @@ describe("web shell pure HTML renderers", () => {
         "stato\0": { lang: "it", lemma: "stato", homograph: "", status: VOCAB_KNOWN, lookups: 1, dueAt: null, stability: null, difficulty: null, updatedAt: 1 },
       },
       cards: [
-        { id: 42, lang: "it", lemma: "stato", homograph: "", corpusId: "italian", workSlug: "principe", cite: "1.1", tokIdx: 0, kind: "word", morphUd: null, userNote: null, dueAt: 1, stability: null, difficulty: null, reviewedAt: null, createdAt: 1 },
-        { id: 43, lang: "it", lemma: "stato", homograph: "", corpusId: "italian", workSlug: "principe", cite: "2.3", tokIdx: 4, kind: "word", morphUd: null, userNote: null, dueAt: 1, stability: null, difficulty: null, reviewedAt: null, createdAt: 2 },
-        { id: 44, lang: "it", lemma: "stato", homograph: "", corpusId: "italian", workSlug: "principe", cite: "1.1", tokIdx: 0, kind: "form", morphUd: "NOUN Gender=Masc|Number=Plur", userNote: null, dueAt: 1, stability: null, difficulty: null, reviewedAt: null, createdAt: 3 },
+        { id: 42, lang: "it", lemma: "stato", homograph: "", corpusId: "italian", workSlug: "principe", cite: "1.1", tokIdx: 0, kind: "word", morphUd: null, userNote: null, dueAt: 1, stability: null, difficulty: null, reviewedAt: null, createdAt: 1, quote: null, placed: true },
+        { id: 43, lang: "it", lemma: "stato", homograph: "", corpusId: "italian", workSlug: "principe", cite: "2.3", tokIdx: 4, kind: "word", morphUd: null, userNote: null, dueAt: 1, stability: null, difficulty: null, reviewedAt: null, createdAt: 2, quote: null, placed: true },
+        { id: 44, lang: "it", lemma: "stato", homograph: "", corpusId: "italian", workSlug: "principe", cite: "1.1", tokIdx: 0, kind: "form", morphUd: "NOUN Gender=Masc|Number=Plur", userNote: null, dueAt: 1, stability: null, difficulty: null, reviewedAt: null, createdAt: 3, quote: null, placed: true },
       ],
     });
     expect(savedHtml).toContain('data-save-card="word" data-card-id="42" data-other-cards="1"');

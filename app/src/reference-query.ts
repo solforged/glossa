@@ -1,9 +1,10 @@
 // A language can span several independent SQLite databases. Row, lemma, analysis and work IDs are local to one.
 import {
   decodePostings, decodeTokenStream, extractTokenExcerpt,
-  type PackedSiteMeta, type PackedWorkMeta, type Posting, type TokenSpan,
+  type PackedSiteMeta, type PackedWorkMeta, type Posting, type TokenExcerpt, type TokenSpan,
 } from "../../src/lib/pack-codec";
-import type { PackSqlQueryTarget } from "../../src/lib/pack-wire";
+import type { HydrationSpelling, PackSqlQueryTarget } from "../../src/lib/pack-wire";
+import { foldTranslation } from "../../src/lib/search-highlight";
 import type { ConcordanceHit, LemmaDetailData, LexiconPage, LexiconRow, SearchResponse, WorkerMethods } from "./protocol";
 import { searchSql } from "./search-sql";
 import { foldGloss, VOCAB_KNOWN, VOCAB_LEARNING, VOCAB_NEW, type VocabStatus } from "./study";
@@ -16,6 +17,8 @@ export interface ReferenceEdition {
   sides: PackedSiteMeta["sides"];
   hasFts: boolean;
   hasSearchKey: boolean;
+  /** The language's search folding, which the query's source terms went through. */
+  spelling: Pick<HydrationSpelling, "searchKey" | "searchContext">;
 }
 
 function workIds(edition: ReferenceEdition, collection: string): number[] | null {
@@ -25,18 +28,109 @@ function workIds(edition: ReferenceEdition, collection: string): number[] | null
   return ids;
 }
 
+const HAN = /\p{Script=Han}/gu;
+/** A word of a translation as the full-text index splits it. */
+const TRANSLATION_WORD = /[\p{L}\p{M}\p{N}]+/gu;
+
+/** A query term or a token as words, one per Han character as the index has them. */
+const keyWords = (key: string): string[] => key.replace(HAN, " $& ").split(/\s+/).filter(Boolean);
+
+/**
+ * Where a term first matches `words`: as whole words if anywhere, else with the last one begun, else with it inside a
+ * word (`quality` 0, 1, 2).
+ */
+function firstTerm(words: readonly string[], terms: readonly string[][]): { at: number; quality: number } | undefined {
+  let best: { at: number; quality: number } | undefined;
+  for (let at = 0; at < words.length && best?.quality !== 0; at++) {
+    for (const term of terms) {
+      const end = term.length - 1;
+      const word = words[at + end];
+      if (word === undefined || !term.every((part, i) => i === end || words[at + i] === part)) continue;
+      const quality = word === term[end] ? 0 : word.startsWith(term[end]!) ? 1 : word.includes(term[end]!) ? 2 : undefined;
+      if (quality !== undefined && (!best || quality < best.quality)) best = { at, quality };
+    }
+  }
+  return best;
+}
+
+/** `extractTokenExcerpt`, keeping a split line's own citation ("299b") where the row opens on that line. */
+function excerptAt(
+  row: { cite: string; src_text: string; layout_json: string | null },
+  tok: TokenSpan,
+  contextChars?: number,
+): TokenExcerpt {
+  const excerpt = extractTokenExcerpt(row.cite, row.src_text, row.layout_json, tok, contextChars);
+  const last = (cite: string) => cite.slice(cite.lastIndexOf(".") + 1);
+  if (Number.parseInt(last(row.cite), 10) === Number(last(excerpt.cite))) excerpt.cite = row.cite;
+  return excerpt;
+}
+
+type SearchRow = { work_id: number; cite: string; src_text: string; tr_text: string | null; tok_blob: Uint8Array; layout_json: string | null };
+
+/** The first token of the row that a source term names, in its printed form or an editor's segmented reading of it. */
+function sourceMatch(ed: ReferenceEdition, row: SearchRow, terms: readonly string[][]): { tok: TokenSpan; quality: number } | undefined {
+  const { searchKey, searchContext } = ed.spelling;
+  const tokens = decodeTokenStream(row.tok_blob);
+  const words: string[] = [];
+  const owners: TokenSpan[] = [];
+  const add = (text: string, tok: TokenSpan) => {
+    const key = searchKey(text);
+    for (const word of keyWords(searchContext ? searchContext(key) : key)) {
+      words.push(word);
+      owners.push(tok);
+    }
+  };
+  for (const tok of tokens) add(row.src_text.slice(tok.start, tok.start + tok.length), tok);
+  let hit = firstTerm(words, terms);
+  if (!hit) {
+    const ids = tokens.flatMap((tok) => tok.analyses);
+    const segs = new Map(ed.sql.queryAll<{ id: number; seg: string }>(
+      `SELECT id, seg FROM analyses WHERE src = 'e' AND seg IS NOT NULL AND id IN (${ids.map(() => "?").join(",")})`, ids,
+    ).map((a) => [a.id, a.seg]));
+    if (!segs.size) return undefined;
+    words.length = owners.length = 0;
+    for (const tok of tokens) {
+      for (const id of tok.analyses) {
+        const seg = segs.get(id);
+        if (seg) add(seg, tok);
+      }
+    }
+    hit = firstTerm(words, terms);
+  }
+  return hit && { tok: owners[hit.at]!, quality: hit.quality };
+}
+
+/** The citation and printed form of the word a result was found by: in the original, else in the translation. */
+function firstMatch(
+  ed: ReferenceEdition,
+  row: SearchRow,
+  sideFilter: "all" | "src" | "tr",
+  srcTerms: readonly string[][],
+  trTerms: readonly string[][],
+): { cite: string; word?: string } {
+  const source = sideFilter === "tr" || !srcTerms.length ? undefined : sourceMatch(ed, row, srcTerms);
+  if (source?.quality !== 0 && sideFilter !== "src" && row.tr_text && trTerms.length) {
+    const found = row.tr_text.match(TRANSLATION_WORD) ?? [];
+    const hit = firstTerm(found.map(foldTranslation), trTerms);
+    if (hit && (!source || hit.quality < source.quality)) return { cite: row.cite, word: found[hit.at]! };
+  }
+  if (!source) return { cite: row.cite };
+  const excerpt = excerptAt(row, source.tok);
+  return { cite: excerpt.cite, word: excerpt.match };
+}
+
 /** Count every edition but fetch only the part of the requested page that falls within each one. */
 export function searchPassages(editions: ReferenceEdition[], args: Parameters<WorkerMethods["searchCorpus"]>[0]): SearchResponse {
   const result: SearchResponse = { total: 0, hits: [], usedFts: true };
+  const srcTerms = args.rawTerms.map(keyWords).filter((term) => term.length);
+  const trTerms = (args.trTerms?.length ? args.trTerms : args.rawTerms).map(keyWords).filter((term) => term.length);
   for (const ed of editions) {
     const offset = Math.max(0, (args.offset ?? 0) - result.total);
     const limit = args.limit - result.hits.length;
     const sql = searchSql({ ...args, limit, offset }, ed.hasFts, workIds(ed, args.collection));
     if (!sql) continue;
     result.usedFts &&= sql.usedFts;
-    const matched = sql.pageSize ? ed.sql.queryAll<{ work_id: number; cite: string; src_text: string; tr_text: string | null }>(
-      sql.page, sql.pageBind,
-    ) : [];
+    const matched = sql.pageSize ? ed.sql.queryAll<SearchRow>(sql.page, sql.pageBind) : [];
     // A nonzero offset can skip past this entire edition, in which case it tells us nothing about the total.
     result.total += matched.length < sql.pageSize && (!sql.pageOffset || matched.length)
       ? sql.pageOffset + matched.length
@@ -52,7 +146,7 @@ export function searchPassages(editions: ReferenceEdition[], args: Parameters<Wo
         workTitle: w.meta.title,
         workAbbr: w.meta.abbr,
         collection: w.meta.collection,
-        cite: row.cite,
+        ...firstMatch(ed, row, args.sideFilter, srcTerms, trTerms),
         srcText: row.src_text,
         trText: row.tr_text,
         srcLabel,
@@ -198,7 +292,7 @@ function appendHits(ed: ReferenceEdition, lemmaId: number, morph: string, postin
       rowCite: row.cite,
       tokIdx,
       morph: analysis === undefined ? morph : morphByAnalysis.get(analysis)!,
-      excerpt: extractTokenExcerpt(row.cite, row.src_text, row.layout_json, tok, 64),
+      excerpt: excerptAt(row, tok, 64),
       probable,
     });
   }

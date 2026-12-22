@@ -14,7 +14,7 @@ function edition(readerId: string, collections: string[], hasFts: boolean) {
     slug: `book-${i + 1}`, meta: { collection, title: `${collection} ${i + 1}`, abbr: collection, sources: { tr: "edition" }, levels: [] },
   }]));
   const ed: ReferenceEdition = {
-    readerId, worksById, hasFts, hasSearchKey: true,
+    readerId, worksById, hasFts, hasSearchKey: true, spelling: { searchKey: (text) => text.toLowerCase() },
     sides: [{ id: "src", role: "source", label: "Latin" }, { id: "tr", role: "translation", label: `Facing ${readerId}` }],
     sql: { queryAll: <T,>(s: string, bind: unknown[] = []) => db.query(s).all(...(bind as SQLQueryBindings[])) as T[] },
   };
@@ -102,6 +102,23 @@ test("a concordance page crossing the edition boundary resolves each analysis an
   ]);
   const tail = lemmaConcordance(editions, { ...detail, readerId: "prose", lemmaId: 2, concOffset: 4 }, { ...noun, id: 2 });
   expect(tail.concordance).toMatchObject([{ readerId: "prose", rowCite: "3", excerpt: { match: "arma" } }]);
+});
+
+test("a hit cites the matched word's own line and names the word, in the original or else the translation", () => {
+  const verse = edition("verse", ["iliad"], true);
+  const source = "Μῆνιν ἄειδε\nθεὰ Πηληϊάδεω\nοὐλομένην ἣ";
+  const spans = [...source.matchAll(/\p{L}+/gu)].map((m) => ({ start: m.index, length: m[0].length, flags: 0, analyses: [1] }));
+  verse.db.query("INSERT INTO rows(id, work_id, ord, cite, src_text, tr_text, layout_json, tok_blob, lemmas_blob) VALUES (1, 1, 1, '5.33', ?, ?, ?, ?, X'')")
+    .run(source, "Sing the anger,\ngoddess", JSON.stringify([[1, 3, null, 33]]), encodeTokenStream(spans));
+  verse.db.query("INSERT INTO rows_fts(rowid, src, tr) VALUES (1, ?, ?)").run(source.toLowerCase(), "Sing the anger,\ngoddess");
+  const find = (term: string, sideFilter: "all" | "src") => searchPassages([verse.ed], {
+    ...search, ftsQuery: sideFilter === "src" ? `src:"${term}"*` : `"${term}"*`, rawTerms: [term], trTerms: [term], sideFilter,
+  }).hits[0];
+  expect(find("πηληϊάδεω", "src")).toMatchObject({ cite: "5.34", word: "Πηληϊάδεω" });
+  expect(find("μῆνιν", "all")).toMatchObject({ cite: "5.33", word: "Μῆνιν" });
+  expect(find("goddess", "all")).toMatchObject({ cite: "5.33", word: "goddess" });
+  // A word begun in the original yields to the whole word in the translation.
+  expect(find("the", "all")).toMatchObject({ cite: "5.33", word: "the" });
 });
 
 test("full text keeps one global cursor across FTS and LIKE editions, including a completely skipped edition", () => {

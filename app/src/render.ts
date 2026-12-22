@@ -64,6 +64,35 @@ const HEMISTICH_GAP = '</span><span class="hem"> </span><span class="hemi">';
 const speakerCue = (u: Pick<SourceUnit, "speaker">): string =>
   u.speaker ? `<span class="speaker">${esc(u.speaker)}</span> ` : "";
 
+/** A printed note call in a translation: a superior figure, a bracketed number ("[5]") or asterisks. */
+const TR_NOTE_MARK = /[⁰¹²³⁴⁵⁶⁷⁸⁹]+|\[\d+\]|\*{1,3}/g;
+// An original prints bracketed calls only (Michelet's French): its superior figures number editions ("Epig. I²").
+const SOURCE_NOTE_MARK = /\[\d+\]/g;
+const SUPERSCRIPT_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+/**
+ * Turns each printed call of a note in `pending` into that note's button, labeled with the edition's number (the
+ * reader labels the buttons left without one). A note key ends in its printed number.
+ */
+function anchorNotes(html: string, mark: RegExp, pending: string[]): string {
+  if (!pending.length) return html;
+  return html.replace(mark, (call) => {
+    const printed = call.startsWith("[") ? call.slice(1, -1)
+      : call.startsWith("*") ? call
+      : [...call].map((c) => SUPERSCRIPT_DIGITS.indexOf(c)).join("");
+    const i = pending.findIndex((key) => /(?:\d+|\*+)$/.exec(key)?.[0] === printed);
+    if (i < 0) return call;
+    const key = pending.splice(i, 1)[0]!;
+    return `<button class="note-btn" type="button" data-note="${esc(key)}" data-label="${printed}">${printed}</button>`;
+  });
+}
+
+/** Sets notes with no printed place after a line, held to its last word so a marker never wraps off alone. */
+function closeWithNotes(line: string, notes: string): string {
+  const word = /[^\s<>]+$/.exec(line)?.[0];
+  return word ? `${line.slice(0, -word.length)}<span class="note-end">${word}${notes}</span>` : line + notes;
+}
+
 function tokenVocabStatus(
   analysisIds: readonly number[],
   analyses: Readonly<Record<number, AnalysisSummary>>,
@@ -96,10 +125,11 @@ function renderSourceUnit(
   analyses: Readonly<Record<number, AnalysisSummary>>,
   vocabStatuses: Readonly<Record<number, VocabStatus>>,
   indexed = false,
+  notes: string[] = [],
 ): string {
   const renderPieces = (line: Piece[], textFn: (s: string) => string): string =>
     line.map((p) => {
-      if (typeof p === "string") return textFn(p);
+      if (typeof p === "string") return anchorNotes(textFn(p), SOURCE_NOTE_MARK, notes);
       const tIdx = tokCursor.idx++;
       const cls = p[2] ? "w sup" : "w";
       const st = tokenVocabStatus(p[1], analyses, vocabStatuses);
@@ -161,8 +191,9 @@ function figureHtml({ figure, label }: Pick<SourceUnit, "figure" | "label">): st
   return `<figure class="fig"><img src="${src}" alt="${alt}"></figure>`;
 }
 
+// The caesura keeps a real space, for copies and screen readers.
 const plainTrText = (s: string): string =>
-  esc(s).replace(/ \| /g, '<span class="cz" aria-hidden="true"></span>');
+  esc(s).replace(/ \| /g, '<span class="cz"> </span>');
 
 const ROMAN: Readonly<Record<string, number>> = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 };
 
@@ -192,28 +223,29 @@ function renderTextUnit(
   stanzaTranslator?: string,
   pairIndex?: number,
 ): string {
-  const notes = (u.notes ?? [])
-    .map((k) => `<button class="note-btn" type="button" data-note="${esc(k)}" title="Translator’s note">n</button>`)
-    .join("");
   if (u.kind === "figure") return figureHtml(u);
+  const pending = [...(u.notes ?? [])];
+  const lines = u.lines.map((l) => anchorNotes(plainTrText(l), TR_NOTE_MARK, pending));
+  // Notes the text gives no place close the unit, as superior figures do in print.
+  const notes = pending.map((key) => `<button class="note-btn" type="button" data-note="${esc(key)}"></button>`).join("");
+  if (notes && lines.length) lines[lines.length - 1] = closeWithNotes(lines.at(-1)!, notes);
+  const bare = lines.length ? "" : notes;
   if (u.kind === "head") {
     const label = u.label && !isRepeatedHeadLabel(u.label, rowCite, sourceHeadLabel) ? `<span class="chap">${esc(u.label)}</span>` : "";
-    const text = u.lines.map(plainTrText).join(" ");
-    if (!label && !text && !notes) return "";
-    return `<h3 class="rubric">${label}${label && text ? " " : ""}${text}${notes}</h3>`;
+    const text = lines.join(" ");
+    if (!label && !text && !bare) return "";
+    return `<h3 class="rubric">${label}${label && text ? " " : ""}${text}${bare}</h3>`;
   }
   if (u.kind === "prose") {
-    return `<p class="prose"${pairIndex ? ` style="--pair:${pairIndex}"` : ""}>${proseLabel(u)}${speakerCue(u)}${u.lines.map(plainTrText).join(" ")}${notes}</p>`;
+    return `<p class="prose"${pairIndex ? ` style="--pair:${pairIndex}"` : ""}>${proseLabel(u)}${speakerCue(u)}${lines.join(" ")}${bare}</p>`;
   }
   const credit = stanzaTranslator && u.label !== rowCite ? `${stanzaTranslator} ` : "";
   const label = u.label && !isRedundantStanzaLabel(u.label, rowCite, labeledStanzaCount)
     ? `<span class="slabel">${credit}${esc(u.label)}</span>`
     : "";
   const speaker = u.speaker ? `<span class="speaker">${esc(u.speaker)}</span>` : "";
-  // A stanza's note markers close its last line, as superior figures do in print.
-  const last = u.lines.length - 1;
-  return `<div class="${u.stichic ? "stanza stichic" : "stanza"}">${label}${speaker}${u.lines.map((l, i) =>
-    `<div class="l">${plainTrText(l)}${i === last ? notes : ""}</div>`).join("")}${last < 0 ? notes : ""}</div>`;
+  return `<div class="${u.stichic ? "stanza stichic" : "stanza"}">${label}${speaker}${lines.map((l) =>
+    `<div class="l">${l}</div>`).join("")}${bare}</div>`;
 }
 
 /**
@@ -269,8 +301,10 @@ export function renderRowHtml(
     if (!activeSideIds.includes(side.id)) continue;
     if (side.role === "source") {
       const srcLabeled = row.sourceUnits.filter((u) => u.kind === "stanza" && u.label).length;
+      // The row's note calls, which the original may print too.
+      const calls = row.translationSides.flatMap((units) => units.flatMap((u) => u.notes ?? []));
       const inner = row.sourceUnits.map((u) =>
-        renderSourceUnit(u, listed, row.cite, srcLabeled, site.id === "latin", tokCursor, analyses, vocabStatuses, pairs > 0),
+        renderSourceUnit(u, listed, row.cite, srcLabeled, site.id === "latin", tokCursor, analyses, vocabStatuses, pairs > 0, calls),
       ).join("");
       const srcDirAttr = pack.dir || isRtlLang(pack.code) ? ' dir="rtl"' : "";
       cols.push(`<div class="col source" data-side="${esc(side.id)}" lang="${esc(pack.code)}"${srcDirAttr}>${inner}</div>`);
@@ -305,8 +339,8 @@ export function renderRowHtml(
     <div class="row-gutter no-print">
       <a class="${label ? "cite is-label" : "cite"}" href="#" data-cite-copy="${cite}" title="${copyLabel}"${isTitle ? ` aria-label="${copyLabel}"` : ""}>${isTitle ? "Title" : label ? esc(label) : cite}</a>
       <div class="row-actions">
-        <button class="${bmCls}" type="button" data-bm="${cite}" title="${bmLabel}"${isTitle ? ` aria-label="${bmLabel}"` : ""} aria-pressed="${bookmarked}">${bookmarked ? "★" : "☆"}</button>
-        ${isTitle ? "" : `<button class="mark-known-btn" type="button" data-mark-known="${cite}" title="Mark new words in this passage known (k)">✓</button>`}
+        <button class="${bmCls}" type="button" data-bm="${cite}" title="${bmLabel}" aria-label="${bmLabel}" aria-pressed="${bookmarked}">${bookmarked ? "★" : "☆"}</button>
+        ${isTitle ? "" : `<button class="mark-known-btn" type="button" data-mark-known="${cite}" title="Mark new words in this passage known (k)" aria-label="Mark new words in this passage known">✓</button>`}
       </div>
     </div>
     ${cols.join("")}
@@ -921,7 +955,7 @@ export function renderWordPanelBody(input: WordPanelRenderInput): string {
       let others = 0;
       for (const card of cards) {
         if (card.kind !== kind || card.lemma !== first.lemma || card.homograph !== first.homograph) continue;
-        if (card.corpusId === readerId && card.workSlug === workSlug && card.cite === cite && card.tokIdx === tokIdx) saved = card;
+        if (card.placed && card.corpusId === readerId && card.workSlug === workSlug && card.cite === cite && card.tokIdx === tokIdx) saved = card;
         else others++;
       }
       if (saved) savedAtToken.push(saved);
@@ -1270,6 +1304,7 @@ export function renderSpanBreakdownBody(input: SpanBreakdownRenderInput): string
       <div class="sp-hl-status-bar">
         <span class="sp-hl-state is-${highlight.reviewState}">${esc(rev.label)}</span>
         <button type="button" class="text-action" data-hl-state="${rev.nextState}">${esc(rev.actionLabel)}</button>
+        <button type="button" class="text-action" data-hl-copy>Copy</button>
         <button type="button" class="text-action muted-action" data-hl-delete="${esc(highlight.id)}">Remove</button>
       </div>
       <div class="sp-hl-note-wrap">

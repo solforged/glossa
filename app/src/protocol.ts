@@ -403,7 +403,10 @@ export interface SearchResultHit {
   workTitle: string;
   workAbbr: string;
   collection: string;
+  /** Citation of the matched word: its line in numbered verse, else its row. */
   cite: string;
+  /** That word as printed: in the original, or in the translation where it matched better. */
+  word?: string;
   srcText: string;
   trText: string | null;
 }

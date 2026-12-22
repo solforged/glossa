@@ -4,9 +4,10 @@ import { searchSql } from "./search-sql";
 
 const db = new Database(":memory:");
 afterAll(() => db.close());
-db.exec(`CREATE TABLE rows(id INTEGER PRIMARY KEY, work_id INTEGER, cite TEXT, src_text TEXT, tr_text TEXT);
+db.exec(`CREATE TABLE rows(id INTEGER PRIMARY KEY, work_id INTEGER, cite TEXT, src_text TEXT, tr_text TEXT,
+    tok_blob BLOB, layout_json TEXT);
   CREATE VIRTUAL TABLE rows_fts USING fts5(src, tr, content='');`);
-const put = db.prepare("INSERT INTO rows VALUES (?, ?, ?, ?, ?)");
+const put = db.prepare("INSERT INTO rows(id, work_id, cite, src_text, tr_text) VALUES (?, ?, ?, ?, ?)");
 const index = db.prepare("INSERT INTO rows_fts(rowid,src,tr) VALUES (?,?,?)");
 for (let i = 1; i <= 250; i++) {
   const src = i % 5 ? "other" : "word 20% _";

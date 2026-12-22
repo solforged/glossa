@@ -40,7 +40,7 @@ export function searchSql({ ftsQuery, rawTerms, trTerms, sideFilter, limit, offs
   return {
     usedFts, bind, pageSize, pageOffset,
     count: `SELECT count(*) AS n ${match}`,
-    page: `SELECT r.work_id, r.cite, r.src_text, r.tr_text ${match} ORDER BY r.id LIMIT ? OFFSET ?`,
+    page: `SELECT r.work_id, r.cite, r.src_text, r.tr_text, r.tok_blob, r.layout_json ${match} ORDER BY r.id LIMIT ? OFFSET ?`,
     pageBind: [...bind, pageSize, pageOffset],
   };
 }

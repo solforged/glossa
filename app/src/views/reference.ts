@@ -51,6 +51,56 @@ function referenceHash(params: URLSearchParams): string {
   return location.hash.split("?")[0] + (params.size ? `?${params}` : "");
 }
 
+/**
+ * Where a result list was left, kept in its history entry: how much of it was loaded (the hits a search showed, or the
+ * concordance page's offset), and the first entry on screen with its height there.
+ */
+interface ListPlace {
+  loaded: number;
+  index: number;
+  top: number;
+}
+
+const keptListPlace = (): ListPlace | undefined => (history.state as { list?: ListPlace } | null)?.list;
+
+/** Keeps a list's place as the reader scrolls and leaves, so that Back returns to it. */
+function keepListPlace(list: () => Element | null | undefined, loaded: () => number): () => void {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const path = location.hash.split("?")[0];
+  let timer: number | undefined;
+  const keep = () => {
+    window.clearTimeout(timer);
+    const items = list()?.children;
+    if (!items?.length || location.hash.split("?")[0] !== path) return;
+    const bar = document.querySelector(".topbar")!.getBoundingClientRect().bottom;
+    let index = 0;
+    while (index < items.length - 1 && items[index]!.getBoundingClientRect().bottom <= bar) index++;
+    history.replaceState({ list: { loaded: loaded(), index, top: items[index]!.getBoundingClientRect().top } }, "");
+  };
+  window.addEventListener("scroll", () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(keep, 200);
+  }, { passive: true, signal });
+  window.addEventListener("click", keep, { capture: true, signal });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") keep();
+  }, { capture: true, signal });
+  return () => {
+    controller.abort();
+    window.clearTimeout(timer);
+  };
+}
+
+/** Scrolls a list to its kept place, and again once the entries above have settled to their heights. */
+function restoreListPlace(list: Element | null | undefined, at: ListPlace): void {
+  const item = list?.children[at.index];
+  if (!item) return;
+  const scroll = () => window.scrollBy(0, item.getBoundingClientRect().top - at.top);
+  scroll();
+  requestAnimationFrame(() => requestAnimationFrame(scroll));
+}
+
 function setFilter(params: URLSearchParams, key: string, value: string): void {
   if (value) params.set(key, value);
   else params.delete(key);
@@ -318,7 +368,8 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
   const { root } = host;
   const packId = packIdForReader(readerId);
   const scope = referenceScope(readerId, packId, params);
-  let concOffset = 0;
+  const kept = keptListPlace();
+  let concOffset = kept?.loaded ?? 0;
   const concLimit = 60;
   const [data, inventory] = await Promise.all([
     db.call("getLemmaDetail", { ...scope, packId, lemmaId, concOffset, concLimit }),
@@ -422,7 +473,7 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
   let unmounted = false;
 
   const isHitSaved = (h: ConcordanceHit) =>
-    savedCards.some((c) => c.corpusId === h.readerId && c.kind === "word" && c.workSlug === h.workSlug && c.cite === h.rowCite && c.tokIdx === h.tokIdx);
+    savedCards.some((c) => c.placed && c.corpusId === h.readerId && c.kind === "word" && c.workSlug === h.workSlug && c.cite === h.rowCite && c.tokIdx === h.tokIdx);
 
   const cardWorkLabel = (c: SavedCardRecord): string => {
     if (c.corpusId === readerId) {
@@ -484,7 +535,7 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
     concWrap.innerHTML = `<ul class="conc-list">
       ${hits.map((h, i) => {
         const citeLabel = formatCite({ slug: h.workSlug, abbr: h.workAbbr, levels: h.workLevels }, h.excerpt.cite);
-        const href = `#/${encodeURIComponent(h.readerId)}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.rowCite)}&w=${encodeURIComponent(h.excerpt.match)}`;
+        const href = `#/${encodeURIComponent(h.readerId)}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.excerpt.cite)}&w=${encodeURIComponent(h.excerpt.match)}`;
         const saved = isHitSaved(h);
         return `<li class="conc-item">
           <a class="conc-cite" href="${href}">${header.editionPrefix(h.readerId)}${esc(citeLabel)}${h.probable ? " ?" : ""}</a>
@@ -564,6 +615,9 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
   renderSavedCards();
   renderConcordance(data.concordance, data.totalPostings);
   applyDisplayScript(root, readerId, pack);
+  const concList = () => concWrap.querySelector(".conc-list");
+  if (kept) restoreListPlace(concList(), kept);
+  const unkeep = keepListPlace(concList, () => concOffset);
 
   root.querySelector(".vocab-pills")?.addEventListener("click", async (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-set-status]");
@@ -583,6 +637,7 @@ export async function renderLemmaDetail(host: ViewHost, readerId: string, lemmaI
   const unwire = wireTopbar({ readerId, pack, onScriptChange: () => applyDisplayScript(root, readerId, pack) });
   return () => {
     unmounted = true;
+    unkeep();
     unwire();
   };
 }
@@ -601,6 +656,7 @@ export async function renderSearch(host: ViewHost, readerId: string, params: URL
 
   const header = referenceHeader(scope, packId, pack, home.site, false);
   let rawQuery = params.get("q") ?? "";
+  const kept = keptListPlace();
   const side = params.get("side");
   let sideFilter: "all" | "src" | "tr" = side === "src" || side === "tr" ? side : "all";
 
@@ -686,7 +742,8 @@ export async function renderSearch(host: ViewHost, readerId: string, params: URL
     const wholeWords = Boolean(activeDisplayScript(readerId, pack));
     const context = Math.max(100, state.q.length + 40);
     const itemsHtml = hits.map((h, i) => {
-      const href = `#/${encodeURIComponent(h.readerId)}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.cite)}`;
+      const word = h.word ? `&w=${encodeURIComponent(h.word)}` : "";
+      const href = `#/${encodeURIComponent(h.readerId)}/read/${encodeURIComponent(h.workSlug)}?cite=${encodeURIComponent(h.cite)}${word}`;
       const srcHtml = state.sideFilter === "tr" ? "" : highlightSnippet(h.srcText, state.terms, pack, context, wholeWords);
       const trHtml = h.trText && state.sideFilter !== "src" ? highlightSnippet(h.trText, state.trTerms, undefined, context) : "";
       const citeLang = scriptLangForText(h.workTitle, pack.code);
@@ -742,7 +799,7 @@ export async function renderSearch(host: ViewHost, readerId: string, params: URL
     appendHits(state.hits, 0, state);
   };
 
-  const runSearch = async (more = false) => {
+  const runSearch = async (more = false, limit = pageSize) => {
     const q = rawQuery.trim();
     if (more && (!lastSearch || lastSearch.q !== q || lastSearch.sideFilter !== sideFilter)) return;
     const seq = ++searchSeq;
@@ -760,7 +817,7 @@ export async function renderSearch(host: ViewHost, readerId: string, params: URL
       rawTerms: parsed.terms,
       trTerms: parsed.trTerms,
       sideFilter,
-      limit: pageSize,
+      limit,
       offset: more && lastSearch ? lastSearch.hits.length : 0,
     });
     if (unmounted || seq !== searchSeq) return;
@@ -792,8 +849,11 @@ export async function renderSearch(host: ViewHost, readerId: string, params: URL
     void runSearch();
   });
 
-  if (rawQuery) await runSearch();
+  const hitList = () => document.getElementById("sr-list");
+  if (rawQuery) await runSearch(false, Math.max(pageSize, kept?.loaded ?? 0));
   else inputEl.focus();
+  if (kept) restoreListPlace(hitList(), kept);
+  const unkeep = keepListPlace(hitList, () => lastSearch?.hits.length ?? 0);
   wirePartialCoverage(root, readerId);
 
   const unwire = wireTopbar({
@@ -805,6 +865,7 @@ export async function renderSearch(host: ViewHost, readerId: string, params: URL
   });
   return () => {
     unmounted = true;
+    unkeep();
     previews.disconnect();
     unwire();
     if (debounce !== null) clearTimeout(debounce);

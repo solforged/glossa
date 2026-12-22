@@ -178,7 +178,7 @@ describe("formatReadingHtml and lemma reading transliteration", () => {
       cards: [{
         id: 81, lang: "fa", lemma: "از", homograph: "2", corpusId: "persian", workSlug: "ghazal", cite: "4", tokIdx: 0,
         kind: "word", morphUd: "ADP", userNote: "first <note>\nsecond", dueAt: 1, stability: null, difficulty: null,
-        reviewedAt: null, createdAt: 1,
+        reviewedAt: null, createdAt: 1, quote: null, placed: true,
       }],
     });
     const [first, second] = html.split('<div class="an"').slice(1);
@@ -543,5 +543,44 @@ describe("renderRowTranslation", () => {
     expect(html).toContain("There once grew up in Burgundy<br>a maid of noble birth,<br>Nor might there be a fairer<br>than she in all the earth:");
     const veiled = renderRowTranslation("Short.", { cls: "sp-tr", collapse: true });
     expect(veiled).toStartWith('<details class="row-tr sp-tr-box">');
+  });
+});
+
+describe("reading rows as printed", () => {
+  const annotated: DecodedRow = {
+    id: 1,
+    ord: 0,
+    cite: "382.1",
+    continues: false,
+    sourceUnits: [{ kind: "prose", lines: [["Il s'évanouit d'effroi[5]."]] }],
+    translationSides: [[
+      // Page-wise numbering restarts inside the passage, and one note has no printed call.
+      { kind: "prose", lines: ["Adule¹; regions² and the Persians¹, fright[5]."], notes: ["382-1", "382-2", "383-1", "michelet-5", "reader-2"] },
+    ]],
+  };
+  const render = (ids: string[]) => renderRowHtml(annotated, BASE_SITE, lzhPack, ids, {}, {}, false, { levels: [], sources: {} });
+  const calls = (html: string) => [...html.matchAll(/data-note="([^"]*)"(?: data-label="([^"]*)")?/g)].map((m) => [m[1], m[2]]);
+
+  it("puts each note button at its printed call, in call order where a number repeats", () => {
+    const html = render(["en"]);
+    expect(calls(html)).toEqual([["382-1", "1"], ["382-2", "2"], ["383-1", "1"], ["michelet-5", "5"], ["reader-2", undefined]]);
+    expect(html.replace(/<button[^>]*>[^<]*<\/button>/g, "*")).toContain("Adule*; regions* and the Persians*, fright*");
+    // The note with no printed place stays on the line of the last word.
+    expect(html).toContain('<span class="note-end">.<button class="note-btn" type="button" data-note="reader-2"></button></span>');
+  });
+
+  it("anchors the bracketed call of an original that prints it too", () => {
+    const source = render(["src", "en"]).split('class="col translation"')[0]!;
+    expect(calls(source)).toEqual([["michelet-5", "5"]]);
+    expect(source).not.toContain("[5]");
+  });
+
+  it("keeps a space between the halves of a line in the translation", () => {
+    const row: DecodedRow = {
+      ...annotated,
+      translationSides: [[{ kind: "stanza", lines: ["We of the Spear-Danes | in the days of yore"] }]],
+    };
+    const html = renderRowHtml(row, BASE_SITE, lzhPack, ["en"], {}, {}, false, { levels: [], sources: {} });
+    expect(html.replace(/<[^>]+>/g, "")).toContain("We of the Spear-Danes in the days of yore");
   });
 });

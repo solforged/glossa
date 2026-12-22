@@ -3,6 +3,7 @@
 import { formatCite, formatSectionCite, isBareCite } from "../../../src/lib/cite";
 import { readerHasForms, renderTopbar, setRunningCite, syncReadingBar, wireTopbar } from "../chrome";
 import { db } from "../db.client";
+import { mountGuideStrip } from "../guides";
 import {
   decorateManuscriptText,
   ensureManuscriptCss,
@@ -70,6 +71,7 @@ import {
   setMarksEnabled,
   setReadingMode,
   toast,
+  watchWorkEnd,
   wireReadingScroll,
   type ReadingAidMode,
   type ReadingMode,
@@ -91,6 +93,8 @@ import {
 
 const CHUNK_SIZE = 45;
 const PASSAGE_JUMP_CHARS = 360;
+/** Reading behind the saved place this long, and a screen onward, moves it back. */
+const SETTLE_MS = 60_000;
 const UNANNOTATED_SKIP = ".w, .speaker, .slabel, .lnum, .chap, .prose-label, .note-btn, .hl-btn, .source-notes, .hist-fig-btn";
 
 /** Punctuation that closes on the word before it ("," "·" "׃" "。" "”"), not dashes or opening marks. */
@@ -106,6 +110,115 @@ function insertAfterClosingPunctuation(word: HTMLElement, el: HTMLElement): void
   }
   if (run.length < next.length) next.splitText(run.length);
   next.after(el);
+}
+
+/**
+ * What is on the reading line: its citation, down to the line in numbered verse, and how far the top of that row or
+ * line is from it. `line` is 0 where the row itself is cited.
+ */
+interface ReadingPlace {
+  row: HTMLElement;
+  cite: string;
+  ord: number;
+  line: number;
+  offset: number;
+}
+
+/** A line's own citation ("1.245"); the row's for its first line, which its citation names, or for no line. */
+function lineCiteOf(row: HTMLElement, line: HTMLElement | null): string {
+  const cite = row.dataset.cite!;
+  if (!line || line === row.querySelector(".l[data-n]")) return cite;
+  return cite.replace(/[^.]*$/, line.dataset.n!);
+}
+
+/** The last numbered line of `row` that starts at or above `y`. */
+function lineAt(row: HTMLElement, y: number): HTMLElement | null {
+  const lines = row.querySelectorAll<HTMLElement>(".col.source .l[data-n]");
+  let lo = 0;
+  let hi = lines.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (lines[mid]!.getBoundingClientRect().top <= y) lo = mid + 1;
+    else hi = mid;
+  }
+  return lines[lo - 1] ?? null;
+}
+
+/** Page furniture a quotation leaves out: line and stanza numbers, note calls, phrase markers and reading aids. */
+const QUOTE_SKIP = ".lnum, .slabel, .note-btn, .source-notes, .hl-end, .col-head, .hist-fig-btn, rt";
+
+/**
+ * The text `range` selects within `cols`, line by line as printed and without the page furniture, with the first and
+ * last text nodes it took.
+ */
+function quoteRange(range: Range, cols: Iterable<Element>): { text: string; first?: Node; last?: Node } {
+  let text = "";
+  let first: Node | undefined;
+  let last: Node | undefined;
+  const endLine = () => {
+    if (text && !text.endsWith("\n")) text += "\n";
+  };
+  const visit = (node: Node) => {
+    if (!range.intersectsNode(node)) return;
+    if (node instanceof Text) {
+      const from = node === range.startContainer ? range.startOffset : 0;
+      const part = node.data.slice(from, node === range.endContainer ? range.endOffset : node.length);
+      if (part.trim()) {
+        first ??= node;
+        last = node;
+      }
+      text += part;
+    } else if (node instanceof Element && !node.matches(QUOTE_SKIP)) {
+      const block = node.matches(".col, .stanza, .l, .prose, .rubric");
+      if (block) endLine();
+      node.childNodes.forEach(visit);
+      if (block) endLine();
+    }
+  };
+  for (const col of cols) visit(col);
+  return { text: text.replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").trim(), first, last };
+}
+
+/** Wraps the first whole-word occurrence of `word` in the row's translation in a `<mark>`. */
+function markInTranslation(row: HTMLElement, word: string): HTMLElement | null {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const whole = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escaped}(?![\\p{L}\\p{M}\\p{N}])`, "u");
+  for (const col of row.querySelectorAll(".col.translation")) {
+    const walker = document.createTreeWalker(col, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+      const hit = whole.exec(node.data);
+      if (!hit || node.parentElement!.closest(".note-btn, .col-head, .slabel")) continue;
+      const range = document.createRange();
+      range.setStart(node, hit.index);
+      range.setEnd(node, hit.index + word.length);
+      const mark = document.createElement("mark");
+      range.surroundContents(mark);
+      return mark;
+    }
+  }
+  return null;
+}
+
+/** A note printed in its own language and in English: side by side, or one at a time on a narrow screen. */
+function setUpNotePanel(body: HTMLElement, fromOriginal: boolean): void {
+  const note = body.querySelector<HTMLElement>(".wp-note");
+  if (!note) return;
+  const [original, english, ...more] = note.children as HTMLCollectionOf<HTMLElement>;
+  const lang = original?.lang;
+  let tools = "";
+  if (lang && english && !more.length && english.lang !== lang) {
+    note.classList.add("is-pair");
+    note.dataset.show = fromOriginal ? "original" : "translation";
+    const name = new Intl.DisplayNames("en", { type: "language" }).of(lang)!;
+    tools += `<span class="note-langs" role="group" aria-label="Note language">
+      <button type="button" class="text-action" data-note-show="original" aria-pressed="${fromOriginal}">${esc(name)}</button>
+      <button type="button" class="text-action" data-note-show="translation" aria-pressed="${!fromOriginal}">English</button>
+    </span>`;
+  }
+  if (tools || body.scrollHeight > body.clientHeight) {
+    note.insertAdjacentHTML("beforebegin",
+      `<div class="note-tools">${tools}<button type="button" class="text-action" data-note-full aria-pressed="false">Full height</button></div>`);
+  }
 }
 
 /** Names a saved phrase's end marker for hover and screen readers: its note, else a plain label. */
@@ -249,13 +362,22 @@ export async function renderWorkView(
     for (const [name, on] of Object.entries(bodyFlags())) document.body.classList.toggle(name, on);
   };
 
-  let workHighlights: WorkHighlightRecord[] = [...meta.highlights];
+  // A phrase whose words are no longer in the text has no position to paint or open.
+  let workHighlights: WorkHighlightRecord[] = meta.highlights.filter((h) => h.placed);
   const initialHighlight = targetHighlightId ? workHighlights.find((h) => h.id === targetHighlightId) : undefined;
   const effectiveTargetCite = targetCite ?? initialHighlight?.startCite;
+  // Set by this view on the history entry it left: Back and reload return to where the page was.
+  const kept = (history.state as { place?: { cite: string; offset?: number; held: boolean } } | null)?.place;
+  const restore = kept && kept.cite === targetCite ? kept : undefined;
+  const savedCite = meta.progress?.lastCite;
 
   // Keep the requested citation distinct from the row that contains it.
-  const initialTarget = effectiveTargetCite ? await db.call("findRowOrd", { readerId, slug, cite: effectiveTargetCite }) : null;
-  const startOrd = initialTarget ? Math.max(0, initialTarget.ord - 6) : 0;
+  const [initialTarget, savedAt] = await Promise.all([
+    effectiveTargetCite ? db.call("findRowOrd", { readerId, slug, cite: effectiveTargetCite }) : null,
+    savedCite ? db.call("findRowOrd", { readerId, slug, cite: savedCite }) : null,
+  ]);
+  const openAt = effectiveTargetCite ? initialTarget : savedAt;
+  const startOrd = openAt ? Math.max(0, openAt.ord - 6) : 0;
   const initialChunk = await db.call("getWorkRows", { readerId, slug, startOrd, limit: CHUNK_SIZE });
   const catalogReader = findCatalogReader(readerId);
   const catalogCol = catalogReader?.collections?.find((c) => c.id === meta.work.collection);
@@ -419,6 +541,9 @@ export async function renderWorkView(
     </main>
 
     <div class="sel-bar no-print" id="sel-bar" hidden role="toolbar" aria-label="Mark selected words"></div>
+    <div class="sel-bar is-below no-print" id="return-bar" style="left:50%;top:calc(var(--topbar-h) + var(--guide-h, 0px) + 3rem)" hidden>
+      <button type="button" class="sel-btn is-primary" id="return-btn"></button>
+    </div>
 
     <aside class="scholia no-print" id="scholia" aria-live="polite" aria-label="Word analysis">
       <div class="scholia-head">
@@ -433,6 +558,8 @@ export async function renderWorkView(
     bodyClass: Object.entries(bodyFlags()).filter(([, on]) => on).map(([name]) => name).join(" "),
   });
   document.title = `${meta.work.title} · ${meta.site.shortName}`;
+  // The strip is part of the top bar, so it is there before any passage is aimed below the bar.
+  const unwireGuide = mountGuideStrip(root, readerId, slug);
 
   const deskEl = document.getElementById("reading-desk")!;
   const textEl = document.getElementById("text-container")!;
@@ -441,6 +568,7 @@ export async function renderWorkView(
   const scholiaTitle = document.getElementById("sc-title")!;
   const scholiaBody = document.getElementById("sc-body")!;
   const scholiaBack = document.getElementById("sc-back") as HTMLButtonElement;
+  const unwireEnd = watchWorkEnd(textEl, readerId, slug, meta.rowCount);
   const loadPrevBar = document.getElementById("load-prev-bar")!;
   const loadNextBar = document.getElementById("load-next-bar")!;
   const loadPrevBtn = document.getElementById("load-prev-btn") as HTMLButtonElement;
@@ -497,11 +625,10 @@ export async function renderWorkView(
     });
   };
 
-  const renumberSourceNotes = (scope: ParentNode) => {
-    scope.querySelectorAll<HTMLElement>(".source-notes").forEach((tray) => {
-      tray.querySelectorAll<HTMLButtonElement>(".note-btn").forEach((btn, i) => {
-        btn.textContent = String(i + 1);
-      });
+  /** Restores the labels a change of display script converted along with the source column. */
+  const relabelSourceNotes = (scope: ParentNode) => {
+    scope.querySelectorAll<HTMLButtonElement>(".col.source .note-btn").forEach((btn) => {
+      btn.textContent = btn.dataset.label!;
     });
   };
 
@@ -530,30 +657,27 @@ export async function renderWorkView(
             </div>`);
         }
       }
-      const trNotes = [...row.querySelectorAll<HTMLButtonElement>(".col.translation .note-btn")];
-      trNotes.forEach((btn, i) => {
-        const num = String(i + 1);
-        btn.textContent = num;
+      // A note the text gives a printed number keeps it; the others are counted through the passage, unless that
+      // count could be taken for a printed number.
+      const noteBtns = [...row.querySelectorAll<HTMLButtonElement>(".note-btn")];
+      const printed = noteBtns.some((btn) => btn.dataset.label !== undefined);
+      let count = 0;
+      for (const btn of noteBtns) {
+        btn.dataset.label ??= printed ? "†" : String(++count);
+        btn.textContent = btn.dataset.label;
         btn.title = noteBtnTitle;
-        btn.setAttribute("aria-label", `Note ${num}`);
-      });
-      if (trNotes.length && !row.querySelector(".source-notes")) {
+        btn.setAttribute("aria-label", `Note ${btn.dataset.label}`);
+      }
+      // Original only hides the translation: a tray under the original holds the notes it has no marker for.
+      const inSource = new Set(noteBtns.filter((btn) => btn.closest(".col.source")).map((btn) => btn.dataset.note));
+      const trayNotes = noteBtns.filter((btn) => !inSource.has(btn.dataset.note));
+      if (trayNotes.length && !row.querySelector(".source-notes")) {
         const srcCol = row.querySelector<HTMLElement>(".col.source");
         if (srcCol) {
           const tray = document.createElement("div");
           tray.className = "source-notes no-print";
           tray.hidden = !hasTranslation || readingMode !== "source";
-          trNotes.forEach((btn, i) => {
-            const num = String(i + 1);
-            const clone = document.createElement("button");
-            clone.type = "button";
-            clone.className = "note-btn";
-            clone.dataset.note = btn.dataset.note ?? "";
-            clone.title = noteBtnTitle;
-            clone.setAttribute("aria-label", `Note ${num}`);
-            clone.textContent = num;
-            tray.append(clone);
-          });
+          tray.append(...trayNotes.map((btn) => btn.cloneNode(true)));
           srcCol.append(tray);
         }
       }
@@ -819,10 +943,10 @@ export async function renderWorkView(
     paintHighlights();
   };
 
-  const setDeskMode = (mode: ReadingMode) => {
+  const setDeskMode = (mode: ReadingMode, remember = true) => {
     if (!hasTranslation) return;
     readingMode = mode;
-    setReadingMode(mode);
+    if (remember) setReadingMode(mode);
     syncBodyClasses();
     syncReadingBar({ mode });
     if (colHeadersEl) colHeadersEl.hidden = mode === "source";
@@ -1377,7 +1501,7 @@ export async function renderWorkView(
   // Automatic Learning, explicit saves and Undo all update the same controls. Another passage of this lemma
   // might be open by the time the change arrives; there only the "saved elsewhere" count changes.
   type CardChange = Pick<SavedCardRecord, "lemma" | "homograph" | "cite" | "tokIdx" | "kind">
-    & Partial<Pick<SavedCardRecord, "id" | "userNote">>;
+    & Partial<Pick<SavedCardRecord, "id" | "userNote" | "placed">>;
   const syncCard = (card: CardChange) => {
     const saved = card.id !== undefined;
     scholiaBody.querySelectorAll<HTMLElement>(".an-dot").forEach((dot) => {
@@ -1389,7 +1513,7 @@ export async function renderWorkView(
       const an = btn.closest<HTMLElement>(".an")!;
       const dot = an.querySelector<HTMLElement>(".an-dot")!;
       if (dot.dataset.lemma !== card.lemma || dot.dataset.homograph !== card.homograph) return;
-      if (an.dataset.cite === card.cite && Number(an.dataset.tok) === card.tokIdx) {
+      if (card.placed !== false && an.dataset.cite === card.cite && Number(an.dataset.tok) === card.tokIdx) {
         if (saved) {
           btn.dataset.cardId = String(card.id);
           btn.dataset.cardNote = card.userNote ?? "";
@@ -1746,6 +1870,17 @@ export async function renderWorkView(
   // Delegate familiarity, save-card, span/highlight and pre-reading actions inside the apparatus.
   scholiaBody.addEventListener("click", async (e) => {
     const target = e.target as HTMLElement;
+    const noteShow = target.closest<HTMLButtonElement>("[data-note-show]");
+    if (noteShow) {
+      scholiaBody.querySelector<HTMLElement>(".wp-note")!.dataset.show = noteShow.dataset.noteShow!;
+      scholiaBody.querySelectorAll("[data-note-show]").forEach((b) => b.setAttribute("aria-pressed", String(b === noteShow)));
+      return;
+    }
+    const noteFull = target.closest<HTMLButtonElement>("[data-note-full]");
+    if (noteFull) {
+      noteFull.setAttribute("aria-pressed", String(scholiaBody.querySelector(".wp-note")!.classList.toggle("is-full")));
+      return;
+    }
     const openHlBtn = target.closest<HTMLButtonElement>("[data-open-highlight]");
     if (openHlBtn) {
       const hl = workHighlights.find((h) => h.id === openHlBtn.dataset.openHighlight);
@@ -1861,6 +1996,24 @@ export async function renderWorkView(
     }
     if (target.closest("[data-hl-discard]") && currentEntry?.kind === "span") {
       closeScholia();
+      return;
+    }
+    const hlCopyBtn = target.closest<HTMLButtonElement>("[data-hl-copy]");
+    if (hlCopyBtn) {
+      const controls = hlCopyBtn.closest<HTMLElement>("[data-hl-id]")!;
+      const hl = workHighlights.find((h) => h.id === controls.dataset.hlId)!;
+      const from = findTokenEl(hl.startCite, hl.startTok)!;
+      const range = document.createRange();
+      range.setStartBefore(from);
+      range.setEndAfter(findTokenEl(hl.endCite, hl.endTok)!);
+      const side = from.closest<HTMLElement>(".col")!.dataset.side!;
+      const { text } = quoteRange(range, textEl.querySelectorAll(`.col[data-side="${CSS.escape(side)}"]`));
+      const { excerpt } = currentSpanBreakdown!;
+      const note = controls.querySelector<HTMLTextAreaElement>("[data-hl-note]")!.value.trim();
+      const url = `${location.origin}${location.pathname}${workPath}?cite=${encodeURIComponent(hl.startCite)}&hl=${encodeURIComponent(hl.id)}`;
+      const quote = `${text}\n${formatSpanCite(meta.work, excerpt.cite, excerpt.endCite)}`;
+      navigator.clipboard?.writeText([quote, note, url].filter(Boolean).join("\n\n")).catch(() => {});
+      toast("Copied phrase");
       return;
     }
     const hlStateBtn = target.closest<HTMLButtonElement>("[data-hl-state]");
@@ -2072,24 +2225,148 @@ export async function renderWorkView(
   loadNextBtn.addEventListener("click", () => void loadMore("next"));
   loadPrevBtn.addEventListener("click", () => void loadMore("prev"));
 
-  // The row under the reading line, two fifths down, is the one being read: progress, the outline and `k` follow it.
+  // The row under the reading line, two fifths down, is the one being read: the running head, the address bar, the
+  // saved place, the outline and `k` follow it.
   const readingLineY = () => Math.max(140, window.innerHeight * 0.4);
-  let reaimToken = 0;
-  /** Center a short line on the reading line; keep the start of a longer passage just above it. */
-  const scrollToReadingLine = (el: HTMLElement, instant: boolean) => {
-    const topbar = document.querySelector<HTMLElement>(".topbar")?.getBoundingClientRect().bottom ?? 0;
-    const behavior = instant ? "auto" : "smooth";
-    const aim = () => {
-      const rect = el.getBoundingClientRect();
-      const offset = Math.max(topbar + 16, readingLineY() - Math.min(48, rect.height / 2));
-      return rect.top + window.scrollY - offset;
+  const topbarBottom = () => document.querySelector<HTMLElement>(".topbar")?.getBoundingClientRect().bottom ?? 0;
+  const rows = textEl.getElementsByClassName("row") as HTMLCollectionOf<HTMLElement>;
+  const atTop = () => window.scrollY <= 8 && loadedStart === 0;
+  const rowAtReadingLine = () => {
+    let current = rows[0];
+    if (atTop()) return current;
+    const line = readingLineY();
+    const hit = document.elementFromPoint(window.innerWidth / 2, line)?.closest<HTMLElement>(".row");
+    if (hit && textEl.contains(hit)) return hit;
+    // Between passages (e.g. a plate) or behind a panel, use the last visible row above the line.
+    for (const row of rows) {
+      const rect = row.getBoundingClientRect();
+      if (rect.top > line) break;
+      if (rect.height) current = row;
+    }
+    return current;
+  };
+  const here = (): ReadingPlace | undefined => {
+    const row = rowAtReadingLine();
+    if (!row) return undefined;
+    const y = readingLineY();
+    const line = atTop() ? null : lineAt(row, y);
+    const own = line && line !== row.querySelector(".l[data-n]") ? line : null;
+    return {
+      row,
+      cite: lineCiteOf(row, own),
+      ord: Number(row.dataset.ord),
+      line: Number(own?.dataset.n ?? 0),
+      offset: Math.round((own ?? row).getBoundingClientRect().top - y),
     };
+  };
+
+  // The saved place moves as the reader reads on: not on opening or jumping somewhere, and not on a look back until
+  // they have settled there.
+  let mark = savedAt ? { ord: savedAt.ord, line: savedAt.line ?? 0 } : undefined;
+  let lastSavedCite = savedCite;
+  let furthestOrd = meta.progress?.furthestOrd ?? 0;
+  /** Arrived by citation and not yet read on from there. */
+  let held = restore?.held ?? false;
+  /** Pixels scrolled forward by hand since arriving or turning back. */
+  let readOn = 0;
+  /** When the reader was first seen behind the saved place, while they stay there. */
+  let behindSince: number | undefined;
+  const isBehindMark = (at: { ord: number; line: number }) =>
+    mark !== undefined && (at.ord - mark.ord || at.line - mark.line) < 0;
+
+  const returnBar = document.getElementById("return-bar")!;
+  const returnBtn = document.getElementById("return-btn")!;
+  let returnTo: { cite: string; offset?: number } | undefined;
+  const offerReturn = (cite: string, offset?: number) => {
+    returnTo = { cite, offset };
+    returnBtn.textContent = `Back to ${cite === "t" ? "the start" : citeText(cite)}`;
+    returnBar.hidden = false;
+  };
+
+  const workPath = `#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(slug)}`;
+  let ownCite = targetCite ?? null;
+  /** The address names the passage being read; the history entry remembers where the page was. */
+  const writeUrl = (cite: string, offset?: number) => {
+    const [path, query] = location.hash.split("?");
+    const params = new URLSearchParams(query);
+    // A pause flushed after leaving must not rename the next page's entry.
+    if (unmounted || path !== workPath || params.get("cite") !== ownCite) return;
+    ownCite = cite;
+    params.set("cite", cite);
+    // The word and phrase a link named belong to the passage it arrived at.
+    params.delete("w");
+    params.delete("hl");
+    history.replaceState({ place: { cite, offset, held } }, "", `${workPath}?${params}`);
+  };
+
+  /** Names the passage in the running head and the contents drawer, and aims `k` at its row. */
+  const showPlace = (row: HTMLElement, cite: string) => {
+    focusedRowEl = row;
+    setRunningCite(cite === "t" ? "" : citeText(cite));
+    const ord = Number(row.dataset.ord);
+    const outlineLinks = document.querySelectorAll<HTMLAnchorElement>("#contents-drawer [data-jump-ord]");
+    let activeLink: HTMLAnchorElement | null = null;
+    outlineLinks.forEach((a) => {
+      a.classList.remove("is-here");
+      if (Number(a.dataset.jumpOrd) <= ord) activeLink = a;
+    });
+    (activeLink as HTMLAnchorElement | null)?.classList.add("is-here");
+  };
+
+  /** The reader has scrolled to `at`: the saved place follows only if they are reading on from there. */
+  const keepPlace = (at: ReadingPlace) => {
+    if (held) {
+      if (readOn < window.innerHeight / 2) return;
+      held = false;
+      returnBar.hidden = true;
+    }
+    if (isBehindMark(at)) {
+      if (behindSince === undefined) {
+        behindSince = Date.now();
+        readOn = 0;
+      }
+      if (readOn < window.innerHeight || Date.now() - behindSince < SETTLE_MS) return;
+    }
+    behindSince = undefined;
+    mark = { ord: at.ord, line: at.line };
+    if (at.cite === lastSavedCite) return;
+    lastSavedCite = at.cite;
+    void db.call("saveProgress", { corpusId: readerId, workSlug: slug, cite: at.cite, ord: at.ord }).catch(() => {});
+    furthestOrd = Math.max(furthestOrd, at.ord);
+    const rec = { corpusId: readerId, workSlug: slug, lastCite: at.cite, furthestOrd, updatedAt: Date.now() };
+    appState.bootInfo.latestProgress = rec;
+    appState.bootInfo.recentProgress = [
+      rec,
+      ...(appState.bootInfo.recentProgress ?? []).filter((p) => !(p.corpusId === readerId && p.workSlug === slug)),
+    ].slice(0, 5);
+  };
+
+  let progressTimer: number | undefined;
+  let pending: ReadingPlace | undefined;
+  const dropPending = () => {
+    window.clearTimeout(progressTimer);
+    progressTimer = undefined;
+    pending = undefined;
+  };
+  const flushProgress = () => {
+    const at = pending;
+    dropPending();
+    if (!at) return;
+    showPlace(at.row, at.cite);
+    keepPlace(at);
+    writeUrl(at.cite, at.offset);
+  };
+
+  let reaimToken = 0;
+  /** Scrolls to where `aim` says, until it holds still. */
+  const scrollAiming = (aim: () => number, instant: boolean) => {
+    const behavior = instant ? "auto" : "smooth";
     let aimed = aim();
     window.scrollTo({ top: aimed, behavior });
     // Rows skipped by content-visibility are laid out at an estimated height until they are first drawn; when the rows
     // between here and the passage get their real heights it moves, so keep re-aiming until it holds still. A newer
     // jump or the reader scrolling by hand ends it, so it never pulls the page back from under them.
-    const token = reaimToken;
+    const token = ++reaimToken;
     let frames = 0;
     let still = 0;
     const reaim = () => {
@@ -2104,21 +2381,42 @@ export async function renderWorkView(
     };
     requestAnimationFrame(reaim);
   };
+  /** Center a short line on the reading line; keep the start of a longer passage just above it. */
+  const scrollToReadingLine = (el: HTMLElement, instant: boolean) => scrollAiming(() => {
+    const rect = el.getBoundingClientRect();
+    const offset = Math.max(topbarBottom() + 16, readingLineY() - Math.min(48, rect.height / 2));
+    return rect.top + window.scrollY - offset;
+  }, instant);
+  /** Centers `el` in what the top bar and the word panel leave of the window. */
+  const centerInView = (el: HTMLElement) => scrollAiming(() => {
+    const rect = el.getBoundingClientRect();
+    const floor = scholiaOpen ? scholiaEl.getBoundingClientRect().top : window.innerHeight;
+    return rect.top + window.scrollY - (topbarBottom() + floor - rect.height) / 2;
+  }, true);
 
-  // Jump to any citation in the current work (re-windowing if outside loaded range).
-  const jumpToCite = (cite: string, initial = false): Promise<void> => {
-    const pending = moveToCite(cite, initial);
+  /**
+   * How a citation is reached: by a link (a search hit, a saved phrase), by opening the work at its saved place, by Back
+   * or reload, by a jump within the open work, or by the way back from one.
+   */
+  type Arrival = "link" | "resume" | "restore" | "jump" | "return";
+
+  // Show any citation of the current work (re-windowing if outside loaded range).
+  const goToCite = (cite: string, how: Arrival, offset?: number): Promise<void> => {
+    const moving = moveToCite(cite, how, offset);
     const token = reaimToken;
-    return pending.catch((err: unknown) => {
+    return moving.catch((err: unknown) => {
       if (!unmounted && token === reaimToken) {
         toast(`Could not jump to passage: ${err instanceof Error ? err.message : String(err)}`);
       }
     });
   };
 
-  const moveToCite = async (cite: string, initial: boolean) => {
+  const moveToCite = async (cite: string, how: Arrival, offset?: number) => {
     const token = ++reaimToken;
-    const found = initial ? initialTarget : await db.call("findRowOrd", { readerId, slug, cite });
+    const from = how === "jump" ? here() : undefined;
+    const found = how === "resume" ? savedAt
+      : how === "link" || how === "restore" ? initialTarget
+      : await db.call("findRowOrd", { readerId, slug, cite });
     if (unmounted || token !== reaimToken) return;
     if (!found) {
       toast(`Passage “${cite}” not found`);
@@ -2146,37 +2444,84 @@ export async function renderWorkView(
     }
 
     const rowEl = textEl.querySelector<HTMLElement>(`.row[data-cite="${CSS.escape(found.cite)}"]`);
-    if (rowEl) {
-      textEl.querySelector(".row.is-focus")?.classList.remove("is-focus");
-      textEl.querySelector(".l.is-focus")?.classList.remove("is-focus");
-      const lineEl = found.line !== undefined
-        ? rowEl.querySelector<HTMLElement>(`.l[data-n="${CSS.escape(String(found.line))}"]`)
-        : null;
-      (lineEl ?? rowEl).classList.add("is-focus");
-      pageScroll.reset();
-      recordProgress(rowEl, cite);
-      scrollToReadingLine(lineEl ?? rowEl, initial);
-      if (initial && initialHighlight) {
-        void inspectSpan({
-          startCite: initialHighlight.startCite,
-          startTok: initialHighlight.startTok,
-          endCite: initialHighlight.endCite,
-          endTok: initialHighlight.endTok,
-          highlightId: initialHighlight.id,
-        }, false);
-      } else if (initial && targetWord) {
-        const key = pack.searchKey(targetWord);
-        const searchIn = lineEl ?? rowEl;
-        const wordEl = [...searchIn.querySelectorAll<HTMLElement>(".w")].find((w) => pack.searchKey(wordSurface(w)) === key)
-          ?? (lineEl ? [...rowEl.querySelectorAll<HTMLElement>(".w")].find((w) => pack.searchKey(wordSurface(w)) === key) : undefined);
-        if (wordEl) {
-          wordEl.classList.add("is-active");
-          const aIds = (wordEl.dataset.a ?? "").split(" ").filter(Boolean).map(Number);
-          void inspectWord({ word: wordSurface(wordEl), cite: found.cite, tokIdx: Number(wordEl.dataset.t ?? 0), analysisIds: aIds, el: wordEl }, false, false);
-        }
+    if (!rowEl) return;
+    textEl.querySelector(".row.is-focus")?.classList.remove("is-focus");
+    textEl.querySelector(".l.is-focus")?.classList.remove("is-focus");
+    const lineEl = found.line !== undefined
+      ? rowEl.querySelector<HTMLElement>(`.l[data-n="${CSS.escape(String(found.line))}"]`)
+      : null;
+    const target = lineEl ?? rowEl;
+    pageScroll.reset();
+    dropPending();
+    showPlace(rowEl, cite);
+
+    // Back where the page was, when the offset from the reading line is known.
+    const aimAtPlace = (instant: boolean) => offset === undefined
+      ? scrollToReadingLine(target, instant)
+      : scrollAiming(() => target.getBoundingClientRect().top + window.scrollY - readingLineY() - offset, instant);
+    if (how === "resume") {
+      // A place at the very start leaves the opening of the work in view.
+      if (found.ord > 0 || lineEl) aimAtPlace(true);
+      return;
+    }
+    if (how === "restore") {
+      aimAtPlace(true);
+      return;
+    }
+
+    const place = { ord: found.ord, line: found.line ?? 0 };
+    held = true;
+    readOn = 0;
+    behindSince = isBehindMark(place) ? Date.now() : undefined;
+    returnBar.hidden = true;
+    if (how === "return") {
+      aimAtPlace(false);
+      writeUrl(cite, offset);
+      return;
+    }
+    target.classList.add("is-focus");
+    if (how === "jump") {
+      aimAtPlace(false);
+      writeUrl(cite);
+      if (from && from.ord !== found.ord) offerReturn(from.cite, from.offset);
+      return;
+    }
+
+    if (savedCite && mark && mark.ord !== found.ord) offerReturn(savedCite);
+    aimAtPlace(true);
+    if (initialHighlight) {
+      void inspectSpan({
+        startCite: initialHighlight.startCite,
+        startTok: initialHighlight.startTok,
+        endCite: initialHighlight.endCite,
+        endTok: initialHighlight.endTok,
+        highlightId: initialHighlight.id,
+      }, false);
+    } else if (targetWord) {
+      // The word a search or concordance hit names: in the original, else in the translation.
+      const key = pack.searchKey(targetWord);
+      const sameWord = (w: HTMLElement) => pack.searchKey(wordSurface(w)) === key;
+      const wordEl = (lineEl && [...lineEl.querySelectorAll<HTMLElement>(".w")].find(sameWord))
+        ?? [...rowEl.querySelectorAll<HTMLElement>(".w")].find(sameWord);
+      if (wordEl) {
+        wordEl.classList.add("is-active");
+        const aIds = (wordEl.dataset.a ?? "").split(" ").filter(Boolean).map(Number);
+        void inspectWord({ word: wordSurface(wordEl), cite: found.cite, tokIdx: Number(wordEl.dataset.t ?? 0), analysisIds: aIds, el: wordEl }, false, false);
+        centerInView(wordEl);
+        return;
       }
+      const hit = markInTranslation(rowEl, targetWord);
+      if (!hit) return;
+      if (readingMode === "source") setDeskMode("parallel", false);
+      else if (readingMode === "veil") togglePeek(rowEl, true);
+      centerInView(hit);
     }
   };
+
+  returnBtn.addEventListener("click", () => {
+    returnBar.hidden = true;
+    void goToCite(returnTo!.cite, "return", returnTo!.offset);
+  });
 
   // Drag-selection floating bar for inspecting/highlighting phrases and marking spans of words.
   let selectedLemmaIds: number[] = [];
@@ -2185,8 +2530,15 @@ export async function renderWorkView(
     selBarEl.hidden = true;
     selectedLemmaIds = [];
     selectedSpan = null;
-    textEl.classList.remove("is-selecting-source");
   };
+  /** The column a selection began in, when it began in the text. */
+  const selectionColumn = (sel: Selection): HTMLElement | null => {
+    const node = sel.anchorNode;
+    const col = (node instanceof Element ? node : node?.parentElement)?.closest<HTMLElement>(".col");
+    return col && textEl.contains(col) ? col : null;
+  };
+  /** A mouse drag in the text: the bar waits for its end, or the drag would run into it and select the page. */
+  let dragging = false;
 
   const strictlyIntersects = (range: Range, el: HTMLElement): boolean => {
     if (!range.intersectsNode(el)) return false;
@@ -2202,12 +2554,13 @@ export async function renderWorkView(
 
   const updateSelBar = () => {
     const sel = window.getSelection();
-    if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+    if (dragging || !sel || sel.isCollapsed || sel.rangeCount === 0) {
       hideSelBar();
       return;
     }
     const range = sel.getRangeAt(0);
-    if (!range.intersectsNode(textEl)) {
+    // A selection of the translation has no words to mark, whatever else of the original it spans.
+    if (!range.intersectsNode(textEl) || selectionColumn(sel)?.classList.contains("translation")) {
       hideSelBar();
       return;
     }
@@ -2328,13 +2681,46 @@ export async function renderWorkView(
       updateSelBar();
     });
   };
+  // A drag keeps to the column it starts in.
   const onPointerStart = (e: Event) => {
-    const inSource = Boolean((e.target as HTMLElement | null)?.closest?.(".col.source"));
-    textEl.classList.toggle("is-selecting-source", inSource);
+    const col = (e.target as HTMLElement | null)?.closest?.(".col");
+    textEl.classList.toggle("is-selecting-source", Boolean(col?.classList.contains("source")));
+    textEl.classList.toggle("is-selecting-translation", Boolean(col?.classList.contains("translation")));
+    if (e instanceof MouseEvent) dragging = e.button === 0;
+  };
+  const onDragEnd = () => {
+    if (!dragging) return;
+    dragging = false;
+    scheduleSelUpdate();
+  };
+  /** A copy of the text is the column it began in, as printed, with its citation on a line of its own. */
+  const onCopy = (e: ClipboardEvent) => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !e.clipboardData) return;
+    const origin = selectionColumn(sel);
+    if (!origin) return;
+    const cols = textEl.querySelectorAll(`.col[data-side="${CSS.escape(origin.dataset.side!)}"]`);
+    const { text, first, last } = quoteRange(sel.getRangeAt(0), cols);
+    if (!first || !last) return;
+    const citeOf = (node: Node) =>
+      lineCiteOf(node.parentElement!.closest<HTMLElement>(".row")!, node.parentElement!.closest<HTMLElement>(".l[data-n]"));
+    let end = citeOf(last);
+    // A passage's translation covers its whole passage, to the last line of the original.
+    if (origin.classList.contains("translation")) {
+      const row = last.parentElement!.closest<HTMLElement>(".row")!;
+      end = lineCiteOf(row, [...row.querySelectorAll<HTMLElement>(".col.source .l[data-n]")].at(-1) ?? null);
+    }
+    let start = citeOf(first);
+    if (start === "t") start = end;
+    const cite = start === end ? passageLabel(start) : formatSpanCite(meta.work, start, end);
+    e.clipboardData.setData("text/plain", `${text}\n${cite}`);
+    e.preventDefault();
   };
   document.addEventListener("selectionchange", scheduleSelUpdate);
+  document.addEventListener("copy", onCopy);
   textEl.addEventListener("mousedown", onPointerStart);
   textEl.addEventListener("touchstart", onPointerStart, { passive: true });
+  document.addEventListener("mouseup", onDragEnd);
   textEl.addEventListener("mouseup", scheduleSelUpdate);
   textEl.addEventListener("touchend", scheduleSelUpdate, { passive: true });
   selBarEl.addEventListener("mousedown", (e) => e.preventDefault());
@@ -2475,6 +2861,7 @@ export async function renderWorkView(
       scholiaBody.scrollTop = 0;
       applyDisplayScript(scholiaEl, readerId, pack);
       setScholiaOpen(true);
+      setUpNotePanel(scholiaBody, Boolean(noteBtn.closest(".col.source")));
       return;
     }
 
@@ -2502,7 +2889,10 @@ export async function renderWorkView(
       reaimToken++;
       pageScroll.reset();
       flushProgress();
-      if (focusedRowEl !== row) recordProgress(row);
+      if (focusedRowEl !== row) {
+        showPlace(row, row.dataset.cite!);
+        writeUrl(row.dataset.cite!);
+      }
       if (readingMode === "veil") togglePeek(row, toTranslation);
       window.scrollBy({ top: dest.getBoundingClientRect().top - top, behavior: "instant" });
       return;
@@ -2539,9 +2929,12 @@ export async function renderWorkView(
     }
 
     const citeLink = target.closest<HTMLAnchorElement>("[data-cite-copy]");
-    if (citeLink) {
+    const lineNumber = target.closest<HTMLElement>(".lnum");
+    if (citeLink || lineNumber) {
       e.preventDefault();
-      const cite = citeLink.dataset.citeCopy!;
+      const cite = citeLink
+        ? citeLink.dataset.citeCopy!
+        : lineCiteOf(lineNumber!.closest<HTMLElement>(".row")!, lineNumber!.closest<HTMLElement>(".l"));
       const url = `${location.origin}${location.pathname}#/${encodeURIComponent(readerId)}/read/${encodeURIComponent(slug)}?cite=${encodeURIComponent(cite)}`;
       navigator.clipboard?.writeText(url).catch(() => {});
       toast(`Copied link to ${cite === "t" ? "title" : citeText(cite)}`);
@@ -2622,7 +3015,7 @@ export async function renderWorkView(
     const link = target.closest<HTMLAnchorElement>("[data-jump-cite]");
     if (!link) return;
     e.preventDefault();
-    void jumpToCite(link.dataset.jumpCite!);
+    void goToCite(link.dataset.jumpCite!, "jump");
   });
 
   // Automatic chunk loading & reading progress tracking
@@ -2634,66 +3027,27 @@ export async function renderWorkView(
   );
   nextObs.observe(loadNextBar);
 
-  const rows = textEl.getElementsByClassName("row") as HTMLCollectionOf<HTMLElement>;
-  const rowAtReadingLine = () => {
-    let current = rows[0];
-    if (window.scrollY <= 8 && loadedStart === 0) return current;
-    const line = readingLineY();
-    const hit = document.elementFromPoint(window.innerWidth / 2, line)?.closest<HTMLElement>(".row");
-    if (hit && textEl.contains(hit)) return hit;
-    // Between passages (e.g. a plate) or behind a panel, use the last visible row above the line.
-    for (const row of rows) {
-      const rect = row.getBoundingClientRect();
-      if (rect.top > line) break;
-      if (rect.height) current = row;
-    }
-    return current;
-  };
-
-  let progressTimer: number | undefined;
-  let pendingRow: HTMLElement | undefined;
-  let lastSavedCite = "";
-  let furthestOrd = meta.progress?.furthestOrd ?? 0;
-  const recordProgress = (current: HTMLElement, cite = current.dataset.cite!) => {
-    window.clearTimeout(progressTimer);
-    progressTimer = undefined;
-    pendingRow = undefined;
-    focusedRowEl = current;
-    if (cite === lastSavedCite) return;
-    lastSavedCite = cite;
-    const ord = Number(current.dataset.ord);
-    void db.call("saveProgress", { corpusId: readerId, workSlug: slug, cite, ord }).catch(() => {});
-    furthestOrd = Math.max(furthestOrd, ord);
-    const rec = { corpusId: readerId, workSlug: slug, lastCite: cite, furthestOrd, updatedAt: Date.now() };
-    appState.bootInfo.latestProgress = rec;
-    appState.bootInfo.recentProgress = [
-      rec,
-      ...(appState.bootInfo.recentProgress ?? []).filter((p) => !(p.corpusId === readerId && p.workSlug === slug)),
-    ].slice(0, 5);
-    setRunningCite(cite === "t" ? "" : citeText(cite));
-    // Highlight matching outline entry
-    const outlineLinks = document.querySelectorAll<HTMLAnchorElement>("#contents-drawer [data-jump-ord]");
-    let activeLink: HTMLAnchorElement | null = null;
-    outlineLinks.forEach((a) => {
-      a.classList.remove("is-here");
-      if (Number(a.dataset.jumpOrd) <= ord) activeLink = a;
-    });
-    (activeLink as HTMLAnchorElement | null)?.classList.add("is-here");
-  };
-  const flushProgress = () => {
-    if (pendingRow) recordProgress(pendingRow);
-  };
+  let lastScrollY = window.scrollY;
   const onScroll = (byHand: boolean) => {
+    const moved = window.scrollY - lastScrollY;
+    lastScrollY = window.scrollY;
     if (!selBarEl.hidden) scheduleSelUpdate();
     scheduleTabStop();
     if (!byHand) return;
     reaimToken++;
-    // Capture the row now. A later layout shift or programmatic scroll must not change what a pause saves.
-    pendingRow = rowAtReadingLine();
-    if (pendingRow) progressTimer ??= window.setTimeout(flushProgress, 350);
+    readOn = Math.max(0, readOn + moved);
+    // Capture the place now. A later layout shift or programmatic scroll must not change what a pause saves.
+    pending = here();
+    if (pending) progressTimer ??= window.setTimeout(flushProgress, 350);
   };
   const unsubPause = db.onBeforePause(flushProgress);
   const pageScroll = wireReadingScroll(onScroll);
+  // Leaving by a link or the palette takes the address of the page as it is now with it.
+  const flushOnEnter = (e: KeyboardEvent) => {
+    if (e.key === "Enter") flushProgress();
+  };
+  window.addEventListener("click", flushProgress, { capture: true });
+  window.addEventListener("keydown", flushOnEnter, { capture: true });
 
   // Words are keyboard-reachable through ONE roving tab stop: one per word would bury the page's own controls under
   // thousands of stops. Tab lands on the word last opened or focused while it is on screen, else the first word on
@@ -2856,7 +3210,7 @@ export async function renderWorkView(
     readerId,
     workSlug: slug,
     works: meta.works,
-    onJumpWorkCite: (cite) => void jumpToCite(cite),
+    onJumpWorkCite: (cite) => void goToCite(cite, "jump"),
     onToggleMode: hasTranslation ? setDeskMode : undefined,
     onToggleMarks: toggleMarks,
   };
@@ -2882,7 +3236,7 @@ export async function renderWorkView(
     },
     onScriptChange: () => {
       applyDisplayScript(root, readerId, pack);
-      renumberSourceNotes(textEl);
+      relabelSourceNotes(textEl);
       paintHighlights();
       if (scholiaMode === "word" && currentEntry?.kind === "word") {
         void inspectWord(currentEntry, false, false);
@@ -2895,18 +3249,22 @@ export async function renderWorkView(
   // Ordinary readers can also have facsimiles, including in later chunks.
   const unwireManuscript = wireManuscriptInteractions(root);
 
-  // Record the opening even when the destination is already in view and no scroll event fires.
   if (effectiveTargetCite) {
-    void jumpToCite(effectiveTargetCite, true);
+    void goToCite(effectiveTargetCite, restore ? "restore" : "link", restore?.offset);
+  } else if (savedCite && savedAt) {
+    void goToCite(savedCite, "resume");
   } else {
     const openingRow = rowAtReadingLine();
-    if (openingRow) recordProgress(openingRow);
+    if (openingRow) showPlace(openingRow, openingRow.dataset.cite!);
   }
   refreshTabStop();
 
   return () => {
-    flushProgress();
+    // Already leaving: the pause is saved, the address is the next page's.
     unmounted = true;
+    flushProgress();
+    unwireGuide();
+    unwireEnd();
     lookupSeq++;
     clearCssHighlights();
     unsubPause();
@@ -2916,8 +3274,12 @@ export async function renderWorkView(
     narrowObs.disconnect();
     pageScroll.dispose();
     window.clearTimeout(tabStopTimer);
+    window.removeEventListener("click", flushProgress, { capture: true });
+    window.removeEventListener("keydown", flushOnEnter, { capture: true });
     document.removeEventListener("keydown", onDeskKey);
     document.removeEventListener("selectionchange", scheduleSelUpdate);
+    document.removeEventListener("copy", onCopy);
+    document.removeEventListener("mouseup", onDragEnd);
     if (selRaf) cancelAnimationFrame(selRaf);
   };
 }

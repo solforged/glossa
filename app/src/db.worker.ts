@@ -501,7 +501,7 @@ function referenceEditions({ readerId, readerIds }: ReferenceScope): ReferenceEd
     const { meta, site, worksById, hasSearchKey } = getCorpusCache(file);
     return {
       readerId: id, sql: wasmSqlTarget(getPackDb(file)), worksById, sides: site.sides,
-      hasFts: meta.fts_included === "1", hasSearchKey,
+      hasFts: meta.fts_included === "1", hasSearchKey, spelling: spellingForLang(meta.lang_code!),
     };
   });
 }
