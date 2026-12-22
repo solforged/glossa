@@ -11,6 +11,8 @@ import { pack } from "../../../packs/osp";
 import type { Article, DictHit } from "../../../src/lib/dict";
 import { formatMorph, parseMorph } from "../../../src/lib/morph";
 import { AnalysisTable } from "../../../scripts/core/analyses";
+import { buildGlossary, glossFor } from "../../../scripts/core/glossary";
+import { identification, nameArticles } from "../../../scripts/core/names";
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
 import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../scripts/core/types";
 import { Wiktionary } from "../../../scripts/core/wiktionary";
@@ -233,7 +235,9 @@ for (const [lemma, entry] of lemmas) {
   // gives it.
   const short = (dictionary: Wiktionary, word: string) =>
     name && !sense && !dictionary.entries(word, name).some((e) => e.pos === "name") ? "" : dictionary.gloss(word, name, upos);
-  glosses.set(lemma, GLOSSES[lemma] ?? ((old ? short(wikt, key) : "") || (now ? short(es, modern) : "")));
+  glosses.set(lemma, Object.hasOwn(NAMES, lemma) ? identification(NAMES[lemma]!)
+    : own ? glossFor(own, upos)
+    : (old ? short(wikt, key) : "") || (now ? short(es, modern) : ""));
   if (name) continue;
   if (old) coverage.old += tokens;
   else if (now) coverage.modern += tokens;

@@ -1,5 +1,8 @@
 // Builds the Persian reader (Shahnameh and House of Wisdom) into generated/persian/.
 // Run `READER=persian bun run fetch` first.
+import { join } from "node:path";
+import { fold } from "../../../packs/fas/spelling";
+import { identification, nameArticles } from "../../../scripts/core/names";
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
 import { parseMorph } from "../../../src/lib/morph";
 import { addGlossary } from "../../wisdom/glossary";
@@ -34,6 +37,7 @@ for (const work of works) {
   console.log(statsLine(work.slug, work.rows.length, concordance.addWork(work.slug, work.rows, work.analyses)));
 }
 await outputs.writeShards("lex", lexicon.records);
-await concordance.write(outputs, (lemma, morph) => lexicon.glossFor(lemma, morph) || wisdom.glosses.get(lemma) || "");
+await concordance.write(outputs, (lemma, morph) =>
+  (parseMorph(morph).upos === "PROPN" && Object.hasOwn(NAMES, lemma) ? identification(NAMES[lemma]!) : "") || checked(lemma, morph) || lexicon.glossFor(lemma, morph) || wisdom.glosses.get(lemma) || "");
 for (const line of [...shah.summary, ...wisdom.summary, ...lexicon.summary]) console.log(line);
 console.log(`concordance lemmas: ${concordance.size}`);
