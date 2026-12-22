@@ -28,6 +28,8 @@ import { NAMES } from "./names";
 import { PARZIVAL_NAMES } from "./parzival-names";
 import { PARZIVAL_BOOKS, site } from "./site";
 import { identification, nameArticles } from "../../../scripts/core/names";
+import { buildGlossary, glossFor, readGlossaryJsonl } from "../../../scripts/core/glossary";
+import LEMMA_ALIASES from "./data/lemma-aliases.json";
 
 /**
  * Share of the words that are not names whose lemma must have a Wright or Wiktionary entry: about 94% of the
@@ -182,6 +184,18 @@ const parzivalLines = parseParzival(await read("PZ.tei.xml"), PARZIVAL_BOOKS.len
 const parzivalWords = parzivalLines.flatMap((line) => line.items.flatMap((item) => item.kind === "w" ? [item] : []));
 const parzival = new ParzivalReader(lexicon, parzivalWords);
 
+/**
+ * A reading with its lemma put right where MHDBDB or the rules give a form, a clitic's spelling or a variant for it. A
+ * value ending in a word class ("vil ADV") corrects that too; a key ending in one renames that class alone.
+ */
+function renamed(lemma: string, morph: string): [lemma: string, morph: string] {
+  const aliases: Readonly<Record<string, string | undefined>> = LEMMA_ALIASES;
+  const alias = aliases[`${lemma}\t${parseMorph(morph).upos}`] ?? aliases[lemma];
+  if (!alias) return [lemma, morph];
+  const [, to, upos] = /^(.*?)(?: ([A-Z]+))?$/u.exec(alias)!;
+  return [to!, upos ?? morph];
+}
+
 const nibelungen: Work[] = adventures.map((adventure, a) => {
   const analyses = new AnalysisTable();
   const notes: Record<string, string> = {};
@@ -191,8 +205,8 @@ const nibelungen: Work[] = adventures.map((adventure, a) => {
       // A reading's possessor follows from its lemma, which may follow from its tag.
       let name = false;
       const ids = readings.get(word.id)!.map(([tag, base]) => {
-        const lemma = lemmaOf(word, base);
-        const morph = hitsMorph(tag, lemma)!;
+        const tagged = lemmaOf(word, base);
+        const [lemma, morph] = renamed(tagged, hitsMorph(tag, tagged)!);
         name = tally(lemma, morph) || name;
         parzival.learn(word.form, lemma, morph);
         return analyses.add([lemma, morph, "e"]);
@@ -240,7 +254,8 @@ const parzivalBooks: Work[] = parseWeston(await read("weston.txt"), PARZIVAL_BOO
     const id = `${section[0]!.section}.${section[0]!.n}`;
     const lines = pieces(section.map((line) => line.items), state, (word) => {
       let name = false;
-      const ids = parzival.read(word).map(({ lemma, morph }) => {
+      const ids = parzival.read(word).map((reading) => {
+        const [lemma, morph] = renamed(reading.lemma, reading.morph);
         name = tally(lemma, morph) || name;
         return analyses.add([lemma, morph, "e"]);
       });
@@ -342,6 +357,13 @@ for (const [key, { lemma, name, tokens }] of lemmas) {
 }
 const unusedAliases = Object.keys(ALIASES).filter((lemma) => !usedAliases.has(lemma));
 if (unusedAliases.length) throw new Error(`ALIASES that no lemma used: ${unusedAliases.join(", ")}`);
+// The words Wright and Wiktionary leave without a meaning, or lack.
+const glossary = buildGlossary(
+  readGlossaryJsonl(join(import.meta.dir, "data", "glossary.jsonl")), pack.fold, "nibelungen glossary",
+);
+for (const [key, { article }] of glossary) {
+  records.set(key, { entries: { glossary: [article], ...records.get(key)?.entries } });
+}
 const nameEntries = nameArticles(NAMES, nibelungen, "gmh", pack.fold);
 for (const [key, articles] of nameArticles(PARZIVAL_NAMES, parzivalBooks, "gmh", pack.fold)) {
   nameEntries.set(key, [...nameEntries.get(key) ?? [], ...articles]);
@@ -367,6 +389,8 @@ await concordance.write(outputs, (lemma, morph) => {
   const lines = [NAMES, PARZIVAL_NAMES].flatMap((names) => Object.hasOwn(names, lemma) ? [names[lemma]!] : []);
   if (lines.length) return [...new Set(lines.map(identification))].join("; ");
   const key = pack.fold(lemma);
+  const own = glossary.get(key);
+  if (own) return glossFor(own, parseMorph(morph).upos);
   const record = records.get(key);
   const entries = wrightOf.get(key);
   const hit = entries ? { entries: { ...record!.entries, wright: ordered(entries, lemma) } } : record;
