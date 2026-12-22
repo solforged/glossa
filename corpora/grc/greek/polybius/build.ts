@@ -1,9 +1,12 @@
 // Builds Polybius for the Ancient Greek reader (corpora/grc/greek/build.ts) as prose (corpora/grc/greek/prose.ts): a work
 // to each book of the Histories of which Paton prints something, from Perseus's Greek, the Loeb's English on
 // LacusCurtius's pages (lib/thayer.ts) and one GLAUx file.
+import type { CollectionBuild } from "../common";
+import { outlinedByChapter } from "../lib/outline";
 import { parseThayer } from "../lib/thayer";
 import { buildProse, proseLemmas, type ProseCollection } from "../prose";
 import { ANNOTATION, mendGreek, PAGE_FIXES } from "./annotation";
+import { HEADINGS } from "./headings";
 import { polybius } from "./site";
 import { BOOKS, englishFile, GLAUX, GREEK } from "./sources";
 
@@ -20,4 +23,7 @@ const POLYBIUS: ProseCollection = {
 };
 
 export const lemmas = (): Promise<Set<string>> => proseLemmas(POLYBIUS);
-export const build = () => buildProse(POLYBIUS);
+export async function build(): Promise<CollectionBuild> {
+  const built = await buildProse(POLYBIUS);
+  return { ...built, works: outlinedByChapter(built.works, HEADINGS) };
+}
