@@ -3,6 +3,7 @@
 // every German reader, these works' among them (wiktionaryKeys).
 import { join } from "node:path";
 import { GERMAN } from "../../../packs/deu/build/reader";
+import { spellingKeys } from "../../../packs/deu/build/wiktionary";
 import { cacheDir, fetchR2Conllu } from "../../../scripts/core/fetch";
 import { readPinned } from "../../../scripts/core/pins";
 import { conlluKeys } from "../../../scripts/core/udpipe-reader";
@@ -14,7 +15,8 @@ export const DATA = join(import.meta.dir, "data");
 
 /** The folded lemmas of the works, as the build normalises them: what the reader needs of Wiktionary. */
 export const wiktionaryKeys = (): Promise<Set<string>> =>
-  conlluKeys(GERMAN, WORK_SLUGS.map((slug) => [slug, join(DATA, "conllu", `${slug}.conllu`)] as const), (w) => [GERMAN.pack.fold(normalizeLemma(w.lemma))]);
+  conlluKeys(GERMAN, WORK_SLUGS.map((slug) => [slug, join(DATA, "conllu", `${slug}.conllu`)] as const),
+    (w) => spellingKeys(GERMAN.pack.fold(normalizeLemma(w.lemma))));
 
 async function main(): Promise<void> {
   const force = process.argv.includes("--force");

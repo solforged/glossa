@@ -18,6 +18,7 @@ export const LEMMA_ALIASES: Readonly<Record<string, string>> = {
   "Zäheit": "Zähigkeit",
   "Kodein": "Codein",
   "Geschichtschreibung": "Geschichtsschreibung",
+  "Grade": "Grad",
   "Abwechselung": "Abwechslung",
   "Akkomodation": "Akkommodation",
   "philantropisch": "philanthropisch",

@@ -287,23 +287,8 @@ export const normalizeLemma = (lemma: string, form?: string, upos?: string): str
   ?? LEMMA_ALIASES[lemma]
   ?? lemma;
 
-/**
- * Older or poetic spelling fallback keys for dictionary lookup only (the displayed lemma stays as normalized).
- * Handles pre-1901 th → t, -iren → -ieren, and poetic syncope variants when Wiktionary lacks the older form.
- */
-export function lookupKeys(foldedKey: string): string[] {
-  const keys = [foldedKey];
-  const modern = foldedKey
-    .replace(/^ue/u, "ü")
-    .replace(/^oe/u, "ö")
-    .replace(/^ae/u, "ä")
-    .replace(/th/gu, "t")
-    .replace(/ey/gu, "ei")
-    .replace(/c(?![hk])(?=[eiäy])/gu, "z")
-    .replace(/c(?![hk])/gu, "k")
-    .replace(/ir(en|end|ung|t|te|ten|ter|tes)$/u, "ier$1");
-  if (modern !== foldedKey) keys.push(modern);
+/** The unsyncopated form of a poetic -gne adjective or noun, for dictionary lookup only (eignen → eigenen). */
+export function unsyncopated(foldedKey: string): string[] {
   const unsync = foldedKey.replace(/([a-zäöü])g(nen|ner|nes|nem|ne)$/u, "$1ge$2");
-  if (unsync !== foldedKey && !keys.includes(unsync)) keys.push(unsync);
-  return keys;
+  return unsync === foldedKey ? [] : [unsync];
 }

@@ -232,6 +232,10 @@ export const LEMMA_ALIASES: Readonly<Record<string, string>> = {
   Smaragdgruben: "Smaragdgrube",
   weiterfliehend: "weiterfliehen",
   Idyllien: "Idylle",
+  Geten: "Gete",
+  Muthe: "Muth",
+  Rathe: "Rath",
+  Thürme: "Thurm",
   // Usener's lower-case nouns and older forms
   stalen: "Gestalt",
   ttergestalen: "Göttergestalt",
@@ -1813,7 +1817,7 @@ export const LEMMA_ALIASES: Readonly<Record<string, string>> = {
   Gestad: "Gestade",
   gesteigern: "steigern",
   gestreiten: "streiten",
-  Get: "Geten",
+  Get: "Gete",
   gewaffneter: "gewaffnet",
   Glausen: "Glause",
   Granz: "Gränze",
@@ -4071,28 +4075,13 @@ const FORM_ALIASES: Readonly<Record<string, string>> = {
   "Reges reg": "reges",
   // Meyer
   "hinwiese hinwieser": "hinweisen",
+  "Grade Grade": "Grad",
+  "Fluthen Fluthen": "Fluth",
+  "Heros Hero": "Heros",
+  "heros Hero": "Heros",
+  "Heroen Hero": "Heros",
+  "heroen Hero": "Heros",
 };
 
 export const normalizeLemma = (lemma: string, form?: string): string =>
   (form !== undefined ? FORM_ALIASES[`${form} ${lemma}`] : undefined) ?? LEMMA_ALIASES[lemma] ?? lemma;
-
-/**
- * The modern spelling of a folded 1876/1887 lemma, for dictionary lookup only (the reader shows the lemma as the
- * author spells it): Ue- Oe- Ae- → Ü- Ö- Ä-, th → t, c → k or z, -iren/-irung → -ieren/-ierung, -elung → -lung,
- * Litter- → Liter-, aass → ass (Maass → Maß). Undefined when the spelling is already modern.
- */
-export function modernKey(key: string): string | undefined {
-  const modern = key
-    .replace(/^ue/u, "ü").replace(/^oe/u, "ö").replace(/^ae/u, "ä")
-    .replace(/th/gu, "t")
-    .replace(/c(?![hk])(?=[eiäy])/gu, "z")
-    .replace(/c(?![hk])/gu, "k")
-    .replace(/kk/gu, "k")
-    .replace(/ir(en|end|ung|t|te|ten|ter|tes|bar)$/u, "ier$1")
-    .replace(/elung$/u, "lung")
-    .replace(/niss$/u, "nis")
-    .replace(/(sä|gesa)mmt/gu, "$1mt")
-    .replace(/litter/gu, "liter")
-    .replace(/aass/gu, "ass");
-  return modern === key ? undefined : modern;
-}
