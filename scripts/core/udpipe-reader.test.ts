@@ -73,7 +73,7 @@ describe("udpipeWords foreign-script handling", () => {
     expect([...lemmas.keys()]).toEqual(["begriff", "und"]);
   });
 
-  test("preserves German X abbreviations, embedded Latin, and digits while keeping coverage foreign flags", () => {
+  test("keeps German X abbreviations and embedded Latin clickable and foreign for coverage, and digits plain", () => {
     const conllu = [
       "# unit = u",
       "# par = 1",
@@ -91,10 +91,10 @@ describe("udpipeWords foreign-script handling", () => {
     const table = new AnalysisTable();
     const pieces = udpipeWords(GERMAN, undefined, lemmas).pieces(parsed[0]!.sentences, table);
 
-    expect(pieces).toEqual([["deus", [0]], " ", ["usw.", [1]], " ", ["1848", [2]], "."]);
+    expect(pieces).toEqual([["deus", [0]], " ", ["usw.", [1]], " 1848."]);
     expect(lemmas.get("deus")?.foreign).toBe(true);
     expect(lemmas.get("usw.")?.foreign).toBe(true);
-    expect(lemmas.get("1848")?.foreign).toBe(true);
+    expect(lemmas.has("1848")).toBe(false);
   });
 
   test("leaves embedded Greek plain in French and embedded Latin plain in Russian while keeping mixed-script Russian", () => {
@@ -132,8 +132,8 @@ describe("udpipeWords foreign-script handling", () => {
     const ruLemmas = new Map<string, LemmaRecord>();
     const ruPieces = udpipeWords(RUSSIAN, undefined, ruLemmas)
       .pieces(parseConlluUnit(ruConllu, "u", RUSSIAN.model)[0]!.sentences, ruTable);
-    expect(ruPieces).toEqual(["ultima ratio ", ["α-частица", [0]], " ", ["12-ти", [1]], "."]);
-    expect([...ruLemmas.keys()]).toEqual(["α-частица", "12"]);
+    expect(ruPieces).toEqual(["ultima ratio ", ["α-частица", [0]], " 12-ти."]);
+    expect([...ruLemmas.keys()]).toEqual(["α-частица"]);
 
     expect(isForeignScript("νόμ", GERMAN.letters)).toBe(true);
     expect(isForeignScript("1848", GERMAN.letters)).toBe(false);

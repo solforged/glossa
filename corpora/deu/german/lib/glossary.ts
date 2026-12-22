@@ -1,8 +1,9 @@
 // Corpus glossary for the German classics reader: characters, places, literary/folkloric allusions, and archaic
 // terms in Goethe's Faust I that Wiktionary either omits or does not gloss in their Faustian sense.
-import type { GlossaryItem } from "../../../../scripts/core/glossary";
+import { join } from "node:path";
+import { type GlossaryItem, readGlossaryJsonl } from "../../../../scripts/core/glossary";
 
-export const GLOSSARY: readonly GlossaryItem[] = [
+const HAND: readonly GlossaryItem[] = [
   // Principal figures & spirits
   {
     head: "Faust",
@@ -398,3 +399,6 @@ export const GLOSSARY: readonly GlossaryItem[] = [
     gloss: "to track down, scent out, spy out",
   },
 ];
+
+/** The reader's own terms above, and the words of Faust that Wiktionary lacks (glossary.jsonl). */
+export const GLOSSARY: readonly GlossaryItem[] = [...HAND, ...readGlossaryJsonl(join(import.meta.dir, "glossary.jsonl"))];

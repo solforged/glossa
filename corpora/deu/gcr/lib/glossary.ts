@@ -1,8 +1,9 @@
 // Corpus-specific philosophical, political, and historical glossary for the Conservative Revolution edition: covers
 // Weimar-era concepts, authorial coinages, and compounds across Moeller van den Bruck, Jünger, Freyer, and Spengler.
-import type { GlossaryItem } from "../../../../scripts/core/glossary";
+import { join } from "node:path";
+import { type GlossaryItem, readGlossaryJsonl } from "../../../../scripts/core/glossary";
 
-export const GLOSSARY: readonly GlossaryItem[] = [
+const HAND: readonly GlossaryItem[] = [
   // Moeller van den Bruck — Der preußische Stil & Das dritte Reich
   {
     head: "Preußentum",
@@ -8103,3 +8104,6 @@ export const GLOSSARY: readonly GlossaryItem[] = [
     gloss: "in particular, especially (archaic literary adverb)",
   },
 ];
+
+/** The reader's own terms above, and the names and compounds that Wiktionary lacks (data/glossary.jsonl). */
+export const GLOSSARY: readonly GlossaryItem[] = [...HAND, ...readGlossaryJsonl(join(import.meta.dir, "../data/glossary.jsonl"))];

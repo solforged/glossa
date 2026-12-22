@@ -4,6 +4,8 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { SAGAS, WORKS, type WorkDef } from "./catalog";
 import { Concordance, Outputs, ROOT, statsLine } from "../../../scripts/core/outputs";
+import { buildGlossary, glossFor, readGlossaryJsonl } from "../../../scripts/core/glossary";
+import LEMMA_ALIASES from "./lemma-aliases.json";
 import { suffixEntry, zoegaFits, zoegaGrammarPattern } from "../../../packs/non/dictionaries";
 import { fold } from "../../../packs/non/spelling";
 import { describeMorph } from "../../../packs/non/morph";
@@ -280,6 +282,16 @@ const works: Work[] = [];
 /** Collects a work's lemmas, their classes and the names among them. */
 function record(work: Work): void {
   works.push(work);
+  // Faults of the annotation and the tagger: a form or a variant spelling given as the lemma. A value ending in a word
+  // class ("standa VERB") corrects that too; a key ending in one renames that class alone. Replaced in place, since the
+  // rows' words point into this table.
+  const aliases: Readonly<Record<string, string | undefined>> = LEMMA_ALIASES;
+  for (const [i, [lemma, morph, ...rest]] of work.analyses.entries()) {
+    const alias = aliases[`${lemma}\t${parseMorph(morph).upos}`] ?? aliases[lemma];
+    if (!alias) continue;
+    const [, to, upos] = /^(.*?)(?: ([A-Z]+))?$/u.exec(alias)!;
+    work.analyses[i] = [to!, upos ?? morph, ...rest] as (typeof work.analyses)[number];
+  }
   for (const a of work.analyses) {
     usedLemmas.add(a[0]);
     paradigms.use(a);
@@ -599,6 +611,11 @@ for (const lemma of usedLemmas) {
   }
 }
 const records = new Map([...shards].map(([k, hit]) => [k, shardRecord(hit)]));
+// The words the dictionaries leave without a meaning for their class, or lack.
+const glossary = buildGlossary(readGlossaryJsonl(join(import.meta.dir, "glossary.jsonl")), fold, "edda glossary");
+for (const [k, { article }] of glossary) {
+  records.set(k, { ...records.get(k), entries: { glossary: [article], ...records.get(k)?.entries } });
+}
 const nameEntries = nameArticles(NAMES, eddaWorks, "non", fold);
 for (const [k, articles] of nameArticles(SAGA_NAMES, sagaWorks, "non", fold)) {
   nameEntries.set(k, [...nameEntries.get(k) ?? [], ...articles]);
@@ -647,6 +664,8 @@ await concordance.write(
   outputs,
   (lemma, morph) => {
     const upos = parseMorph(morph).upos;
+    const own = glossary.get(fold(lemma));
+    if (own) return glossFor(own, upos);
     const suffix = suffixEntry(lemma)?.entries.zoega?.[0]?.sections[0]?.senses?.[0]?.gloss;
     return upos === "PROPN" || suffix ? glosses.get(`${lemma}\t${upos}`) ?? ""
       : dictionaryGloss(dictionaryHit(lemma, morph), morph) || glosses.get(`${lemma}\t${upos}`) || "";

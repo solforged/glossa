@@ -9012,7 +9012,7 @@
 {"head":"Geography","pos":"noun","gloss":"English: geography; in Droysen’s Epigonen, Beilage I, in the title of Cunningham’s The Ancient Geography of India (1871)"}
 {"head":"Government","pos":"noun","gloss":"English: government; in Droysen’s Epigonen, Beilage I, in the Selections from the Records of the Bombay Government (new series XLIII, 1857)"}
 {"head":"extraits","pos":"noun","gloss":"French: extracts (masculine plural); in Droysen’s Epigonen, Beilage I, in Notices et extraits (the publication of the Paris Académie), where Berger de Xivrey treats the Alexander romance"}
-{"head":"fort","pos":"abbreviation","gloss":"fort., fortuna; in Droysen’s Epigonen, Beilage I, the Pseudo-Plutarchean De Alexandri fortuna aut virtute (‘de Alex. fort.’)"}
+{"head":"fort","pos":"abbreviation","gloss":"fort., fortuna; in Droysen’s Epigonen, Beilage I, the Pseudo-Plutarchean De Alexandri fortuna aut virtute (‘de Alex. fort.’)","classes":["X"]}
 {"head":"dir","pos":"proper noun","gloss":"dir, in Ras dir, the narrow neck-like spit of land that Droysen identifies with Deire; in Droysen’s Epigonen, Beilage I"}
 {"head":"dr","pos":"abbreviation","gloss":"dr., French droite, ‘right’; in Droysen’s Epigonen, Beilage I, in Mionnet’s description of a coin of Alinda, ‘touchant de la main dr. son vêtement’"}
 {"head":"fluv","pos":"abbreviation","gloss":"fluv., fluviis; in Droysen’s Epigonen, Beilage I, the Pseudo-Plutarchean De fluviis (‘de fluv.’), on the rivers, which names Arbelus as founder of Arbela"}
@@ -9585,7 +9585,7 @@
 {"head":"Oecon","pos":"abbreviation","gloss":"Oecon(omica): the pseudo-Aristotelian Oeconomica, cited (II. 33) for Alexander’s command to Cleomenes to found a city at Pharos and move the trading place from Canobus; in Droysen’s Epigonen, Beilage I"}
 {"head":"Osrh.","pos":"abbreviation","gloss":"Osrh(oena): Theophilus Siegfried Bayer’s Historia Osrhoena et Edessena (1734); in Droysen’s Epigonen, Beilage I"}
 {"head":"Malakia","pos":"proper noun","gloss":"Georg von Malakia (George of Malakia), cited through Bayer’s Historia Osrhoena for the report that the purest and most elegant of the three Syriac dialects was spoken at Edessa; in Droysen’s Epigonen, Beilage I"}
-{"head":"NO.","pos":"abbreviation","gloss":"NO.: north-east (Nordost); in Droysen’s Epigonen, Beilage I"}
+{"head":"NO.","pos":"abbreviation","gloss":"NO.: north-east (Nordost); in Droysen’s Epigonen, Beilage I","classes":["PROPN","NOUN","ADV"]}
 {"head":"Mŭ","pos":"proper noun","gloss":"Mŭ (in Mŭ-kŭ-lü), the Chinese rendering of the Greek Mukri, a name Droysen’s correspondent cites as the family name of the princes of the Jen-jen (Juan-juan), who ruled around the Lop Nor steppe lake; in Droysen’s Epigonen, Beilage I"}
 {"head":"Mukri","pos":"proper noun","gloss":"Mukri, a brave people trained in the gymnasia, next to the Ogor, in Theophylact’s account of Taugast and Chubdan, the cities which Alexander is said to have founded; equated with the Chinese Mŭ-kŭ-lü; in Droysen’s Epigonen, Beilage I"}
 {"head":"Ogor","pos":"proper noun","gloss":"Ogor, people on the river Til (‘the black river’ of the Turks), in Theophylact’s account of the Scythian lands; the Uigurs (Ugur) of the Chinese, living north-east of the Jen-jen near the Celestial Mountains; in Droysen’s Epigonen, Beilage I"}
@@ -10560,3 +10560,2253 @@
 {"head":"Dyn","pos":"abbreviation","gloss":"Dynastie, dynasty"}
 {"head":"Denkm","pos":"abbreviation","gloss":"Denkmäler, monuments; in citations often Lepsius’s Denkmäler aus Aegypten und Aethiopien"}
 {"head":"Kilom","pos":"abbreviation","gloss":"Kilometer, kilometer"}
+{"head":"fort","pos":"particle","gloss":"on, forth, away (wirkt fort, goes on working)","classes":["PART","ADV","ADP"]}
+{"head":"Fort","pos":"noun","gloss":"fort","classes":["NOUN"]}
+{"head":"no.","pos":"foreign word","gloss":"French: number","classes":["X"]}
+{"head":"en","pos":"name","gloss":"French: in, as in levée en masse"}
+{"head":"J.","pos":"name","gloss":"J., initial; also Journal in titles"}
+{"head":"Re","pos":"name","gloss":"Re (Ra), the Egyptian sun god"}
+{"head":"Pa","pos":"name","gloss":"Egyptian pa: the; Pa-mer, a city’s name"}
+{"head":"nuter","pos":"name","gloss":"Egyptian netjer: god"}
+{"head":"la","pos":"name","gloss":"French or Italian: the"}
+{"head":"of","pos":"name","gloss":"English: of"}
+{"head":"Zl","pos":"foreign word","gloss":"line (Zl. Zeile)"}
+{"head":"Aeg","pos":"name","gloss":"Egypt, Egyptian (Aeg. Aegypten, ägyptisch)"}
+{"head":"Habu","pos":"name","gloss":"(Medinet) Habu, temple site at Thebes"}
+{"head":"Sinaihalbinsel","pos":"name","gloss":"Sinai peninsula"}
+{"head":"elft","pos":"adjective","gloss":"eleventh"}
+{"head":"Pun","pos":"name","gloss":"Punt, land on the Red Sea coast of Africa"}
+{"head":"Chem","pos":"name","gloss":"Khem (Min), god identified with Pan"}
+{"head":"l’","pos":"name","gloss":"French or Italian: the"}
+{"head":"Denderatempel","pos":"name","gloss":"temple of Dendera"}
+{"head":"Louvre","pos":"name","gloss":"the Louvre museum in Paris"}
+{"head":"cf.","pos":"foreign word","gloss":"compare (Latin confer)"}
+{"head":"neb","pos":"name","gloss":"Egyptian neb: lord; all, every"}
+{"head":"Rec.","pos":"name","gloss":"Recueil (Rec. French: collection)"}
+{"head":"the","pos":"determiner","gloss":"English: the"}
+{"head":"d'","pos":"name","gloss":"French or Italian: of"}
+{"head":"Amenemha","pos":"name","gloss":"Amenemhat, name of kings and officials of the Middle Kingdom"}
+{"head":"le","pos":"name","gloss":"French or Italian: the"}
+{"head":"hierogl","pos":"adjective","gloss":"hieroglyphisch (hieroglyphic)"}
+{"head":"X.","pos":"name","gloss":"X, Roman numeral ten (book or volume)"}
+{"head":"äg","pos":"name","gloss":"ägyptisch (Egyptian)"}
+{"head":"altäg","pos":"adjective","gloss":"altägyptisch (ancient Egyptian)"}
+{"head":"memphitisch","pos":"adjective","gloss":"of Memphis"}
+{"head":"Soraechus","pos":"name","gloss":"Soraechus, a magistrate in the novel"}
+{"head":"Tefnacht","pos":"name","gloss":"Tefnakht, king of Sais"}
+{"head":"Elkab","pos":"name","gloss":"El Kab, the ancient Nekheb"}
+{"head":"Horusmythus","pos":"name","gloss":"myth of Horus"}
+{"head":"Pi'anchi","pos":"name","gloss":"Piankhi (Piye), Ethiopian conqueror of Egypt"}
+{"head":"Qadesch","pos":"name","gloss":"Kadesh, city on the Orontes"}
+{"head":"Rhodus","pos":"name","gloss":"Rhodes"}
+{"head":"Südgrenze","pos":"noun","gloss":"southern frontier"}
+{"head":"Amenemhat","pos":"name","gloss":"Amenemhat, name of kings and officials of the Middle Kingdom"}
+{"head":"Chipiez","pos":"name","gloss":"Chipiez, French historian of ancient architecture"}
+{"head":"Spr","pos":"noun","gloss":"language (Spr. Sprache)"}
+{"head":"sur","pos":"name","gloss":"French: on, about"}
+{"head":"T’","pos":"name","gloss":"T’, a sound in the transliteration of Egyptian"}
+{"head":"Aahmes","pos":"name","gloss":"Ahmose, Egyptian officer and king"}
+{"head":"Aegypt","pos":"name","gloss":"Egypt; Aegypt. for ägyptisch"}
+{"head":"antäopolitisch","pos":"name","gloss":"of Antaeopolis"}
+{"head":"Birch","pos":"name","gloss":"Samuel Birch, English Egyptologist"}
+{"head":"Derkyllis","pos":"name","gloss":"Dercyllis, heroine of a lost Greek novel"}
+{"head":"Faijum","pos":"name","gloss":"the Faiyum, oasis district west of the Nile"}
+{"head":"Kallirrhoë","pos":"name","gloss":"Callirhoe, heroine of Chariton’s novel"}
+{"head":"Königstitel","pos":"noun","gloss":"royal title"}
+{"head":"l'","pos":"name","gloss":"French or Italian: the"}
+{"head":"Ovid","pos":"name","gloss":"Ovid, Roman poet"}
+{"head":"Parthenius","pos":"name","gloss":"Parthenius, Greek poet"}
+{"head":"Schardana","pos":"name","gloss":"Sherden, a sea people serving as mercenaries"}
+{"head":"stromaufwärts","pos":"adverb","gloss":"upstream"}
+{"head":"Apries","pos":"name","gloss":"Apries, king of the Twenty-sixth Dynasty"}
+{"head":"Ausschmückung","pos":"noun","gloss":"embellishment"}
+{"head":"Bokchoris","pos":"name","gloss":"Bocchoris, king of the Twenty-fourth Dynasty"}
+{"head":"Chariton","pos":"name","gloss":"Chariton, Greek novelist"}
+{"head":"Dinias","pos":"name","gloss":"Dinias, a character in a Greek novel"}
+{"head":"Epiphi","pos":"name","gloss":"Epiphi, eleventh month of the Egyptian year"}
+{"head":"Ro","pos":"name","gloss":"Ro, a quarry (Tura) near Memphis"}
+{"head":"Schet","pos":"name","gloss":"Shedet, Egyptian name of Crocodilopolis"}
+{"head":"Schu","pos":"name","gloss":"Shu, god of the air"}
+{"head":"Siut","pos":"name","gloss":"Siut (Asyut), city of Middle Egypt"}
+{"head":"Antef","pos":"name","gloss":"Antef (Intef), name of kings of the Eleventh Dynasty"}
+{"head":"Chabas","pos":"name","gloss":"François Chabas, French Egyptologist"}
+{"head":"Hekataeus","pos":"name","gloss":"Hecataeus, early Greek historian and geographer"}
+{"head":"Makara","pos":"name","gloss":"Maatkare, throne name of Queen Hatshepsut"}
+{"head":"Merenre","pos":"name","gloss":"Merenre, king of the Sixth Dynasty"}
+{"head":"Mörissee","pos":"name","gloss":"Lake Moeris in the Faiyum"}
+{"head":"Naharain","pos":"name","gloss":"Naharin, land of the two rivers (Mesopotamia)"}
+{"head":"neunzehnt","pos":"adjective","gloss":"nineteenth"}
+{"head":"Nilufer","pos":"noun","gloss":"bank of the Nile"}
+{"head":"nº.","pos":"foreign word","gloss":"number (nº.)"}
+{"head":"Pap","pos":"noun","gloss":"papyrus (Pap.)"}
+{"head":"Petrie","pos":"name","gloss":"Flinders Petrie, English archaeologist"}
+{"head":"Schech","pos":"name","gloss":"Sheikh, in place names"}
+{"head":"Scheschonq","pos":"name","gloss":"Sheshonq, name of Libyan kings of Egypt"}
+{"head":"Seni","pos":"name","gloss":"Seni, Egyptian name of Esna"}
+{"head":"Theodorus","pos":"name","gloss":"Theodorus (Prodromus), Byzantine writer"}
+{"head":"ägypt","pos":"adjective","gloss":"ägyptisch (Egyptian)"}
+{"head":"Ameni","pos":"name","gloss":"Ameni, Egyptian personal name"}
+{"head":"Amu","pos":"name","gloss":"Amu, Egyptian name for Asiatics"}
+{"head":"Anu","pos":"name","gloss":"On, Egyptian name of Heliopolis"}
+{"head":"Aphroditopolis","pos":"name","gloss":"Aphroditopolis, city of Aphrodite (Hathor)"}
+{"head":"Beni","pos":"name","gloss":"Beni (Suef, Hasan), in Arabic place names"}
+{"head":"Birket","pos":"name","gloss":"Arabic: lake (Birket el-Qurun)"}
+{"head":"Busiris","pos":"name","gloss":"Busiris, “house of Osiris”, a city"}
+{"head":"Chafre","pos":"name","gloss":"Khafre (Chephren), king of the Fourth Dynasty"}
+{"head":"Colonnade","pos":"noun","gloss":"colonnade"}
+{"head":"Edfuer","pos":"name","gloss":"of Edfu"}
+{"head":"Eustathius","pos":"name","gloss":"Eustathius, Byzantine scholar"}
+{"head":"Festfeier","pos":"noun","gloss":"festival celebration"}
+{"head":"ib","pos":"foreign word","gloss":"in the same place (Latin ib.)"}
+{"head":"Knemon","pos":"name","gloss":"Cnemon, a character in Heliodorus"}
+{"head":"Luqsor","pos":"name","gloss":"Luxor, temple at Thebes"}
+{"head":"Mentuhotep","pos":"name","gloss":"Mentuhotep, name of kings of the Eleventh Dynasty"}
+{"head":"Necheb","pos":"name","gloss":"Nekheb (Nekhbet), goddess of the south"}
+{"head":"Ohmann","pos":"name","gloss":"C. L. Ohmann, lithographer"}
+{"head":"Revillout","pos":"name","gloss":"Eugène Revillout, French Egyptologist and demotic scholar"}
+{"head":"Rutenu","pos":"name","gloss":"Retenu, Egyptian name for Syria and Palestine"}
+{"head":"Sebakhotep","pos":"name","gloss":"Sobekhotep, name of kings of the Middle Kingdom"}
+{"head":"Sokar","pos":"name","gloss":"Sokar, god of the dead at Memphis"}
+{"head":"Staatensystem","pos":"noun","gloss":"system of states"}
+{"head":"un","pos":"name","gloss":"French: a"}
+{"head":"voranstehend","pos":"adjective","gloss":"preceding"}
+{"head":"Zauberformel","pos":"noun","gloss":"magic spell"}
+{"head":"Astraeus","pos":"name","gloss":"Astraeus, a character in a Greek novel"}
+{"head":"chent","pos":"name","gloss":"Egyptian khent: foreland, front"}
+{"head":"Kriegerkaste","pos":"noun","gloss":"warrior caste"}
+{"head":"Meroë","pos":"name","gloss":"Meroe, capital of the Ethiopian kingdom"}
+{"head":"Nechen","pos":"name","gloss":"Nekhen, city opposite El Kab"}
+{"head":"Notitia","pos":"name","gloss":"Latin: Notitia dignitatum, Roman register of offices"}
+{"head":"Oststadt","pos":"noun","gloss":"eastern part of the city"}
+{"head":"Panopolis","pos":"name","gloss":"Panopolis, city of Pan (Akhmim)"}
+{"head":"Plato","pos":"name","gloss":"Plato, Greek philosopher"}
+{"head":"Regierungsdauer","pos":"noun","gloss":"length of a reign"}
+{"head":"Regierungsjahr","pos":"noun","gloss":"regnal year"}
+{"head":"Sechet","pos":"name","gloss":"Sekhmet, lioness goddess of Memphis"}
+{"head":"Semite","pos":"noun","gloss":"Semite"}
+{"head":"Tanuatamon","pos":"name","gloss":"Tanutamon, last Ethiopian king of Egypt"}
+{"head":"Todtenbuch","pos":"noun","gloss":"Book of the Dead"}
+{"head":"Amonsstadt","pos":"noun","gloss":"city of Amun (Thebes)"}
+{"head":"Antonini","pos":"name","gloss":"Latin: of Antoninus (Itinerarium Antonini)"}
+{"head":"Chemmis","pos":"name","gloss":"Chemmis, city and floating island"}
+{"head":"Chetakönig","pos":"name","gloss":"king of the Hittites"}
+{"head":"Chunsu","pos":"name","gloss":"Khonsu, moon god of Thebes"}
+{"head":"entgegenziehen","pos":"verb","gloss":"to march against"}
+{"head":"Fajum","pos":"name","gloss":"the Faiyum, oasis district west of the Nile"}
+{"head":"Festkalender","pos":"noun","gloss":"calendar of festivals"}
+{"head":"Gesch.","pos":"noun","gloss":"history (Gesch. Geschichte)"}
+{"head":"Greisenalter","pos":"noun","gloss":"old age"}
+{"head":"manethonisch","pos":"adjective","gloss":"of Manetho, Egyptian historian"}
+{"head":"Meidum","pos":"name","gloss":"Meidum, pyramid site"}
+{"head":"Memnonium","pos":"noun","gloss":"Memnonium, Greek name of a Theban funerary temple"}
+{"head":"Namensschreibung","pos":"noun","gloss":"writing of a name"}
+{"head":"Semne","pos":"name","gloss":"Semna, fortress on the Nile in Nubia"}
+{"head":"Tentyra","pos":"name","gloss":"Tentyra, Greek name of Dendera"}
+{"head":"Teti","pos":"name","gloss":"Teti, first king of the Sixth Dynasty"}
+{"head":"Tharsia","pos":"name","gloss":"Tharsia, daughter in the romance of Apollonius of Tyre"}
+{"head":"uel","pos":"name","gloss":"Latin vel: or"}
+{"head":"vorerwähnt","pos":"adjective","gloss":"aforementioned"}
+{"head":"Wiedemann","pos":"name","gloss":"Alfred Wiedemann, German Egyptologist"}
+{"head":"Alterth","pos":"name","gloss":"antiquity (Alterth. Alterthum)"}
+{"head":"Amarna","pos":"name","gloss":"(Tell el-)Amarna, Akhenaten’s capital"}
+{"head":"Amsi","pos":"name","gloss":"Amsu (Min), god of Panopolis"}
+{"head":"Apollinopolis","pos":"name","gloss":"Apollinopolis, Greek name of Edfu"}
+{"head":"bahari","pos":"name","gloss":"(Deir el-)Bahari, temple of Hatshepsut at Thebes"}
+{"head":"chetitisch","pos":"adjective","gloss":"Hittite"}
+{"head":"Districtschef","pos":"noun","gloss":"district chief"}
+{"head":"Erbauer","pos":"noun","gloss":"builder"}
+{"head":"hesp","pos":"name","gloss":"Egyptian hesp: nome, district"}
+{"head":"Kus","pos":"name","gloss":"Kush, Nubia"}
+{"head":"Oxyrynchos","pos":"name","gloss":"Oxyrhynchus, city of Middle Egypt"}
+{"head":"Phamenoth","pos":"name","gloss":"Phamenoth, seventh month of the Egyptian year"}
+{"head":"Philetas","pos":"name","gloss":"Philetas of Cos, Alexandrian poet"}
+{"head":"Philostratus","pos":"name","gloss":"Philostratus, Greek writer"}
+{"head":"Schasu","pos":"name","gloss":"Shasu, Egyptian name for Bedouin"}
+{"head":"sechi","pos":"name","gloss":"Egyptian sekhi"}
+{"head":"Steinblock","pos":"noun","gloss":"block of stone"}
+{"head":"Städteliste","pos":"noun","gloss":"list of cities"}
+{"head":"t'","pos":"name","gloss":"a particle in the transliteration of Egyptian"}
+{"head":"Tempelanlage","pos":"noun","gloss":"temple complex"}
+{"head":"Urmaterie","pos":"noun","gloss":"primordial matter"}
+{"head":"Wüstengebirge","pos":"noun","gloss":"desert mountains"}
+{"head":"Young","pos":"name","gloss":"Thomas Young, English decipherer"}
+{"head":"Abu","pos":"name","gloss":"Abu (Simbel), temple site in Nubia"}
+{"head":"Assuaner","pos":"name","gloss":"of Aswan"}
+{"head":"Assur","pos":"name","gloss":"Assyria"}
+{"head":"Bauinschrift","pos":"noun","gloss":"building inscription"}
+{"head":"d’","pos":"foreign word","gloss":"French or Italian: of"}
+{"head":"Erträgnis","pos":"noun","gloss":"yield, produce"}
+{"head":"Felsengrab","pos":"noun","gloss":"rock tomb"}
+{"head":"G'ebel","pos":"name","gloss":"Arabic: mountain (Gebel Silsila)"}
+{"head":"Grabkammer","pos":"noun","gloss":"burial chamber"}
+{"head":"Harmachis","pos":"name","gloss":"Harmakhis, “Horus on the horizon”"}
+{"head":"Harris","pos":"name","gloss":"(Papyrus) Harris, great papyrus of Ramses III"}
+{"head":"Illahun","pos":"name","gloss":"El Lahun, pyramid site by the Faiyum"}
+{"head":"Jamblich","pos":"name","gloss":"Iamblichus, Greek writer of a novel"}
+{"head":"Kahi","pos":"name","gloss":"Kahi, a divine child"}
+{"head":"Kataraktengebiet","pos":"noun","gloss":"cataract region"}
+{"head":"kgl","pos":"name","gloss":"royal (kgl. königlich)"}
+{"head":"Königsliste","pos":"noun","gloss":"list of kings"}
+{"head":"Nebukadnezar","pos":"name","gloss":"Nebuchadnezzar, king of Babylon"}
+{"head":"Nilschwelle","pos":"noun","gloss":"rise of the Nile"}
+{"head":"nub","pos":"name","gloss":"Egyptian nub: gold"}
+{"head":"Nubier","pos":"noun","gloss":"Nubian"}
+{"head":"Oberschatzmeister","pos":"noun","gloss":"chief treasurer"}
+{"head":"Oroondates","pos":"name","gloss":"Oroondates, satrap of Egypt in Heliodorus"}
+{"head":"Osorkon","pos":"name","gloss":"Osorkon, name of Libyan kings"}
+{"head":"parva","pos":"name","gloss":"Latin: small"}
+{"head":"phönikisch","pos":"adjective","gloss":"Phoenician"}
+{"head":"Privatleute","pos":"noun","gloss":"private people"}
+{"head":"quod","pos":"adverb","gloss":"Latin: which"}
+{"head":"Qurnah","pos":"name","gloss":"Qurna, village on the west bank of Thebes"}
+{"head":"rä","pos":"name","gloss":"Ra, as an element of royal names"}
+{"head":"saitisch","pos":"name","gloss":"of Sais, Saite"}
+{"head":"Sanctissimum","pos":"name","gloss":"holy of holies"}
+{"head":"Thronname","pos":"noun","gloss":"throne name"}
+{"head":"Todtenpriester","pos":"noun","gloss":"funerary priest"}
+{"head":"Unas","pos":"name","gloss":"Unas, last king of the Fifth Dynasty"}
+{"head":"Uräusschlange","pos":"noun","gloss":"uraeus serpent"}
+{"head":"Westgrenze","pos":"noun","gloss":"western frontier"}
+{"head":"Abusir","pos":"name","gloss":"Abusir, pyramid site"}
+{"head":"Chnumu","pos":"name","gloss":"Khnum, ram god"}
+{"head":"Chäremon","pos":"name","gloss":"Chaeremon, Egyptian priest and Greek writer"}
+{"head":"Civilverwaltung","pos":"noun","gloss":"civil administration"}
+{"head":"fasc.","pos":"adjective","gloss":"fascicle (fasc.)"}
+{"head":"Grote'sche","pos":"name","gloss":"Grote’s (publishing house)"}
+{"head":"Hassan","pos":"name","gloss":"(Beni) Hasan, rock tombs in Middle Egypt"}
+{"head":"Ha’","pos":"name","gloss":"Ha’-, first part of the name Hatshepsut"}
+{"head":"Hieroglyphenentzifferung","pos":"noun","gloss":"decipherment of the hieroglyphs"}
+{"head":"hochverdient","pos":"adjective","gloss":"highly deserving"}
+{"head":"Khargeh","pos":"name","gloss":"Kharga, oasis of the western desert"}
+{"head":"kriegsgefangen","pos":"verb","gloss":"taken prisoner of war"}
+{"head":"Krokodilopolis","pos":"name","gloss":"Crocodilopolis, capital of the Faiyum"}
+{"head":"Lichtgottheit","pos":"noun","gloss":"god of light"}
+{"head":"Mitregent","pos":"noun","gloss":"co-regent"}
+{"head":"Moerissee","pos":"name","gloss":"Lake Moeris in the Faiyum"}
+{"head":"mu","pos":"name","gloss":"Egyptian mu: water"}
+{"head":"Naville","pos":"name","gloss":"Édouard Naville, Swiss Egyptologist"}
+{"head":"Noph","pos":"name","gloss":"Noph, biblical name of Memphis or Napata"}
+{"head":"Ostgrenze","pos":"noun","gloss":"eastern frontier"}
+{"head":"Phöniker","pos":"noun","gloss":"Phoenician"}
+{"head":"Ptolemäos","pos":"name","gloss":"Ptolemy, king of Egypt"}
+{"head":"Regierungszeit","pos":"noun","gloss":"reign"}
+{"head":"Reichsreligion","pos":"noun","gloss":"state religion"}
+{"head":"Sanctuarium","pos":"noun","gloss":"sanctuary"}
+{"head":"Sanherib","pos":"name","gloss":"Sennacherib, king of Assyria"}
+{"head":"Sep","pos":"name","gloss":"Sep, the eighteenth nome of Upper Egypt"}
+{"head":"Sethostempel","pos":"name","gloss":"temple of Seti"}
+{"head":"Silberhaus","pos":"noun","gloss":"silver house, treasury"}
+{"head":"Stadtherrscher","pos":"noun","gloss":"ruler of a city"}
+{"head":"Tempelbezirk","pos":"noun","gloss":"temple precinct"}
+{"head":"Verwaltungsbeamte","pos":"noun","gloss":"administrative official"}
+{"head":"Vicomte","pos":"name","gloss":"viscount"}
+{"head":"Vorsetzung","pos":"noun","gloss":"prefixing"}
+{"head":"Vte","pos":"name","gloss":"Vte: vicomte, viscount"}
+{"head":"Wandfläche","pos":"noun","gloss":"wall surface"}
+{"head":"weichlich","pos":"adjective","gloss":"soft, effeminate"}
+{"head":"zusammenschmelzen","pos":"verb","gloss":"to melt away, dwindle"}
+{"head":"zusammenströmen","pos":"verb","gloss":"to stream together"}
+{"head":"änch","pos":"name","gloss":"Egyptian ankh: life, to live"}
+{"head":"Abwerfung","pos":"noun","gloss":"dropping, loss (of a sound)"}
+{"head":"ac","pos":"conjunction","gloss":"Latin: and"}
+{"head":"Ala","pos":"name","gloss":"Latin ala: a cavalry unit"}
+{"head":"altägypt","pos":"adjective","gloss":"altägyptisch (ancient Egyptian)"}
+{"head":"Angriffspunkt","pos":"noun","gloss":"point of attack"}
+{"head":"Apisstier","pos":"noun","gloss":"Apis bull"}
+{"head":"Apopi","pos":"name","gloss":"Apophis, Hyksos king"}
+{"head":"Banville","pos":"name","gloss":"de Banville, photographer of Egyptian monuments"}
+{"head":"Benihassan","pos":"name","gloss":"Beni Hasan, rock tombs in Middle Egypt"}
+{"head":"bennu","pos":"name","gloss":"Egyptian benu: the phoenix"}
+{"head":"Catal","pos":"name","gloss":"catalogue (Catal.)"}
+{"head":"cher","pos":"name","gloss":"Egyptian kher: under"}
+{"head":"Chetiter","pos":"noun","gloss":"Hittite"}
+{"head":"Chnemhotep","pos":"name","gloss":"Khnumhotep, a nomarch buried at Beni Hasan"}
+{"head":"CIG","pos":"name","gloss":"CIG: Corpus Inscriptionum Graecarum"}
+{"head":"ent","pos":"name","gloss":"Egyptian enti: who, which is"}
+{"head":"Euhemerus","pos":"name","gloss":"Euhemerus, Greek writer who explained gods as men"}
+{"head":"Gaulist","pos":"noun","gloss":"list of nomes"}
+{"head":"Götterscepter","pos":"noun","gloss":"divine sceptre"}
+{"head":"Hafenplatz","pos":"noun","gloss":"harbour, port"}
+{"head":"Handelsstaat","pos":"noun","gloss":"trading state"}
+{"head":"haru","pos":"name","gloss":"Egyptian heru: day"}
+{"head":"Hermonthis","pos":"name","gloss":"Hermonthis, city south of Thebes"}
+{"head":"Hochhebung","pos":"noun","gloss":"lifting up"}
+{"head":"Hülfesendung","pos":"noun","gloss":"sending of help"}
+{"head":"Ideogramm","pos":"noun","gloss":"ideogram, sign standing for a word"}
+{"head":"Jambulus","pos":"name","gloss":"Iambulus, author of a Greek utopian voyage"}
+{"head":"Kanopus","pos":"name","gloss":"Canopus, city near Alexandria"}
+{"head":"Mantinias","pos":"name","gloss":"Mantinias, a character in a Greek novel"}
+{"head":"Mechir","pos":"name","gloss":"Mechir, a town; also the sixth Egyptian month"}
+{"head":"Megiddo","pos":"name","gloss":"Megiddo, fortress town in Palestine"}
+{"head":"Mentiu","pos":"name","gloss":"Mentiu, Egyptian name for the Bedouin of Sinai"}
+{"head":"Mons","pos":"name","gloss":"Latin: mountain (Mons Porphyrites)"}
+{"head":"Neferkare","pos":"name","gloss":"Neferkare, a throne name"}
+{"head":"Nephthys","pos":"name","gloss":"Nephthys, sister of Isis"}
+{"head":"Nordsyrien","pos":"name","gloss":"northern Syria"}
+{"head":"Photogr","pos":"noun","gloss":"photographisch (Photogr. photographic)"}
+{"head":"Ptahhotep","pos":"name","gloss":"Ptahhotep, official of the Old Kingdom"}
+{"head":"Pursta","pos":"name","gloss":"Peleset (Philistines), a sea people"}
+{"head":"Pyr","pos":"name","gloss":"pyramid texts (Pyr.)"}
+{"head":"Ruinenstätte","pos":"noun","gloss":"site of ruins"}
+{"head":"Rückwand","pos":"noun","gloss":"back wall"}
+{"head":"Seb","pos":"name","gloss":"Geb, the earth god"}
+{"head":"sen","pos":"name","gloss":"Egyptian sen: they, their"}
+{"head":"Sturmbock","pos":"noun","gloss":"battering ram"}
+{"head":"Söldnerheer","pos":"noun","gloss":"army of mercenaries"}
+{"head":"Tebu","pos":"name","gloss":"Djeba, Egyptian name of Edfu"}
+{"head":"Thyamis","pos":"name","gloss":"Thyamis, a robber chief in Heliodorus"}
+{"head":"Trümmerstätte","pos":"noun","gloss":"field of ruins"}
+{"head":"Weststadt","pos":"noun","gloss":"western part of the city"}
+{"head":"wohlgeordnet","pos":"adjective","gloss":"well ordered"}
+{"head":"Wüstengebiet","pos":"noun","gloss":"desert region"}
+{"head":"äm","pos":"name","gloss":"Egyptian am: in"}
+{"head":"än","pos":"name","gloss":"Egyptian an: a particle"}
+{"head":"Africanus","pos":"name","gloss":"(Julius) Africanus, early Christian chronographer"}
+{"head":"Astapus","pos":"name","gloss":"Astapus, a tributary of the Nile"}
+{"head":"Bersche","pos":"name","gloss":"El Bersheh, tombs in Middle Egypt"}
+{"head":"Boccaccio","pos":"name","gloss":"Giovanni Boccaccio"}
+{"head":"Caire","pos":"name","gloss":"French: Cairo"}
+{"head":"Cairo","pos":"name","gloss":"Cairo"}
+{"head":"Charu","pos":"name","gloss":"Kharu, Egyptian name for Palestine and its people"}
+{"head":"Chnumhotep","pos":"name","gloss":"Khnumhotep, a nomarch buried at Beni Hasan"}
+{"head":"Chunsutempel","pos":"noun","gloss":"temple of Khonsu"}
+{"head":"Cilicien","pos":"name","gloss":"Cilicia, in southern Asia Minor"}
+{"head":"dans","pos":"name","gloss":"French: in"}
+{"head":"Deltastadt","pos":"noun","gloss":"city of the Delta"}
+{"head":"ebendaselbst","pos":"adverb","gloss":"in the same place"}
+{"head":"Em.","pos":"name","gloss":"Emmanuel (Em.)"}
+{"head":"enti","pos":"name","gloss":"Egyptian enti: who, which is"}
+{"head":"Eucharistos","pos":"name","gloss":"Eucharistos, “the gracious”, title of a Ptolemy"}
+{"head":"Fruchtland","pos":"noun","gloss":"fertile land"}
+{"head":"Gauliste","pos":"noun","gloss":"list of nomes"}
+{"head":"Gaumünze","pos":"noun","gloss":"coin of a nome"}
+{"head":"Gipsabguss","pos":"noun","gloss":"plaster cast"}
+{"head":"Grabschrift","pos":"noun","gloss":"tomb inscription"}
+{"head":"Grabstele","pos":"noun","gloss":"grave stela"}
+{"head":"Handelspolitik","pos":"noun","gloss":"trade policy"}
+{"head":"Hanu","pos":"name","gloss":"Hanu, a god honoured with hymns"}
+{"head":"Hermesianax","pos":"name","gloss":"Hermesianax, Greek elegiac poet"}
+{"head":"Herrschsucht","pos":"noun","gloss":"lust for power"}
+{"head":"Heruscha","pos":"name","gloss":"Heriu-sha, “dwellers on the sand”, Bedouin"}
+{"head":"Hierogrammat","pos":"noun","gloss":"sacred scribe"}
+{"head":"Histor","pos":"noun","gloss":"historisch (Histor. historical)"}
+{"head":"hypostyl","pos":"adjective","gloss":"hypostyle, with a roof on columns"}
+{"head":"Höhenzug","pos":"noun","gloss":"ridge of hills"}
+{"head":"Karkamisch","pos":"name","gloss":"Carchemish, city on the Euphrates"}
+{"head":"Lautzeichen","pos":"noun","gloss":"phonetic sign"}
+{"head":"Leibwache","pos":"noun","gloss":"bodyguard"}
+{"head":"Leukon","pos":"name","gloss":"Leucon, a slave in Chariton"}
+{"head":"Lobpreisung","pos":"noun","gloss":"praise"}
+{"head":"Mafek","pos":"name","gloss":"Egyptian mafek: turquoise or malachite"}
+{"head":"Maschauascha","pos":"name","gloss":"Meshwesh, a Libyan people"}
+{"head":"Meh.t.uer","pos":"name","gloss":"Mehet-weret, the great flood, a cow goddess"}
+{"head":"Menat","pos":"name","gloss":"Menat (Khufu), town of the nurse of Khufu"}
+{"head":"Menkaure","pos":"name","gloss":"Menkaure (Mycerinus), king of the Fourth Dynasty"}
+{"head":"neugegründet","pos":"adjective","gloss":"newly founded"}
+{"head":"oberäg","pos":"noun","gloss":"oberägyptisch (Upper Egyptian)"}
+{"head":"Opfergabe","pos":"noun","gloss":"offering"}
+{"head":"Originalgrösse","pos":"noun","gloss":"original size"}
+{"head":"Pianchi","pos":"name","gloss":"Piankhi (Piye), name of Ethiopian and Theban rulers"}
+{"head":"Piehl","pos":"name","gloss":"Karl Piehl, Swedish Egyptologist"}
+{"head":"Pithom","pos":"name","gloss":"Pithom, “house of Tum”, a Delta city"}
+{"head":"pomphaft","pos":"adjective","gloss":"pompous, splendid"}
+{"head":"Prodromus","pos":"name","gloss":"(Theodorus) Prodromus, Byzantine writer"}
+{"head":"Qasr","pos":"name","gloss":"Arabic: castle, in place names"}
+{"head":"Qeb","pos":"name","gloss":"Geb, the earth god"}
+{"head":"Ramesside","pos":"noun","gloss":"Ramesside, king of the family of Ramses"}
+{"head":"Saqqara","pos":"name","gloss":"Saqqara, cemetery of Memphis"}
+{"head":"Saïs","pos":"name","gloss":"Sais, city of the western Delta"}
+{"head":"Schweinfurth","pos":"name","gloss":"Georg Schweinfurth, German explorer"}
+{"head":"Sechem","pos":"name","gloss":"Sekhem, city of the Delta"}
+{"head":"Senda","pos":"name","gloss":"Sened, early king of the Second Dynasty"}
+{"head":"Serapeum","pos":"name","gloss":"Serapeum, temple and burial vaults of the Apis bulls"}
+{"head":"Somaliküste","pos":"name","gloss":"Somali coast"}
+{"head":"sous","pos":"preposition","gloss":"French: under"}
+{"head":"Sphinxallee","pos":"noun","gloss":"avenue of sphinxes"}
+{"head":"Steinpyramide","pos":"noun","gloss":"stone pyramid"}
+{"head":"Streitigkeit","pos":"noun","gloss":"dispute, quarrel"}
+{"head":"Städtegründung","pos":"noun","gloss":"founding of cities"}
+{"head":"suten","pos":"name","gloss":"Egyptian suten: king, royal"}
+{"head":"Südspitze","pos":"noun","gloss":"southern tip"}
+{"head":"Transportschiff","pos":"noun","gloss":"transport ship"}
+{"head":"Tumilat","pos":"name","gloss":"(Wadi) Tumilat, valley leading east from the Delta"}
+{"head":"Uabu","pos":"name","gloss":"Uabu, the nineteenth nome of Upper Egypt"}
+{"head":"uat","pos":"name","gloss":"Egyptian uadj: green"}
+{"head":"voranliegend","pos":"adjective","gloss":"preceding, lying before"}
+{"head":"Wilkinson","pos":"name","gloss":"J. G. Wilkinson, English Egyptologist"}
+{"head":"Wüstenland","pos":"noun","gloss":"desert land"}
+{"head":"zurücktreiben","pos":"verb","gloss":"to drive back"}
+{"head":"Abusimbel","pos":"name","gloss":"Abu Simbel, rock temple in Nubia"}
+{"head":"Achmim","pos":"name","gloss":"Akhmim, the ancient Panopolis"}
+{"head":"and","pos":"conjunction","gloss":"English: and"}
+{"head":"Antimachus","pos":"name","gloss":"Antimachus of Colophon, Greek poet"}
+{"head":"kanaanäisch","pos":"adjective","gloss":"Canaanite"}
+{"head":"Arsinoë","pos":"name","gloss":"Arsinoë, queen of Egypt and the city named for her"}
+{"head":"Assyrerkönig","pos":"noun","gloss":"king of Assyria"}
+{"head":"Astaboras","pos":"name","gloss":"Astaboras, the river Atbara"}
+{"head":"Athribis","pos":"name","gloss":"Athribis, city of the Delta"}
+{"head":"Att","pos":"foreign word","gloss":"Attic (Att.)"}
+{"head":"Bah'r","pos":"name","gloss":"Arabic bahr: river"}
+{"head":"Barkal","pos":"name","gloss":"Gebel Barkal, sacred mountain near Napata"}
+{"head":"bemerklich","pos":"adjective","gloss":"noticeable"}
+{"head":"betiteln","pos":"adjective","gloss":"to entitle"}
+{"head":"Brit","pos":"name","gloss":"British (Brit.)"}
+{"head":"Byblis","pos":"name","gloss":"Byblis, girl of Greek legend"}
+{"head":"Canopus","pos":"name","gloss":"Canopus, city near Alexandria"}
+{"head":"Cha","pos":"name","gloss":"Kha, an Egyptian name"}
+{"head":"Chaleb","pos":"name","gloss":"Aleppo"}
+{"head":"Chenes","pos":"name","gloss":"Khenes, the twenty-second nome"}
+{"head":"cheper","pos":"name","gloss":"Egyptian kheper: to become"}
+{"head":"Cohors","pos":"name","gloss":"Latin: cohort"}
+{"head":"Dahschur","pos":"name","gloss":"Dahshur, pyramid site south of Saqqara"}
+{"head":"Decennium","pos":"noun","gloss":"decade"}
+{"head":"Denkmälerstätte","pos":"noun","gloss":"site of monuments"}
+{"head":"Dep","pos":"name","gloss":"Dep, part of the city of Buto"}
+{"head":"dignitatum","pos":"name","gloss":"Latin: of offices (Notitia dignitatum)"}
+{"head":"Diorit","pos":"name","gloss":"diorite, a hard dark stone"}
+{"head":"Dryas","pos":"name","gloss":"Dryas, a shepherd in Daphnis and Chloe"}
+{"head":"dêr","pos":"name","gloss":"Arabic deir: monastery"}
+{"head":"Erment","pos":"name","gloss":"Armant, the ancient Hermonthis"}
+{"head":"Firdusi","pos":"name","gloss":"Firdausi, Persian epic poet"}
+{"head":"Gauzeichen","pos":"noun","gloss":"emblem of a nome"}
+{"head":"Hapi","pos":"name","gloss":"Hapi, the Nile as a god"}
+{"head":"Heerführer","pos":"noun","gloss":"army commander"}
+{"head":"Hipponon","pos":"name","gloss":"Hipponon, city of Middle Egypt"}
+{"head":"hochragend","pos":"adjective","gloss":"towering, tall"}
+{"head":"hochstrebend","pos":"adjective","gloss":"high-aspiring"}
+{"head":"Hofbeamte","pos":"noun","gloss":"court official"}
+{"head":"Hommel","pos":"name","gloss":"Fritz Hommel, German orientalist"}
+{"head":"Innenansicht","pos":"noun","gloss":"interior view"}
+{"head":"Itinerarium","pos":"name","gloss":"Latin: itinerary, road book"}
+{"head":"Kab","pos":"name","gloss":"(El) Kab, the ancient Nekheb"}
+{"head":"Kampfplatz","pos":"noun","gloss":"battlefield"}
+{"head":"Kaufherr","pos":"noun","gloss":"merchant prince"}
+{"head":"Königsfolge","pos":"noun","gloss":"succession of kings"}
+{"head":"Königspapyrus","pos":"name","gloss":"royal papyrus, list of kings"}
+{"head":"Lapidarschrift","pos":"noun","gloss":"lapidary capitals"}
+{"head":"Latopolis","pos":"name","gloss":"Latopolis (Esna)"}
+{"head":"manifestieren","pos":"verb","gloss":"to manifest"}
+{"head":"mittelägyptisch","pos":"adjective","gloss":"of Middle Egypt"}
+{"head":"Mutterstadt","pos":"noun","gloss":"mother city"}
+{"head":"nachgesetzt","pos":"adjective","gloss":"placed after"}
+{"head":"nef","pos":"name","gloss":"Egyptian nef: his"}
+{"head":"Nilinsel","pos":"noun","gloss":"island in the Nile"}
+{"head":"Nordvölker","pos":"noun","gloss":"northern peoples"}
+{"head":"Pechenu","pos":"name","gloss":"Pekhenu, a canal of the Delta"}
+{"head":"peristyl","pos":"adjective","gloss":"peristyle, surrounded by columns"}
+{"head":"Perserherrschaft","pos":"noun","gloss":"Persian rule"}
+{"head":"Phiops","pos":"name","gloss":"Phiops (Pepi), king of the Old Kingdom"}
+{"head":"Pietschmann","pos":"name","gloss":"Richard Pietschmann, German orientalist"}
+{"head":"Pinozem","pos":"name","gloss":"Pinedjem, high priest and king at Thebes"}
+{"head":"Pylonenpaar","pos":"noun","gloss":"pair of pylons"}
+{"head":"Qurn","pos":"name","gloss":"(Birket el-)Qurun, lake of the Faiyum"}
+{"head":"Rechtstitel","pos":"noun","gloss":"legal title"}
+{"head":"Reichshauptstadt","pos":"noun","gloss":"capital of the empire"}
+{"head":"Reitermacht","pos":"noun","gloss":"force of cavalry"}
+{"head":"Riesenbau","pos":"noun","gloss":"gigantic structure"}
+{"head":"Sallier","pos":"name","gloss":"(Papyrus) Sallier"}
+{"head":"Sargon","pos":"name","gloss":"Sargon, king of Assyria"}
+{"head":"sche","pos":"name","gloss":"Egyptian shemsu: followers"}
+{"head":"Sculpturenschmuck","pos":"noun","gloss":"sculptural decoration"}
+{"head":"Sebennytos","pos":"name","gloss":"Sebennytus, city of the Delta"}
+{"head":"sic","pos":"foreign word","gloss":"Latin: thus, so written"}
+{"head":"Sostratus","pos":"name","gloss":"Sostratus, father of Clitophon’s beloved family"}
+{"head":"Stadtgott","pos":"noun","gloss":"god of a city"}
+{"head":"Strategenwahl","pos":"noun","gloss":"election of the generals"}
+{"head":"Tanite","pos":"noun","gloss":"Tanite, of the dynasty of Tanis"}
+{"head":"Tehenu","pos":"name","gloss":"Tehenu, a Libyan people"}
+{"head":"Terrassentempel","pos":"noun","gloss":"terraced temple"}
+{"head":"Tes","pos":"name","gloss":"Tes (Hor), a nome of Upper Egypt"}
+{"head":"Thinis","pos":"name","gloss":"This, home of the first dynasties"}
+{"head":"to","pos":"name","gloss":"end of the name Sie-jen-to, a Turkic people"}
+{"head":"une","pos":"determiner","gloss":"French: a"}
+{"head":"Verlagsbuchhandlung","pos":"name","gloss":"publishing house"}
+{"head":"Vorhalle","pos":"noun","gloss":"porch, entrance hall"}
+{"head":"Winterwende","pos":"noun","gloss":"winter solstice"}
+{"head":"wohlerhalten","pos":"adjective","gloss":"well preserved"}
+{"head":"Zaru","pos":"name","gloss":"Zaru (Sile), frontier fortress of the eastern Delta"}
+{"head":"zurückeilen","pos":"verb","gloss":"to hurry back"}
+{"head":"zurücksenden","pos":"verb","gloss":"to send back"}
+{"head":"ä.","pos":"foreign word","gloss":"ähnliches, the like (ä.)"}
+{"head":"äg.","pos":"adjective","gloss":"ägyptisch (Egyptian)"}
+{"head":"Égypte","pos":"name","gloss":"French: Egypt"}
+{"head":"anch","pos":"name","gloss":"Egyptian ankh: life"}
+{"head":"Antäus","pos":"noun","gloss":"Antaeus, giant of Greek myth"}
+{"head":"archäolog","pos":"adjective","gloss":"archäologisch (archaeological)"}
+{"head":"Aristaenetus","pos":"name","gloss":"Aristaenetus, Greek writer of love letters"}
+{"head":"Askalon","pos":"name","gloss":"Ascalon, city of Palestine"}
+{"head":"Assasif","pos":"name","gloss":"Asasif, valley in the Theban cemetery"}
+{"head":"Aufeinanderfolge","pos":"noun","gloss":"succession"}
+{"head":"aufleben","pos":"verb","gloss":"to revive, come to life again"}
+{"head":"Ausmalung","pos":"noun","gloss":"colouring in detail"}
+{"head":"Aussenmauer","pos":"noun","gloss":"outer wall"}
+{"head":"Berenice","pos":"name","gloss":"Berenice, queen of Egypt"}
+{"head":"Besa","pos":"name","gloss":"Bes, a dwarf god"}
+{"head":"Bigeh","pos":"name","gloss":"Biga, island beside Philae"}
+{"head":"Bonaparte","pos":"name","gloss":"Bonaparte (Napoleon)"}
+{"head":"chet","pos":"name","gloss":"Egyptian khet: body"}
+{"head":"Colossalstatue","pos":"noun","gloss":"colossal statue"}
+{"head":"Cyrene","pos":"name","gloss":"Cyrene, Greek city in Libya"}
+{"head":"Deda","pos":"name","gloss":"Deda, a chief lector priest"}
+{"head":"Edfou","pos":"name","gloss":"French: Edfu"}
+{"head":"Edom","pos":"name","gloss":"Edom, land south of the Dead Sea"}
+{"head":"Einkleidung","pos":"noun","gloss":"outward dress, form"}
+{"head":"Einwicklung","pos":"noun","gloss":"wrapping"}
+{"head":"Felsenthal","pos":"noun","gloss":"rocky valley"}
+{"head":"Generalkarte","pos":"noun","gloss":"general map"}
+{"head":"Hamat","pos":"name","gloss":"Hamath, city of Syria"}
+{"head":"Hauptort","pos":"noun","gloss":"chief town"}
+{"head":"Heerhaufen","pos":"noun","gloss":"body of troops"}
+{"head":"heh","pos":"name","gloss":"Egyptian heh: eternity"}
+{"head":"heimeilen","pos":"verb","gloss":"to hurry home"}
+{"head":"Herakleopolit","pos":"noun","gloss":"king or man of Heracleopolis"}
+{"head":"hernehmen","pos":"verb","gloss":"to take from"}
+{"head":"hinaufreichen","pos":"verb","gloss":"to reach up"}
+{"head":"hinaufziehen","pos":"verb","gloss":"to march up"}
+{"head":"Hochfeld","pos":"noun","gloss":"high ground, upland"}
+{"head":"Hofhaltung","pos":"noun","gloss":"court household"}
+{"head":"Hofu","pos":"name","gloss":"Edfu under its old name"}
+{"head":"Horapollon","pos":"name","gloss":"Horapollo, author of a treatise on hieroglyphs"}
+{"head":"Horusauge","pos":"name","gloss":"eye of Horus"}
+{"head":"hotep","pos":"name","gloss":"Egyptian hotep: peace, offering"}
+{"head":"Hou","pos":"name","gloss":"Hu (Diospolis Parva)"}
+{"head":"Hrihor","pos":"name","gloss":"Herihor, high priest of Amun who became king"}
+{"head":"Josephus","pos":"name","gloss":"Josephus, Jewish historian"}
+{"head":"Kaiserherrschaft","pos":"noun","gloss":"imperial rule"}
+{"head":"Kapitäl","pos":"noun","gloss":"capital of a column"}
+{"head":"Knickpyramide","pos":"noun","gloss":"Bent Pyramid"}
+{"head":"kosmogonisch","pos":"adjective","gloss":"concerning the origin of the world"}
+{"head":"Kumme","pos":"name","gloss":"Kumma, fortress facing Semna"}
+{"head":"Königsschild","pos":"noun","gloss":"royal cartouche"}
+{"head":"Königstafel","pos":"noun","gloss":"table of kings"}
+{"head":"Lauth","pos":"name","gloss":"F. J. Lauth, German Egyptologist"}
+{"head":"lebensvoll","pos":"adjective","gloss":"full of life"}
+{"head":"Lichtwesen","pos":"noun","gloss":"being of light"}
+{"head":"Lieblein","pos":"name","gloss":"Lieblein, Norwegian Egyptologist"}
+{"head":"Localgott","pos":"noun","gloss":"local god"}
+{"head":"Namret","pos":"name","gloss":"Nimlot (Nimrod), Libyan name"}
+{"head":"Negerstamm","pos":"noun","gloss":"Negro tribe"}
+{"head":"Nilthalbewohner","pos":"noun","gloss":"dweller in the Nile valley"}
+{"head":"Nofert","pos":"name","gloss":"Nofret, a noble lady of the Old Kingdom"}
+{"head":"Nubi","pos":"name","gloss":"Nubi, Egyptian name of Ombos"}
+{"head":"Nunu","pos":"name","gloss":"Nun, the primeval water as a god"}
+{"head":"Oenone","pos":"name","gloss":"Oenone, nymph loved by Paris"}
+{"head":"Opfertafel","pos":"noun","gloss":"offering table"}
+{"head":"Ostufer","pos":"noun","gloss":"eastern bank"}
+{"head":"Paher","pos":"name","gloss":"Paheri, a nomarch of El Kab"}
+{"head":"pehu","pos":"name","gloss":"Egyptian pehu: marshland"}
+{"head":"pen","pos":"name","gloss":"Egyptian pen: this"}
+{"head":"Perring","pos":"name","gloss":"J. S. Perring, English engineer who surveyed the pyramids"}
+{"head":"Pharaonenresidenz","pos":"noun","gloss":"residence of the Pharaoh"}
+{"head":"Pianchiinschrift","pos":"noun","gloss":"inscription of Piankhi"}
+{"head":"Provinzialhauptstadt","pos":"noun","gloss":"provincial capital"}
+{"head":"Provinzialheiligthum","pos":"noun","gloss":"provincial sanctuary"}
+{"head":"Ptolemäerherrschaft","pos":"noun","gloss":"rule of the Ptolemies"}
+{"head":"Ptulmis","pos":"name","gloss":"Ptulmis, the Egyptian form of Ptolemy"}
+{"head":"Qemt","pos":"name","gloss":"Kemet, “the Black Land”, Egypt"}
+{"head":"Ramsestempel","pos":"name","gloss":"temple of Ramses"}
+{"head":"Ramseszeit","pos":"noun","gloss":"age of the Ramses kings"}
+{"head":"Redesieh","pos":"name","gloss":"Redesiya, station on the desert road"}
+{"head":"Regierungsantritt","pos":"noun","gloss":"accession to the throne"}
+{"head":"Rhampsinit","pos":"name","gloss":"Rhampsinitus, legendary king of Herodotus"}
+{"head":"Ruddedet","pos":"name","gloss":"Ruddedet, mother of three kings in a tale"}
+{"head":"Sahure","pos":"name","gloss":"Sahure, king of the Fifth Dynasty"}
+{"head":"Schenkungsurkunde","pos":"noun","gloss":"deed of gift"}
+{"head":"Schreibkunst","pos":"noun","gloss":"art of writing"}
+{"head":"Schriftsystem","pos":"noun","gloss":"system of writing"}
+{"head":"sinaitisch","pos":"name","gloss":"of Sinai"}
+{"head":"Spielerei","pos":"noun","gloss":"trifling, game"}
+{"head":"Städtename","pos":"noun","gloss":"name of a town"}
+{"head":"Säulensaal","pos":"noun","gloss":"pillared hall"}
+{"head":"Südende","pos":"noun","gloss":"southern end"}
+{"head":"t.","pos":"foreign word","gloss":"French tome: volume"}
+{"head":"Taha","pos":"name","gloss":"Taha, an old town name"}
+{"head":"tanitisch","pos":"name","gloss":"of Tanis, Tanite"}
+{"head":"Tarkuu","pos":"name","gloss":"Tarqu, Assyrian form of Taharqa"}
+{"head":"Temi","pos":"name","gloss":"Egyptian temi: town"}
+{"head":"Theodosius","pos":"name","gloss":"Theodosius, Roman emperor"}
+{"head":"Transactions","pos":"name","gloss":"English: Transactions (of a learned society)"}
+{"head":"Tuka","pos":"name","gloss":"Tuka, the Egyptian name of Antaeopolis"}
+{"head":"Tunip","pos":"name","gloss":"Tunip, city in northern Syria"}
+{"head":"Tuthmosis","pos":"name","gloss":"Thutmose, king of the Eighteenth Dynasty"}
+{"head":"typhonisch","pos":"adjective","gloss":"belonging to Typhon (Seth)"}
+{"head":"Uauat","pos":"name","gloss":"Wawat, a part of Nubia"}
+{"head":"uit","pos":"particle","gloss":"Egyptian word in a transliterated text"}
+{"head":"umschwärmen","pos":"verb","gloss":"to swarm around"}
+{"head":"ungefährdet","pos":"adjective","gloss":"free from danger"}
+{"head":"unkriegerisch","pos":"adjective","gloss":"unwarlike"}
+{"head":"Verkehrsstrasse","pos":"noun","gloss":"route of communication"}
+{"head":"Waffenbündnis","pos":"noun","gloss":"alliance of arms"}
+{"head":"Weisheitsspruch","pos":"noun","gloss":"wise saying"}
+{"head":"Westreich","pos":"noun","gloss":"western kingdom"}
+{"head":"Wüstenterrain","pos":"noun","gloss":"desert country"}
+{"head":"Zahi","pos":"name","gloss":"Djahi, Egyptian name for coastal Syria"}
+{"head":"Zeitbestimmung","pos":"noun","gloss":"indication of date"}
+{"head":"Zugvieh","pos":"noun","gloss":"draught cattle"}
+{"head":"ägyptologisch","pos":"adjective","gloss":"Egyptological"}
+{"head":"är","pos":"noun","gloss":"Egyptian ar: then, now"}
+{"head":"abd","pos":"name","gloss":"Arabic abd: servant (Sheikh Abd el-Qurna)"}
+{"head":"Aburoasch","pos":"name","gloss":"Abu Roash, pyramid site north of Giza"}
+{"head":"Aeschylus","pos":"name","gloss":"Aeschylus, Greek tragedian"}
+{"head":"ahe","pos":"name","gloss":"Egyptian ahe, as in To-ahe (the Farafra oasis)"}
+{"head":"Akani","pos":"name","gloss":"Akani, an Egyptian place name"}
+{"head":"Amonstempel","pos":"noun","gloss":"temple of Amun"}
+{"head":"Anastasi","pos":"name","gloss":"(Papyrus) Anastasi"}
+{"head":"Arhes","pos":"name","gloss":"Arihesnefer, a lion god"}
+{"head":"Aschmunen","pos":"name","gloss":"Ashmunein, the ancient Hermopolis"}
+{"head":"Assa","pos":"name","gloss":"Assa (Isesi), king of the Fifth Dynasty"}
+{"head":"Assarhaddon","pos":"name","gloss":"Esarhaddon, king of Assyria"}
+{"head":"Assurbanipal","pos":"name","gloss":"Ashurbanipal, king of Assyria"}
+{"head":"Atef","pos":"name","gloss":"Atef, name of a nome"}
+{"head":"Ausbiegung","pos":"noun","gloss":"bend"}
+{"head":"Bauarbeit","pos":"noun","gloss":"building work"}
+{"head":"Baugeschichte","pos":"noun","gloss":"building history"}
+{"head":"Beamtenstaat","pos":"noun","gloss":"state run by officials"}
+{"head":"Beduinenstamm","pos":"noun","gloss":"Bedouin tribe"}
+{"head":"Befrachtung","pos":"noun","gloss":"loading with freight"}
+{"head":"British","pos":"name","gloss":"English: British"}
+{"head":"Bruderkrieg","pos":"noun","gloss":"war between brothers"}
+{"head":"ce","pos":"determiner","gloss":"French: this"}
+{"head":"Centralpunkt","pos":"noun","gloss":"central point"}
+{"head":"Ch","pos":"name","gloss":"n. Ch., after Christ (Ch. Christus)"}
+{"head":"Cherheb","pos":"name","gloss":"kher-heb, the lector priest"}
+{"head":"Constantinopel","pos":"name","gloss":"Constantinople"}
+{"head":"Cydippe","pos":"name","gloss":"Cydippe, beloved of Acontius"}
+{"head":"deux","pos":"numeral","gloss":"French: two"}
+{"head":"Dict","pos":"name","gloss":"dictionary (Dict.)"}
+{"head":"Dictionnaire","pos":"name","gloss":"French: dictionary"}
+{"head":"dign","pos":"name","gloss":"dignitatum (dign. Notitia dignitatum)"}
+{"head":"Dionysophanes","pos":"name","gloss":"Dionysophanes, the master in Daphnis and Chloe"}
+{"head":"Dorko","pos":"name","gloss":"Dorco, a cowherd in Daphnis and Chloe"}
+{"head":"Dosikles","pos":"name","gloss":"Dosicles, hero of a Byzantine novel"}
+{"head":"Drosilla","pos":"name","gloss":"Drosilla, heroine of a Byzantine novel"}
+{"head":"Egypt","pos":"name","gloss":"English: Egypt"}
+{"head":"Ehrenbezeugung","pos":"noun","gloss":"mark of honour"}
+{"head":"einhauen","pos":"noun","gloss":"to charge, cut into the enemy"}
+{"head":"Elam","pos":"name","gloss":"Elam, kingdom east of Babylonia"}
+{"head":"epistolographisch","pos":"adjective","gloss":"of letter writing"}
+{"head":"eri","pos":"name","gloss":"second part of the name Deir el-Bahri"}
+{"head":"Erstürmung","pos":"noun","gloss":"storming"}
+{"head":"Feldflur","pos":"noun","gloss":"fields, farmland"}
+{"head":"forterben","pos":"verb","gloss":"to pass down by inheritance"}
+{"head":"François","pos":"name","gloss":"François, a French first name"}
+{"head":"Fremdvolk","pos":"noun","gloss":"foreign people"}
+{"head":"Freudenfest","pos":"noun","gloss":"festival of rejoicing"}
+{"head":"Friedensantrag","pos":"noun","gloss":"proposal of peace"}
+{"head":"Fritsch","pos":"name","gloss":"Fritsch, photographer of the expedition"}
+{"head":"Gauname","pos":"noun","gloss":"name of a nome"}
+{"head":"Gebirgszug","pos":"noun","gloss":"mountain range"}
+{"head":"Gedenktafel","pos":"noun","gloss":"memorial tablet"}
+{"head":"gezieren","pos":"adjective","gloss":"to adorn"}
+{"head":"Gottesverehrung","pos":"noun","gloss":"worship of god"}
+{"head":"Handelsverkehr","pos":"noun","gloss":"trade, commercial traffic"}
+{"head":"Hathortempel","pos":"noun","gloss":"temple of Hathor"}
+{"head":"Heertrompete","pos":"noun","gloss":"war trumpet"}
+{"head":"Hellenicus","pos":"name","gloss":"Hellenicus, a character in the romance of Apollonius"}
+{"head":"herausbilden","pos":"verb","gloss":"to develop, form"}
+{"head":"hermopolitisch","pos":"name","gloss":"of Hermopolis"}
+{"head":"herübernehmen","pos":"verb","gloss":"to take over"}
+{"head":"Hiben","pos":"name","gloss":"Hibis, city in the Kharga oasis"}
+{"head":"hinübersetzen","pos":"verb","gloss":"to ferry across"}
+{"head":"Hippias","pos":"name","gloss":"Hippias, son of Pisistratus"}
+{"head":"Hipponos","pos":"name","gloss":"Hipponos, Greek name of an Egyptian city"}
+{"head":"Hr","pos":"name","gloss":"Mr. (Herr)"}
+{"head":"Hysmine","pos":"name","gloss":"Hysmine, heroine of a Byzantine novel"}
+{"head":"illegitim","pos":"adjective","gloss":"illegitimate"}
+{"head":"Inschrifttafel","pos":"noun","gloss":"inscribed tablet"}
+{"head":"inscriptions","pos":"name","gloss":"French: inscriptions"}
+{"head":"Jahrt","pos":"noun","gloss":"millennium (Jahrt. Jahrtausend)"}
+{"head":"Kalligone","pos":"name","gloss":"Calligone, a character in Achilles Tatius"}
+{"head":"Kaperschiff","pos":"noun","gloss":"privateer"}
+{"head":"Knospenkapitälsäule","pos":"noun","gloss":"column with a bud capital"}
+{"head":"krokodilköpfig","pos":"adjective","gloss":"crocodile-headed"}
+{"head":"Kuft","pos":"name","gloss":"Qift, the ancient Coptos"}
+{"head":"Kymbas","pos":"name","gloss":"Cymbas, a speaker in a dialogue"}
+{"head":"Königsstatue","pos":"noun","gloss":"statue of a king"}
+{"head":"Leibgarde","pos":"noun","gloss":"bodyguard"}
+{"head":"Libanius","pos":"name","gloss":"Libanius, Greek rhetorician"}
+{"head":"Lischt","pos":"name","gloss":"Lisht, pyramid site"}
+{"head":"Lucian","pos":"name","gloss":"Lucian, Greek satirist"}
+{"head":"löwenköpfig","pos":"adjective","gloss":"lion-headed"}
+{"head":"Machtentwicklung","pos":"noun","gloss":"growth of power"}
+{"head":"Menelaites","pos":"name","gloss":"Menelaite (nome)"}
+{"head":"Menzalesee","pos":"name","gloss":"Lake Menzaleh in the Delta"}
+{"head":"Minieh","pos":"name","gloss":"Minya, town of Middle Egypt"}
+{"head":"Mitverschworener","pos":"noun","gloss":"fellow conspirator"}
+{"head":"Mélanges","pos":"name","gloss":"French: miscellany, collected papers"}
+{"head":"Mémoires","pos":"name","gloss":"French: memoirs, transactions"}
+{"head":"nachsenden","pos":"verb","gloss":"to send after"}
+{"head":"Nationalgott","pos":"noun","gloss":"national god"}
+{"head":"Nebuu","pos":"name","gloss":"Nebuu, a goddess"}
+{"head":"Nechent","pos":"name","gloss":"Nekhent, a town of Upper Egypt"}
+{"head":"Nitokris","pos":"name","gloss":"Nitocris, queen of the Old Kingdom in legend"}
+{"head":"nofer","pos":"name","gloss":"Egyptian nofer: beautiful, good"}
+{"head":"Nomoszeichen","pos":"noun","gloss":"emblem of a nome"}
+{"head":"Nordwestspitze","pos":"noun","gloss":"north-western tip"}
+{"head":"nördl","pos":"adjective","gloss":"nördlich (northern, north of)"}
+{"head":"Oberherr","pos":"noun","gloss":"overlord"}
+{"head":"Ombo","pos":"name","gloss":"(Kom) Ombo, the ancient Ombos"}
+{"head":"Ostrand","pos":"noun","gloss":"eastern edge"}
+{"head":"Ostspitze","pos":"noun","gloss":"eastern tip"}
+{"head":"Osymandyas","pos":"name","gloss":"Osymandyas, Greek name for Ramses II"}
+{"head":"Passweg","pos":"noun","gloss":"road over a pass"}
+{"head":"Pathros","pos":"name","gloss":"Pathros, biblical name of Upper Egypt"}
+{"head":"Pelops","pos":"name","gloss":"Pelops, hero of Greek legend"}
+{"head":"Perserzeit","pos":"noun","gloss":"Persian period"}
+{"head":"pes","pos":"name","gloss":"Egyptian word in a place name (Ka-pes)"}
+{"head":"Phaedra","pos":"name","gloss":"Phaedra, wife of Theseus"}
+{"head":"Pharaonenreich","pos":"noun","gloss":"empire of the Pharaohs"}
+{"head":"Philisterstadt","pos":"noun","gloss":"city of the Philistines"}
+{"head":"Porphyrites","pos":"name","gloss":"(Mons) Porphyrites, mountain of porphyry"}
+{"head":"Priesterstaat","pos":"noun","gloss":"state ruled by priests"}
+{"head":"Prisse","pos":"name","gloss":"Prisse d’Avennes, French draughtsman of monuments"}
+{"head":"Pyramidenbau","pos":"noun","gloss":"building of pyramids"}
+{"head":"Pyramids","pos":"name","gloss":"English: pyramids"}
+{"head":"Raubgier","pos":"noun","gloss":"rapacity"}
+{"head":"Restitution","pos":"noun","gloss":"restoration"}
+{"head":"Rhodanthe","pos":"name","gloss":"Rhodanthe, heroine of a Byzantine novel"}
+{"head":"ronpe","pos":"name","gloss":"Egyptian ronpet: year"}
+{"head":"Sat","pos":"noun","gloss":"Saturnalia of Macrobius (Sat.)"}
+{"head":"Schepseskaf","pos":"name","gloss":"Shepseskaf, king of the Fourth Dynasty"}
+{"head":"Schleuderstein","pos":"noun","gloss":"sling stone"}
+{"head":"Schöpfungssage","pos":"noun","gloss":"creation myth"}
+{"head":"Seezug","pos":"noun","gloss":"naval expedition"}
+{"head":"ser","pos":"name","gloss":"Egyptian ser: noble, prince"}
+{"head":"setes","pos":"name","gloss":"Egyptian setes: lifting up"}
+{"head":"Seyffarth","pos":"name","gloss":"Gustav Seyffarth, German scholar who opposed Champollion"}
+{"head":"Siegestafel","pos":"noun","gloss":"victory tablet"}
+{"head":"Siegeszeichen","pos":"noun","gloss":"token of victory, trophy"}
+{"head":"Silsilis","pos":"name","gloss":"Silsilis, sandstone quarries on the Nile"}
+{"head":"Sin","pos":"name","gloss":"Sin, biblical name of Pelusium"}
+{"head":"Soldknecht","pos":"noun","gloss":"mercenary"}
+{"head":"Sonnenstadt","pos":"noun","gloss":"city of the sun"}
+{"head":"Sphinxstrasse","pos":"noun","gloss":"avenue of sphinxes"}
+{"head":"Streitmittel","pos":"noun","gloss":"military resources"}
+{"head":"Sturmschritt","pos":"noun","gloss":"charge at the double"}
+{"head":"Syrerkönig","pos":"noun","gloss":"king of Syria"}
+{"head":"Südreich","pos":"noun","gloss":"southern kingdom"}
+{"head":"Tanent","pos":"name","gloss":"Tanent, a shrine near Memphis"}
+{"head":"Tempelmauer","pos":"noun","gloss":"temple wall"}
+{"head":"Teni","pos":"name","gloss":"Teni, a town identified with This"}
+{"head":"Tiglatpileser","pos":"name","gloss":"Tiglath-pileser, king of Assyria"}
+{"head":"Uazit","pos":"name","gloss":"Uadjet, cobra goddess of Buto"}
+{"head":"Ueberschwemmungszeit","pos":"noun","gloss":"season of the inundation"}
+{"head":"uer","pos":"name","gloss":"Egyptian ur: great"}
+{"head":"vielbewegt","pos":"adjective","gloss":"eventful"}
+{"head":"vol","pos":"foreign word","gloss":"volume"}
+{"head":"vorschreiten","pos":"verb","gloss":"to advance, proceed"}
+{"head":"wasserlos","pos":"adjective","gloss":"waterless"}
+{"head":"weltbeherrschend","pos":"adjective","gloss":"ruling the world"}
+{"head":"Wunderbau","pos":"noun","gloss":"wondrous building"}
+{"head":"Wurfmaschine","pos":"noun","gloss":"engine for hurling missiles"}
+{"head":"Wüstenstrasse","pos":"noun","gloss":"desert road"}
+{"head":"Zeitumstand","pos":"noun","gloss":"circumstance of the times"}
+{"head":"Zoser","pos":"name","gloss":"Djoser, builder of the step pyramid"}
+{"head":"Zurücksetzung","pos":"noun","gloss":"slighting"}
+{"head":"östl","pos":"adjective","gloss":"östlich (eastern, east of)"}
+{"head":"überschütten","pos":"verb","gloss":"to shower, heap upon"}
+{"head":"Achaemenes","pos":"name","gloss":"Achaemenes, a Persian in Heliodorus"}
+{"head":"Achaierstadt","pos":"noun","gloss":"Achaean city"}
+{"head":"achu","pos":"name","gloss":"Egyptian akhet: horizon (Hor-em-akhet)"}
+{"head":"Ackervertheilung","pos":"noun","gloss":"distribution of land"}
+{"head":"Acontius","pos":"name","gloss":"Acontius, lover in Callimachus’ tale"}
+{"head":"Adoration","pos":"noun","gloss":"adoration"}
+{"head":"Aegyptisch","pos":"name","gloss":"the Egyptian language","classes":["PROPN"]}
+{"head":"aegyptisch","pos":"adjective","gloss":"Egyptian (pertaining to Egypt, to the Egyptians or to the Egyptian…","classes":["ADJ"]}
+{"head":"Aethiopenkönig","pos":"noun","gloss":"king of Ethiopia"}
+{"head":"Aian","pos":"name","gloss":"Aian, a mountain range"}
+{"head":"Alciphron","pos":"name","gloss":"Alciphron, Greek writer of fictitious letters"}
+{"head":"Amyrtäos","pos":"name","gloss":"Amyrtaeus, last king of the Twenty-eighth Dynasty"}
+{"head":"Andromeda","pos":"name","gloss":"Andromeda, maiden rescued by Perseus"}
+{"head":"Apsyrtus","pos":"name","gloss":"Apsyrtus, a character in a Greek novel"}
+{"head":"Archistrates","pos":"name","gloss":"Archistrates, king in the romance of Apollonius"}
+{"head":"ari","pos":"name","gloss":"Egyptian ari: wall"}
+{"head":"Aru","pos":"name","gloss":"Aru (Iaru), the fields of the blessed"}
+{"head":"Astylus","pos":"name","gloss":"Astylus, son of Dionysophanes in Daphnis and Chloe"}
+{"head":"Aten","pos":"name","gloss":"Aten, the sun disk worshipped by Akhenaten"}
+{"head":"Athenäus","pos":"name","gloss":"Athenaeus, Greek author of the Deipnosophists"}
+{"head":"Ati","pos":"name","gloss":"Ati, early king"}
+{"head":"Atticus","pos":"name","gloss":"(Herodes) Atticus, wealthy Athenian of Roman times"}
+{"head":"auferbauen","pos":"verb","gloss":"to build up again"}
+{"head":"Ausführlichkeit","pos":"noun","gloss":"fullness of detail"}
+{"head":"Achse","pos":"noun","gloss":"axis"}
+{"head":"Bab","pos":"name","gloss":"Arabic bab: gate (Bab el-Mandeb)"}
+{"head":"Belagerungsmaschine","pos":"noun","gloss":"siege engine"}
+{"head":"Beobachtungshaus","pos":"noun","gloss":"observatory"}
+{"head":"Biahmu","pos":"name","gloss":"Biahmu, ruins in the Faiyum"}
+{"head":"Bildwerk","pos":"noun","gloss":"sculpture, carved image"}
+{"head":"Blemmyer","pos":"noun","gloss":"Blemmyes, a desert people south of Egypt"}
+{"head":"Brunnenstation","pos":"noun","gloss":"station with a well"}
+{"head":"Buhi","pos":"name","gloss":"Buhi, a name in the inscriptions"}
+{"head":"Bundesglied","pos":"noun","gloss":"member of a league"}
+{"head":"cap.","pos":"foreign word","gloss":"chapter (Latin caput)"}
+{"head":"cf","pos":"foreign word","gloss":"compare (Latin confer)"}
+{"head":"Chenu","pos":"name","gloss":"Chenu, Egyptian name of Silsilis"}
+{"head":"Cheopspyramide","pos":"name","gloss":"pyramid of Cheops"}
+{"head":"Chutaten","pos":"name","gloss":"Akhetaten, city of Akhenaten at Amarna"}
+{"head":"Cimone","pos":"name","gloss":"Cimone, the name in Boccaccio’s tale"}
+{"head":"Culturentwickelung","pos":"noun","gloss":"development of civilization"}
+{"head":"Culturwelt","pos":"noun","gloss":"civilized world"}
+{"head":"Cybele","pos":"name","gloss":"Cybele, mother goddess of Asia Minor"}
+{"head":"Damanhur","pos":"name","gloss":"Damanhur, town of the Delta"}
+{"head":"dazwischenliegend","pos":"adjective","gloss":"lying between"}
+{"head":"Dedefre","pos":"name","gloss":"Djedefre, king of the Fourth Dynasty"}
+{"head":"Deltarand","pos":"noun","gloss":"edge of the Delta"}
+{"head":"Drah","pos":"name","gloss":"Dra (Abu’l-Naga), part of the Theban cemetery"}
+{"head":"Droysen","pos":"name","gloss":"J. G. Droysen, historian of Hellenism"}
+{"head":"Efigenia","pos":"name","gloss":"Efigenia, maiden in Boccaccio’s tale"}
+{"head":"Egyptien","pos":"name","gloss":"French: Egyptian"}
+{"head":"Einmündung","pos":"noun","gloss":"confluence, mouth"}
+{"head":"Einzeldarstellung","pos":"noun","gloss":"monograph"}
+{"head":"ergötzlich","pos":"adjective","gloss":"delightful, entertaining"}
+{"head":"Esnetempel","pos":"name","gloss":"temple of Esna"}
+{"head":"Femininalartikel","pos":"noun","gloss":"feminine article"}
+{"head":"Fenchu","pos":"name","gloss":"Fenkhu, Egyptian name for the Phoenicians"}
+{"head":"Festsetzung","pos":"noun","gloss":"establishment, stipulation"}
+{"head":"Feuerpfeil","pos":"noun","gloss":"fire arrow"}
+{"head":"Finanzwesen","pos":"noun","gloss":"public finance"}
+{"head":"Flussübergang","pos":"noun","gloss":"river crossing"}
+{"head":"franç","pos":"name","gloss":"French: française (French)"}
+{"head":"Frohndienst","pos":"noun","gloss":"compulsory labour"}
+{"head":"Gauherr","pos":"noun","gloss":"lord of a nome"}
+{"head":"Gebetsformel","pos":"noun","gloss":"formula of prayer"}
+{"head":"Gebirgsgegend","pos":"noun","gloss":"mountain region"}
+{"head":"Gewaltherrschaft","pos":"noun","gloss":"tyranny"}
+{"head":"Goldstadt","pos":"noun","gloss":"city of gold"}
+{"head":"Grabkapelle","pos":"noun","gloss":"tomb chapel"}
+{"head":"Grundlinie","pos":"noun","gloss":"outline"}
+{"head":"Handelsplatz","pos":"noun","gloss":"trading centre"}
+{"head":"Hauptabtheilung","pos":"noun","gloss":"main division"}
+{"head":"Hauptmoment","pos":"noun","gloss":"chief factor"}
+{"head":"Haupttempel","pos":"noun","gloss":"chief temple"}
+{"head":"Hekatäus","pos":"name","gloss":"Hecataeus, Greek historian"}
+{"head":"Heliodorus","pos":"name","gloss":"Heliodorus, Greek novelist, author of the Aethiopica"}
+{"head":"heliopolitanisch","pos":"adjective","gloss":"of Heliopolis"}
+{"head":"herabkommen","pos":"verb","gloss":"to come down"}
+{"head":"Hermonthites","pos":"name","gloss":"Hermonthite (nome)"}
+{"head":"Herodes","pos":"name","gloss":"Herodes (Atticus)"}
+{"head":"Hertzberg","pos":"name","gloss":"G. F. Hertzberg, German historian"}
+{"head":"Hieracon","pos":"name","gloss":"Hieracon, “city of the hawks”"}
+{"head":"hinabstürzen","pos":"verb","gloss":"to hurl down"}
+{"head":"hinausziehen","pos":"verb","gloss":"to march out"}
+{"head":"hinwegziehen","pos":"verb","gloss":"to draw away"}
+{"head":"Hippodamia","pos":"name","gloss":"Hippodamia, bride of Pelops"}
+{"head":"Hiskia","pos":"name","gloss":"Hezekiah, king of Judah"}
+{"head":"hochbegabt","pos":"adjective","gloss":"highly gifted"}
+{"head":"Holzwerk","pos":"noun","gloss":"timberwork"}
+{"head":"Horussperber","pos":"noun","gloss":"falcon of Horus"}
+{"head":"hun","pos":"name","gloss":"Egyptian hun: youth"}
+{"head":"Huni","pos":"name","gloss":"Huni, last king of the Third Dynasty"}
+{"head":"Ibiu","pos":"name","gloss":"Ibiu, an Egyptian town"}
+{"head":"Inaros","pos":"name","gloss":"Inaros, Libyan leader of a revolt against Persia"}
+{"head":"Innenwand","pos":"noun","gloss":"inner wall"}
+{"head":"Ismaël","pos":"name","gloss":"Ismail, khedive of Egypt"}
+{"head":"Itfu","pos":"name","gloss":"Itfu, Arabic name from the ancient name of Edfu"}
+{"head":"Jahresangabe","pos":"noun","gloss":"indication of the year"}
+{"head":"Jesaia","pos":"name","gloss":"Isaiah"}
+{"head":"Jojaqim","pos":"name","gloss":"Jehoiakim, king of Judah"}
+{"head":"Justi","pos":"name","gloss":"Ferdinand Justi, German orientalist"}
+{"head":"Kaft","pos":"name","gloss":"Keft, Egyptian name of the Phoenicians"}
+{"head":"Keryllus","pos":"name","gloss":"Ceryllus, a figure in a Greek novel"}
+{"head":"Kift","pos":"name","gloss":"Qift, legendary founder of Coptos"}
+{"head":"kopt","pos":"adjective","gloss":"koptisch (kopt. Coptic)"}
+{"head":"Koptites","pos":"noun","gloss":"Coptite (nome)"}
+{"head":"kriegsgewaltig","pos":"adjective","gloss":"mighty in war"}
+{"head":"Kriegsmaterial","pos":"noun","gloss":"war material"}
+{"head":"Krösos","pos":"name","gloss":"Croesus, king of Lydia"}
+{"head":"Kultusstätte","pos":"noun","gloss":"place of worship"}
+{"head":"Königsbuch","pos":"noun","gloss":"Book of Kings"}
+{"head":"Königsreihe","pos":"noun","gloss":"series of kings"}
+{"head":"Labyr","pos":"noun","gloss":"Labyrinth (Labyr. the Labyrinth papyrus)"}
+{"head":"Lamon","pos":"name","gloss":"Lamon, the goatherd in Daphnis and Chloe"}
+{"head":"Landesgott","pos":"noun","gloss":"national god"}
+{"head":"Landkrieg","pos":"noun","gloss":"war on land"}
+{"head":"Langseite","pos":"noun","gloss":"long side"}
+{"head":"Leander","pos":"name","gloss":"Leander, who swam the Hellespont to Hero"}
+{"head":"Letopolis","pos":"name","gloss":"Letopolis, city of the western Delta"}
+{"head":"Literaturwerk","pos":"noun","gloss":"literary work"}
+{"head":"lith","pos":"name","gloss":"lithographisch (lith. lithographic)"}
+{"head":"Lohun","pos":"name","gloss":"El Lahun, pyramid site by the Faiyum"}
+{"head":"Lycoris","pos":"name","gloss":"Lycoris, nurse in the romance of Apollonius"}
+{"head":"Machtfülle","pos":"noun","gloss":"fullness of power"}
+{"head":"Magdolon","pos":"name","gloss":"Magdolon (Migdol), frontier town"}
+{"head":"Manto","pos":"name","gloss":"Manto, daughter of a robber chief in Xenophon of Ephesus"}
+{"head":"Marea","pos":"name","gloss":"Marea, town and district near Lake Mareotis"}
+{"head":"masc.","pos":"name","gloss":"masculine (masc.)"}
+{"head":"meh","pos":"name","gloss":"Egyptian meh: north"}
+{"head":"Melucha","pos":"name","gloss":"Meluhha, Assyrian name for Ethiopia"}
+{"head":"Memphit","pos":"noun","gloss":"man of Memphis"}
+{"head":"Mempi","pos":"name","gloss":"Mempi, a spelling of the name Memphis"}
+{"head":"Menkauhor","pos":"name","gloss":"Menkauhor, king of the Fifth Dynasty"}
+{"head":"Menmen","pos":"name","gloss":"Menmen, “land of the nomads”"}
+{"head":"mitkämpfen","pos":"verb","gloss":"to fight alongside"}
+{"head":"Mitranes","pos":"name","gloss":"Mithranes, a Persian officer in Heliodorus"}
+{"head":"Mittelreihe","pos":"noun","gloss":"middle row"}
+{"head":"Montu","pos":"name","gloss":"Montu, war god of Thebes"}
+{"head":"Myrrha","pos":"name","gloss":"Myrrha, mother of Adonis"}
+{"head":"mä","pos":"name","gloss":"Ma (Maat), element of royal names"}
+{"head":"nat","pos":"name","gloss":"Latin: de natura (deorum)"}
+{"head":"neb.u","pos":"name","gloss":"Egyptian nebu: all"}
+{"head":"Necht","pos":"name","gloss":"Nakht, a nomarch’s son"}
+{"head":"Nehera","pos":"name","gloss":"Nehera, a nomarch of Bersheh"}
+{"head":"Nicomachus","pos":"name","gloss":"Nicomachus of Gerasa, Greek mathematician"}
+{"head":"Nilmessergebäude","pos":"noun","gloss":"Nilometer building"}
+{"head":"Nilschlammziegel","pos":"noun","gloss":"brick of Nile mud"}
+{"head":"noms","pos":"name","gloss":"French: names; nomes"}
+{"head":"Nordende","pos":"noun","gloss":"northern end"}
+{"head":"Nordostecke","pos":"noun","gloss":"north-eastern corner"}
+{"head":"nordsyrisch","pos":"adjective","gloss":"of northern Syria"}
+{"head":"Oberrichter","pos":"noun","gloss":"chief judge"}
+{"head":"Omboi","pos":"name","gloss":"Omboi, Greek name of Ombos"}
+{"head":"Oncken","pos":"name","gloss":"Wilhelm Oncken, German historian"}
+{"head":"Opfertisch","pos":"noun","gloss":"offering table"}
+{"head":"Papyrusrolle","pos":"noun","gloss":"papyrus scroll"}
+{"head":"Partheikampf","pos":"noun","gloss":"party strife"}
+{"head":"Perilaus","pos":"name","gloss":"Perilaus, a citizen in Heliodorus"}
+{"head":"Pharbaethos","pos":"name","gloss":"Pharbaethus, city of the Delta"}
+{"head":"Pierret","pos":"name","gloss":"Paul Pierret, French Egyptologist"}
+{"head":"Polemo","pos":"name","gloss":"Polemo, a writer on antiquities"}
+{"head":"pour","pos":"name","gloss":"French: for"}
+{"head":"Privatmann","pos":"noun","gloss":"private citizen"}
+{"head":"Prosopis","pos":"name","gloss":"Prosopis, island in the Delta"}
+{"head":"Pylonenfront","pos":"noun","gloss":"front of a pylon"}
+{"head":"que","pos":"adverb","gloss":"French: that, only"}
+{"head":"Rames","pos":"name","gloss":"Ramose, official at Thebes"}
+{"head":"Ramessidenzeit","pos":"noun","gloss":"age of the Ramesside kings"}
+{"head":"Reformatorkönig","pos":"noun","gloss":"reformer king"}
+{"head":"Reiterdienst","pos":"noun","gloss":"cavalry service"}
+{"head":"rettungslos","pos":"adjective","gloss":"beyond saving"}
+{"head":"Riel","pos":"name","gloss":"Carl Riel, writer on Egyptian chronology"}
+{"head":"Rohanu","pos":"name","gloss":"Rehanu, Egyptian name of the Hammamat valley"}
+{"head":"rpati","pos":"name","gloss":"Egyptian rpat: hereditary prince"}
+{"head":"Sammelplatz","pos":"noun","gloss":"rallying place"}
+{"head":"Scharuhan","pos":"name","gloss":"Sharuhen, fortress in southern Palestine"}
+{"head":"Schashotep","pos":"name","gloss":"Shas-hotep, town of Upper Egypt"}
+{"head":"Schildname","pos":"noun","gloss":"name in a cartouche"}
+{"head":"Schlachtvieh","pos":"noun","gloss":"cattle for slaughter"}
+{"head":"Schöpfungskraft","pos":"noun","gloss":"creative power"}
+{"head":"schāi","pos":"noun","gloss":"Egyptian shai: a word of a formula"}
+{"head":"Scylla","pos":"name","gloss":"Scylla, sea monster; a poem of that name"}
+{"head":"Sebakemsauf","pos":"name","gloss":"Sobekemsaf, king of the Seventeenth Dynasty"}
+{"head":"Seestaat","pos":"noun","gloss":"maritime state"}
+{"head":"Seitenstück","pos":"noun","gloss":"counterpart"}
+{"head":"Selseleh","pos":"name","gloss":"Silsila, sandstone quarries on the Nile"}
+{"head":"Semut","pos":"name","gloss":"(Tell es-)Semut, a site in the eastern Delta"}
+{"head":"Seneha","pos":"name","gloss":"Sinuhe, hero of an Egyptian tale"}
+{"head":"Senem","pos":"name","gloss":"Senem, island of Biga"}
+{"head":"Setnecht","pos":"name","gloss":"Sethnakht, first king of the Twentieth Dynasty"}
+{"head":"Siegeslauf","pos":"noun","gloss":"victorious course"}
+{"head":"Siwa","pos":"name","gloss":"Siwa, oasis of Ammon"}
+{"head":"Skulpturenschmuck","pos":"noun","gloss":"sculptural decoration"}
+{"head":"Soc.","pos":"name","gloss":"Society (Soc.)"}
+{"head":"Sonnenbarke","pos":"noun","gloss":"solar bark"}
+{"head":"st","pos":"foreign word","gloss":"strophe (st.)"}
+{"head":"Staatsdiener","pos":"noun","gloss":"servant of the state"}
+{"head":"Stadtcommandant","pos":"noun","gloss":"commandant of a city"}
+{"head":"Stadtgouverneur","pos":"noun","gloss":"governor of a city"}
+{"head":"Stadthälfte","pos":"noun","gloss":"half of a city"}
+{"head":"Sykomore","pos":"name","gloss":"sycamore fig"}
+{"head":"Syrerreich","pos":"noun","gloss":"Syrian empire"}
+{"head":"Säulenstadt","pos":"noun","gloss":"city of columns"}
+{"head":"Söldnerfürst","pos":"noun","gloss":"leader of mercenaries"}
+{"head":"Südarabien","pos":"name","gloss":"southern Arabia"}
+{"head":"tef","pos":"name","gloss":"Egyptian tef: father"}
+{"head":"Tefnut","pos":"name","gloss":"Tefnut, goddess of moisture"}
+{"head":"ten","pos":"name","gloss":"Egyptian ten: this"}
+{"head":"tentyritisch","pos":"adjective","gloss":"of Tentyra (Dendera)"}
+{"head":"thatenreich","pos":"adjective","gloss":"rich in deeds"}
+{"head":"Thebae","pos":"name","gloss":"Latin: Thebes"}
+{"head":"Truppencommandant","pos":"noun","gloss":"troop commander"}
+{"head":"Turra","pos":"name","gloss":"Tura, limestone quarries near Cairo"}
+{"head":"Uferland","pos":"noun","gloss":"land along the bank"}
+{"head":"unberücksichtigt","pos":"adjective","gloss":"disregarded"}
+{"head":"unbeschädigt","pos":"adjective","gloss":"undamaged"}
+{"head":"uär","pos":"name","gloss":"as in Hat-uar (Avaris)"}
+{"head":"Verehrungswesen","pos":"noun","gloss":"being that is worshipped"}
+{"head":"vieljährig","pos":"adjective","gloss":"of many years"}
+{"head":"Vollender","pos":"noun","gloss":"one who completes"}
+{"head":"Vorland","pos":"noun","gloss":"foreland"}
+{"head":"Wandeljahr","pos":"noun","gloss":"wandering year of 365 days"}
+{"head":"Wasserfülle","pos":"noun","gloss":"abundance of water"}
+{"head":"Welthändel","pos":"noun","gloss":"affairs of the world"}
+{"head":"weltregierend","pos":"adjective","gloss":"ruling the world"}
+{"head":"wohlbefestigt","pos":"adjective","gloss":"well fortified"}
+{"head":"Zakkari","pos":"name","gloss":"Tjekker, a sea people"}
+{"head":"Zamolxis","pos":"name","gloss":"Zalmoxis, god of the Getae"}
+{"head":"Zawiyet","pos":"name","gloss":"Zawiyet, Arabic: hermitage, in place names"}
+{"head":"Zeitverlust","pos":"noun","gloss":"loss of time"}
+{"head":"Zl.","pos":"noun","gloss":"line, row (Zl. Zeile)"}
+{"head":"Zoan","pos":"name","gloss":"Zoan, biblical name of Tanis"}
+{"head":"Zweitheilung","pos":"noun","gloss":"division into two"}
+{"head":"ät","pos":"name","gloss":"second part of the name Akhenaten (Chu-en-aten)"}
+{"head":"äu","pos":"name","gloss":"as in Ro-au, a quarry"}
+{"head":"égypt","pos":"name","gloss":"French: égyptologique, égyptien (Egyptian)"}
+{"head":"égyptien","pos":"name","gloss":"French: Egyptian"}
+{"head":"absegeln","pos":"verb","gloss":"to sail off"}
+{"head":"Absperrung","pos":"noun","gloss":"closing off"}
+{"head":"Achtstadt","pos":"noun","gloss":"city of the Eight"}
+{"head":"Aegina","pos":"name","gloss":"Aegina, Greek island"}
+{"head":"Aeniane","pos":"name","gloss":"Aenianian, a Thessalian people"}
+{"head":"Aethiopenzeit","pos":"noun","gloss":"period of Ethiopian rule"}
+{"head":"Aetos","pos":"name","gloss":"Aetus, a man’s name"}
+{"head":"Akerblad","pos":"name","gloss":"J. D. Åkerblad, Swedish scholar of demotic"}
+{"head":"Aktenstück","pos":"noun","gloss":"official document"}
+{"head":"Alabastronpolis","pos":"name","gloss":"Alabastronpolis, city of alabaster"}
+{"head":"Allerheiligste","pos":"noun","gloss":"holy of holies"}
+{"head":"allerwenig","pos":"adjective","gloss":"least of all"}
+{"head":"altmakedonisch","pos":"adjective","gloss":"old Macedonian"}
+{"head":"Amenemhebi","pos":"name","gloss":"Amenemheb, an officer of Thutmose III"}
+{"head":"Amenerdas","pos":"name","gloss":"Amenirdis, Ethiopian princess and priestess"}
+{"head":"Amenmeses","pos":"name","gloss":"Amenmesse, king of the Nineteenth Dynasty"}
+{"head":"amenti","pos":"name","gloss":"Egyptian amenti: the west, the underworld"}
+{"head":"Amoriter","pos":"noun","gloss":"Amorite"}
+{"head":"Amtsgeschäft","pos":"noun","gloss":"official business"}
+{"head":"Amtsjahr","pos":"noun","gloss":"year of office"}
+{"head":"Anat","pos":"name","gloss":"Anat, Semitic war goddess"}
+{"head":"Anaugas","pos":"name","gloss":"Anaugas, a Syrian town"}
+{"head":"Anaxagoras","pos":"name","gloss":"Anaxagoras, Greek philosopher"}
+{"head":"anciens","pos":"name","gloss":"French: ancient"}
+{"head":"andringen","pos":"adjective","gloss":"to press upon"}
+{"head":"Androkles","pos":"name","gloss":"Androcles of Amathus"}
+{"head":"anheim","pos":"adjective","gloss":"anheim geben, to leave to"}
+{"head":"Anit","pos":"name","gloss":"Anit, a goddess"}
+{"head":"Anpaar","pos":"noun","gloss":"pair of An figures"}
+{"head":"Anst","pos":"noun","gloss":"institute (Anst. Anstalt)"}
+{"head":"Antinous","pos":"name","gloss":"Antinous, favourite of Hadrian"}
+{"head":"Antäopolites","pos":"noun","gloss":"Antaeopolite (nome)"}
+{"head":"Apet","pos":"name","gloss":"Apet, a goddess of Thebes"}
+{"head":"Apollinopolites","pos":"noun","gloss":"Apollinopolite (nome)"}
+{"head":"archéologie","pos":"name","gloss":"French: archaeology"}
+{"head":"archéologique","pos":"name","gloss":"French: archaeological"}
+{"head":"Arma","pos":"name","gloss":"Arma, a region near Punt"}
+{"head":"Atbara","pos":"name","gloss":"the Atbara, tributary of the Nile"}
+{"head":"Atbu","pos":"name","gloss":"Atbu, old name of Edfu"}
+{"head":"Atf","pos":"name","gloss":"Atef, name of a nome"}
+{"head":"Atfih","pos":"name","gloss":"Atfih, the ancient Aphroditopolis"}
+{"head":"Aufrichtung","pos":"noun","gloss":"setting up"}
+{"head":"ausspinnen","pos":"adjective","gloss":"to spin out"}
+{"head":"ausschiffen","pos":"verb","gloss":"to disembark"}
+{"head":"Autokrator","pos":"name","gloss":"autocrat, emperor"}
+{"head":"Auxumit","pos":"name","gloss":"Axumite"}
+{"head":"avec","pos":"preposition","gloss":"French: with"}
+{"head":"Balsamirung","pos":"noun","gloss":"embalming"}
+{"head":"Barbarenstamm","pos":"noun","gloss":"barbarian tribe"}
+{"head":"Barbarenthum","pos":"noun","gloss":"barbarism"}
+{"head":"Barzos","pos":"name","gloss":"Barzos, a city in a Greek novel"}
+{"head":"Bauthätigkeit","pos":"noun","gloss":"building activity"}
+{"head":"Bechen","pos":"name","gloss":"Bekhen, Egyptian name of a quarry mountain"}
+{"head":"Begriffszeichen","pos":"noun","gloss":"sign for an idea"}
+{"head":"beloben","pos":"verb","gloss":"to praise"}
+{"head":"Benha","pos":"name","gloss":"Benha, town of the Delta"}
+{"head":"Bergbewohner","pos":"noun","gloss":"mountain dweller"}
+{"head":"Bernh","pos":"name","gloss":"Bernhard (Bernh.)"}
+{"head":"besorglich","pos":"adjective","gloss":"worrying"}
+{"head":"blutdürstig","pos":"adjective","gloss":"bloodthirsty"}
+{"head":"Bouriant","pos":"name","gloss":"Urbain Bouriant, French Egyptologist"}
+{"head":"Bryaxes","pos":"name","gloss":"Bryaxes, a commander in Chariton"}
+{"head":"Bubastide","pos":"noun","gloss":"Bubastite, king of the Libyan dynasty"}
+{"head":"Buhlschaft","pos":"noun","gloss":"love affair"}
+{"head":"bundesgenössisch","pos":"adjective","gloss":"allied"}
+{"head":"Burlossee","pos":"name","gloss":"Lake Burlos in the Delta"}
+{"head":"Cella","pos":"noun","gloss":"cella, inner chamber of a temple"}
+{"head":"Cheops","pos":"name","gloss":"Cheops (Khufu), builder of the Great Pyramid"}
+{"head":"Cherau","pos":"name","gloss":"Kher-aha, town near Old Cairo"}
+{"head":"Chmun","pos":"name","gloss":"Khmun, Egyptian name of Hermopolis"}
+{"head":"Chnubis","pos":"name","gloss":"Chnubis, Greek form of Khnum"}
+{"head":"Chrysostomus","pos":"name","gloss":"(Dio) Chrysostom, Greek orator"}
+{"head":"cultu","pos":"noun","gloss":"Latin: with worship"}
+{"head":"Daphnae","pos":"name","gloss":"Daphnae, frontier fortress of the Delta"}
+{"head":"Dapur","pos":"name","gloss":"Dapur, fortress in Galilee"}
+{"head":"Darbringung","pos":"noun","gloss":"offering"}
+{"head":"Ded","pos":"name","gloss":"Djed, a town and pillar sign"}
+{"head":"Dedkare","pos":"name","gloss":"Djedkare, king of the Fifth Dynasty"}
+{"head":"Deltalandschaft","pos":"noun","gloss":"landscape of the Delta"}
+{"head":"Denkmälergruppe","pos":"noun","gloss":"group of monuments"}
+{"head":"Determinativum","pos":"noun","gloss":"determinative, unspoken sign showing the class of a word"}
+{"head":"dgl","pos":"foreign word","gloss":"the like (dergleichen)"}
+{"head":"dictum","pos":"name","gloss":"Latin: said"}
+{"head":"dju","pos":"name","gloss":"Egyptian root dju"}
+{"head":"domicilirt","pos":"adjective","gloss":"domiciled"}
+{"head":"Doppelkrone","pos":"noun","gloss":"double crown of Egypt"}
+{"head":"Dorfschulz","pos":"noun","gloss":"village headman"}
+{"head":"durchbilden","pos":"adjective","gloss":"to train thoroughly"}
+{"head":"Durchmusterung","pos":"noun","gloss":"survey, inspection"}
+{"head":"ebel","pos":"name","gloss":"as in G’ebel: Arabic mountain"}
+{"head":"ebelen","pos":"name","gloss":"as in G’ebelen: two mountains"}
+{"head":"Ebgig","pos":"name","gloss":"Ebgig, village in the Faiyum"}
+{"head":"Ehebündnis","pos":"noun","gloss":"marriage alliance"}
+{"head":"einmünden","pos":"verb","gloss":"to flow into"}
+{"head":"emporarbeiten","pos":"verb","gloss":"to work one’s way up"}
+{"head":"emporlodern","pos":"verb","gloss":"to blaze up"}
+{"head":"enchorisch","pos":"adjective","gloss":"demotic, of the native script"}
+{"head":"Erdwall","pos":"noun","gloss":"earthwork"}
+{"head":"Erläuterungsblatt","pos":"noun","gloss":"explanatory sheet"}
+{"head":"Esmunos","pos":"name","gloss":"Esmunos, name of Thoth of Hermopolis"}
+{"head":"excellence","pos":"name","gloss":"French: par excellence"}
+{"head":"Excerptor","pos":"noun","gloss":"excerpter, epitomator"}
+{"head":"fa","pos":"name","gloss":"Egyptian fa: to bear"}
+{"head":"Fayum","pos":"name","gloss":"the Faiyum, oasis district west of the Nile"}
+{"head":"Feldbau","pos":"noun","gloss":"agriculture"}
+{"head":"Feldherrntalent","pos":"noun","gloss":"talent for command"}
+{"head":"Felsengegend","pos":"noun","gloss":"rocky district"}
+{"head":"Felsentempel","pos":"noun","gloss":"rock temple"}
+{"head":"Festversammlung","pos":"noun","gloss":"festal assembly"}
+{"head":"Folgewirkung","pos":"noun","gloss":"consequence"}
+{"head":"française","pos":"name","gloss":"French: French"}
+{"head":"fratzenhaft","pos":"adjective","gloss":"grotesque"}
+{"head":"fre","pos":"name","gloss":"as in Cha-f-Re (Chephren)"}
+{"head":"Freilegung","pos":"noun","gloss":"uncovering, excavation"}
+{"head":"frugibus","pos":"name","gloss":"Latin: crops (collectis frugibus)"}
+{"head":"funerär","pos":"adjective","gloss":"funerary"}
+{"head":"führerlos","pos":"adjective","gloss":"leaderless"}
+{"head":"Gauverwaltung","pos":"noun","gloss":"administration of a nome"}
+{"head":"gegenübertreten","pos":"verb","gloss":"to confront"}
+{"head":"Gesammtansicht","pos":"noun","gloss":"general view"}
+{"head":"Gesammtbau","pos":"noun","gloss":"whole building"}
+{"head":"Getenreich","pos":"noun","gloss":"kingdom of the Getae"}
+{"head":"glanzvoll","pos":"adjective","gloss":"splendid"}
+{"head":"Gleichsetzung","pos":"noun","gloss":"equating"}
+{"head":"Golénischeff","pos":"name","gloss":"V. Golenishchev, Russian Egyptologist"}
+{"head":"Goodwin","pos":"name","gloss":"C. W. Goodwin, English decipherer of hieratic"}
+{"head":"Gottesweib","pos":"noun","gloss":"God’s Wife, priestess of Amun"}
+{"head":"Grabesbau","pos":"noun","gloss":"tomb structure"}
+{"head":"Grabpyramide","pos":"noun","gloss":"funerary pyramid"}
+{"head":"Granitstatue","pos":"noun","gloss":"granite statue"}
+{"head":"Griechenmacht","pos":"noun","gloss":"Greek power"}
+{"head":"Gränzplatz","pos":"noun","gloss":"frontier post"}
+{"head":"Gust","pos":"name","gloss":"Gustav (Gust.)"}
+{"head":"Gyges","pos":"name","gloss":"Gyges, king of Lydia"}
+{"head":"géographique","pos":"name","gloss":"French: geographical"}
+{"head":"géographiques","pos":"name","gloss":"French: geographical"}
+{"head":"Götterfest","pos":"noun","gloss":"festival of the gods"}
+{"head":"Götterzeit","pos":"noun","gloss":"age of the gods"}
+{"head":"Hafendamm","pos":"noun","gloss":"harbour mole"}
+{"head":"Hafenmünde","pos":"noun","gloss":"harbour mouth"}
+{"head":"Hakoris","pos":"name","gloss":"Hakoris (Achoris), king of the Twenty-ninth Dynasty"}
+{"head":"Hapu","pos":"name","gloss":"Hapu, father of the sage Amenhotep"}
+{"head":"Harpalyke","pos":"name","gloss":"Harpalyce, a girl of Greek legend"}
+{"head":"Hasengau","pos":"noun","gloss":"Hare nome"}
+{"head":"Hauptarm","pos":"noun","gloss":"main branch of a river"}
+{"head":"Hauptland","pos":"noun","gloss":"chief country"}
+{"head":"Hauptstärke","pos":"noun","gloss":"chief strength"}
+{"head":"Hauptstütze","pos":"noun","gloss":"chief support"}
+{"head":"Haushofmeister","pos":"noun","gloss":"steward"}
+{"head":"hautes","pos":"name","gloss":"French: high (école des hautes études)"}
+{"head":"Hebenu","pos":"name","gloss":"Hebenu, chief town of the sixteenth nome"}
+{"head":"Hebi","pos":"name","gloss":"as in Ari-hebi, a town"}
+{"head":"heimsenden","pos":"verb","gloss":"to send home"}
+{"head":"Hekataeos","pos":"name","gloss":"Hecataeus of Abdera, Greek historian"}
+{"head":"Heliopolites","pos":"name","gloss":"Heliopolite (nome)"}
+{"head":"Henkersknecht","pos":"noun","gloss":"executioner’s assistant"}
+{"head":"heraufführen","pos":"verb","gloss":"to lead up"}
+{"head":"herbeibringen","pos":"verb","gloss":"to bring here"}
+{"head":"Herbeischaffung","pos":"noun","gloss":"bringing up, procuring"}
+{"head":"hereinbrechen","pos":"adjective","gloss":"to break in, fall (of night)"}
+{"head":"Hieroglyphenerklärung","pos":"noun","gloss":"explanation of the hieroglyphs"}
+{"head":"Hieroglyphengruppe","pos":"noun","gloss":"group of hieroglyphs"}
+{"head":"Himerius","pos":"name","gloss":"Himerius, Greek rhetorician"}
+{"head":"hinabrücken","pos":"verb","gloss":"to move down"}
+{"head":"hinaufführen","pos":"verb","gloss":"to lead up"}
+{"head":"hinausfahren","pos":"verb","gloss":"to sail out"}
+{"head":"hindurchführen","pos":"verb","gloss":"to carry through"}
+{"head":"hineintragen","pos":"verb","gloss":"to carry into"}
+{"head":"hinwegreißen","pos":"verb","gloss":"to tear away"}
+{"head":"hinwegtreiben","pos":"verb","gloss":"to drive off"}
+{"head":"hinzubauen","pos":"verb","gloss":"to add by building"}
+{"head":"hochbedeutend","pos":"adjective","gloss":"highly important"}
+{"head":"hon","pos":"name","gloss":"Egyptian hon: servant; priest, majesty"}
+{"head":"Horusstadt","pos":"noun","gloss":"city of Horus"}
+{"head":"huldreich","pos":"adjective","gloss":"gracious"}
+{"head":"Husapti","pos":"name","gloss":"Usaphais, king of the First Dynasty"}
+{"head":"Hyksosherrschaft","pos":"noun","gloss":"rule of the Hyksos"}
+{"head":"Hysminias","pos":"name","gloss":"Hysminias, hero of a Byzantine novel"}
+{"head":"inhaltlos","pos":"adjective","gloss":"empty of content"}
+{"head":"inscription","pos":"name","gloss":"French: inscription"}
+{"head":"Jahresanfang","pos":"noun","gloss":"beginning of the year"}
+{"head":"Jehovah","pos":"name","gloss":"Jehovah"}
+{"head":"Kafr","pos":"name","gloss":"Arabic kafr: village"}
+{"head":"Kampfbegier","pos":"noun","gloss":"eagerness for battle"}
+{"head":"Katarakteninsel","pos":"noun","gloss":"island in the cataract"}
+{"head":"Kaunus","pos":"name","gloss":"Caunus, brother of Byblis"}
+{"head":"Kebti","pos":"name","gloss":"Egyptian name of Coptos"}
+{"head":"Kelchkapitäl","pos":"noun","gloss":"calyx capital"}
+{"head":"Kenem","pos":"name","gloss":"Kenem, “city of vineyards”, an oasis town"}
+{"head":"Kerntruppe","pos":"noun","gloss":"picked troops"}
+{"head":"Kesi","pos":"name","gloss":"Qus (Apollinopolis Parva)"}
+{"head":"Khedive","pos":"noun","gloss":"Khedive, viceroy of Egypt"}
+{"head":"Kimmerier","pos":"noun","gloss":"Cimmerian"}
+{"head":"Klearch","pos":"name","gloss":"Clearchus, a disciple of Aristotle"}
+{"head":"Knospenkapitäl","pos":"noun","gloss":"bud capital"}
+{"head":"Kolchyt","pos":"name","gloss":"Colchyte, one who tended the dead"}
+{"head":"Kosser","pos":"name","gloss":"Qoseir, port on the Red Sea"}
+{"head":"kriegführend","pos":"adjective","gloss":"belligerent"}
+{"head":"Kriegsgebrauch","pos":"noun","gloss":"use in war"}
+{"head":"Kriegshandwerk","pos":"noun","gloss":"trade of war"}
+{"head":"Kriegsheer","pos":"noun","gloss":"army"}
+{"head":"Kriegsrüstung","pos":"noun","gloss":"equipment of war"}
+{"head":"Kugler","pos":"name","gloss":"Bernhard Kugler, German historian"}
+{"head":"Kultusbild","pos":"noun","gloss":"cult image"}
+{"head":"Königl","pos":"name","gloss":"royal (Königl. königlich)"}
+{"head":"Königsgut","pos":"noun","gloss":"royal property"}
+{"head":"Königsleiche","pos":"noun","gloss":"royal corpse"}
+{"head":"Königstitulatur","pos":"noun","gloss":"royal titles"}
+{"head":"landesflüchtig","pos":"adjective","gloss":"fugitive from one’s country"}
+{"head":"Landstadt","pos":"noun","gloss":"country town"}
+{"head":"Lanzenträger","pos":"noun","gloss":"spear bearer"}
+{"head":"lapis","pos":"name","gloss":"Latin: stone (lapis lazuli)"}
+{"head":"Lato","pos":"name","gloss":"Latopolis (Esna)"}
+{"head":"Lebensathem","pos":"noun","gloss":"breath of life"}
+{"head":"Lefmann","pos":"name","gloss":"Salomon Lefmann, German Indologist"}
+{"head":"Legio","pos":"name","gloss":"Latin: legion"}
+{"head":"Lisimaco","pos":"name","gloss":"Lysimachus, a character in Boccaccio’s tale"}
+{"head":"lithographiren","pos":"verb","gloss":"to lithograph"}
+{"head":"Lycopolis","pos":"name","gloss":"Lycopolis, “city of the wolf” (Siut)"}
+{"head":"Längenausdehnung","pos":"noun","gloss":"extent in length"}
+{"head":"marschfertig","pos":"adjective","gloss":"ready to march"}
+{"head":"Maure","pos":"noun","gloss":"Moor"}
+{"head":"Medineh","pos":"name","gloss":"(Der el-)Medineh, village of the Theban necropolis"}
+{"head":"Menelaus","pos":"name","gloss":"Menelaus, king of Sparta"}
+{"head":"Menephtah","pos":"name","gloss":"Merneptah, king of the Nineteenth Dynasty"}
+{"head":"Menkare","pos":"name","gloss":"Menkaure (Mycerinus), king of the Fourth Dynasty"}
+{"head":"mennu","pos":"name","gloss":"Egyptian mennu: monument"}
+{"head":"mes","pos":"pronoun","gloss":"Libyan and Egyptian mes: lord; child"}
+{"head":"Mittelraum","pos":"noun","gloss":"central space"}
+{"head":"Mizraim","pos":"name","gloss":"Mizraim, biblical name of Egypt"}
+{"head":"Mnesarch","pos":"name","gloss":"Mnesarchus, father of Pythagoras"}
+{"head":"Momemphis","pos":"name","gloss":"Momemphis, city of the western Delta"}
+{"head":"Monnaies","pos":"name","gloss":"French: coins"}
+{"head":"Musäus","pos":"name","gloss":"Musaeus, poet of Hero and Leander"}
+{"head":"Mwutan","pos":"name","gloss":"Mwutan (Lake Albert)"}
+{"head":"mäk","pos":"name","gloss":"Egyptian word"}
+{"head":"Mémoire","pos":"name","gloss":"French: memoir"}
+{"head":"Nachgrabung","pos":"noun","gloss":"excavation"}
+{"head":"naturbestimmt","pos":"adjective","gloss":"determined by nature"}
+{"head":"Nebenarm","pos":"noun","gloss":"side arm of a river"}
+{"head":"Nebka","pos":"name","gloss":"Nebka, early king"}
+{"head":"Nectanebus","pos":"name","gloss":"Nectanebo, king of the Thirtieth Dynasty"}
+{"head":"Neferhotep","pos":"name","gloss":"Neferhotep, royal scribe"}
+{"head":"nefr.u","pos":"name","gloss":"Egyptian neferu: beauty"}
+{"head":"Negerland","pos":"noun","gloss":"Negro land"}
+{"head":"neha","pos":"name","gloss":"as in Pa-neha (Benha), “the sycamore”"}
+{"head":"nek","pos":"foreign word","gloss":"Egyptian nek: to you"}
+{"head":"Nero","pos":"name","gloss":"Nero, Roman emperor"}
+{"head":"neuerworben","pos":"adjective","gloss":"newly acquired"}
+{"head":"neugewonnen","pos":"adjective","gloss":"newly won"}
+{"head":"ni","pos":"name","gloss":"Egyptian sign ni or nu"}
+{"head":"Nicander","pos":"name","gloss":"Nicander, Greek didactic poet"}
+{"head":"Nichtachtung","pos":"noun","gloss":"disregard"}
+{"head":"Niederwerfung","pos":"noun","gloss":"overthrow"}
+{"head":"Nilwasser","pos":"noun","gloss":"water of the Nile"}
+{"head":"Nit","pos":"name","gloss":"Neith, goddess of Sais"}
+{"head":"nomes","pos":"name","gloss":"English: nomes"}
+{"head":"nominell","pos":"adjective","gloss":"nominal"}
+{"head":"Nordspitze","pos":"noun","gloss":"northern tip"}
+{"head":"Nyansa","pos":"name","gloss":"Nyanza, African lake (Victoria Nyanza)"}
+{"head":"nächstwohnend","pos":"adjective","gloss":"living nearest"}
+{"head":"Obercherheb","pos":"noun","gloss":"chief lector priest"}
+{"head":"Ombi","pos":"name","gloss":"Ombi (Ombos)"}
+{"head":"Operationsgebiet","pos":"noun","gloss":"area of operations"}
+{"head":"Orontesthal","pos":"name","gloss":"valley of the Orontes"}
+{"head":"Ortsbenennung","pos":"noun","gloss":"place name"}
+{"head":"Osir","pos":"name","gloss":"Latin: Osiris (de Iside et Osiride)"}
+{"head":"Osiriszimmer","pos":"noun","gloss":"chamber of Osiris"}
+{"head":"Oststrasse","pos":"noun","gloss":"eastern road"}
+{"head":"ou","pos":"conjunction","gloss":"French: or"}
+{"head":"Pampane","pos":"name","gloss":"Pampane, town of Upper Egypt"}
+{"head":"Pantherfell","pos":"noun","gloss":"panther skin"}
+{"head":"Paut","pos":"noun","gloss":"Egyptian paut: company of gods"}
+{"head":"Persina","pos":"name","gloss":"Persina, queen of Ethiopia in Heliodorus"}
+{"head":"Personenfrage","pos":"noun","gloss":"question of personnel"}
+{"head":"Pfeilerhalle","pos":"noun","gloss":"pillared hall"}
+{"head":"Pflanzenwelt","pos":"noun","gloss":"plant world"}
+{"head":"photographique","pos":"name","gloss":"French: photographic"}
+{"head":"Pimai","pos":"name","gloss":"Pimay, Libyan king of Egypt"}
+{"head":"Pl","pos":"name","gloss":"plate (Pl.)"}
+{"head":"Polycharm","pos":"name","gloss":"Polycharmus of Naucratis"}
+{"head":"Polyidus","pos":"name","gloss":"Polyidus, a character in Achilles Tatius"}
+{"head":"Polykrates","pos":"name","gloss":"Polycrates, tyrant of Samos"}
+{"head":"polyphon","pos":"adjective","gloss":"with several sound values"}
+{"head":"populi","pos":"name","gloss":"Latin: of the people"}
+{"head":"Priesterherrschaft","pos":"noun","gloss":"rule of priests"}
+{"head":"Priesterwürde","pos":"noun","gloss":"office of priest"}
+{"head":"Properz","pos":"name","gloss":"Propertius, Roman elegist"}
+{"head":"Provianthaus","pos":"noun","gloss":"storehouse of provisions"}
+{"head":"Psammis","pos":"name","gloss":"Psammis (Psamtik II)"}
+{"head":"Qedi","pos":"name","gloss":"Qedi, a people of northern Syria"}
+{"head":"Quintilian","pos":"name","gloss":"Quintilian, Roman rhetorician"}
+{"head":"quoque","pos":"adverb","gloss":"Latin: also"}
+{"head":"Rakoti","pos":"name","gloss":"Rhakotis, the village where Alexandria rose"}
+{"head":"Randinschrift","pos":"noun","gloss":"inscription along the border"}
+{"head":"Raʿ","pos":"name","gloss":"Ra, the sun god"}
+{"head":"Ra‘","pos":"name","gloss":"Ra (in royal names)"}
+{"head":"recherches","pos":"name","gloss":"French: researches"}
+{"head":"Rechtszustand","pos":"noun","gloss":"existing legal order"}
+{"head":"Reiterangriff","pos":"noun","gloss":"cavalry charge"}
+{"head":"Renouf","pos":"name","gloss":"P. le Page Renouf, English Egyptologist"}
+{"head":"resp","pos":"adjective","gloss":"or, respectively (resp.)"}
+{"head":"Rhodopis","pos":"name","gloss":"Rhodopis, famous courtesan in Egypt"}
+{"head":"rir","pos":"name","gloss":"Egyptian rer: pig; Ta-rir, a place name"}
+{"head":"Roau","pos":"name","gloss":"Ro-au, the quarries of Tura"}
+{"head":"ruhmlos","pos":"adjective","gloss":"inglorious"}
+{"head":"Römermacht","pos":"noun","gloss":"Roman power"}
+{"head":"Rückmarsch","pos":"noun","gloss":"march back"}
+{"head":"Sachbu","pos":"name","gloss":"Sakhebu, town near Memphis"}
+{"head":"sacrum","pos":"name","gloss":"Latin: sacred rite"}
+{"head":"Sacy","pos":"name","gloss":"Silvestre de Sacy, French orientalist"}
+{"head":"Said","pos":"name","gloss":"(Sheikh) Said, a place in Middle Egypt"}
+{"head":"Saiut","pos":"name","gloss":"Asyut (Siut)"}
+{"head":"Salvolini","pos":"name","gloss":"Salvolini, pupil of Champollion"}
+{"head":"San","pos":"name","gloss":"San (el-Hagar), site of Tanis"}
+{"head":"Sandbewohner","pos":"noun","gloss":"dweller in the sand"}
+{"head":"Sangar","pos":"name","gloss":"Sangar, ancient name of Sinjar in Mesopotamia"}
+{"head":"Sata","pos":"name","gloss":"Sata, a land name"}
+{"head":"Satyrus","pos":"name","gloss":"Satyrus, a slave in Achilles Tatius"}
+{"head":"scha","pos":"name","gloss":"Egyptian sha: fate"}
+{"head":"Schakaruscha","pos":"name","gloss":"Shekelesh, a sea people"}
+{"head":"Schedia","pos":"name","gloss":"Schedia, town near Alexandria"}
+{"head":"Schlangenkönig","pos":"noun","gloss":"serpent king"}
+{"head":"Schleusse","pos":"noun","gloss":"sluice"}
+{"head":"Schmoun","pos":"noun","gloss":"Shmun (Hermopolis)"}
+{"head":"schonungslos","pos":"adjective","gloss":"unsparing"}
+{"head":"Schrifthaus","pos":"noun","gloss":"house of writing"}
+{"head":"Schutzherr","pos":"noun","gloss":"patron, protector"}
+{"head":"schwerbewaffnet","pos":"adjective","gloss":"heavily armed"}
+{"head":"Schwertstreich","pos":"noun","gloss":"sword stroke (ohne Schwertstreich, without a blow)"}
+{"head":"sechui","pos":"name","gloss":"Egyptian word: decree"}
+{"head":"secunda","pos":"name","gloss":"Latin: second"}
+{"head":"Seeanlage","pos":"noun","gloss":"lake work"}
+{"head":"Seeexpedition","pos":"noun","gloss":"sea expedition"}
+{"head":"Seesieg","pos":"noun","gloss":"naval victory"}
+{"head":"Seitengemach","pos":"noun","gloss":"side chamber"}
+{"head":"Seitenraum","pos":"noun","gloss":"side room"}
+{"head":"Seitenwand","pos":"noun","gloss":"side wall"}
+{"head":"Sepa","pos":"name","gloss":"Sepa, city of the eighteenth nome"}
+{"head":"Silsile","pos":"name","gloss":"(Gebel) Silsila, sandstone quarries on the Nile"}
+{"head":"Sinnesart","pos":"noun","gloss":"cast of mind"}
+{"head":"Sinnesweise","pos":"noun","gloss":"way of thinking"}
+{"head":"Sinnesänderung","pos":"noun","gloss":"change of mind"}
+{"head":"Situationsplan","pos":"noun","gloss":"site plan"}
+{"head":"siue","pos":"name","gloss":"Latin sive: or if"}
+{"head":"Soleb","pos":"name","gloss":"Soleb, temple site in Nubia"}
+{"head":"sonach","pos":"adverb","gloss":"accordingly"}
+{"head":"Sonnendienst","pos":"noun","gloss":"sun worship"}
+{"head":"Sonnentempel","pos":"noun","gloss":"sun temple"}
+{"head":"Sothis","pos":"name","gloss":"Sothis, the star Sirius"}
+{"head":"Sr.","pos":"name","gloss":"series (Sr.)"}
+{"head":"Stadtbevölkerung","pos":"noun","gloss":"urban population"}
+{"head":"Stadtrichter","pos":"noun","gloss":"city judge"}
+{"head":"Stallmeister","pos":"noun","gloss":"master of the horse"}
+{"head":"Stammverfassung","pos":"noun","gloss":"tribal constitution"}
+{"head":"Steinbruchkolonie","pos":"noun","gloss":"colony of quarry workers"}
+{"head":"Steinsorte","pos":"noun","gloss":"kind of stone"}
+{"head":"Stesichorus","pos":"name","gloss":"Stesichorus, Greek lyric poet"}
+{"head":"Steuerfreiheit","pos":"noun","gloss":"exemption from taxes"}
+{"head":"Stufenpyramide","pos":"noun","gloss":"step pyramid"}
+{"head":"Sun","pos":"name","gloss":"Sun, a town of the inscriptions"}
+{"head":"söldnernd","pos":"adjective","gloss":"serving as mercenaries"}
+{"head":"Südwestseite","pos":"noun","gloss":"south-western side"}
+{"head":"Takelot","pos":"name","gloss":"Takelot, name of Libyan kings of Egypt"}
+{"head":"Tanaïs","pos":"name","gloss":"the Tanaïs (river Don or Jaxartes)"}
+{"head":"Tehan","pos":"name","gloss":"Tehne, rock fortress in Middle Egypt"}
+{"head":"Tempelchen","pos":"noun","gloss":"little temple"}
+{"head":"Tempelschatz","pos":"noun","gloss":"temple treasure"}
+{"head":"Thachpanhes","pos":"name","gloss":"Tahpanhes (Daphnae), frontier city"}
+{"head":"Theilfürst","pos":"noun","gloss":"petty prince"}
+{"head":"Thierdienst","pos":"noun","gloss":"worship of animals"}
+{"head":"Thotmes","pos":"name","gloss":"Thutmose"}
+{"head":"Thuku","pos":"name","gloss":"Tjeku (Succoth), district of the eastern Delta"}
+{"head":"Todtenacker","pos":"noun","gloss":"graveyard"}
+{"head":"Todtentext","pos":"noun","gloss":"funerary text"}
+{"head":"tosch","pos":"name","gloss":"Egyptian tosh: district, nome"}
+{"head":"Tributzahlung","pos":"noun","gloss":"payment of tribute"}
+{"head":"Truppenmasse","pos":"noun","gloss":"mass of troops"}
+{"head":"Tura","pos":"name","gloss":"Tura, limestone quarries near Cairo"}
+{"head":"Tut'anchamon","pos":"name","gloss":"Tutankhamun"}
+{"head":"Uarda","pos":"name","gloss":"Uarda, a novel by Georg Ebers"}
+{"head":"udgl","pos":"foreign word","gloss":"u. dgl.: and the like"}
+{"head":"Ueberschwemmungswasser","pos":"noun","gloss":"flood water"}
+{"head":"Ufersaum","pos":"noun","gloss":"strip of shore"}
+{"head":"Ukerewe","pos":"name","gloss":"Ukerewe (Lake Victoria)"}
+{"head":"unerwähnt","pos":"adjective","gloss":"unmentioned"}
+{"head":"ungebrannt","pos":"adjective","gloss":"unfired (of brick)"}
+{"head":"ungeschwächt","pos":"adjective","gloss":"unweakened"}
+{"head":"Urdamani","pos":"name","gloss":"Urdamani, Assyrian name of Tanutamon"}
+{"head":"Urgewässer","pos":"noun","gloss":"primeval waters"}
+{"head":"Userkaf","pos":"name","gloss":"Userkaf, first king of the Fifth Dynasty"}
+{"head":"usiri","pos":"name","gloss":"Egyptian Usiri: Osiris"}
+{"head":"Uttara","pos":"name","gloss":"Sanskrit uttara: northern (Uttara Kuru)"}
+{"head":"verargen","pos":"verb","gloss":"to take amiss"}
+{"head":"Vergl","pos":"noun","gloss":"compare (Vergl.)"}
+{"head":"Verschworener","pos":"noun","gloss":"conspirator"}
+{"head":"Verworrenheit","pos":"noun","gloss":"confusion"}
+{"head":"vicus","pos":"name","gloss":"Latin: village"}
+{"head":"vielerfahren","pos":"adjective","gloss":"much experienced"}
+{"head":"volkreich","pos":"adjective","gloss":"populous"}
+{"head":"Volksmenge","pos":"noun","gloss":"crowd of people"}
+{"head":"Vorderansicht","pos":"noun","gloss":"front view"}
+{"head":"Vordertheil","pos":"noun","gloss":"front part, bow"}
+{"head":"Vorzüglichkeit","pos":"noun","gloss":"excellence"}
+{"head":"Waffendienst","pos":"noun","gloss":"service in arms"}
+{"head":"wechselreich","pos":"adjective","gloss":"full of changes"}
+{"head":"Wedelträger","pos":"noun","gloss":"fan bearer"}
+{"head":"Weitermarsch","pos":"noun","gloss":"further march"}
+{"head":"Wellenlinie","pos":"noun","gloss":"wavy line"}
+{"head":"Welteroberung","pos":"noun","gloss":"conquest of the world"}
+{"head":"Weltlage","pos":"noun","gloss":"position in the world"}
+{"head":"Weltstellung","pos":"noun","gloss":"position in the world"}
+{"head":"Werkmeister","pos":"noun","gloss":"master workman"}
+{"head":"Westhälfte","pos":"noun","gloss":"western half"}
+{"head":"Westrand","pos":"noun","gloss":"western edge"}
+{"head":"Westufer","pos":"noun","gloss":"western bank"}
+{"head":"widderköpfig","pos":"adjective","gloss":"ram-headed"}
+{"head":"wiedernehmen","pos":"verb","gloss":"to take back"}
+{"head":"Wunderland","pos":"noun","gloss":"land of wonders"}
+{"head":"Wurfweite","pos":"noun","gloss":"range of a missile"}
+{"head":"Wüstenplateau","pos":"noun","gloss":"desert plateau"}
+{"head":"Wüstenstreifen","pos":"noun","gloss":"strip of desert"}
+{"head":"Wüstentempel","pos":"noun","gloss":"desert temple"}
+{"head":"xxiii.","pos":"name","gloss":"23rd (book)"}
+{"head":"Yussuf","pos":"name","gloss":"(Bahr) Yussuf, canal feeding the Faiyum"}
+{"head":"zaui","pos":"name","gloss":"Egyptian zaui: a word in a place name"}
+{"head":"Ziegengau","pos":"noun","gloss":"Goat nome"}
+{"head":"zuneigen","pos":"verb","gloss":"to incline towards"}
+{"head":"Zurückberufung","pos":"noun","gloss":"recall"}
+{"head":"zurückflüchten","pos":"verb","gloss":"to flee back"}
+{"head":"zusellen","pos":"verb","gloss":"to join to, associate"}
+{"head":"zuständlich","pos":"noun","gloss":"static; das Zuständliche, a state of things"}
+{"head":"äk","pos":"name","gloss":"as in T’ek-a, an Egyptian name"}
+{"head":"école","pos":"name","gloss":"French: school"}
+{"head":"égyptienne","pos":"name","gloss":"French: Egyptian"}
+{"head":"égyptologique","pos":"name","gloss":"French: Egyptological"}
+{"head":"études","pos":"name","gloss":"French: studies"}
+{"head":"überbauen","pos":"verb","gloss":"to build over"}
+{"head":"'a","pos":"name","gloss":"’a, end of the name Kaka’a"}
+{"head":"A'","pos":"name","gloss":"A’-, beginning of the name A’ahmes (Ahmose)"}
+{"head":"Abdellatif","pos":"name","gloss":"Abd al-Latif, Arab scholar who described Egypt"}
+{"head":"Abhandl","pos":"noun","gloss":"Abhandlungen (Abhandl. transactions)"}
+{"head":"Abrundung","pos":"noun","gloss":"rounding off"}
+{"head":"Absonderlichkeit","pos":"noun","gloss":"oddity"}
+{"head":"abtrotzen","pos":"verb","gloss":"to wrest from"}
+{"head":"abydenisch","pos":"name","gloss":"of Abydos"}
+{"head":"Abydostempel","pos":"noun","gloss":"temple of Abydos"}
+{"head":"Achaiergebiet","pos":"noun","gloss":"Achaean territory"}
+{"head":"Ackervermessungsurkunde","pos":"noun","gloss":"record of a land survey"}
+{"head":"Admiralschiff","pos":"noun","gloss":"flagship"}
+{"head":"Aegialeus","pos":"name","gloss":"Aegialeus, an old fisherman in Xenophon of Ephesus"}
+{"head":"Aegypterkönig","pos":"noun","gloss":"king of Egypt"}
+{"head":"Aegypterthum","pos":"noun","gloss":"Egyptian civilization"}
+{"head":"Aeneas","pos":"name","gloss":"Aeneas (Silvius), the later Pope Pius II"}
+{"head":"Aeolus","pos":"name","gloss":"Aeolus, keeper of the winds"}
+{"head":"Aethiopenherrschaft","pos":"noun","gloss":"Ethiopian rule"}
+{"head":"Ah'nas","pos":"name","gloss":"Ahnas, the ancient Heracleopolis"}
+{"head":"Akanthus","pos":"name","gloss":"Acanthus, city near Memphis"}
+{"head":"Alabasterstatue","pos":"noun","gloss":"statue of alabaster"}
+{"head":"altarabisch","pos":"adjective","gloss":"ancient Arabian"}
+{"head":"altüberliefert","pos":"adjective","gloss":"handed down from of old"}
+{"head":"Amam","pos":"name","gloss":"Amam, a land of Nubia"}
+{"head":"Amonspriester","pos":"noun","gloss":"priest of Amun"}
+{"head":"Amoriterland","pos":"name","gloss":"land of the Amorites"}
+{"head":"Amra","pos":"name","gloss":"(El) Amra, village of Upper Egypt"}
+{"head":"Amulet","pos":"noun","gloss":"amulet"}
+{"head":"An.ti","pos":"name","gloss":"An-ti, a goddess’s city"}
+{"head":"Anast","pos":"noun","gloss":"(Papyrus) Anastasi (Anast.)"}
+{"head":"Anaxarete","pos":"name","gloss":"Anaxarete, hard-hearted maiden loved by Iphis"}
+{"head":"anbu","pos":"name","gloss":"Egyptian anbu: wall"}
+{"head":"ancienne","pos":"name","gloss":"French: ancient"}
+{"head":"ancient","pos":"name","gloss":"English: ancient"}
+{"head":"Anfangscapitel","pos":"noun","gloss":"opening chapter"}
+{"head":"Anschwellung","pos":"noun","gloss":"swelling, rise"}
+{"head":"Ansichtsweise","pos":"noun","gloss":"way of looking at things"}
+{"head":"Antigonus","pos":"name","gloss":"Antigonus, one of Alexander’s successors and their house"}
+{"head":"Antinoe","pos":"name","gloss":"Antinoë, city founded by Hadrian"}
+{"head":"Antinoites","pos":"name","gloss":"Antinoite (nome)"}
+{"head":"Antoninus","pos":"name","gloss":"Antoninus, Roman emperor"}
+{"head":"anwohnend","pos":"adjective","gloss":"neighbouring"}
+{"head":"Anysis","pos":"name","gloss":"Anysis, blind king in Herodotus"}
+{"head":"Aphroditopolites","pos":"noun","gloss":"Aphroditopolite (nome)"}
+{"head":"apru","pos":"name","gloss":"Egyptian Apiru, a class of labourers"}
+{"head":"Apu","pos":"name","gloss":"Apu, an Egyptian man"}
+{"head":"Aqaiwascha","pos":"name","gloss":"Ekwesh, a sea people"}
+{"head":"Aqqaron","pos":"name","gloss":"Ekron, city of the Philistines"}
+{"head":"archéol","pos":"name","gloss":"archaeological (archéol.)"}
+{"head":"Arsinoïtes","pos":"name","gloss":"Arsinoite (nome)"}
+{"head":"Artemidos","pos":"name","gloss":"Greek: of Artemis (Speos Artemidos)"}
+{"head":"Aschdod","pos":"name","gloss":"Ashdod, city of the Philistines"}
+{"head":"Asfun","pos":"name","gloss":"Asfun, village north of Esna"}
+{"head":"Atbo","pos":"name","gloss":"Atbo, Coptic name of Edfu"}
+{"head":"Athu","pos":"name","gloss":"Athu, the papyrus marshes of the Delta"}
+{"head":"auctor","pos":"name","gloss":"Latin: author"}
+{"head":"aufkaufen","pos":"verb","gloss":"to buy up"}
+{"head":"Aufl","pos":"noun","gloss":"Auflage (Aufl. edition)"}
+{"head":"Aupuat","pos":"name","gloss":"Iuput, a son of king Sheshonq"}
+{"head":"Auserwählter","pos":"noun","gloss":"chosen one"}
+{"head":"auspices","pos":"name","gloss":"French: auspices"}
+{"head":"Aussegeln","pos":"noun","gloss":"putting to sea"}
+{"head":"Aussonderung","pos":"noun","gloss":"separation, sorting out"}
+{"head":"auszugsweise","pos":"adverb","gloss":"in extracts"}
+{"head":"Auxomis","pos":"name","gloss":"Axum, capital of the Ethiopian kingdom"}
+{"head":"avanciren","pos":"verb","gloss":"to be promoted"}
+{"head":"Azulis","pos":"name","gloss":"Azulis, a Persian or commander"}
+{"head":"Bakchantin","pos":"noun","gloss":"bacchante, female follower of Dionysus"}
+{"head":"Balagros","pos":"name","gloss":"Balagrus, a Macedonian officer"}
+{"head":"Bauurkunde","pos":"name","gloss":"building record"}
+{"head":"Befreiungskrieg","pos":"noun","gloss":"war of liberation"}
+{"head":"Begräbnissplatz","pos":"noun","gloss":"burial ground"}
+{"head":"beitreiben","pos":"verb","gloss":"to requisition, collect"}
+{"head":"Bemalung","pos":"noun","gloss":"painting"}
+{"head":"Bereicherung","pos":"noun","gloss":"enrichment"}
+{"head":"Bergmasse","pos":"noun","gloss":"mountain mass"}
+{"head":"Bergschloss","pos":"noun","gloss":"mountain castle"}
+{"head":"Bessa","pos":"name","gloss":"Bessa, village in Heliodorus"}
+{"head":"Boulaq","pos":"name","gloss":"Bulaq, the first Cairo museum"}
+{"head":"Brahmanenlehre","pos":"noun","gloss":"doctrine of the Brahmans"}
+{"head":"brahmanisch","pos":"adjective","gloss":"Brahmanic"}
+{"head":"Brautfahrt","pos":"noun","gloss":"journey to woo a bride"}
+{"head":"Briefsammlung","pos":"noun","gloss":"collection of letters"}
+{"head":"Brockhaus","pos":"name","gloss":"F. A. Brockhaus, Leipzig publisher"}
+{"head":"Buchstabenhieroglyphe","pos":"noun","gloss":"alphabetic hieroglyph"}
+{"head":"Buha","pos":"name","gloss":"Buha, a village"}
+{"head":"Bundesbehörde","pos":"noun","gloss":"federal authority"}
+{"head":"Bundeshaupt","pos":"noun","gloss":"head of the league"}
+{"head":"Bureauchef","pos":"noun","gloss":"head of a bureau"}
+{"head":"Cabinetschef","pos":"noun","gloss":"chief of the cabinet"}
+{"head":"Calcaschandi","pos":"name","gloss":"al-Qalqashandi, Arab scholar of Egypt"}
+{"head":"Cassandra","pos":"name","gloss":"Cassandra, a woman in Boccaccio’s tale"}
+{"head":"Cato","pos":"name","gloss":"Cato the Younger, Roman statesman"}
+{"head":"Celer","pos":"name","gloss":"Celer, Greek sophist"}
+{"head":"Centralisation","pos":"noun","gloss":"centralization"}
+{"head":"Centralstelle","pos":"noun","gloss":"central office, centre"}
+{"head":"Chaeremon","pos":"name","gloss":"Chaeremon, a physician in the romance"}
+{"head":"chaft","pos":"name","gloss":"Egyptian chaft: face, front"}
+{"head":"Chartûm","pos":"name","gloss":"Khartoum"}
+{"head":"chati","pos":"name","gloss":"Egyptian chat(i): slaughter, in a place name"}
+{"head":"chen","pos":"name","gloss":"Egyptian chen, in the name of a nome"}
+{"head":"Chenensu","pos":"name","gloss":"Chenensu (Heracleopolis)"}
+{"head":"Chenoboskion","pos":"name","gloss":"Chenoboskion, town of Upper Egypt"}
+{"head":"Chentland","pos":"name","gloss":"the land Chent, a district of Egypt"}
+{"head":"Chetasir","pos":"name","gloss":"Khetasar, king of the Hittites"}
+{"head":"Chetiterstadt","pos":"noun","gloss":"Hittite city"}
+{"head":"Chinensu","pos":"name","gloss":"Egyptian name of Heracleopolis"}
+{"head":"Choricius","pos":"name","gloss":"Choricius of Gaza, Greek rhetorician"}
+{"head":"Chu","pos":"name","gloss":"Chu-en-aten (Akhenaten), “splendour of the sun disk”"}
+{"head":"Controversien","pos":"name","gloss":"Controversiae, Seneca’s book of declamations"}
+{"head":"cos","pos":"foreign word","gloss":"consul (Latin cos.)"}
+{"head":"Culturepoche","pos":"noun","gloss":"epoch of civilization"}
+{"head":"Culturland","pos":"noun","gloss":"cultivated land"}
+{"head":"Culturperiode","pos":"noun","gloss":"period of culture"}
+{"head":"Cynopolis","pos":"name","gloss":"Cynopolis, “city of the dog”"}
+{"head":"Dammumwallung","pos":"noun","gloss":"embankment of dams"}
+{"head":"Danauna","pos":"name","gloss":"Danuna, a sea people"}
+{"head":"Daphnepolis","pos":"name","gloss":"Daphnepolis, “city of Daphne”, in the romance"}
+{"head":"deae","pos":"name","gloss":"Latin: of the goddess"}
+{"head":"Dedefhor","pos":"name","gloss":"Djedefhor, son of king Khufu"}
+{"head":"Dedu","pos":"name","gloss":"Djedu (Busiris)"}
+{"head":"dell","pos":"name","gloss":"Italian: of the"}
+{"head":"Deltagau","pos":"noun","gloss":"nome of the Delta"}
+{"head":"Denkm.","pos":"name","gloss":"Denkmäler (Denkm. Lepsius’s Monuments)"}
+{"head":"Denkstein","pos":"noun","gloss":"memorial stone, stela"}
+{"head":"deor","pos":"name","gloss":"Latin: of the gods (de natura deorum)"}
+{"head":"Devrient","pos":"name","gloss":"Devrient, of the Leipzig printers Giesecke & Devrient"}
+{"head":"Dhuthotep","pos":"name","gloss":"Djehutihotep, a nomarch of the Middle Kingdom"}
+{"head":"Dhuti","pos":"name","gloss":"Djehuti, the god Thoth"}
+{"head":"Diadochenkampf","pos":"noun","gloss":"struggle of the Diadochi, Alexander’s successors"}
+{"head":"dichtbevölkert","pos":"adjective","gloss":"densely populated"}
+{"head":"dichtgeschlossen","pos":"adjective","gloss":"close-ranked, firmly united"}
+{"head":"dienstwillig","pos":"adjective","gloss":"obliging, ready to serve"}
+{"head":"Dionysus","pos":"name","gloss":"Dionysus, god of wine"}
+{"head":"Diospolites","pos":"name","gloss":"Diospolite (nome)"}
+{"head":"Doppelangriff","pos":"noun","gloss":"double attack"}
+{"head":"Doppeldiadem","pos":"noun","gloss":"double diadem"}
+{"head":"Doppelvollbild","pos":"noun","gloss":"double-page plate"}
+{"head":"drittehalb","pos":"numeral","gloss":"two and a half"}
+{"head":"duat","pos":"name","gloss":"Egyptian duat: the netherworld; the East"}
+{"head":"dunkelfarbig","pos":"adjective","gloss":"dark-skinned"}
+{"head":"durchschwärmen","pos":"verb","gloss":"to roam through"}
+{"head":"durchtoben","pos":"verb","gloss":"to rage through"}
+{"head":"e'","pos":"name","gloss":"as in Kafr e’Nit"}
+{"head":"ebensoviel","pos":"adverb","gloss":"just as many"}
+{"head":"Edfufest","pos":"noun","gloss":"festival of Edfu"}
+{"head":"Egyptiens","pos":"name","gloss":"French: Egyptians"}
+{"head":"Ehrentitel","pos":"noun","gloss":"honorary title"}
+{"head":"Eileithyiapolis","pos":"name","gloss":"Eileithyiapolis (el-Kab)"}
+{"head":"Eileithyiaspolis","pos":"name","gloss":"Eileithyiaspolis (el-Kab)"}
+{"head":"eingesunken","pos":"adjective","gloss":"sunken"}
+{"head":"eingraviren","pos":"verb","gloss":"to engrave"}
+{"head":"Einholung","pos":"noun","gloss":"obtaining"}
+{"head":"einhundertfunfzig","pos":"numeral","gloss":"a hundred and fifty"}
+{"head":"Einwickelung","pos":"noun","gloss":"wrapping (of mummies)"}
+{"head":"Einzelkampf","pos":"noun","gloss":"single combat"}
+{"head":"Eisenschnabel","pos":"noun","gloss":"iron beak (of a ship)"}
+{"head":"emchet","pos":"verb","gloss":"Egyptian emchet: after"}
+{"head":"emporblühen","pos":"adjective","gloss":"to flourish, rise"}
+{"head":"emporschwingen","pos":"verb","gloss":"to swing oneself up"}
+{"head":"entgegenrücken","pos":"verb","gloss":"to advance against"}
+{"head":"entlocken","pos":"verb","gloss":"to draw out"}
+{"head":"Entscheidungskampf","pos":"noun","gloss":"decisive struggle"}
+{"head":"Entstellung","pos":"noun","gloss":"distortion"}
+{"head":"Epirus","pos":"name","gloss":"Epirus, region of north-western Greece"}
+{"head":"Equites","pos":"name","gloss":"Latin: horsemen, cavalry"}
+{"head":"Erdmannsdörffer","pos":"noun","gloss":"Bernhard Erdmannsdörffer, German historian"}
+{"head":"Erfindsamkeit","pos":"noun","gloss":"inventiveness"}
+{"head":"erleuchtend","pos":"adjective","gloss":"illuminating"}
+{"head":"ermangelnd","pos":"adjective","gloss":"lacking"}
+{"head":"Erntearbeit","pos":"noun","gloss":"harvest work"}
+{"head":"Erreichung","pos":"noun","gloss":"attainment"}
+{"head":"Errettung","pos":"noun","gloss":"rescue"}
+{"head":"Esnekalender","pos":"name","gloss":"calendar of Esna"}
+{"head":"Etearchus","pos":"name","gloss":"Etearchus, king of the Ammonians"}
+{"head":"Eugenianus","pos":"name","gloss":"Nicetas Eugenianus, Byzantine novelist"}
+{"head":"Eurykomis","pos":"name","gloss":"Eurycomis, a city in Eustathius’ novel"}
+{"head":"Euxenus","pos":"name","gloss":"Euxenus of Phocaea, founder of Massilia"}
+{"head":"eximiren","pos":"adjective","gloss":"to exempt"}
+{"head":"Eöen","pos":"name","gloss":"the Ehoiai, a poem ascribed to Hesiod"}
+{"head":"face","pos":"noun","gloss":"French: face (en face, facing front)"}
+{"head":"Fadl","pos":"name","gloss":"(Sheikh) Fadl, place in Middle Egypt"}
+{"head":"Faramah","pos":"name","gloss":"Farama (Pelusium)"}
+{"head":"Faris","pos":"noun","gloss":"(Mit) Faris, village in Egypt"}
+{"head":"Fatireh","pos":"name","gloss":"(Gebel) Fatireh, quarry mountain"}
+{"head":"Feindesland","pos":"noun","gloss":"enemy country"}
+{"head":"Feldarbeiter","pos":"noun","gloss":"field labourer"}
+{"head":"Feldlager","pos":"noun","gloss":"camp"}
+{"head":"Fellahin","pos":"noun","gloss":"fellahin, Egyptian peasants"}
+{"head":"Felsengebirge","pos":"noun","gloss":"rocky mountains"}
+{"head":"Felseninschrift","pos":"noun","gloss":"rock inscription"}
+{"head":"Felseninsel","pos":"noun","gloss":"rocky island"}
+{"head":"Felsenstirn","pos":"name","gloss":"brow of the rock"}
+{"head":"Felsstück","pos":"noun","gloss":"block of rock"}
+{"head":"Ferd","pos":"name","gloss":"Ferdinand (Ferd.)"}
+{"head":"Festfahrt","pos":"noun","gloss":"festal voyage"}
+{"head":"festgeordnet","pos":"adjective","gloss":"firmly ordered"}
+{"head":"Festungsmauer","pos":"noun","gloss":"fortress wall"}
+{"head":"feuilles","pos":"noun","gloss":"French: leaves, feathers"}
+{"head":"Finanzbeamter","pos":"noun","gloss":"finance official"}
+{"head":"Flathe","pos":"name","gloss":"Theodor Flathe, German historian"}
+{"head":"Flugsand","pos":"noun","gloss":"drifting sand"}
+{"head":"Folio","pos":"noun","gloss":"folio"}
+{"head":"Freitreppe","pos":"noun","gloss":"flight of outside steps"}
+{"head":"Fremdenführer","pos":"noun","gloss":"guide for strangers"}
+{"head":"Freudenmahl","pos":"noun","gloss":"banquet of rejoicing"}
+{"head":"fruchtbringend","pos":"adjective","gloss":"fruitful"}
+{"head":"funfzehnhundert","pos":"numeral","gloss":"fifteen hundred"}
+{"head":"Fügsamkeit","pos":"noun","gloss":"docility"}
+{"head":"Fürstenhaus","pos":"noun","gloss":"princely house"}
+{"head":"G'","pos":"name","gloss":"G’ebel: Gebel (mountain)"}
+{"head":"garnichts","pos":"adverb","gloss":"nothing at all"}
+{"head":"Gasus","pos":"name","gloss":"(Wadi) Gasus, valley near the Red Sea"}
+{"head":"Gaueintheilung","pos":"noun","gloss":"division into nomes"}
+{"head":"Gaugebiet","pos":"noun","gloss":"territory of a nome"}
+{"head":"Gebirgsstamm","pos":"noun","gloss":"mountain tribe"}
+{"head":"Gebirgsthal","pos":"noun","gloss":"mountain valley"}
+{"head":"Geburtsstätte","pos":"noun","gloss":"birthplace"}
+{"head":"Gefangennehmung","pos":"noun","gloss":"capture"}
+{"head":"Geldtransport","pos":"noun","gloss":"convoy of money"}
+{"head":"Gelehrtenwelt","pos":"noun","gloss":"world of scholars"}
+{"head":"Gelzer","pos":"name","gloss":"Heinrich Gelzer, German historian"}
+{"head":"Gepränge","pos":"noun","gloss":"pomp"}
+{"head":"Gerrhum","pos":"noun","gloss":"Gerrhum, Greek name of a frontier post"}
+{"head":"Gesammtdauer","pos":"noun","gloss":"total duration"}
+{"head":"Gesammtstadt","pos":"noun","gloss":"whole city"}
+{"head":"Gesammtsumme","pos":"noun","gloss":"total"}
+{"head":"Getreidemagazin","pos":"noun","gloss":"granary"}
+{"head":"Getreideschiff","pos":"noun","gloss":"grain ship"}
+{"head":"Gewerbtreibende","pos":"noun","gloss":"tradesman"}
+{"head":"gewogen","pos":"verb","gloss":"well-disposed"}
+{"head":"Giesecke","pos":"name","gloss":"Giesecke, of the Leipzig printers Giesecke & Devrient"}
+{"head":"Gifttrank","pos":"noun","gloss":"poisoned drink"}
+{"head":"Giseh","pos":"name","gloss":"Giza"}
+{"head":"Glückswechsel","pos":"noun","gloss":"change of fortune"}
+{"head":"Goldmine","pos":"noun","gloss":"gold mine"}
+{"head":"Goldreichthum","pos":"noun","gloss":"wealth in gold"}
+{"head":"Golenischeff","pos":"name","gloss":"Vladimir Golenishchev, Russian Egyptologist"}
+{"head":"Gottesbewusstsein","pos":"noun","gloss":"consciousness of God"}
+{"head":"Grabwand","pos":"noun","gloss":"tomb wall"}
+{"head":"Gradangabe","pos":"noun","gloss":"statement in degrees"}
+{"head":"Gradbestimmung","pos":"noun","gloss":"reckoning in degrees"}
+{"head":"Granitgebirge","pos":"noun","gloss":"granite mountains"}
+{"head":"Granitquaderbau","pos":"noun","gloss":"building of granite ashlar"}
+{"head":"grecque","pos":"name","gloss":"French: Greek"}
+{"head":"Grenzdistrict","pos":"noun","gloss":"frontier district"}
+{"head":"Grenzwehr","pos":"noun","gloss":"frontier defence"}
+{"head":"Grossthat","pos":"noun","gloss":"great deed"}
+{"head":"Grote'schen","pos":"name","gloss":"of Grote, the Berlin publisher"}
+{"head":"Grundeigenthum","pos":"noun","gloss":"landed property"}
+{"head":"Grundprincip","pos":"noun","gloss":"basic principle"}
+{"head":"Gräberfeld","pos":"noun","gloss":"cemetery"}
+{"head":"Guschtasp","pos":"name","gloss":"Gushtasp (Vishtaspa), Persian king"}
+{"head":"Göttergeschichte","pos":"noun","gloss":"history of the gods"}
+{"head":"Götterkrieg","pos":"noun","gloss":"war of the gods"}
+{"head":"Götterstatue","pos":"noun","gloss":"statue of a god"}
+{"head":"Götterwort","pos":"noun","gloss":"divine word, sacred writing"}
+{"head":"Hafenbollwerk","pos":"noun","gloss":"harbour bulwark"}
+{"head":"hafenlos","pos":"adjective","gloss":"without a harbour"}
+{"head":"Hafenmauer","pos":"noun","gloss":"harbour wall"}
+{"head":"Hafenseite","pos":"noun","gloss":"harbour side"}
+{"head":"halbnomadisch","pos":"adjective","gloss":"half nomadic"}
+{"head":"haltungslos","pos":"adjective","gloss":"without firmness"}
+{"head":"Hamamât","pos":"name","gloss":"(Wadi) Hammamat, quarries east of Coptos"}
+{"head":"Hamra","pos":"name","gloss":"(el) Hamra, “the red”, an Arabic place name"}
+{"head":"Handelsvertrag","pos":"noun","gloss":"trade treaty"}
+{"head":"Harschaf","pos":"name","gloss":"Harsaphes, ram god of Heracleopolis"}
+{"head":"Hatu'art","pos":"name","gloss":"Avaris, the Hyksos capital"}
+{"head":"Haui","pos":"name","gloss":"Haui-nebu, Egyptian name for the Greeks"}
+{"head":"Hauptdenkmälergruppe","pos":"noun","gloss":"principal group of monuments"}
+{"head":"Hauptepoche","pos":"noun","gloss":"principal epoch"}
+{"head":"Haupthafen","pos":"noun","gloss":"main harbour"}
+{"head":"Hauptheer","pos":"noun","gloss":"main army"}
+{"head":"Hausschlange","pos":"noun","gloss":"house snake"}
+{"head":"Heerkönig","pos":"noun","gloss":"warrior king"}
+{"head":"Heha","pos":"name","gloss":"Heha, a distant land"}
+{"head":"Heldenleben","pos":"noun","gloss":"heroic life"}
+{"head":"hellfarbig","pos":"adjective","gloss":"light-coloured"}
+{"head":"Heqt","pos":"name","gloss":"Heqet, frog goddess"}
+{"head":"herakleopolitisch","pos":"adjective","gloss":"Heracleopolitan"}
+{"head":"Herakleum","pos":"name","gloss":"Heracleum, town at the western mouth of the Nile"}
+{"head":"heranbringen","pos":"verb","gloss":"to bring to bear"}
+{"head":"herantreiben","pos":"verb","gloss":"to drive up"}
+{"head":"Heranziehung","pos":"noun","gloss":"calling in"}
+{"head":"herauslocken","pos":"verb","gloss":"to lure out"}
+{"head":"hergenommen","pos":"adjective","gloss":"drawn (from)"}
+{"head":"Hermokrat","pos":"name","gloss":"Hermocrates, Syracusan general"}
+{"head":"Hermopolites","pos":"name","gloss":"Hermopolite (nome)"}
+{"head":"Herrscherreihe","pos":"noun","gloss":"line of rulers"}
+{"head":"hervorkehren","pos":"verb","gloss":"to display, show"}
+{"head":"hervorkommen","pos":"verb","gloss":"to come forth"}
+{"head":"hervorschreiten","pos":"verb","gloss":"to step forth"}
+{"head":"herübergenommen","pos":"adjective","gloss":"taken over"}
+{"head":"Hieroglyphenstreifen","pos":"noun","gloss":"band of hieroglyphs"}
+{"head":"Himmelskuh","pos":"noun","gloss":"celestial cow"}
+{"head":"Himmelsocean","pos":"noun","gloss":"celestial ocean"}
+{"head":"hinabdrängen","pos":"verb","gloss":"to press down"}
+{"head":"hinabdrücken","pos":"verb","gloss":"to press down"}
+{"head":"hinabfahren","pos":"verb","gloss":"to sail down"}
+{"head":"hinabkommen","pos":"verb","gloss":"to come down"}
+{"head":"hinablassen","pos":"verb","gloss":"to let down"}
+{"head":"hinabsenden","pos":"verb","gloss":"to send down"}
+{"head":"hinausreichen","pos":"verb","gloss":"to reach beyond"}
+{"head":"hinbreiten","pos":"verb","gloss":"to spread out"}
+{"head":"hindurchziehen","pos":"verb","gloss":"to pass through"}
+{"head":"hineinstellen","pos":"verb","gloss":"to place into"}
+{"head":"Hinrichs","pos":"name","gloss":"J. C. Hinrichs, Leipzig publisher"}
+{"head":"hinschleppen","pos":"verb","gloss":"to drag off"}
+{"head":"Hinterwand","pos":"noun","gloss":"rear wall"}
+{"head":"hinwegrufen","pos":"verb","gloss":"to call away"}
+{"head":"hinwegtilgen","pos":"verb","gloss":"to wipe out"}
+{"head":"hinzutretend","pos":"adjective","gloss":"added"}
+{"head":"hinüberziehen","pos":"verb","gloss":"to cross over"}
+{"head":"Hippomenes","pos":"name","gloss":"Hippomenes, who won Atalanta in a race"}
+{"head":"historique","pos":"name","gloss":"French: historical"}
+{"head":"hiéroglyphiques","pos":"name","gloss":"French: hieroglyphic"}
+{"head":"hochberühmt","pos":"adjective","gloss":"far-famed"}
+{"head":"hochgefeiert","pos":"adjective","gloss":"much celebrated"}
+{"head":"Hofraum","pos":"noun","gloss":"courtyard"}
+{"head":"Hoftitel","pos":"noun","gloss":"court title"}
+{"head":"Holzsäule","pos":"noun","gloss":"wooden column"}
+{"head":"Horusdiener","pos":"noun","gloss":"follower of Horus"}
+{"head":"Horusdistrikt","pos":"noun","gloss":"district of Horus"}
+{"head":"Horusgau","pos":"name","gloss":"nome of Horus"}
+{"head":"Horustempel","pos":"name","gloss":"temple of Horus"}
+{"head":"huldvoll","pos":"adjective","gloss":"gracious"}
+{"head":"hülfebittend","pos":"adjective","gloss":"asking for help"}
+{"head":"Hülfsvölker","pos":"noun","gloss":"auxiliaries"}
+{"head":"i)","pos":"foreign word","gloss":"(i), as in Ve(i)dius"}
+{"head":"ibisköpfig","pos":"adjective","gloss":"ibis-headed"}
+{"head":"Idealität","pos":"noun","gloss":"ideality, ideal quality"}
+{"head":"ignem","pos":"name","gloss":"Latin: fire"}
+{"head":"Illustrius","pos":"name","gloss":"Illustrius, surname of Hesychius of Miletus"}
+{"head":"Imhotep","pos":"name","gloss":"Imhotep, name of an early king"}
+{"head":"imp","pos":"foreign word","gloss":"imperator (Latin imp.)"}
+{"head":"Ineinsbildung","pos":"noun","gloss":"fusion into one"}
+{"head":"Innigkeit","pos":"noun","gloss":"inwardness"}
+{"head":"Inschriftstelle","pos":"noun","gloss":"passage in an inscription"}
+{"head":"Inselreich","pos":"noun","gloss":"island kingdom"}
+{"head":"ir","pos":"name","gloss":"the sounds ir"}
+{"head":"Isismythus","pos":"name","gloss":"myth of Isis"}
+{"head":"Ismail","pos":"name","gloss":"Ismail, ruler of Egypt 1863-1879"}
+{"head":"Ismaïl","pos":"name","gloss":"Ismail, khedive of Egypt"}
+{"head":"Jagdrevier","pos":"noun","gloss":"hunting ground"}
+{"head":"Jahrgeld","pos":"noun","gloss":"annual pension"}
+{"head":"jam","pos":"foreign word","gloss":"Latin: already"}
+{"head":"Jerobeam","pos":"name","gloss":"Jeroboam, first king of the northern kingdom of Israel"}
+{"head":"Josia","pos":"name","gloss":"Josiah, king of Judah"}
+{"head":"Jubelruf","pos":"noun","gloss":"shout of joy"}
+{"head":"jum","pos":"name","gloss":"Egyptian yum: sea"}
+{"head":"Juvenal","pos":"name","gloss":"Juvenal, Roman satirist"}
+{"head":"Kalksteinblock","pos":"noun","gloss":"limestone block"}
+{"head":"Kampfstadt","pos":"noun","gloss":"city of battle"}
+{"head":"Kana'anäer","pos":"name","gloss":"Canaanite"}
+{"head":"Kanalmündung","pos":"noun","gloss":"mouth of a canal"}
+{"head":"Kandake","pos":"name","gloss":"Candace, title of the Ethiopian queens"}
+{"head":"Kanobus","pos":"name","gloss":"Canopus, town near Alexandria"}
+{"head":"Kappadocien","pos":"name","gloss":"Cappadocia"}
+{"head":"Karmanes","pos":"name","gloss":"Carmanes, a character in the romance"}
+{"head":"Kasch","pos":"name","gloss":"Kush (Ethiopia)"}
+{"head":"Kasteneintheilung","pos":"noun","gloss":"division into castes"}
+{"head":"Kastenwesen","pos":"noun","gloss":"caste system"}
+{"head":"Kebir","pos":"name","gloss":"(Tell el-)Kebir, battle of 1882"}
+{"head":"Kelch","pos":"noun","gloss":"calyx"}
+{"head":"Kelchkapitälsäule","pos":"noun","gloss":"column with calyx capital"}
+{"head":"Kernland","pos":"noun","gloss":"heartland"}
+{"head":"Kes","pos":"name","gloss":"Kes (Qus)"}
+{"head":"Kleinfürst","pos":"noun","gloss":"petty prince"}
+{"head":"Klinias","pos":"name","gloss":"Clinias, a friend in Achilles Tatius"}
+{"head":"Kois","pos":"name","gloss":"Xois, city of the Delta"}
+{"head":"Kolossalstatue","pos":"noun","gloss":"colossal statue"}
+{"head":"Koptus","pos":"name","gloss":"Coptos"}
+{"head":"Kraftfülle","pos":"noun","gloss":"fullness of strength"}
+{"head":"Kriegsruhm","pos":"noun","gloss":"fame in war"}
+{"head":"Kriegsstand","pos":"noun","gloss":"state of war"}
+{"head":"Kriegsvorrath","pos":"noun","gloss":"war supplies"}
+{"head":"Krokodilgott","pos":"noun","gloss":"crocodile god"}
+{"head":"Kuhgestalt","pos":"noun","gloss":"form of a cow"}
+{"head":"kuhköpfig","pos":"adjective","gloss":"cow-headed"}
+{"head":"Kulturboden","pos":"noun","gloss":"arable soil"}
+{"head":"Kuru","pos":"name","gloss":"Uttara Kuru, a mythical people of the north"}
+{"head":"kuschitisch","pos":"adjective","gloss":"Kushite"}
+{"head":"Kyno","pos":"name","gloss":"Cyno, a wife in Heliodorus"}
+{"head":"Kynopolis","pos":"name","gloss":"Cynopolis, “city of the dog”"}
+{"head":"kyriologisch","pos":"adjective","gloss":"literal, representing directly"}
+{"head":"Königsgeschlecht","pos":"noun","gloss":"royal line"}
+{"head":"Königsmütze","pos":"noun","gloss":"royal cap, crown"}
+{"head":"Körperkraft","pos":"noun","gloss":"bodily strength"}
+{"head":"Lampis","pos":"name","gloss":"Lampis, a herdsman in Longus"}
+{"head":"Landestheil","pos":"noun","gloss":"part of the country"}
+{"head":"Lebenselement","pos":"noun","gloss":"vital element"}
+{"head":"Lebensgenuss","pos":"noun","gloss":"enjoyment of life"}
+{"head":"Lebenshauch","pos":"noun","gloss":"breath of life"}
+{"head":"Leemans","pos":"name","gloss":"C. Leemans, Dutch Egyptologist"}
+{"head":"Lehmhütte","pos":"noun","gloss":"mud hut"}
+{"head":"Lettres","pos":"name","gloss":"French: letters"}
+{"head":"Linant","pos":"name","gloss":"Linant de Bellefonds, French engineer in Egypt"}
+{"head":"Ludw","pos":"name","gloss":"Ludwig (Ludw.)"}
+{"head":"Lyde","pos":"name","gloss":"Lyde, beloved of the poet Antimachus"}
+{"head":"Lysimachus","pos":"name","gloss":"Lysimachus, one of Alexander’s successors"}
+{"head":"Mahet","pos":"name","gloss":"Egyptian mahet: antelope"}
+{"head":"Mahmoud","pos":"name","gloss":"Mahmud Bey, Egyptian astronomer"}
+{"head":"Makedonenkönig","pos":"noun","gloss":"king of Macedon"}
+{"head":"Manners","pos":"name","gloss":"English: manners"}
+{"head":"Manneskraft","pos":"noun","gloss":"manly vigour"}
+{"head":"Mar'aju","pos":"name","gloss":"Meryey, chief of the Libyans"}
+{"head":"Marmarica","pos":"name","gloss":"Marmarica, region west of Egypt"}
+{"head":"massaliotisch","pos":"adjective","gloss":"of Massilia (Marseilles)"}
+{"head":"Matariye","pos":"name","gloss":"Matariya, village at Heliopolis"}
+{"head":"Matériaux","pos":"name","gloss":"French: materials"}
+{"head":"Mauerrest","pos":"noun","gloss":"remains of a wall"}
+{"head":"Medine","pos":"name","gloss":"(Der el-)Medina, village at Thebes"}
+{"head":"Meeresbucht","pos":"noun","gloss":"bay of the sea"}
+{"head":"Mehe","pos":"name","gloss":"Mehe, name of a canal"}
+{"head":"meitin","pos":"name","gloss":"(Zawiyet el-)Meitin, place in Middle Egypt"}
+{"head":"Memnonie","pos":"noun","gloss":"Memnonium, funerary temple"}
+{"head":"Memnonskoloss","pos":"noun","gloss":"colossus of Memnon"}
+{"head":"Mencheperre","pos":"name","gloss":"Menkheperre, high priest of Amun"}
+{"head":"Mennofer","pos":"name","gloss":"Men-nefer (Memphis), “the beautiful place”"}
+{"head":"Menschengeist","pos":"noun","gloss":"human spirit"}
+{"head":"Menschengeschichte","pos":"noun","gloss":"human history"}
+{"head":"Menät","pos":"name","gloss":"Menat (Menat-Khufu), town"}
+{"head":"Merkzeichen","pos":"noun","gloss":"mark"}
+{"head":"Mermenfit","pos":"name","gloss":"Mermenfit, city of the eastern Delta"}
+{"head":"Mesen","pos":"name","gloss":"Mesen, sacred city of Horus"}
+{"head":"Mesori","pos":"name","gloss":"Mesore, twelfth Egyptian month"}
+{"head":"Metelites","pos":"name","gloss":"Metelite (nome)"}
+{"head":"meḥ","pos":"noun","gloss":"Egyptian meḥ: full; used to form ordinals"}
+{"head":"Minaret","pos":"noun","gloss":"minaret"}
+{"head":"Minengang","pos":"noun","gloss":"mine gallery"}
+{"head":"Minie","pos":"name","gloss":"Minya, town on the Nile"}
+{"head":"Minimaldatum","pos":"noun","gloss":"minimum date"}
+{"head":"Minu","pos":"name","gloss":"Min, god of Coptos"}
+{"head":"Mitlebende","pos":"noun","gloss":"contemporary"}
+{"head":"Mittelmeerküste","pos":"name","gloss":"Mediterranean coast"}
+{"head":"Mittelsaal","pos":"noun","gloss":"central hall"}
+{"head":"Miçr","pos":"name","gloss":"Misr, legendary forefather of the Egyptians"}
+{"head":"Mnason","pos":"name","gloss":"Mnason, name in a Greek epitaph"}
+{"head":"Mnevis","pos":"name","gloss":"Mnevis, sacred bull of Heliopolis"}
+{"head":"Montuemhat","pos":"name","gloss":"Montuemhat, governor of Thebes"}
+{"head":"Mordversuch","pos":"noun","gloss":"attempted murder"}
+{"head":"morgenl","pos":"name","gloss":"morgenländisch (morgenl. oriental)"}
+{"head":"Musaeus","pos":"name","gloss":"Musaeus, poet of Hero and Leander"}
+{"head":"Musur","pos":"name","gloss":"Musur, Assyrian name of Egypt"}
+{"head":"Mykerinos","pos":"name","gloss":"Mycerinus (Menkaure), builder of the third pyramid"}
+{"head":"Mém.","pos":"name","gloss":"memoirs (French Mém.)"}
+{"head":"Nabopalassar","pos":"name","gloss":"Nabopolassar, founder of the Babylonian empire"}
+{"head":"Nachbarhader","pos":"noun","gloss":"strife between neighbours"}
+{"head":"Nachblüthe","pos":"noun","gloss":"late flowering"}
+{"head":"Nahum","pos":"name","gloss":"Nahum, Hebrew prophet"}
+{"head":"Naphtali","pos":"name","gloss":"Naphtali, tribe of Israel"}
+{"head":"Nasara","pos":"name","gloss":"Arabic Nasara: Christians"}
+{"head":"Naturleben","pos":"noun","gloss":"life of nature"}
+{"head":"Naxier","pos":"noun","gloss":"Naxian, of the island Naxos"}
+{"head":"Nebchrure","pos":"name","gloss":"Neb-kheru-re (Mentuhotep)"}
+{"head":"Nebenland","pos":"noun","gloss":"dependency"}
+{"head":"Nefer","pos":"name","gloss":"Egyptian nefer: good, beautiful"}
+{"head":"nefr","pos":"name","gloss":"Egyptian nefer: good, beautiful"}
+{"head":"Negertypus","pos":"noun","gloss":"Negro type"}
+{"head":"Nehemäut","pos":"name","gloss":"Nehemauit, goddess, epithet of Hathor"}
+{"head":"Neschi","pos":"name","gloss":"Neschi, a town of Upper Egypt"}
+{"head":"neseh","pos":"name","gloss":"as in Bahnasa (Oxyrhynchus)"}
+{"head":"Nestor","pos":"name","gloss":"Nestor, aged hero of the Iliad"}
+{"head":"Nichtwollende","pos":"noun","gloss":"one who is unwilling"}
+{"head":"niederkämpfen","pos":"verb","gloss":"to fight down"}
+{"head":"nilaufwärts","pos":"adverb","gloss":"up the Nile"}
+{"head":"Nilflotte","pos":"noun","gloss":"Nile fleet"}
+{"head":"Nilquellengebiet","pos":"noun","gloss":"region of the sources of the Nile"}
+{"head":"Nilschiff","pos":"noun","gloss":"Nile boat"}
+{"head":"nomi","pos":"name","gloss":"Latin: of the nome"}
+{"head":"Nomosgottheit","pos":"noun","gloss":"deity of the nome"}
+{"head":"Nomosliste","pos":"noun","gloss":"list of nomes"}
+{"head":"Nordeingang","pos":"noun","gloss":"northern entrance"}
+{"head":"Nordgrenze","pos":"noun","gloss":"northern frontier"}
+{"head":"Nordpalästina","pos":"name","gloss":"northern Palestine"}
+{"head":"Nordrand","pos":"noun","gloss":"northern edge"}
+{"head":"Nordvolk","pos":"noun","gloss":"northern people"}
+{"head":"nordwestwärts","pos":"adverb","gloss":"north-westward"}
+{"head":"Not.","pos":"noun","gloss":"Notitia (dignitatum), late Roman register of offices (Not.)"}
+{"head":"Nsihor","pos":"name","gloss":"Nesuhor, Egyptian official under Apries"}
+{"head":"Nubti","pos":"name","gloss":"Nubti, “the golden one”, name of Set"}
+{"head":"nuter.u","pos":"name","gloss":"Egyptian nuteru: gods"}
+{"head":"nuteru","pos":"name","gloss":"Egyptian nuteru: gods"}
+{"head":"När","pos":"name","gloss":"När (Egyptian reading of a nome’s name)"}
+{"head":"Obergeneral","pos":"noun","gloss":"supreme general"}
+{"head":"Oberleibarzt","pos":"noun","gloss":"chief physician to the king"}
+{"head":"Oberrutenu","pos":"name","gloss":"Upper Retenu (highlands of Palestine and Syria)"}
+{"head":"occidentalisch","pos":"adjective","gloss":"western, of the Occident"}
+{"head":"Ochsenkarren","pos":"noun","gloss":"oxcart"}
+{"head":"oct","pos":"noun","gloss":"October (Oct.)"}
+{"head":"Oenomaus","pos":"name","gloss":"Oenomaus, a lost tragedy on the king of Pisa"}
+{"head":"Omartes","pos":"name","gloss":"Omartes, a king, father of Odatis"}
+{"head":"Ombites","pos":"name","gloss":"Ombite (nome)"}
+{"head":"ombitisch","pos":"name","gloss":"of Ombos"}
+{"head":"Orion","pos":"name","gloss":"Orion, the constellation"}
+{"head":"Osarsiph","pos":"name","gloss":"Osarsiph, priest of Heliopolis in Manetho"}
+{"head":"Osirisfeierlichkeit","pos":"noun","gloss":"festival of Osiris"}
+{"head":"Osirisfigur","pos":"noun","gloss":"figure of Osiris"}
+{"head":"Osirisreligion","pos":"noun","gloss":"religion of Osiris"}
+{"head":"Osirissage","pos":"noun","gloss":"legend of Osiris"}
+{"head":"Osirisstadt","pos":"noun","gloss":"city of Osiris"}
+{"head":"Osmane","pos":"noun","gloss":"Ottoman"}
+{"head":"Osthälfte","pos":"noun","gloss":"eastern half"}
+{"head":"Ostland","pos":"noun","gloss":"eastern land"}
+{"head":"ovidisch","pos":"name","gloss":"Ovidian, of Ovid"}
+{"head":"Oxyrynchites","pos":"name","gloss":"Oxyrhynchite (nome)"}
+{"head":"Pacha","pos":"name","gloss":"French: Pasha"}
+{"head":"Pamphos","pos":"name","gloss":"Pamphos, early Athenian hymn writer"}
+{"head":"panopolitisch","pos":"name","gloss":"Panopolite"}
+{"head":"Papyrusurkunde","pos":"noun","gloss":"papyrus document"}
+{"head":"Paqruru","pos":"name","gloss":"Pakruru, prince of Pi-Sopd"}
+{"head":"Parallelismus","pos":"noun","gloss":"parallelism"}
+{"head":"pas","pos":"noun","gloss":"French: steps"}
+{"head":"Pefdubast","pos":"name","gloss":"Pefdjaubast, king of Heracleopolis"}
+{"head":"Pelorus","pos":"name","gloss":"Pelorus, a pirate in the romance"}
+{"head":"Pemdje","pos":"name","gloss":"Pemje (Oxyrhynchus, el-Bahnasa)"}
+{"head":"Pentaur","pos":"name","gloss":"Pentaur, scribe of the poem on Ramses II’s battle"}
+{"head":"Perinthier","pos":"noun","gloss":"man of Perinthus, on the Propontis"}
+{"head":"Petersburg","pos":"name","gloss":"(St.) Petersburg"}
+{"head":"Petisis","pos":"name","gloss":"Petisis, Egyptian prince"}
+{"head":"Petronius","pos":"name","gloss":"Petronius, Roman prefect of Egypt"}
+{"head":"Phakusa","pos":"name","gloss":"Phacusa, city of the eastern Delta"}
+{"head":"phatnisch","pos":"name","gloss":"Phatnitic (mouth of the Nile)"}
+{"head":"Phatyrites","pos":"name","gloss":"Phatyrite (nome)"}
+{"head":"Phibeset","pos":"name","gloss":"Pi-beseth, biblical name of Bubastis"}
+{"head":"Philippson","pos":"name","gloss":"Martin Philippson, German historian"}
+{"head":"Pisapt","pos":"name","gloss":"Pi-Sopd (Saft el-Henna)"}
+{"head":"Portraitkopf","pos":"noun","gloss":"portrait head"}
+{"head":"Porträtstatue","pos":"noun","gloss":"portrait statue"}
+{"head":"postea","pos":"name","gloss":"Latin: afterwards"}
+{"head":"Priesterstand","pos":"noun","gloss":"priesthood"}
+{"head":"Privatgrab","pos":"noun","gloss":"private tomb"}
+{"head":"Prozessakte","pos":"noun","gloss":"record of a trial"}
+{"head":"Prosekos","pos":"name","gloss":"prosekos, forecourt of a temple chapel"}
+{"head":"Prosekossaal","pos":"name","gloss":"hall of the prosekos"}
+{"head":"Provinzialbeamter","pos":"noun","gloss":"provincial official"}
+{"head":"Provinzialstadt","pos":"noun","gloss":"provincial town"}
+{"head":"Ptolemäerreich","pos":"noun","gloss":"Ptolemaic kingdom"}
+{"head":"Ptolemäertempel","pos":"noun","gloss":"Ptolemaic temple"}
+{"head":"Pyramidenfeld","pos":"noun","gloss":"pyramid field"}
+{"head":"Pyramidenstadt","pos":"noun","gloss":"pyramid city"}
+{"head":"Pût","pos":"noun","gloss":"Put, a people west of Egypt"}
+{"head":"quas","pos":"name","gloss":"Latin: which"}
+{"head":"Quellsee","pos":"noun","gloss":"source lake"}
+{"head":"quelques","pos":"name","gloss":"French: some"}
+{"head":"quia","pos":"adverb","gloss":"Latin: because"}
+{"head":"quibus","pos":"name","gloss":"Latin: to which"}
+{"head":"quidem","pos":"adverb","gloss":"Latin: indeed"}
+{"head":"Qurna","pos":"name","gloss":"Qurna, village of western Thebes"}
+{"head":"Raffinement","pos":"noun","gloss":"refinement"}
+{"head":"Raja","pos":"noun","gloss":"rajah, Indian prince"}
+{"head":"Ramsesepoche","pos":"noun","gloss":"age of Ramses"}
+{"head":"ran.f","pos":"name","gloss":"Egyptian ren-ef: its name"}
+{"head":"Raschiff","pos":"noun","gloss":"bark of Ra, the sun god"}
+{"head":"Raubfahrt","pos":"noun","gloss":"raid for plunder"}
+{"head":"Re'","pos":"name","gloss":"Re, the sun god"}
+{"head":"Rebu","pos":"name","gloss":"Rebu, Egyptian name of the Libyans"}
+{"head":"recens","pos":"name","gloss":"Latin: newly"}
+{"head":"Rechenschaftsbericht","pos":"noun","gloss":"report giving account"}
+{"head":"Rechmare","pos":"name","gloss":"Rekhmire, vizier of Thutmose III"}
+{"head":"Rechtlichkeit","pos":"noun","gloss":"uprightness, legality"}
+{"head":"Rechtsbildung","pos":"noun","gloss":"forming of law"}
+{"head":"Rechtsordnung","pos":"noun","gloss":"legal order"}
+{"head":"reg.","pos":"adjective","gloss":"regierte (reg. reigned)"}
+{"head":"regellos","pos":"adjective","gloss":"disorderly"}
+{"head":"Regierungsweisheit","pos":"noun","gloss":"wisdom of government"}
+{"head":"Regierungszahl","pos":"noun","gloss":"number of regnal years"}
+{"head":"Rehabeam","pos":"name","gloss":"Rehoboam, king of Judah"}
+{"head":"Reichsstadtbewohner","pos":"noun","gloss":"inhabitant of the imperial city"}
+{"head":"Reitercorps","pos":"noun","gloss":"cavalry corps"}
+{"head":"Reiterlinie","pos":"noun","gloss":"line of cavalry"}
+{"head":"Reizmittel","pos":"noun","gloss":"stimulant"}
+{"head":"rem","pos":"name","gloss":"Latin: matter, supply"}
+{"head":"Restaurationszeit","pos":"noun","gloss":"age of restoration"}
+{"head":"Richtertitel","pos":"noun","gloss":"title of judge"}
+{"head":"Riesenbild","pos":"noun","gloss":"colossal figure"}
+{"head":"Rifa","pos":"name","gloss":"Rifa, village near Siut"}
+{"head":"Ro'au","pos":"name","gloss":"Ro-au (the quarries of Tura)"}
+{"head":"ro.u","pos":"name","gloss":"Egyptian ru: mouths"}
+{"head":"Robiou","pos":"name","gloss":"Félix Robiou, French scholar"}
+{"head":"Rohrblatt","pos":"noun","gloss":"reed leaf"}
+{"head":"Romen","pos":"name","gloss":"Romen, Egyptian name of a city"}
+{"head":"Romenher","pos":"name","gloss":"Romenher, a district"}
+{"head":"rpa","pos":"name","gloss":"Egyptian rpa: hereditary prince"}
+{"head":"Ruhmredigkeit","pos":"noun","gloss":"boastfulness"}
+{"head":"Ruinenfeld","pos":"noun","gloss":"field of ruins"}
+{"head":"rut.f","pos":"name","gloss":"as in Nen-rut-ef, “nothing grows there”"}
+{"head":"Räuberhauptmann","pos":"noun","gloss":"robber chief"}
+{"head":"Räuberleben","pos":"noun","gloss":"robber’s life"}
+{"head":"Ré","pos":"name","gloss":"Re, the sun god"}
+{"head":"röm","pos":"adjective","gloss":"römisch (röm. Roman)"}
+{"head":"rückliegen","pos":"adjective","gloss":"to slant backward"}
+{"head":"Sahu","pos":"name","gloss":"Egyptian Sahu: Orion"}
+{"head":"Saitenzeit","pos":"noun","gloss":"age of the kings of Sais"}
+{"head":"Saka","pos":"name","gloss":"Saka, a eunuch in Heliodorus’ tradition"}
+{"head":"Salmanassar","pos":"name","gloss":"Shalmaneser, king of Assyria"}
+{"head":"Salzsteppe","pos":"noun","gloss":"salt steppe"}
+{"head":"Sarludari","pos":"name","gloss":"Sharruludari, prince of Tanis"}
+{"head":"Schabataka","pos":"name","gloss":"Shebitku, Ethiopian king of Egypt"}
+{"head":"schafi","pos":"name","gloss":"Egyptian schafi: forward"}
+{"head":"Schasubeduinen","pos":"noun","gloss":"Shasu Bedouins"}
+{"head":"Schedet","pos":"name","gloss":"Shedet (Crocodilopolis) in the Faiyum"}
+{"head":"Scheinexistenz","pos":"noun","gloss":"existence in name only"}
+{"head":"Scheschonk","pos":"name","gloss":"Sheshonq, Libyan king of Egypt"}
+{"head":"Schet'et","pos":"name","gloss":"Shetit, sanctuary of Sokar"}
+{"head":"Scheten","pos":"name","gloss":"Sheten, a town"}
+{"head":"Schilderei","pos":"noun","gloss":"painted picture"}
+{"head":"Schildkrötendach","pos":"noun","gloss":"tortoise shelter (in a siege)"}
+{"head":"Schlachtgeschrei","pos":"noun","gloss":"battle cry"}
+{"head":"Schlachttag","pos":"noun","gloss":"day of the battle"}
+{"head":"Schlaffheit","pos":"noun","gloss":"slackness"}
+{"head":"Schlangengöttin","pos":"noun","gloss":"serpent goddess"}
+{"head":"Schmucksache","pos":"noun","gloss":"ornament, trinket"}
+{"head":"Schriftvariante","pos":"noun","gloss":"variant spelling"}
+{"head":"schä","pos":"noun","gloss":"Egyptian sha: sand (heru-sha, “those on the sand”)"}
+{"head":"schā","pos":"name","gloss":"Egyptian sha: to begin, set out"}
+{"head":"Sebah","pos":"name","gloss":"Sébah, photographer"}
+{"head":"Sedement","pos":"name","gloss":"(Gebel) Sedment, desert region"}
+{"head":"Seefisch","pos":"noun","gloss":"sea fish"}
+{"head":"Seelandschaft","pos":"noun","gloss":"lake country"}
+{"head":"Seelenleben","pos":"noun","gloss":"inner life"}
+{"head":"seemächtig","pos":"adjective","gloss":"strong at sea"}
+{"head":"Seeraub","pos":"noun","gloss":"piracy"}
+{"head":"Seitenthüre","pos":"noun","gloss":"side door"}
+{"head":"seket","pos":"name","gloss":"Egyptian sekhet: field"}
+{"head":"Sekos","pos":"name","gloss":"sekos, inner shrine"}
+{"head":"selbe","pos":"determiner","gloss":"same"}
+{"head":"Senmut","pos":"name","gloss":"Senenmut, steward of Hatshepsut"}
+{"head":"Separatfrieden","pos":"noun","gloss":"separate peace"}
+{"head":"Serdab","pos":"name","gloss":"serdab, closed statue chamber of a tomb"}
+{"head":"serpentes","pos":"noun","gloss":"Latin: snakes"}
+{"head":"servir","pos":"name","gloss":"French: to serve"}
+{"head":"ses","pos":"determiner","gloss":"French: his"}
+{"head":"Sesonchis","pos":"name","gloss":"Sesonchosis, legendary king of Egypt"}
+{"head":"Setapus","pos":"name","gloss":"Setapus, a character in the romance"}
+{"head":"seu","pos":"name","gloss":"Latin: or"}
+{"head":"Siegesbericht","pos":"noun","gloss":"report of victory"}
+{"head":"Siegesfeier","pos":"noun","gloss":"victory celebration"}
+{"head":"Siegesnachricht","pos":"noun","gloss":"news of victory"}
+{"head":"Siegesschwert","pos":"noun","gloss":"sword of victory"}
+{"head":"Sile","pos":"name","gloss":"Sile, frontier fortress of Egypt"}
+{"head":"siluis","pos":"name","gloss":"Latin siluis: in woods"}
+{"head":"Simbel","pos":"name","gloss":"(Abu) Simbel, rock temples in Nubia"}
+{"head":"Sindbad","pos":"name","gloss":"Sindbad the sailor"}
+{"head":"Siptah","pos":"name","gloss":"Siptah, king of the Nineteenth Dynasty"}
+{"head":"Sir","pos":"name","gloss":"(Abu) Sir, pyramid site"}
+{"head":"Siriusjahr","pos":"name","gloss":"Sirius year"}
+{"head":"Sistrum","pos":"name","gloss":"sistrum, sacred rattle"}
+{"head":"sita","pos":"adjective","gloss":"Latin: placed"}
+{"head":"Sittenschilderung","pos":"noun","gloss":"description of manners"}
+{"head":"Skulpturarbeit","pos":"noun","gloss":"sculpture work"}
+{"head":"smunu","pos":"name","gloss":"as in Ha-smunu, “house of the eight”"}
+{"head":"snot'em","pos":"name","gloss":"as in Ha-snotem, “house of rest”"}
+{"head":"Society","pos":"name","gloss":"English: society"}
+{"head":"Sonnengluth","pos":"noun","gloss":"heat of the sun"}
+{"head":"Sothisjahr","pos":"noun","gloss":"Sothic year"}
+{"head":"Spartanerheer","pos":"noun","gloss":"Spartan army"}
+{"head":"Staatenfreiheit","pos":"noun","gloss":"freedom of the states"}
+{"head":"Staatenwelt","pos":"noun","gloss":"world of states"}
+{"head":"Staatsbeamter","pos":"noun","gloss":"state official"}
+{"head":"Staatsprocess","pos":"noun","gloss":"state trial"}
+{"head":"Stadtfürst","pos":"noun","gloss":"prince of a city"}
+{"head":"Stadthaupt","pos":"noun","gloss":"mayor"}
+{"head":"Stadtverfassung","pos":"noun","gloss":"city constitution"}
+{"head":"Stammesgenosse","pos":"noun","gloss":"fellow tribesman"}
+{"head":"Standquartier","pos":"noun","gloss":"quarters, station"}
+{"head":"Stangenklettern","pos":"noun","gloss":"pole climbing"}
+{"head":"Statira","pos":"name","gloss":"Statira, queen of Persia"}
+{"head":"Steinbau","pos":"noun","gloss":"stone building"}
+{"head":"Steinbruchgegend","pos":"noun","gloss":"quarry region"}
+{"head":"Steintafel","pos":"noun","gloss":"stone tablet"}
+{"head":"stor","pos":"foreign word","gloss":"French: history"}
+{"head":"Stranguillio","pos":"name","gloss":"Stranguillio, a character in the Apollonius romance"}
+{"head":"Stromgebiet","pos":"noun","gloss":"river basin"}
+{"head":"Stufenfolge","pos":"noun","gloss":"gradation"}
+{"head":"Städteanlage","pos":"noun","gloss":"founding and layout of a town"}
+{"head":"suam","pos":"name","gloss":"Latin: her own"}
+{"head":"Subsistenzmittel","pos":"noun","gloss":"means of subsistence"}
+{"head":"Suef","pos":"name","gloss":"(Beni) Suef, town on the Nile"}
+{"head":"Sumpfland","pos":"noun","gloss":"marshland"}
+{"head":"suteni","pos":"name","gloss":"Egyptian suten: king"}
+{"head":"série","pos":"name","gloss":"French: series"}
+{"head":"Söldnertruppe","pos":"noun","gloss":"body of mercenaries"}
+{"head":"Südgöttin","pos":"noun","gloss":"goddess of the South"}
+{"head":"Südhälfte","pos":"noun","gloss":"southern half"}
+{"head":"Südostseite","pos":"noun","gloss":"south-eastern side"}
+{"head":"südwestwärts","pos":"adverb","gloss":"south-westward"}
+{"head":"Taa","pos":"name","gloss":"Taa (Seqenenre Tao), king at Thebes"}
+{"head":"Tafnecht","pos":"name","gloss":"Tefnakht, prince of Sais"}
+{"head":"Tanitendynastie","pos":"noun","gloss":"dynasty of Tanis"}
+{"head":"Tel","pos":"name","gloss":"Tell (el-Amarna)"}
+{"head":"Tempelarchitektur","pos":"noun","gloss":"temple architecture"}
+{"head":"Tempelarchiv","pos":"noun","gloss":"temple archive"}
+{"head":"Tempeldomäne","pos":"noun","gloss":"temple estate"}
+{"head":"Tempelinschrift","pos":"noun","gloss":"temple inscription"}
+{"head":"Tempelrest","pos":"noun","gloss":"remains of a temple"}
+{"head":"Ter","pos":"name","gloss":"Egyptian Ter, a nome"}
+{"head":"Terrassenbau","pos":"noun","gloss":"terraced structure"}
+{"head":"terrassenförmig","pos":"adjective","gloss":"in terraces"}
+{"head":"Territorialmacht","pos":"noun","gloss":"territorial power"}
+{"head":"Tetaui","pos":"name","gloss":"Itj-tawy, fortress and residence of the Twelfth Dynasty"}
+{"head":"Thalebene","pos":"name","gloss":"valley plain"}
+{"head":"Thelxinoë","pos":"name","gloss":"Thelxinoe, girl in Xenophon of Ephesus"}
+{"head":"Thermuthis","pos":"name","gloss":"Thermuthis, a robber in Heliodorus"}
+{"head":"Thirhaka","pos":"name","gloss":"Taharqa, Ethiopian king of Egypt"}
+{"head":"Thonscherbe","pos":"noun","gloss":"potsherd"}
+{"head":"Thothotep","pos":"name","gloss":"Djehutihotep, a nomarch"}
+{"head":"Thronstreitigkeit","pos":"noun","gloss":"quarrel over the throne"}
+{"head":"Thutmosisfamilie","pos":"noun","gloss":"family of the Thutmosids"}
+{"head":"Thutmosisobelisk","pos":"noun","gloss":"obelisk of Thutmose"}
+{"head":"Timai","pos":"name","gloss":"Timai, form of a name in the hieroglyphs"}
+{"head":"titular","pos":"adjective","gloss":"titular, in name only"}
+{"head":"Tmai","pos":"name","gloss":"Tmai (el-Amdid), site of Mendes and Thmuis"}
+{"head":"Todtenb","pos":"name","gloss":"Todtenbuch (Todtenb. Book of the Dead)"}
+{"head":"Todtenformel","pos":"noun","gloss":"funerary formula"}
+{"head":"Todtenstadt","pos":"noun","gloss":"city of the dead"}
+{"head":"Touho","pos":"name","gloss":"Touho, Coptic place name"}
+{"head":"Trachinus","pos":"name","gloss":"Trachinus, pirate captain in Heliodorus"}
+{"head":"Trajan","pos":"name","gloss":"Trajan, Roman emperor"}
+{"head":"treuergeben","pos":"adjective","gloss":"loyal, devoted"}
+{"head":"Typhium","pos":"name","gloss":"Typhonium, temple of Typhon"}
+{"head":"Tyrannenhass","pos":"noun","gloss":"hatred of tyrants"}
+{"head":"Tyrrhenus","pos":"name","gloss":"Tyrrhenus, a son of the Corinthian"}
+{"head":"Uaua","pos":"name","gloss":"Wawat, land of Nubia"}
+{"head":"ultima","pos":"name","gloss":"Latin: last (ultima ratio)"}
+{"head":"Umgrenzung","pos":"noun","gloss":"boundary, frontier"}
+{"head":"umhertragen","pos":"verb","gloss":"to carry about"}
+{"head":"Umwohnende","pos":"noun","gloss":"one living round about"}
+{"head":"Unaspyr","pos":"name","gloss":"Unas pyr.: pyramid texts of king Unas"}
+{"head":"Unbedeutendheit","pos":"noun","gloss":"insignificance"}
+{"head":"unbehülflich","pos":"adjective","gloss":"unwieldy, clumsy"}
+{"head":"Ungebundenheit","pos":"noun","gloss":"licence, lack of restraint"}
+{"head":"ungetrübt","pos":"adjective","gloss":"untroubled"}
+{"head":"Universalmacht","pos":"noun","gloss":"universal power"}
+{"head":"unsemitisch","pos":"adjective","gloss":"un-Semitic"}
+{"head":"Unterbeamter","pos":"noun","gloss":"subordinate official"}
+{"head":"Unterstadt","pos":"noun","gloss":"lower town"}
+{"head":"unwirthsam","pos":"adjective","gloss":"inhospitable"}
+{"head":"uranfänglich","pos":"adjective","gloss":"primeval"}
+{"head":"Urbewohner","pos":"noun","gloss":"original inhabitant"}
+{"head":"Urfluth","pos":"noun","gloss":"primeval flood"}
+{"head":"Urkraft","pos":"noun","gloss":"primal force"}
+{"head":"Uzahor","pos":"name","gloss":"Udjahorresne, Egyptian official under the Persians"}
+{"head":"Vasallenfürst","pos":"noun","gloss":"vassal prince"}
+{"head":"Verehrungsstätte","pos":"noun","gloss":"place of worship"}
+{"head":"Vereiniger","pos":"noun","gloss":"uniter"}
+{"head":"Vereinzelung","pos":"noun","gloss":"isolation"}
+{"head":"Verknechtung","pos":"noun","gloss":"enslavement"}
+{"head":"Verkrüppelung","pos":"noun","gloss":"crippling"}
+{"head":"Verus","pos":"name","gloss":"(Lucius) Verus, Roman co-emperor"}
+{"head":"vielgefeiert","pos":"adjective","gloss":"much celebrated"}
+{"head":"Virgil","pos":"name","gloss":"Virgil, Roman poet"}
+{"head":"Volksaufgebot","pos":"noun","gloss":"national levy"}
+{"head":"Volksführer","pos":"noun","gloss":"popular leader"}
+{"head":"Volksgemeinde","pos":"noun","gloss":"popular assembly"}
+{"head":"Volkssinn","pos":"noun","gloss":"feeling of the people"}
+{"head":"vollentwickelt","pos":"adjective","gloss":"fully developed"}
+{"head":"vollgültig","pos":"adjective","gloss":"fully valid"}
+{"head":"voranliegen","pos":"verb","gloss":"to lie ahead"}
+{"head":"Vorberathung","pos":"noun","gloss":"preliminary deliberation"}
+{"head":"Vorderland","pos":"name","gloss":"foreland"}
+{"head":"vormundschaftlich","pos":"adjective","gloss":"of a guardian or regency"}
+{"head":"vorschreitend","pos":"adjective","gloss":"advancing"}
+{"head":"Vorsichtsmaassregel","pos":"noun","gloss":"precaution"}
+{"head":"Vorspiegelung","pos":"noun","gloss":"false show, pretence"}
+{"head":"Vortritt","pos":"noun","gloss":"precedence"}
+{"head":"Vorwelt","pos":"noun","gloss":"former age, antiquity"}
+{"head":"vos","pos":"foreign word","gloss":"Latin: you"}
+{"head":"Votivtempel","pos":"noun","gloss":"votive temple"}
+{"head":"Völkerliste","pos":"noun","gloss":"list of peoples"}
+{"head":"Völkermasse","pos":"noun","gloss":"mass of peoples"}
+{"head":"Waffengewalt","pos":"noun","gloss":"force of arms"}
+{"head":"Waffenvorrat","pos":"noun","gloss":"store of arms"}
+{"head":"Wagenkämpfer","pos":"noun","gloss":"chariot fighter"}
+{"head":"Walplatz","pos":"noun","gloss":"battlefield"}
+{"head":"Wasseranlage","pos":"noun","gloss":"waterworks"}
+{"head":"Wasserkrug","pos":"noun","gloss":"water jar"}
+{"head":"Webekunst","pos":"noun","gloss":"art of weaving"}
+{"head":"Wellenschlag","pos":"noun","gloss":"beating of waves, swell"}
+{"head":"Weltbegebenheit","pos":"noun","gloss":"world event"}
+{"head":"welterobernd","pos":"adjective","gloss":"world-conquering"}
+{"head":"weltordnend","pos":"adjective","gloss":"ordering the world"}
+{"head":"Westeingang","pos":"noun","gloss":"western entrance"}
+{"head":"Westland","pos":"name","gloss":"land of the west (of the dead)"}
+{"head":"Westspitze","pos":"noun","gloss":"western tip"}
+{"head":"westöstlich","pos":"adjective","gloss":"west-and-east"}
+{"head":"Widderkopf","pos":"noun","gloss":"ram’s head"}
+{"head":"wiedererobern","pos":"verb","gloss":"to reconquer"}
+{"head":"Wiedereroberung","pos":"noun","gloss":"reconquest"}
+{"head":"wieweit","pos":"adverb","gloss":"how far"}
+{"head":"witzreich","pos":"adjective","gloss":"witty"}
+{"head":"Wortführer","pos":"noun","gloss":"spokesman"}
+{"head":"wörtl.","pos":"adjective","gloss":"wörtlich (wörtl. literally)"}
+{"head":"Wüstenbewohner","pos":"noun","gloss":"desert dweller"}
+{"head":"Wüstendistrikt","pos":"noun","gloss":"desert district"}
+{"head":"Wüstengau","pos":"noun","gloss":"desert nome"}
+{"head":"Wüstensand","pos":"noun","gloss":"desert sand"}
+{"head":"Wüstenstamm","pos":"noun","gloss":"desert tribe"}
+{"head":"Xandikus","pos":"name","gloss":"Xandicus, a Macedonian month"}
+{"head":"Xois","pos":"name","gloss":"Xois, city of the Delta"}
+{"head":"zam","pos":"name","gloss":"Egyptian zam: wrapping"}
+{"head":"Zaubermittel","pos":"noun","gloss":"magic charm"}
+{"head":"Zawijet","pos":"name","gloss":"(Zawyet) el-Aryan, pyramid site"}
+{"head":"Zeitdauer","pos":"noun","gloss":"length of time"}
+{"head":"Zeitfolge","pos":"noun","gloss":"order of time"}
+{"head":"Ziegelpyramide","pos":"noun","gloss":"brick pyramid"}
+{"head":"Zielpunkt","pos":"noun","gloss":"goal"}
+{"head":"Zoëga","pos":"name","gloss":"Georg Zoëga, Danish scholar of Egypt"}
+{"head":"Zurücklassung","pos":"noun","gloss":"leaving behind"}
+{"head":"zurückverlegen","pos":"verb","gloss":"to move back"}
+{"head":"zusammentreten","pos":"verb","gloss":"to meet, assemble"}
+{"head":"Zwischenglied","pos":"noun","gloss":"intermediate link"}
+{"head":"Zwischenwand","pos":"noun","gloss":"partition wall"}
+{"head":"ä.t","pos":"name","gloss":"Egyptian at: chamber, house"}
+{"head":"äb","pos":"name","gloss":"Egyptian ib: heart"}
+{"head":"Äni","pos":"name","gloss":"Ani, a god’s name in a text"}
+{"head":"übermachen","pos":"verb","gloss":"to transmit, send"}
+{"head":"āhāi","pos":"name","gloss":"Egyptian ahay: stela"}
+{"head":"*I","pos":"name","gloss":"I (first part)"}
+{"head":"118i","pos":"numeral","gloss":"sheet 118, figure i"}
+{"head":"134säulig","pos":"adjective","gloss":"of 134 columns"}
+{"head":"19jährig","pos":"adjective","gloss":"of 19 years"}
+{"head":"21st","pos":"adjective","gloss":"English: 21st"}
+{"head":"34g","pos":"numeral","gloss":"sheet 34, figure g"}
+{"head":"Heracleopolis","pos":"name","gloss":"Heracleopolis, city of Middle Egypt"}
+{"head":"Seitenflügel","pos":"noun","gloss":"side wing"}
+{"head":"Stammverwandter","pos":"noun","gloss":"kinsman of the same stock"}
+{"head":"Bulaq","pos":"name","gloss":"Bulaq, the first Cairo museum"}
+{"head":"Hephästos","pos":"name","gloss":"Hephaestus, the Greek god matched with Ptah"}
+{"head":"Kal","pos":"name","gloss":"calendar (Kal. Kalender)"}

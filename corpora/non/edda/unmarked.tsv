@@ -24,6 +24,7 @@ Andhrímnir	PROPN
 Andvarafors	PROPN
 Andvaranautr	PROPN
 Andvari	PROPN
+Angantýr	NOUN
 Angrboða	PROPN
 Annarr	PROPN
 Arasteinn	PROPN
@@ -62,6 +63,7 @@ Auðunarson	PROPN
 Auðólfr	PROPN
 Auðúlfr	PROPN
 Aðalsteinsfóstri	PROPN
+Aðalsýsla	NOUN
 Baldr	PROPN
 Bari	PROPN
 Barri	PROPN
@@ -127,6 +129,7 @@ Brandr	PROPN
 Braut	PROPN
 Breiðablik	PROPN
 Breiðafjarðardali	PROPN
+Breiðafjarðardalir	PROPN
 Breiðafjörðr	PROPN
 Breiðdalr	PROPN
 Breiðdalsheiði	PROPN
@@ -155,6 +158,7 @@ Brún	PROPN
 Burr	PROPN
 Burstakollr	PROPN
 Buðli	PROPN
+Buðlungar	PROPN
 Buðlungr	PROPN
 Byggvir	PROPN
 Byrgisbúð	PROPN
@@ -189,6 +193,7 @@ Danpr	PROPN
 Dellingr	PROPN
 Digur-Ketill	PROPN
 Djúpárbakki	PROPN
+Dofrar	PROPN
 Dofri	PROPN
 Dolgþrasir	PROPN
 Draupnir	PROPN
@@ -337,6 +342,7 @@ Gaukr	PROPN
 Gaulardalr	PROPN
 Gautavík	PROPN
 Gautelfir	PROPN
+Gautelfr	PROPN
 Gauti	PROPN
 Gautland	PROPN
 Gautr	PROPN
@@ -366,6 +372,8 @@ Gestr	PROPN
 Gilli	PROPN
 Gimlé	PROPN
 Ginnarr	PROPN
+Ginnunga	NOUN
+Ginnunga; gap Ginnunga, the yawning void before the world	NOUN
 Ginnungagap	PROPN
 Gipul	PROPN
 Gizurr	PROPN
@@ -483,6 +491,7 @@ Halla	PROPN
 Hallbera	PROPN
 Hallbjarnarson	PROPN
 Hallbjarnarvörðr	PROPN
+Hallbjarnarvǫrður	PROPN
 Hallbjörn	PROPN
 Halldórr	PROPN
 Halldórsson	PROPN
@@ -535,6 +544,7 @@ Herjann	PROPN
 Herjólfr	PROPN
 Herkja	PROPN
 Hermóðr	PROPN
+Hern	PROPN
 Hernr	PROPN
 Herteitr	PROPN
 Hervarðr	PROPN
@@ -620,6 +630,7 @@ Hrappsson	PROPN
 Hrappstaðir	PROPN
 Hrauðungr	PROPN
 Hreiðmarr	PROPN
+Hreppar	PROPN
 Hreppr	PROPN
 Hrimnir	PROPN
 Hringr	PROPN
@@ -754,6 +765,7 @@ Jarizleifr	PROPN
 Jarlsson	PROPN
 Járngrímr	PROPN
 Járnmeirr	PROPN
+Járnmeis	PROPN
 Járnsaxa	PROPN
 Járnviðr	PROPN
 Játmundr	PROPN
@@ -771,6 +783,7 @@ Jǫrð	PROPN
 Kaldbakr	PROPN
 Kaldbakshorn	PROPN
 Kalla	PROPN
+Kamban	PROPN
 Kambans	PROPN
 Kambsnes	PROPN
 Karkr	PROPN
@@ -815,8 +828,11 @@ Krákr	PROPN
 Kunna	X
 Kunnjáttaborg	PROPN
 Kunnjáttr	PROPN
+Kunnáttir	PROPN
+Kvaran	PROPN
 Kvarans	PROPN
 Kvasir	PROPN
+Kylfi	PROPN
 Kylfir	PROPN
 Kylfr	PROPN
 Kálfafell	PROPN
@@ -831,6 +847,7 @@ Lambason	PROPN
 Lambi	PROPN
 Landeyjar	PROPN
 Langbarðr	PROPN
+Langey	PROPN
 Langeyja	PROPN
 Laufey	PROPN
 Laufæsingagoðorð	PROPN
@@ -843,6 +860,7 @@ Leiftr	PROPN
 Leirbrimir	PROPN
 Leiðólfr	PROPN
 Liggur	VERB
+Limafjǫrðr	PROPN
 Limgarðssíða	PROPN
 Limi	PROPN
 Litr	PROPN
@@ -917,6 +935,7 @@ Miðgarðsormr	PROPN
 Miðviðnir	PROPN
 Mjǫllnir	PROPN
 Mjǫðvitnir	PROPN
+Moldan	PROPN
 Moldans	PROPN
 Mornaland	PROPN
 Mosfell	PROPN
@@ -929,6 +948,7 @@ Muninn	PROPN
 Myrkheimr	PROPN
 Myrkviðr	PROPN
 Myrkárskalla	PROPN
+Myrkárskalli	PROPN
 Máni	PROPN
 Másdóttir	PROPN
 Másson	PROPN
@@ -979,6 +999,7 @@ Njáll	PROPN
 Njálsdóttir	PROPN
 Njálsson	PROPN
 Njálssonu	PROPN
+Njálssynir	PROPN
 Njǫrðr	PROPN
 Noregr	PROPN
 Noregskonungr	PROPN
@@ -988,6 +1009,7 @@ Norðlendingr	PROPN
 Norðmandí	PROPN
 Norðri	PROPN
 Norðrlönd	PROPN
+Norðrlǫnd	PROPN
 Norðurárdalr	PROPN
 Nyt	PROPN
 Nágrindr	PROPN
@@ -1026,8 +1048,10 @@ Otr	PROPN
 Otradalr	PROPN
 Pettlandsfjörðr	PROPN
 Pétr	PROPN
+Rafali	NOUN
 Rafarta	PROPN
 Ragabróð	PROPN
+Ragabróðir	PROPN
 Ragi	PROPN
 Ragnarr	PROPN
 Ragnarsson	PROPN
@@ -1167,7 +1191,9 @@ Skinna-Bjarnarson	PROPN
 Skirfir	PROPN
 Skjöldr	PROPN
 Skjöldungs	PROPN
+Skorradalsleit	PROPN
 Skorradalsleitr	PROPN
+Skotar	NOUN
 Skotland	PROPN
 Skotlandsfjörðr	PROPN
 Skrýmir	PROPN
@@ -1189,6 +1215,7 @@ Slagfiðr	PROPN
 Sleipnir	PROPN
 Slíð	PROPN
 Slíðr	PROPN
+Smálönd	NOUN
 Snorri	PROPN
 Snækólfr	PROPN
 Snæúlfr	PROPN
@@ -1225,6 +1252,7 @@ Surti	PROPN
 Surtr	PROPN
 Suttungr	PROPN
 Suðri	PROPN
+Suðrlǫnd	PROPN
 Suðurey	PROPN
 Suðureyjar	PROPN
 Svafrþorin	PROPN
@@ -1367,6 +1395,7 @@ Vaðgelmir	PROPN
 Vegdrasill	PROPN
 Vegsvinn	PROPN
 Veigr	PROPN
+Veiðilausa	ADJ
 Veldurat	PROPN
 Vellandkatla	PROPN
 Vera	PROPN
@@ -1376,6 +1405,7 @@ Verk	PROPN
 Verland	PROPN
 Verðandi	PROPN
 Vestfirðingafjórðungr	PROPN
+Vestfirðir	PROPN
 Vestfjörðr	PROPN
 Vestri	PROPN
 Vetr	PROPN
@@ -1411,6 +1441,7 @@ Ván	PROPN
 Vápnafjörðr	PROPN
 Vár	PROPN
 Várkaldr	PROPN
+Væringjalið	PROPN
 Væringjaliði	PROPN
 Vébrandr	PROPN
 Véi	PROPN
@@ -1462,6 +1493,7 @@ afla	VERB
 aflauðrum	X
 afli	NOUN
 aflima	ADJ
+aflöðrum	X
 afneysla	NOUN
 afrek	NOUN
 afreksmaðr	NOUN
@@ -1523,6 +1555,7 @@ allr	ADJ
 allreiðr	ADJ
 alls	ADV
 allsher	NOUN
+allsherjar	NOUN
 allsherjarlög	NOUN
 allskammr	ADJ
 allskjótt	ADV
@@ -1566,6 +1599,7 @@ am	X
 ama	VERB
 ambátt	NOUN
 amma	NOUN
+amr	X
 anda	VERB
 andaðr	ADJ
 anddyri	NOUN
@@ -1595,6 +1629,7 @@ annaðtveggja	CCONJ
 annmarki	NOUN
 apaldr	NOUN
 apalgrám	ADJ
+apalgrár	ADJ
 api	NOUN
 apli	NOUN
 aptan	ADV
@@ -1815,9 +1850,11 @@ bláeygr	ADJ
 bláhvítr	ADJ
 blám	ADJ
 blán	ADJ
+blána	ADJ
 blánaðr	ADJ
 blár	ADJ
 blárenda	NOUN
+blárendr	NOUN
 blása	VERB
 blástr	NOUN
 blásvartr	ADJ
@@ -1842,6 +1879,7 @@ blóðrefill	NOUN
 blóðrekinn	ADJ
 blóðugr	ADJ
 blóðöxi	NOUN
+blóðøx	NOUN
 blœða	VERB
 blǽja	NOUN
 blǿða	VERB
@@ -1849,6 +1887,7 @@ bogastrengr	NOUN
 bogi	NOUN
 bolr	NOUN
 bolstr	NOUN
+bolöx	PROPN
 bor	NOUN
 bora	VERB
 borg	NOUN
@@ -1874,6 +1913,7 @@ bragr	NOUN
 bragð	NOUN
 braka	VERB
 brandr	NOUN
+brang	NOUN
 branga	NOUN
 brann	VERB
 brattr	ADJ
@@ -2034,6 +2074,7 @@ búðartóft	NOUN
 búðsetumaðr	NOUN
 bœn	NOUN
 bœnarstaðr	NOUN
+bœr	NOUN
 bœta	VERB
 bœttr	ADJ
 bǫl	NOUN
@@ -2169,6 +2210,7 @@ dvergr	NOUN
 dvǫl	NOUN
 dyggr	ADJ
 dylgja	NOUN
+dylgjur	NOUN
 dylja	VERB
 dyljandi	NOUN
 dynfari	NOUN
@@ -2188,6 +2230,7 @@ dægur	NOUN
 dæmr	ADJ
 díar	NOUN
 díla	VERB
+díli	VERB
 dís	NOUN
 dólglegr	ADJ
 dómand	NOUN
@@ -2226,6 +2269,7 @@ edda	NOUN
 ef	CCONJ
 efa	VERB
 efalaus	ADJ
+efi	NOUN
 efla	VERB
 efli	NOUN
 efna	VERB
@@ -2268,6 +2312,7 @@ einheri	NOUN
 einhverr	PRON
 einkavinr	NOUN
 einlyndr	ADJ
+einmana	NOUN
 einmani	NOUN
 einmæltr	ADJ
 einmǽli	NOUN
@@ -2306,6 +2351,7 @@ elda	VERB
 eldbrand	NOUN
 eldhús	NOUN
 eldi	NOUN
+eldibrandr	NOUN
 eldistokkr	NOUN
 eldkveikna	VERB
 eldr	NOUN
@@ -2342,6 +2388,7 @@ endlangr	ADJ
 endr	ADV
 endrborinn	ADJ
 endrgefandi	NOUN
+endrgefendr	NOUN
 endrþaga	NOUN
 engi	PRON
 engill	NOUN
@@ -2385,6 +2432,7 @@ ernlegr	ADJ
 erta	NOUN
 eru	X
 eruð	X
+eskimær	NOUN
 eskismǽr	NOUN
 eskisíða	NOUN
 eta	VERB
@@ -2408,6 +2456,7 @@ eðli	NOUN
 fagna	VERB
 fagnaðr	NOUN
 fagr	ADJ
+fagrahvel	NOUN
 fagrahvél	NOUN
 fagrarǽfr	NOUN
 fagrbúinn	ADJ
@@ -2495,6 +2544,7 @@ fimm	NUM
 fimmtardómr	NOUN
 fimmtardómseiðr	NOUN
 fimmtardómslag	NOUN
+fimmtardómslǫg	NOUN
 fimmtardómsmál	NOUN
 fimmtardómsstefna	NOUN
 fimmtardómssök	NOUN
@@ -2567,6 +2617,7 @@ fjörráð	NOUN
 fjörsváfnir	NOUN
 fjörvi	NOUN
 fjötr	NOUN
+fjötra	ADJ
 fjötraðr	ADJ
 fjúka	VERB
 fjǫlga	VERB
@@ -2675,6 +2726,7 @@ forspá	NOUN
 forspár	ADJ
 forsæti	NOUN
 fortölr	NOUN
+fortǫlur	NOUN
 forvitni	NOUN
 forviða	ADJ
 forátta	NOUN
@@ -2685,6 +2737,7 @@ fram	ADV
 framan	ADV
 framanverðr	ADJ
 framburðr	NOUN
+frameggjan	ADJ
 frameggr	ADJ
 framganga	NOUN
 framgenginn	ADJ
@@ -2709,6 +2762,7 @@ fremi	ADV
 fremja	VERB
 fremri	ADJ
 frestr	NOUN
+freta	VERB
 freyða	VERB
 frilla	NOUN
 friðhelga	VERB
@@ -2725,6 +2779,7 @@ frumhlaup	NOUN
 frumsök	NOUN
 frumungr	ADJ
 frumvaxta	ADJ
+frumvaxti	NOUN
 frumvaxtr	NOUN
 frumverr	NOUN
 frá	ADP
@@ -2784,6 +2839,7 @@ fullting	NOUN
 fulltingja	VERB
 fulltrúi	NOUN
 fulltýja	VERB
+fullvega	ADJ
 fullveginn	ADJ
 fundr	NOUN
 funi	NOUN
@@ -2815,6 +2871,7 @@ fyrirgefa	VERB
 fyrirgera	VERB
 fyrirgerðr	ADJ
 fyrirmaðr	NOUN
+fyrirnema	VERB
 fyrirsát	NOUN
 fyrirætlan	NOUN
 fyrmuna	VERB
@@ -2836,6 +2893,7 @@ fámennr	ADJ
 fár	ADJ
 fárhugr	NOUN
 fárskap	NOUN
+fárskapr	NOUN
 fáryrði	NOUN
 fásinni	NOUN
 fátt	ADV
@@ -2945,6 +3003,7 @@ gagnvegr	NOUN
 gala	VERB
 galdr	NOUN
 galgi	NOUN
+gall	ADJ
 galli	NOUN
 gallr	ADJ
 gamall	ADJ
@@ -3032,6 +3091,7 @@ giftr	ADJ
 gildi	NOUN
 gildr	ADJ
 gimfastan	X
+gimfastr	X
 ginna	VERB
 ginnarr	NOUN
 ginnheilagr	ADJ
@@ -3320,10 +3380,12 @@ hagliga	ADV
 hagligr	ADJ
 hagr	ADJ
 hagráða	NOUN
+hagráðr	NOUN
 haka	NOUN
 hald	NOUN
 halda	VERB
 haldandi	NOUN
+haldendr	NOUN
 halfa	NOUN
 halfbrunninn	ADJ
 halfdauðr	ADJ
@@ -3418,6 +3480,7 @@ hauðr	NOUN
 hefa	VERB
 hefja	VERB
 hefka	VERB
+hefla	ADJ
 heflaðr	ADJ
 hefna	VERB
 hefnd	NOUN
@@ -3520,6 +3583,7 @@ herma	VERB
 hermannlegr	ADJ
 hermaðr	NOUN
 hermdaryra	VERB
+hermdaryrði	VERB
 hermð	NOUN
 hermǫgr	NOUN
 hernaðr	NOUN
@@ -3684,6 +3748,7 @@ hnipinn	ADJ
 hnipna	VERB
 hnitbróðir	NOUN
 hnjósa	VERB
+hnjóða	ADJ
 hnoss	NOUN
 hnot	NOUN
 hnotskógr	NOUN
@@ -3714,6 +3779,7 @@ hornungr	NOUN
 horskliga	ADV
 horskr	ADJ
 hos	NOUN
+hosa	NOUN
 hrafn	NOUN
 hrakinn	ADJ
 hrakning	NOUN
@@ -3880,6 +3946,7 @@ hvárntveggja	PRON
 hvárr	PRON
 hvárritveggju	PRON
 hvárrtveggi	PRON
+hvárrtveggja	PRON
 hvárt	CCONJ
 hvárumtvegg	PRON
 hvárumtveggja	PRON
@@ -3920,6 +3987,7 @@ háfjall	NOUN
 hákr	NOUN
 hála	NOUN
 hálf	ADV
+hálfbrunninn	ADJ
 hálfr	ADJ
 hálfsrekkar	NOUN
 hálftröll	NOUN
@@ -3944,6 +4012,7 @@ hæll	NOUN
 hængr	NOUN
 hærðr	ADJ
 hætt	ADJ
+hættr	ADJ
 hættuför	NOUN
 hæð	NOUN
 hæðiyrði	NOUN
@@ -4027,6 +4096,7 @@ hǫfuðniðr	NOUN
 hǫfuðsmátt	NOUN
 hǫfðaðr	ADJ
 hǫfðingi	NOUN
+hǫfðingskapr	NOUN
 hǫgg	NOUN
 hǫggva	VERB
 hǫldr	NOUN
@@ -4036,6 +4106,7 @@ hǫnd	NOUN
 hǫndla	VERB
 hǫrgr	NOUN
 hǫrmeitið	X
+hǫrmeitiðr	X
 hǫrmugr	ADJ
 hǫrr	NOUN
 hǫrskrýddr	ADJ
@@ -4062,6 +4133,7 @@ il	NOUN
 ilkvistr	NOUN
 illa	ADV
 illdeild	NOUN
+illdeildir	NOUN
 illgjarn	ADJ
 illilegr	ADJ
 illmannlegr	ADJ
@@ -4111,6 +4183,7 @@ jafngóðr	ADJ
 jafngǫrla	ADV
 jafnharðsnúinn	ADJ
 jafnhǫfugr	ADJ
+jafningi	NOUN
 jafningr	NOUN
 jafnkominn	ADJ
 jafnlangr	ADJ
@@ -4159,6 +4232,7 @@ jólaaftann	NOUN
 jóladagr	NOUN
 jór	NOUN
 jórbjúg	NOUN
+jórbjúga	NOUN
 jóreið	NOUN
 jóreykr	NOUN
 jóð	NOUN
@@ -4255,6 +4329,7 @@ kleyja	VERB
 klifa	VERB
 klippa	VERB
 kljá	NOUN
+kljár	NOUN
 kljúfa	VERB
 klofna	VERB
 klyfja	VERB
@@ -4263,6 +4338,7 @@ klyfjahestr	NOUN
 klár	NOUN
 klæddr	ADJ
 klækiskapr	NOUN
+klæða	ADJ
 klífa	VERB
 kló	NOUN
 kløkkr	ADJ
@@ -4463,6 +4539,7 @@ launaðr	ADJ
 laundyr	NOUN
 laungetinn	ADJ
 launtal	NOUN
+launung	ADJ
 launungr	ADJ
 laus	ADJ
 lausafé	NOUN
@@ -4508,6 +4585,7 @@ lengi	ADV
 lengja	VERB
 lengstum	ADV
 leppa	VERB
+leppr	VERB
 lesa	VERB
 lesti	NOUN
 letja	VERB
@@ -4538,6 +4616,7 @@ lindi	NOUN
 linnr	NOUN
 linnvengi	NOUN
 linr	ADJ
+litka	NOUN
 litklæði	NOUN
 litkuðr	NOUN
 litr	NOUN
@@ -4577,6 +4656,7 @@ lofa	VERB
 lofaðr	ADJ
 lofsǽll	ADJ
 loft	NOUN
+lofðar	NOUN
 lofði	NOUN
 lofðungr	NOUN
 log	NOUN
@@ -4710,6 +4790,7 @@ lýsing	NOUN
 lýsingarvætti	NOUN
 lýti	NOUN
 lýðr	NOUN
+lœgi	NOUN
 lœkr	NOUN
 lǫg	NOUN
 lǫgfákr	NOUN
@@ -4769,6 +4850,7 @@ mannlíkan	NOUN
 mannmart	ADV
 mannráð	NOUN
 mannsblóð	NOUN
+mannshǫfuð	PROPN
 mannskaði	NOUN
 mannsvit	NOUN
 mannval	NOUN
@@ -4782,6 +4864,7 @@ margdýrr	ADJ
 margfróðr	ADJ
 margmæltr	ADJ
 margr	ADJ
+margstaðar	PROPN
 margullinn	ADJ
 mark	NOUN
 marka	VERB
@@ -4821,6 +4904,7 @@ meiss	NOUN
 meita	VERB
 meiðing	NOUN
 meiðm	NOUN
+meiðmar	NOUN
 meiðr	NOUN
 melbakki	NOUN
 meldr	NOUN
@@ -4902,8 +4986,10 @@ miðja	NOUN
 miðkvísl	NOUN
 miðla	VERB
 miðlandi	NOUN
+miðlendr	NOUN
 miðr	ADJ
 mjallhvítr	ADJ
+mjólka	VERB
 mjólki	NOUN
 mjór	ADJ
 mjöl	NOUN
@@ -4998,6 +5084,7 @@ már	NOUN
 mátta	X
 máttigr	ADJ
 máttr	NOUN
+mæla	NOUN
 mæltr	ADJ
 mætr	ADJ
 mæðgr	NOUN
@@ -5127,6 +5214,7 @@ nyrðri	ADJ
 nyt	NOUN
 nytsamligr	ADJ
 ná	VERB
+nábjargir	NOUN
 nábjörg	NOUN
 náborinn	ADJ
 nábúi	NOUN
@@ -5219,6 +5307,7 @@ ofsi	NOUN
 ofstopamaðr	NOUN
 ofstopi	NOUN
 ofstríð	NOUN
+ofsóa	ADJ
 ofsóinn	ADJ
 oft	ADV
 oftlega	ADV
@@ -5367,6 +5456,7 @@ rengdr	ADJ
 rengja	VERB
 renna	VERB
 reykdælir	NOUN
+reykdœlir	NOUN
 reykir	NOUN
 reykr	NOUN
 reyna	VERB
@@ -5398,6 +5488,7 @@ rof	NOUN
 rokkr	NOUN
 roskinn	ADJ
 rosmufjall	NOUN
+rosmufjǫll	NOUN
 rotinn	ADJ
 roðna	VERB
 roðra	NOUN
@@ -5430,6 +5521,7 @@ ráðr	NOUN
 ráðsnotr	ADJ
 ráðspakr	ADJ
 ráðsvinnr	ADJ
+ræfr	NOUN
 ræfur	NOUN
 ræna	VERB
 ræsir	NOUN
@@ -5470,6 +5562,7 @@ rótlauss	ADJ
 róðr	NOUN
 róðukross	NOUN
 rösklega	ADV
+röskr	ADJ NOUN
 röskvastur	NOUN
 röskvr	ADJ
 røk	NOUN
@@ -5481,6 +5574,7 @@ rúmbrugðinn	ADJ
 rún	NOUN
 rúni	NOUN
 rýnandi	NOUN
+rýnendr	NOUN
 rýrr	ADJ
 rýta	VERB
 rœgja	VERB
@@ -5504,6 +5598,8 @@ sagðr	ADJ
 saka	VERB
 sakagiftr	ADJ
 sakaraðili	NOUN
+sakargiptir	ADJ
+sakarspell	NOUN
 sakarspellir	NOUN
 sakartökuvæta	VERB
 sakastaðr	NOUN
@@ -5524,13 +5620,16 @@ salþjóð	NOUN
 sama	VERB
 saman	ADV
 samband	NOUN
+samfarar	NOUN
 samfari	NOUN
 samför	NOUN
 samhyggjandi	NOUN
+samhyggjendr	NOUN
 sami	PRON
 samkunda	NOUN
 samkvæði	NOUN
 sammælast	VERB
+sammæðr	NOUN
 sammæðra	ADJ
 sammóðir	NOUN
 sammǿðr	ADJ
@@ -5578,6 +5677,7 @@ seiðberandi	NOUN
 seiðr	NOUN
 sekja	VERB
 sekki	NOUN
+sekkr	NOUN
 sekr	ADJ
 sekt	NOUN
 sektarfé	NOUN
@@ -5625,6 +5725,7 @@ sigr	NOUN
 sigra	VERB
 sigrún	NOUN
 sigrþjóð	NOUN
+sigtopt	NOUN
 sigtívar	NOUN
 sigtóft	NOUN
 sigursæll	ADJ
@@ -5720,6 +5821,7 @@ skapþungr	ADJ
 skarband	NOUN
 skarlatskyrtill	NOUN
 skarlatsskikkja	NOUN
+skarn	NOUN
 skarni	NOUN
 skarpleitr	ADJ
 skarpliga	ADV
@@ -5750,6 +5852,7 @@ skepna	NOUN
 sker	NOUN
 skera	VERB
 skerða	VERB
+skeyta	NOUN
 skeytir	NOUN
 skikkja	NOUN
 skil	NOUN
@@ -5803,6 +5906,7 @@ skollvíss	ADJ
 skor	NOUN
 skora	VERB
 skorargeirr	NOUN
+skorpna	ADJ
 skorpnaðr	ADJ
 skorta	VERB
 skorða	VERB
@@ -5922,6 +6026,7 @@ slíðrfengligr	ADJ
 slíður	NOUN
 slóð	NOUN
 slóða	VERB
+slóði	VERB
 slöngvanbaugr	NOUN
 sløkkva	VERB
 sløngva	VERB
@@ -5984,6 +6089,7 @@ snúna	VERB
 snúðigt	ADV
 snýra	VERB
 snýta	VERB
+snœri	NOUN
 snǫr	NOUN
 snǽfugr	ADJ
 snǽhvítr	ADJ
@@ -6308,11 +6414,13 @@ sáttr	ADJ
 sáð	NOUN
 sáðland	NOUN
 sækonungr	NOUN
+sællífðr	ADJ
 sæmdr	ADJ
 sæmilega	ADV
 sæmilegr	ADJ
 sæmst	VERB
 sær	NOUN
+særa	ADJ
 særðr	ADJ
 sæta	VERB
 sæti	NOUN
@@ -6333,6 +6441,7 @@ síld	NOUN
 sílǽgja	NOUN
 sím	NOUN
 síma	NOUN
+sími	NOUN
 síreiðr	ADJ
 síz	CCONJ
 síð	ADV
@@ -6385,8 +6494,11 @@ sýslumaðr	NOUN
 sýta	VERB
 sœkja	VERB
 sœkjandi	NOUN
+sœma	ADJ VERB
 sœmd	NOUN
+sœmð	NOUN
 sœnskr	ADJ
+sœri	NOUN
 sœrr	NOUN
 sǫgn	NOUN
 sǫk	NOUN
@@ -6472,6 +6584,7 @@ tjóa	VERB
 tjúgari	NOUN
 tjúguskegg	NOUN
 tjǫsull	NOUN
+topt	NOUN
 torbǿnn	ADJ
 torf	NOUN
 torfhrip	NOUN
@@ -6480,6 +6593,7 @@ tortryggr	ADJ
 torveldlegr	ADJ
 toti	NOUN
 trami	NOUN
+tramr	NOUN
 trana	NOUN
 traust	NOUN
 trauðr	ADJ
@@ -6524,6 +6638,7 @@ tvau	NUM
 tveir	NUM
 tvennr	ADJ
 tvisvar	ADV
+tvévetr	ADJ
 tvímæli	NOUN
 tvísýnn	ADJ
 tvítugsessa	NOUN
@@ -6594,6 +6709,7 @@ umrœða	NOUN
 umsjá	NOUN
 umskipti	NOUN
 umtölr	NOUN
+umtǫlur	NOUN
 una	VERB
 und	ADP
 unda	VERB
@@ -6637,6 +6753,7 @@ utarlega	ADV
 uxi	NOUN
 vafinskepta	NOUN
 vafrlogi	NOUN
+vagar	NOUN
 vagn	NOUN
 vagörn	NOUN
 vaka	VERB
@@ -6722,6 +6839,7 @@ vaskari	NOUN
 vasklegr	ADJ
 vaskr	ADJ NOUN
 vatn	NOUN
+vatnfall	ADJ
 vatnfallr	ADJ
 vatnkeralda	NOUN
 vatnkeröld	NOUN
@@ -6795,6 +6913,7 @@ verkr	NOUN
 verkstjóri	NOUN
 verksummerki	NOUN
 verlauss	ADJ
+verliðar	NOUN
 verliði	NOUN
 vermi	NOUN
 verpa	VERB
@@ -6825,7 +6944,9 @@ vexa	VERB
 veð	NOUN
 veðja	VERB
 veðr	NOUN
+veðrdagr	NOUN
 veðreygr	ADJ
+veðrfall	NOUN
 veðrmegin	NOUN
 veðrátta	NOUN
 veðurdagr	NOUN
@@ -6910,6 +7031,7 @@ vitta	VERB
 við	ADP
 viða	VERB
 viðarøx	NOUN
+viðbein	ADJ VERB
 viðbeina	VERB
 viðbeinaðr	ADJ
 viðbúningr	NOUN
@@ -6920,6 +7042,8 @@ viðnám	NOUN
 viðr	NOUN
 viðra	VERB
 viðrgefandi	NOUN
+viðrgefendr	NOUN
+viðrtal	NOUN
 viðrœða	NOUN
 viðsjáverðr	ADJ
 viðskipti	NOUN
@@ -6937,6 +7061,7 @@ vrangr	ADJ
 vá	NOUN
 váfa	VERB
 váfuðr	NOUN
+vágfǫll	NOUN
 vágmarr	NOUN
 vágr	NOUN
 válaðr	ADJ
@@ -7038,6 +7163,7 @@ vítka	VERB
 víxla	VERB
 víða	ADV
 víðfaðma	ADJ
+víðfaðmi	ADJ
 víðfrǿkn	ADJ
 víðir	NOUN
 víðkunnr	ADJ
@@ -7053,6 +7179,7 @@ vǫndr	NOUN
 vǫrn	NOUN
 vǫrnuðr	NOUN
 vǫrr	NOUN
+vǫrun	NOUN
 vǫrð	NOUN
 vǫrðr	NOUN
 vǫttr	NOUN
@@ -7090,6 +7217,7 @@ ynði	NOUN
 yppa	VERB
 yrkja	VERB
 yrkjandi	NOUN
+yrkjandr	NOUN
 ystr	ADJ
 yðarr	PRON
 yðru	PRON
@@ -7110,6 +7238,7 @@ yðvarr	PRON
 Ás	PROPN
 Ása-Þórr	PROPN
 Ásabragr	PROPN
+Ásar	PROPN
 Ásbjarnarson	PROPN
 Ásbjörn	PROPN
 Ásbrandr	PROPN
@@ -7322,6 +7451,7 @@ yðvarr	PRON
 ágǽtr	ADJ
 áheyrilegr	ADJ
 áheyrsla	ADJ
+áheyrsli	ADJ
 áhugi	NOUN
 áhyggja	NOUN
 ái	NOUN
@@ -7367,6 +7497,7 @@ yðvarr	PRON
 áskorun	NOUN
 áskunnigr	ADJ
 áskunnr	ADJ
+ásliðar	NOUN
 ásliði	NOUN
 ásmegin	NOUN
 áss	NOUN
@@ -7490,6 +7621,7 @@ yðvarr	PRON
 óhefna	VERB
 óhefndr	ADJ
 óheilagr	ADJ
+óhelga	ADJ
 óhelgaðr	ADJ
 óhelgi	NOUN
 óhelgr	ADJ
@@ -7725,6 +7857,7 @@ yðvarr	PRON
 þengill	NOUN
 þerra	NOUN
 þessa	PRON
+þessi	ADJ PRON X
 þeygi	ADV
 þeysa	VERB
 þiggja	VERB
@@ -7776,6 +7909,7 @@ yðvarr	PRON
 þorp	NOUN
 þorri	NOUN
 þorskabít	NOUN
+þorskabítr	NOUN
 þrasa	VERB
 þreftǫnn	NOUN
 þreifa	VERB
@@ -7901,6 +8035,7 @@ yðvarr	PRON
 þǫrf	NOUN
 œpa	VERB
 œrinn	ADJ
+œstr	ADJ
 œði	NOUN
 Ǫflugbarði	PROPN
 Ǫlrún	PROPN
@@ -7908,7 +8043,9 @@ yðvarr	PRON
 Ǫrvasund	PROPN
 ǫflugr	ADJ
 ǫfund	NOUN
+ǫfunda	ADJ
 ǫgn	NOUN
+ǫgur	NOUN
 ǫgurr	NOUN
 ǫgurstund	NOUN
 ǫl	NOUN
@@ -7922,6 +8059,7 @@ yðvarr	PRON
 ǫlr	ADJ
 ǫlreifr	ADJ
 ǫlrún	NOUN
+ǫlrúnar	NOUN
 ǫlskál	NOUN
 ǫlvǽrr	ADJ
 ǫlðr	NOUN

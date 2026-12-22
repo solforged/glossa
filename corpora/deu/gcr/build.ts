@@ -8,12 +8,14 @@ import { buildUdpipeReader } from "../../../scripts/core/udpipe-reader";
 import { GLOSSARY } from "./lib/glossary";
 import { normalizeLemma } from "./lib/lemmas";
 import { gcrWorks } from "./lib/works";
+import { NAMES } from "./names";
 import { site } from "./site";
 
 await buildUdpipeReader({
   site,
   language: GERMAN,
   glossary: GLOSSARY,
+  names: NAMES,
   minCoverage: 0.94,
   repair: ({ lemma, morph }) => ({ lemma: normalizeLemma(lemma), morph }),
   lookupKeys: await germanLookupKeys(),

@@ -6,6 +6,12 @@ export const DICTIONARIES: readonly Dictionary[] = [{
   fullTitle: "Names in the texts",
   style: "names",
 }, {
+  id: "glossary",
+  title: "In these texts",
+  fullTitle: "Glosses of words as these texts use them",
+  style: "article",
+  corpusOnly: true,
+}, {
   id: "wright",
   title: "Wright",
   fullTitle: "Joseph Wright, A Middle High German Primer (1917), glossary",

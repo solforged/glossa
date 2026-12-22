@@ -12,12 +12,14 @@ import { buildUdpipeReader } from "../../../scripts/core/udpipe-reader";
 import { DATA } from "./fetch";
 import { normalizeLemma } from "./lib/lemmas";
 import { altertumWorks } from "./lib/works";
+import { NAMES } from "./names";
 import { site } from "./site";
 
 await buildUdpipeReader({
   site,
   language: GERMAN,
   glossary: readGlossaryJsonl(join(DATA, "glossary.jsonl")),
+  names: NAMES,
   minCoverage: 0.94,
   repair: ({ lemma, form, morph }) => {
     // GSD interprets die/der Hyksos as a feminine singular. Keep genuine singulars (des Hyksos).

@@ -75,6 +75,13 @@ export const DICTIONARIES: readonly Dictionary[] = [
   { id: "names", title: "Name", fullTitle: "Names in the texts", style: "names" },
   { id: "bellows", title: "Bellows, index of names", fullTitle: "Bellows, index of names", style: "names" },
   {
+    id: "glossary",
+    title: "In these texts",
+    fullTitle: "Glosses of words as these texts use them",
+    style: "article",
+    corpusOnly: true,
+  },
+  {
     id: "zoega",
     title: "Zoëga",
     fullTitle: "Zoëga, A Concise Dictionary of Old Icelandic (1910)",
