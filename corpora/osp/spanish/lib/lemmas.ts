@@ -69,17 +69,6 @@ export const SPELLINGS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Lexicon glosses for the possessives, which Wiktionary has no Old Spanish entry for and whose modern entries gloss
- * badly (su: "apocopic form of suyo"), and for seer, whose first sense, 'to sit', is not the poem's.
- */
-export const GLOSSES: Readonly<Record<string, string>> = {
-  mio: "my, mine",
-  to: "your, yours (thy, thine)",
-  so: "his, her, its, their",
-  seer: "to be; to sit, to stay",
-};
-
-/**
  * The poem's sense of a word whose entries open on another: lemma → the dictionary that has it, the word it is entered
  * under there, and how the sense begins. The dictionary record leads with that sense, and a Spanish one replaces the
  * Old Spanish entry, which misleads (sí read as si, 'if'; ver, "alternative form of veer").

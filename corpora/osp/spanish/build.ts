@@ -15,10 +15,12 @@ import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
 import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../scripts/core/types";
 import { Wiktionary } from "../../../scripts/core/wiktionary";
 import { CACHE, PIDAL, TAGS, WIKTIONARY, WIKTIONARY_ES } from "./fetch";
-import { GLOSSES, SENSES, spelling, unusedSpellings } from "./lib/lemmas";
+import { GLOSSARY } from "./lib/glossary";
+import { SENSES, spelling, unusedSpellings } from "./lib/lemmas";
 import { keyed, lineText, parsePidal, tokenize, type PidalItem, type PidalLaisse } from "./lib/pidal";
 import { parseRose } from "./lib/rose";
 import { parseTags, type TagPart } from "./lib/tags";
+import { NAMES } from "./names";
 import { site } from "./site";
 
 /** Share of the words that are not names whose lemma must have a Wiktionary entry, Old Spanish or modern. */
@@ -194,7 +196,8 @@ function leading(jsonl: string, dictionary: "wikt" | "wikt-es"): string {
 /** A sense that only names another spelling and so says nothing of what the word means. */
 const REDIRECT = /^(?:(?:alternative|apocopic|obsolete) (?:form|spelling)|plural) of \S+$/u;
 
-// Dictionary records: Wiktionary's Old Spanish entry for the lemma, and the Spanish entry for its usual modern lemma.
+// Dictionary records: the Cantar's glossary (lib/glossary.ts), which the panel and the lexicon read first, Wiktionary's
+// Old Spanish entry for the lemma, and the Spanish entry for its usual modern lemma.
 // An Old Spanish entry that names another spelling and says what the word means (cort: "apocopic form of corte;
 // court") stays; one that only names it gives way to the modern entry. A modern one is a lemma's, or else what there
 // is (muy: "apocopic form of mucho; very").
@@ -202,9 +205,10 @@ const wikt = new Wiktionary(leading(await Bun.file(WIKTIONARY).text(), "wikt"), 
 const spanish = leading(await Bun.file(WIKTIONARY_ES).text(), "wikt-es");
 const wiktEs = new Wiktionary(spanish, { fold: pack.fold, lemmasOnly: true });
 const wiktEsAll = new Wiktionary(spanish, { fold: pack.fold });
+const glossary = buildGlossary(GLOSSARY, pack.fold, `${site.id} glossary`);
 const records = new Map<string, DictHit>();
 const glosses = new Map<string, string>();
-const coverage = { old: 0, modern: 0, none: 0 };
+const coverage = { old: 0, modern: 0, glossary: 0, none: 0 };
 const without = new Map<string, number>();
 for (const [lemma, entry] of lemmas) {
   const { tokens } = entry;
@@ -217,25 +221,34 @@ for (const [lemma, entry] of lemmas) {
   let old = sense?.[0] === "wikt-es" ? undefined : wikt.article(key, name);
   if (now && old?.every((a) => a.sections.every((s) => s.senses!.every((x) => REDIRECT.test(x.gloss!))))) old = undefined;
   const record = records.get(key) ?? { entries: {} };
+  const own = glossary.get(key);
+  if (own) record.entries.glossary = [own.article];
   if (old) record.entries.wikt ??= old;
   // Two lemmas of one record (el, él) may have two modern words.
   const heads = new Set(record.entries["wikt-es"]?.map((article) => article.head));
   if (now) record.entries["wikt-es"] = [...record.entries["wikt-es"] ?? [], ...now.filter((article) => !heads.has(article.head))];
   if (Object.keys(record.entries).length) records.set(key, record);
-  // The Old Spanish entry of the word's class, else the modern one, else whatever either has first. A name takes only
-  // the entry of a name, or the sense lib/lemmas.ts gives it: Bavieca the horse is no bavieca, 'dummy'.
+  // A name's identification, else the glossary's gloss, else the Old Spanish entry of the word's class, else the modern
+  // one, else whatever either has first. A name without a line takes only a name's entry, or the sense lib/lemmas.ts
+  // gives it.
   const short = (dictionary: Wiktionary, word: string) =>
     name && !sense && !dictionary.entries(word, name).some((e) => e.pos === "name") ? "" : dictionary.gloss(word, name, upos);
   glosses.set(lemma, GLOSSES[lemma] ?? ((old ? short(wikt, key) : "") || (now ? short(es, modern) : "")));
   if (name) continue;
   if (old) coverage.old += tokens;
   else if (now) coverage.modern += tokens;
+  else if (own) coverage.glossary += tokens;
   else {
     coverage.none += tokens;
     without.set(`${lemma} (${usual(entry.modern)})`, tokens);
   }
 }
-const counted = coverage.old + coverage.modern + coverage.none;
+for (const [key, articles] of nameArticles(NAMES, works, "osp", pack.fold)) {
+  const record = records.get(key) ?? { entries: {} };
+  record.entries.names = articles;
+  records.set(key, record);
+}
+const counted = coverage.old + coverage.modern + coverage.glossary + coverage.none;
 const missing = [...without].sort((a, b) => b[1] - a[1]).map(([lemma, n]) => `${lemma} ${n}`);
 if (coverage.none > (1 - MIN_COVERAGE) * counted) {
   throw new Error(`${coverage.none} of ${counted} words have no dictionary entry: ${missing.slice(0, 60).join(", ")}`);
@@ -252,5 +265,6 @@ await concordance.write(outputs, (lemma) => glosses.get(lemma) ?? "");
 const percent = (n: number) => `${((100 * n) / counted).toFixed(1)}%`;
 console.log(`words ${words}, joining several ${joined}, supplied ${supplied}; labelled morphologies ${labelled.size}`);
 console.log(`words that are not names ${counted}: Old Spanish Wiktionary ${percent(coverage.old)}, modern only ` +
-  `${percent(coverage.modern)}, neither ${percent(coverage.none)}: ${missing.slice(0, 40).join(", ")}`);
+  `${percent(coverage.modern)}, glossary only ${percent(coverage.glossary)}, neither ${percent(coverage.none)}: ` +
+  missing.slice(0, 40).join(", "));
 console.log(`lemmas ${lemmas.size}, with a dictionary record ${records.size}; concordance lemmas ${concordance.size}`);
