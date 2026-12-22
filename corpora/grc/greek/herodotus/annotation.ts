@@ -173,7 +173,7 @@ export const ANNOTATION: ProseAnnotation = {
   ENGLISH_SPLITS: {
     "Hdt. 3.145.2": "No sooner had he been brought", "Hdt. 9.27.2": "These Tegeans say that they killed", "Hdt. 6.14.3": "For this deed the Samian people",
     // A sentence or clause the edition's section marks leave with the neighbour.
-    "Hdt. 7.2.3": "Artobazanes was the oldest of the", "Hdt. 1.55.2": "To this the Pythian priestess answered",
+    "Hdt. 7.2.3": "Artobazanes pleaded that", "Hdt. 1.55.2": "To this the Pythian priestess answered",
     "Hdt. 5.52.4": "From Armenia the road enters", "Hdt. 7.214.1": "It was in this way, then",
     "Hdt. 7.89.3": "They wore woven helmets and carried", "Hdt. 5.77.3": "They fettered as many of these",
     "Hdt. 7.120.2": "Otherwise they would have been commanded", "Hdt. 3.15.2": "and there he lived, and no",

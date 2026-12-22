@@ -223,7 +223,7 @@ export const ANNOTATION: ProseAnnotation = {
   // LacusCurtius sets these sections' numbers late or early, or not at all.
   ENGLISH_SPLITS: {
     "Polyb. 6.19.3": "all of whom are employed in naval", "Polyb. 6.19.4": "No one is eligible for any political office",
-    "Polyb. 6.40.6": "for the left wing of the", "Polyb. 9.1.5": "As I have confined my attention", "Polyb. 38.16.11": "but I think that as the", "Polyb. 8.12.2": "It was not long before through",
+    "Polyb. 6.40.6": "and it is followed by the second legion", "Polyb. 9.1.5": "As I have confined my attention", "Polyb. 38.16.11": "but I think that as the", "Polyb. 8.12.2": "It was not long before through",
     "Polyb. 1.78.6": "The Carthaginians looked on in mixed", "Polyb. 1.51.5": "For if any ships found themselves",
     // A sentence or clause the edition's section marks leave with the neighbour.
     "Polyb. 1.39.6": "As they were rashly crossing the", "Polyb. 34.11.4": "Polybius in his Thirty-Fourth Book says",
@@ -238,7 +238,7 @@ export const ANNOTATION: ProseAnnotation = {
     "Polyb. 18.39.2": "For it was the spark of", "Polyb. 12.6a.2": "For it is foolish to suppose",
     "Polyb. 29.3.5": "The envoys started at once, and", "Polyb. 1.11.13": "Leading out his forces he drew",
     "Polyb. 3.8.11": "for so far were they from", "Polyb. 11.12.7": "Machanidas, when he saw this, was",
-    "Polyb. 11.28.7": "Yes, that, I think, would have", "Polyb. 14.4.5": "The huts having been, as I",
+    "Polyb. 11.28.7": "Yes, that, I think, would have", "Polyb. 14.4.5": "and, therefore, this being his purpose",
     "Polyb. 1.74.6": "Many of them were mangled and", "Polyb. 30.2.5": "while as to the future he",
     "Polyb. 1.51.3": "but the Carthaginians gradually began to", "Polyb. 12.25f.7": "For where they give a summary",
     "Polyb. 9.28.2": "There was once a group of", "Polyb. 1.51.4": "They much surpassed the Romans in",
@@ -247,7 +247,7 @@ export const ANNOTATION: ProseAnnotation = {
     "Polyb. 7.14.1": "so that there is not a", "Polyb. 30.3.8": "It is difficult to state what",
     "Polyb. 18.45.7": "But Flamininus, moving from Elatea with", "Polyb. 23.5.13": "He then for a time appeared",
     "Polyb. 3.46.1": "The way they got the elephants", "Polyb. 1.38.5": "The Romans, on receiving full information",
-    "Polyb. 30.3.6": "But when, after receiving all these", "Polyb. 3.26.4": "There is, as a fact, no",
+    "Polyb. 30.3.6": "But when, after receiving all these", "Polyb. 3.26.4": "and the Carthaginians from the whole of Italy",
     "Polyb. 2.49.2": "For it was perfectly evident to", "Polyb. 1.81.10": "Of such a condition the origin",
     "Polyb. 1.27.10": "When the Carthaginians thought they had", "Polyb. 38.17.2": "He had previously circulated a report",
     "Polyb. 3.29.3": "for there was no conditioning clause", "Polyb. 4.27.4": "When the Lacedaemonians gained possession of",
