@@ -323,7 +323,7 @@ export function renameSavedWords(
       // Looked-up lemmas without a word of their own here are resolved like words, under no homograph.
       const words = [...missing];
       for (const lemma of goneLemmas) if (!words.some((w) => w.lemma === lemma)) words.push({ lemma, homograph: "" });
-      // The texts still read these, so only a like spelling at a word's own places moves it.
+      // The texts still read these, so only a word's own places move it.
       const gone = new Set(missing);
       const kept = new Set([...saved.words.values()].filter((w) => !gone.has(w)));
       words.push(...kept);
@@ -349,7 +349,7 @@ export function renameSavedWords(
             return [{ place, here }];
           });
         const readCards = read(cards.filter((c) => c.placed !== null), (edition, c) =>
-          c.placed === 1 ? atPlace(edition, c, word, c.morph_ud, !kept.has(word), spelling) : null);
+          c.placed === 1 ? atPlace(edition, c, word, c.morph_ud, true, spelling) : null);
         const readLookups = read(lookups, (edition, l) => {
           const here = atPlace(edition, l, word, null, false, spelling);
           // The log keeps no homograph, so another of the same lemma may be the one that was looked up.
