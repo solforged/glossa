@@ -354,6 +354,67 @@ test("briefGlossFor goes on to the next real sense or dictionary when an entry o
   expect(briefGlossFor(pack, { entries: { "lewis-short": [{ head: "ămīcē", sections: [{ senses: [{ marker: "I.", gloss: "<i>fin.</i>" }] }] }] } })).toBe("");
 });
 
+test("briefGlossFor ranks Lewis & Short's articles by headword, class and length, since its long entries have no class", () => {
+  // populus: the poplar is classed as a noun; the people's entry is the long one, and so has no class.
+  expect(briefGlossFor(pack, { entries: { "lewis-short": [
+    { head: "pōpŭlus", sections: [{ classes: ["NOUN"], senses: [{ marker: "I.", gloss: "<i>a poplar</i>, <i>poplar-tree</i>, Plin. 16, 23, 35" }] }] },
+    { head: "pŏpŭlus", sections: [{ senses: [
+      { marker: "I.", gloss: "(contr. POPLVS, Inscr. Column. Rostr.), i, m., <i>a people</i>, <i>the people</i>, a political community" },
+      { marker: "II.", gloss: "<i>a multitude</i>, <i>host</i>, <i>crowd</i>" },
+    ] }] },
+  ] } }, { lemma: "populus", morph: "NOUN Case=Nom|Number=Sing" })).toBe("a people, the people");
+  // os: an entry filed under a form it names ("pyxăcanthus or -os") is not the lemma's.
+  expect(briefGlossFor(pack, { entries: { "lewis-short": [
+    { head: "pyxăcanthus", sections: [{ classes: ["NOUN"], senses: [{ marker: "I.", gloss: "<i>a plant</i>, <i>boxthorn</i>, Plin. 12, 7, 15" }] }] },
+    { head: "ōs", sections: [{ senses: [{ marker: "I.", gloss: "(no <i>gen. plur.</i>), n., <i>the mouth</i>: quam tibi ex ore orationem dedi" }] }] },
+  ] } }, { lemma: "os", morph: "NOUN" })).toBe("the mouth");
+
+  // opus: the work's entry opens with a label and the town's with a tidy sense, so Wiktionary speaks before the town.
+  const lewisShort = [
+    { head: "ŏpus", sections: [{ classes: ["NOUN"], senses: [{ marker: "I.", gloss: "Lit." }, { marker: "A.", gloss: "<i>work</i>, <i>labor</i>: opus facere" }] }] },
+    { head: "Ŏpūs", sections: [{ classes: ["PROPN"], senses: [{ marker: "I.", gloss: "<i>a town of Locris</i>, <i>in Greece</i>, Liv. 28, 7" }] }] },
+  ];
+  const opus: DictHit = { entries: {
+    "lewis-short": lewisShort,
+    wikt: [
+      { head: "opus", sections: [{ classes: ["NOUN"], senses: [{ gloss: "work, labor, accomplishment" }] }] },
+      { head: "Opūs", sections: [{ classes: ["PROPN"], senses: [{ gloss: "the capital city of the Locri" }] }] },
+    ],
+  } };
+  expect(briefGlossFor(pack, opus, { lemma: "opus", morph: "NOUN" })).toBe("work, labor, accomplishment");
+  // Alone, the work's later sense still comes before the town.
+  expect(briefGlossFor(pack, { entries: { "lewis-short": lewisShort } }, { lemma: "opus", morph: "NOUN" })).toBe("work, labor");
+  // The town is still the proper noun's entry.
+  expect(briefGlossFor(pack, opus, { lemma: "Opus", morph: "PROPN" })).toBe("a town of Locris, in Greece");
+});
+
+test("briefGlossFor reads one Lewis & Short article before the other dictionaries: the first that states a meaning", () => {
+  // Moyses: the headword's own entry only sends the reader to Moses, whose entry the record also holds.
+  expect(briefGlossFor(pack, { entries: {
+    "lewis-short": [
+      { head: "Moyses", sections: [{ senses: [{ marker: "I.", gloss: "v. Moses." }] }] },
+      { head: "Mōses", sections: [{ classes: ["PROPN"], senses: [{ marker: "I.", gloss: "(in Vulg. nom. semper Moyses), = Μωσῆς, <i>Moses</i>: Juv. 14, 102" }] }] },
+    ],
+    wikt: [{ head: "Mōȳsēs", sections: [{ classes: ["PROPN"], senses: [{ gloss: "a male given name from Hebrew" }] }] }],
+  } }, { lemma: "Moyses", morph: "PROPN" })).toBe("Moses");
+  // magis: the adverb's entry only refers to magnus, and the platter is a noun, so Wiktionary's adverb comes before it.
+  expect(briefGlossFor(pack, { entries: {
+    "lewis-short": [
+      { head: "magis", sections: [{ classes: ["ADV"], senses: [{ marker: "I.", gloss: "adv., v. magnus <i>fin.</i>" }] }] },
+      { head: "măgis", sections: [{ classes: ["NOUN"], senses: [{ marker: "I.", gloss: "<i>A dish</i>, <i>platter</i>, <i>plate</i>, Varr. L. L. 5, § 120" }] }] },
+    ],
+    wikt: [{ head: "magis", sections: [{ classes: ["ADV"], senses: [{ gloss: "more, to a greater extent" }] }] }],
+  } }, { lemma: "magis", morph: "ADV" })).toBe("more, to a greater extent");
+  // an: the tagger's adverb is the dictionary's conjunction, and the suffix has no class: the lemma's own entry stays first.
+  expect(briefGlossFor(pack, { entries: {
+    "lewis-short": [
+      { head: "-ăn", sections: [{ senses: [{ marker: "I.", gloss: "This word appears in forsan, forsitan" }] }] },
+      { head: "ăn", sections: [{ classes: ["CCONJ", "SCONJ"], senses: [{ marker: "I.", gloss: "<i>conj.</i>, <i>or</i>, <i>or whether</i>: it introduces the second part of a question" }] }] },
+    ],
+    wikt: [{ head: "an", sections: [{ classes: ["CCONJ", "SCONJ"], senses: [{ gloss: "direct" }] }] }],
+  } }, { lemma: "an", morph: "ADV" })).toBe("or, or whether");
+});
+
 test("briefGlossFor skips a Greek cross-reference and a grammar label, as the Words list does", () => {
   // ἐρίζω: Autenrieth only sends the reader to ἐριδαίνω.
   expect(briefGlossFor(greek, { entries: {

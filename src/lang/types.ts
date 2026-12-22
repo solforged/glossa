@@ -43,6 +43,13 @@ export interface Dictionary {
    * though sections carry word classes, which otherwise mark plain glosses.
    */
   italicGlosses?: boolean;
+  /**
+   * Only some articles carry word classes, and a lemma's record holds more than its own article (Lewis & Short: the
+   * long entries have none, and an entry is filed under every form it names). The brief gloss then ranks the articles
+   * by headword, class and length instead of reading them in order, and reads one of them before the other
+   * dictionaries.
+   */
+  partialClasses?: boolean;
   /** For `style: "names"`, render even when the corpus tags proper names as common nouns/adjectives (e.g. DCS Sanskrit). */
   anyPos?: boolean;
   /** Abbreviation → expansion, marked up with <abbr> in grammar notes, glosses and examples. */

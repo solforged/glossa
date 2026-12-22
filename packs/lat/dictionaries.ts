@@ -13,6 +13,7 @@ export const DICTIONARIES: readonly Dictionary[] = [{
   style: "article",
   collapsed: true,
   italicGlosses: true,
+  partialClasses: true,
 }, {
   // The Vulgate edition's Wiktionary entries stay shared so classical Latin inherits fallback definitions and paradigms.
   id: "wikt",

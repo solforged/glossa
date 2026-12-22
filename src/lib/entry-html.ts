@@ -345,8 +345,12 @@ export function briefGlossFor(
   const capitalized = (article: Article) => headFitsProper(pack, article, options.lemma);
   const lemmaAlefs = pack.code === "fa" && options.lemma ? persianAlefs(options.lemma) : undefined;
 
-  // The section each dictionary's articles offer, best first.
+  const gloss = (dict: Dictionary, section: ArticleSection, deep: boolean): string =>
+    sectionGloss(dict, section, deep, upos === "NUM").replace(/^[\s,;:.—–-]+|[\s,;:.—–-]+$/g, "");
+
+  // The section each dictionary's articles offer, best first; `others` are read after all of those.
   const candidates: { dict: Dictionary; section: ArticleSection }[] = [];
+  const others: typeof candidates = [];
   for (const dict of pack.dictionaries) {
     const all = hit.entries[dict.id];
     if (!all?.length) continue;
@@ -356,6 +360,33 @@ export function briefGlossFor(
     const baseArticles = dict.style === "names"
       ? (proper || dict.anyPos ? applicableNames(dict, all, options.lemma, upos, options.work) : [])
       : (proper ? all.filter(capitalized) : all);
+    const sectionOf = (article: Article): ArticleSection | undefined =>
+      (upos ? article.sections.find((s) => sectionFits(dict, s, upos, options.morph)) : undefined) ?? article.sections[0];
+    if (dict.partialClasses && baseArticles.length > 1) {
+      // Lewis and Short's record of a lemma holds its homographs, names and every entry that names the form, and the
+      // long entries have no class: pŏpŭlus "people" has none, pōpŭlus "poplar" is a noun. So the lemma's own headword
+      // comes first (opus, not Ŏpūs the town; os, not pyxăcanthus "or -os"), then an article whose class does not
+      // contradict the reading (magis the adverb, not the platter), then the longer entry, which is the main one.
+      const key = options.lemma === undefined ? undefined : pack.fold(options.lemma);
+      const capital = options.lemma !== undefined && INITIAL_UPPER.test(options.lemma);
+      const ranked = baseArticles.flatMap((article) => {
+        const section = sectionOf(article);
+        return section ? [{
+          section,
+          own: pack.fold(article.head) === key && INITIAL_UPPER.test(article.head) === capital,
+          contradicts: Boolean(upos && article.sections.every((s) => s.classes?.includes(upos) === false)),
+          length: (section.text?.length ?? 0) + (section.senses ?? []).reduce((n, sense) => n + sense.gloss.length, 0),
+        }] : [];
+      }).sort((a, b) => Number(b.own) - Number(a.own) || Number(a.contradicts) - Number(b.contradicts) || b.length - a.length);
+      // One article speaks before the other dictionaries, so that a stray's tidy first sense does not: the first that
+      // states a meaning at all ("Moyses: v. Moses" states none), unless its class contradicts the reading and an
+      // earlier one's does not.
+      const fit = ranked.findIndex((entry) => !entry.contradicts);
+      const best = ranked.find(({ section, contradicts }, i) =>
+        (!contradicts || fit < 0 || i < fit) && Boolean(gloss(dict, section, false) || gloss(dict, section, true)));
+      for (const entry of ranked) (entry === best ? candidates : others).push({ dict, section: entry.section });
+      continue;
+    }
     // Prefer articles with a section fitting the reading's POS (skipping unrelated homographs or affixes),
     // and in Persian break ties on آ vs. ا spelling so folded headwords (آگر/اگر, آبرو/ابرو) stay distinct.
     const rankArticle = (article: Article): number =>
@@ -365,23 +396,24 @@ export function briefGlossFor(
       ? [...baseArticles].sort((a, b) => rankArticle(a) - rankArticle(b))
       : baseArticles;
     for (const article of articles) {
-      const section = (upos ? article.sections.find((s) => sectionFits(dict, s, upos, options.morph)) : undefined)
-        ?? article.sections[0];
+      const section = sectionOf(article);
       if (section) candidates.push({ dict, section });
     }
   }
   // A first sense that states a meaning, in any dictionary, beats a later sense of an earlier one: Lewis and Short's
   // facio opens with inflection notes while Wiktionary's first gloss is "to do", so the later senses are a last resort.
-  for (const deep of [false, true]) {
-    for (const { dict, section } of candidates) {
-      let text = sectionGloss(dict, section, deep, upos === "NUM").replace(/^[\s,;:.—–-]+|[\s,;:.—–-]+$/g, "");
-      if (!text) continue;
-      if (text.length > MAX_BRIEF_GLOSS) {
-        const cut = text.slice(0, MAX_BRIEF_GLOSS);
-        const space = cut.lastIndexOf(" ");
-        text = `${(space > 24 ? cut.slice(0, space) : cut).replace(/[\s,;:.—–-]+$/g, "")}…`;
+  for (const list of [candidates, others]) {
+    for (const deep of [false, true]) {
+      for (const { dict, section } of list) {
+        let text = gloss(dict, section, deep);
+        if (!text) continue;
+        if (text.length > MAX_BRIEF_GLOSS) {
+          const cut = text.slice(0, MAX_BRIEF_GLOSS);
+          const space = cut.lastIndexOf(" ");
+          text = `${(space > 24 ? cut.slice(0, space) : cut).replace(/[\s,;:.—–-]+$/g, "")}…`;
+        }
+        return text;
       }
-      return text;
     }
   }
   return "";
