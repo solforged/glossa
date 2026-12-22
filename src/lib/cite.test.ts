@@ -192,6 +192,17 @@ describe("works that carry what they hold", () => {
     expect(lookupCite("Aen. 14.1", held).missing?.slug).toBe("aeneid-1");
     expect(targets("StR I³ 30.1")).toEqual([]);
   });
+  test("finds a chapter that stands before its lettered ones, or after them", () => {
+    const levels = [{ name: "Book" }, { name: "Chapter" }, { name: "Section" }];
+    const polybius: CiteWork[] = [
+      { slug: "polybius-12", abbr: "Polyb. 12", levels, span: ["12.28.1", "12.28b.10", "12.28:12 12.28b:10"] },
+      { slug: "polybius-26", abbr: "Polyb. 26", levels, span: ["26.1a.1", "26.1.14", "26.1a:2 26.1:14"] },
+    ];
+    const cites = (input: string) => lookupCite(input, polybius).targets.map((t) => t.cite);
+    expect(cites("Polyb. 12.28.11")).toEqual(["12.28.11"]);
+    expect(cites("Polyb. 12.28.13")).toEqual([]);
+    expect(cites("Polyb. 26.1.3")).toEqual(["26.1.3"]);
+  });
   test("lists every version that numbers the passage alike", () => {
     expect(targets("Mk 4:35-41")).toEqual(["mark 4.35", "got-mark 4.35"]);
     expect(targets("Gen 2:3")).toEqual(["genesis 2.3", "lxx-genesis 2.3"]);

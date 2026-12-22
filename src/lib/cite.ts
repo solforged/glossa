@@ -553,9 +553,9 @@ function holds(work: CiteWork, parts: readonly string[]): boolean {
   if (parts.some((part) => WORD_PART.test(part))) return true;
   const from = span[0].split(".");
   const to = span[1].split(".");
-  if (parts.length > Math.max(from.length, to.length)) return false;
-  if (compareCites(parts, from) < 0 || compareCites(parts, to) > 0) return false;
-  return span[2] === undefined || holdsInChapter(span[2], parts);
+  if (parts.length > Math.max(from.length, to.length) || compareCites(parts, from) < 0) return false;
+  // Where the chapters are listed, the last one need not be the highest: Polybius 12.28b stands after 12.28.
+  return span[2] === undefined ? compareCites(parts, to) <= 0 : holdsInChapter(span[2], parts);
 }
 
 /**
