@@ -1,6 +1,13 @@
 import type { Dictionary } from "../../src/lang/types";
 
 export const DICTIONARIES: readonly Dictionary[] = [{
+  // Machiavelli’s names. anyPos holds each entry to the works it names, so the Commedia's stay Toynbee's.
+  id: "names",
+  title: "Name",
+  fullTitle: "Names in the texts",
+  style: "names",
+  anyPos: true,
+}, {
   id: "toynbee",
   title: "Toynbee",
   fullTitle: "Paget Toynbee, A Concise Dictionary of Proper Names and Notable Matters in the Works of Dante (1914)",

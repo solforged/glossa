@@ -8,10 +8,13 @@
 import { parseMorph } from "../../../src/lib/morph";
 import { readerTables } from "../../../packs/ita/build/paradigms";
 import { Wiktionary } from "../../../packs/ita/build/wiktionary";
+import { fold } from "../../../packs/ita/spelling";
+import { identification, nameArticles } from "../../../scripts/core/names";
 import { Concordance, Outputs, statsLine } from "../../../scripts/core/outputs";
 import { mergeLookups } from "./common";
 import * as dante from "./dante/build";
 import * as machiavelli from "./machiavelli/build";
+import { NAMES } from "./names";
 import { site } from "./site";
 
 const parts = [await dante.build(), await machiavelli.build()];
@@ -19,10 +22,20 @@ const works = parts.flatMap((part) => part.works);
 if (site.works.map((w) => w.slug).join() !== works.map((w) => w.slug).join()) throw new Error("The site lists other works than those built");
 const { records, glosses } = mergeLookups(parts.map((part) => part.lookups));
 
+// Who Machiavelli's names are (names.ts). The word class keeps each entry to a name's reading.
+for (const [key, articles] of nameArticles(NAMES, parts[1]!.works, "it", fold)) {
+  for (const article of articles) article.sections[0]!.classes = ["PROPN"];
+  const record = records.get(key) ?? { entries: {} };
+  record.entries.names = articles;
+  records.set(key, record);
+}
+
 // A lemma's lexicon gloss follows the kind of its first reading, name or common word (the Commedia's, when it has the
-// lemma). The Commedia's gloss (Toynbee's for a name he lists) comes before Machiavelli's, which fills what it lacks.
+// lemma). The Commedia's gloss (Toynbee's for a name he lists) comes before Machiavelli's, which fills what it lacks;
+// a name with a line in names.ts is identified by it.
 const glossFor = (lemma: string, morph: string): string => {
   const name = parseMorph(morph).upos === "PROPN";
+  if (name && Object.hasOwn(NAMES, lemma)) return identification(NAMES[lemma]!);
   return glosses.get(`${lemma} ${name}`) ?? glosses.get(`${lemma} ${!name}`) ?? "";
 };
 
