@@ -1,10 +1,12 @@
 // 破讀 settled place by place. A character's reading and meaning follow its sense. Where the word class and the
 // treebank's tag decide it (packs/lzh/build/morph.ts), nothing is listed; this table has the places where they decide
-// wrongly, each read in context. It also gives the meaning where the treebank's gloss is that of another sense.
+// wrongly, each read in context. It also gives the meaning where the treebank's gloss is that of another sense, and the
+// word class of the common words that Stanza tags as names.
 //
 // A place is a stretch of the work's text without punctuation, the word meant in brackets: "謂之[朝]三". Every listed
 // stretch must be there (all its occurrences are meant), or the build fails.
 import type { MorphToken } from "../../../packs/lzh/build/morph";
+import type { StanzaToken } from "../../../packs/lzh/build/stanza";
 
 interface Sense {
   /** The reading here, if the tag gives another. */
@@ -469,7 +471,313 @@ const SENSES: readonly (readonly [Sense, Readonly<Record<string, string>>])[] = 
   [YOU, { "analects-17": "於[女]安", xiaoyaoyou: "時[女]也" }],
 ];
 
+const N = {
+  person: "NOUN n,名詞,人,人",
+  role: "NOUN n,名詞,人,役割",
+  kin: "NOUN n,名詞,人,関係",
+  group: "NOUN n,名詞,主体,集団",
+  animal: "NOUN n,名詞,主体,動物",
+  body: "NOUN n,名詞,不可譲,身体",
+  illness: "NOUN n,名詞,不可譲,疾病",
+  quality: "NOUN n,名詞,描写,態度",
+  form: "NOUN n,名詞,描写,形質",
+  thing: "NOUN n,名詞,可搬,道具",
+  made: "NOUN n,名詞,可搬,成果物",
+  food: "NOUN n,名詞,可搬,糧食",
+  tree: "NOUN n,名詞,固定物,樹木",
+  land: "NOUN n,名詞,固定物,地形",
+  time: "NOUN n,名詞,時,*",
+  deed: "NOUN n,名詞,行為,*",
+} as const;
+const V = {
+  act: "VERB v,動詞,行為,動作",
+  speech: "VERB v,動詞,行為,伝達",
+  likeness: "VERB v,動詞,行為,分類",
+  manner: "VERB v,動詞,描写,態度",
+  quality: "VERB v,動詞,描写,形質",
+} as const;
+const ADVERB = "ADV v,副詞,範囲,総括";
+const DEGREE = "ADV v,副詞,程度,極度";
+const NEGATIVE = "ADV v,副詞,否定,禁止";
+const ADVERBIAL = "ADV v,動詞,描写,態度";
+const WILL = "ADV v,副詞,時相,将来";
+const JUST_NOW = "ADV v,副詞,時相,過去";
+
+type Place = readonly [pattern: string, tag: string, gloss?: string, reading?: string];
+
+/** The words Stanza takes for names: the tag of each and, where the dictionaries would mislead, meaning and reading. */
+const NOT_NAMES: Readonly<Record<string, readonly Place[]>> = {
+  daojing: [
+    ["子[象]帝", V.likeness, "seem"],
+    ["與[阿]相", "INTJ p,感嘆詞,*,*", "a fawning ‘yes’", "ē"],
+    ["[孔德]之容", N.quality, "great virtue"],
+    ["[希言]自然", V.speech, "speak seldom"],
+    ["名[樸]雖", N.thing, "uncarved wood"],
+    ["害[安平]太", N.quality, "safety and calm"],
+    ["改[周]行", ADVERB, "everywhere"],
+    ["處[荊]棘", N.tree, "thorn"],
+    ["無[疵]乎", N.form, "flaw"],
+    ["善[淵]與", N.land, "a deep pool"],
+    ["如[嬰]兒", N.person, "infant"],
+    ["眾[甫]", N.time, "beginning", "fǔ"],
+    ["有[榮]觀", V.quality, "splendid"],
+    ["觀[燕]處", V.manner, "at ease", "yàn"],
+  ],
+  dejing: [
+    ["退[夷道]", N.land, "the level way"],
+    ["若[纇]上", V.quality, "rough, knotted", "lèi"],
+    ["纇[上德]", N.quality, "the highest virtue"],
+    ["德[若谷]", V.manner, "be like a valley"],
+    ["出[彌遠]", V.quality, "go farther"],
+    ["脫[子孫]", N.kin, "descendants"],
+    ["乃[普]故", V.quality, "reach everywhere"],
+    ["[知]和曰", V.act],
+    ["知[和]曰", N.quality, "harmony"],
+    ["民[淳淳]", V.manner, "simple and honest"],
+    ["烹[小鮮]", N.food, "small fish"],
+    ["於[幾成]", V.act, "be nearly done"],
+    ["張[弓]與", N.thing],
+    ["猶[張]弓", V.act, "draw (a bow)"],
+    ["強[梁]者", V.quality, "violent"],
+    ["下[歙]歙", V.manner, "be drawn in, humble", "xī"],
+    ["歙[歙]為", V.manner, "be drawn in, humble", "xī"],
+    ["[百谷]王", N.land, "the hundred valleys"],
+    ["司[契]", N.thing, "tally, contract", "qì"],
+    ["其[兌]", N.body, "openings of the senses", "duì"],
+  ],
+  dazongshi: [
+    ["其[卓]乎", V.quality, "stand above"],
+    ["乎[崔]乎", V.manner, "be pressed, urged", "cuī"],
+    ["五[管]", N.body, "vessel, organ"],
+    ["[頤]隱於", N.body, "chin", "yí"],
+    ["隱於[齊]", N.body, "navel", "qí"],
+    ["於[淵]不", N.land, "deep water"],
+    ["[澤]及萬世", N.made, "bounty"],
+    ["恣[睢]轉", V.manner, "be unrestrained", "suī"],
+    ["爲[軹]", "PART p,助詞,句末,*", "a closing particle, as 只"],
+    ["而[奚來]", V.act, "why come"],
+  ],
+  dechongfu: [
+    ["冬[夏]青青", N.time, "summer", "xià"],
+    ["子[齊]執政", V.quality, "be the equal of"],
+    ["[子无]乃稱", NEGATIVE, "you, do not"],
+    ["乎[四域]", N.land, "the four frontiers"],
+    ["[靈]府", V.quality, "numinous"],
+    ["於[兌]使", N.quality, "openness, cheer"],
+    ["爲[商]聖人", N.deed, "trade", "shāng"],
+    ["用[商]四者", N.deed, "trade", "shāng"],
+    ["且[蘄]以", V.act, "seek", "qí"],
+  ],
+  qiwulun: [
+    ["鼻[似口]", V.likeness, "be like a mouth"],
+    ["耳[似枅]", V.likeness, "be like a beam socket"],
+    ["圈[似臼]", V.likeness, "be like a mortar"],
+    ["言[炎炎]", V.manner, "blazing"],
+    ["言[詹詹]", V.manner, "chattering", "zhān"],
+    ["慹[姚]佚", V.manner, "frivolous", "yáo"],
+    ["姚[佚]啓", V.manner, "dissolute", "yì"],
+    ["楹[厲]與", N.person, "a leper, a hideous person"],
+    ["舉[莛]與", N.tree, "stalk", "tíng"],
+    ["施[恢]恑", V.manner, "vast"],
+    ["恢[恑]憰", V.manner, "strange", "guǐ"],
+    ["恑[憰]怪", V.manner, "deceptive", "jué"],
+    ["曰[狙]公", N.animal, "monkey", "jū"],
+    ["名[實]未", N.made, "substance"],
+    ["[滑]疑之", V.manner, "confusing", "gǔ"],
+    ["蓬[艾]之", N.tree, "mugwort", "ài"],
+    ["慄[恂]懼", V.manner, "be afraid", "xún"],
+    ["塗[樊]然", ADVERBIAL, "in confusion", "fán"],
+    ["爲[孟浪]之", V.manner, "be wild, groundless"],
+    ["月[挾]宇宙", V.act, "carry under the arm", "xié"],
+    ["挾[宇宙]", N.land, "space and time"],
+    ["謂[汝夢]", V.act, "you dream"],
+    ["其[滑]涽", V.manner, "be muddled", "gǔ"],
+    ["以[曼]衍", V.manner, "let spread freely", "màn"],
+    ["曼[衍]", V.manner, "let spread freely", "yǎn"],
+    ["問[景]曰", N.form, "shadow", "yǐng"],
+    ["與[景]曰", N.form, "shadow", "yǐng"],
+    ["[曩子]行", JUST_NOW, "just now you"],
+    ["[曩子]坐", JUST_NOW, "just now you"],
+    ["[胡]蝶", N.animal, "butterfly", "hú"],
+    ["胡[蝶]", N.animal, "butterfly", "dié"],
+  ],
+  renjianshi: [
+    ["而[彊]以", V.act, "force upon", "qiǎng"],
+    ["无[疵]焉", N.form, "flaw"],
+    ["於[无]疵", V.act, "be without"],
+    ["无[疵]汝", N.form, "flaw"],
+    ["言[蘄]乎", V.act, "seek", "qí"],
+    ["白[吉祥]", N.quality, "good fortune"],
+    ["乎[陽]常", N.form, "the yang, the open and forceful"],
+    ["乎[陰]泰", N.form, "the yin, the dark and hidden"],
+    ["[泰]至則", DEGREE, "to excess"],
+    ["乎[諒]常", N.quality, "good faith", "liàng"],
+    ["爲棟[梁]", N.thing, "beam"],
+    ["貴人富[商]", N.role, "merchant", "shāng"],
+    ["徵[武]士", V.manner, "martial"],
+    ["[頤]隱於", N.body, "chin", "yí"],
+    ["隱於[齊]", N.body, "navel", "qí"],
+    ["[迷陽]迷陽", N.tree, "brambles"],
+    ["乎[羽]莫", N.body, "feather", "yǔ"],
+  ],
+  xiaoyaoyou: [
+    ["里[摶]扶", V.act, "wheel upward", "tuán"],
+    ["[蜩]與鷽", N.animal, "cicada", "tiáo"],
+    ["與[鷽]鳩", N.animal, "a small dove", "xué"],
+    ["鷽[鳩]笑", N.animal, "dove", "jiū"],
+    ["槍[榆枋]", N.tree, "elm and sapan trees"],
+    ["適[莽]蒼", N.land, "the green countryside", "mǎng"],
+    ["斥[鴳]笑", N.animal, "quail", "yàn"],
+    ["雪[淖]約", V.manner, "gentle", "chuò"],
+    ["淖[約]若", V.manner, "graceful", "yuē"],
+    ["垢[秕]穅", N.food, "chaff", "bǐ"],
+    ["資[章]甫", N.thing, "a ceremonial cap (with 甫)", "zhāng"],
+    ["章[甫]而", N.thing, "cap", "fǔ"],
+    ["跳[梁]不", N.thing, "beam"],
+  ],
+  yangshengzhu: [
+    ["郤[導]大", V.act, "guide"],
+    ["乎[樊]中", N.thing, "cage", "fán"],
+  ],
+  yingdiwang: [
+    ["猶[臧仁]", V.act, "store up benevolence"],
+    ["[確]乎能", V.manner, "be firm", "què"],
+    ["鳥[高]飛", "ADV v,動詞,描写,量", "high"],
+    ["乎[神丘]", N.land, "a sacred mound"],
+    ["[狂]接輿", V.manner, "mad", "kuáng"],
+    ["夫[莽]眇", V.quality, "vast and hazy", "mǎng"],
+    ["彊[梁]物", V.quality, "vigorous"],
+    ["與[世亢]", V.act, "contend with the world"],
+    ["其[杜]權", V.act, "block"],
+    ["杜[權]矣", N.made, "the balance of life"],
+    ["曰[子之]先生不", "PRON n,代名詞,人称,起格", "your"],
+    ["[鯢]桓", N.animal, "a great fish", "ní"],
+    ["鯢[桓]", V.act, "swirl"],
+    ["爲[淵]", N.land, "deep water"],
+    ["淵[淵]有", N.land, "deep water"],
+    ["試[齊]且", V.act, "compose himself by fasting", "zhāi"],
+    ["[无]爲名", NEGATIVE, "do not"],
+    ["[无]爲謀", NEGATIVE, "do not"],
+    ["[无]爲知", NEGATIVE, "do not"],
+  ],
+  beinei: [
+    ["無[須臾]", N.time, "a moment"],
+    ["責[陳]言", V.speech, "state"],
+    ["比[周]蔽", V.act, "form cliques", "zhōu"],
+  ],
+  erbing: [
+    ["得[越]官", V.act, "overstep", "yuè"],
+    ["當[越]官", V.act, "overstep", "yuè"],
+  ],
+  gufen: [
+    ["士[程]行", V.act, "measure, test"],
+    ["黨比[周]", V.act, "form cliques", "zhōu"],
+  ],
+  heshi: [
+    ["獨[周]乎", V.manner, "keep wholly to"],
+  ],
+  "jianjie-shichen": [
+    ["比[周]", V.act, "form cliques", "zhōu"],
+    ["上[高陵]", N.land, "a high hill"],
+    ["明法[陳]", V.act, "set out"],
+    ["陳[嚴]刑", V.quality, "severe"],
+    ["力[田]疾", N.land, "field"],
+    ["田[疾]作", ADVERBIAL, "hard"],
+    ["名[譽]以", N.quality, "fame"],
+    ["愛[惠]", N.quality, "kindness"],
+    ["[近]之所見", N.time, "recent times"],
+  ],
+  shuonan: [
+    ["[周]澤", V.manner, "be close, intimate"],
+    ["周[澤]", N.made, "favor"],
+    ["事[陳]意", V.speech, "set out"],
+  ],
+  wangzheng: [
+    ["[嬰]兒", N.person, "infant"],
+    ["[商]賈", N.role, "merchant", "shāng"],
+    ["於[文麗]", N.form, "ornament"],
+    ["外[援]以", N.deed, "support"],
+    ["壻[公孫]", N.kin, "the ruler’s grandsons"],
+    ["功[章]服", N.thing, "insignia"],
+  ],
+  wudu: [
+    ["株[冀]復", V.act, "hope"],
+    ["於[道德]中", N.quality, "virtue"],
+    ["齊[将]攻", WILL, "be about to", "jiāng"],
+    ["人[譙]之", V.speech, "scold", "qiào"],
+    ["吏[操]官", V.act, "wield", "cāo"],
+    ["令[尹]", N.role, "chief minister (令尹)", "yǐn"],
+    ["行[武]非", N.deed, "arms"],
+    ["以[武]犯", N.deed, "force"],
+    ["者[貞信]", N.quality, "integrity"],
+    ["[超]五帝", V.act, "surpass"],
+    ["弱[乱]難", V.act, "be in disorder", "luàn"],
+    ["謀[希失]", V.act, "seldom err"],
+    ["於[衡]也", N.group, "the horizontal alliance", "héng"],
+    ["[耿]介", V.manner, "upright"],
+    ["耿[介]", V.manner, "upright"],
+    ["貨[賈]", N.role, "merchant", "gǔ"],
+    ["商[賈]", N.role, "merchant", "gǔ"],
+    ["則[商]工", N.role, "merchant", "shāng"],
+    ["[商]人不", N.role, "merchant", "shāng"],
+    ["[商]賈之民", N.role, "merchant", "shāng"],
+    ["節[操]", N.quality, "conduct", "cāo"],
+  ],
+  xianxue: [
+    ["於[臧獲]", N.role, "slaves"],
+    ["執[操]不", N.quality, "integrity", "cāo"],
+    ["儒[俠]", N.role, "knight-errant"],
+    ["今[商]官", N.role, "merchant", "shāng"],
+    ["禍[商]官", N.role, "merchant", "shāng"],
+    ["以[陳]良", V.act, "set out"],
+    ["使[齊]爲", V.quality, "be kept in order"],
+    ["[嬰]兒", N.person, "infant"],
+    ["㨽[痤]", N.illness, "boil, abscess", "cuó"],
+    ["揊[痤]", N.illness, "boil, abscess", "cuó"],
+    ["江[濬]河", V.act, "dredge", "jùn"],
+  ],
+  yangquan: [
+    ["而[普]至", ADVERB, "everywhere"],
+    ["根[幹]", N.tree, "trunk", "gàn"],
+    ["得[周]合", ADVERB, "completely"],
+    ["比[周]", V.act, "form cliques", "zhōu"],
+    ["塞[公閭]", N.land, "the ruler’s gate"],
+    ["庭將[虚]", V.quality, "be empty"],
+    ["使[枝]茂", N.tree, "branch"],
+    ["枝[茂]木", V.quality, "flourish"],
+  ],
+  youdu: [
+    ["比[周]", V.act, "form cliques", "zhōu"],
+    ["湊[單微]", N.form, "the finest point"],
+    ["踰[越]", V.act, "overstep", "yuè"],
+    ["立[司南]", N.thing, "a south-pointing instrument"],
+    ["[齊]非", V.act, "even out"],
+  ],
+  zhudao: [
+    ["名[參]同", V.act, "compare", "cān"],
+    ["臣[竦]懼", V.manner, "tremble", "sǒng"],
+    ["見[疵]", N.form, "flaw"],
+    ["符[契]", N.thing, "tally", "qì"],
+  ],
+};
+
+/** Names Stanza cuts in two, which would show the entry of another name. */
+const CUT_NAMES: Readonly<Record<string, readonly string[]>> = { dazongshi: ["孟子反"] };
+
+/** Joins the parts of the names that were cut apart, in a sentence's words. */
+export function joinNames(work: string, tokens: StanzaToken[]): void {
+  for (const name of CUT_NAMES[work] ?? []) {
+    for (let i = 0; i + 1 < tokens.length; i++) {
+      if (tokens[i]!.form + tokens[i + 1]!.form !== name) continue;
+      tokens.splice(i, 2, { form: name, lemma: name, upos: "PROPN", xpos: "n,名詞,人,複合的人名", feats: { NameType: "Prs" } });
+    }
+  }
+}
+
 const PLACES = new Map<string, [pattern: string, sense: Sense][]>();
+for (const [work, places] of Object.entries(NOT_NAMES)) {
+  PLACES.set(work, places.map(([pattern, tag, gloss, reading]) => [pattern, { tag, gloss, reading }]));
+}
 for (const [sense, works] of SENSES) {
   for (const [work, patterns] of Object.entries(works)) {
     let places = PLACES.get(work);
@@ -520,6 +828,9 @@ export function markSenses(work: string, tokens: readonly MorphToken[]): void {
     }
   }
   for (const token of tokens) {
-    if (token.form === "與" && token.upos === "ADV" && !settled.has(token)) settle(token, WITH);
+    if (settled.has(token)) continue;
+    if (token.form === "與" && token.upos === "ADV") settle(token, WITH);
+    // The treebank glosses every 食 "feed"; where it is not read sì, it means "eat".
+    else if (token.form === "食" && token.gloss === "feed") token.gloss = "eat";
   }
 }
