@@ -461,7 +461,8 @@ export async function installReaderPack(
     await done.warm;
     return true;
   } catch (err) {
-    toast(`Download failed: ${err instanceof Error ? err.message : String(err)}`);
+    toast(navigator.onLine ? `Download failed: ${err instanceof Error ? err.message : String(err)}`
+      : "You are offline, and this text is not on this device.");
     return false;
   } finally {
     unsub?.();
@@ -505,7 +506,8 @@ export async function installCollectionPack(
     await done.warm;
     return true;
   } catch (err) {
-    toast(`Download failed: ${err instanceof Error ? err.message : String(err)}`);
+    toast(navigator.onLine ? `Download failed: ${err instanceof Error ? err.message : String(err)}`
+      : "You are offline, and this text is not on this device.");
     return false;
   } finally {
     unsub?.();
@@ -581,6 +583,21 @@ export function wireReadingScroll(onScroll: (byHand: boolean) => void): { reset:
     onScroll(byHand);
   }, options);
   return { reset, dispose: () => controller.abort() };
+}
+
+/**
+ * Marks a work finished once the reader scrolls its last row into view. The saved place follows the reading line,
+ * which the last row seldom reaches, so it cannot tell; marking leaves that place where it is.
+ */
+export function watchWorkEnd(textEl: HTMLElement, readerId: string, slug: string, rowCount: number): () => void {
+  const scroll = wireReadingScroll((byHand) => {
+    if (!byHand) return;
+    const last = textEl.querySelector<HTMLElement>(`.row[data-ord="${rowCount - 1}"]`);
+    if (!last || last.getBoundingClientRect().bottom > window.innerHeight) return;
+    scroll.dispose();
+    void db.call("setFinished", { corpusId: readerId, workSlug: slug, finished: true, cite: last.dataset.cite!, ord: rowCount - 1 });
+  });
+  return scroll.dispose;
 }
 
 export function readerEntryHash(reader: Pick<CatalogReader, "id" | "works">): string {

@@ -1,6 +1,6 @@
 // Library, reader contents, and downloads.
-import { formatCite, type CiteWork } from "../../../src/lib/cite";
-import type { CatalogCollection } from "../../../src/lib/pack-codec";
+import { formatCite, formatSectionCite, isBareCite, type CiteWork } from "../../../src/lib/cite";
+import type { CatalogCollection, CatalogReader, CatalogWork } from "../../../src/lib/pack-codec";
 import { PACK_CODES, resolvePackId } from "../../../src/sites/registry";
 import { authorsFor, periodFor } from "../authors";
 import {
@@ -9,6 +9,7 @@ import {
 } from "../chrome";
 import { db } from "../db.client";
 import { firstWordHtml, languageFirstWordHtml } from "../first-words";
+import { startingPoints } from "../guides";
 import {
     collectionContents,
     hasManuscript,
@@ -22,8 +23,8 @@ import {
 } from "../manuscript";
 import type { ContentsGroupSpec } from "../manuscript/types";
 import { applyDisplayScript, loadLanguagePack } from "../packs";
-import type { InstallProgress, ProgressRecord, ReaderHomeData } from "../protocol";
-import { esc, escInlineHtml, formatBytes } from "../render";
+import type { BookmarkRecord, InstallProgress, ReaderHomeData, ReadingRecord } from "../protocol";
+import { esc, escInlineHtml, formatBytes, sectionLabel } from "../render";
 import { seriesFor } from "../series";
 import {
     appState,
@@ -32,6 +33,7 @@ import {
     downloadBytes,
     findCatalogReader,
     findCollectionForWork,
+    getInstalledPack,
     go,
     hasCollectionPages,
     installCollectionPack,
@@ -173,9 +175,21 @@ function wireShortIndex(root: HTMLElement): () => void {
   return () => phone.removeEventListener("change", layout);
 }
 
-/** A numbered line may be inside the first row. Only a title row's "t" stands for the start. */
-const resumeLabel = (p: Pick<ProgressRecord, "lastCite">, work: CiteWork | undefined): string =>
-  p.lastCite === "t" ? "Start" : work ? formatCite(work, p.lastCite) : p.lastCite;
+/**
+ * A saved place as the reader's running head prints it. A numbered line may be inside the first row, so only a title
+ * row's "t" stands for the start; a row cited by a slug ("zueignung") is named by its heading, read from the text.
+ */
+async function placeLabel(readerId: string, slug: string, cite: string, work: CiteWork | undefined): Promise<string> {
+  if (cite === "t") return "Start";
+  if (!work) return cite;
+  if (!isBareCite(cite)) {
+    const found = await db.call("findRowOrd", { readerId, slug, cite });
+    const row = found && (await db.call("getWorkRows", { readerId, slug, startOrd: found.ord, limit: 1 })).rows[0];
+    const heading = row && sectionLabel(row);
+    if (heading) return formatSectionCite(work, heading);
+  }
+  return formatCite(work, cite);
+}
 
 /** Shared monotonic progress handler supporting single- and multi-file ("Pack X of Y") installs. */
 function makeProgressHandler(
@@ -206,6 +220,13 @@ function makeProgressHandler(
           : p.phase === "import" ? `${prefix}Saving to local storage…`
             : `${prefix}Ready`;
   };
+}
+
+/** Before a language's first download, its prices carry the dictionary every text of the language shares. */
+function dictionaryNote(packId: string): string {
+  const language = appState.catalog?.languages[packId];
+  if (!language || getInstalledPack(language.file)) return "";
+  return `<p class="dictionary-note">Your first ${esc(language.name)} download includes the ${formatBytes(language.zstBytes)} dictionary that every ${esc(language.name)} text shares.</p>`;
 }
 
 /** The download bar under a catalogue card, shown, and the progress callback that fills it. */
@@ -268,7 +289,7 @@ function wireDownload(
         const label = failedSlot.querySelector<HTMLElement>(".cat-dl-label")!;
         label.setAttribute("role", "alert");
         label.textContent = isCatalogSchemaIncompatible() ? "Reload to update Glossa before downloading."
-          : `Could not download ${title}.${i ? " Earlier collections are ready to read." : ""} Try again.`;
+          : `${navigator.onLine ? "" : "You are offline. "}Could not download ${title}.${i ? " Earlier collections are ready to read." : ""} Try again.`;
       }
       return;
     }
@@ -330,18 +351,218 @@ interface DueLanguage {
   due: number;
 }
 
+/** Collections whose works are the parts of one book, under the name that book goes by. */
+const ONE_BOOK: Readonly<Record<string, string>> = {
+  "altertum/droysen": "Geschichte des Hellenismus",
+  "altertum/meyer": "Geschichte des alten Aegyptens",
+  "altertum/mommsen": "Römisches Staatsrecht",
+  "altertum/rohde": "Der griechische Roman",
+  "altertum/usener": "Götternamen",
+  "arabic/ifada": "Kitāb al-Ifāda wa-l-iʿtibār",
+  "arabic/muqaddimah": "Muqaddimah",
+  "chinese/daodejing": "Daodejing",
+  "chinese/hanfeizi": "Han Feizi",
+  "chinese/zhanguoce": "Stratagems of the Warring States",
+  "chinese/zhuangzi": "Zhuangzi",
+  "edda/prose-edda": "Prose Edda",
+  "french-scholarship/cite-antique": "La Cité antique",
+  "french-scholarship/ruine": "La Ruine du monde antique",
+};
+
+/** The name of the book a work is a part of, if it is one. */
+function bookName(readerId: string, collectionId: string | undefined, { slug, title }: CatalogWork): string | undefined {
+  const cut = title.indexOf(" — ");
+  return ONE_BOOK[`${readerId}/${collectionId}`] ?? seriesFor(readerId, slug)?.title
+    ?? (cut < 0 ? undefined : title.slice(0, cut));
+}
+
+/** A work's own byline, else its collection's; none for an anonymous text. */
+function workAuthor(reader: CatalogReader, slug: string, collectionId: string | undefined): string {
+  const authors = authorsFor(reader);
+  const own = authors.filter((a) => a.slug === slug);
+  if (own.length) return own.map((a) => a.name).join(", ");
+  return authors.find((a) => !a.slug && (!a.collection || a.collection === collectionId))?.name ?? "";
+}
+
+function titleHtml(className: string, title: string, reader: CatalogReader): string {
+  const pid = resolvePackId(reader.pack);
+  const lang = scriptLangForText(title, pid ? PACK_CODES[pid] : undefined);
+  return `<bdi class="${className}"${lang ? ` lang="${esc(lang)}"` : ""}>${esc(title)}</bdi>`;
+}
+
+/** A book being read, as the desk lists it: a work, or the part of one last read. */
+interface Reading {
+  record: ReadingRecord;
+  reader: CatalogReader;
+  title: string;
+  /** Author (else the shelf an anonymous text stands on), the part being read, and the language. */
+  meta: string;
+  href: string;
+  /** Where the link goes. */
+  cite: string;
+  status: string;
+  /** Percent of the part read. */
+  share: number;
+  /** Label of the button that marks the part finished, or takes the mark back. */
+  action: string;
+  /** Every part of the book is finished. */
+  done: boolean;
+}
+
+/** One entry per book, in the order of `records` (latest first), each at the part of it read last. */
+function readings(records: readonly ReadingRecord[]): Promise<Reading[]> {
+  const byWork = new Map(records.map((r) => [`${r.corpusId}/${r.workSlug}`, r]));
+  const books = new Set<string>();
+  const entries = records.flatMap((record) => {
+    const reader = findCatalogReader(record.corpusId);
+    const work = reader?.works.find((w) => w.slug === record.workSlug);
+    if (!reader || !work) return [];
+    const collection = findCollectionForWork(reader, work.slug);
+    const book = bookName(reader.id, collection?.id, work);
+    const key = `${reader.id}/${book ?? work.slug}`;
+    if (books.has(key)) return [];
+    books.add(key);
+    const parts = book ? (collection?.works ?? reader.works).filter((w) => bookName(reader.id, collection?.id, w) === book) : [work];
+    return [{ record, reader, work, collection, book, parts }];
+  });
+  return Promise.all(entries.map(async ({ record, reader, work, collection, book, parts }): Promise<Reading> => {
+    const own = compactWorkTitle(work.title, work.english);
+    let title = own;
+    let part = "";
+    /** "book 3", where a number names the part. */
+    let unit = "";
+    if (book && parts.length > 1) {
+      title = book;
+      const series = parts.map((w) => seriesFor(reader.id, w.slug));
+      const current = seriesFor(reader.id, work.slug);
+      // Chapters that share a volume are named by their own titles.
+      if (current && series.filter((s) => s?.part === current.part).length === 1) {
+        unit = `${current.unit} ${current.part}`;
+        const numbers = series.map((s) => Number(s?.part));
+        // One or two numbered parts are as often a sample of a longer work as the whole of it.
+        const whole = parts.length > 2 && new Set(numbers).size === parts.length
+          && numbers.every((n) => Number.isInteger(n) && n >= 1 && n <= parts.length);
+        part = whole ? `${unit} of ${parts.length}` : unit;
+      } else {
+        part = own.startsWith(`${book} — `) ? own.slice(book.length + 3) : own;
+      }
+    }
+    const author = workAuthor(reader, work.slug, collection?.id);
+    // An anonymous text is placed by the shelf it stands on: "Poetic Edda", "The New Testament".
+    const shelf = !author && collection && collection.title !== title ? collection.title : "";
+    const finished = (slug: string) => byWork.get(`${reader.id}/${slug}`)?.finished === true;
+    const done = parts.every((w) => finished(w.slug));
+    // A finished part of an unfinished book leads on to the next one not yet finished.
+    const next = !done && record.finished
+      ? parts.slice(parts.findIndex((w) => w.slug === work.slug) + 1).find((w) => !finished(w.slug))
+      : undefined;
+    const target = next ?? work;
+    const place = next ? byWork.get(`${reader.id}/${next.slug}`)?.lastCite : record.lastCite;
+    const nextSeries = next && seriesFor(reader.id, next.slug);
+    const percent = record.furthestOrd && Math.max(1, Math.floor((100 * record.furthestOrd) / record.rows));
+    return {
+      record,
+      reader,
+      title,
+      meta: [author === title ? "" : author || shelf, part, reader.language].filter(Boolean).join(" · "),
+      href: workHash(reader.id, target.slug, place),
+      cite: place ? await placeLabel(reader.id, target.slug, place, target)
+        : nextSeries ? `Start ${nextSeries.unit} ${nextSeries.part}` : "Start the next part",
+      status: done ? "Finished"
+        : record.finished ? (unit ? `${unit[0]!.toUpperCase()}${unit.slice(1)} finished` : "This part finished")
+        : percent ? `${percent}% read` : "Just begun",
+      share: record.finished ? 100 : percent,
+      action: record.finished ? "Mark unfinished" : unit ? `Mark ${unit} finished` : "Mark finished",
+      done,
+    };
+  }));
+}
+
+const deskStatus = (r: Reading): string => `<div class="desk-foot">
+    <span class="desk-bar" style="--read:${r.share}%" aria-hidden="true"></span>
+    <span class="desk-share">${esc(r.status)}</span>
+    <button type="button" class="text-action muted-action" data-finish="${esc(`${r.record.corpusId}/${r.record.workSlug}`)}" aria-label="${esc(`${r.action}: ${r.title}`)}">${esc(r.action)}</button>
+  </div>`;
+
+const readingRow = (r: Reading): string => `<li class="desk-item">
+    <a class="desk-link" href="${esc(r.href)}">
+      ${titleHtml("desk-title", r.title, r.reader)}
+      <span class="desk-cite">${esc(r.cite)} →</span>
+      <span class="desk-meta">${esc(r.meta)}</span>
+    </a>
+    ${deskStatus(r)}
+  </li>`;
+
+/** A bookmark in a list with its own way out. */
+interface SavedBookmark {
+  record: BookmarkRecord;
+  title: string;
+  titleHtml: string;
+  cite: string;
+}
+
+async function savedBookmark(
+  record: BookmarkRecord,
+  reader: CatalogReader | undefined,
+  work: (CiteWork & { title: string; english: string }) | undefined,
+): Promise<SavedBookmark> {
+  const title = work ? compactWorkTitle(work.title, work.english) : record.workSlug;
+  return {
+    record,
+    title,
+    titleHtml: reader ? titleHtml("desk-title", title, reader) : `<bdi class="desk-title">${esc(title)}</bdi>`,
+    cite: await placeLabel(record.corpusId, record.workSlug, record.cite, work),
+  };
+}
+
+const bookmarkRow = (b: SavedBookmark, index: number): string => `<li class="desk-item">
+    <a class="desk-link" href="${esc(workHash(b.record.corpusId, b.record.workSlug, b.record.cite))}">
+      ${b.titleHtml}<span class="desk-cite">${esc(b.cite)} →</span>
+    </a>
+    <button type="button" class="text-action muted-action" data-unbookmark="${index}" aria-label="${esc(`Remove bookmark: ${b.title}, ${b.cite}`)}">Remove</button>
+  </li>`;
+
+/** The first `shown` rows, the rest behind a disclosure that stays open over re-renders and Back (`?<key>`). */
+function foldedList(rows: readonly string[], shown: number, key: string, params: URLSearchParams): string {
+  const list = (items: readonly string[]) => items.length ? `<ul class="desk-list">${items.join("")}</ul>` : "";
+  return list(rows.slice(0, shown)) + (rows.length > shown
+    ? `<details class="desk-more" data-desk="${key}"${params.has(key) ? " open" : ""}><summary>${rows.length - shown} more</summary>${list(rows.slice(shown))}</details>`
+    : "");
+}
+
+/** Draws the page again and puts focus back where the reader was, if that control is still there. */
+async function redraw(root: HTMLElement, focus: string): Promise<void> {
+  await appState.renderRoute();
+  root.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true });
+}
+
+function wireBookmarks(root: HTMLElement, bookmarks: readonly SavedBookmark[]): void {
+  root.querySelectorAll<HTMLButtonElement>("[data-unbookmark]").forEach((btn) => btn.addEventListener("click", async () => {
+    const { record, cite } = bookmarks[Number(btn.dataset.unbookmark)]!;
+    const { corpusId, workSlug } = record;
+    const toggle = () => db.call("toggleBookmark", { corpusId, workSlug, cite: record.cite, label: record.label ?? undefined });
+    btn.disabled = true;
+    await toggle();
+    await redraw(root, `[data-unbookmark="${btn.dataset.unbookmark}"]`);
+    toast(`Removed bookmark ${cite}`, { actionLabel: "Undo", onAction: () => void toggle().then(() => appState.renderRoute()) });
+  }));
+}
+
 /**
- * The desk atop the library: the works being read, each at its citation, then what is due today; the catalogue follows.
- * A first visit, with no reading history at all, gets a sample of the Iliad instead.
+ * The desk atop the library: the books being read, each where it was left, those finished, bookmarks, then what is due
+ * today; the catalogue follows. A first visit, with nothing read or kept, gets a sample of the Iliad instead.
  */
-function readingDesk(offline: boolean, due: readonly DueLanguage[]): string {
-  const info = appState.bootInfo;
-  const history = info.recentProgress ?? (info.latestProgress ? [info.latestProgress] : []);
-  if (!history.length) {
+function readingDesk(
+  books: readonly Reading[],
+  bookmarks: readonly SavedBookmark[],
+  due: readonly DueLanguage[],
+  params: URLSearchParams,
+): string {
+  if (!books.length && !bookmarks.length && !appState.bootInfo.recentProgress.length) {
     const reader = findCatalogReader("greek");
     const work = reader?.works.find((w) => w.slug === "iliad-1");
     const installed = isWorkInstalled("greek", "iliad-1");
-    if (!reader || !work || (offline && !installed)) return "";
+    if (!reader || !work || (params.has("offline") && !installed)) return "";
     const bytes = downloadBytes(reader, findCollectionForWork(reader, work.slug));
     return `<section class="reading-strip sample" aria-label="Iliad 1.1">
       <div>
@@ -365,36 +586,24 @@ function readingDesk(offline: boolean, due: readonly DueLanguage[]): string {
         <span class="ribbon-cite">${d.due.toLocaleString("en")} ${d.due === 1 ? "card" : "cards"} →</span>
       </a></li>`).join("")}</ul>`
     : "";
-  const recent = history.filter((p) => isWorkInstalled(p.corpusId, p.workSlug));
-  if (!recent.length) return dueHtml ? `<section class="reading-strip" aria-label="Your desk"><div>${dueHtml}</div></section>` : "";
-  const [current, ...others] = recent.map((p) => {
-    const reader = findCatalogReader(p.corpusId);
-    const work = reader?.works.find((w) => w.slug === p.workSlug);
-    const rawTitle = work ? compactWorkTitle(work.title, work.english) : reader?.shortName ?? p.workSlug;
-    const pid = reader ? resolvePackId(reader.pack) : undefined;
-    const lang = scriptLangForText(rawTitle, pid ? PACK_CODES[pid] : undefined);
-    return {
-      href: workHash(p.corpusId, p.workSlug, p.lastCite),
-      title: esc(rawTitle),
-      langAttr: lang ? ` lang="${esc(lang)}"` : "",
-      cite: esc(resumeLabel(p, work)),
-      subtitle: esc([reader?.language, work?.english !== work?.title && !isRtlTitle(work?.title ?? "") && work?.english].filter(Boolean).join(" · ")),
-    };
-  });
+  if (!books.length && !bookmarks.length) return dueHtml ? `<section class="reading-strip" aria-label="Your desk"><div>${dueHtml}</div></section>` : "";
+  const [current, ...others] = books.filter((b) => !b.done);
+  const finished = books.filter((b) => b.done);
+  const section = (heading: string, body: string) => `<h2 class="lib-kicker desk-also">${heading}</h2>${body}`;
+  const reading = `${current ? `<a class="reading-lead" href="${esc(current.href)}">
+      <h2 class="lib-kicker">Continue reading</h2>
+      <div class="reading-title">${titleHtml("", current.title, current.reader)}</div>
+      <p class="reading-sub">${esc(current.meta)}</p>
+      <span class="reading-cta">${esc(current.cite)} →</span>
+    </a>
+    ${deskStatus(current)}` : ""}
+    ${others.length ? section("Also reading", foldedList(others.map(readingRow), 4, "also", params)) : ""}`;
+  // Beside the books in hand: what is due, what is finished and what was kept.
+  const kept = `${dueHtml}
+    ${finished.length ? section("Finished", foldedList(finished.map(readingRow), 3, "done", params)) : ""}
+    ${bookmarks.length ? section("Bookmarks", foldedList(bookmarks.map(bookmarkRow), 3, "marks", params)) : ""}`;
   return `<section class="reading-strip" aria-label="Your desk">
-    <div>
-      <a class="reading-lead" href="${current!.href}">
-        <h2 class="lib-kicker">Continue reading</h2>
-        <div class="reading-title"><bdi${current!.langAttr}>${current!.title}</bdi></div>
-        <p class="reading-sub">${current!.subtitle}</p>
-        <span class="reading-cta">${current!.cite} →</span>
-      </a>
-      ${others.length ? `<h2 class="lib-kicker desk-also">Also reading</h2>
-      <ul class="ribbon-list">${others.map((item) => `<li><a class="ribbon-link" href="${item.href}">
-        <bdi class="ribbon-title"${item.langAttr}>${item.title}</bdi><span class="ribbon-cite">${item.cite} →</span>
-      </a></li>`).join("")}</ul>` : ""}
-    </div>
-    ${dueHtml ? `<div class="reading-side">${dueHtml}</div>` : ""}
+    ${current ? `<div>${reading}</div>${kept.trim() ? `<div class="reading-side">${kept}</div>` : ""}` : `<div>${kept}</div>`}
   </section>`;
 }
 
@@ -414,18 +623,28 @@ export async function renderLibrary(host: ViewHost, params = new URLSearchParams
       `<a class="directory-link" href="#/${encodeURIComponent(p.packId)}">${esc(p.packId)} <small>${formatBytes(p.bytes)}</small></a>`).join("")}`
     : `<p class="muted">Catalogue unavailable. No texts saved on this device.</p>`;
 
-  // What is due, by language; only asked for when something is.
   const showDesk = !params.has("view") || params.get("view") === "languages";
-  const due: DueLanguage[] = showDesk && appState.bootInfo.dueReviewCount > 0
-    ? (await db.call("getLanguageSummary")).flatMap((s) => {
-      const id = resolvePackId(s.lang);
-      return id && s.due > 0 ? [{ id, due: s.due }] : [];
-    }).sort((a, b) => b.due - a.due)
-    : [];
+  const [records, marks, summary] = showDesk ? await Promise.all([
+    db.call("getReadingList"),
+    db.call("getBookmarks"),
+    // What is due, by language; only asked for when something is.
+    appState.bootInfo.dueReviewCount > 0 ? db.call("getLanguageSummary") : [],
+  ]) : [[], [], []];
+  const due: DueLanguage[] = summary.flatMap((s) => {
+    const id = resolvePackId(s.lang);
+    return id && s.due > 0 ? [{ id, due: s.due }] : [];
+  }).sort((a, b) => b.due - a.due);
+  const [books, bookmarks] = await Promise.all([
+    readings(records),
+    Promise.all(marks.map((b) => {
+      const reader = findCatalogReader(b.corpusId);
+      return savedBookmark(b, reader, reader?.works.find((w) => w.slug === b.workSlug));
+    })),
+  ]);
 
   host.commit(`${renderTopbar({ library: true, crumbs: [] })}
     <main class="library-home">
-      ${showDesk ? readingDesk(params.has("offline"), due) : ""}
+      ${showDesk ? readingDesk(books, bookmarks, due, params) : ""}
       ${directory}
       ${updates ? `<section class="library-updates"><h2 class="lib-kicker">Available updates</h2>${updates}</section>` : ""}
     </main>`);
@@ -457,6 +676,22 @@ export async function renderLibrary(host: ViewHost, params = new URLSearchParams
       history.replaceState(null, "", params.size ? `#/?${params}` : "#/");
     });
   });
+
+  root.querySelectorAll<HTMLDetailsElement>("details[data-desk]").forEach((el) => {
+    el.addEventListener("toggle", () => {
+      if (el.open) params.set(el.dataset.desk!, "all");
+      else params.delete(el.dataset.desk!);
+      history.replaceState(null, "", params.size ? `#/?${params}` : "#/");
+    });
+  });
+  root.querySelectorAll<HTMLButtonElement>("[data-finish]").forEach((btn) => btn.addEventListener("click", async () => {
+    const record = records.find((r) => `${r.corpusId}/${r.workSlug}` === btn.dataset.finish)!;
+    const { corpusId, workSlug, lastCite: cite, furthestOrd: ord } = record;
+    btn.disabled = true;
+    await db.call("setFinished", { corpusId, workSlug, finished: !record.finished, cite, ord });
+    await redraw(root, `[data-finish="${CSS.escape(btn.dataset.finish!)}"]`);
+  }));
+  wireBookmarks(root, bookmarks);
 
   let active = true;
   const isActive = () => active;
@@ -517,6 +752,20 @@ export async function renderLanguage(host: ViewHost, packId: string, params: URL
         ${dlSlot(href)}`}
     </li>`;
   };
+  const starts = (startingPoints[packId] ?? []).flatMap(({ reader: id, slug, why }) => {
+    const reader = entries.find((e) => e.reader.id === id)?.reader;
+    const work = reader?.works.find((w) => w.slug === slug);
+    if (!reader || !work || (offline && !isWorkInstalled(id, slug))) return [];
+    const collection = findCollectionForWork(reader, slug);
+    const title = compactWorkTitle(work.title, work.english);
+    // A part is placed in its book ("Ferdowsi, Rostam and Sohrab"), an anonymous text on its shelf.
+    const book = bookName(id, collection?.id, work);
+    const by = [workAuthor(reader, slug, collection?.id), book && !title.includes(book) ? book : ""].filter(Boolean).join(", ")
+      || collection?.title;
+    const size = isWorkInstalled(id, slug) ? "" : ` · ${formatBytes(downloadBytes(reader, collection))} download`;
+    return `<li><a href="${workHash(id, slug)}">${titleHtml("start-title", title, reader)}</a>
+      <span>${by ? `${esc(by)}. ` : ""}${esc(why)}<small>${size}</small></span></li>`;
+  });
   const counts = `${entries.length} collection${entries.length === 1 ? "" : "s"}`
     + (saved.length ? ` · ${saved.length} ${savedLabel().toLowerCase()}` : "");
   host.commit(`${renderTopbar({ lang: packId, pack, crumbs: [...libraryCrumbs(), { label: name }] })}
@@ -532,6 +781,10 @@ export async function renderLanguage(host: ViewHost, packId: string, params: URL
         ])}
         ${languageLineHtml(packId)}
       </nav>
+      ${starts.length ? `<section class="start-here" aria-labelledby="start-here">
+        <h2 class="lib-kicker" id="start-here">Start here</h2>
+        <ul>${starts.join("")}</ul>
+      </section>` : ""}
       <div class="directory-heading">
         ${tabs}
         ${missing.length && entries.length > 1
@@ -539,6 +792,7 @@ export async function renderLanguage(host: ViewHost, packId: string, params: URL
             ${dlSlot("__language__")}` : ""}
         <a class="offline-filter" href="${href(!offline, selected)}"${offline ? ' aria-current="true"' : ""}>${savedLabel()} only</a>
       </div>
+      ${offline ? "" : dictionaryNote(packId)}
       ${visible.length ? `<div class="directory-columns">${groups.map(([heading, group]) =>
         `<section class="index-group${heading ? " grouped" : ""}">${heading ? `<h2>${esc(heading)}</h2>` : ""}
           <ul>${group.map(row).join("")}</ul>
@@ -614,9 +868,9 @@ export function renderAutoInstall(
     <main class="folio">
       <div class="folio-head">
         <h1>${esc(heading)}</h1>
-        <p class="folio-sub">Downloading ${formatBytes(bytes)}…</p>
+        <p class="folio-sub" id="auto-dl-sub">Downloading ${formatBytes(bytes)}…</p>
       </div>
-      <div class="cat-dl-bar"><span class="cat-dl-fill" id="auto-dl-fill" style="width:0%"></span></div>
+      <div class="cat-dl-bar" id="auto-dl-bar"><span class="cat-dl-fill" id="auto-dl-fill" style="width:0%"></span></div>
       <p class="cat-dl-label" id="auto-dl-label">Connecting…</p>
       <p id="auto-dl-actions" hidden></p>
     </main>`);
@@ -627,6 +881,21 @@ export function renderAutoInstall(
   const fill = document.getElementById("auto-dl-fill");
   const label = document.getElementById("auto-dl-label");
   const actions = document.getElementById("auto-dl-actions");
+  const sub = document.getElementById("auto-dl-sub")!;
+  const bar = document.getElementById("auto-dl-bar")!;
+  const retry = () => void runInstall();
+
+  /** Nothing to fetch with: say so, point at what is on the device, and start by itself when the connection is back. */
+  const showOffline = () => {
+    sub.textContent = "You are offline, and this text is not on this device.";
+    bar.hidden = true;
+    if (label) label.textContent = `The download (${formatBytes(bytes)}) starts when you are back online.`;
+    if (actions) {
+      actions.hidden = false;
+      actions.innerHTML = `<a class="rule-btn" href="#/?offline=1">Texts on this device</a> <a class="muted" href="#/">Return to catalogue</a>`;
+    }
+    window.addEventListener("online", retry, { once: true });
+  };
 
   const showFailure = (message: string, mode: "retry" | "reload") => {
     if (!active) return;
@@ -642,6 +911,8 @@ export function renderAutoInstall(
 
   const runInstall = async () => {
     if (!active) return;
+    sub.textContent = `Downloading ${formatBytes(bytes)}…`;
+    bar.hidden = false;
     if (actions) actions.hidden = true;
     if (fill) fill.style.width = "0%";
     if (label) label.textContent = "Connecting…";
@@ -665,12 +936,14 @@ export function renderAutoInstall(
     if (!active) return;
     if (ok) go(targetHash);
     else if (isCatalogSchemaIncompatible()) showFailure("A newer version of Glossa is required before downloading this pack.", "reload");
+    else if (!navigator.onLine) showOffline();
     else showFailure("Could not download pack.", "retry");
   };
 
   void runInstall();
   return () => {
     active = false;
+    window.removeEventListener("online", retry);
     unwire();
   };
 }
@@ -856,11 +1129,15 @@ export async function renderReaderContents(
       firstInstalledWork ??= sec.works[0];
     }
   }
+  // Saved places as printed, for the works on this page.
+  const places = new Map(await Promise.all((home?.works ?? [])
+    .filter((w) => w.progress && onPage(w.slug))
+    .map(async (w) => [w.slug, await placeLabel(readerId, w.slug, w.progress!.lastCite, { ...w.meta, slug: w.slug })] as const)));
   const readingItems = recentWorks.length
     ? recentWorks.map((w) => ({
       title: compactWorkTitle(w.meta.title, w.meta.english),
       href: workHash(readerId, w.slug, w.progress!.lastCite),
-      right: `${resumeLabel(w.progress!, { slug: w.slug, abbr: w.meta.abbr, levels: w.meta.levels })} →`,
+      right: `${places.get(w.slug)!} →`,
     }))
     : (firstInstalledWork
       ? [{
@@ -881,20 +1158,14 @@ export async function renderReaderContents(
       </section>`
     : "";
 
-  const bookmarks = (home?.bookmarks ?? []).filter((b) => onPage(b.workSlug));
+  const bookmarks = await Promise.all((home?.bookmarks ?? []).filter((b) => onPage(b.workSlug)).map((b) => {
+    const w = homeWorkBySlug.get(b.workSlug);
+    return savedBookmark(b, catalogReader, w && { ...w.meta, slug: w.slug });
+  }));
   const bookmarksAsideHtml = bookmarks.length
     ? `<section class="lib-aside-block">
         <h2 class="lib-kicker">Bookmarks</h2>
-        <ul class="ribbon-list">
-          ${bookmarks.slice(0, 8).map((b) => {
-            const w = homeWorkBySlug.get(b.workSlug);
-            const title = w ? compactWorkTitle(w.meta.title, w.meta.english) : b.workSlug;
-            return `<li><a class="ribbon-link" href="${workHash(readerId, b.workSlug, b.cite)}">
-              <bdi class="ribbon-title"${inlineLangAttr(title)}>${esc(title)}</bdi>
-              <span class="ribbon-cite">${esc(w ? formatCite({ slug: w.slug, abbr: w.meta.abbr, levels: w.meta.levels }, b.cite) : b.cite)} →</span>
-            </a></li>`;
-          }).join("")}
-        </ul>
+        ${foldedList(bookmarks.map(bookmarkRow), 8, "marks", new URLSearchParams())}
       </section>`
     : "";
 
@@ -925,7 +1196,7 @@ export async function renderReaderContents(
     const rows = works.map((w, i) => {
       const cov = covBySlug.get(w.slug);
       const metaBits: string[] = [];
-      if (w.progress && w.progress.furthestOrd > 0) metaBits.push(`at ${w.progress.lastCite}`);
+      if (w.progress && w.progress.furthestOrd > 0) metaBits.push(`at ${places.get(w.slug)!}`);
       if (hasVocabProgress && cov && cov.totalTokens > 0) metaBits.push(`${Math.round(cov.tokenCoverage * 100)}% known`);
       const readable = hasVocabProgress && cov && cov.totalTokens > 0 && cov.tokenCoverage >= READABLE_NOW_COVERAGE
         ? `<span class="toc-readable" title="You know ${Math.round(READABLE_NOW_COVERAGE * 100)}% of its running words or more">readable now</span>`
@@ -1288,6 +1559,7 @@ export async function renderReaderContents(
     </header>
     ${readingBlockHtml || bookmarksAsideHtml ? `<div class="index-recent">${readingBlockHtml}${bookmarksAsideHtml}</div>` : ""}
     ${pageContents?.notice ? `<p class="toc-draft">${esc(pageContents.notice)}</p>` : ""}
+    ${dictionaryNote(packId)}
     ${isIndex ? renderIndex() : `<div class="contents-layout">
       ${navigation}
       <div class="contents-main">
@@ -1476,6 +1748,7 @@ export async function renderReaderContents(
     });
   }
 
+  wireBookmarks(root, bookmarks);
   applyDisplayScript(root, readerId, pack);
   const unwireManuscript = isManuscriptReader ? wireManuscriptInteractions(root) : null;
   const unwireTopbar = wireTopbar({

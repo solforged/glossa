@@ -1,11 +1,10 @@
-import { formatCite } from "../../../src/lib/cite";
 import type { CatalogCollection, CatalogReader, PackCatalog } from "../../../src/lib/pack-codec";
 import { PACK_CODES, resolvePackId } from "../../../src/sites/registry";
-import { guides } from "../guides";
+import { guidePageHtml } from "../guides";
 import { esc, formatBytes } from "../render";
 import {
   authorLinks, collectionHash, downloadBytes, isCollectionInstalled, isReaderInstalled,
-  isWorkInstalled, languageHash, readerEntryHash, savedLabel, workHash,
+  languageHash, readerEntryHash, savedLabel,
 } from "../state";
 import { scriptLangForText } from "../study";
 import "./directory.css";
@@ -144,24 +143,6 @@ function authors(readers: CatalogReader[], offline: boolean, initial: string | n
   }).join("")}</div>`;
 }
 
-function readingGuides(readers: CatalogReader[], offline: boolean, selected: string | null): string {
-  const items = guides.map((guide) => {
-    const links = guide.passages.flatMap((p) => {
-      const reader = readers.find((r) => r.id === p.reader);
-      const work = reader?.works.find((w) => w.slug === p.slug);
-      if (!reader || !work || (offline && !isWorkInstalled(p.reader, p.slug))) return [];
-      return `<li><a class="directory-link" href="${workHash(p.reader, p.slug, p.cite)}">
-        <span>${esc(p.label)}</span><small>${esc(reader.language)} <bdi>${esc(formatCite(work, p.cite))}</bdi></small>
-      </a></li>`;
-    });
-    return links.length ? `<details class="guide" data-guide="${esc(guide.id)}"${!selected || selected === guide.id ? " open" : ""}>
-      <summary><h2>${esc(guide.title)}</h2><small>${links.length} passage${links.length === 1 ? "" : "s"}</small></summary>
-      <p>${esc(guide.intro)}</p><ol>${links.join("")}</ol>
-    </details>` : "";
-  }).join("");
-  return items ? `<div class="guide-index">${items}</div>` : `<p class="muted">No reading guides for these texts.</p>`;
-}
-
 const views = [["languages", "Languages"], ["authors", "Authors"], ["shelves", "Shelves"], ["guides", "Reading guides"]] as const;
 
 export function renderDirectory(catalog: PackCatalog, params: URLSearchParams): string {
@@ -177,7 +158,7 @@ export function renderDirectory(catalog: PackCatalog, params: URLSearchParams): 
   const body = !readers.length ? `<p class="muted">No texts downloaded. <a href="${href(view, false)}">Show all texts</a></p>`
     : view === "languages" ? languages(catalog, offline)
     : view === "authors" ? authors(readers, offline, params.get("letter"), href(view, offline))
-    : view === "guides" ? readingGuides(readers, offline, params.get("guide"))
+    : view === "guides" ? guidePageHtml(readers, offline, params.get("guide"))
     : shelves(catalog, readers, offline, params);
   return `<div class="directory-heading">
     <h1>Library</h1>
