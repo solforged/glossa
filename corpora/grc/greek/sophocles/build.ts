@@ -2,6 +2,7 @@
 // beside the reader's own English (<work>.en.md), a speech, exchange or strophe per row, each turn under its speaker.
 import { join } from "node:path";
 import { buildGlauxText, glauxTextLemmas, type GlauxTextCollection } from "../lib/glaux-text";
+import { HEADINGS } from "./headings";
 import { sophocles } from "./site";
 import { glauxFile, type SophoclesWork } from "./sources";
 
@@ -10,6 +11,7 @@ const SOPHOCLES: GlauxTextCollection = {
   noteKey: "tr",
   works: sophocles.works.map((info) => ({
     info, glaux: glauxFile(info.slug as SophoclesWork), english: join(import.meta.dir, `${info.slug}.en.md`), verse: true,
+    parts: HEADINGS[info.slug],
   })),
   // An adverb GLAUx lemmatizes as its own word, a deponent in the active, a Doric form (OT 151) and a particle the
   // dictionaries list under τοιγάρ (OT 1519). In the Oedipus at Colonus, GLAUx's garbled lemmas of crasis, elided
@@ -37,6 +39,8 @@ const SOPHOCLES: GlauxTextCollection = {
   },
   // εἰσοπίσω, "hereafter" (Phil. 1103), and πέργαμα, Troy's citadel (Phil. 1334), tagged as verbs.
   TAG_FIXES: { "692.100848768": ["v1sfia---", "d--------"], "849.100850349": ["v1saia---", "n-p---na-"] },
+  // GLAUx accents Athena's name on the first syllable.
+  SPEAKERS: { "Ἀθήνα": "Ἀθηνᾶ" },
 };
 
 export const lemmas = (): Promise<Set<string>> => glauxTextLemmas(SOPHOCLES);

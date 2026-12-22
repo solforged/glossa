@@ -4,10 +4,11 @@
 import type { AgdtWord } from "../../../../packs/grc/build/agdt";
 import { readGlaux, type GlauxWord } from "../../../../packs/grc/build/glaux";
 import { AnalysisTable } from "../../../../scripts/core/analyses";
-import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../../scripts/core/types";
+import { sourceUnits, type Piece, type Row, type SourceUnit, type TextUnit, type Work } from "../../../../scripts/core/types";
 import { analysis, cached, countLemma, type CollectionBuild } from "../common";
 import { align, crasis, segments, type AlignedWord } from "../lib/glaux";
 import { LEMMA_FIXES, NO_ENTRY, TAG_PATCHES, TEXT_FIXES, untagged, VARIANTS } from "./annotation";
+import { lineRange, withHeadings } from "../lib/outline";
 import { cut, fixText, textOf, type Part, type Text, type Word } from "../lib/text";
 import { parseEnglish, parseGreek, type EnglishPassage, type GreekLine, type Ode } from "./lib/perseus";
 import { pindar } from "./site";
@@ -175,10 +176,14 @@ export async function build(): Promise<CollectionBuild> {
         }
         noteCount += keys.length;
         const unit: TextUnit = { key: `sv-${first}`, kind: "prose", lines: passages.map((p) => p.text), ...(keys.length ? { notes: keys } : {}) };
-        const source: SourceUnit = { key: `${KIND_KEY[strophe.kind]}${strophe.n}-${first}`, kind: "stanza", firstLine: first, lines };
+        const { key, name } = KINDS[strophe.kind]!;
+        const label = `${name} ${strophe.n}`;
+        const source: SourceUnit = { key: `${key}${strophe.n}-${first}`, kind: "stanza", label, firstLine: first, lines };
         return { id: `${ode.n}.${first}`, sides: { grc: [source], en: [unit] } };
       });
-      works.push({ slug, rows, analyses: table.list, notes });
+      // The contents name the strophes, one to a row.
+      const headings = rows.map((row) => [row.id, sourceUnits(row, "grc")[0]!.label!] as const);
+      works.push(withHeadings({ slug, rows, analyses: table.list, notes }, headings, lineRange));
     }
   }
   if (pindar.works.map((w) => w.slug).join() !== works.map((w) => w.slug).join()) throw new Error("Pindar lists other works than the odes built");
@@ -189,4 +194,7 @@ export async function build(): Promise<CollectionBuild> {
   };
 }
 
-const KIND_KEY: Readonly<Record<string, string>> = { "str.": "s", "ant.": "a", "epode": "e" };
+/** Perseus's milestone kinds: the key prefix of a strophe's unit, and its name over the Greek. */
+const KINDS: Readonly<Record<string, { key: string; name: string }>> = {
+  "str.": { key: "s", name: "Strophe" }, "ant.": { key: "a", name: "Antistrophe" }, epode: { key: "e", name: "Epode" },
+};

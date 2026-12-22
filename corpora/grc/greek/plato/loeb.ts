@@ -14,6 +14,10 @@ function corrected(xml: string, work: string): string {
     xml = xml.replace(before, after);
   };
   switch (work) {
+    case "republic": // Perseus gives Achilles' lines at 386c (Od. 11.489–491) to Aeschylus, whose fragment is at 383b.
+      amend('who have perished,</l></quote> <bibl n="Aesch. Fr. 350" default="false">Aesch. Frag. 350</bibl>',
+        'who have perished,</l></quote> <bibl n="Hom. Od. 11.489" default="false">Hom. Od. 11.489-491</bibl>');
+      break;
     case "symposium": // Pausanias's speech runs straight from 181a to 181c without a milestone.
       amend("Aphrodite is in very truth popular", `Aphrodite ${section("181b")}is in very truth popular`);
       break;

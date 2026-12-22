@@ -1,0 +1,262 @@
+// Each book's episodes: the line that opens the row an episode begins in, and what happens.
+export const HEADINGS: Readonly<Record<string, readonly (readonly [line: number, title: string])[]>> = {
+  "iliad-1": [
+    [1, "Chryses and the plague"], [68, "Calchas names the god's anger"], [92, "The quarrel"],
+    [172, "Athena holds Achilles back"], [245, "Nestor tries to make peace"], [312, "Briseis is led away"],
+    [345, "Achilles and Thetis"], [428, "Chryseis goes home"], [493, "Thetis goes to Zeus"],
+    [531, "The gods quarrel on Olympus"],
+  ],
+  "iliad-2": [
+    [1, "Zeus sends a false dream"], [35, "The council of elders"], [109, "Agamemnon tests the army"],
+    [155, "Odysseus stops the flight"], [188, "Thersites rails"], [265, "Odysseus and Nestor rally the army"],
+    [369, "The army arms and sacrifices"], [459, "The muster; the catalogue of ships"],
+    [615, "Catalogue: Elis to Crete"], [695, "Catalogue: the Thessalians"], [780, "The Trojans and their allies"],
+  ],
+  "iliad-3": [
+    [1, "Paris challenges, then shrinks"], [76, "Terms for a duel"], [111, "Helen is called to the wall"],
+    [146, "Helen names the Greek chiefs"], [264, "The oaths"], [302, "The duel of Paris and Menelaus"],
+    [381, "Aphrodite snatches Paris away"], [421, "Helen and Paris"],
+  ],
+  "iliad-4": [
+    [1, "The gods resolve on war"], [85, "Pandarus breaks the truce"], [127, "Menelaus is wounded"],
+    [183, "Machaon tends the wound"], [223, "Agamemnon reviews the army"],
+    [350, "He chides Odysseus and Diomedes"], [446, "Battle is joined"],
+  ],
+  "iliad-5": [
+    [1, "Athena fires Diomedes"], [84, "Pandarus wounds Diomedes"], [159, "Aeneas seeks out Pandarus"],
+    [280, "Pandarus is killed, Aeneas struck down"], [318, "Diomedes wounds Aphrodite"],
+    [363, "Dione consoles Aphrodite"], [416, "Apollo rescues Aeneas"], [460, "Ares rallies the Trojans"],
+    [627, "Tlepolemus and Sarpedon"], [711, "Hera and Athena arm"], [835, "Diomedes wounds Ares"],
+    [864, "Ares complains to Zeus"],
+  ],
+  "iliad-6": [
+    [1, "The Greeks press the Trojans"], [72, "Helenus sends Hector to the city"], [116, "Glaucus and Diomedes meet"],
+    [156, "The tale of Bellerophon"], [232, "Exchange of armor; Hector and Hecuba"],
+    [297, "The offering to Athena; Paris"], [369, "Hector and Andromache"], [466, "Hector's farewell to his son"],
+    [503, "Paris rejoins Hector"],
+  ],
+  "iliad-7": [
+    [1, "Athena and Apollo plan a duel"], [43, "Hector's challenge"], [92, "Nestor shames the Greeks"],
+    [175, "The lot falls to Ajax"], [206, "Hector fights Ajax"], [283, "Night parts them; gifts"],
+    [313, "Nestor advises a truce and a wall"], [354, "The Trojans offer back the treasure"],
+    [398, "The dead are burned"], [442, "The Greeks build their wall"],
+  ],
+  "iliad-8": [
+    [1, "Zeus forbids the gods to help"], [41, "Zeus weighs the fates"], [78, "Diomedes rescues Nestor"],
+    [112, "The thunderbolt stops Diomedes"], [198, "Hector boasts; Hera bristles"], [245, "Teucer's archery"],
+    [335, "Hera and Athena set out"], [381, "Zeus turns the goddesses back"], [469, "The Trojans camp on the plain"],
+  ],
+  "iliad-9": [
+    [1, "The Greeks in despair"], [89, "Agamemnon offers amends"], [162, "The envoys set out"],
+    [205, "Odysseus makes the offer"], [286, "Achilles refuses the gifts"], [417, "Phoenix pleads"],
+    [492, "The tale of Meleager"], [620, "Ajax speaks; the envoys leave"], [669, "The answer is reported"],
+  ],
+  "iliad-10": [
+    [1, "Agamemnon cannot sleep"], [86, "The chiefs are roused"], [168, "Nestor calls for a spy"],
+    [254, "Diomedes and Odysseus arm"], [295, "Dolon goes out to spy"], [332, "Dolon is caught"],
+    [412, "Dolon tells of Rhesus"], [454, "The raid on the Thracians"], [503, "Escape with the horses"],
+  ],
+  "iliad-11": [
+    [1, "Strife and the arming of Agamemnon"], [85, "Agamemnon's onslaught"], [163, "Zeus draws Hector aside"],
+    [248, "Agamemnon is wounded"], [291, "Hector attacks"], [368, "Paris wounds Diomedes"],
+    [411, "Odysseus alone and wounded"], [489, "Ajax holds on; Machaon is hit"], [575, "Eurypylus is wounded"],
+    [616, "Patroclus comes to Nestor"], [655, "Nestor's tale of his youth"], [780, "Nestor urges Patroclus"],
+    [822, "Patroclus tends Eurypylus"],
+  ],
+  "iliad-12": [
+    [1, "The wall and its later fate"], [34, "Polydamas: cross the trench on foot"], [108, "Asius attacks the gate"],
+    [195, "The omen of the eagle and snake"], [230, "Hector scorns the omen"], [277, "Sarpedon's words to Glaucus"],
+    [364, "Ajax and Teucer to the rescue"], [442, "Hector breaks the gate"],
+  ],
+  "iliad-13": [
+    [1, "Poseidon comes to help"], [59, "Poseidon heartens the Ajaxes"], [125, "The Greek ranks close"],
+    [195, "Idomeneus and Meriones"], [361, "Idomeneus kills Othryoneus and Asius"], [424, "Alcathous falls"],
+    [455, "Aeneas joins the fight"], [526, "Fighting over Ascalaphus"], [601, "Menelaus kills Peisander"],
+    [723, "Polydamas advises a council"], [788, "Hector and Ajax face off"],
+  ],
+  "iliad-14": [
+    [1, "Nestor meets the wounded kings"], [64, "Agamemnon proposes flight"], [153, "Hera plans to beguile Zeus"],
+    [193, "Aphrodite lends her girdle"], [242, "Hera wins over Sleep"], [270, "Zeus is lulled on Ida"],
+    [352, "Poseidon leads the Greeks"], [402, "Ajax fells Hector"], [440, "The Trojans are driven back"],
+  ],
+  "iliad-15": [
+    [1, "Zeus wakes in anger"], [78, "Hera returns to Olympus"], [149, "Iris warns Poseidon off"],
+    [220, "Apollo revives Hector"], [281, "Thoas advises a stand"], [312, "Apollo leads the charge"],
+    [379, "Fighting at the ships"], [442, "Teucer's bowstring snaps"], [514, "Ajax rallies the Greeks"],
+    [592, "Hector storms the ships"], [696, "Ajax defends from the decks"],
+  ],
+  "iliad-16": [
+    [1, "Patroclus begs to fight"], [46, "Achilles consents"], [112, "Fire reaches the ships"],
+    [155, "The Myrmidons arm"], [200, "Achilles exhorts and prays"], [284, "Patroclus drives the Trojans back"],
+    [439, "Zeus lets Sarpedon die"], [477, "The death of Sarpedon"], [508, "Glaucus calls for help"],
+    [569, "The fight over Sarpedon"], [659, "Sarpedon is carried away"], [698, "Apollo repels Patroclus"],
+    [751, "The fight over Cebriones"], [777, "Apollo strikes Patroclus"], [818, "The death of Patroclus"],
+  ],
+  "iliad-17": [
+    [1, "Menelaus guards Patroclus"], [43, "Menelaus kills Euphorbus"], [82, "Hector turns back for the body"],
+    [140, "Glaucus rebukes Hector"], [185, "Hector puts on Achilles' armor"], [246, "The Greek chiefs gather"],
+    [274, "The fight over the body"], [423, "The horses of Achilles weep"], [491, "Automedon fights"],
+    [543, "Athena heartens Menelaus"], [597, "The Greeks give way"], [656, "Menelaus seeks Antilochus"],
+    [694, "Antilochus hears the news"], [735, "The body is borne off"],
+  ],
+  "iliad-18": [
+    [1, "Achilles hears that Patroclus is dead"], [65, "Thetis comes to her son"], [97, "Achilles resolves to fight"],
+    [148, "Iris calls Achilles to the trench"], [219, "Achilles' shout"], [243, "Polydamas and Hector disagree"],
+    [324, "Mourning for Patroclus"], [360, "Thetis visits Hephaestus"], [462, "Hephaestus agrees to make armor"],
+    [490, "The shield: two cities"], [527, "The shield: ambush, fields, harvest"], [561, "The shield: vineyard and herds"],
+    [590, "The shield: the dance"],
+  ],
+  "iliad-19": [
+    [1, "Thetis brings the armor"], [37, "Achilles calls the assembly"], [74, "Agamemnon blames Delusion"],
+    [154, "Odysseus: the army must eat"], [238, "The gifts and Briseis restored"], [276, "Briseis mourns Patroclus"],
+    [309, "Achilles will not eat"], [349, "Athena feeds him; he arms"], [387, "The horse Xanthus speaks"],
+  ],
+  "iliad-20": [
+    [1, "The gods are called to council"], [31, "The gods take sides"], [54, "Apollo urges Aeneas on"],
+    [176, "Aeneas faces Achilles"], [199, "Aeneas tells his lineage"], [273, "Poseidon rescues Aeneas"],
+    [373, "Apollo warns Hector"], [419, "Hector avenges Polydorus"], [455, "Achilles' slaughter"],
+  ],
+  "iliad-21": [
+    [1, "The rout into the river"], [34, "Lycaon begs for his life"], [136, "Achilles kills Asteropaeus"],
+    [200, "The river protests"], [233, "The river attacks Achilles"], [324, "Hephaestus burns the river"],
+    [400, "The gods fight each other"], [468, "Apollo declines to fight"], [502, "Artemis complains to Zeus"],
+    [537, "Agenor, and Apollo's trick"],
+  ],
+  "iliad-22": [
+    [1, "Hector waits outside the gate"], [38, "Priam begs him to come in"], [77, "Hecuba pleads; Hector hesitates"],
+    [131, "The chase around the walls"], [177, "Zeus weighs their fates"], [224, "Athena tricks Hector"],
+    [289, "The death of Hector"], [367, "Achilles drags the body"], [405, "Priam and Hecuba lament"],
+    [437, "Andromache learns the news"],
+  ],
+  "iliad-23": [
+    [1, "The Myrmidons mourn"], [54, "The ghost of Patroclus"], [138, "The funeral pyre"],
+    [192, "The winds fan the flames"], [226, "The bones are gathered"], [262, "The chariot race"],
+    [388, "Athena helps Diomedes win"], [473, "A quarrel among the watchers"], [555, "The prizes are disputed"],
+    [624, "A prize for Nestor"], [664, "Boxing"], [700, "Wrestling"], [740, "The foot race"],
+    [784, "Armed combat and the iron weight"], [859, "Archery and the spear"],
+  ],
+  "iliad-24": [
+    [1, "Achilles drags Hector's body"], [22, "The gods take pity"], [64, "Iris fetches Thetis"],
+    [120, "Thetis brings Zeus's command"], [159, "Iris comes to Priam"], [200, "Priam resolves to go"],
+    [265, "Priam sets out"], [339, "Hermes guides Priam"], [468, "Priam kisses Achilles' hands"],
+    [507, "Priam and Achilles weep"], [596, "Supper and sleep"], [677, "The return to Troy"],
+    [707, "Cassandra sees; Andromache's lament"], [746, "Hecuba and Helen lament"], [776, "The funeral of Hector"],
+  ],
+  "odyssey-1": [
+    [1, "The gods in council"], [80, "Athena's plan"], [125, "Athena visits Telemachus"],
+    [230, "Telemachus on the suitors"], [280, "Athena's advice"], [325, "Penelope and the minstrel"],
+    [365, "Telemachus faces the suitors"], [421, "Night in Ithaca"],
+  ],
+  "odyssey-2": [
+    [1, "Telemachus calls an assembly"], [39, "He accuses the suitors"], [84, "Antinous and the web"],
+    [129, "Zeus sends two eagles"], [224, "Mentor rebukes the people"], [267, "Athena comes as Mentor"],
+    [309, "Telemachus and the provisions"], [388, "Telemachus sails"],
+  ],
+  "odyssey-3": [
+    [1, "Telemachus reaches Pylos"], [102, "Nestor on the returns from Troy"], [229, "The murder of Agamemnon"],
+    [329, "Athena departs"], [404, "Nestor prepares a sacrifice"], [447, "Sacrifice; on to Sparta"],
+  ],
+  "odyssey-4": [
+    [1, "The wedding feast at Sparta"], [100, "Menelaus mourns Odysseus"], [147, "Telemachus is recognized"],
+    [219, "Helen's drug and her tale"], [265, "Menelaus on the wooden horse"], [315, "Telemachus asks for news"],
+    [351, "Menelaus' tale of Proteus"], [435, "The ambush of Proteus"], [481, "The fates of the Greek chiefs"],
+    [554, "Odysseus on Calypso's island"], [625, "The suitors plan an ambush"], [675, "Penelope learns of the plot"],
+    [795, "Athena sends a phantom"],
+  ],
+  "odyssey-5": [
+    [1, "Zeus sends Hermes"], [50, "Hermes comes to Calypso"], [145, "Calypso releases Odysseus"],
+    [228, "Odysseus builds a raft"], [262, "Poseidon's storm"], [313, "Ino gives him her veil"],
+    [365, "The raft breaks up"], [408, "Off the rocks"], [451, "Ashore in Scheria"],
+  ],
+  "odyssey-6": [
+    [1, "Athena's dream to Nausicaa"], [48, "Nausicaa goes to the river"], [127, "Odysseus begs her help"],
+    [211, "Odysseus is bathed and fed"], [251, "The way to the city"],
+  ],
+  "odyssey-7": [
+    [1, "Nausicaa goes home"], [37, "Athena guides Odysseus"], [78, "The palace of Alcinous"],
+    [153, "He begs Queen Arete"], [240, "His voyage from Calypso"], [317, "A passage home is promised"],
+  ],
+  "odyssey-8": [
+    [1, "Assembly and feast"], [83, "Demodocus sings; Odysseus weeps"], [121, "The games"],
+    [165, "An insult; the discus throw"], [250, "The song of Ares and Aphrodite"], [385, "Gifts for the stranger"],
+    [469, "The song of the wooden horse"], [550, "Alcinous asks his name"],
+  ],
+  "odyssey-9": [
+    [1, "Odysseus names himself"], [47, "The raid on the Cicones"], [82, "The Lotus-eaters"],
+    [116, "The island of goats"], [193, "Into the Cyclops' cave"], [281, "The Cyclops eats his men"],
+    [318, "The olive stake"], [360, "Nobody, and the blinding"], [409, "Escape under the rams"],
+    [500, "Odysseus boasts his name"], [536, "The curse of Polyphemus"],
+  ],
+  "odyssey-10": [
+    [1, "Aeolus and the bag of winds"], [46, "The winds are let loose"], [87, "The Laestrygonians"],
+    [133, "Circe's island"], [208, "Circe turns men into swine"], [261, "Hermes gives him the herb"],
+    [345, "Odysseus masters Circe"], [388, "The men are restored"], [475, "Circe sends them to Hades"],
+    [546, "The death of Elpenor"],
+  ],
+  "odyssey-11": [
+    [1, "Calling up the dead"], [51, "Elpenor"], [97, "The prophecy of Teiresias"], [138, "His mother's shade"],
+    [225, "Famous women"], [362, "Alcinous asks for more"], [404, "Agamemnon's story"], [440, "Achilles"],
+    [538, "Ajax turns away"], [568, "Minos and the punished"], [601, "Heracles; the departure"],
+  ],
+  "odyssey-12": [
+    [1, "Return to Circe"], [36, "Circe's warnings"], [153, "Passing the Sirens"], [234, "Scylla takes six men"],
+    [277, "Landing on Thrinacia"], [327, "The cattle of the Sun are killed"], [397, "Zeus wrecks the ship"],
+    [426, "Alone past Charybdis"],
+  ],
+  "odyssey-13": [
+    [1, "Farewell to the Phaeacians"], [93, "The voyage home"], [139, "Poseidon turns the ship to stone"],
+    [184, "Odysseus wakes in Ithaca"], [217, "Athena as a shepherd"], [250, "A false tale"],
+    [287, "Athena reveals herself"], [366, "They plot the suitors' death"], [416, "He is made a beggar"],
+  ],
+  "odyssey-14": [
+    [1, "At the swineherd's hut"], [48, "The welcome of Eumaeus"], [109, "Talk of the lost master"],
+    [191, "Odysseus' Cretan tale"], [360, "Eumaeus will not believe"], [446, "Supper and the tale of the cloak"],
+  ],
+  "odyssey-15": [
+    [1, "Athena sends Telemachus home"], [92, "Farewell to Sparta"], [130, "Gifts and an omen"],
+    [222, "Theoclymenus comes aboard"], [301, "Odysseus tests Eumaeus"], [380, "The life of Eumaeus"],
+    [493, "Telemachus lands"],
+  ],
+  "odyssey-16": [
+    [1, "Telemachus reaches the hut"], [135, "Eumaeus is sent to Penelope"], [186, "Father and son"],
+    [225, "Planning the slaughter"], [351, "The ambushers return"], [393, "Penelope rebukes Antinous"],
+  ],
+  "odyssey-17": [
+    [1, "Telemachus goes to town"], [84, "He tells his mother of his journey"], [166, "Eumaeus and the beggar set out"],
+    [204, "Melanthius insults him"], [290, "The dog Argus"], [336, "The beggar in the hall"],
+    [462, "Antinous throws a stool"], [505, "Penelope asks for the beggar"],
+  ],
+  "odyssey-18": [
+    [1, "The fight with Irus"], [124, "A warning to Amphinomus"], [169, "Penelope goes down"],
+    [250, "She draws gifts from the suitors"], [290, "Gifts, and Melantho's taunts"],
+    [337, "Eurymachus mocks him"], [394, "Another stool is thrown"],
+  ],
+  "odyssey-19": [
+    [1, "The arms are carried off"], [89, "Penelope questions the beggar"], [148, "The web; his Cretan tale"],
+    [317, "The washing of his feet"], [405, "The story of the scar"], [455, "The boar hunt"],
+    [499, "Eurycleia sworn to silence"], [544, "Penelope's dream"], [576, "The contest of the bow"],
+  ],
+  "odyssey-20": [
+    [1, "A sleepless night"], [91, "Omens at dawn"], [133, "Preparing the feast"], [183, "Philoetius arrives"],
+    [268, "Insults at the feast"], [345, "Theoclymenus sees their doom"],
+  ],
+  "odyssey-21": [
+    [1, "Penelope fetches the bow"], [80, "The suitors try the bow"], [163, "The bow resists them"],
+    [205, "He makes himself known to two herdsmen"], [256, "The beggar asks to try"],
+    [354, "The bow reaches him"], [401, "He strings it and shoots"],
+  ],
+  "odyssey-22": [
+    [1, "Antinous is shot"], [42, "Odysseus names himself"], [79, "The fight begins"], [126, "Melanthius fetches arms"],
+    [210, "Athena intervenes"], [292, "The last suitors fall"], [330, "The minstrel and herald spared"],
+    [430, "The maids are punished"], [465, "The maids hanged, the goatherd maimed"],
+  ],
+  "odyssey-23": [
+    [1, "Eurycleia wakes Penelope"], [85, "Penelope comes down"], [129, "A dance to hide the slaughter"],
+    [181, "The secret of the bed"], [231, "Husband and wife"], [310, "Their stories"], [344, "Off to Laertes"],
+  ],
+  "odyssey-24": [
+    [1, "The suitors' ghosts in Hades"], [35, "Achilles and Agamemnon"], [138, "A ghost tells of the web"],
+    [191, "Agamemnon praises Penelope"], [232, "Odysseus finds Laertes"], [280, "A last false tale"],
+    [327, "The signs: scar and orchard"], [412, "The suitors' kin take arms"], [496, "Battle, and peace"],
+  ],
+};

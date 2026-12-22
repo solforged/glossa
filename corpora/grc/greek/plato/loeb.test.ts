@@ -27,9 +27,9 @@ test("book boundaries reset the speaker even where Perseus marks a continuation"
     <div subtype="book" n="1"><p><said who="#Socrates"><milestone unit="section" n="354c"/>I know nothing.</said></p></div>
     <div subtype="book" n="2"><p><said who="#Socrates" rend="merge"><milestone unit="section" n="357a"/>I thought we were done.</said></p></div>
   </div>`;
-  const books = parseLoeb(xml, "republic");
-  expect(books.get("republic-1")!.rows.map((row) => row.id)).toEqual(["354c"]);
-  expect(books.get("republic-2")!.rows).toEqual([
+  const books = parseLoeb(xml, "laws");
+  expect(books.get("laws-1")!.rows.map((row) => row.id)).toEqual(["354c"]);
+  expect(books.get("laws-2")!.rows).toEqual([
     { id: "357a", paragraphs: [{ speaker: "Socrates", text: "I thought we were done." }], notes: [] },
   ]);
 });

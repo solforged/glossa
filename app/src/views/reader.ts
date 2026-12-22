@@ -511,6 +511,8 @@ export async function renderWorkView(
     const lang = scriptLangForText(text, pack.code);
     return lang ? ` lang="${esc(lang)}"${isRtlLang(lang) ? ' dir="auto"' : ""}` : "";
   };
+  // Contents headings may be English; where the pack's script tells them apart, only text in it carries its language.
+  const englishEntry = (text: string): boolean => (pack.dir === "rtl" || isRtlLang(pack.code) || pack.code === "grc") && !scriptLangForText(text, pack.code);
   const heading = manuscriptHeading(readerId, meta.work);
   const runningTitle = heading?.running ?? meta.work.title;
   const displayTitle = heading?.title ?? meta.work.title;
@@ -534,7 +536,7 @@ export async function renderWorkView(
           ? `<p class="outline-label"${titleAttrsFor(runningTitle)}>${esc(runningTitle)}</p>
              <ol class="outline-entries">
                ${renderOutlineItems(meta.outline, meta.work.levels, (entry, i) => {
-                 const entryLang = pack.dir === "rtl" && !scriptLangForText(entry.text, pack.code) ? "" : ` lang="${esc(pack.code)}"`;
+                 const entryLang = englishEntry(entry.text) ? "" : ` lang="${esc(pack.code)}"`;
                  const prepBtn = workHasLemmas
                    ? `<button type="button" class="outline-prep" data-prep="${i}" title="Words to learn before reading this section" aria-label="Words in ${esc(entry.num)}">Words</button>`
                    : "";
@@ -1249,7 +1251,7 @@ export async function renderWorkView(
     const seq = ++lookupSeq;
     textEl.querySelector(".w.is-active")?.classList.remove("is-active");
     const label = entry.text || entry.num;
-    const labelAttrs = packRtl && !scriptLangForText(label, pack.code)
+    const labelAttrs = englishEntry(label)
       ? ""
       : ` lang="${esc(pack.code)}"${packRtl ? ' dir="rtl"' : ""}`;
     scholiaTitle.setAttribute("lang", "en");

@@ -4,6 +4,7 @@ import type { Translation } from "../../../../scripts/core/translation";
 import { cached } from "../common";
 import { buildGlauxText, glauxTextLemmas, type GlauxTextCollection } from "../lib/glaux-text";
 import { LEMMA_FIXES, NO_ENTRY } from "./annotation";
+import { HEADINGS } from "./headings";
 import { parseLoeb } from "./loeb";
 import { plato } from "./site";
 import { SOURCES } from "./sources";
@@ -20,9 +21,10 @@ function collection(): GlauxTextCollection {
       const work = book?.[1] ?? slug;
       const glaux = `${work}.xml`;
       const loeb = `${work}.en.xml`;
-      if (!(loeb in SOURCES)) return { info, glaux, english: join(import.meta.dir, `${slug}.en.md`) };
+      const parts = HEADINGS[slug];
+      if (!(loeb in SOURCES)) return { info, glaux, parts, english: join(import.meta.dir, `${slug}.en.md`) };
       return {
-        info, glaux,
+        info, glaux, parts,
         select: book ? (token) => token.book === book[2] : undefined,
         english: async (tokens) => {
           if (!translations.has(slug)) translations = parseLoeb(await read(loeb), work);

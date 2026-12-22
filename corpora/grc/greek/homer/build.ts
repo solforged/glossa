@@ -9,7 +9,9 @@ import { AnalysisTable } from "../../../../scripts/core/analyses";
 import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../../scripts/core/types";
 import { analysis, cached, countLemma, type CollectionBuild } from "../common";
 import { align, segments, type AlignedWord } from "../lib/glaux";
+import { lineRange, outlined } from "../lib/outline";
 import { CLASS_FIXES, FORM_FIXES, LEMMA_FIXES, MISSING, NO_ENTRY, TAG_PATCHES, TOKEN_FIXES, untagged } from "./annotation";
+import { HEADINGS } from "./headings";
 import { parseEnglish, parseGreek } from "./lib/perseus";
 import { cutPage, type PageRow } from "./rows";
 import { homer } from "./site";
@@ -270,7 +272,10 @@ export async function build(): Promise<CollectionBuild> {
   if (unused(LEMMA_FIXES, used.fixes).length) throw new Error(`LEMMA_FIXES not found in the annotation: ${unused(LEMMA_FIXES, used.fixes).join(", ")}`);
   const tokens = [...lemmaTokens.values()].reduce((a, b) => a + b, 0);
   summary.push(`  tokens: ${tokens} in ${counts.words} printed words (${counts.divided} divided by GLAUx: one analysis per part), ${used.patches.size} words patched`);
-  return { works, lemmaTokens, noEntry: NO_ENTRY, summary };
+  // The headings name lines; a row's id opens with its book.
+  const cited = Object.fromEntries(Object.entries(HEADINGS).map(([slug, headings]) =>
+    [slug, headings.map(([line, title]) => [`${slug.slice(slug.indexOf("-") + 1)}.${line}`, title] as const)]));
+  return { works: outlined(works, cited, lineRange), lemmaTokens, noEntry: NO_ENTRY, summary };
 }
 
 /**

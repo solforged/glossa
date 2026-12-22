@@ -3,6 +3,7 @@
 // both books; each work takes its own.
 import { join } from "node:path";
 import { buildGlauxText, glauxTextLemmas, type GlauxTextCollection } from "../lib/glaux-text";
+import { HEADINGS } from "./headings";
 import { lucian } from "./site";
 import { glauxFile } from "./sources";
 
@@ -10,7 +11,7 @@ const LUCIAN: GlauxTextCollection = {
   id: "lucian",
   noteKey: "tr",
   works: lucian.works.map((info) => ({
-    info, glaux: glauxFile, english: join(import.meta.dir, `${info.slug}.en.md`),
+    info, glaux: glauxFile, english: join(import.meta.dir, `${info.slug}.en.md`), parts: HEADINGS[info.slug],
     select: (token) => token.book === info.slug.replace("true-histories-", ""),
   })),
   // GLAUx's lemmas the dictionaries do not list, by the lemma they list (ἀπoβρέχω has a Latin o; πηρεληλύθειμνυμι is

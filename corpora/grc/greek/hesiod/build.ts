@@ -3,8 +3,10 @@ import { AnalysisTable } from "../../../../scripts/core/analyses";
 import type { Piece, Row, SourceUnit, Work } from "../../../../scripts/core/types";
 import { analysis, cached, countLemma, type CollectionBuild } from "../common";
 import { align, segments } from "../lib/glaux";
+import { lineRange, outlined } from "../lib/outline";
 import { cut, textOf, type Word } from "../lib/text";
 import { LEMMA_FIXES, NO_ENTRY, TOKEN_FIXES } from "./annotation";
+import { HEADINGS } from "./headings";
 import { parseEnglish, parseGreek } from "./perseus";
 import { POEMS } from "./sources";
 
@@ -125,5 +127,5 @@ export async function build(): Promise<CollectionBuild> {
     summary.push(`  ${slug}: ${verseCount} verses; ${Object.keys(notes).length} of Evelyn-White's notes`);
   }
   if (unused.size) throw new Error(`Hesiod: unused token repairs: ${[...unused].join(", ")}`);
-  return { works, lemmaTokens, noEntry: NO_ENTRY, summary };
+  return { works: outlined(works, HEADINGS, lineRange), lemmaTokens, noEntry: NO_ENTRY, summary };
 }

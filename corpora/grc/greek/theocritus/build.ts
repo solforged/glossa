@@ -3,6 +3,7 @@
 // its speaker. GLAUx's file holds all thirty Idylls, cited "idyll.line"; each work takes its own.
 import { join } from "node:path";
 import { buildGlauxText, glauxTextLemmas, type GlauxTextCollection } from "../lib/glaux-text";
+import { HEADINGS } from "./headings";
 import { theocritus } from "./site";
 import { glauxFile } from "./sources";
 
@@ -10,7 +11,7 @@ const THEOCRITUS: GlauxTextCollection = {
   id: "theocritus",
   noteKey: "tr",
   works: theocritus.works.map((info) => ({
-    info, glaux: glauxFile, english: join(import.meta.dir, `${info.slug}.en.md`), verse: true,
+    info, glaux: glauxFile, english: join(import.meta.dir, `${info.slug}.en.md`), parts: HEADINGS[info.slug], verse: true,
     select: (token) => token.line.startsWith(`${info.slug.replace("idyll-", "")}.`),
   })),
   // GLAUx's lemmas of Theocritus' Doric that the dictionaries do not list, by the lemma they list: crasis (ᾡπόλος,

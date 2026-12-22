@@ -1789,12 +1789,16 @@ body:not(.marks-on) .tb-legend .lg-opt { opacity: 0.6; }
   color: var(--faint);
   min-width: 1.7rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .outline-entries .otext {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* English headings (no lang of their own) wrap; an opening line in the pack's script is cut. */
+.outline-entries .otext:not([lang]) { white-space: normal; }
 /* Arabic-script labels carry marks above and below the line: clipped at the Latin line height. */
 .outline-entries .otext:dir(rtl),
 .outline-works a:dir(rtl) { line-height: 1.8; }

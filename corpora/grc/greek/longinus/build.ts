@@ -3,6 +3,7 @@
 // leaves, which GLAUx marks, are printed as "…".
 import { join } from "node:path";
 import { buildGlauxText, glauxTextLemmas, type GlauxTextCollection } from "../lib/glaux-text";
+import { HEADINGS } from "./headings";
 import { longinus } from "./site";
 import { glauxFile, type LonginusWork } from "./sources";
 
@@ -10,7 +11,7 @@ const LONGINUS: GlauxTextCollection = {
   id: "longinus",
   noteKey: "tr",
   works: longinus.works.map((info) => ({
-    info, glaux: glauxFile(info.slug as LonginusWork), english: join(import.meta.dir, `${info.slug}.en.md`), lacunae: true,
+    info, glaux: glauxFile(info.slug as LonginusWork), english: join(import.meta.dir, `${info.slug}.en.md`), parts: HEADINGS[info.slug], lacunae: true,
   })),
   // GLAUx's automatic lemmas the dictionaries do not know: Sappho's Aeolic forms (10.2), crasis (τἀχιλλέως, κἀκείνης),
   // Perseus's misprints (σκοπτῇ, νοῦτο, μεγολοφυΐας) and rare compounds, by the lemma the dictionaries list.

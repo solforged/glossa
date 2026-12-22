@@ -12,6 +12,7 @@ import type { WorkInfo } from "../../../../src/sites/types";
 import { analysis, cached, countLemma, type CollectionBuild } from "../common";
 import { garbled, untagged } from "../prose";
 import { crasis, segments } from "./glaux";
+import { lineRange, withHeadings, type Headings } from "./outline";
 
 export interface GlauxTextWork {
   info: WorkInfo;
@@ -27,6 +28,11 @@ export interface GlauxTextWork {
   lacunae?: true;
   /** Square brackets in GLAUx's original forms mark letters the editor restored, printed as supplied (readGlaux). */
   restored?: true;
+  /**
+   * The work's contents where its rows are not its divisions (a play's prologue, parodos, …), each on the line a part
+   * begins at; a row must open there.
+   */
+  parts?: Headings;
 }
 
 export interface GlauxTextCollection {
@@ -242,11 +248,10 @@ export async function buildGlauxText(collection: GlauxTextCollection): Promise<C
           unit.lines.push(line(items));
           continue;
         }
-        // The cue is set in small capitals, which in Greek take no accents or breathings (ΑΝΤΙΓΟΝΗ for Ἀντιγόνη).
         grc.push({
           key: `g-${id}-${grc.length}`, kind: work.verse ? "stanza" : "prose", lines: [line(items)],
           ...(work.verse && Number.isInteger(number) ? { firstLine: number } : {}),
-          ...(turn ? { speaker: speaker!.normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC") } : {}),
+          ...(turn ? { speaker: speaker! } : {}),
         });
       }
       const keys = rowNotes.map((note, k) => {
@@ -261,7 +266,9 @@ export async function buildGlauxText(collection: GlauxTextCollection): Promise<C
       }));
       return { id, sides: { grc, en } };
     });
-    works.push({ slug: info.slug, rows, analyses: table.list, notes, ...(english.intro.length ? { intro: english.intro } : {}) });
+    const built: Work = { slug: info.slug, rows, analyses: table.list, notes, ...(english.intro.length ? { intro: english.intro } : {}) };
+    // A part of a play is numbered by its lines, a turn of prose by the section it opens at.
+    works.push(work.parts ? withHeadings(built, work.parts, work.verse ? lineRange : (_work, cite) => cite) : built);
   }
   const unused = Object.keys(LEMMA_FIXES).filter((lemma) => !usedFixes.has(lemma));
   if (unused.length) throw new Error(`${collection.id}: LEMMA_FIXES not used: ${unused.join(", ")}`);

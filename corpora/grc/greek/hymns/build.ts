@@ -3,6 +3,7 @@
 // the papyrus-damaged lines print as supplied, and his lacuna as "…".
 import { join } from "node:path";
 import { buildGlauxText, glauxTextLemmas, type GlauxTextCollection } from "../lib/glaux-text";
+import { HEADINGS } from "./headings";
 import { hymns } from "./site";
 import { glauxFile, type HymnWork } from "./sources";
 
@@ -10,7 +11,7 @@ const HYMNS: GlauxTextCollection = {
   id: "hymns",
   noteKey: "tr",
   works: hymns.works.map((info) => ({
-    info, glaux: glauxFile(info.slug as HymnWork), english: join(import.meta.dir, `${info.slug}.en.md`),
+    info, glaux: glauxFile(info.slug as HymnWork), english: join(import.meta.dir, `${info.slug}.en.md`), parts: HEADINGS[info.slug],
     verse: true, lacunae: true, restored: true,
   })),
   // Lemmas the dictionaries list under another headword.

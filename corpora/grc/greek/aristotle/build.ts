@@ -11,7 +11,9 @@ import { analysis, cached, countLemma, type CollectionBuild } from "../common";
 import { align, crasis, segments } from "../lib/glaux";
 import { NOTE_MARK, parseEnglish, parseEnglishBekker, parseGreek, parseGreekBekker, parseGreekChapters, type Block, type Section } from "../lib/prose";
 import { cut, fixText, textOf, type Part, type Span, type Word } from "../lib/text";
+import { outlined } from "../lib/outline";
 import { ANNOTATION } from "./annotation";
+import { HEADINGS } from "./headings";
 import { parseKenyon } from "./kenyon";
 import { aristotle } from "./site";
 import { ATH_POL_FILES, perseusFiles } from "./sources";
@@ -280,8 +282,10 @@ export async function build(only?: readonly string[]): Promise<CollectionBuild> 
     unused("MISSING", Object.keys(MISSING), used.missing);
     unused("EXTRA", Object.keys(EXTRA), used.extra);
   }
+  // A treatise is numbered by Bekker page, the Poetics and the Constitution by chapter.
+  const numbering = (work: Work, cite: string) => (work.slug === "poetics" ? cite.split(".")[0]! : cite.split(".").at(-1)!);
   return {
-    works, lemmaTokens, noEntry: NO_ENTRY,
+    works: only ? works : outlined(works, HEADINGS, numbering), lemmaTokens, noEntry: NO_ENTRY,
     summary: [`  ${works.length} works, ${works.reduce((n, w) => n + w.rows.length, 0)} rows, ${counts.verse} passages of verse/tables; ` +
       `tokens: ${counts.tokens} in ${counts.words} printed words (${counts.divided} divided by GLAUx, ${counts.crasis} of them crases; ` +
       `${counts.broken} broken by GLAUx and joined), ` +

@@ -9,8 +9,10 @@ import type { Piece, Row, SourceUnit, TextUnit, Work } from "../../../../scripts
 import { formatCite } from "../../../../src/lib/cite";
 import type { WorkInfo } from "../../../../src/sites/types";
 import { analysis, cached, countLemma, type CollectionBuild } from "../common";
+import { outlined } from "../lib/outline";
 import { cut, textOf, type Part, type Span, type Word } from "../lib/text";
 import { ANNOTATION } from "./annotation";
+import { HEADINGS } from "./headings";
 import { parseDawes } from "./lib/dawes";
 import { parseFirst1K } from "./lib/first1k";
 import { anna } from "./site";
@@ -234,7 +236,7 @@ export async function build(): Promise<CollectionBuild> {
   unused("LEMMA_FIXES", Object.keys(LEMMA_FIXES), used.fixes);
   unused("ENGLISH_FIXES", Object.keys(ENGLISH_FIXES), used.english);
   return {
-    works, lemmaTokens, noEntry: NO_ENTRY,
+    works: outlined(works, HEADINGS, (_work, cite) => cite.slice(cite.lastIndexOf(".") + 1)), lemmaTokens, noEntry: NO_ENTRY,
     summary: [`  ${works.length} works, ${works.reduce((n, w) => n + w.rows.length, 0)} chapters; tokens: ${counts.tokens}, ` +
       `${counts.patched} patched, ${counts.deleted} deleted by the editor`],
   };

@@ -2,6 +2,7 @@
 // beside the reader's own English (<work>.en.md), a speech, exchange or strophe per row, each turn under its speaker.
 import { join } from "node:path";
 import { buildGlauxText, glauxTextLemmas, type GlauxTextCollection } from "../lib/glaux-text";
+import { HEADINGS } from "./headings";
 import { aeschylus } from "./site";
 import { glauxFile, type AeschylusWork } from "./sources";
 
@@ -10,6 +11,7 @@ const AESCHYLUS: GlauxTextCollection = {
   noteKey: "tr",
   works: aeschylus.works.map((info) => ({
     info, glaux: glauxFile(info.slug as AeschylusWork), english: join(import.meta.dir, `${info.slug}.en.md`), verse: true,
+    parts: HEADINGS[info.slug],
   })),
   // GLAUx's lemmas the dictionaries do not list, by the lemma they list (n-s---fg- is a tag in the lemma's place, Ag. 950;
   // κυπτός is Perseus's misprint of κρυπτός, Cho. 773).
