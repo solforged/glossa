@@ -1,5 +1,5 @@
-// Euripides: the Medea, the Hippolytus, the Trojan Women and the Bacchae, in Greek (the Perseus text as GLAUx gives it, with GLAUx's hand-checked
-// annotation and its speakers) beside the reader's own English. A collection of the Ancient Greek reader (corpora/grc/greek/site.ts).
+// Euripides: the Medea, the Hippolytus, the Trojan Women and the Bacchae, in Greek (the Perseus text as GLAUx gives it, with GLAUx's
+// annotation, checked by hand in the Medea only, and its speakers) beside the reader's own English. A collection of the Ancient Greek reader (corpora/grc/greek/site.ts).
 import type { Collection } from "../../../../src/sites/types";
 
 const GROUPS = ["Tragedies"] as const;
@@ -46,7 +46,7 @@ export const euripides: Collection = {
       group: GROUPS[0],
       levels: [{ name: "Line" }],
       sources: {
-        grc: "Perseus (Murray, 1902); annotation: GLAUx 2.1, checked by hand (CC BY-SA 4.0)",
+        grc: "Perseus (Murray, 1902); annotation: GLAUx 2.1, by its tagger (CC BY-SA 4.0)",
         en: "The reader’s own draft (AI-assisted, 2026)",
       },
     },
@@ -62,7 +62,7 @@ export const euripides: Collection = {
       group: GROUPS[0],
       levels: [{ name: "Line" }],
       sources: {
-        grc: "Perseus (Murray, 1902); annotation: GLAUx 2.1, checked by hand (CC BY-SA 4.0)",
+        grc: "Perseus (Murray, 1902); annotation: GLAUx 2.1, by its tagger (CC BY-SA 4.0)",
         en: "The reader’s own draft (AI-assisted, 2026)",
       },
     },
@@ -78,7 +78,7 @@ export const euripides: Collection = {
       group: GROUPS[0],
       levels: [{ name: "Line" }],
       sources: {
-        grc: "Perseus (Murray, 1902); annotation: GLAUx 2.1, checked by hand (CC BY-SA 4.0)",
+        grc: "Perseus (Murray, 1902); annotation: GLAUx 2.1, by its tagger (CC BY-SA 4.0)",
         en: "The reader’s own draft (AI-assisted, 2026)",
       },
     },

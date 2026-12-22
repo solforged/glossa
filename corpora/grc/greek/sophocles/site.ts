@@ -1,6 +1,6 @@
 // Sophocles: the seven plays (Women of Trachis, Ajax, Electra, Antigone, Oedipus the King, Philoctetes and Oedipus at Colonus), in Greek (the Perseus text as GLAUx gives it, with
-// GLAUx's hand-checked annotation and its speakers) beside the reader's own English. A collection of the Ancient Greek
-// reader (corpora/grc/greek/site.ts).
+// GLAUx's annotation, checked by hand but for the Philoctetes and the Oedipus at Colonus, and its speakers) beside the
+// reader's own English. A collection of the Ancient Greek reader (corpora/grc/greek/site.ts).
 import type { Collection } from "../../../../src/sites/types";
 
 const GROUPS = ["Tragedies"] as const;
@@ -115,7 +115,7 @@ export const sophocles: Collection = {
       group: GROUPS[0],
       levels: [{ name: "Line" }],
       sources: {
-        grc: "Perseus (Storr, 1912); annotation: GLAUx 2.1, checked by hand (CC BY-SA 4.0)",
+        grc: "Perseus (Storr, 1912); annotation: GLAUx 2.1, by its tagger (CC BY-SA 4.0)",
         en: "The reader’s own draft (AI-assisted, 2026)",
       },
     },
@@ -132,7 +132,7 @@ export const sophocles: Collection = {
       group: GROUPS[0],
       levels: [{ name: "Line" }],
       sources: {
-        grc: "Perseus (Storr, 1912); annotation: GLAUx 2.1, checked by hand (CC BY-SA 4.0)",
+        grc: "Perseus (Storr, 1912); annotation: GLAUx 2.1, by its tagger (CC BY-SA 4.0)",
         en: "The reader’s own draft (AI-assisted, 2026)",
       },
     },
